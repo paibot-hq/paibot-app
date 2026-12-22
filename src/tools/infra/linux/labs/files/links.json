@@ -1,0 +1,143 @@
+{
+  "demos": {
+    "hard": {
+      "title": "2つの名前、1つの中身",
+      "setup": "cd /home/student; echo 'first line' > memo.txt; chown student: memo.txt",
+      "tasks": [
+        {
+          "ask": "`memo.txt` に、`hard.txt` という2つ目の名前を付けてみましょう。",
+          "hint": "`ln` のあとに、今ある名前、新しい名前の順です。",
+          "answer": "ln memo.txt hard.txt",
+          "check": {
+            "state": "cd /home/student; [ ! -L hard.txt ] && [ hard.txt -ef memo.txt ]"
+          },
+          "done": "`ls -li` と打つと、同じ番号が2つ並び、リンク数が2になっています。"
+        },
+        {
+          "ask": "`hard.txt` のほうに `echo second line` の出力を書き足して、`memo.txt` を `cat` で開いてみましょう。",
+          "hint": "書き足すのは `>>` です。`echo second line >> hard.txt` のあとに `cat memo.txt` です。",
+          "answer": [
+            "echo second line >> hard.txt",
+            "cat memo.txt"
+          ],
+          "check": {
+            "ran": "(^|[;&]\\s*)(cat|less|more|head|tail|nl)\\b.*memo\\.txt",
+            "state": "cd /home/student; [ memo.txt -ef hard.txt ] && [ \"$(sed -n 2p memo.txt)\" = 'second line' ]"
+          },
+          "done": "`memo.txt` は触っていないのに、2行目が見えました。中身は1つだからです。"
+        },
+        {
+          "ask": "元の名前 `memo.txt` を消して、`hard.txt` を開いてみましょう。",
+          "hint": "`rm memo.txt` のあとに `cat hard.txt` です。",
+          "answer": [
+            "rm memo.txt",
+            "cat hard.txt"
+          ],
+          "check": {
+            "out": true,
+            "state": "[ ! -e /home/student/memo.txt ]"
+          },
+          "done": "中身は無事です。`rm` は名前を1つ外しただけで、もう1つの名前がまだ指しています。"
+        }
+      ]
+    },
+    "broken": {
+      "title": "札の行き先をなくしてみる",
+      "setup": "cd /home/student; echo hello > memo.txt; ln -s memo.txt soft.txt; chown -h student: memo.txt soft.txt",
+      "tasks": [
+        {
+          "ask": "`soft.txt` は `memo.txt` を指すシンボリックリンクです。`memo.txt` の名前を `note.txt` に変えてから、`cat soft.txt` を試してみましょう。",
+          "hint": "名前を変えるのは `mv` です。",
+          "answer": [
+            "mv memo.txt note.txt",
+            "cat soft.txt"
+          ],
+          "check": {
+            "ran": "soft\\.txt",
+            "state": "cd /home/student; [ -e note.txt ] && [ -L soft.txt ] && [ ! -e soft.txt ]",
+            "fails": true
+          },
+          "done": "`soft.txt` はあるのに「ない」と言われました。ないのは、行き先の `memo.txt` です。"
+        },
+        {
+          "ask": "名前を `memo.txt` に戻して、もう一度 `cat soft.txt` を打ってみましょう。",
+          "hint": "`mv note.txt memo.txt` です。",
+          "answer": [
+            "mv note.txt memo.txt",
+            "cat soft.txt"
+          ],
+          "check": {
+            "out": true
+          },
+          "done": "リンクには触っていないのに直りました。書いてあるのは `memo.txt` という文字だけなので、その名前があれば届きます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "アプリを新しい版に切り替える",
+    "intro": "`/srv/app` には、アプリの古い版 `v1` と新しい版 `v2` のディレクトリがあります。リンクを使って新しい版へ切り替え、古い版を片付けてください。今いる場所は `/srv/app` です。",
+    "cwd": "/srv/app",
+    "setup": "mkdir -p /srv/app/v1 /srv/app/v2; cd /srv/app; echo 'version 1' > v1/VERSION; echo 'version 2' > v2/VERSION; echo 'port=8001' > v1/app.conf; echo 'port=8002' > v2/app.conf; printf 'id,name\\n1,apple\\n' > v1/data.csv; ln -s v1/app.conf app.conf; chown -hR student: /srv/app",
+    "tasks": [
+      {
+        "ask": "`v1` を指すシンボリックリンク `current` を、`/srv/app` に作ってください。",
+        "hint": "`ln -s` に、指す相手、リンクの名前の順に渡します。",
+        "answer": "ln -s v1 current",
+        "check": {
+          "state": "cd /srv/app; [ -L current ] && [ \"$(readlink -f current)\" = /srv/app/v1 ]"
+        },
+        "done": "`cat current/VERSION` と打つと、`v1` の中の `VERSION` が読めます。"
+      },
+      {
+        "ask": "`current` の行き先を、`v2` に差し替えてください。",
+        "hint": "もうあるリンクを置き換える `-f` と、ディレクトリへのリンクをたどらない `-n` を足します。",
+        "answer": "ln -sfn v2 current",
+        "check": {
+          "state": "cd /srv/app; [ -L current ] && [ \"$(readlink -f current)\" = /srv/app/v2 ]"
+        },
+        "done": "これで `current` を見る側は、何も変えずに新しい版を使います。もし `v1` の中に余分な `v2` ができていたら、`-n` を付け忘れたときの跡です。"
+      },
+      {
+        "ask": "`v1/data.csv` は、`v1` を消したあとも使います。コピーせずに、同じ中身を指すもう1つの名前 `data.csv` を `/srv/app` に付けてください。",
+        "hint": "行き先が消えても残るのは、`-s` を付けないほうのリンクです。",
+        "answer": "ln v1/data.csv data.csv",
+        "check": {
+          "state": "cd /srv/app; [ ! -L data.csv ] && [ data.csv -ef v1/data.csv ]"
+        },
+        "done": "`ls -li data.csv v1/data.csv` で、番号が同じこととリンク数2を確かめられます。"
+      },
+      {
+        "ask": "古い版の `v1` をディレクトリごと消し、`data.csv` の中身がまだ読めることを `cat` で確かめてください。",
+        "hint": "ディレクトリを中身ごと消すのは `rm -r` です。",
+        "answer": [
+          "rm -r v1",
+          "cat data.csv"
+        ],
+        "check": {
+          "out": true,
+          "state": "[ ! -e /srv/app/v1 ]"
+        },
+        "done": "`v1` の中の名前は消えましたが、もう1つの名前が中身を守りました。"
+      },
+      {
+        "ask": "`v1` を消したことで、切れてしまったリンクがあるはずです。`find` を使って、今いる場所の下から切れたリンクを探してください。",
+        "hint": "行き先の種類を調べる条件 `-xtype` に、`l` を渡します。",
+        "answer": "find . -xtype l",
+        "check": {
+          "ran": "(^|[;&]\\s*)find\\b.*(-xtype\\s+l|-L.*-type\\s+l|-type\\s+l.*(-exec|xargs))"
+        },
+        "done": "`app.conf` が見つかりました。消した `v1/app.conf` を指したままです。"
+      },
+      {
+        "ask": "`app.conf` を、`v2/app.conf` を指すシンボリックリンクに直してください。",
+        "hint": "`app.conf` という名前はもうあるので、置き換えます。",
+        "answer": "ln -sf v2/app.conf app.conf",
+        "check": {
+          "state": "cd /srv/app; [ -L app.conf ] && [ \"$(readlink -f app.conf)\" = /srv/app/v2/app.conf ] && [ -e app.conf ]"
+        },
+        "done": "`cat app.conf` で `port=8002` が読めます。切り替えも片付けも終わりました。"
+      }
+    ]
+  }
+}

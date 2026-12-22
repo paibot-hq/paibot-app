@@ -1,0 +1,146 @@
+{
+  "demos": {
+    "sudoers": {
+      "title": "1つのコマンドだけを許す",
+      "intro": "hanako に、サービス `cron` の再起動だけを任せます。",
+      "setup": "useradd -m -s /bin/bash hanako; if [ -e /etc/alternatives/editor ]; then ln -sf /usr/bin/vim.basic /etc/alternatives/editor; fi",
+      "tasks": [
+        {
+          "ask": "まず、hanako が今 `sudo` で何を許されているかを調べましょう。",
+          "hint": "`sudo -l` は許されたコマンドの一覧です。`-U hanako` を付けると、その人の分を見られます。",
+          "answer": "sudo -l -U hanako",
+          "check": {
+            "out": true
+          },
+          "done": "`not allowed` と出ました。hanako は、まだ `sudo` を1つも使えません。"
+        },
+        {
+          "ask": "`sudo visudo -f /etc/sudoers.d/hanako` で新しいファイルを開き、`hanako ALL=(root) /usr/bin/systemctl restart cron` という1行を書いて保存しましょう。",
+          "hint": "vi が開きます。`i` で入力を始め、1行書いたら `Esc`、最後に `:wq` と `Enter` です。",
+          "answer": {
+            "run": "sudo visudo -f /etc/sudoers.d/hanako",
+            "type": [
+              "ihanako ALL=(root) /usr/bin/systemctl restart cron<Esc>:wq<Enter>"
+            ]
+          },
+          "check": {
+            "state": "sudo -l -U hanako /usr/bin/systemctl restart cron > /dev/null 2>&1 && ! sudo -l -U hanako /usr/bin/id > /dev/null 2>&1"
+          },
+          "done": "文法に問題がなかったので、保存されました。間違いがあれば、`What now?` と聞かれて直す機会があります。"
+        },
+        {
+          "ask": "もう一度、hanako に許されたコマンドを見てみましょう。",
+          "hint": "`↑` で、最初に打った行を呼び出せます。",
+          "answer": "sudo -l -U hanako",
+          "check": {
+            "out": true
+          },
+          "done": "最後の行に、許したコマンドだけが出ています。ほかのコマンドは、今までどおり断られます。"
+        }
+      ],
+      "ignore": [
+        [
+          "\\x1b\\[>4;2m[\\s\\S]*",
+          ""
+        ]
+      ]
+    },
+    "limit": {
+      "title": "上限を下げてみる",
+      "tasks": [
+        {
+          "ask": "この端末で同時に開けるファイルの数を、`ulimit` で `256` に下げてみましょう。",
+          "hint": "開けるファイルの数は `-n` です。後ろに数を書くと、その値になります。",
+          "answer": "ulimit -n 256",
+          "check": {
+            "shell": "[ \"$(ulimit -n)\" = 256 ] && ! ( ulimit -n 512 ) 2> /dev/null"
+          },
+          "done": "`ulimit -n` とだけ打つと、今の上限が見えます。"
+        },
+        {
+          "ask": "今度は `512` に上げ直してみましょう。",
+          "hint": "さっきの行の、数だけを変えます。",
+          "answer": "ulimit -n 512",
+          "check": {
+            "ran": "(^|[;&]\\s*)ulimit\\s+(-[SH]\\s*)?-?[SH]?n\\s+\\d+",
+            "shell": "[ \"$(ulimit -n)\" -le 256 ]",
+            "fails": true
+          },
+          "done": "`Operation not permitted` と断られました。天井のハードリミットも一緒に下がったからです。新しく開いた端末なら、元の上限で始まります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "入った人と、去った人",
+    "intro": "サーバーの担当を引き継ぎました。新しく来た hanako は ops グループの一員で、taro は先週で退職しています。許可と入口を整えてください。あなたは `sudo` が使えます。",
+    "setup": "groupadd ops; useradd -m -s /bin/bash -G ops hanako; echo hanako:rice2027 | chpasswd; useradd -m -s /bin/bash taro; echo taro:tea2027 | chpasswd; if [ -e /etc/alternatives/editor ]; then ln -sf /usr/bin/vim.basic /etc/alternatives/editor; fi",
+    "tasks": [
+      {
+        "ask": "ops グループの全員に、root として `/usr/bin/systemctl restart cron` だけを許してください。設定は `/etc/sudoers.d/ops` というファイルに、`visudo` で書きます。",
+        "hint": "`sudo visudo -f` でファイルを指定して開きます。グループの名前の前には `%` が付きます。形は `誰 ALL=(root) コマンド` です。",
+        "answer": {
+          "run": "sudo visudo -f /etc/sudoers.d/ops",
+          "type": [
+            "i%ops ALL=(root) /usr/bin/systemctl restart cron<Esc>:wq<Enter>"
+          ]
+        },
+        "check": {
+          "state": "visudo -cf /etc/sudoers.d/ops > /dev/null 2>&1 && grep -q '^%ops' /etc/sudoers.d/ops && sudo -l -U hanako /usr/bin/systemctl restart cron > /dev/null 2>&1 && ! sudo -l -U hanako /usr/bin/id > /dev/null 2>&1"
+        },
+        "done": "hanako は、`cron` の再起動だけを自分のパスワードで行えます。`sudo -l -U hanako` で確かめられます。"
+      },
+      {
+        "ask": "hanako のパスワードを、変えてから90日で期限切れになり、14日前から警告が出るようにしてください。",
+        "hint": "`chage` に、最長の日数 `-M` と、警告の日数 `-W` を渡します。",
+        "answer": "sudo chage -M 90 -W 14 hanako",
+        "check": {
+          "state": "[ \"$(getent shadow hanako | cut -d: -f5,6)\" = 90:14 ]"
+        },
+        "done": "`sudo chage -l hanako` で、期限の日付が計算されているのが見えます。"
+      },
+      {
+        "ask": "hanako に渡したのは仮のパスワードです。次にログインしたとき、必ず変更を求められるようにしてください。",
+        "hint": "「最後に変えた日」を0にします。",
+        "answer": "sudo chage -d 0 hanako",
+        "check": {
+          "state": "[ \"$(getent shadow hanako | cut -d: -f3)\" = 0 ]"
+        },
+        "done": "`chage -l` では `password must be changed` と表示されます。`sudo passwd -e hanako` でも同じです。"
+      },
+      {
+        "ask": "退職した taro のパスワードをロックしてください。アカウントは消しません。",
+        "hint": "`passwd` の小文字の `-l`、または `usermod` の大文字の `-L` です。",
+        "answer": "sudo passwd -l taro",
+        "check": {
+          "state": "getent shadow taro | cut -d: -f2 | grep -q '^!'"
+        },
+        "done": "`/etc/shadow` の記録の先頭に `!` が付き、パスワードでは入れなくなりました。"
+      },
+      {
+        "ask": "taro は SSH の鍵も使っていました。鍵でも入れないように、アカウントそのものを期限切れにしてください。",
+        "hint": "`chage` で、アカウントの期限 `-E` を過去の日にします。0 を渡すと1970年1月1日です。",
+        "answer": "sudo chage -E 0 taro",
+        "check": {
+          "state": "e=$(getent shadow taro | cut -d: -f8); [ -n \"$e\" ] && [ \"$e\" -le $(( $(date +%s) / 86400 )) ]"
+        },
+        "done": "これで入口は全部閉まりました。ファイルは残っているので、引き継ぎはゆっくりできます。"
+      },
+      {
+        "ask": "最後に自分の番です。この端末を10分間操作しなかったら、シェルが自動で終わるようにしてください。",
+        "hint": "変数 `TMOUT` に、秒の数を入れます。`=` の前後に空白は入れません。",
+        "answer": "TMOUT=600",
+        "check": {
+          "shell": "[ \"$TMOUT\" = 600 ]"
+        },
+        "done": "席を立ったまま忘れても、root の力を持つ端末が開きっぱなしになりません。いつも効かせるなら `~/.bashrc` に書きます。"
+      }
+    ],
+    "ignore": [
+      [
+        "\\x1b\\[>4;2m[\\s\\S]*",
+        ""
+      ]
+    ]
+  }
+}

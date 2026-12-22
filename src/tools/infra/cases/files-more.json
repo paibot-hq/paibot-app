@@ -1,0 +1,2008 @@
+[
+ {
+  "name": "install",
+  "setup": "cd /home/student; umask 022; echo hello > f; echo two > g; mkdir d; chown -R student:student .",
+  "lines": [
+   "install",
+   "install f",
+   "install f x; ls -l x",
+   "install -m 600 f y; ls -l y",
+   "install -m 644 f g d; ls -l d",
+   "install -m 644 f g nodir",
+   "install f nodir/x",
+   "install -D -m 644 f nodir/a/x; ls -lR nodir",
+   "install -d a/b c; ls -ld a a/b c",
+   "install -d -m 700 p; ls -ld p",
+   "install -d -o root q",
+   "install -o root f z; ls -l z; rm z",
+   "install -o nosuch f z",
+   "install -g nosuch f z",
+   "install none x",
+   "install d e",
+   "install -v f x",
+   "install -v -d m/n",
+   "install -v -D f k/l/f",
+   "install -m abc f x",
+   "install -t d f; ls d",
+   "install -t none f",
+   "sudo install -o student -g adm -m 640 f h; ls -l h",
+   "sudo install -d -o student -g student w/x; ls -ld w w/x",
+   "install -m 600 f /etc/zz",
+   "install -b -v f x; ls x*",
+   "install -C -v f x",
+   "install f f",
+   "install -p f x",
+   "install -d",
+   "install f g none",
+   "install f g x",
+   "install -d f",
+   "install -T f d",
+   "install -Dt o/p f; ls o/p",
+   "install --mode=755 f x; ls -l x",
+   "echo hi | install -m 600 /dev/stdin s; cat s",
+   "install -m 4755 f sx; ls -l sx",
+   "install -d ro; chmod 555 ro; install f ro",
+   "umask 077; install f u; install -d ud/ue; ls -ld u ud ud/ue"
+  ],
+  "real": [
+   {
+    "out": "install: missing file operand\nTry 'install --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "install: missing destination file operand after 'f'\nTry 'install --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "-rwxr-xr-x 1 student student 6 DATE x\n",
+    "status": 0
+   },
+   {
+    "out": "-rw------- 1 student student 6 DATE y\n",
+    "status": 0
+   },
+   {
+    "out": "total 8\n-rw-r--r-- 1 student student 6 DATE f\n-rw-r--r-- 1 student student 4 DATE g\n",
+    "status": 0
+   },
+   {
+    "out": "install: target 'nodir': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "install: cannot create regular file 'nodir/x': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "nodir:\ntotal 4\ndrwxr-xr-x 2 student student 4096 DATE a\n\nnodir/a:\ntotal 4\n-rw-r--r-- 1 student student 6 DATE x\n",
+    "status": 0
+   },
+   {
+    "out": "drwxr-xr-x 3 student student 4096 DATE a\ndrwxr-xr-x 2 student student 4096 DATE a/b\ndrwxr-xr-x 2 student student 4096 DATE c\n",
+    "status": 0
+   },
+   {
+    "out": "drwx------ 2 student student 4096 DATE p\n",
+    "status": 0
+   },
+   {
+    "out": "install: cannot change owner and permissions of ‘q’: Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "out": "install: cannot change ownership of 'z': Operation not permitted\n-rw------- 1 student student 6 DATE z\n",
+    "status": 0
+   },
+   {
+    "out": "install: invalid user 'nosuch'\n",
+    "status": 1
+   },
+   {
+    "out": "install: invalid group 'nosuch'\n",
+    "status": 1
+   },
+   {
+    "out": "install: cannot stat 'none': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "install: omitting directory 'd'\n",
+    "status": 1
+   },
+   {
+    "out": "removed 'x'\n'f' -> 'x'\n",
+    "status": 0
+   },
+   {
+    "out": "install: creating directory 'm'\ninstall: creating directory 'm/n'\n",
+    "status": 0
+   },
+   {
+    "out": "install: creating directory 'k'\ninstall: creating directory 'k/l'\n'f' -> 'k/l/f'\n",
+    "status": 0
+   },
+   {
+    "out": "install: invalid mode ‘abc’\n",
+    "status": 1
+   },
+   {
+    "out": "f  g\n",
+    "status": 0
+   },
+   {
+    "out": "install: failed to access 'none': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "-rw-r----- 1 student adm 6 DATE h\n",
+    "status": 0
+   },
+   {
+    "out": "drwxr-xr-x 3 root    root    4096 DATE w\ndrwxr-xr-x 2 student student 4096 DATE w/x\n",
+    "status": 0
+   },
+   {
+    "out": "install: cannot create regular file '/etc/zz': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "'f' -> 'x' (backup: 'x~')\nx  x~\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "install: 'f' and 'f' are the same file\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "install: missing file operand\nTry 'install --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "install: target 'none': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "install: target 'x': Not a directory\n",
+    "status": 1
+   },
+   {
+    "out": "install: cannot create directory ‘f’: File exists\n",
+    "status": 1
+   },
+   {
+    "out": "install: cannot overwrite directory 'd' with non-directory\n",
+    "status": 1
+   },
+   {
+    "out": "f\n",
+    "status": 0
+   },
+   {
+    "out": "-rwxr-xr-x 1 student student 6 DATE x\n",
+    "status": 0
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "-rwsr-xr-x 1 student student 6 DATE sx\n",
+    "status": 0
+   },
+   {
+    "out": "install: cannot create regular file 'ro/f': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "-rwxr-xr-x 1 student student    6 DATE u\ndrwxr-xr-x 3 student student 4096 DATE ud\ndrwxr-xr-x 2 student student 4096 DATE ud/ue\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "namei",
+  "setup": "cd /home/student; umask 022; echo hello > f; mkdir d; cp f d; chmod 640 d/f; chown -R student:student .",
+  "lines": [
+   "namei -l /home/student/f",
+   "ln -s d/f lk; namei -l lk",
+   "namei /home/student/lk",
+   "namei -m f",
+   "namei -o f",
+   "namei -l nosuch",
+   "namei -l /root/x",
+   "namei",
+   "namei -l /etc/passwd /tmp",
+   "namei -v f",
+   "namei -n lk",
+   "namei -om d/../f",
+   "namei -l /home/none/x",
+   "namei -l ./f",
+   "namei -q",
+   "ln -s loop loop; namei loop",
+   "ln -s /etc/hostname hn; namei -l hn",
+   "namei -l /bin/ls",
+   "namei lk/x",
+   "namei -om hn/x/y",
+   "namei -x / | tail -1"
+  ],
+  "real": [
+   {
+    "out": "f: /home/student/f\ndrwxr-xr-x root    root    /\ndrwxr-xr-x root    root    home\ndrwxr-x--- student student student\n-rw-r--r-- student student f\n",
+    "status": 0
+   },
+   {
+    "out": "f: lk\nlrwxrwxrwx student student lk -> d/f\ndrwxr-xr-x student student   d\n-rw-r----- student student   f\n",
+    "status": 0
+   },
+   {
+    "out": "f: /home/student/lk\n d /\n d home\n d student\n l lk -> d/f\n   d d\n   - f\n",
+    "status": 0
+   },
+   {
+    "out": "f: f\n -rw-r--r-- f\n",
+    "status": 0
+   },
+   {
+    "out": "f: f\n - student student f\n",
+    "status": 0
+   },
+   {
+    "out": "f: nosuch\n              nosuch - No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "f: /root/x\ndrwxr-xr-x root root /\ndrwx------ root root root\n                      x - Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "namei: pathname argument is missing\nTry 'namei --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "f: /etc/passwd\ndrwxr-xr-x root root /\ndrwxr-xr-x root root etc\n-rw-r--r-- root root passwd\nf: /tmp\ndrwxr-xr-x root root /\ndrwxrwxrwt root root tmp\n",
+    "status": 0
+   },
+   {
+    "out": "f: f\n- f\n",
+    "status": 0
+   },
+   {
+    "out": "f: lk\n l lk -> d/f\n",
+    "status": 0
+   },
+   {
+    "out": "f: d/../f\n drwxr-xr-x student student d\n drwxr-x--- student student ..\n -rw-r--r-- student student f\n",
+    "status": 0
+   },
+   {
+    "out": "f: /home/none/x\ndrwxr-xr-x root root /\ndrwxr-xr-x root root home\n                      none - No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "f: ./f\ndrwxr-x--- student student .\n-rw-r--r-- student student f\n",
+    "status": 0
+   },
+   {
+    "out": "namei: invalid option -- 'q'\nTry 'namei --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "f: loop\n l loop -> loop\n   l loop -> loop\n     l loop -> loop\n       l loop -> loop\n         l loop -> loop\n           l loop -> loop\n             l loop -> loop\n               l loop -> loop\n                 l loop -> loop\n                   l loop -> loop\n                     l loop -> loop\n                       l loop -> loop\n                         l loop -> loop\n                           l loop -> loop\n                             l loop -> loop\n                               l loop -> loop\n                                 l loop -> loop\n                                   l loop -> loop\n                                     l loop -> loop\n                                       l loop -> loop\n                                         l loop -> loop\nnamei: loop: exceeded limit of symlinks\n",
+    "status": 1
+   },
+   {
+    "out": "f: hn\nlrwxrwxrwx student student hn -> /etc/hostname\ndrwxr-xr-x root    root      /\ndrwxr-xr-x root    root      etc\n-rw-r--r-- root    root      hostname\n",
+    "status": 0
+   },
+   {
+    "out": "f: /bin/ls\ndrwxr-xr-x root root /\nlrwxrwxrwx root root bin -> usr/bin\ndrwxr-xr-x root root   usr\ndrwxr-xr-x root root   bin\n-rwxr-xr-x root root ls\n",
+    "status": 0
+   },
+   {
+    "out": "f: lk/x\n l lk -> d/f\n   d d\n   - f\n    x - Not a directory\n",
+    "status": 1
+   },
+   {
+    "out": "f: hn/x/y\n lrwxrwxrwx student student hn -> /etc/hostname\n   drwxr-xr-x root    root    /\n   drwxr-xr-x root    root    etc\n   -rw-r--r-- root    root    hostname\n                             x - Not a directory\n",
+    "status": 1
+   },
+   {
+    "out": " D /\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "unlink",
+  "setup": "cd /home/student; umask 022; touch f; mkdir d; ln -s d lk; chown -hR student:student .",
+  "lines": [
+   "unlink f; ls f",
+   "unlink",
+   "unlink a c",
+   "unlink d",
+   "unlink nosuch",
+   "unlink /etc/passwd",
+   "unlink lk; ls",
+   "unlink -x"
+  ],
+  "real": [
+   {
+    "out": "ls: cannot access 'f': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "unlink: missing operand\nTry 'unlink --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "unlink: extra operand ‘c’\nTry 'unlink --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "unlink: cannot unlink 'd': Is a directory\n",
+    "status": 1
+   },
+   {
+    "out": "unlink: cannot unlink 'nosuch': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "unlink: cannot unlink '/etc/passwd': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "d\n",
+    "status": 0
+   },
+   {
+    "out": "unlink: invalid option -- 'x'\nTry 'unlink --help' for more information.\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "rm: a file named like an option",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "touch -- -x ./-r --foo f; ls",
+   "rm -x",
+   "rm -x f",
+   "rm -z",
+   "rm --foo",
+   "rm --bar",
+   "rm -- -x --foo ./-r; ls",
+   "rm -x"
+  ],
+  "real": [
+   {
+    "out": "--foo  -r  -x  f\n",
+    "status": 0
+   },
+   {
+    "out": "rm: invalid option -- 'x'\nTry 'rm ./-x' to remove the file '-x'.\nTry 'rm --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "rm: invalid option -- 'x'\nTry 'rm ./-x' to remove the file '-x'.\nTry 'rm --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "rm: invalid option -- 'z'\nTry 'rm --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "rm: unrecognized option '--foo'\nTry 'rm ./--foo' to remove the file '--foo'.\nTry 'rm --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "rm: unrecognized option '--bar'\nTry 'rm --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "f\n",
+    "status": 0
+   },
+   {
+    "out": "rm: invalid option -- 'x'\nTry 'rm --help' for more information.\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "col and colrm",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "printf 'a\\bab\\n_\\bc\\nx y\\t1\\nabc\\rXY\\n' > o",
+   "col -b < o | cat -A",
+   "col < o | cat -A",
+   "col -bx < o | cat -A",
+   "col -x < o | cat -A",
+   "col o",
+   "col -z",
+   "printf \"a\\n\\n\\nb\" | col | cat -A",
+   "printf \"a        b\\n\" | col | cat -A",
+   "printf \"日本\\b\\bX\\n\" | col -b | cat -A",
+   "printf \"日\\b日本\\b本\\n\" | col -b",
+   "printf \"a       b  c d         e\\n\\tx\\n    y\\n\" | col | cat -A",
+   "printf \"abcdef\\n\" | colrm 2 3",
+   "printf \"abcdef\\n\" | colrm 3",
+   "colrm a < o"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ab$\nc$\nx y^I1$\nXYc$\n",
+    "status": 0
+   },
+   {
+    "out": "a^Hab$\n_^Hc$\nx y^I1$\na^HXb^HYc$\n",
+    "status": 0
+   },
+   {
+    "out": "ab$\nc$\nx y     1$\nXYc$\n",
+    "status": 0
+   },
+   {
+    "out": "a^Hab$\n_^Hc$\nx y     1$\na^HXb^HYc$\n",
+    "status": 0
+   },
+   {
+    "out": "col: bad usage\nTry 'col --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "col: invalid option -- 'z'\nTry 'col --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "a$\n$\n$\nb$\n",
+    "status": 0
+   },
+   {
+    "out": "a^I b$\n",
+    "status": 0
+   },
+   {
+    "out": "X M-fM-^\\M-,$\n",
+    "status": 0
+   },
+   {
+    "out": "日本\n",
+    "status": 0
+   },
+   {
+    "out": "a^Ib  c d^I       e$\n^Ix$\n    y$\n",
+    "status": 0
+   },
+   {
+    "out": "adef\n",
+    "status": 0
+   },
+   {
+    "out": "ab\n",
+    "status": 0
+   },
+   {
+    "out": "colrm: first argument: 'a'\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "zgrep and the like",
+  "setup": "cd /home/student; umask 022; seq 20 > n; cp n n2; gzip n; bzip2 n2; printf \"one\\ntwo\\n\" > t; gzip t; printf \"one\\n2\\n\" > t2; gzip t2; printf \"one\\nx\\n\" > pl; printf \"1\\n1\\n\" > u; xz u; chown student:student *",
+  "ignore": [
+   [
+    "\n+gzip: stdout: Broken pipe",
+    ""
+   ]
+  ],
+  "lines": [
+   "zgrep 1 n.gz | head -2",
+   "zgrep -c 1 n.gz",
+   "zgrep one t.gz t2.gz",
+   "zgrep -n one t.gz",
+   "zgrep -i ONE pl",
+   "zgrep one pl t.gz",
+   "zgrep zzz t.gz",
+   "zgrep",
+   "zgrep a < /dev/null",
+   "zgrep one nosuch.gz",
+   "zgrep one nosuch",
+   "zgrep -l one t.gz t2.gz pl",
+   "zgrep -h one t.gz t2.gz",
+   "zgrep -v one t.gz",
+   "zgrep -e one t.gz",
+   "zcat t.gz | zgrep one",
+   "zgrep -E \"^t\" t.gz t2.gz",
+   "zgrep -w -A1 one t.gz",
+   "zegrep \"one|two\" t.gz",
+   "zfgrep one t.gz",
+   "bzgrep 1 n2.bz2 | tail -1",
+   "xzgrep 1 u.xz",
+   "zgrep -r one .",
+   "zgrep one .",
+   "zdiff t.gz t2.gz",
+   "zdiff t.gz",
+   "zdiff",
+   "zcmp t.gz t2.gz",
+   "zcat t.gz pl",
+   "zcat < /dev/null",
+   "zcat nosuch",
+   "zcat -f pl",
+   "bzcat n2.bz2 | head -2",
+   "xzcat u.xz",
+   "zgrep --version | head -1",
+   "bzgrep one nosuch.bz2",
+   "xzgrep one nosuch.xz",
+   "xzdiff u.xz u.xz",
+   "zgrep -q one t.gz; echo $?",
+   "zgrep -s one no.gz",
+   "xzgrep one t.gz",
+   "zmore t.gz | cat",
+   "zless t.gz | cat",
+   "zgrep one no t.gz"
+  ],
+  "real": [
+   {
+    "out": "1\n10\n",
+    "status": 0
+   },
+   {
+    "out": "11\n",
+    "status": 0
+   },
+   {
+    "out": "t.gz:one\nt2.gz:one\n",
+    "status": 0
+   },
+   {
+    "out": "1:one\n",
+    "status": 0
+   },
+   {
+    "out": "one\n",
+    "status": 0
+   },
+   {
+    "out": "pl:one\nt.gz:one\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "/usr/bin/zgrep: 188: 1: missing pattern; try `/usr/bin/zgrep --help' for help\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "gzip: nosuch.gz: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "gzip: nosuch.gz: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "t.gz\nt2.gz\npl\n",
+    "status": 0
+   },
+   {
+    "out": "one\none\n",
+    "status": 0
+   },
+   {
+    "out": "two\n",
+    "status": 0
+   },
+   {
+    "out": "one\n",
+    "status": 0
+   },
+   {
+    "out": "one\n",
+    "status": 0
+   },
+   {
+    "out": "t.gz:two\n",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo\n",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo\n",
+    "status": 0
+   },
+   {
+    "out": "one\n",
+    "status": 0
+   },
+   {
+    "out": "19\n",
+    "status": 0
+   },
+   {
+    "out": "1\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/zgrep: -r: option not supported\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "2c2\n< two\n---\n> 2\n",
+    "status": 1
+   },
+   {
+    "out": "diff: t: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "/usr/bin/zdiff: missing operand\n",
+    "status": 2
+   },
+   {
+    "out": "/dev/fd/5 - differ: byte 5, line 2\n",
+    "status": 1
+   },
+   {
+    "out": "one\ntwo\n\ngzip: pl: not in gzip format\n",
+    "status": 1
+   },
+   {
+    "out": "\ngzip: stdin: unexpected end of file\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: nosuch.gz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "one\nx\n",
+    "status": 0
+   },
+   {
+    "out": "1\n2\n",
+    "status": 0
+   },
+   {
+    "out": "1\n1\n",
+    "status": 0
+   },
+   {
+    "out": "zgrep (gzip) 1.12\n",
+    "status": 0
+   },
+   {
+    "out": "bzip2: Can't open input file nosuch.bz2: No such file or directory.\n",
+    "status": 1
+   },
+   {
+    "out": "xz: nosuch.xz: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: no.gz: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "one\n",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo\n",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: no.gz: No such file or directory\nt.gz:one\n",
+    "status": 2
+   }
+  ]
+ },
+ {
+  "name": "tar: where --exclude stands",
+  "setup": "cd /home/student; umask 022; mkdir -p app/cache; echo a > app/a; echo c > app/cache/c; touch -d 2020-01-01 app/a app/cache/c app/cache app; chown -R student:student .",
+  "lines": [
+   "tar czf x.tgz app --exclude=app/cache; echo $?; tar tf x.tgz | sort",
+   "tar cf x.tar app --exclude app/cache --exclude=b",
+   "tar cf x.tar --exclude=app/cache app; tar tf x.tar",
+   "tar -c -f x.tar app --exclude-from=nosuch",
+   "echo app/a > ex; tar cf x.tar app -X ex; tar tf x.tar | sort",
+   "tar cf x.tar -X ex app;  tar tf x.tar | sort",
+   "tar cf x.tar --exclude=nosuch app; echo $?",
+   "tar tf x.tar app --exclude=app/cache",
+   "tar cf z.tar --exclude=x",
+   "tar cf z.tar app -C . --exclude=x",
+   "tar cf z.tar none --exclude=x",
+   "ls app > list; tar cf l.tar -C app -T list; tar tf l.tar | sort",
+   "tar xf x.tar app/cache --keep-newer-files",
+   "touch -d 2010-01-01 app/cache/c; tar xf x.tar app/cache --keep-newer-files; ls -l --time-style=+%Y app/cache"
+  ],
+  "real": [
+   {
+    "out": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --exclude ‘app/cache’ has no effect\ntar: Exiting with failure status due to previous errors\n2\napp/\napp/a\napp/cache/\napp/cache/c\n",
+    "status": 0
+   },
+   {
+    "out": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --exclude ‘app/cache’ has no effect\ntar: --exclude ‘b’ has no effect\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "app/\napp/a\n",
+    "status": 0
+   },
+   {
+    "out": "tar: nosuch: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --exclude-from ‘ex’ has no effect\ntar: Exiting with failure status due to previous errors\napp/\napp/a\napp/cache/\napp/cache/c\n",
+    "status": 0
+   },
+   {
+    "out": "app/\napp/cache/\napp/cache/c\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "app/\napp/a\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Cowardly refusing to create an empty archive\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: -C ‘.’ has no effect\ntar: --exclude ‘x’ has no effect\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "tar: none: Cannot stat: No such file or directory\ntar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --exclude ‘x’ has no effect\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "a\ncache/\ncache/c\n",
+    "status": 0
+   },
+   {
+    "out": "tar: app/cache: Unexpected inconsistency when making directory\ntar: Current ‘app/cache/c’ is newer or same age\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "tar: app/cache: Unexpected inconsistency when making directory\ntar: Exiting with failure status due to previous errors\ntotal 4\n-rw-r--r-- 1 student student 2 2020 c\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "tar d",
+  "setup": "cd /home/student; umask 022; mkdir -p app/cache; echo a > app/a; echo c > app/cache/c; touch -d 2020-01-01 app/a app/cache/c app/cache app; chown -R student:student .",
+  "lines": [
+   "tar cf v.tar app; echo change > app/a; tar df v.tar",
+   "tar dvf v.tar app/a",
+   "touch -d 2020-01-01 app/a; tar df v.tar",
+   "printf \"b\\n\" > app/a; touch -d 2020-01-01 app/a; tar df v.tar",
+   "chmod 600 app/cache/c; tar df v.tar | sort",
+   "ln -s /etc app/l; tar cf m.tar app; rm app/l; tar df m.tar",
+   "rm -r app/cache; tar df v.tar 2>&1 | sort"
+  ],
+  "real": [
+   {
+    "out": "app/a: Mod time differs\napp/a: Size differs\n",
+    "status": 1
+   },
+   {
+    "out": "app/a\napp/a: Mod time differs\napp/a: Size differs\n",
+    "status": 1
+   },
+   {
+    "out": "app/a: Size differs\n",
+    "status": 1
+   },
+   {
+    "out": "app/a: Contents differ\n",
+    "status": 1
+   },
+   {
+    "out": "app/a: Contents differ\napp/cache/c: Mode differs\n",
+    "status": 0
+   },
+   {
+    "out": "tar: app/l: Warning: Cannot readlink: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "app/a: Contents differ\ntar: app/cache/c: Warning: Cannot stat: No such file or directory\ntar: app/cache: Warning: Cannot stat: No such file or directory\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "bytes through pipes and files",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "printf \"あ\" | iconv -t UTF-16 | od -An -tx1",
+   "printf \"é\" | iconv -t ISO-8859-1 | od -An -tx1",
+   "printf \"日\" | iconv -t UTF-16BE | od -An -tx1",
+   "printf \"é\" | iconv -t ISO-8859-1 > l; od -An -tx1 l; iconv -f ISO-8859-1 l; echo; wc -c l",
+   "head -c 3000000 /dev/zero > big; ls -l big; wc -c < big",
+   "dd if=/dev/zero bs=1M count=8 status=none | tr \"\\0\" L > f; ls -l f; head -c 3 f; rm f",
+   "head -c 3000000 /dev/zero | wc -c",
+   "printf \"\\xe3\" > g; printf \"\\x81\\x82\\n\" >> g; cat g; wc -m g; wc -c g",
+   "printf \"\\xe9t\\xe9\\n\" > l1; od -c l1; grep t l1; wc l1; cat -v l1",
+   "dd if=/dev/zero of=z bs=1M count=3 status=none; wc -c < z; cat z | wc -c; echo x >> z; tail -c 2 z; wc -c z; rm z",
+   "x=$(printf \"\\xe3\"); y=$(printf \"\\x81\\x82\"); echo \"$x$y\"",
+   "printf \"é\\n\" > e; wc -c e; file e; od -An -tx1 e",
+   "echo あ | dd bs=1 count=2 status=none | od -An -tx1",
+   "printf \"あ\" | xxd; printf \"あ\\xff\" | xxd; echo 82a0 | xxd -r -p | iconv -f SJIS; echo",
+   "printf \"あいう\" | { head -c 3; echo; cat; echo; }",
+   "printf \"\\xff\\xfe\" | base64; echo //4= | base64 -d | od -An -tx1",
+   "printf \"\\xe9\" | tr \"\\351\" x; echo",
+   "touch $'a\\xe9'; ls -Q | cat; rm a*",
+   "sed 's/t/\\xe9/' l1 | od -An -tx1",
+   "printf \"\\x82\\xa0\" | sha256sum",
+   "printf \"\\xff\" | wc -m"
+  ],
+  "real": [
+   {
+    "out": " ff fe 42 30\n",
+    "status": 0
+   },
+   {
+    "out": " e9\n",
+    "status": 0
+   },
+   {
+    "out": " 65 e5\n",
+    "status": 0
+   },
+   {
+    "out": " e9\né\n1 l\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 3000000 DATE big\n3000000\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 8388608 DATE f\nLLL",
+    "status": 0
+   },
+   {
+    "out": "3000000\n",
+    "status": 0
+   },
+   {
+    "out": "あ\n2 g\n4 g\n",
+    "status": 0
+   },
+   {
+    "out": "0000000 351   t 351  \\n\n0000004\ngrep: l1: binary file matches\n1 1 4 l1\nM-itM-i\n",
+    "status": 0
+   },
+   {
+    "out": "3145728\n3145728\nx\n3145730 z\n",
+    "status": 0
+   },
+   {
+    "out": "あ\n",
+    "status": 0
+   },
+   {
+    "out": "3 e\ne: Unicode text, UTF-8 text\n c3 a9 0a\n",
+    "status": 0
+   },
+   {
+    "out": " e3 81\n",
+    "status": 0
+   },
+   {
+    "out": "00000000: e381 82                                  ...\n00000000: e381 82ff                                ....\nあ\n",
+    "status": 0
+   },
+   {
+    "out": "あ\nいう\n",
+    "status": 0
+   },
+   {
+    "out": "//4=\n ff fe\n",
+    "status": 0
+   },
+   {
+    "out": "x\n",
+    "status": 0
+   },
+   {
+    "out": "\"a\\351\"\n\"big\"\n\"e\"\n\"g\"\n\"l\"\n\"l1\"\n",
+    "status": 0
+   },
+   {
+    "out": " e9 e9 e9 0a\n",
+    "status": 0
+   },
+   {
+    "out": "73170355cd1bc70b8cacb33a972fbdbafc98b9db122d8c9176dba98bfd6c8d09  -\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "file: codes and pictures",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "printf '\\x89PNG\\r\\n\\x1a\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\x10\\0\\0\\0\\x10\\x08\\x02\\0\\0\\0\\x90\\x91\\x68\\x36' > a.png; file a.png; file -i a.png",
+   "printf \"\\xef\\xbb\\xbfあ\\n\" > bom; file bom; file -i bom; wc -m bom; cat -A bom",
+   "printf \"\\xef\\xbb\\xbfabc\" > bom; file bom",
+   "printf \"あいう\\n\" | iconv -t SHIFT_JIS > b; file b; file -i b; file -b --mime-encoding b",
+   "printf \"あいう\\r\\n\" | iconv -t EUC-JP > c; file c; file -i c",
+   "printf \"あいう\\n\" | iconv -t UTF-16 > d; file d; file -i d; cat d | wc -c",
+   "printf \"GIF89a\\x01\\0\\x02\\0abc\" > g; file g; file -i g",
+   "printf \"a\\0b\" > n; file n; file -i n",
+   "printf \"日本\\n\" | iconv -t ISO-2022-JP > j; file j; file -i j",
+   "printf \"\\xe9t\\xe9\\n\" > l; file l; file -i l",
+   "head -c 1000 /dev/urandom > r; file r; file -i r"
+  ],
+  "real": [
+   {
+    "out": "a.png: PNG image data, 16 x 16, 8-bit/color RGB, non-interlaced\na.png: image/png; charset=binary\n",
+    "status": 0
+   },
+   {
+    "out": "bom: Unicode text, UTF-8 (with BOM) text\nbom: text/plain; charset=utf-8\n3 bom\nM-oM-;M-?M-cM-^AM-^B$\n",
+    "status": 0
+   },
+   {
+    "out": "bom: Unicode text, UTF-8 (with BOM) text, with no line terminators\n",
+    "status": 0
+   },
+   {
+    "out": "b: Non-ISO extended-ASCII text\nb: text/plain; charset=unknown-8bit\nunknown-8bit\n",
+    "status": 0
+   },
+   {
+    "out": "c: ISO-8859 text, with CRLF line terminators\nc: text/plain; charset=iso-8859-1\n",
+    "status": 0
+   },
+   {
+    "out": "d: Unicode text, UTF-16, little-endian text\nd: text/plain; charset=utf-16le\n10\n",
+    "status": 0
+   },
+   {
+    "out": "g: GIF image data, version 89a, 1 x 2\ng: image/gif; charset=binary\n",
+    "status": 0
+   },
+   {
+    "out": "n: data\nn: application/octet-stream; charset=binary\n",
+    "status": 0
+   },
+   {
+    "out": "j: ASCII text, with escape sequences\nj: text/plain; charset=us-ascii\n",
+    "status": 0
+   },
+   {
+    "out": "l: ISO-8859 text\nl: text/plain; charset=iso-8859-1\n",
+    "status": 0
+   },
+   {
+    "out": "r: data\nr: application/octet-stream; charset=binary\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "iconv //TRANSLIT",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "printf \"日①～−\\n\" | iconv -t SHIFT_JIS//TRANSLIT | iconv -f SHIFT_JIS",
+   "printf \"日①…“a”‘b’—–©®™éüß€½№ⅢⅳÅ㈱㌔㍻⑳→★ﾊﾝｶｸＡ１　.\\n\" | iconv -t SHIFT_JIS//TRANSLIT | iconv -f SHIFT_JIS",
+   "printf \"日①…“a”‘b’—–©®™éüß€½№ⅢⅳÅ㈱㌔㍻⑳→★ﾊﾝｶｸＡ１　«»×÷°.\\n\" | iconv -t ASCII//TRANSLIT",
+   "printf \"é①…“a”—©™€½ßÅ→\\n\" | iconv -t ISO-8859-1//TRANSLIT | iconv -f ISO-8859-1",
+   "printf \"日①\\n\" | iconv -t SHIFT_JIS | iconv -f SHIFT_JIS",
+   "printf \"日①\\n\" | iconv -c -t SHIFT_JIS | iconv -f SHIFT_JIS",
+   "echo あ > x; iconv -f UTF-8 -t SHIFT_JIS -o x x; od -An -tx1 x; iconv -f SHIFT_JIS -t UTF-8 x",
+   "iconv x"
+  ],
+  "real": [
+   {
+    "out": "日(1)‾−\n",
+    "status": 0
+   },
+   {
+    "out": "日(1)…“a”‘b’---(C)(R)(TM)eussEUR 1/2 NoIIIivA(株)キロ平成(20)→★ﾊﾝｶｸＡ１　.\n",
+    "status": 0
+   },
+   {
+    "out": "?(1)...\"a\"'b'---(C)(R)(TM)eussEUR 1/2 NoIIIivA???(20)->?????A1 <<>>x/?.\n",
+    "status": 0
+   },
+   {
+    "out": "é(1)...\"a\"--©(TM)EUR½ßÅ->\n",
+    "status": 0
+   },
+   {
+    "out": "iconv: illegal input sequence at position 3\n日",
+    "status": 0
+   },
+   {
+    "out": "日\n",
+    "status": 0
+   },
+   {
+    "out": " 82 a0 0a\nあ\n",
+    "status": 0
+   },
+   {
+    "out": "iconv: illegal input sequence at position 0\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "sort by the locale",
+  "setup": "locale-gen en_US.UTF-8 ja_JP.UTF-8 > /dev/null 2>&1; cd /home/student; umask 022; ",
+  "lines": [
+   "printf 'あ\\nア\\nｱ\\n亜\\n日\\n一\\nA\\na\\né\\nZ\\nｚ\\nばら\\nはら\\nー\\nfile_1\\nfile-1\\nfile1\\n$x\\n\"q\"\\n10\\n9\\n' > w; sort w; sort -r w | head -3",
+   "LC_ALL=en_US.UTF-8 sort w",
+   "LC_ALL=ja_JP.UTF-8 sort w",
+   "printf \"b\\nB\\na\\nA\\n\" | LC_ALL=en_US.UTF-8 sort",
+   "printf \"b\\nB\\na\\nA\\n\" | LC_ALL=en_US.UTF-8 sort -f",
+   "printf \"b\\nB\\na\\nA\\n\" | LC_ALL=en_US.UTF-8 sort -u",
+   "mkdir d; cd d; touch b B a A .z _c 1; export LC_ALL=en_US.UTF-8; ls; ls -a; echo *",
+   "printf \"a\\nA\\nb\\n\" > 1; printf \"A\\nb\\n\" > a; comm 1 a; join 1 a",
+   "unset LC_ALL",
+   "ls"
+  ],
+  "real": [
+   {
+    "out": "\"q\"\n$x\n10\n9\nA\nZ\na\nfile-1\nfile1\nfile_1\né\nあ\nはら\nばら\nア\nー\n一\n亜\n日\nｚ\nｱ\nｱ\nｚ\n日\n",
+    "status": 0
+   },
+   {
+    "out": "ー\n$x\n10\n9\na\nA\né\nfile-1\nfile_1\nfile1\n\"q\"\nｚ\nZ\nあ\nア\nｱ\nはら\nばら\n一\n亜\n日\n",
+    "status": 0
+   },
+   {
+    "out": "\"q\"\n$x\n10\n9\nA\nZ\na\nfile-1\nfile1\nfile_1\nｱ\nー\nｚ\nあ\nはら\nばら\nア\n亜\n一\n日\né\n",
+    "status": 0
+   },
+   {
+    "out": "a\nA\nb\nB\n",
+    "status": 0
+   },
+   {
+    "out": "a\nA\nb\nB\n",
+    "status": 0
+   },
+   {
+    "out": "a\nA\nb\nB\n",
+    "status": 0
+   },
+   {
+    "out": "1  a  A  b  B  _c\n.  ..  1  a  A  b  B  _c  .z\n1 a A b B _c\n",
+    "status": 0
+   },
+   {
+    "out": "a\n\t\tA\n\t\tb\nA\nb\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "1  A  B  _c  a  b\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "files without an owner",
+  "setup": "cd /home/student; umask 022; umask 022; touch o p; chown 1101:1102 o; chown 12:student p",
+  "lines": [
+   "ls -l",
+   "ls -ln",
+   "stat -c \"%U %G %u\" o",
+   "stat o | grep \"^Access: (0\""
+  ],
+  "real": [
+   {
+    "out": "total 0\n-rw-r--r-- 1 1101    1102 0 DATE o\n-rw-r--r-- 1   12 student 0 DATE p\n",
+    "status": 0
+   },
+   {
+    "out": "total 0\n-rw-r--r-- 1 1101 1102 0 DATE o\n-rw-r--r-- 1   12 1000 0 DATE p\n",
+    "status": 0
+   },
+   {
+    "out": "UNKNOWN UNKNOWN 1101\n",
+    "status": 0
+   },
+   {
+    "out": "Access: (0644/-rw-r--r--)  Uid: ( 1101/ UNKNOWN)   Gid: ( 1102/ UNKNOWN)\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "a sticky directory and another's file",
+  "setup": "cd /home/student; umask 022; mkdir -m 1777 /tmp/st; echo a > /tmp/st/f; chmod 666 /tmp/st/f; chown daemon /tmp/st/f",
+  "ignore": [
+   [
+    "sed[A-Za-z0-9]{6}\\b",
+    "sedXXXXXX"
+   ]
+  ],
+  "lines": [
+   "cd /tmp/st; echo x >> f",
+   "echo y | tee -a f",
+   "echo z > f",
+   "dd if=/dev/null of=f",
+   "truncate -s 0 f",
+   "cp /etc/hostname f; touch f; cat f",
+   "sed -i s/p/q/ f",
+   "printf q | sort -o f",
+   "tar cf f /etc/hostname 2>&1 | head -1",
+   "echo mine > m; echo more >> m; cat m",
+   "rm f",
+   "sudo bash -c \"echo r >> f\"",
+   "echo a > ~/mine; cd ~; ls -ld /tmp/st"
+  ],
+  "real": [
+   {
+    "out": "bash: f: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "tee: f: Permission denied\ny\n",
+    "status": 1
+   },
+   {
+    "out": "bash: f: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "dd: failed to open 'f': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "truncate: cannot open 'f' for writing: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   },
+   {
+    "out": "sed: cannot rename ./sedXXXXXX: Operation not permitted\n",
+    "status": 4
+   },
+   {
+    "out": "sort: open failed: f: Permission denied\n",
+    "status": 2
+   },
+   {
+    "out": "tar: f: Cannot open: Permission denied\n",
+    "status": 0
+   },
+   {
+    "out": "mine\nmore\n",
+    "status": 0
+   },
+   {
+    "out": "rm: cannot remove 'f': Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "out": "bash: line 1: f: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "drwxrwxrwt 2 root root 4096 DATE /tmp/st\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "set-user-ID programs",
+  "setup": "mkdir /tmp/t; cd /tmp/t; cp /usr/bin/id rid; cp /usr/bin/whoami who; cp /bin/bash sb; chmod 4755 rid who sb",
+  "ignore": [
+   [
+    "groups=\\S+",
+    "groups=G"
+   ]
+  ],
+  "lines": [
+   "/tmp/t/rid",
+   "/tmp/t/rid -u; /tmp/t/rid -ru; /tmp/t/rid -un; /tmp/t/rid student",
+   "/tmp/t/who",
+   "/tmp/t/sb -c id; /tmp/t/sb -pc id; /tmp/t/sb -c whoami",
+   "ls -l /tmp/t | tail -n +2 | cut -c1-24"
+  ],
+  "real": [
+   {
+    "out": "uid=1000(student) gid=1000(student) euid=0(root) groups=G\n",
+    "status": 0
+   },
+   {
+    "out": "0\n1000\nroot\nuid=1000(student) gid=1000(student) groups=G\n",
+    "status": 0
+   },
+   {
+    "out": "root\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1000(student) gid=1000(student) groups=G\nuid=1000(student) gid=1000(student) euid=0(root) groups=G\nstudent\n",
+    "status": 0
+   },
+   {
+    "out": "-rwsr-xr-x 1 root root\n-rwsr-xr-x 1 root root 1\n-rwsr-xr-x 1 root root\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "visudo -c: where it is wrong",
+  "user": "root",
+  "cwd": "/root",
+  "lines": [
+   "printf '%s\\n' 'taro ALL=(ALL /usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL (root) /usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'ito ALL (root) /usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(root) systemctl restart cron' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) NOPASSWD /usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL:ALL ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=ALL)' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL)' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL==(ALL) ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) ALL ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro, ALL=(ALL) ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) /usr/bin/id,' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) /usr/bin/id /usr/bin/ls' > bad; visudo -cf bad",
+   "printf '%s\\n' '%wheel ALL=(ALL) ALL)' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) NOPASWD: ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) NOPASSWD: ALL,' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=()ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'Defaults foo' > bad; visudo -cf bad",
+   "printf '%s\\n' 'Defaults env_rest' > bad; visudo -cf bad",
+   "printf '%s\\n' 'Defaults timestamp_timeout=abc' > bad; visudo -cf bad",
+   "printf '%s\\n' 'User_Alias ops = a, b' > bad; visudo -cf bad",
+   "printf '%s\\n' 'User_Alias OPS a, b' > bad; visudo -cf bad",
+   "printf '%s\\n' 'User_Alias OPS = ' > bad; visudo -cf bad",
+   "printf '%s\\n' 'Cmnd_Alias X = ls' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) /usr/bin/id : ' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=[ALL] ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL = (root) nopasswd: ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL)NOPASSWD:ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' '=ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) \"/usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro All=(ALL) all' > bad; visudo -cf bad",
+   "printf '%s\\n' 'あ ALL=(ALL) ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL ) ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL ALL)' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(root /usr/bin/id)' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(root,/usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL (ALL) ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL:ALL' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL/usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL= /usr/bin/id (ALL)' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) usr/bin/id' > bad; visudo -cf bad",
+   "printf '%s\\n' 'taro ALL=(ALL) ./x' > bad; visudo -cf bad",
+   "echo \"OPS X=/bin/ls\" > w; visudo -cf w",
+   "echo \"User_Alias OPS=a\" > w; visudo -cf w",
+   "echo \"a ALL=(BOSS) /bin/ls, LS\" > w; visudo -cf w",
+   "echo \"Host_Alias A=x:B=y\" > w; visudo -cf w",
+   "visudo -cf nosuch",
+   "cp /etc/sudoers.d/student x; visudo -cf ./x"
+  ],
+  "real": [
+   {
+    "out": "bad:1:26: syntax error\ntaro ALL=(ALL /usr/bin/id\n                         ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:10: syntax error\ntaro ALL (root) /usr/bin/id\n         ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:9: syntax error\nito ALL (root) /usr/bin/id\n        ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:17: expected a fully-qualified path name\ntaro ALL=(root) systemctl restart cron\n                ^~~~~~~~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:36: syntax error\ntaro ALL=(ALL) NOPASSWD /usr/bin/id\n                                   ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:19: syntax error\ntaro ALL=(ALL:ALL ALL\n                  ^~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:13: syntax error\ntaro ALL=ALL)\n            ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:9: syntax error\ntaro ALL\n        ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:5: syntax error\ntaro\n    ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:10: syntax error\ntaro ALL=\n         ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:15: syntax error\ntaro ALL=(ALL)\n              ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:10: syntax error\ntaro ALL==(ALL) ALL\n         ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:20: syntax error\ntaro ALL=(ALL) ALL ALL\n                   ^~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:10: syntax error\ntaro, ALL=(ALL) ALL\n         ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:28: syntax error\ntaro ALL=(ALL) /usr/bin/id,\n                           ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "bad:1:21: syntax error\n%wheel ALL=(ALL) ALL)\n                    ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:28: syntax error\ntaro ALL=(ALL) NOPASWD: ALL\n                           ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:30: syntax error\ntaro ALL=(ALL) NOPASSWD: ALL,\n                             ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "bad:1:13: unknown defaults entry \"foo\"\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:18: unknown defaults entry \"env_rest\"\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:28: value \"abc\" is invalid for option \"timestamp_timeout\"\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:12: syntax error\nUser_Alias ops = a, b\n           ^~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:16: syntax error\nUser_Alias OPS a, b\n               ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:18: syntax error\nUser_Alias OPS =\n                 ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:16: expected a fully-qualified path name\nCmnd_Alias X = ls\n               ^~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:30: syntax error\ntaro ALL=(ALL) /usr/bin/id :\n                             ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:10: expected a fully-qualified path name\ntaro ALL=[ALL] ALL\n         ^~~~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:19: expected a fully-qualified path name\ntaro ALL = (root) nopasswd: ALL\n                  ^~~~~~~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "bad:1:1: syntax error\n=ALL\n^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:28: unexpected line break in string\ntaro ALL=(ALL) \"/usr/bin/id\n                           ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:16: expected a fully-qualified path name\ntaro All=(ALL) all\n               ^~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "bad:1:15: syntax error\ntaro ALL=(ALL ALL\n              ^~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "bad:1:15: syntax error\ntaro ALL=(ALL ALL)\n              ^~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:28: syntax error\ntaro ALL=(root /usr/bin/id)\n                           ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:27: syntax error\ntaro ALL=(root,/usr/bin/id\n                          ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:10: syntax error\ntaro ALL (ALL) ALL\n         ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:9: syntax error\ntaro ALL:ALL\n        ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:20: syntax error\ntaro ALL/usr/bin/id\n                   ^\n",
+    "status": 1
+   },
+   {
+    "out": "bad: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "bad:1:16: expected a fully-qualified path name\ntaro ALL=(ALL) usr/bin/id\n               ^~~~~~~~~~\n",
+    "status": 1
+   },
+   {
+    "out": "bad:1:16: expected a fully-qualified path name\ntaro ALL=(ALL) ./x\n               ^~~\n",
+    "status": 1
+   },
+   {
+    "out": "w:1:14: User_Alias \"OPS\" referenced but not defined\nw:1:14: Host_Alias \"X\" referenced but not defined\nw: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: w:1:12: unused User_Alias \"OPS\"\nw: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "w:1:25: Runas_Alias \"BOSS\" referenced but not defined\nw:1:25: Cmnd_Alias \"LS\" referenced but not defined\nw: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: w:1:12: unused Host_Alias \"A\"\nWarning: w:1:16: unused Host_Alias \"B\"\nw: parsed OK\n",
+    "status": 0
+   },
+   {
+    "out": "visudo: unable to open nosuch: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "./x: parsed OK\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "pwck, grpck, vipw",
+  "setup": "cp /etc/passwd- /tmp/p 2>/dev/null; cd /home/student; umask 022; ",
+  "lines": [
+   "/usr/sbin/pwck",
+   "/usr/sbin/vipw",
+   "/usr/sbin/grpck",
+   "sudo pwck -s; echo $?",
+   "sudo pwck -q",
+   "sudo pwck -z",
+   "sudo grpck; echo $?",
+   "sudo bash -c \"echo g1:x:5000:none >> /etc/group\"; sudo grpck -r; sudo sed -i \"/^g1/d\" /etc/group",
+   "echo \"x1:x:5000:5000::/home/x1:/bin/nosh\" | sudo tee -a /etc/passwd > /dev/null; sudo pwck -r | grep -v \"directory .* does not\"; sudo sed -i \"/^x1/d\" /etc/passwd",
+   "echo bad | sudo tee -a /etc/passwd > /dev/null; sudo pwck -r | grep -v \"directory .* does not\"; sudo sed -i \"/^bad/d\" /etc/passwd",
+   "sudo EDITOR=true vipw",
+   "sudo EDITOR=true vipw -s",
+   "sudo EDITOR=true vigr",
+   "sudo EDITOR=true vigr -s",
+   "sudo EDITOR=false vipw",
+   "printf \"#!/bin/sh\\nsed -i s/Student/S2/ \\$1\\n\" > ed.sh; chmod +x ed.sh; sudo EDITOR=/home/student/ed.sh vipw; grep -c S2 /etc/passwd; sudo sed -i s/S2/Student/ /etc/passwd",
+   "/usr/sbin/vipw -h"
+  ],
+  "real": [
+   {
+    "out": "pwck: Permission denied.\npwck: cannot lock /etc/passwd; try again later.\n",
+    "status": 4
+   },
+   {
+    "out": "vipw: Permission denied.\nvipw: Couldn't lock file: Permission denied\nvipw: /etc/passwd is unchanged\n",
+    "status": 5
+   },
+   {
+    "out": "grpck: Permission denied.\ngrpck: cannot lock /etc/group; try again later.\n",
+    "status": 4
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "pwck: invalid option -- 'z'\npwck: invalid option -- 'z'\nUsage: pwck [options] [passwd [shadow]]\n\nOptions:\n  -b, --badname                 allow bad names\n  -h, --help                    display this help message and exit\n  -q, --quiet                   report errors only\n  -r, --read-only               display errors and warnings\n                                but do not change files\n  -R, --root CHROOT_DIR         directory to chroot into\n  -s, --sort                    sort entries by UID\n\n",
+    "status": 1
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "group g1: no user none\ndelete member 'none'? No\nno matching group file entry in /etc/gshadow\nadd group 'g1' in /etc/gshadow? No\ngrpck: no changes\n",
+    "status": 0
+   },
+   {
+    "out": "user 'x1': no group 5000\nuser 'x1': program '/bin/nosh' does not exist\nno matching password file entry in /etc/shadow\nadd user 'x1' in /etc/shadow? No\npwck: no changes\n",
+    "status": 0
+   },
+   {
+    "out": "invalid password file entry\ndelete line 'bad'? No\npwck: no changes\n",
+    "status": 0
+   },
+   {
+    "out": "vipw: /etc/passwd is unchanged\n",
+    "status": 0
+   },
+   {
+    "out": "vipw: /etc/shadow is unchanged\n",
+    "status": 0
+   },
+   {
+    "out": "vigr: /etc/group is unchanged\n",
+    "status": 0
+   },
+   {
+    "out": "vigr: /etc/gshadow is unchanged\n",
+    "status": 0
+   },
+   {
+    "out": "vipw: false returned with status 1\nvipw: /etc/passwd is unchanged\n",
+    "status": 1
+   },
+   {
+    "out": "bash: !/bin/sh\\nsed: event not found\n",
+    "status": 1
+   },
+   {
+    "out": "Usage: vipw [options]\n\nOptions:\n  -g, --group                   edit group database\n  -h, --help                    display this help message and exit\n  -p, --passwd                  edit passwd database\n  -q, --quiet                   quiet mode\n  -R, --root CHROOT_DIR         directory to chroot into\n  -s, --shadow                  edit shadow or gshadow database\n\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "update-alternatives",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "update-alternatives --list editor",
+   "update-alternatives --display editor",
+   "update-alternatives --query pager",
+   "update-alternatives --list nosuch",
+   "update-alternatives",
+   "echo 2 | sudo update-alternatives --config editor",
+   "readlink -f /usr/bin/editor",
+   "echo 9 | sudo update-alternatives --config editor",
+   "echo | sudo update-alternatives --config editor",
+   "update-alternatives --display editor | head -4",
+   "sudo update-alternatives --set editor /bin/none",
+   "update-alternatives --set editor /bin/nano",
+   "sudo update-alternatives --set editor /bin/nano",
+   "sudo update-alternatives --auto editor",
+   "sudo update-alternatives --set editor /usr/bin/vim.basic; readlink /usr/bin/editor /etc/alternatives/editor",
+   "sudo update-alternatives --auto editor",
+   "sudo update-alternatives --install /usr/bin/hello hello /usr/bin/cat 10; hello --version | head -1; update-alternatives --display hello",
+   "sudo update-alternatives --remove hello /usr/bin/cat; ls /usr/bin/hello",
+   "update-alternatives --config awk < /dev/null; echo",
+   "update-alternatives --foo",
+   "update-alternatives --list",
+   "update-alternatives --display vi",
+   "update-alternatives --set editor",
+   "sudo update-alternatives --install /usr/bin/hi hi /bin/none 3",
+   "type editor vi",
+   "type emacs",
+   "ls -l /usr/bin/vi /usr/bin/editor | cut -d\" \" -f 1,3,4",
+   "dpkg -S /usr/bin/vim.basic"
+  ],
+  "real": [
+   {
+    "out": "/bin/nano\n/usr/bin/vim.basic\n",
+    "status": 0
+   },
+   {
+    "out": "editor - auto mode\n  link best version is /bin/nano\n  link currently points to /bin/nano\n  link editor is /usr/bin/editor\n  slave editor.1.gz is /usr/share/man/man1/editor.1.gz\n  slave editor.da.1.gz is /usr/share/man/da/man1/editor.1.gz\n  slave editor.de.1.gz is /usr/share/man/de/man1/editor.1.gz\n  slave editor.fr.1.gz is /usr/share/man/fr/man1/editor.1.gz\n  slave editor.it.1.gz is /usr/share/man/it/man1/editor.1.gz\n  slave editor.ja.1.gz is /usr/share/man/ja/man1/editor.1.gz\n  slave editor.pl.1.gz is /usr/share/man/pl/man1/editor.1.gz\n  slave editor.ru.1.gz is /usr/share/man/ru/man1/editor.1.gz\n  slave editor.tr.1.gz is /usr/share/man/tr/man1/editor.1.gz\n/bin/nano - priority 40\n  slave editor.1.gz: /usr/share/man/man1/nano.1.gz\n/usr/bin/vim.basic - priority 30\n  slave editor.1.gz: /usr/share/man/man1/vim.1.gz\n  slave editor.da.1.gz: /usr/share/man/da/man1/vim.1.gz\n  slave editor.de.1.gz: /usr/share/man/de/man1/vim.1.gz\n  slave editor.fr.1.gz: /usr/share/man/fr/man1/vim.1.gz\n  slave editor.it.1.gz: /usr/share/man/it/man1/vim.1.gz\n  slave editor.ja.1.gz: /usr/share/man/ja/man1/vim.1.gz\n  slave editor.pl.1.gz: /usr/share/man/pl/man1/vim.1.gz\n  slave editor.ru.1.gz: /usr/share/man/ru/man1/vim.1.gz\n  slave editor.tr.1.gz: /usr/share/man/tr/man1/vim.1.gz\n",
+    "status": 0
+   },
+   {
+    "out": "Name: pager\nLink: /usr/bin/pager\nSlaves:\n pager.1.gz /usr/share/man/man1/pager.1.gz\nStatus: auto\nBest: /usr/bin/less\nValue: /usr/bin/less\n\nAlternative: /bin/more\nPriority: 50\nSlaves:\n pager.1.gz /usr/share/man/man1/more.1.gz\n\nAlternative: /usr/bin/less\nPriority: 77\nSlaves:\n pager.1.gz /usr/share/man/man1/less.1.gz\n",
+    "status": 0
+   },
+   {
+    "out": "update-alternatives: error: no alternatives for nosuch\n",
+    "status": 2
+   },
+   {
+    "out": "update-alternatives: need --display, --query, --list, --get-selections, --config, --set, --set-selections, --install, --remove, --all, --remove-all or --auto\n\nUse 'update-alternatives --help' for program usage information.\n",
+    "status": 2
+   },
+   {
+    "out": "There are 2 choices for the alternative editor (providing /usr/bin/editor).\n\n  Selection    Path                Priority   Status\n------------------------------------------------------------\n* 0            /bin/nano            40        auto mode\n  1            /bin/nano            40        manual mode\n  2            /usr/bin/vim.basic   30        manual mode\n\nPress <enter> to keep the current choice[*], or type selection number: update-alternatives: using /usr/bin/vim.basic to provide /usr/bin/editor (editor) in manual mode\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/vim.basic\n",
+    "status": 0
+   },
+   {
+    "out": "There are 2 choices for the alternative editor (providing /usr/bin/editor).\n\n  Selection    Path                Priority   Status\n------------------------------------------------------------\n  0            /bin/nano            40        auto mode\n  1            /bin/nano            40        manual mode\n* 2            /usr/bin/vim.basic   30        manual mode\n\nPress <enter> to keep the current choice[*], or type selection number: There are 2 choices for the alternative editor (providing /usr/bin/editor).\n\n  Selection    Path                Priority   Status\n------------------------------------------------------------\n  0            /bin/nano            40        auto mode\n  1            /bin/nano            40        manual mode\n* 2            /usr/bin/vim.basic   30        manual mode\n\nPress <enter> to keep the current choice[*], or type selection number:",
+    "status": 0
+   },
+   {
+    "out": "There are 2 choices for the alternative editor (providing /usr/bin/editor).\n\n  Selection    Path                Priority   Status\n------------------------------------------------------------\n  0            /bin/nano            40        auto mode\n  1            /bin/nano            40        manual mode\n* 2            /usr/bin/vim.basic   30        manual mode\n\nPress <enter> to keep the current choice[*], or type selection number:",
+    "status": 0
+   },
+   {
+    "out": "editor - manual mode\n  link best version is /bin/nano\n  link currently points to /usr/bin/vim.basic\n  link editor is /usr/bin/editor\n",
+    "status": 0
+   },
+   {
+    "out": "update-alternatives: error: alternative /bin/none for editor not registered; not setting\n",
+    "status": 2
+   },
+   {
+    "out": "update-alternatives: using /bin/nano to provide /usr/bin/editor (editor) in manual mode\nupdate-alternatives: error: error creating symbolic link '/etc/alternatives/editor.dpkg-tmp': Permission denied\n",
+    "status": 2
+   },
+   {
+    "out": "update-alternatives: using /bin/nano to provide /usr/bin/editor (editor) in manual mode\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "update-alternatives: using /usr/bin/vim.basic to provide /usr/bin/editor (editor) in manual mode\n/etc/alternatives/editor\n/usr/bin/vim.basic\n",
+    "status": 0
+   },
+   {
+    "out": "update-alternatives: using /bin/nano to provide /usr/bin/editor (editor) in auto mode\n",
+    "status": 0
+   },
+   {
+    "out": "update-alternatives: using /usr/bin/cat to provide /usr/bin/hello (hello) in auto mode\ncat (GNU coreutils) 9.4\nhello - auto mode\n  link best version is /usr/bin/cat\n  link currently points to /usr/bin/cat\n  link hello is /usr/bin/hello\n/usr/bin/cat - priority 10\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access '/usr/bin/hello': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "There is 1 choice for the alternative awk (providing /usr/bin/awk).\n\n  Selection    Path            Priority   Status\n------------------------------------------------------------\n* 0            /usr/bin/mawk    5         auto mode\n  1            /usr/bin/mawk    5         manual mode\n\nPress <enter> to keep the current choice[*], or type selection number:\n",
+    "status": 0
+   },
+   {
+    "out": "update-alternatives: unknown option '--foo'\n\nUse 'update-alternatives --help' for program usage information.\n",
+    "status": 2
+   },
+   {
+    "out": "update-alternatives: --list needs <name>\n\nUse 'update-alternatives --help' for program usage information.\n",
+    "status": 2
+   },
+   {
+    "out": "vi - auto mode\n  link best version is /usr/bin/vim.basic\n  link currently points to /usr/bin/vim.basic\n  link vi is /usr/bin/vi\n  slave vi.1.gz is /usr/share/man/man1/vi.1.gz\n  slave vi.da.1.gz is /usr/share/man/da/man1/vi.1.gz\n  slave vi.de.1.gz is /usr/share/man/de/man1/vi.1.gz\n  slave vi.fr.1.gz is /usr/share/man/fr/man1/vi.1.gz\n  slave vi.it.1.gz is /usr/share/man/it/man1/vi.1.gz\n  slave vi.ja.1.gz is /usr/share/man/ja/man1/vi.1.gz\n  slave vi.pl.1.gz is /usr/share/man/pl/man1/vi.1.gz\n  slave vi.ru.1.gz is /usr/share/man/ru/man1/vi.1.gz\n  slave vi.tr.1.gz is /usr/share/man/tr/man1/vi.1.gz\n/usr/bin/vim.basic - priority 30\n  slave vi.1.gz: /usr/share/man/man1/vim.1.gz\n  slave vi.da.1.gz: /usr/share/man/da/man1/vim.1.gz\n  slave vi.de.1.gz: /usr/share/man/de/man1/vim.1.gz\n  slave vi.fr.1.gz: /usr/share/man/fr/man1/vim.1.gz\n  slave vi.it.1.gz: /usr/share/man/it/man1/vim.1.gz\n  slave vi.ja.1.gz: /usr/share/man/ja/man1/vim.1.gz\n  slave vi.pl.1.gz: /usr/share/man/pl/man1/vim.1.gz\n  slave vi.ru.1.gz: /usr/share/man/ru/man1/vim.1.gz\n  slave vi.tr.1.gz: /usr/share/man/tr/man1/vim.1.gz\n",
+    "status": 0
+   },
+   {
+    "out": "update-alternatives: --set needs <name> <path>\n\nUse 'update-alternatives --help' for program usage information.\n",
+    "status": 2
+   },
+   {
+    "out": "update-alternatives: error: alternative path /bin/none doesn't exist\n",
+    "status": 2
+   },
+   {
+    "out": "editor is /usr/bin/editor\nvi is /usr/bin/vi\n",
+    "status": 0
+   },
+   {
+    "out": "bash: type: emacs: not found\n",
+    "status": 1
+   },
+   {
+    "out": "lrwxrwxrwx root root\nlrwxrwxrwx root root\n",
+    "status": 0
+   },
+   {
+    "out": "vim: /usr/bin/vim.basic\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "licences",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "ls /usr/share/common-licenses",
+   "ls -l /usr/share/common-licenses | grep -o \"[A-Z]* ->.*\"",
+   "head -2 /usr/share/common-licenses/GPL",
+   "head -3 /usr/share/common-licenses/GPL-2 | tail -2",
+   "head -1 /usr/share/common-licenses/MPL-2.0",
+   "grep -m1 ^License: /usr/share/doc/coreutils/copyright"
+  ],
+  "real": [
+   {
+    "out": "Apache-2.0  CC0-1.0   GFDL-1.3  GPL-2  LGPL-2    MPL-1.1\nArtistic    GFDL      GPL       GPL-3  LGPL-2.1  MPL-2.0\nBSD         GFDL-1.2  GPL-1     LGPL   LGPL-3\n",
+    "status": 0
+   },
+   {
+    "out": "GFDL -> GFDL-1.3\nGPL -> GPL-3\nLGPL -> LGPL-3\n",
+    "status": 0
+   },
+   {
+    "out": "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n",
+    "status": 0
+   },
+   {
+    "out": "                       Version 2, June 1991\n\n",
+    "status": 0
+   },
+   {
+    "out": "Mozilla Public License Version 2.0\n",
+    "status": 0
+   },
+   {
+    "out": "License: GPL-3+\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "at: -f after the time",
+  "setup": "cd /home/student; umask 022; echo date > j; systemctl start atd",
+  "ignore": [
+   "job \\d+ at .*"
+  ],
+  "lines": [
+   "at 9:30 tomorrow -f j",
+   "at 9:30 -f j tomorrow",
+   "at now -1 hour",
+   "at now + 1 minute -f nosuch",
+   "atq | wc -l; atrm $(atq | cut -f1)"
+  ],
+  "real": [
+   {
+    "out": "warning: commands will be executed using /bin/sh\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "at: invalid option -- '1'\nUsage: at [-V] [-q x] [-f file] [-u username] [-mMlbv] timespec ...\n       at [-V] [-q x] [-f file] [-u username] [-mMlbv] -t time\n       at -c job ...\n       at [-V] -l [-o timeformat] [job ...]\n       atq [-V] [-q x] [-o timeformat] [job ...]\n       at [ -rd ] job ...\n       atrm [-V] job ...\n       batch\n",
+    "status": 1
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\nCannot open input file nosuch: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "2\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "vi opens a file where it was left",
+  "setup": "cd /home/student; umask 022; printf 'one\\ntwo\\nthree\\nfour\\nfive\\nsix\\n' > f; cp f g; chown student:student f g",
+  "ignore": [
+   "^\\t\\*.*"
+  ],
+  "lines": [
+   {
+    "run": "vi f > /dev/null 2>&1",
+    "type": [
+     "/five<Enter>:q<Enter>"
+    ]
+   },
+   {
+    "run": "vi f > /dev/null 2>&1",
+    "type": [
+     "x:wq<Enter>"
+    ]
+   },
+   "cat f",
+   {
+    "run": "vi +2 f > /dev/null 2>&1",
+    "type": [
+     "x:wq<Enter>"
+    ]
+   },
+   "cat f",
+   {
+    "run": "vi g > /dev/null 2>&1",
+    "type": [
+     "Gx:wq<Enter>"
+    ]
+   },
+   "head -c 3 f; rm f; printf 'a\\nb\\n' > f",
+   {
+    "run": "vi f > /dev/null 2>&1",
+    "type": [
+     "x:wq<Enter>"
+    ]
+   },
+   "cat f g",
+   "ls -a | grep vim",
+   "grep -A1 '^> ~/f' .viminfo",
+   "echo 'set number' > .vimrc",
+   {
+    "run": "vi g > /dev/null 2>&1",
+    "type": [
+     "x:wq<Enter>"
+    ]
+   },
+   "cat g"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo\nthree\nfour\nive\nsix\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "one\nwo\nthree\nfour\nive\nsix\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "one",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "a\n\none\ntwo\nthree\nfour\nfive\nix\n",
+    "status": 0
+   },
+   {
+    "out": ".viminfo\n",
+    "status": 0
+   },
+   {
+    "out": "> ~/f\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ne\ntwo\nthree\nfour\nfive\nix\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "vi keeps the bytes of an older code",
+  "setup": "cd /home/student; umask 022; ",
+  "lines": [
+   "printf '\\x82\\xa0\\x82\\xa2\\n' > s",
+   {
+    "run": "vi s > /dev/null 2>&1",
+    "type": [
+     "yyp:wq<Enter>"
+    ]
+   },
+   "od -An -tx1 s"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": " 82 a0 82 a2 0a 82 a0 82 a2 0a\n",
+    "status": 0
+   }
+  ]
+ }
+]

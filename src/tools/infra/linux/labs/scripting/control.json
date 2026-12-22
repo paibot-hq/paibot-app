@@ -1,0 +1,119 @@
+{
+  "demos": {
+    "loop": {
+      "title": "まず下見、それから本番",
+      "setup": "cd /home/student; touch cat.jpeg dog.jpeg 'sea side.jpeg'; chown student: *",
+      "tasks": [
+        {
+          "ask": "`.jpeg` を `.jpg` に変える命令を、`echo` を付けて下見しましょう。`for f in *.jpeg; do echo mv \"$f\" \"${f%.jpeg}.jpg\"; done` と打ちます。",
+          "hint": "記号が多いので、`do` と `done`、その前の `;` を忘れずに。",
+          "answer": "for f in *.jpeg; do echo mv \"$f\" \"${f%.jpeg}.jpg\"; done",
+          "check": {
+            "out": true
+          },
+          "done": "3回分の `mv` が見えました。まだ何も変わっていません。"
+        },
+        {
+          "ask": "よさそうです。`echo` を外して、本当に名前を変えましょう。",
+          "hint": "`↑` で前の行を呼び出し、`echo` だけを消します。",
+          "answer": "for f in *.jpeg; do mv \"$f\" \"${f%.jpeg}.jpg\"; done",
+          "check": {
+            "state": "cd /home/student; [ -e cat.jpg ] && [ -e dog.jpg ] && [ -e 'sea side.jpg' ] && [ ! -e cat.jpeg ] && [ ! -e 'sea side.jpeg' ]"
+          },
+          "done": "3枚とも変わりました。300枚でも、打つ行は同じです。"
+        }
+      ]
+    },
+    "test": {
+      "title": "あるか、ないか",
+      "setup": "cd /home/student; echo memo > memo.txt; mkdir box; chown -R student: memo.txt box",
+      "tasks": [
+        {
+          "ask": "`[ -f memo.txt ]` と打ってから、`echo $?` で結果を見ましょう。",
+          "hint": "2行に分けて打ちます。かっこの内側の空白に気をつけてください。",
+          "answer": [
+            "[ -f memo.txt ]",
+            "echo $?"
+          ],
+          "check": {
+            "ran": "echo\\s+\\$\\?",
+            "out": true
+          },
+          "done": "0は「成り立つ」です。`[` は画面に何も出さず、終了ステータスだけで答えます。"
+        },
+        {
+          "ask": "`box` はディレクトリです。`if` を使って、`box` がディレクトリなら `yes` と表示させましょう。",
+          "hint": "ディレクトリを調べるのは `-d` です。`if [ … ]; then echo yes; fi` の形にします。",
+          "answer": "if [ -d box ]; then echo yes; fi",
+          "check": {
+            "ran": "-d",
+            "out": true
+          },
+          "done": "条件が成り立ったので、`then` の中が動きました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "写真フォルダーの後片づけ",
+    "intro": "`photos` に、写真と、書きかけのスクリプトがいくつか入っています。くり返しと条件を使って、仕事を終わらせてください。スクリプトは `cat` で読み、`vi` か `sed -i` で直します。",
+    "cwd": "/home/student/photos",
+    "setup": "mkdir /home/student/photos; cd /home/student/photos; touch a.jpeg b.jpeg 'c d.jpeg'; echo memo > memo.txt; printf 'print 300\\nframe 1200\\n' > price.txt; printf '%s\\n' '#!/bin/bash\nif [ -d \"$1\" ]; then\n  echo \"ok: $1\"\nelse\n  echo \"missing: $1\"\nfi' > check.sh; printf '%s\\n' '#!/bin/bash\ncase \"$1\" in\n  *.jpg) echo photo ;;\n  *) echo unknown ;;\nesac' > kind.sh; printf '%s\\n' '#!/bin/bash\necho start > work.tmp\ncat missing.txt >> work.tmp || exit 1\nmv work.tmp done.txt' > work.sh; chown -R student: /home/student/photos",
+    "tasks": [
+      {
+        "ask": "`.jpeg` で終わる3枚の名前を、すべて `.jpg` で終わるように変えてください。空白の入った名前もあります。",
+        "hint": "`for f in *.jpeg; do … done` の中で `mv` を使います。後ろを取り除くのは `\"${f%.jpeg}\"` です。",
+        "answer": "for f in *.jpeg; do mv \"$f\" \"${f%.jpeg}.jpg\"; done",
+        "check": {
+          "state": "cd /home/student/photos; [ -e a.jpg ] && [ -e b.jpg ] && [ -e 'c d.jpg' ] && [ ! -e a.jpeg ] && [ ! -e b.jpeg ] && [ ! -e 'c d.jpeg' ]"
+        },
+        "done": "`\"$f\"` と囲んだので、空白の入った名前も1つとして扱えました。"
+      },
+      {
+        "ask": "`check.sh` は、渡した名前のファイルがあれば `ok:`、なければ `missing:` と答えるはずのスクリプトです。ところが、`bash check.sh memo.txt` は `missing:` と答えます。直してください。",
+        "hint": "2行目の条件が、ファイルではなくディレクトリを調べています。",
+        "answer": "sed -i '2s/-d/-f/' check.sh",
+        "check": {
+          "state": "cd /home/student/photos; [ \"$(bash check.sh memo.txt)\" = \"ok: memo.txt\" ] && [ \"$(bash check.sh none.txt)\" = \"missing: none.txt\" ]"
+        },
+        "done": "`-f` はファイル、`-d` はディレクトリ。1文字の違いで、答えが逆になっていました。"
+      },
+      {
+        "ask": "`kind.sh` に、`.txt` で終わる名前なら `memo` と答える行を足してください。ほかの答えは変えません。",
+        "hint": "`*.txt) echo memo ;;` という行を、何にでも合う `*)` の行より上に入れます。`sed -i '3a 足す行' kind.sh` なら、3行目の後ろに入ります。",
+        "answer": "sed -i '3a *.txt) echo memo ;;' kind.sh",
+        "check": {
+          "state": "cd /home/student/photos; [ \"$(bash kind.sh x.txt)\" = memo ] && [ \"$(bash kind.sh x.jpg)\" = photo ] && [ \"$(bash kind.sh x)\" = unknown ]"
+        },
+        "done": "`*)` より下に書くと、先に `unknown` が選ばれて届きません。"
+      },
+      {
+        "ask": "`price.txt` を1行ずつ読み、`print: 300 yen` のように「品名: 値段 yen」の形で、全部の行を表示してください。",
+        "hint": "`while read -r name yen; do … done < price.txt` の形です。中で `echo` します。",
+        "answer": "while read -r name yen; do echo \"$name: $yen yen\"; done < price.txt",
+        "check": {
+          "out": true
+        },
+        "done": "2行目まで読むと、`read` が失敗を返して、くり返しが終わりました。"
+      },
+      {
+        "ask": "今のシェルに、`hi` という関数を作ってください。`hi Aki` と打つと `Hello, Aki` と表示するようにします。",
+        "hint": "`hi() { … ; }` の形です。渡された名前は `$1` で受け取ります。",
+        "answer": "hi() { echo \"Hello, $1\"; }",
+        "check": {
+          "shell": "[ \"$(hi Aki)\" = \"Hello, Aki\" ] && [ \"$(hi Ken)\" = \"Hello, Ken\" ]"
+        },
+        "done": "関数ができました。`hi Aki` と打って確かめられます。"
+      },
+      {
+        "ask": "`work.sh` は途中で失敗して、書きかけの `work.tmp` を残します。どこで終わっても `work.tmp` を消すように、`trap` の行を足してください。",
+        "hint": "`trap 'rm -f work.tmp' EXIT` を、`work.tmp` を作る行より前に入れます。`sed -i \"1a 足す行\" work.sh` なら、1行目の後ろに入ります。",
+        "answer": "sed -i \"1a trap 'rm -f work.tmp' EXIT\" work.sh",
+        "check": {
+          "state": "cd /home/student/photos; rm -f work.tmp; grep -q trap work.sh && ! bash work.sh > /dev/null 2>&1 && [ ! -e work.tmp ] && echo x > missing.txt && bash work.sh && [ -e done.txt ]"
+        },
+        "done": "`exit 1` で終わっても、`trap` が片づけてくれます。成功したときは、`work.tmp` はもう名前が変わっているので、`rm -f` は黙って終わります。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,505 @@
+{
+  "hook": {
+    "title": "300枚の写真の拡張子を、手で直す？",
+    "lead": [
+      "カメラを替えたら、写真の名前がみな `.jpeg` で終わっていました。印刷の注文サイトは `.jpg` しか受け取ってくれません。1枚ずつ名前を変えるなら、300回同じことをする計算です。",
+      "シェルには「全部に同じことをする」「もし〜なら」「〜の間は続ける」という言い方があります。学習用の画像を何万枚もそろえるときも、毎晩のバックアップで失敗した日だけ知らせるときも、使うのはこの3つの組み合わせです。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "`for` で、1つずつ取り出して同じことをする",
+      "paragraphs": [
+        "写真が3枚あります。`for f in *.jpeg` は、`*.jpeg` に合う名前を1つずつ `f` に入れ、`do` から `done` までをくり返します。`\"${f%.jpeg}\"` は、`f` の中身から後ろの `.jpeg` を取り除いたものです。",
+        "名前の変更は、まちがえると元に戻すのが大変です。そこで先に `mv` の前へ `echo` を付け、何が実行されるかを画面で下見します。よさそうなら `echo` を外します。この端末でどうぞ。"
+      ],
+      "demo": {
+        "id": "scripting/control:loop",
+        "spec": "3枚の .jpeg を、まず echo で下見し、それから for と mv でまとめて .jpg に変える端末。"
+      },
+      "quick": {
+        "q": "`for i in 1 2 3; do mkdir day$i; done` で、できるディレクトリは？",
+        "choices": [
+          "`day1`、`day2`、`day3` の3つ",
+          "`day$i` の1つ",
+          "`day123` の1つ"
+        ],
+        "answer": "`day1`、`day2`、`day3` の3つ",
+        "why": "`i` に1、2、3が順に入り、`mkdir` が3回実行されます。",
+        "check": {
+          "kind": "choice",
+          "commands": [
+            "for i in 1 2 3; do mkdir day$i; done",
+            "mkdir 'day$i'",
+            "mkdir day123"
+          ],
+          "test": "cd /home/student; [ -d day1 ] && [ -d day2 ] && [ -d day3 ]"
+        }
+      }
+    },
+    {
+      "heading": "`if` は、コマンドの成功と失敗で分かれる",
+      "paragraphs": [
+        "`if` の後ろに書くのは、じつはただのコマンドです。成功すれば `then` のほうへ、失敗すれば `else` のほうへ進み、`fi` で終わります。`grep -q` は見つかれば成功なので、そのまま条件に使えます。",
+        "「ファイルがあるか」「数が大きいか」を調べたいときは、`[` というコマンドを使います。変わった名前ですが、これもコマンドです。だから `[` のすぐ後ろと `]` のすぐ前には、必ず空白が要ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ if grep -q tea price.txt; then echo found; else echo none; fi\nfound\n$ if [ -f price.txt ]; then echo \"file exists\"; fi\nfile exists\n$ if [ -d price.txt ]; then echo \"is a directory\"; fi",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf 'tea 120\\ncup 480\\n' > price.txt"
+          }
+        }
+      ],
+      "demo": {
+        "id": "scripting/control:test",
+        "spec": "[ -f ] と [ -d ] の結果を $? で確かめ、if と組み合わせて返事を変える端末。"
+      },
+      "quick": {
+        "q": "`if [-f memo.txt ]; then …` は `[-f: command not found` になった。直し方は？",
+        "choices": [
+          "`-f` の前に空白を入れる",
+          "`]` の前の空白を取る",
+          "`-f` を `-d` に変える"
+        ],
+        "answer": "`-f` の前に空白を入れる",
+        "why": "`[-f` とつながっていると、そういう名前のコマンドを探してしまいます。`[ -f memo.txt ]` と離します。"
+      }
+    },
+    {
+      "heading": "`case` で、形を見て振り分ける",
+      "paragraphs": [
+        "名前の終わりを見て、写真、文章、その他に分けたいとします。`if` を何段も重ねる代わりに、`case` なら形を並べて書けます。形にはワイルドカードの `*` が使え、`|` は「または」です。",
+        "上から順に比べ、最初に合ったところだけを実行します。`;;` がその区切りです。最後の `*)` は何にでも合うので、「どれでもなかったとき」の受け皿になります。`case` を逆から読んだ `esac` で閉じます。"
+      ],
+      "blocks": [
+        {
+          "code": "#!/bin/bash\ncase \"$1\" in\n  *.jpg|*.png) echo image ;;\n  *.txt) echo text ;;\n  *) echo unknown ;;\nesac",
+          "lang": "bash",
+          "caption": "kind.sh"
+        },
+        {
+          "code": "$ bash kind.sh a.png\nimage\n$ bash kind.sh memo\nunknown",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf '%s\\n' '#!/bin/bash\ncase \"$1\" in\n  *.jpg|*.png) echo image ;;\n  *.txt) echo text ;;\n  *) echo unknown ;;\nesac' > kind.sh; chown student: kind.sh"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`*)` の行をいちばん上に移すと、`bash kind.sh a.png` は何と答える？",
+        "choices": [
+          "`image`",
+          "`text`",
+          "`unknown`"
+        ],
+        "answer": "`unknown`",
+        "why": "上から比べて最初に合ったものだけが選ばれます。`*` は何にでも合うので、ほかの行まで進みません。"
+      }
+    },
+    {
+      "heading": "`while read` で、ファイルを1行ずつ読む",
+      "paragraphs": [
+        "`price.txt` には、品名と値段が1行に1組ずつ書いてあります。`read` は1行を読み、空白で区切って変数に入れるコマンドです。読む行が無くなると失敗を返します。",
+        "`while` は、後ろのコマンドが成功している間、くり返します。`while read` と組にすると、最後の行まで読んで、ひとりでに止まります。ファイルは `done` の後ろの `<` で渡します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat price.txt\ntea 120\ncup 480\n$ while read -r name yen; do echo \"$name -> $yen yen\"; done < price.txt\ntea -> 120 yen\ncup -> 480 yen",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf 'tea 120\\ncup 480\\n' > price.txt"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`while` のくり返しが終わるのは、いつ？",
+        "choices": [
+          "条件のコマンドが失敗したとき",
+          "条件のコマンドが成功したとき",
+          "必ず10回で終わる"
+        ],
+        "answer": "条件のコマンドが失敗したとき",
+        "why": "`read` は、読む行が無くなると失敗を返します。だから最後の行の次で止まります。"
+      }
+    },
+    {
+      "heading": "くり返し使う手順に、名前をつける",
+      "paragraphs": [
+        "同じ数行を何度も書くようになったら、関数にまとめます。`名前() { … }` と書いておくと、その名前がコマンドのように使えます。`tax` に100を渡すと、中では `$1` で受け取れます。",
+        "結果は `echo` で出し、呼ぶ側が `$( )` で受け取ります。`return` で返せるのは、成功か失敗かを表す終了ステータスの数だけです。計算の答えを返す道具ではありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tax() { echo $(($1 * 110 / 100)); }\n$ tax 100\n110\n$ total=$(tax 2000)\n$ echo \"total: $total\"\ntotal: 2200",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "関数の中の `$1` に入るのは？",
+        "choices": [
+          "関数を呼ぶときに渡した1つ目の言葉",
+          "スクリプトに渡した1つ目の引数",
+          "いつも関数の名前"
+        ],
+        "answer": "関数を呼ぶときに渡した1つ目の言葉",
+        "why": "関数の中では、`$1` や `$#` は関数に渡したものを表します。関数を出ると、スクリプトの引数に戻ります。"
+      }
+    },
+    {
+      "heading": "どう終わっても、片づけてから帰る",
+      "paragraphs": [
+        "`make.sh` は、途中の結果を `part.tmp` に書き、できあがったら名前を変えます。途中で失敗して `exit 1` すると、ふつうなら書きかけの `part.tmp` が残ってしまいます。",
+        "2行目の `trap` は「終わるときに、これを実行して」と頼んでおくコマンドです。`EXIT` を指定したので、最後まで行っても、途中で `exit` しても、必ず `rm` が動きました。終了ステータスは、`exit 1` の1のままです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat make.sh\n#!/bin/bash\ntrap \"rm -f part.tmp; echo cleaned\" EXIT\necho working > part.tmp\ncat missing.txt >> part.tmp || exit 1\nmv part.tmp result.txt\n$ bash make.sh\ncat: missing.txt: No such file or directory\ncleaned\n$ echo $?\n1",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf '%s\\n' '#!/bin/bash' 'trap \"rm -f part.tmp; echo cleaned\" EXIT' 'echo working > part.tmp' 'cat missing.txt >> part.tmp || exit 1' 'mv part.tmp result.txt' > make.sh; chown student: make.sh"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`trap 'rm -f part.tmp' EXIT` を、いちばん最後の行に書いた。途中の `exit 1` で終わったとき、`part.tmp` は消える？",
+        "choices": [
+          "消える",
+          "消えない"
+        ],
+        "answer": "消えない",
+        "why": "`trap` の行を実行する前に終わってしまうからです。頼みごとは、片づけたいものを作る前にしておきます。",
+        "check": {
+          "kind": "choice",
+          "commands": [
+            "printf '%s\\n' \"trap 'rm -f part.tmp' EXIT\" 'touch part.tmp' 'exit 1' > a.sh; bash a.sh",
+            "printf '%s\\n' 'touch part.tmp' 'exit 1' \"trap 'rm -f part.tmp' EXIT\" > a.sh; bash a.sh"
+          ],
+          "test": "[ -e /home/student/part.tmp ]"
+        }
+      }
+    },
+    {
+      "heading": "手元で動いて、よそで動かないスクリプト",
+      "paragraphs": [
+        "1行目を `#!/bin/sh` にしたスクリプトが、AlmaLinux では動くのに、Ubuntu では `[[: not found` と言われました。`sh` という名前は同じでも、正体が違うからです。",
+        "Ubuntu の `sh` は、`dash` という小さくて速いシェルです。どのシェルでも通じる書き方をおもに受けつけ、`[[ ]]` のような `bash` だけの便利な書き方は知りません。`bash` の書き方を使うなら、1行目は `#!/bin/bash` にします。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat judge.sh\n#!/bin/sh\n[[ $1 == a* ]] && echo ok\n$ ./judge.sh apple\n./judge.sh: 2: [[: not found\n$ bash judge.sh apple\nok",
+          "lang": "shell",
+          "caption": "Ubuntu での結果",
+          "run": {
+            "setup": "cd /home/student; printf '%s\\n' '#!/bin/sh' '[[ $1 == a* ]] && echo ok' > judge.sh; chmod 755 judge.sh; chown student: judge.sh"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`[[ ]]` を使ったスクリプトを、Ubuntu でも確実に動かすには？",
+        "choices": [
+          "1行目を `#!/bin/bash` にする",
+          "1行目を `#!/bin/sh` にする",
+          "1行目を消して `sh` で動かす"
+        ],
+        "answer": "1行目を `#!/bin/bash` にする",
+        "why": "`[[ ]]` を知っているシェルに読ませます。Ubuntu の `sh` は `dash` なので、通じません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "条件を調べる test",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `[` は、正確には `test` というコマンドの別の書き方です。`[ -f memo.txt ]` と `test -f memo.txt` は同じ意味で、条件が成り立てば終了ステータス0、成り立たなければ1を返します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "成り立つとき"
+            ],
+            [
+              "`-f 名前`",
+              "ふつうのファイルがある"
+            ],
+            [
+              "`-d 名前`",
+              "ディレクトリがある"
+            ],
+            [
+              "`-e 名前`",
+              "種類を問わず、ある"
+            ],
+            [
+              "`-x 名前`",
+              "実行できる（`-r` は読める、`-w` は書ける）"
+            ],
+            [
+              "`-z \"$v\"`",
+              "中身が空（`-n` は空でない）"
+            ],
+            [
+              "`\"$a\" = \"$b\"`",
+              "文字として同じ（`!=` は違う）"
+            ],
+            [
+              "`\"$a\" -eq \"$b\"`",
+              "数として等しい（`-ne` は違う）"
+            ],
+            [
+              "`\"$a\" -lt \"$b\"`",
+              "a が b より小さい（`-le` は以下）"
+            ],
+            [
+              "`\"$a\" -gt \"$b\"`",
+              "a が b より大きい（`-ge` は以上）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "頭に `!` を付けると、結果が逆になります。`[ ! -d out ]` は「`out` というディレクトリが無い」です。2つの条件は、`[ … ] && [ … ]` のようにつなげます。",
+        "取り違えやすい点：`[ 10 > 9 ]` は大小を比べません。`>` はリダイレクトなので、`9` という名前のファイルができて、いつも成功します。数を比べるのは `-gt` です。",
+        "取り違えやすい点：`[ $v = a ]` は、`v` が空だと `[ = a ]` になってエラーです。`\"$v\"` とクォートで囲めば、空のまま比べられます。"
+      ]
+    },
+    {
+      "heading": "if と case の形",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「分かれ道」は、正確には次の形で書きます。条件が3つ以上あるなら、`elif` を足します。`if` や `for` の途中の `;` は改行と同じ意味なので、スクリプトでは行を分けて書くほうが読みやすくなります。"
+      ],
+      "blocks": [
+        {
+          "code": "if [ \"$n\" -ge 100 ]; then\n  echo many\nelif [ \"$n\" -gt 0 ]; then\n  echo some\nelse\n  echo none\nfi",
+          "lang": "bash"
+        }
+      ],
+      "after": [
+        "`case` の形に書けるのは、正規表現ではなく、ファイル名と同じワイルドカードです。`*` は何文字でも、`?` は1文字、`[0-9]` は数字1つに合います。",
+        "`[[ ]]` は、`[ ]` を使いやすくした `bash` の文法です。変数を囲み忘れても分かれず、`==` の右にワイルドカードも書けます。ただし `sh` では使えないことがあります。"
+      ]
+    },
+    {
+      "heading": "くり返しの形",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `for` は、正確には、`in` の後ろに並んだ言葉を左から1つずつ変数に入れてくり返します。並べるのは、ファイル名でも、`$(seq 1 5)` のようなコマンドの出力でも、スクリプトの引数 `\"$@\"` でもかまいません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "くり返す間"
+            ],
+            [
+              "`for x in a b c`",
+              "並んだ言葉がある間"
+            ],
+            [
+              "`while 条件`",
+              "条件のコマンドが成功する間"
+            ],
+            [
+              "`until 条件`",
+              "条件のコマンドが失敗する間"
+            ],
+            [
+              "`while true`",
+              "ずっと（`break` で抜ける）"
+            ]
+          ]
+        },
+        {
+          "code": "$ for i in $(seq 1 2 7); do echo \"no.$i\"; done\nno.1\nno.3\nno.5\nno.7",
+          "lang": "shell",
+          "caption": "`seq 1 2 7` は、1から2ずつ増やして7まで",
+          "run": {}
+        }
+      ],
+      "after": [
+        "`break` はくり返しを抜け、`continue` は残りを飛ばして次の回へ進みます。連番は、`bash` なら `{1..5}` とも書けます。`for f in *.jpeg` に合う名前が1つも無いときは、`f` に `*.jpeg` という文字そのものが入って、1回だけ動きます。",
+        "取り違えやすい点：`while [ $n -lt 5 ]` の中で `n` を増やし忘れると、終わりません。`n=$((n + 1))` を中に書きます。止まらなくなったら `Ctrl+C` です。",
+        "取り違えやすい点：`cat f | while read x; do … done` の中で変えた変数は、くり返しを抜けると元に戻ります。パイプの右側は、別のシェルで動くからです。`done < f` と書けば残ります。"
+      ]
+    },
+    {
+      "heading": "関数",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「手順に名前をつける」関数は、正確には、今のシェルの中で動くひとまとまりのコマンドです。子どものシェルを作らないので、中で変えた変数は、外でも変わったままになります。",
+        "外に影響させたくない変数には、`local` を付けます。`return` に数を書くと、その数が関数の終了ステータスになり、書かなければ、最後に実行したコマンドのものになります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ n=1\n$ f() { local n=5; echo \"in: $n\"; }\n$ f\nin: 5\n$ echo \"out: $n\"\nout: 1",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "`bash` では、`function f { … }` のように `function` を付けた書き方もできます。働きはほぼ同じですが、Ubuntu の `sh`（`dash`）では文法の誤りになるので、`f() { … }` のほうが無難です。",
+        "関数の中で `exit` を実行すると、関数だけでなく、スクリプト全体が終わります。関数から戻るだけなら `return` です。",
+        "関数は、使う行より前に書いておきます。スクリプトは上から順に実行されるので、まだ読んでいない関数は呼べません。"
+      ]
+    },
+    {
+      "heading": "trap と exec",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「頼んでおく」`trap` は、正確には `trap 'コマンド' シグナル …` の形で、シグナルが届いたときに実行するコマンドを登録します。`EXIT` は本物のシグナルではなく、シェルが終わるときを表す特別な名前です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "指定",
+              "いつ動くか"
+            ],
+            [
+              "`EXIT`",
+              "シェルが終わるとき"
+            ],
+            [
+              "`INT`",
+              "`Ctrl+C` を押したとき"
+            ],
+            [
+              "`TERM`",
+              "`kill` で終わるよう頼まれたとき"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`trap '' INT` のように空にすると、そのシグナルを無視します。`trap - INT` で、元の動きに戻ります。強制終了の `KILL` と、止めておく `STOP` は、受け止めることも無視することもできません。",
+        "`exec コマンド` は、今のシェルをそのコマンドに置き換えます。シェルには戻らないので、続きの行は実行されません。`exec > run.log` のようにリダイレクトだけを書くと、置き換えはせず、そこから先の出力がすべて `run.log` に入ります。",
+        "`read` は、`read -p \"名前は？ \" name` のように書くと、案内を出して、人が打つのを待ちます。`-r` は `\\` を特別あつかいせず、そのまま読む指定です。ファイルを読むときは付けておくのが安全です。"
+      ]
+    },
+    {
+      "heading": "シェルの種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `sh` は、正確には、特定のプログラムではなく、昔からの標準のシェルを呼ぶための名前です。どのプログラムが受け持つかは、ディストリビューションが決めています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "シェル",
+              "特徴"
+            ],
+            [
+              "`bash`",
+              "多くの Linux で、ログインしたときのシェル"
+            ],
+            [
+              "`dash`",
+              "小さくて速い。Debian 系の `/bin/sh`"
+            ],
+            [
+              "`zsh`",
+              "補完や見た目の設定が豊富。macOS の標準"
+            ]
+          ]
+        },
+        {
+          "code": "$ echo $SHELL\n/bin/bash\n$ head -3 /etc/shells\n# /etc/shells: valid login shells\n/bin/sh\n/usr/bin/sh",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "RHEL 系の `/bin/sh` は `bash` です。だから `bash` だけの書き方が混ざっていても、気づかず動いてしまいます。",
+        "`$SHELL` は、そのユーザーのログインシェルを表します。`chsh -s /bin/bash` のように変えられ、選べるものは `/etc/shells` に並んでいます。",
+        "`sh` でも `bash` でも動かしたいなら、`[[ $a == b ]]` の代わりに `[ \"$a\" = b ]`、`source set.sh` の代わりに `. ./set.sh`、`{1..5}` の代わりに `$(seq 1 5)` を使います。配列も使いません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "空のファイルだけを見つける",
+      "prompt": "ディレクトリに `.csv` がいくつかある。中身が空のものの名前だけを表示したい。",
+      "steps": [
+        "全部を順に見るので、`for f in *.csv` です。",
+        "`[ -s ファイル ]` は「中身が1バイトでもある」で成り立ちます。空を探すので、`!` で逆にします。",
+        "名前に空白があってもよいように、`\"$f\"` と囲みます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ for f in *.csv; do if [ ! -s \"$f\" ]; then echo \"$f\"; fi; done\nfeb.csv",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; echo 1 > jan.csv; : > feb.csv; echo 3 > mar.csv"
+          }
+        }
+      ],
+      "answer": "`for f in *.csv; do if [ ! -s \"$f\" ]; then echo \"$f\"; fi; done`"
+    },
+    {
+      "title": "100以上の行だけを足す",
+      "prompt": "`sales.txt` に、品名と数が1行ずつ書いてある。数が100以上のものだけを合計したい。",
+      "steps": [
+        "1行ずつ読むので、`while read -r name n` を使い、ファイルは `done < sales.txt` で渡します。",
+        "`[ \"$n\" -ge 100 ]` が成り立ったときだけ、`sum=$((sum + n))` を実行します。",
+        "パイプを使っていないので、くり返しを抜けたあとも `sum` が残っています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat sales.txt\npen 120\ncup 90\nbag 250\n$ sum=0\n$ while read -r name n; do\n>   if [ \"$n\" -ge 100 ]; then sum=$((sum + n)); fi\n> done < sales.txt\n$ echo $sum\n370",
+          "lang": "shell",
+          "run": {
+            "setup": "printf 'pen 120\\ncup 90\\nbag 250\\n' > /home/student/sales.txt"
+          }
+        }
+      ],
+      "answer": "370",
+      "check": {
+        "kind": "out",
+        "setup": "printf 'pen 120\\ncup 90\\nbag 250\\n' > /home/student/sales.txt",
+        "lines": [
+          "sum=0",
+          "while read -r name n; do if [ \"$n\" -ge 100 ]; then sum=$((sum + n)); fi; done < sales.txt"
+        ],
+        "run": "echo $sum"
+      }
+    },
+    {
+      "title": "start と stop で動きを変える",
+      "prompt": "`app.sh start` なら「starting」、`app.sh stop` なら「stopping」と出し、それ以外なら使い方を標準エラー出力に出して、終了ステータス2で終わりたい。",
+      "steps": [
+        "決まった言葉で分かれるので、`case \"$1\" in` が合います。",
+        "`start)` と `stop)` を書き、それ以外は `*)` で受けます。",
+        "`*)` の中では `>&2` で使い方を出し、`exit 2` で終わります。引数が無いときも、`$1` は空なのでここに来ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat app.sh\n#!/bin/bash\ncase \"$1\" in\n  start) echo starting ;;\n  stop) echo stopping ;;\n  *) echo \"usage: app.sh start|stop\" >&2; exit 2 ;;\nesac\n$ bash app.sh start\nstarting\n$ bash app.sh ; echo \"status $?\"\nusage: app.sh start|stop\nstatus 2",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf '%s\\n' '#!/bin/bash\ncase \"$1\" in\n  start) echo starting ;;\n  stop) echo stopping ;;\n  *) echo \"usage: app.sh start|stop\" >&2; exit 2 ;;\nesac' > app.sh; chown student: app.sh"
+          }
+        }
+      ],
+      "answer": "`*) echo \"usage: app.sh start|stop\" >&2; exit 2 ;;` を最後に置いた `case` を書く。"
+    }
+  ],
+  "summary": [
+    "`if` と `while` は、コマンドの成功と失敗で動きを決める。条件は `[ ]` で調べ、数は `-gt` など、文字は `=` で比べる。",
+    "`for` は並んだものを1つずつ、`while read` はファイルを1行ずつ処理する。`case` は、上から最初に合った形だけを実行する。",
+    "手順は関数にまとめ、片づけは `trap … EXIT` に頼む。`bash` の書き方を使うなら、1行目は `#!/bin/bash` にする。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

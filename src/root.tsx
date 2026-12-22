@@ -14,6 +14,7 @@ import { siteOrigin, isIndexable } from './lib/seo.server';
 import { responseHeadersMiddleware } from './lib/response-headers.server';
 import { isComingSoonMathPath } from './lib/math-catalog';
 import { isUnpublishedCsPath } from './tools/cs/catalog';
+import { isUnpublishedInfraPath } from './tools/infra/linux/catalog';
 import { isUnpublishedWorkshopPath } from './tools/workshop/paths';
 import { hasAdFreeAccess } from './lib/ad-free';
 import './styles/theme.css';
@@ -79,7 +80,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const error = useRouteError();
   const excluded = matches.some(match => (match.handle as { noindex?: boolean } | undefined)?.noindex
     || (match.loaderData as { pageIndexable?: boolean } | undefined)?.pageIndexable === false);
-  const indexPage = isIndexable && !error && !excluded && !isComingSoonMathPath(pathname) && !isUnpublishedCsPath(pathname) && !isUnpublishedWorkshopPath(pathname) && !/^\/(ja|en|zh)\/(sign-in|sign-up|diary|profile|legal\/commerce)(\/|$)/.test(pathname);
+  const indexPage = isIndexable && !error && !excluded && !isComingSoonMathPath(pathname) && !isUnpublishedCsPath(pathname) && !isUnpublishedInfraPath(pathname) && !isUnpublishedWorkshopPath(pathname) && !/^\/(ja|en|zh)\/(sign-in|sign-up|diary|profile|legal\/commerce)(\/|$)/.test(pathname);
   const showAds = indexPage && !adFree;
   useAdFreeNavigation(showAds);
   return <html lang={isLocale(locale) ? locale : 'ja'}><head>

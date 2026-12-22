@@ -1,0 +1,441 @@
+{
+  "problems": [
+    {
+      "id": "disks-001",
+      "item": "hardware",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "pc01 に、メーカーの分からない USB 機器が挿さっている。機器を識別する `0627:0001` のような番号（ベンダー ID とプロダクト ID）を確かめたい。適切なコマンドはどれか。",
+      "choices": [
+        "`lsmod`",
+        "`lsblk`",
+        "`lspci`",
+        "`lsusb`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`lsusb` は、USB につながる機器を1行に1つ並べ、`ID` の後ろに「ベンダー ID:プロダクト ID」を出します。`lspci` に出るのは USB の差し込み口を受け持つ部品（USB controller）までで、その先に挿さった機器は出ません。`lsblk` はブロックデバイス、`lsmod` は読み込まれたカーネルモジュールの一覧です。",
+      "check": {
+        "kind": "choice",
+        "commands": [
+          "lsmod | grep -c 0627:0001",
+          "lsblk | grep -c 0627:0001",
+          "lspci | grep -c 0627:0001",
+          "lsusb | grep -c 0627:0001"
+        ],
+        "out": "1",
+        "unreal": "見える機器は、そのパソコンしだい"
+      }
+    },
+    {
+      "id": "disks-002",
+      "item": "hardware",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "pc01 で、ディスク `sdc` の情報を sysfs から読んだところ、次のように表示された。このディスクの大きさはどれか。",
+      "blocks": [
+        {
+          "code": "$ cat /sys/block/sdc/size\n10485760",
+          "lang": "shell",
+          "run": {
+            "unreal": "本物のコンテナには練習用のディスクがない"
+          }
+        }
+      ],
+      "choices": [
+        "10 MiB",
+        "5 GiB",
+        "10 GiB",
+        "40 GiB"
+      ],
+      "answerIndex": 1,
+      "explanation": "`/sys/block/` の下の `size` は、512バイトを1とした数です。10485760 × 512 = 5368709120 バイトで、5 GiB になります。バイト数だと思うと 10 MiB、1 KiB 単位だと思うと 10 GiB、4 KiB 単位だと思うと 40 GiB と読み違えます。",
+      "check": {
+        "kind": "out",
+        "run": "echo \"$(($(cat /sys/block/sdc/size) * 512 / 1024 / 1024 / 1024)) GiB\"",
+        "unreal": "本物のコンテナには練習用のディスクがない"
+      }
+    },
+    {
+      "id": "disks-003",
+      "item": "hardware",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "pc01 で、USB の記憶装置をすべて取り外したあとに `lsmod` の先頭を見ると、次のようになっていた。この2つのモジュールを、1行のコマンドで両方とも外せるものはどれか。",
+      "blocks": [
+        {
+          "code": "$ lsmod | head -3\nModule                  Size  Used by\nuas                    32768  0\nusb_storage            86016  1 uas",
+          "lang": "shell",
+          "run": {
+            "setup": "modprobe uas",
+            "unreal": "コンテナは自分のカーネルを持たず、モジュールを読み込めない"
+          }
+        }
+      ],
+      "choices": [
+        "`sudo modprobe -r uas`",
+        "`sudo rmmod uas`",
+        "`sudo modprobe -r usb_storage`",
+        "`sudo rmmod usb_storage`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`usb_storage` は `uas` に使われているので、使っている側の `uas` から外します。`modprobe -r uas` なら、だれも使わなくなった依存先の `usb_storage` も続けて外れます。`rmmod uas` は指定した1つしか外しません。`usb_storage` を先に指定した2つは、使用中なので断られます。",
+      "check": {
+        "kind": "choice",
+        "setup": "modprobe uas",
+        "test": "! lsmod | grep -qE '^(uas|usb_storage) '",
+        "unreal": "コンテナは自分のカーネルを持たず、モジュールを読み込めない"
+      }
+    },
+    {
+      "id": "disks-004",
+      "item": "hardware",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "ある Linux のパソコンに USB メモリを挿したが、`lsblk` に新しいディスクが現れない。`lsusb -t` を見ると、次の行があった。原因の見立てとして最も適切なものはどれか。",
+      "blocks": [
+        {
+          "code": "|__ Port 002: Dev 003, If 0, Class=Mass Storage, Driver=[none], 480M",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "USB の差し込み口が、機器がつながったことに気づいていない",
+        "USB メモリの中のファイルシステムが壊れていて、マウントできない",
+        "機器は見つかったが、受け持つドライバのモジュールが付いていない",
+        "D-Bus が止まっていて、デスクトップに知らせが届いていない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`Class=Mass Storage` と出ているので、記憶装置がつながったことまでは伝わっています。`Driver=[none]` は、動かすドライバがいないという意味で、`usb_storage` が読み込まれているかを調べるのが次の一手です。中のファイルシステムが壊れていても、ディスクそのものは `lsblk` に出ます。D-Bus の知らせは、`lsblk` の表示には関わりません。"
+    },
+    {
+      "id": "disks-005",
+      "item": "hardware",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Ubuntu を入れたノートパソコンで、内蔵カメラのドライバであるカーネルモジュール `uvcvideo` が、起動のたびに自動で読み込まれる。カメラは使わないので、次の起動から、この自動の読み込みを止めたい。適切なコマンドはどれか。",
+      "choices": [
+        "`echo 'blacklist uvcvideo' | sudo tee /etc/modules-load.d/camera.conf`",
+        "`echo 'blacklist uvcvideo' | sudo tee /etc/modprobe.d/camera.conf`",
+        "`echo 'blacklist uvcvideo' | sudo tee /etc/modprobe.d/camera`",
+        "`echo 'uvcvideo' | sudo tee /etc/modules-load.d/camera.conf`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`blacklist` は `modprobe` の設定なので、`/etc/modprobe.d/` に、名前が `.conf` で終わるファイルとして置きます。`.conf` が付かないファイルは読まれず、何も変わりません。`/etc/modules-load.d/` は、起動のときに読み込みたいモジュールの名前を並べる場所で、`uvcvideo` と書けば、かえって読み込ませることになります。",
+      "check": {
+        "kind": "choice",
+        "test": "modprobe -c | grep -qx 'blacklist uvcvideo'"
+      }
+    },
+    {
+      "id": "disks-006",
+      "item": "partitions",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "UEFI で起動するサーバー server01 で、`lsblk` を実行した。電源を入れたとき、UEFI が起動用のプログラムを読み込むパーティションはどれか。",
+      "blocks": [
+        {
+          "code": "$ lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS /dev/sda\nNAME                SIZE FSTYPE      MOUNTPOINTS\nsda                  40G\n├─sda1              600M vfat        /boot/efi\n├─sda2                1G xfs         /boot\n└─sda3             38.4G LVM2_member\n  ├─almalinux-swap    2G swap        [SWAP]\n  └─almalinux-root 36.4G xfs         /",
+          "lang": "shell",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01 は練習用"
+          }
+        }
+      ],
+      "choices": [
+        "`/dev/sda2`",
+        "`/dev/sda3`",
+        "`/dev/sda1`",
+        "`/dev/mapper/almalinux-root`"
+      ],
+      "answerIndex": 2,
+      "explanation": "UEFI が読むのは ESP（EFI System Partition）で、FAT（`vfat`）で作られ、Linux では `/boot/efi` にマウントするのがふつうです。`/boot` の `sda2` にはカーネルなどが入りますが、XFS なので UEFI は直接読めません。`sda3` は LVM の物理ボリュームで、その中身を使えるのは Linux の側が動き出してからです。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "run": "echo /dev/sda$(sudo parted /dev/sda print | awk '/esp/ { print $1 }')",
+        "unreal": "server01 は練習用"
+      }
+    },
+    {
+      "id": "disks-007",
+      "item": "partitions",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`sudo fdisk -l /dev/sdb` の最後の部分が、次のように表示された。ファイルシステムを作ってデータを置ける論理パーティションはいくつあるか。",
+      "blocks": [
+        {
+          "code": "Device     Boot   Start      End  Sectors Size Id Type\n/dev/sdb1          2048  4196351  4194304   2G 83 Linux\n/dev/sdb2       4196352 20971519 16775168   8G  5 Extended\n/dev/sdb5       4198400  6295551  2097152   1G 83 Linux\n/dev/sdb6       6297600  8394751  2097152   1G 83 Linux",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "1つ",
+        "2つ",
+        "3つ",
+        "4つ"
+      ],
+      "answerIndex": 1,
+      "explanation": "MBR では、論理パーティションの番号は5から始まるので、`sdb5` と `sdb6` の2つです。`sdb1` は基本パーティションです。`sdb2` は論理パーティションを入れるための拡張パーティションで、ここに直接ファイルシステムを作って使うものではありません。",
+      "check": {
+        "kind": "out",
+        "setup": "printf 'o\\nn\\np\\n\\n\\n+2G\\nn\\ne\\n\\n\\n\\nn\\n\\n+1G\\nn\\n\\n+1G\\nw\\n' | fdisk /dev/sdb > /dev/null",
+        "run": "echo \"$(sudo parted /dev/sdb print | grep -cE '^ +[0-9].*logical')つ\"",
+        "unreal": "本物のコンテナには練習用のディスクがない"
+      }
+    },
+    {
+      "id": "disks-008",
+      "item": "partitions",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "空のディスク `/dev/sdc` を `sudo parted /dev/sdc` で開き、次の3行を順に入力して終了した。このあとのディスクの状態として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "mklabel gpt\nmkpart work 1MiB 1GiB\nquit",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "保存の命令を打っていないので、ディスクは空のままである",
+        "GPT の表だけができ、パーティションは作られていない",
+        "次に再起動したときに、パーティションが書き込まれる",
+        "GPT の表と、`work` という名前のパーティションができている"
+      ],
+      "answerIndex": 3,
+      "explanation": "`parted` は、`mklabel` や `mkpart` を打つたびに、その場でディスクに書き込みます。`fdisk` や `gdisk` の `w` にあたる保存の命令はなく、`quit` しても元には戻りません。中身のあるディスクをまちがえて開いていたら、`mklabel` を打った時点で、元の表が失われます。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          {
+            "run": "sudo parted /dev/sdc",
+            "type": [
+              "mklabel gpt",
+              "mkpart work 1MiB 1GiB",
+              "quit"
+            ]
+          }
+        ],
+        "run": "sudo blkid -o value -s PTTYPE /dev/sdc; lsblk -no PARTLABEL /dev/sdc",
+        "values": [
+          "",
+          "gpt",
+          "later",
+          "gpt work"
+        ],
+        "unreal": "本物のコンテナには練習用のディスクがない"
+      }
+    },
+    {
+      "id": "disks-009",
+      "item": "partitions",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`/data` には、LVM の論理ボリューム `vg0/data`（中は ext4）がマウントされている。空きを増やそうと `sudo lvextend -L +500M vg0/data` を実行し、成功と表示されたが、`df -h /data` の大きさは変わらない。データを残したまま、増やした分を使えるようにするコマンドはどれか。",
+      "choices": [
+        "`sudo resize2fs /dev/vg0/data`",
+        "`sudo mkfs.ext4 /dev/vg0/data`",
+        "`sudo mount -o remount /data`",
+        "`sudo vgextend vg0 /dev/vg0/data`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`lvextend` だけでは、器の論理ボリュームが広がるだけで、中の ext4 は元の大きさのままです。`resize2fs` が、ext4 を器いっぱいまで広げます。`mkfs.ext4` は中身を消して作り直すコマンドで、マウント中なら断られます。`remount` は、マウントの設定を変えるだけです。はじめから `lvextend -r` と打てば、両方を続けて広げられます。",
+      "check": {
+        "kind": "choice",
+        "setup": "{ parted -s /dev/sdb mklabel gpt mkpart a 1MiB 2GiB; vgcreate vg0 /dev/sdb1; lvcreate -L 1G -n data vg0; mkfs.ext4 -q /dev/vg0/data; mkdir /data; mount /dev/vg0/data /data; echo keep > /data/memo; } > /dev/null",
+        "lines": [
+          "sudo lvextend -L +500M vg0/data"
+        ],
+        "test": "[ \"$(df -BM --output=size /data | tail -1 | tr -dc 0-9)\" -gt 1300 ] && [ \"$(cat /data/memo)\" = keep ]",
+        "unreal": "本物のコンテナには練習用のディスクがない"
+      }
+    },
+    {
+      "id": "disks-010",
+      "item": "partitions",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`/data`（`vg0/data`、ext4、1GiB）が残りわずかになった。`sudo vgs` を見ると、`vg0` の `VFree` は `0` である。新しく付けた空のディスク `/dev/sdc`（5GB）を使い、データを残し、マウントしたまま `/data` を4GiB大きくしたい。適切なものはどれか。",
+      "choices": [
+        "`sudo pvcreate /dev/sdc && sudo lvextend -r -L +4G vg0/data`",
+        "`sudo vgextend vg0 /dev/sdc && sudo lvextend -r -L +4G vg0/data`",
+        "`sudo vgcreate vg0 /dev/sdc && sudo lvextend -r -L +4G vg0/data`",
+        "`sudo vgextend vg0 /dev/sdc && sudo lvextend -r -L 4G vg0/data`"
+      ],
+      "answerIndex": 1,
+      "explanation": "切り出すもとの `vg0` に空きがないので、先に `vgextend` で `sdc` を加え、それから論理ボリュームと中のファイルシステムを広げます。`pvcreate` だけでは、`sdc` はまだどのボリュームグループにも入っていないので、空きが足りないと断られます。`vgcreate vg0` は、同じ名前がもうあるので失敗します。`-L 4G` は `+` がないので「合わせて4GiBにする」という意味になり、3GiBしか増えません。",
+      "check": {
+        "kind": "choice",
+        "setup": "{ parted -s /dev/sdb mklabel gpt mkpart a 1MiB 1029MiB; vgcreate vg0 /dev/sdb1; lvcreate -L 1G -n data vg0; mkfs.ext4 -q /dev/vg0/data; mkdir /data; mount /dev/vg0/data /data; echo keep > /data/memo; } > /dev/null",
+        "test": "[ \"$(lsblk -bdno SIZE /dev/vg0/data)\" = 5368709120 ] && [ \"$(df -BM --output=size /data | tail -1 | tr -dc 0-9)\" -gt 4500 ] && [ \"$(cat /data/memo)\" = keep ]",
+        "unreal": "本物のコンテナには練習用のディスクがない"
+      }
+    },
+    {
+      "id": "disks-011",
+      "item": "filesystems",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "1本で6GBある動画ファイルを USB メモリに入れて、Linux と Windows の両方で読み書きしたい。USB メモリに作るファイルシステムとして最も適切なものはどれか。",
+      "choices": [
+        "VFAT（FAT32）",
+        "XFS",
+        "exFAT",
+        "tmpfs"
+      ],
+      "answerIndex": 2,
+      "explanation": "exFAT は、4GBを超えるファイルを置けて、Linux でも Windows でも標準で読み書きできます。VFAT は多くの機器で読めますが、1つのファイルは4GBまでなので、6GBの動画は入りません。XFS は、Windows がそのままでは読めません。tmpfs はメモリの上に作るもので、USB メモリには作れません。"
+    },
+    {
+      "id": "disks-012",
+      "item": "filesystems",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "ディレクトリ `/data` には、ファイル `memo.txt` だけがある。別のファイルシステム（いちばん上に `photo.jpg` がある）を `/data` にマウントした直後、次のコマンドの結果はどうなるか。",
+      "blocks": [
+        {
+          "code": "ls /data/*.*",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`/data/photo.jpg` だけが表示される",
+        "`/data/memo.txt` だけが表示される",
+        "`/data/memo.txt` と `/data/photo.jpg` の両方が表示される",
+        "空でないディレクトリなので、マウントが断られる"
+      ],
+      "answerIndex": 0,
+      "explanation": "マウントすると、つないだファイルシステムの中身が `/data` に見えます。もとの `memo.txt` は消えたのではなく、下に隠れているだけで、`umount` すればまた見えます。中身が混ざることはなく、空でないディレクトリにもマウントできます。",
+      "check": {
+        "kind": "out",
+        "setup": "truncate -s 64M /root/s.img; mkfs.ext4 -q /root/s.img; mkdir /data; mount /root/s.img /data; echo x > /data/photo.jpg; umount /data; echo y > /data/memo.txt",
+        "lines": [
+          "sudo mount /root/s.img /data"
+        ],
+        "run": "ls /data/*.*",
+        "values": [
+          "/data/photo.jpg",
+          "/data/memo.txt",
+          "/data/memo.txt /data/photo.jpg",
+          "refused"
+        ]
+      }
+    },
+    {
+      "id": "disks-013",
+      "item": "filesystems",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`cd /data` をしたままの端末で `sudo umount /data` を実行すると、`umount: /data: target is busy.` と表示された。ほかに `/data` を使っているプログラムはない。`/data` の中身に手を加えずに、マウントを外せるものはどれか。",
+      "choices": [
+        "`sudo rm -r /data`",
+        "`sudo umount -f /data`",
+        "`sudo mount -o remount,ro /data`",
+        "`cd / && sudo umount /data`"
+      ],
+      "answerIndex": 3,
+      "explanation": "使用中と言われる原因は、この端末のいまいる場所が `/data` の中だからです。外へ出れば、ふつうに外せます。`-f` は、応答しないネットワーク上のファイルシステムなどのためのもので、この場合は同じように断られます。`remount,ro` は読み取り専用に変えるだけで、外れません。`rm -r` は、マウントしたディスクの中身を消してしまいます。",
+      "check": {
+        "kind": "choice",
+        "setup": "truncate -s 64M /root/s.img; mkfs.ext4 -q /root/s.img; mkdir /data; mount /root/s.img /data; echo x > /data/photo.jpg",
+        "lines": [
+          "cd /data"
+        ],
+        "test": "! mountpoint -q /data && mount /root/s.img /data && [ -s /data/photo.jpg ]"
+      }
+    },
+    {
+      "id": "disks-014",
+      "item": "filesystems",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "pc01 には、権限を 600 にして `mkswap` を済ませたスワップファイル `/swapfile` がある。`/etc/fstab` に1行足して、起動のたびに使われるようにしたい。足す行として正しいものはどれか。",
+      "choices": [
+        "`/swapfile swap none sw 0 0`",
+        "`/swapfile none swap sw 0 0`",
+        "`none /swapfile swap sw 0 0`",
+        "`/swapfile none swap noauto 0 0`"
+      ],
+      "answerIndex": 1,
+      "explanation": "欄の順は「何を、どこに、形式、設定」です。スワップは木のどこにもつながないので、2つめの欄は `none`、3つめの形式が `swap` になります。`swap none` の順では、`none` という形式だと読まれます。`none /swapfile` では、相手のファイルが1つめの欄にありません。`noauto` を付けると、起動のときに使われません。",
+      "check": {
+        "kind": "choice",
+        "setup": "fallocate -l 512M /swapfile; chmod 600 /swapfile; mkswap /swapfile > /dev/null",
+        "commands": [
+          "echo '/swapfile swap none sw 0 0' | sudo tee -a /etc/fstab; sudo swapon -a",
+          "echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab; sudo swapon -a",
+          "echo 'none /swapfile swap sw 0 0' | sudo tee -a /etc/fstab; sudo swapon -a",
+          "echo '/swapfile none swap noauto 0 0' | sudo tee -a /etc/fstab; sudo swapon -a"
+        ],
+        "test": "swapon --show=NAME --noheadings | grep -qx /swapfile",
+        "unreal": "本物のコンテナの置き場では、スワップファイルを使えない"
+      }
+    },
+    {
+      "id": "disks-015",
+      "item": "filesystems",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "メールを1通1ファイルでためるサーバーで、`/var/mail` に新しいファイルを作ろうとすると `No space left on device` と表示されるようになった。調べると、次のとおりだった。原因と対処の組み合わせとして最も適切なものはどれか。",
+      "blocks": [
+        {
+          "code": "$ df -h /var/mail\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdc1        20G  6.1G   13G  33% /var/mail\n$ df -i /var/mail\nFilesystem      Inodes   IUsed IFree IUse% Mounted on\n/dev/sdc1      1310720 1310720     0  100% /var/mail",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "容量を使い切ったので、いちばん大きなファイルを1つ消す",
+        "読み取り専用でマウントされているので、`rw` でマウントし直す",
+        "iノードを使い切ったので、いらない小さなファイルをたくさん消す",
+        "root 用の予約だけが残っているので、`sudo` を付けて作る"
+      ],
+      "answerIndex": 2,
+      "explanation": "容量は13GBも空いていますが、`df -i` の `IFree` が0です。ファイルは1つにつき1つの iノードを使うので、小さなファイルが多すぎると、容量より先に iノードが尽きます。大きなファイルを1つ消しても、空く iノードは1つだけです。読み取り専用なら、表示は `Read-only file system` になります。iノードが0なら、root でも新しいファイルは作れません。"
+    }
+  ]
+}

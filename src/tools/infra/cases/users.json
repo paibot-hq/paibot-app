@@ -1,0 +1,1265 @@
+[
+ {
+  "name": "useradd",
+  "user": "root",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student",
+  "lines": [
+   "useradd taro",
+   "tail -n 1 /etc/passwd; tail -n 1 /etc/group; tail -n 1 /etc/shadow | cut -d: -f1,2,4-; tail -n 1 /etc/gshadow; tail -n 1 /etc/subuid",
+   "id taro; ls /home; ls -ld /home/taro",
+   "useradd -m -s /bin/bash -c 'Hanako Sato' -G sudo,users hanako",
+   "grep hanako /etc/passwd; grep hanako /etc/group; ls -la /home/hanako | awk 'NR>1{print $1,$3,$4,$NF}'; ls -ld /home/hanako",
+   "useradd hanako; echo $?",
+   "useradd",
+   "useradd a b > /dev/null 2>&1; echo $?",
+   "useradd -G nogroupx jiro; echo $?; useradd -g nogroupx jiro; echo $?",
+   "useradd -u 1000 jiro; echo $?; useradd -u abc jiro; echo $?; useradd ji:ro; echo $?; useradd 1234; echo $?",
+   "useradd --foo jiro 2>&1 | head -4; useradd -Q jiro 2>&1 | head -4; useradd -s 2>&1 | head -4",
+   "useradd -s bash jiro; echo $?; useradd -d home jiro; echo $?; useradd -c 'a:b' jiro; echo $?; useradd -e baddate jiro; echo $?",
+   "useradd -s /bin/nosuch jiro; echo $?; userdel jiro",
+   "useradd -m -M jiro 2>&1 | head -2; useradd -o jiro 2>&1 | head -2",
+   "useradd -m -d /srv/taro -u 1500 -g users -e 2027-03-31 -f 10 saburo; id saburo; grep saburo /etc/passwd; grep saburo /etc/shadow | cut -d: -f1,2,4-; ls -ld /srv/taro",
+   "userdel -r saburo; ls -d /srv/taro",
+   "useradd -D; useradd -D -s /bin/bash; useradd -D | grep SHELL; grep ^SHELL /etc/default/useradd; useradd -D -s /bin/sh",
+   "useradd -m -k /etc/none x1; ls -A /home/x1; userdel -r x1",
+   "useradd -r -s /usr/sbin/nologin -M x2; grep x2 /etc/passwd | cut -d: -f1,5-; userdel -r x2",
+   "useradd -m -d /home/hanako x1; echo $?; userdel -r x1; echo $?",
+   "useradd -N x1; id x1; userdel x1; groupadd x1; useradd x1; echo $?; useradd -g x1 x1; id x1; userdel x1; groupdel x1",
+   "useradd -K UID_MIN=5000 x1; id x1; userdel x1; useradd -p abc x1; grep x1 /etc/shadow | cut -d: -f2; userdel x1",
+   "useradd -u 1000 -o x2; id -u x2; userdel x2",
+   "userdel; echo $?",
+   "userdel nope; echo $?; userdel -Q 2>&1 | head -5",
+   "userdel -r hanako; ls /home; id hanako; userdel taro; getent passwd taro; echo $?"
+  ],
+  "ignore": [
+   ", \\d+(?=\\)$)"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "taro:x:1001:1001::/home/taro:/bin/sh\ntaro:x:1001:\ntaro:!:0:99999:7:::\ntaro:!::\ntaro:165536:65536\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1001(taro) gid=1001(taro) groups=1001(taro)\nstudent\nls: cannot access '/home/taro': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "hanako:x:1002:1002:Hanako Sato:/home/hanako:/bin/bash\nsudo:x:27:student,hanako\nusers:x:100:student,hanako\nhanako:x:1002:\ndrwxr-x--- hanako hanako .\ndrwxr-xr-x root root ..\n-rw-r--r-- hanako hanako .bash_logout\n-rw-r--r-- hanako hanako .bashrc\n-rw-r--r-- hanako hanako .profile\ndrwxr-x--- 2 hanako hanako 4096 DATE /home/hanako\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: user 'hanako' already exists\n9\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: useradd [options] LOGIN\n       useradd -D\n       useradd -D [options]\n\nOptions:\n      --badname                 do not check for bad names\n  -b, --base-dir BASE_DIR       base directory for the home directory of the\n                                new account\n      --btrfs-subvolume-home    use BTRFS subvolume for home directory\n  -c, --comment COMMENT         GECOS field of the new account\n  -d, --home-dir HOME_DIR       home directory of the new account\n  -D, --defaults                print or change default useradd configuration\n  -e, --expiredate EXPIRE_DATE  expiration date of the new account\n  -f, --inactive INACTIVE       password inactivity period of the new account\n  -F, --add-subids-for-system   add entries to sub[ud]id even when adding a system user\n  -g, --gid GROUP               name or ID of the primary group of the new\n                                account\n  -G, --groups GROUPS           list of supplementary groups of the new\n                                account\n  -h, --help                    display this help message and exit\n  -k, --skel SKEL_DIR           use this alternative skeleton directory\n  -K, --key KEY=VALUE           override /etc/login.defs defaults\n  -l, --no-log-init             do not add the user to the lastlog and\n                                faillog databases\n  -m, --create-home             create the user's home directory\n  -M, --no-create-home          do not create the user's home directory\n  -N, --no-user-group           do not create a group with the same name as\n                                the user\n  -o, --non-unique              allow to create users with duplicate\n                                (non-unique) UID\n  -p, --password PASSWORD       encrypted password of the new account\n  -r, --system                  create a system account\n  -R, --root CHROOT_DIR         directory to chroot into\n  -P, --prefix PREFIX_DIR       prefix directory where are located the /etc/* files\n  -s, --shell SHELL             login shell of the new account\n  -u, --uid UID                 user ID of the new account\n  -U, --user-group              create a group with the same name as the user\n  -Z, --selinux-user SEUSER     use a specific SEUSER for the SELinux user mapping\n      --extrausers              Use the extra users database\n\n",
+    "status": 2
+   },
+   {
+    "out": "2\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: group 'nogroupx' does not exist\n6\nuseradd: group 'nogroupx' does not exist\n6\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: UID 1000 is not unique\n4\nuseradd: invalid user ID 'abc'\n3\nuseradd: invalid user name 'ji:ro': use --badname to ignore\n3\nuseradd: invalid user name '1234': use --badname to ignore\n3\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: unrecognized option '--foo'\nuseradd: unrecognized option '--foo'\nuseradd: unrecognized option '--foo'\nUsage: useradd [options] LOGIN\nuseradd: invalid option -- 'Q'\nuseradd: invalid option -- 'Q'\nuseradd: invalid option -- 'Q'\nUsage: useradd [options] LOGIN\nuseradd: option requires an argument -- 's'\nuseradd: option requires an argument -- 's'\nuseradd: option requires an argument -- 's'\nUsage: useradd [options] LOGIN\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: invalid shell 'bash'\n3\nuseradd: invalid home directory 'home'\n3\nuseradd: invalid comment 'a:b'\n3\nuseradd: invalid date 'baddate'\n3\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: Warning: missing or non-executable shell '/bin/nosuch'\n0\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: options -m and -M conflict\nUsage: useradd [options] LOGIN\nuseradd: -o flag is only allowed with the -u flag\nUsage: useradd [options] LOGIN\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1500(saburo) gid=100(users) groups=100(users)\nsaburo:x:1500:100::/srv/taro:/bin/sh\nsaburo:!:0:99999:7:10:20908:\ndrwxr-x--- 2 saburo users 4096 DATE /srv/taro\n",
+    "status": 0
+   },
+   {
+    "out": "userdel: saburo mail spool (/var/mail/saburo) not found\nls: cannot access '/srv/taro': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "GROUP=100\nHOME=/home\nINACTIVE=-1\nEXPIRE=\nSHELL=/bin/sh\nSKEL=/etc/skel\nCREATE_MAIL_SPOOL=no\nLOG_INIT=yes\nSHELL=/bin/bash\nSHELL=/bin/bash\n",
+    "status": 0
+   },
+   {
+    "out": "userdel: x1 mail spool (/var/mail/x1) not found\n",
+    "status": 0
+   },
+   {
+    "out": "x2::/home/x2:/usr/sbin/nologin\nuserdel: x2 mail spool (/var/mail/x2) not found\nuserdel: x2 home directory (/home/x2) not found\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: warning: the home directory /home/hanako already exists.\nuseradd: Not copying any file from skel directory into it.\n0\nuserdel: x1 mail spool (/var/mail/x1) not found\nuserdel: /home/hanako not owned by x1, not removing\n12\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1003(x1) gid=100(users) groups=100(users)\nuseradd: group x1 exists - if you want to add this user to that group, use -g.\n9\nuid=1003(x1) gid=1003(x1) groups=1003(x1)\ngroupdel: group 'x1' does not exist\n",
+    "status": 6
+   },
+   {
+    "out": "uid=5000(x1) gid=5000(x1) groups=5000(x1)\nabc\n",
+    "status": 0
+   },
+   {
+    "out": "1000\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: userdel [options] LOGIN\n\nOptions:\n  -f, --force                   force some actions that would fail otherwise\n                                e.g. removal of user still logged in\n                                or files, even if not owned by the user\n  -h, --help                    display this help message and exit\n  -r, --remove                  remove home directory and mail spool\n  -R, --root CHROOT_DIR         directory to chroot into\n  -P, --prefix PREFIX_DIR       prefix directory where are located the /etc/* files\n      --extrausers              Use the extra users database\n  -Z, --selinux-user            remove any SELinux user mapping for the user\n\n2\n",
+    "status": 0
+   },
+   {
+    "out": "userdel: user 'nope' does not exist\n6\nuserdel: invalid option -- 'Q'\nuserdel: invalid option -- 'Q'\nuserdel: invalid option -- 'Q'\nUsage: userdel [options] LOGIN\n\n",
+    "status": 0
+   },
+   {
+    "out": "userdel: hanako mail spool (/var/mail/hanako) not found\nstudent\nid: ‘hanako’: no such user\n2\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "useradd by a user",
+  "user": "student",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student",
+  "lines": [
+   "useradd taro; echo $?; userdel nope; echo $?; usermod -aG users student; echo $?; usermod -aG users nope; echo $?",
+   "useradd -G users taro; echo $?; groupadd dev; echo $?; groupadd sudo; echo $?; groupdel dev; echo $?; groupdel users; echo $?; groupmod -n dd users; echo $?; useradd student; echo $?",
+   "gpasswd -a student sudo; echo $?; gpasswd -d student sudo; echo $?; useradd -D -s /bin/bash; echo $?",
+   "sudo useradd -m taro; id taro; sudo userdel -r taro",
+   "cat /etc/shadow; cat /etc/gshadow; cat /etc/sudoers; ls /etc/sudoers.d; grep student /etc/passwd; echo x >> /etc/passwd",
+   "ls -l /etc/passwd /etc/shadow /etc/group /etc/gshadow /etc/sudoers | awk '{print $1,$3,$4,$NF}'; ls -l /usr/bin/passwd /usr/bin/sudo /usr/bin/su /usr/bin/newgrp /usr/bin/chage /usr/bin/gpasswd | awk '{print $1,$3,$4,$NF}'",
+   "which useradd usermod visudo passwd sudo nologin"
+  ],
+  "real": [
+   {
+    "out": "useradd: Permission denied.\nuseradd: cannot lock /etc/passwd; try again later.\n1\nuserdel: user 'nope' does not exist\n6\nusermod: Permission denied.\nusermod: cannot lock /etc/passwd; try again later.\n1\nusermod: user 'nope' does not exist\n6\n",
+    "status": 0
+   },
+   {
+    "out": "useradd: Permission denied.\nuseradd: cannot lock /etc/group; try again later.\n10\ngroupadd: Permission denied.\ngroupadd: cannot lock /etc/group; try again later.\n10\ngroupadd: group 'sudo' already exists\n9\ngroupdel: group 'dev' does not exist\n6\ngroupdel: Permission denied.\ngroupdel: cannot lock /etc/group; try again later.\n10\ngroupmod: Permission denied.\ngroupmod: cannot lock /etc/group; try again later.\n10\nuseradd: user 'student' already exists\n9\n",
+    "status": 0
+   },
+   {
+    "out": "gpasswd: Permission denied.\n1\ngpasswd: Permission denied.\n1\nuseradd: cannot create new defaults file\n1\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1001(taro) gid=1001(taro) groups=1001(taro)\nuserdel: taro mail spool (/var/mail/taro) not found\n",
+    "status": 0
+   },
+   {
+    "out": "cat: /etc/shadow: Permission denied\ncat: /etc/gshadow: Permission denied\ncat: /etc/sudoers: Permission denied\nREADME  student\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\nbash: /etc/passwd: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "-rw-r--r-- root root /etc/group\n-rw-r----- root shadow /etc/gshadow\n-rw-r--r-- root root /etc/passwd\n-rw-r----- root shadow /etc/shadow\n-r--r----- root root /etc/sudoers\n-rwxr-sr-x root shadow /usr/bin/chage\n-rwsr-xr-x root root /usr/bin/gpasswd\n-rwsr-xr-x root root /usr/bin/newgrp\n-rwsr-xr-x root root /usr/bin/passwd\n-rwsr-xr-x root root /usr/bin/su\n-rwsr-xr-x root root /usr/bin/sudo\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/sbin/useradd\n/usr/sbin/usermod\n/usr/sbin/visudo\n/usr/bin/passwd\n/usr/bin/sudo\n/usr/sbin/nologin\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "groups",
+  "user": "root",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m taro; useradd -m hanako",
+  "lines": [
+   "groupadd dev; groupadd -g 2000 sales; tail -n 2 /etc/group; tail -n 2 /etc/gshadow",
+   "groupadd dev; echo $?; groupadd -g 2000 eng; echo $?; groupadd -g abc eng; echo $?; groupadd De:v; echo $?; groupadd -f dev; echo $?",
+   "groupadd",
+   "groupmod -n eng dev; getent group eng; getent group dev; echo $?",
+   "groupmod -g 2000 eng; echo $?; groupmod -g 2001 eng; getent group eng; groupmod -n sales eng; echo $?; groupmod -n x nope; echo $?",
+   "groupmod",
+   "groupdel nope; echo $?; groupdel taro; echo $?; groupdel",
+   "usermod -aG eng taro; id taro; groups taro; usermod -G sales taro; id taro; usermod -aG eng,users taro; groups taro; usermod -rG eng taro; groups taro; usermod -G '' taro; id taro",
+   "usermod -aG nope taro; echo $?; usermod -aG eng nope; echo $?; usermod -a taro 2>&1 | head -2; usermod taro 2>&1 | head -2; usermod -m taro 2>&1 | head -2",
+   "usermod 2>&1 | head -4; usermod --foo taro 2>&1 | head -4",
+   "gpasswd -a taro eng; gpasswd -a taro eng; gpasswd -d taro eng; gpasswd -d taro eng; echo $?",
+   "gpasswd -a nope eng; echo $?; gpasswd -a taro nope; echo $?; gpasswd",
+   {
+    "run": "gpasswd -M taro,hanako eng; getent group eng; gpasswd -A taro eng; grep eng /etc/gshadow; gpasswd eng",
+    "type": [
+     "a",
+     "b",
+     "abc",
+     "abc"
+    ]
+   },
+   "grep ^eng: /etc/gshadow | cut -c1-7; gpasswd -r eng; grep ^eng: /etc/gshadow; userdel -r hanako; getent group eng",
+   "usermod -g sales taro; id taro; ls -ld /home/taro; groupdel sales; echo $?; usermod -g taro taro; groupdel sales; groupdel eng; echo $?"
+  ],
+  "real": [
+   {
+    "out": "dev:x:1003:\nsales:x:2000:\ndev:!::\nsales:!::\n",
+    "status": 0
+   },
+   {
+    "out": "groupadd: group 'dev' already exists\n9\ngroupadd: GID '2000' already exists\n4\ngroupadd: invalid group ID 'abc'\n3\ngroupadd: 'De:v' is not a valid group name\n3\n0\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: groupadd [options] GROUP\n\nOptions:\n  -f, --force                   exit successfully if the group already exists,\n                                and cancel -g if the GID is already used\n  -g, --gid GID                 use GID for the new group\n  -h, --help                    display this help message and exit\n  -K, --key KEY=VALUE           override /etc/login.defs defaults\n  -o, --non-unique              allow to create groups with duplicate\n                                (non-unique) GID\n  -p, --password PASSWORD       use this encrypted password for the new group\n  -r, --system                  create a system account\n  -R, --root CHROOT_DIR         directory to chroot into\n  -P, --prefix PREFIX_DI        directory prefix\n  -U, --users USERS             list of user members of this group\n      --extrausers              Use the extra users database\n\n",
+    "status": 2
+   },
+   {
+    "out": "eng:x:1003:\n2\n",
+    "status": 0
+   },
+   {
+    "out": "groupmod: GID '2000' already exists\n4\neng:x:2001:\ngroupmod: group 'sales' already exists\n9\ngroupmod: group 'nope' does not exist\n6\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: groupmod [options] GROUP\n\nOptions:\n  -a, --append                  append the users mentioned by -U option to the group\n                                without removing existing user members\n  -g, --gid GID                 change the group ID to GID\n  -h, --help                    display this help message and exit\n  -n, --new-name NEW_GROUP      change the name to NEW_GROUP\n  -o, --non-unique              allow to use a duplicate (non-unique) GID\n  -p, --password PASSWORD       change the password to this (encrypted)\n                                PASSWORD\n  -R, --root CHROOT_DIR         directory to chroot into\n  -P, --prefix PREFIX_DIR       prefix directory where are located the /etc/* files\n  -U, --users USERS             list of user members of this group\n\n",
+    "status": 2
+   },
+   {
+    "out": "groupdel: group 'nope' does not exist\n6\ngroupdel: cannot remove the primary group of user 'taro'\n8\nUsage: groupdel [options] GROUP\n\nOptions:\n  -h, --help                    display this help message and exit\n  -R, --root CHROOT_DIR         directory to chroot into\n  -P, --prefix PREFIX_DIR       prefix directory where are located the /etc/* files\n  -f, --force                   delete group even if it is the primary group of a user\n      --extrausers              Use the extra users database\n\n",
+    "status": 2
+   },
+   {
+    "out": "uid=1001(taro) gid=1001(taro) groups=1001(taro),2001(eng)\ntaro : taro eng\nuid=1001(taro) gid=1001(taro) groups=1001(taro),2000(sales)\ntaro : taro users sales eng\ntaro : taro users sales\nuid=1001(taro) gid=1001(taro) groups=1001(taro)\n",
+    "status": 0
+   },
+   {
+    "out": "usermod: group 'nope' does not exist\n6\nusermod: user 'nope' does not exist\n6\nusermod: -a flag is only allowed with the -G flag\nUsage: usermod [options] LOGIN\nusermod: no options\nUsage: usermod [options] LOGIN\nusermod: -m flag is only allowed with the -d flag\nUsage: usermod [options] LOGIN\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: usermod [options] LOGIN\n\nOptions:\n  -a, --append                  append the user to the supplemental GROUPS\nusermod: unrecognized option '--foo'\nusermod: unrecognized option '--foo'\nusermod: unrecognized option '--foo'\nUsage: usermod [options] LOGIN\n",
+    "status": 0
+   },
+   {
+    "out": "Adding user taro to group eng\nAdding user taro to group eng\nRemoving user taro from group eng\nRemoving user taro from group eng\ngpasswd: user 'taro' is not a member of 'eng'\n3\n",
+    "status": 0
+   },
+   {
+    "out": "gpasswd: user 'nope' does not exist\n3\ngpasswd: group 'nope' does not exist in /etc/group\n3\nUsage: gpasswd [option] GROUP\n\nOptions:\n  -a, --add USER                add USER to GROUP\n  -d, --delete USER             remove USER from GROUP\n  -h, --help                    display this help message and exit\n  -Q, --root CHROOT_DIR         directory to chroot into\n  -r, --remove-password         remove the GROUP's password\n  -R, --restrict                restrict access to GROUP to its members\n  -M, --members USER,...        set the list of members of GROUP\n      --extrausers              use the extra users database\n  -A, --administrators ADMIN,...\n                                set the list of administrators for GROUP\nExcept for the -A and -M options, the options cannot be combined.\n",
+    "status": 2
+   },
+   {
+    "out": "eng:x:2001:taro,hanako\neng:!:taro:taro,hanako\nChanging the password for group eng\nNew Password:\nRe-enter new password:\nThey don't match; try again\nNew Password:\nRe-enter new password:\n",
+    "status": 0
+   },
+   {
+    "out": "eng:$6$\neng::taro:taro,hanako\nuserdel: hanako mail spool (/var/mail/hanako) not found\neng:x:2001:taro\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1001(taro) gid=2000(sales) groups=2000(sales),2001(eng)\ndrwxr-x--- 2 taro sales 4096 DATE /home/taro\ngroupdel: cannot remove the primary group of user 'taro'\n8\n0\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "usermod",
+  "user": "root",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m taro; useradd -m hanako; groupadd dev",
+  "lines": [
+   "usermod -s /bin/bash -c 'Taro Tanaka' taro; grep taro /etc/passwd; usermod -s /bin/bash taro; echo $?",
+   "usermod -s /bin/nosuch taro; usermod -s zsh taro; echo $?; usermod -d x taro; echo $?; usermod -u abc taro; echo $?; usermod -g nope taro; echo $?; usermod -e bad taro; echo $?; usermod -c a:b taro; echo $?",
+   "usermod -d /home/t2 -m taro; ls /home; grep taro /etc/passwd; usermod -d /home/t2 -m taro; usermod -d /home/hanako -m taro; echo $?; usermod -d /srv/taro taro; grep taro /etc/passwd | cut -d: -f6; usermod -d /home/t2 taro",
+   "usermod -aG dev taro; usermod -l taro2 taro; id taro2; id taro; ls -l /home | awk '{print $1,$3,$4,$NF}'; grep taro /etc/group; usermod -l taro taro2; usermod -l hanako taro; echo $?",
+   "usermod -u 1000 taro; echo $?; usermod -u 1600 taro; id taro; ls -ln /home | awk '{print $3,$4,$NF}'",
+   "usermod -L taro; grep taro /etc/shadow | cut -c1-6; usermod -U taro; echo 'taro:abc123' | chpasswd; usermod -L taro; grep taro /etc/shadow | cut -c1-9; usermod -L taro; grep taro /etc/shadow | cut -c1-9; passwd -S taro | cut -c1-6; usermod -U taro; grep taro /etc/shadow | cut -c1-9; passwd -S taro | cut -c1-6",
+   "usermod -e 2027-03-31 taro; grep taro /etc/shadow | cut -d: -f8; usermod -f 30 taro; grep taro /etc/shadow | cut -d: -f7; usermod -e '' -f -1 taro; grep taro /etc/shadow | cut -d: -f4-; usermod -e 1 taro; chage -l taro | grep Account",
+   "userdel hanako; ls -ld /home/hanako | awk '{print $3,$4}'; usermod -aG taro student; userdel taro; getent group taro; echo $?; usermod -d /home/student student; groupdel taro"
+  ],
+  "real": [
+   {
+    "out": "taro:x:1001:1001:Taro Tanaka:/home/taro:/bin/bash\nusermod: no changes\n0\n",
+    "status": 0
+   },
+   {
+    "out": "usermod: Warning: missing or non-executable shell '/bin/nosuch'\nusermod: invalid shell 'zsh'\n3\nusermod: homedir must be an absolute path\n3\nusermod: invalid user ID 'abc'\n3\nusermod: group 'nope' does not exist\n6\nusermod: invalid date 'bad'\n3\nusermod: invalid field 'a:b'\n3\n",
+    "status": 0
+   },
+   {
+    "out": "hanako  student  t2\ntaro:x:1001:1001:Taro Tanaka:/home/t2:/bin/nosuch\nusermod: no changes\nusermod: directory /home/hanako exists\n12\n/srv/taro\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1001(taro2) gid=1001(taro) groups=1001(taro),1003(dev)\nid: ‘taro’: no such user\ntotal   12\ndrwxr-x--- hanako hanako hanako\ndrwxr-x--- student student student\ndrwxr-x--- taro2 taro t2\ntaro:x:1001:\ndev:x:1003:taro2\nusermod: user 'hanako' already exists\n9\n",
+    "status": 0
+   },
+   {
+    "out": "usermod: UID '1000' already exists\n4\nuid=1600(taro) gid=1001(taro) groups=1001(taro),1003(dev)\n  12\n1002 1002 hanako\n1000 1000 student\n1600 1001 t2\n",
+    "status": 0
+   },
+   {
+    "out": "taro:!\nusermod: unlocking the user's password would result in a passwordless account.\nYou should set a password with usermod -p to unlock this user's password.\ntaro:!$y$\ntaro:!$y$\ntaro L\ntaro:$y$j\ntaro P\n",
+    "status": 0
+   },
+   {
+    "out": "20908\n30\n0:99999:7:::\nAccount expires\t\t\t\t\t\t: Jan 02, 1970\n",
+    "status": 0
+   },
+   {
+    "out": "1002 1002\nuserdel: group taro not removed because it has other members.\ntaro:x:1001:student\n0\nusermod: no changes\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "passwd as root",
+  "user": "root",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m -s /bin/bash taro; useradd -m hanako",
+  "lines": [
+   {
+    "run": "passwd taro",
+    "type": [
+     "abc",
+     "abc"
+    ]
+   },
+   {
+    "run": "passwd taro",
+    "type": [
+     "secret1",
+     "secret2"
+    ]
+   },
+   "echo $?; grep taro /etc/shadow | cut -c1-14; passwd -S taro; passwd -S hanako; passwd -S daemon | cut -d' ' -f1,2,4-",
+   "passwd -l taro; echo $?; passwd -S taro; grep taro /etc/shadow | cut -c1-12; passwd -u taro; passwd -S taro",
+   "passwd -u hanako; echo $?; passwd -d hanako; passwd -S hanako; grep hanako /etc/shadow | cut -d: -f1,2,4-; passwd -l hanako",
+   "passwd -e taro; passwd -S taro | cut -d' ' -f2,4-; grep taro /etc/shadow | cut -d: -f3-; passwd -x 90 -n 7 -w 14 taro; passwd -S taro | cut -d' ' -f2,4-",
+   "passwd nope; echo $?; passwd -x abc taro 2>&1 | head -2; passwd -Q 2>&1 | head -4; passwd a b 2>&1 | head -2; passwd -l 2>&1 | head -2",
+   "printf 'new1\\nnew1\\n' | passwd taro",
+   "printf 'new1\\nnew2\\n' | passwd taro; echo $?",
+   "echo 'taro:pw1' | chpasswd; echo $?; echo 'nope:pw1' | chpasswd; echo $?; echo 'taro' | chpasswd; echo $?; printf 'taro:a\\nhanako:b\\n' | chpasswd"
+  ],
+  "ignore": [
+   "\\d{4}-\\d\\d-\\d\\d",
+   "T\\$..$"
+  ],
+  "real": [
+   {
+    "out": "New password:\nRetype new password:\npasswd: password updated successfully\n",
+    "status": 0
+   },
+   {
+    "out": "New password:\nRetype new password:\nSorry, passwords do not match.\npasswd: Authentication token manipulation error\npasswd: password unchanged\n",
+    "status": 10
+   },
+   {
+    "out": "10\ntaro:$y$j9IGN\ntaro P IGN 0 99999 7 -1\nhanako L IGN 0 99999 7 -1\ndaemon L 0 99999 7 -1\n",
+    "status": 0
+   },
+   {
+    "out": "passwd: password changed.\n0\ntaro L IGN 0 99999 7 -1\ntaro:!$y$j9T\npasswd: password changed.\ntaro P IGN 0 99999 7 -1\n",
+    "status": 0
+   },
+   {
+    "out": "passwd: unlocking the password would result in a passwordless account.\nYou should set a password with usermod -p to unlock the password of this account.\n3\npasswd: password changed.\nhanako NP IGN 0 99999 7 -1\nhanako::0:99999:7:::\npasswd: password changed.\n",
+    "status": 0
+   },
+   {
+    "out": "passwd: password changed.\nP 0 99999 7 -1\n0:0:99999:7:::\npasswd: password changed.\nP 7 90 14 -1\n",
+    "status": 0
+   },
+   {
+    "out": "passwd: user 'nope' does not exist\n1\npasswd: invalid numeric argument 'abc'\nUsage: passwd [options] [LOGIN]\npasswd: invalid option -- 'Q'\npasswd: invalid option -- 'Q'\nUsage: passwd [options] [LOGIN]\n\nUsage: passwd [options] [LOGIN]\n\nUsage: passwd [options] [LOGIN]\n\n",
+    "status": 0
+   },
+   {
+    "out": "New password: Retype new password: passwd: password updated successfully\n",
+    "status": 0
+   },
+   {
+    "out": "New password: Retype new password: Sorry, passwords do not match.\npasswd: Authentication token manipulation error\npasswd: password unchanged\n10\n",
+    "status": 0
+   },
+   {
+    "out": "0\nchpasswd: (user nope) pam_chauthtok() failed, error:\nAuthentication token manipulation error\nchpasswd: (line 1, user nope) password not changed\n1\nchpasswd: line 1: missing new password\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "chage",
+  "user": "root",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m -s /bin/bash taro",
+  "lines": [
+   "chage -d 2026-12-01 taro; chage -l taro",
+   "chage -M 90 -m 1 -W 14 taro; chage -l taro; chage -E 2027-12-31 taro; chage -l taro",
+   "chage -d 0 taro; chage -l taro; chage -d 2026-12-01 -I 30 -M 60 taro; chage -l taro; chage -li taro",
+   "chage -E -1 -I -1 taro; chage -l taro | grep -e Account -e inactive; grep taro /etc/shadow | cut -d: -f3-",
+   "chage -l nope; echo $?; chage; echo $?; chage -E baddate taro 2>&1 | head -2; chage -M abc taro 2>&1 | head -2; chage -Q 2>&1 | head -4",
+   {
+    "run": "chage taro",
+    "type": [
+     "5",
+     "60",
+     "2026-12-02",
+     "10",
+     "-1",
+     "-1"
+    ],
+    "skip": "「行を打つと改行する」端末のふるまいが本物の試験と違う"
+   },
+   "chage -l taro",
+   "chsh -s /bin/sh taro; grep taro /etc/passwd; chsh -s /bin/zsh taro; echo $?; chsh -s /bin/bash nope; echo $?; chfn -f 'Taro T' taro; grep taro /etc/passwd"
+  ],
+  "real": [
+   {
+    "out": "Last password change\t\t\t\t\t: Dec 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7\n",
+    "status": 0
+   },
+   {
+    "out": "Last password change\t\t\t\t\t: Dec 01, 2026\nPassword expires\t\t\t\t\t: Mar 01, 2027\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 1\nMaximum number of days between password change\t\t: 90\nNumber of days of warning before password expires\t: 14\nLast password change\t\t\t\t\t: Dec 01, 2026\nPassword expires\t\t\t\t\t: Mar 01, 2027\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Dec 31, 2027\nMinimum number of days between password change\t\t: 1\nMaximum number of days between password change\t\t: 90\nNumber of days of warning before password expires\t: 14\n",
+    "status": 0
+   },
+   {
+    "out": "Last password change\t\t\t\t\t: password must be changed\nPassword expires\t\t\t\t\t: password must be changed\nPassword inactive\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Dec 31, 2027\nMinimum number of days between password change\t\t: 1\nMaximum number of days between password change\t\t: 90\nNumber of days of warning before password expires\t: 14\nLast password change\t\t\t\t\t: Dec 01, 2026\nPassword expires\t\t\t\t\t: Jan 30, 2027\nPassword inactive\t\t\t\t\t: Mar 01, 2027\nAccount expires\t\t\t\t\t\t: Dec 31, 2027\nMinimum number of days between password change\t\t: 1\nMaximum number of days between password change\t\t: 60\nNumber of days of warning before password expires\t: 14\nLast password change\t\t\t\t\t: 2026-12-01\nPassword expires\t\t\t\t\t: 2027-01-30\nPassword inactive\t\t\t\t\t: 2027-03-01\nAccount expires\t\t\t\t\t\t: 2027-12-31\nMinimum number of days between password change\t\t: 1\nMaximum number of days between password change\t\t: 60\nNumber of days of warning before password expires\t: 14\n",
+    "status": 0
+   },
+   {
+    "out": "Password inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\n20788:1:60:14:::\n",
+    "status": 0
+   },
+   {
+    "out": "chage: user 'nope' does not exist in /etc/passwd\n1\nUsage: chage [options] LOGIN\n\nOptions:\n  -d, --lastday LAST_DAY        set date of last password change to LAST_DAY\n  -E, --expiredate EXPIRE_DATE  set account expiration date to EXPIRE_DATE\n  -h, --help                    display this help message and exit\n  -i, --iso8601                 use YYYY-MM-DD when printing dates\n  -I, --inactive INACTIVE       set password inactive after expiration\n                                to INACTIVE\n  -l, --list                    show account aging information\n  -m, --mindays MIN_DAYS        set minimum number of days before password\n                                change to MIN_DAYS\n  -M, --maxdays MAX_DAYS        set maximum number of days before password\n                                change to MAX_DAYS\n  -R, --root CHROOT_DIR         directory to chroot into\n  -W, --warndays WARN_DAYS      set expiration warning days to WARN_DAYS\n\n2\nchage: invalid date 'baddate'\nUsage: chage [options] LOGIN\nchage: invalid numeric argument 'abc'\nUsage: chage [options] LOGIN\nchage: invalid option -- 'Q'\nchage: invalid option -- 'Q'\nUsage: chage [options] LOGIN\n\n",
+    "status": 0
+   },
+   {
+    "out": "Changing the aging information for taro\nEnter the new value, or press ENTER for the default\n\n\tMinimum Password Age [1]: \tMaximum Password Age [60]: \tLast Password Change (YYYY-MM-DD) [2026-12-01]: \tPassword Expiration Warning [14]: \tPassword Inactive [-1]: \tAccount Expiration Date (YYYY-MM-DD) [-1]:",
+    "status": 0
+   },
+   {
+    "out": "Last password change\t\t\t\t\t: Dec 02, 2026\nPassword expires\t\t\t\t\t: Jan 31, 2027\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 5\nMaximum number of days between password change\t\t: 60\nNumber of days of warning before password expires\t: 10\n",
+    "status": 0
+   },
+   {
+    "out": "taro:x:1001:1001::/home/taro:/bin/sh\nchsh: Warning: /bin/zsh does not exist\n0\nchsh: user 'nope' does not exist\n1\ntaro:x:1001:1001:Taro T,,,:/home/taro:/bin/zsh\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "passwd as a user",
+  "user": "student",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student",
+  "lines": [
+   {
+    "run": "passwd",
+    "type": [
+     "wrong"
+    ],
+    "delay": 1.2
+   },
+   "echo $?; passwd -S | cut -d' ' -f1,2,4-; passwd -S root; echo $?; passwd root; echo $?; passwd nope; echo $?; passwd -l root; echo $?; passwd -d student; echo $?; passwd -l 2>&1 | head -1",
+   {
+    "run": "passwd",
+    "type": [
+     "student",
+     "Xy7hello99",
+     "Xy7hello98"
+    ]
+   },
+   {
+    "run": "passwd",
+    "type": [
+     "student",
+     "Xy7hello99",
+     "Xy7hello99"
+    ]
+   },
+   {
+    "run": "passwd",
+    "type": [
+     "Xy7hello99",
+     "abc",
+     "abc",
+     "Xy7hello99",
+     "Xy7hello99",
+     "abcdefg",
+     "abcdefg"
+    ]
+   },
+   {
+    "run": "passwd",
+    "type": [
+     "abcdefg",
+     "student",
+     "student"
+    ]
+   },
+   {
+    "run": "passwd",
+    "type": [
+     "student",
+     "",
+     "",
+     "a",
+     "a",
+     "abcba",
+     "abcba"
+    ]
+   },
+   "chage -l student | tail -n 5; chage -l root; echo $?; chage -M 90 student; echo $?; chsh -s /bin/sh root; echo $?; chfn -f x; echo $?",
+   {
+    "run": "sudo sh -c 'echo student:student | chpasswd'; chsh -s /bin/sh",
+    "type": [
+     "student"
+    ]
+   },
+   {
+    "run": "chsh -s /bin/bash",
+    "type": [
+     "bad"
+    ],
+    "delay": 1.5
+   },
+   {
+    "run": "chsh -s /usr/sbin/nologin",
+    "type": [
+     "student"
+    ]
+   },
+   {
+    "run": "chsh -s /bin/bash",
+    "type": [
+     "student"
+    ]
+   }
+  ],
+  "real": [
+   {
+    "out": "Changing password for student.\nCurrent password:\npasswd: Authentication token manipulation error\npasswd: password unchanged\n",
+    "status": 10
+   },
+   {
+    "out": "10\nstudent P 0 99999 7 -1\npasswd: You may not view or modify password information for root.\n1\npasswd: You may not view or modify password information for root.\n1\npasswd: user 'nope' does not exist\n1\npasswd: Permission denied.\n1\npasswd: Permission denied.\n1\nUsage: passwd [options] [LOGIN]\n",
+    "status": 0
+   },
+   {
+    "out": "Changing password for student.\nCurrent password:\nNew password:\nRetype new password:\nSorry, passwords do not match.\npasswd: Authentication token manipulation error\npasswd: password unchanged\n",
+    "status": 10
+   },
+   {
+    "out": "Changing password for student.\nCurrent password:\nNew password:\nRetype new password:\npasswd: password updated successfully\n",
+    "status": 0
+   },
+   {
+    "out": "Changing password for student.\nCurrent password:\nNew password:\nRetype new password:\nYou must choose a longer password.\nNew password:\nRetype new password:\nThe password has not been changed.\nNew password:\nRetype new password:\npasswd: password updated successfully\n",
+    "status": 0
+   },
+   {
+    "out": "Changing password for student.\nCurrent password:\nNew password:\nRetype new password:\npasswd: password updated successfully\n",
+    "status": 0
+   },
+   {
+    "out": "Changing password for student.\nCurrent password:\nNew password:\nRetype new password:\nNo password has been supplied.\nNew password:\nRetype new password:\nYou must choose a longer password.\nNew password:\nRetype new password:\nYou must choose a longer password.\npasswd: Authentication token manipulation error\npasswd: password unchanged\n",
+    "status": 10
+   },
+   {
+    "out": "Password inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7\nchage: Permission denied.\n1\nchage: Permission denied.\n1\nYou may not change the shell for 'root'.\n1\nchfn: Permission denied.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nchsh: PAM: Authentication failure\n",
+    "status": 1
+   },
+   {
+    "out": "Password:\nchsh: /usr/sbin/nologin is an invalid shell\n",
+    "status": 1
+   },
+   {
+    "out": "Password:\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "id and friends",
+  "user": "student",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student",
+  "lines": [
+   "id; id -u; id -g; id -G; id -un; id -gn; id -Gn; id -nG root; id root daemon; id 0; id 1000",
+   "id nope; echo $?; id nope root; echo $?; id -n; echo $?; id -z; id -ug; id -un nope; id -Q; echo $?; id -ru; id -r; id --foo; id -Z",
+   "groups; groups root; groups root student; groups nope; echo $?; whoami; whoami x; echo $?; whoami -x",
+   "getent passwd student; getent passwd 1000; getent group sudo; getent group 27; getent passwd nope; echo $?; getent group sudo adm; getent nodb x; echo $?; getent; echo $?",
+   "getent shadow student; echo $?; getent hosts localhost; getent protocols tcp; getent passwd student nope; echo $?; getent passwd | head -n 1",
+   "sudo usermod -aG www-data student; id; id student; groups; groups student; sudo gpasswd -d student www-data"
+  ],
+  "ignore": [
+   "\\d\\d\\d\\((systemd-\\w+|messagebus|syslog)\\)"
+  ],
+  "real": [
+   {
+    "out": "uid=1000(student) gid=1000(student) groups=1000(student),4(adm),27(sudo),100(users)\n1000\n1000\n1000 4 27 100\nstudent\nstudent\nstudent adm sudo users\nroot\nuid=0(root) gid=0(root) groups=0(root)\nuid=1(daemon) gid=1(daemon) groups=1(daemon)\nuid=0(root) gid=0(root) groups=0(root)\nuid=1000(student) gid=1000(student) groups=1000(student),4(adm),27(sudo),100(users)\n",
+    "status": 0
+   },
+   {
+    "out": "id: ‘nope’: no such user\n1\nid: ‘nope’: no such user\nuid=0(root) gid=0(root) groups=0(root)\n1\nid: cannot print only names or real IDs in default format\n1\nid: option --zero not permitted in default format\nid: cannot print \"only\" of more than one choice\nid: ‘nope’: no such user\nid: invalid option -- 'Q'\nTry 'id --help' for more information.\n1\n1000\nid: cannot print only names or real IDs in default format\nid: unrecognized option '--foo'\nTry 'id --help' for more information.\nid: --context (-Z) works only on an SELinux-enabled kernel\n",
+    "status": 1
+   },
+   {
+    "out": "student adm sudo users\nroot : root\nroot : root\nstudent : student adm sudo users\ngroups: ‘nope’: no such user\n1\nstudent\nwhoami: extra operand ‘x’\nTry 'whoami --help' for more information.\n1\nwhoami: invalid option -- 'x'\nTry 'whoami --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "student:x:1000:1000:Student,,,:/home/student:/bin/bash\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\nsudo:x:27:student\nsudo:x:27:student\n2\nsudo:x:27:student\nadm:x:4:syslog,student\nUnknown database: nodb\nTry `getent --help' or `getent --usage' for more information.\n1\ngetent: wrong number of arguments\nTry `getent --help' or `getent --usage' for more information.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "2\n127.0.0.1       localhost\ntcp                   6 TCP\nstudent:x:1000:1000:Student,,,:/home/student:/bin/bash\n2\nroot:x:0:0:root:/root:/bin/bash\n",
+    "status": 0
+   },
+   {
+    "out": "uid=1000(student) gid=1000(student) groups=1000(student),4(adm),27(sudo),100(users)\nuid=1000(student) gid=1000(student) groups=1000(student),4(adm),27(sudo),33(www-data),100(users)\nstudent adm sudo users\nstudent : student adm sudo www-data users\nRemoving user student from group www-data\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "su",
+  "user": "student",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m -s /bin/bash taro; useradd -m hanako; useradd -s /usr/sbin/nologin svc; echo taro:tpass | chpasswd; echo hanako:hpass | chpasswd; echo svc:spass | chpasswd",
+  "lines": [
+   {
+    "run": "su taro",
+    "type": [
+     "bad"
+    ],
+    "delay": 2.8
+   },
+   "su nope; echo $?; su -Q; echo $?",
+   {
+    "run": "su taro -c 'id; pwd; echo $HOME $USER $LOGNAME $SHELL $PATH; umask'",
+    "type": [
+     "tpass"
+    ]
+   },
+   {
+    "run": "su - taro -c 'id; pwd; echo $HOME $USER $LOGNAME $SHELL $PATH $MAIL $0 $SHLVL'",
+    "type": [
+     "tpass"
+    ]
+   },
+   {
+    "run": "su -",
+    "type": [
+     "bad"
+    ],
+    "delay": 2.8
+   },
+   {
+    "run": "su root -c id",
+    "type": [
+     "bad"
+    ],
+    "delay": 2.8
+   },
+   {
+    "run": "su taro",
+    "type": [
+     "tpass",
+     "whoami; pwd; echo $0 $SHLVL $HOME",
+     "cd; touch f; ls -l f | cut -c1-22",
+     "cat /home/student/.bashrc",
+     "exit 4"
+    ],
+    "delay": 0.5
+   },
+   "echo $?; whoami",
+   {
+    "run": "su - taro",
+    "type": [
+     "tpass",
+     "pwd; echo $0 $SHLVL $OLDPWD.",
+     "passwd",
+     "tpass",
+     "Newpw123x",
+     "Newpw123x",
+     "logout"
+    ],
+    "delay": 0.6
+   },
+   {
+    "run": "su -l taro -c whoami",
+    "type": [
+     "Newpw123x"
+    ]
+   },
+   {
+    "run": "su - hanako",
+    "type": [
+     "hpass",
+     "pwd",
+     "echo $0",
+     "exit"
+    ],
+    "skip": "練習用のシェルは sh でも bash の部品を使うので、表示が少し違う",
+    "delay": 0.5
+   },
+   {
+    "run": "su hanako -s /bin/bash",
+    "type": [
+     "hpass",
+     "echo $0 $SHELL",
+     "exit"
+    ],
+    "delay": 0.5
+   },
+   {
+    "run": "su - svc",
+    "type": [
+     "spass"
+    ]
+   },
+   {
+    "run": "echo $?; su -s /bin/bash svc -c 'id; pwd'",
+    "type": [
+     "spass"
+    ]
+   },
+   "echo Newpw123x | su taro -c whoami; echo bad | su taro -c id; echo $?",
+   {
+    "run": "sudo usermod -e 2020-01-01 taro; su taro -c id",
+    "type": [
+     "Newpw123x"
+    ]
+   },
+   {
+    "run": "sudo usermod -e '' taro; sudo passwd -l taro; su taro -c id",
+    "type": [
+     "Newpw123x"
+    ],
+    "delay": 2.8
+   },
+   {
+    "run": "sudo passwd -u taro; sudo chage -d 0 taro; su taro -c whoami",
+    "type": [
+     "Newpw123x",
+     "Newpw123x",
+     "Other77xx",
+     "Other77xx"
+    ]
+   },
+   "sudo su taro -c 'whoami; echo $SUDO_USER'; sudo su -c whoami; sudo su -c 'echo $USER $HOME; pwd'; sudo su - -c 'echo $USER $HOME; pwd'; sudo su nope; echo $?"
+  ],
+  "real": [
+   {
+    "out": "Password:\nsu: Authentication failure\n",
+    "status": 1
+   },
+   {
+    "out": "su: user nope does not exist or the user entry does not contain all the required fields\n1\nsu: invalid option -- 'Q'\nTry 'su --help' for more information.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nuid=1001(taro) gid=1001(taro) groups=1001(taro)\n/home/student\n/home/taro taro taro /bin/bash /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin\n0002\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nuid=1001(taro) gid=1001(taro) groups=1001(taro)\n/home/taro\n/home/taro taro taro /bin/bash /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin /var/mail/taro -bash 1\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nsu: Authentication failure\n",
+    "status": 1
+   },
+   {
+    "out": "Password:\nsu: Authentication failure\n",
+    "status": 1
+   },
+   {
+    "out": "Password:\ntaro@pc01:/home/student$\ntaro\n/home/student\nbash 2 /home/taro\ntaro@pc01:/home/student$\n-rw-rw-r-- 1 taro taro\ntaro@pc01:~$\ncat: /home/student/.bashrc: Permission denied\ntaro@pc01:~$\nexit\n",
+    "status": 4
+   },
+   {
+    "out": "4\nstudent\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\ntaro@pc01:~$\n/home/taro\n-bash 1 .\ntaro@pc01:~$\nChanging password for taro.\nCurrent password:\nNew password:\nRetype new password:\npasswd: password updated successfully\ntaro@pc01:~$\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\ntaro\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\n$ /home/hanako\n$ -sh\n$",
+    "status": 0
+   },
+   {
+    "out": "Password:\nhanako@pc01:/home/student$\nbash /bin/bash\nhanako@pc01:/home/student$\nexit\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nsu: warning: cannot change directory to /home/svc: No such file or directory\nThis account is currently not available.\n",
+    "status": 1
+   },
+   {
+    "out": "1\nPassword:\nsu: using restricted shell /usr/sbin/nologin\nThis account is currently not available.\n",
+    "status": 1
+   },
+   {
+    "out": "Password: taro\nPassword: su: Authentication failure\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nYour account has expired; please contact your system administrator.\nsu: Authentication failure\n",
+    "status": 1
+   },
+   {
+    "out": "passwd: password changed.\nPassword:\nsu: Authentication failure\n",
+    "status": 1
+   },
+   {
+    "out": "passwd: password changed.\nPassword:\nYou are required to change your password immediately (administrator enforced).\nChanging password for taro.\nCurrent password:\nNew password:\nRetype new password:\ntaro\n",
+    "status": 0
+   },
+   {
+    "out": "taro\nstudent\nroot\nroot /root\n/home/student\nroot /root\n/root\nsu: user nope does not exist or the user entry does not contain all the required fields\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "sudo",
+  "user": "student",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m -s /bin/bash taro; useradd -m hanako; echo taro:tpass | chpasswd; echo hanako:hpass | chpasswd; groupadd dev",
+  "lines": [
+   "sudo whoami; sudo id; sudo -u taro id; sudo -u taro pwd; sudo -u nope id; echo $?; sudo -u '#1001' id -un; sudo -l",
+   "sudo; echo $?",
+   "sudo -Q 2>&1 | head -2; sudo -u 2>&1 | head -2; sudo nope; echo $?; sudo cd /root; echo $?; sudo /etc/passwd; echo $?; sudo ./x; echo $?; sudo export; sudo ll",
+   "sudo -u taro sh -c 'pwd; echo $HOME $USER $LOGNAME $SUDO_USER $SHELL $PATH'; sudo env | grep -E '^(HOME|USER|LOGNAME|MAIL|PATH|SHELL|SUDO|TERM|LANG)' | sort",
+   "sudo A=1 env | grep ^A=; A=2 sudo env | grep ^A=; A=2 sudo -E env | grep ^A=; sudo -E env | grep ^HOME; sudo -V | head -n 1; sudo -s echo '$HOME' a b; sudo -i echo '$HOME'; sudo -i pwd; sudo -i -u taro pwd; sudo -s pwd; sudo -u taro -i id -un",
+   "sudo -l id; sudo -l nope; echo $?; sudo -l /usr/bin/ls -l; sudo -U taro -l; echo $?; sudo -U nope -l; echo $?; sudo -- id -u; sudo -un id; sudo --user=taro id -un; sudo -k id -u",
+   "sudo echo hi > /root/x; sudo sh -c 'echo hi > /root/x'; sudo cat /root/x; echo hey | sudo tee /root/x; sudo ls -l /root/x | cut -c1-21; sudo rm /root/x; sudo false; echo $?; sudo sh -c 'exit 3'; echo $?",
+   {
+    "run": "sudo -i",
+    "type": [
+     "echo $0 $SHLVL $PWD $USER $HOME",
+     "whoami",
+     "exit"
+    ],
+    "delay": 0.5
+   },
+   {
+    "run": "sudo -s",
+    "type": [
+     "echo $0 $SHLVL $PWD $USER $HOME",
+     "exit 3"
+    ],
+    "delay": 0.5
+   },
+   {
+    "run": "echo $?; sudo -u taro -s",
+    "type": [
+     "id",
+     "touch ~/new; ls -l ~/new | cut -c1-21",
+     "exit"
+    ],
+    "delay": 0.5
+   },
+   {
+    "run": "sudo su -",
+    "type": [
+     "echo $0 $SHLVL $PWD $USER $HOME",
+     "id",
+     "logout"
+    ],
+    "delay": 0.5
+   },
+   {
+    "run": "sudo su",
+    "type": [
+     "echo $0 $SHLVL $PWD $USER $HOME",
+     "exit"
+    ],
+    "delay": 0.5
+   },
+   "sudo su - daemon; echo $?; sudo su daemon -s /bin/bash -c 'id; pwd'; sudo nologin; echo $?",
+   {
+    "run": "sudo -g dev id; echo $?",
+    "type": [
+     "student"
+    ],
+    "skip": "グループの順番の細部"
+   }
+  ],
+  "real": [
+   {
+    "out": "root\nuid=0(root) gid=0(root) groups=0(root)\nuid=1001(taro) gid=1001(taro) groups=1001(taro)\n/home/student\nsudo: unknown user nope\nsudo: error initializing audit plugin sudoers_audit\n1\ntaro\nMatching Defaults entries for student on pc01:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser student may run the following commands on pc01:\n    (ALL : ALL) ALL\n    (ALL) NOPASSWD: ALL\n",
+    "status": 0
+   },
+   {
+    "out": "usage: sudo -h | -K | -k | -V\nusage: sudo -v [-ABkNnS] [-g group] [-h host] [-p prompt] [-u user]\nusage: sudo -l [-ABkNnS] [-g group] [-h host] [-p prompt] [-U user]\n            [-u user] [command [arg ...]]\nusage: sudo [-ABbEHkNnPS] [-r role] [-t type] [-C num] [-D directory]\n            [-g group] [-h host] [-p prompt] [-R directory] [-T timeout]\n            [-u user] [VAR=value] [-i | -s] [command [arg ...]]\nusage: sudo -e [-ABkNnS] [-r role] [-t type] [-C num] [-D directory]\n            [-g group] [-h host] [-p prompt] [-R directory] [-T timeout]\n            [-u user] file ...\n1\n",
+    "status": 0
+   },
+   {
+    "out": "sudo: invalid option -- 'Q'\nusage: sudo -h | -K | -k | -V\nsudo: option requires an argument -- 'u'\nusage: sudo -h | -K | -k | -V\nsudo: nope: command not found\n1\nsudo: cd: command not found\nsudo: \"cd\" is a shell built-in command, it cannot be run directly.\nsudo: the -s option may be used to run a privileged shell.\nsudo: the -D option may be used to run a command in a specific directory.\n1\nsudo: /etc/passwd: command not found\n1\nsudo: ./x: command not found\n1\nsudo: export: command not found\nsudo: ll: command not found\n",
+    "status": 1
+   },
+   {
+    "out": "/home/student\n/home/taro taro taro student /bin/bash /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin\nHOME=/root\nLANG=C.UTF-8\nLOGNAME=root\nMAIL=/var/mail/root\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin\nSHELL=/bin/bash\nSUDO_COMMAND=/usr/bin/env\nSUDO_GID=1000\nSUDO_UID=1000\nSUDO_USER=student\nTERM=xterm-256color\nUSER=root\n",
+    "status": 0
+   },
+   {
+    "out": "A=1\nA=2\nHOME=/home/student\nSudo version 1.9.15p5\n/root a b\n/root\n/root\n/home/taro\n/home/student\ntaro\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/id\nsudo: nope: command not found\n1\n/usr/bin/ls -l\nUser taro is not allowed to run sudo on pc01.\n0\nsudo: unknown user nope\n1\n0\nsudo: unknown user n\nsudo: error initializing audit plugin sudoers_audit\ntaro\n0\n",
+    "status": 0
+   },
+   {
+    "out": "bash: /root/x: Permission denied\nhi\nhey\n-rw-r--r-- 1 root roo\n1\n3\n",
+    "status": 0
+   },
+   {
+    "out": "root@pc01:~#\n-bash 1 /root root /root\nroot@pc01:~#\nroot\nroot@pc01:~#\nlogout\n",
+    "status": 0
+   },
+   {
+    "out": "root@pc01:/home/student#\n/bin/bash 1 /home/student root /root\nroot@pc01:/home/student#\nexit\n",
+    "status": 3
+   },
+   {
+    "out": "3\ntaro@pc01:/home/student$\nuid=1001(taro) gid=1001(taro) groups=1001(taro)\ntaro@pc01:/home/student$\n-rw-rw-r-- 1 taro tar\ntaro@pc01:/home/student$\nexit\n",
+    "status": 0
+   },
+   {
+    "out": "root@pc01:~#\n-bash 1 /root root /root\nroot@pc01:~#\nuid=0(root) gid=0(root) groups=0(root)\nroot@pc01:~#\n",
+    "status": 0
+   },
+   {
+    "out": "root@pc01:/home/student#\nbash 1 /home/student root /root\nroot@pc01:/home/student#\nexit\n",
+    "status": 0
+   },
+   {
+    "out": "This account is currently not available.\n1\nuid=1(daemon) gid=1(daemon) groups=1(daemon)\n/home/student\nThis account is currently not available.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "[sudo] password for student:\nuid=1000(student) gid=1003(dev) groups=1003(dev),4(adm),27(sudo),100(users),1000(student)\n0\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "sudo with a password",
+  "user": "student",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m -s /bin/bash taro; useradd -m -s /bin/bash hanako; echo taro:tpass | chpasswd; echo hanako:hpass | chpasswd; echo 'taro ALL=(root) /usr/bin/id, /usr/sbin/useradd' > /etc/sudoers.d/t1; echo 'hanako ALL=(ALL) NOPASSWD: /usr/bin/id, PASSWD: /usr/bin/ls /root' > /etc/sudoers.d/t2; chmod 440 /etc/sudoers.d/t1 /etc/sudoers.d/t2; echo 'student ALL=(ALL) ALL' > /etc/sudoers.d/student",
+  "lines": [
+   {
+    "run": "sudo id",
+    "type": [
+     "student"
+    ]
+   },
+   {
+    "run": "sudo id -u; sudo -k; sudo id -u",
+    "type": [
+     "bad",
+     "student"
+    ],
+    "delay": 2.8
+   },
+   {
+    "run": "sudo -k; sudo id",
+    "type": [
+     "bad",
+     "bad",
+     "bad"
+    ],
+    "delay": 2.8
+   },
+   "sudo -K; sudo -n id; echo $?; sudo -nv; echo $?; echo student | sudo -S id -u; sudo -k; echo $?",
+   {
+    "run": "sudo -v",
+    "type": [
+     "student"
+    ]
+   },
+   "sudo -v; sudo -l -U taro; sudo -l -U hanako; sudo -l -U nobody",
+   {
+    "run": "su taro",
+    "type": [
+     "tpass",
+     "sudo -l",
+     "tpass",
+     "sudo id",
+     "sudo cat /etc/shadow",
+     "echo $?",
+     "sudo useradd -h | head -n 1",
+     "sudo -u hanako id",
+     "exit 4"
+    ],
+    "delay": 0.7
+   },
+   {
+    "run": "su hanako",
+    "type": [
+     "hpass",
+     "sudo id",
+     "sudo ls /root/.bashrc",
+     "hpass",
+     "sudo id -u",
+     "exit"
+    ],
+    "delay": 0.7
+   },
+   {
+    "run": "sudo rm /etc/sudoers.d/t2; su hanako",
+    "type": [
+     "hpass",
+     "sudo id",
+     "hpass",
+     "exit"
+    ],
+    "delay": 0.7
+   }
+  ],
+  "real": [
+   {
+    "out": "[sudo] password for student:\nuid=0(root) gid=0(root) groups=0(root)\n",
+    "status": 0
+   },
+   {
+    "out": "0\n[sudo] password for student:\nSorry, try again.\n[sudo] password for student:\n0\n",
+    "status": 0
+   },
+   {
+    "out": "[sudo] password for student:\nSorry, try again.\n[sudo] password for student:\nSorry, try again.\n[sudo] password for student:\nsudo: 3 incorrect password attempts\n",
+    "status": 1
+   },
+   {
+    "out": "sudo: a password is required\n1\nsudo: a password is required\n1\n[sudo] password for student: 0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "[sudo] password for student:\n",
+    "status": 0
+   },
+   {
+    "out": "Matching Defaults entries for taro on pc01:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser taro may run the following commands on pc01:\n    (root) /usr/bin/id, /usr/sbin/useradd\nMatching Defaults entries for hanako on pc01:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser hanako may run the following commands on pc01:\n    (ALL) NOPASSWD: /usr/bin/id, PASSWD: /usr/bin/ls /root\nUser nobody is not allowed to run sudo on pc01.\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\ntaro@pc01:/home/student$\n[sudo] password for taro:\nMatching Defaults entries for taro on pc01:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser taro may run the following commands on pc01:\n    (root) /usr/bin/id, /usr/sbin/useradd\ntaro@pc01:/home/student$\nuid=0(root) gid=0(root) groups=0(root)\ntaro@pc01:/home/student$\nSorry, user taro is not allowed to execute '/usr/bin/cat /etc/shadow' as root on pc01.\ntaro@pc01:/home/student$\n1\ntaro@pc01:/home/student$\nUsage: useradd [options] LOGIN\ntaro@pc01:/home/student$\nSorry, user taro is not allowed to execute '/usr/bin/id' as hanako on pc01.\ntaro@pc01:/home/student$\nexit\n",
+    "status": 4
+   },
+   {
+    "out": "Password:\nhanako@pc01:/home/student$\nuid=0(root) gid=0(root) groups=0(root)\nhanako@pc01:/home/student$\n[sudo] password for hanako:\nSorry, user hanako is not allowed to execute '/usr/bin/ls /root/.bashrc' as root on pc01.\nhanako@pc01:/home/student$\n0\nhanako@pc01:/home/student$\nexit\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nhanako@pc01:/home/student$\n[sudo] password for hanako:\nhanako is not in the sudoers file.\nhanako@pc01:/home/student$\nexit\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "sudoers",
+  "user": "root",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\nuseradd -m -s /bin/bash taro; useradd -m -s /bin/bash hanako; groupadd dev; usermod -aG dev taro",
+  "lines": [
+   "visudo -c; echo $?; visudo -cf /etc/nofile; echo $?; visudo -Q; echo $?",
+   "t() { printf '%s\\n' \"$1\" > /tmp/s; chmod 440 /tmp/s; visudo -cf /tmp/s; echo $?; }; t 'taro ALL=ALL ALL'; t 'taro ALL'; t taro; t 'taro ALL NOPASSWD:ALL'; t 'taro ALL=(ALL) NOPASSWD ALL'",
+   "t 'taro ALL=(ALL) NOPASWD: ALL'; t 'taro ALL=(ALL) ls'; t 'taro ALL=(ALL:ALL ALL'; t 'taro ALL='; t '%dev ALL=(root) /usr/bin/systemctl restart nginx, /usr/bin/ls'; t 'taro ALL=(ALL)NOPASSWD:/usr/bin/id'",
+   "t 'Cmnd_Alias X = /usr/bin/id'; t 'Cmnd_Alias x = /usr/bin/id'; t 'taro ALL=(ALL) FOO'; t 'Defaults foo'; t 'Defaults insults'; t 'taro ALL (ALL) ALL'; t 'taro hanako ALL=ALL'; t 'taro ALL=(ALL) ALL,'; t 'nope ALL=ALL'",
+   "echo 'taro ALL=(ALL' > /etc/sudoers.d/t1; chmod 440 /etc/sudoers.d/t1; visudo -c; echo $?; sudo id -u; sudo -l -U hanako",
+   "chmod 644 /etc/sudoers.d/t1; echo '# ok' > /etc/sudoers.d/t1; visudo -c; echo $?; chown student /etc/sudoers.d/t1; visudo -c; sudo id -u; rm /etc/sudoers.d/t1",
+   "printf 'User_Alias STAFF = taro, hanako\\nCmnd_Alias WEB = /usr/bin/id, /usr/bin/ls\\nSTAFF ALL = (root) NOPASSWD: WEB, !/usr/bin/ls /root\\n' > /etc/sudoers.d/t1; chmod 440 /etc/sudoers.d/t1; visudo -c; sudo -l -U taro; sudo -u taro sudo id -u; sudo -u taro sudo ls -d /srv",
+   "echo '%dev ALL=(ALL) NOPASSWD: /usr/bin/i*, /usr/bin/cat /etc/hostname' > /etc/sudoers.d/t1; sudo -u taro sudo id -u; sudo -u taro sudo cat /etc/hostname; sudo -u taro sudo -n cat /etc/shadow; echo $?; sudo -u hanako sudo -n id; echo $?"
+  ],
+  "real": [
+   {
+    "out": "/etc/sudoers: parsed OK\n/etc/sudoers.d/README: parsed OK\n/etc/sudoers.d/student: parsed OK\n0\nvisudo: unable to open /etc/nofile: No such file or directory\n1\nvisudo: invalid option -- 'Q'\nusage: visudo [-chqsV] [[-f] sudoers ]\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/s:1:14: syntax error\ntaro ALL=ALL ALL\n             ^~~\n1\n/tmp/s:1:9: syntax error\ntaro ALL\n        ^\n1\n/tmp/s:1:5: syntax error\ntaro\n    ^\n1\n/tmp/s:1:10: syntax error\ntaro ALL NOPASSWD:ALL\n         ^~~~~~~~~\n1\n/tmp/s:1:25: syntax error\ntaro ALL=(ALL) NOPASSWD ALL\n                        ^~~\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/s:1:28: syntax error\ntaro ALL=(ALL) NOPASWD: ALL\n                           ^\n1\n/tmp/s:1:16: expected a fully-qualified path name\ntaro ALL=(ALL) ls\n               ^~\n1\n/tmp/s:1:19: syntax error\ntaro ALL=(ALL:ALL ALL\n                  ^~~\n1\n/tmp/s:1:10: syntax error\ntaro ALL=\n         ^\n1\n/tmp/s: parsed OK\n0\n/tmp/s: parsed OK\n0\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: /tmp/s:1:12: unused Cmnd_Alias \"X\"\n/tmp/s: parsed OK\n0\n/tmp/s:1:12: syntax error\nCmnd_Alias x = /usr/bin/id\n           ^\n1\n/tmp/s:1:19: Cmnd_Alias \"FOO\" referenced but not defined\n/tmp/s: parsed OK\n0\n/tmp/s:1:13: unknown defaults entry \"foo\"\n1\n/tmp/s: parsed OK\n0\n/tmp/s:1:10: syntax error\ntaro ALL (ALL) ALL\n         ^\n1\n/tmp/s:1:13: syntax error\ntaro hanako ALL=ALL\n            ^~~\n1\n/tmp/s:1:20: syntax error\ntaro ALL=(ALL) ALL,\n                   ^\n1\n/tmp/s: parsed OK\n0\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/sudoers.d/t1:1:14: syntax error\ntaro ALL=(ALL\n             ^\n1\n/etc/sudoers.d/t1:1:14: syntax error\ntaro ALL=(ALL\n             ^\n0\n/etc/sudoers.d/t1:1:14: syntax error\ntaro ALL=(ALL\n             ^\nUser hanako is not allowed to run sudo on pc01.\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/sudoers: parsed OK\n/etc/sudoers.d/README: parsed OK\n/etc/sudoers.d/student: parsed OK\n/etc/sudoers.d/t1: bad permissions, should be mode 0440\n1\n/etc/sudoers: parsed OK\n/etc/sudoers.d/README: parsed OK\n/etc/sudoers.d/student: parsed OK\n/etc/sudoers.d/t1: wrong owner (uid, gid) should be (0, 0)\n/etc/sudoers.d/t1: bad permissions, should be mode 0440\nsudo: /etc/sudoers.d/t1 is owned by uid 1000, should be 0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/sudoers: parsed OK\n/etc/sudoers.d/README: parsed OK\n/etc/sudoers.d/student: parsed OK\n/etc/sudoers.d/t1: parsed OK\nMatching Defaults entries for taro on pc01:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser taro may run the following commands on pc01:\n    (root) NOPASSWD: /usr/bin/id, /usr/bin/ls, !/usr/bin/ls /root\n0\n/srv\n",
+    "status": 0
+   },
+   {
+    "out": "0\npc01\nsudo: a password is required\n1\nsudo: a password is required\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "newgrp",
+  "user": "student",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student\ngroupadd dev; groupadd sales; usermod -aG dev student",
+  "lines": [
+   "newgrp nope; echo $?",
+   {
+    "run": "newgrp sales",
+    "type": [
+     "x"
+    ],
+    "delay": 0.8
+   },
+   {
+    "run": "newgrp users",
+    "type": [
+     "id",
+     "touch /tmp/ng; ls -l /tmp/ng | cut -d' ' -f1-4",
+     "exit"
+    ],
+    "delay": 0.5
+   },
+   {
+    "run": "newgrp dev",
+    "type": [
+     "id",
+     "exit"
+    ],
+    "delay": 0.5
+   },
+   {
+    "run": "newgrp",
+    "type": [
+     "id",
+     "echo $0",
+     "exit"
+    ],
+    "delay": 0.5
+   }
+  ],
+  "real": [
+   {
+    "out": "newgrp: group 'nope' does not exist\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nInvalid password.\n",
+    "status": 1
+   },
+   {
+    "out": "student@pc01:~$\nuid=1000(student) gid=100(users) groups=100(users),4(adm),27(sudo),1000(student),1001(dev)\nstudent@pc01:~$\n-rw-r--r-- 1 student users\nstudent@pc01:~$\nexit\n",
+    "status": 0
+   },
+   {
+    "out": "student@pc01:~$\nuid=1000(student) gid=1001(dev) groups=1001(dev),4(adm),27(sudo),100(users),1000(student)\nstudent@pc01:~$\nexit\n",
+    "status": 0
+   },
+   {
+    "out": "student@pc01:~$\nuid=1000(student) gid=1000(student) groups=1000(student),4(adm),27(sudo),100(users),1001(dev)\nstudent@pc01:~$\nbash\nstudent@pc01:~$\nexit\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "adduser",
+  "user": "root",
+  "setup": "{ pkill -KILL -u taro; pkill -KILL -u hanako; for u in taro hanako jiro saburo app svc x1 x2 jiro2 taro2 Jiro h2; do userdel -rf $u; groupdel $u; done; for g in dev sales eng ops team dev2; do groupdel $g; done; rm -rf /home/taro /home/hanako /home/jiro /home/t2 /srv/taro /a /root/x; rm -f /etc/sudoers.d/t1 /etc/sudoers.d/t2 /etc/nologin; echo 'student:student' | chpasswd; chsh -s /bin/bash student; chage -M 99999 -m 0 -W 7 -I -1 -E -1 student; gpasswd -d student dev; usermod -c 'Student,,,' student; } >/dev/null 2>&1; sudo -K; umask 022; printf 'student ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/student; chmod 440 /etc/sudoers.d/student",
+  "lines": [
+   {
+    "run": "adduser taro",
+    "type": [
+     "pw1",
+     "pw1",
+     "Taro",
+     "101",
+     "",
+     "",
+     "",
+     "y"
+    ],
+    "skip": "端末に打った字の改行が、本物の試験では出ない",
+    "delay": 0.8
+   },
+   "tail -n 1 /etc/passwd | cut -d: -f1-4; id taro",
+   "adduser taro; echo $?; adduser; echo $?; adduser taro sudo; id taro; adduser taro sudo; adduser taro nogrp; echo $?; adduser nope sudo; echo $?",
+   "deluser taro sudo; id taro; deluser taro sudo; echo $?; adduser Taro2; echo $?; adduser 'ta ro'; echo $?",
+   "adduser --disabled-password --gecos '' hanako; tail -n 1 /etc/passwd; ls -ld /home/hanako",
+   {
+    "run": "adduser --system svc; tail -n 1 /etc/passwd | cut -d: -f1,5-",
+    "skip": "番号は、入っているパッケージで変わる"
+   },
+   "addgroup dev; echo $?; addgroup dev; echo $?; delgroup dev; delgroup dev; echo $?; deluser nope; echo $?",
+   "deluser taro; ls /home; deluser --remove-home hanako; ls /home; adduser --foo x 2>&1 | head -n 3; echo $?"
+  ],
+  "real": [
+   {
+    "out": "info: Adding user `taro' ...\ninfo: Selecting UID/GID from range 1000 to 59999 ...\ninfo: Adding new group `taro' (1001) ...\ninfo: Adding new user `taro' (1001) with group `taro (1001)' ...\ninfo: Creating home directory `/home/taro' ...\ninfo: Copying files from `/etc/skel' ...\nNew password:\nRetype new password:\npasswd: password updated successfully\nChanging the user information for taro\nEnter the new value, or press ENTER for the default\n\tFull Name []: \tRoom Number []: \tWork Phone []: \tHome Phone []: \tOther []: Is the information correct? [Y/n] info: Adding new user `taro' to supplemental / extra groups `users' ...\ninfo: Adding user `taro' to group `users' ...\n",
+    "status": 0
+   },
+   {
+    "out": "taro:x:1001:1001\nuid=1001(taro) gid=1001(taro) groups=1001(taro),100(users)\n",
+    "status": 0
+   },
+   {
+    "out": "fatal: The user `taro' already exists.\n11\nfatal: Only one or two names allowed.\n51\ninfo: Adding user `taro' to group `sudo' ...\nuid=1001(taro) gid=1001(taro) groups=1001(taro),27(sudo),100(users)\ninfo: The user `taro' is already a member of `sudo'.\nfatal: The group `nogrp' does not exist.\n12\nfatal: The user `nope' does not exist.\n12\n",
+    "status": 0
+   },
+   {
+    "out": "info: Removing user `taro' from group `sudo' ...\nuid=1001(taro) gid=1001(taro) groups=1001(taro),100(users)\nfatal: The user `taro' is not a member of group `sudo'.\n42\nerr: Please enter a username matching the regular expression\n            configured via the NAME_REGEX configuration variable.  Use the\n            `--allow-bad-names' option to relax this check or reconfigure\n            NAME_REGEX in configuration.\n31\nerr: To avoid problems, the username must not start with a\n            dash, plus sign, or tilde, and it must not contain any of the\n            following: colon, comma, slash, or any whitespace characters\n            including spaces, tabs, and newlines.\n31\n",
+    "status": 0
+   },
+   {
+    "out": "info: Adding user `hanako' ...\ninfo: Selecting UID/GID from range 1000 to 59999 ...\ninfo: Adding new group `hanako' (1002) ...\ninfo: Adding new user `hanako' (1002) with group `hanako (1002)' ...\ninfo: Creating home directory `/home/hanako' ...\ninfo: Copying files from `/etc/skel' ...\ninfo: Adding new user `hanako' to supplemental / extra groups `users' ...\ninfo: Adding user `hanako' to group `users' ...\nhanako:x:1002:1002:,,,:/home/hanako:/bin/bash\ndrwxr-x--- 2 hanako hanako 4096 DATE /home/hanako\n",
+    "status": 0
+   },
+   {
+    "out": "info: Selecting UID from range 100 to 999 ...\n\ninfo: Adding system user `svc' (UID 104) ...\ninfo: Adding new user `svc' (UID 104) with group `nogroup' ...\ninfo: Not creating `/nonexistent'.\nsvc::/nonexistent:/usr/sbin/nologin\n",
+    "status": 0
+   },
+   {
+    "out": "info: Selecting GID from range 1000 to 59999 ...\ninfo: Adding group `dev' (GID 1003) ...\n0\nfatal: The group `dev' already exists.\n11\ninfo: Removing group `dev' ...\nwarn: The group `dev' does not exist.\n12\nfatal: The user `nope' does not exist.\n12\n",
+    "status": 0
+   },
+   {
+    "out": "info: Removing crontab ...\ninfo: Removing user `taro' ...\nhanako  student  taro\ninfo: Looking for files to backup/remove ...\ninfo: Removing files ...\ninfo: Removing crontab ...\ninfo: Removing user `hanako' ...\nstudent  taro\nUnknown option: foo\nadduser [--uid id] [--firstuid id] [--lastuid id]\n        [--gid id] [--firstgid id] [--lastgid id] [--ingroup group]\n0\n",
+    "status": 0
+   }
+  ]
+ }
+]

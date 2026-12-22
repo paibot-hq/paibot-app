@@ -1,0 +1,99 @@
+{
+  "demos": {
+    "run": {
+      "title": "断られてから、動くまで",
+      "setup": "cd /home/student; printf '#!/bin/bash\\necho \"Good morning from $(hostname)\"\\n' > morning.sh; chown student: morning.sh; chmod 644 morning.sh",
+      "tasks": [
+        {
+          "ask": "`morning.sh` が置いてあります。`./morning.sh` と打って、断られてみましょう。",
+          "hint": "`./` は「今いる場所の」という意味です。",
+          "answer": "./morning.sh",
+          "check": {
+            "ran": "^\\./morning\\.sh$",
+            "fails": true
+          },
+          "done": "`Permission denied` は、ファイルはあるのに実行権が無い、という返事です。"
+        },
+        {
+          "ask": "`morning.sh` の持ち主に、実行権を付けましょう。",
+          "hint": "`chmod` に `u+x` とファイル名を渡します。",
+          "answer": "chmod u+x morning.sh",
+          "check": {
+            "state": "[ -x /home/student/morning.sh ]"
+          },
+          "done": "画面には何も出ませんが、`ls -l` で見ると `x` が付いています。"
+        },
+        {
+          "ask": "もう一度、`./morning.sh` で動かしましょう。",
+          "hint": "さっきと同じ行です。`↑` で呼び戻せます。",
+          "answer": "./morning.sh",
+          "check": {
+            "out": true
+          },
+          "done": "今度は動きました。カーネルが1行目を見て、中身を `/bin/bash` に渡しています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだスクリプトを直す",
+    "intro": "前の担当から `count.sh`（ファイルの行数を答える）と `sum.sh`（2つの数を足す）を引き継ぎました。どちらも、少しずつおかしいようです。`cat` で中を見ながら、`sed -i` か `vi` で直してください。",
+    "setup": "cd /home/student; printf '#!/bin/bash\\nif [ $# -ne 1 ]; then echo \"usage: count.sh FILE\" >&2; exit 0; fi\\necho \"$1: $(wc -l < data.txt)\"\\n' > count.sh; printf '#!/bin/bash\\necho $(($1 + $1))\\n' > sum.sh; printf 'a\\nb\\n' > data.txt; printf 'x\\ny\\nz\\n' > names.txt; chmod 644 count.sh sum.sh; chown student: count.sh sum.sh data.txt names.txt",
+    "tasks": [
+      {
+        "ask": "`count.sh` を、`./count.sh` の形で動かせるようにしてください。",
+        "hint": "足りないのは実行権です。",
+        "answer": "chmod u+x count.sh",
+        "check": {
+          "state": "[ -x /home/student/count.sh ]"
+        },
+        "done": "これで `./count.sh data.txt` と打てます。"
+      },
+      {
+        "ask": "`./count.sh names.txt` は3行と答えるはずが、2と出ます。中を見て、渡したファイルの行数を答えるように直してください。",
+        "hint": "3行目の `<` の先に、`data.txt` と名前が書き込まれています。ここを、1つ目の引数を表す書き方に変えます。",
+        "answer": "sed -i '3s/data.txt/\"$1\"/' count.sh",
+        "check": {
+          "state": "cd /home/student; [ \"$(bash count.sh names.txt)\" = \"names.txt: 3\" ] && [ \"$(bash count.sh data.txt)\" = \"data.txt: 2\" ]"
+        },
+        "done": "どのファイルを渡しても、正しく数えるようになりました。"
+      },
+      {
+        "ask": "引数なしで動かすと、使い方は出るのに、終了ステータスは成功の0になります。2を返すように直してください。",
+        "hint": "2行目の `exit` の数を変えます。`sed -i '2s/前/後/' count.sh` の形が使えます。",
+        "answer": "sed -i '2s/exit 0/exit 2/' count.sh",
+        "check": {
+          "state": "cd /home/student; bash count.sh > /dev/null 2>&1; [ $? = 2 ] && [ \"$(bash count.sh names.txt)\" = \"names.txt: 3\" ]"
+        },
+        "done": "呼び出した側が、`$?` や `||` で失敗に気づけるようになりました。"
+      },
+      {
+        "ask": "`sum.sh 3 4` は7のはずが、別の数になります。実行するコマンドを1行ずつ見せる方法で動かして、原因を探してください。",
+        "hint": "`bash` に `-x` を付けて、`sum.sh 3 4` を渡します。",
+        "answer": "bash -x sum.sh 3 4",
+        "check": {
+          "ran": "^bash\\s+-v?xv?(\\s+-v)?\\s+(\\./)?sum\\.sh\\s+3\\s+4$"
+        },
+        "done": "`+ echo 6` と出ました。3と4ではなく、3と3を足しています。"
+      },
+      {
+        "ask": "`sum.sh` を、1つ目と2つ目の引数を足すように直してください。",
+        "hint": "同じ引数を2回足しています。後ろのほうを、2つ目の引数に変えます。",
+        "answer": "sed -i 's/+ $1/+ $2/' sum.sh",
+        "check": {
+          "state": "cd /home/student; [ \"$(bash sum.sh 3 4)\" = 7 ] && [ \"$(bash sum.sh 10 5)\" = 15 ]"
+        },
+        "done": "`bash sum.sh 3 4` で7になります。"
+      },
+      {
+        "ask": "最後に自分で1本。`all.sh` に、渡された引数の個数だけを表示するスクリプトを書いてください。1行目には `#!/bin/bash` を入れます。",
+        "hint": "`cat > all.sh << 'EOF'` のあとに2行書き、`EOF` で閉じます。個数は `$#` です。",
+        "answer": "cat > all.sh << 'EOF'\n#!/bin/bash\necho $#\nEOF",
+        "check": {
+          "state": "cd /home/student; [ \"$(head -1 all.sh | tr -d ' ')\" = '#!/bin/bash' ] && [ \"$(bash all.sh a 'b c' d)\" = 3 ] && [ \"$(bash all.sh)\" = 0 ]"
+        },
+        "done": "2行だけの、立派なスクリプトです。実行権を付ければ、`./all.sh` でも動きます。"
+      }
+    ]
+  }
+}

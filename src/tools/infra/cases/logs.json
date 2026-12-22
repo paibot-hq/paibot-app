@@ -1,0 +1,1418 @@
+[
+ {
+  "name": "logger",
+  "user": "student",
+  "setup": "{ rm -f /etc/rsyslog.d/9*.conf /var/log/{one,two,find,zap,l2,l3,l4,app,cap,web}.log; rm -rf /var/log/by /var/log/nodir; systemctl reset-failed; systemctl restart syslog.socket rsyslog; systemctl reset-failed rsyslog; sleep 1; } >/dev/null 2>&1; rm -f /var/log/mail.log; systemctl kill -s HUP rsyslog; sleep 0.5",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "logger hello from student; sleep 0.3; tail -n 1 /var/log/syslog",
+   "logger -t myapp 'started ok'; sleep 0.3; tail -n 1 /var/log/syslog; journalctl -n 1 -t myapp --no-pager",
+   "logger -i -t myapp with pid; sleep 0.3; tail -n 1 /var/log/syslog",
+   "logger -p local0.err -t myapp broken; journalctl -n 1 -t myapp -o cat; sleep 0.3; tail -n 1 /var/log/syslog",
+   "logger -s hi; logger -s -t app -p auth.info hi; logger -s -p local7.debug hi; logger --no-act -s dry",
+   "logger -p user.bar x; echo $?; logger -p foo.info x; echo $?; logger -p info -s x; echo $?",
+   "echo from stdin | logger -t pipe; sleep 0.2; journalctl -n 1 -t pipe -o cat",
+   "printf 'a\\nb\\n\\nc\\n' > lines; logger -t file -f lines; sleep 0.2; journalctl -n 5 -t file -o cat; tail -n 3 /var/log/syslog",
+   "logger -f nofile; echo $?",
+   "logger -Z; echo $?; logger -t; echo $?; logger --nope; echo $?",
+   "logger -p auth.notice -t myauth secret; sleep 0.2; tail -n 1 /var/log/auth.log; grep -c myauth /var/log/syslog",
+   "logger -p mail.info -t postfix/smtp sent; sleep 0.2; tail -n 1 /var/log/mail.log; tail -n 1 /var/log/syslog",
+   "logger -t a[b] odd; sleep 0.2; journalctl -n 1 -o cat; logger ''; logger -e ''; journalctl -n 1 -o cat",
+   "logger -p 13 -s num; echo $?; logger -p 200 -s num; echo $?",
+   "printf 'x\\ty\\n' | logger -t tab; sleep 0.2; tail -n 1 /var/log/syslog",
+   "logger one two   three; sleep 0.2; journalctl -n 1 -o cat"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 student: hello from student\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 myapp: started ok\nDATE pc01 myapp[PID]: started ok\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 myapp[PID]: with pid\n",
+    "status": 0
+   },
+   {
+    "out": "broken\n<ISO> pc01 myapp: broken\n",
+    "status": 0
+   },
+   {
+    "out": "<13>DATE student: hi\n<38>DATE app: hi\n<191>DATE student: hi\n<13>DATE student: dry\n",
+    "status": 0
+   },
+   {
+    "out": "logger: unknown priority name: bar\n1\nlogger: unknown facility name: foo\n1\n<14>DATE student: x\n0\n",
+    "status": 0
+   },
+   {
+    "out": "from stdin\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\n\nc\n<ISO> pc01 file: b\n<ISO> pc01 file:\n<ISO> pc01 file: c\n",
+    "status": 0
+   },
+   {
+    "out": "logger: file nofile: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "logger: invalid option -- 'Z'\nTry 'logger --help' for more information.\n1\nlogger: option requires an argument -- 't'\nTry 'logger --help' for more information.\n1\nlogger: unrecognized option '--nope'\nTry 'logger --help' for more information.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 myauth: secret\n0\n",
+    "status": 1
+   },
+   {
+    "out": "<ISO> pc01 postfix/smtp: sent\n<ISO> pc01 postfix/smtp: sent\n",
+    "status": 0
+   },
+   {
+    "out": "odd\nodd\n",
+    "status": 0
+   },
+   {
+    "out": "logger: unknown priority name: 13\n1\nlogger: unknown priority name: 200\n1\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 tab: x#011y\n",
+    "status": 0
+   },
+   {
+    "out": "one two three\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "journalctl choosing",
+  "user": "root",
+  "setup": "sleep 0.1",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "for p in debug info notice warning err crit; do logger -t lev -p user.$p \"m $p\"; done; sleep 0.2",
+   "journalctl -t lev -n 6 -o cat",
+   "journalctl -t lev -n 3 -p err -o cat",
+   "journalctl -t lev -n 3 -p 4 -o cat --no-pager",
+   "journalctl -t lev -n 9 -p info..warning -o cat | tail -n 3",
+   "journalctl -t lev -n 9 -p warning..info -o cat | tail -n 3",
+   "journalctl -t lev -n 2 -r -o cat",
+   "journalctl -t lev -n2 -o cat",
+   "journalctl -t lev -t other -n 1 -o cat --no-hostname",
+   "journalctl --identifier=lev --lines=1 --output=cat",
+   "journalctl -t lev -n 1",
+   "journalctl -t lev -n 1 --no-hostname",
+   "journalctl -t lev -n 1 -o short-iso",
+   "journalctl -t lev -n 1 -o short-precise | sed -E 's/\\.[0-9]{6}/.US/'",
+   "journalctl -t lev -n 1 -o short-iso-precise",
+   "journalctl -t lev -n 1 -o short-full | cut -d' ' -f 1,5-",
+   "journalctl -t lev -n 1 -o short-unix | sed -E 's/^[0-9]{10}\\.[0-9]{6}/T/'",
+   "journalctl -t lev -n 1 -o short-monotonic | sed -E 's/[0-9]+\\.[0-9]{6}/T/; s/ +/ /g'",
+   "journalctl -t lev -n 1 -o json | tr ',{}' '\\n\\n\\n' | grep -E '^\"(MESSAGE|PRIORITY|SYSLOG_IDENTIFIER|_COMM|_HOSTNAME|_TRANSPORT|SYSLOG_FACILITY|_UID)\"' | sort",
+   "journalctl -t lev -n 1 -o json-pretty | grep -E 'MESSAGE|PRIORITY' | tr -d ',' | sort",
+   "journalctl -t lev -n 1 -o verbose | grep -E 'MESSAGE=|PRIORITY=|_COMM=' | sort",
+   "journalctl -t lev -p err -n 1 -q; journalctl -t nosuchtag; echo $?; journalctl -q -t nosuchtag; echo $?",
+   "journalctl -t nosuchtag -o cat; echo $?; journalctl -t nosuchtag -o json; echo $?",
+   "journalctl SYSLOG_IDENTIFIER=lev PRIORITY=3 -n 1 -o cat",
+   "journalctl SYSLOG_IDENTIFIER=lev PRIORITY=3 PRIORITY=2 -n 2 -o cat",
+   "journalctl _COMM=logger SYSLOG_IDENTIFIER=lev -n 1 -o cat",
+   "journalctl SYSLOG_IDENTIFIER=nosuch + SYSLOG_IDENTIFIER=lev -n 1 -o cat",
+   "journalctl -t lev -g 'crit' -n 1 -o cat; journalctl -t lev -g 'zzz'; echo $?; journalctl -t lev --grep='m (err|crit)' -n 2 -o cat; journalctl -t lev -g CRIT; echo $?",
+   "journalctl -t lev -n 1 -o cat --since '5 minutes ago'; journalctl -t lev --since 'tomorrow' -o cat; journalctl -t lev -S today -n 1 -o cat; journalctl -t lev -U yesterday; journalctl -t lev -S -1h -n 1 -o cat",
+   "journalctl -t lev --since today --until '1 hour ago' ; echo $?",
+   "journalctl -t lev -n 0; journalctl -F _HOSTNAME; journalctl --facility=user -t lev -n 1 -o cat; journalctl --facility=mail -t lev",
+   "logger -t multi $'first\\nsecond\\nthird'; sleep 0.2; journalctl -t multi -n 1 | sed -E 's/^ +/      /'; journalctl -t multi -n 1 -o cat",
+   "journalctl -b -t lev -n 1 -o cat; journalctl -b 0 -t lev -n 1 -o cat; journalctl -bt lev -n 1 -o cat; journalctl -b -0 -t lev -n 1 -o cat",
+   "journalctl -t lev -n +1 -o cat | wc -l; journalctl -t lev -n all -o cat | tail -n 1; journalctl -xe -t lev -o cat | tail -n 1; journalctl -xn1 -t lev -o cat"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "m debug\nm info\nm notice\nm warning\nm err\nm crit\n",
+    "status": 0
+   },
+   {
+    "out": "m err\nm crit\n",
+    "status": 0
+   },
+   {
+    "out": "m warning\nm err\nm crit\n",
+    "status": 0
+   },
+   {
+    "out": "m info\nm notice\nm warning\n",
+    "status": 0
+   },
+   {
+    "out": "m info\nm notice\nm warning\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\nm err\n",
+    "status": 0
+   },
+   {
+    "out": "m err\nm crit\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\n",
+    "status": 0
+   },
+   {
+    "out": "DATE pc01 lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "DATE lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "DATE.US pc01 lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "pc01 lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "T pc01 lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "[ T] pc01 lev[PID]: m crit\n",
+    "status": 0
+   },
+   {
+    "out": "\"MESSAGE\":\"m crit\"\n\"PRIORITY\":\"2\"\n\"SYSLOG_FACILITY\":\"1\"\n\"SYSLOG_IDENTIFIER\":\"lev\"\n\"_COMM\":\"logger\"\n\"_HOSTNAME\":\"pc01\"\n\"_TRANSPORT\":\"syslog\"\n\"_UID\":\"0\"\n",
+    "status": 0
+   },
+   {
+    "out": "\t\"MESSAGE\" : \"m crit\"\n\t\"PRIORITY\" : \"2\"\n",
+    "status": 0
+   },
+   {
+    "out": "    MESSAGE=m crit\n    PRIORITY=2\n    _COMM=logger\n",
+    "status": 0
+   },
+   {
+    "out": "DATE pc01 lev[PID]: m crit\n-- No entries --\n0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "m err\n",
+    "status": 0
+   },
+   {
+    "out": "m err\nm crit\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\n-- No entries --\n1\nm crit\nm err\n-- No entries --\n1\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\nm crit\n-- No entries --\nm crit\n",
+    "status": 0
+   },
+   {
+    "out": "-- No entries --\n0\n",
+    "status": 0
+   },
+   {
+    "out": "-- No entries --\npc01\nm crit\n-- No entries --\n",
+    "status": 0
+   },
+   {
+    "out": "DATE pc01 multi[PID]: first\n      second\n      third\nfirst\nsecond\nthird\n",
+    "status": 0
+   },
+   {
+    "out": "m crit\nm crit\nFailed to parse boot descriptor 't'\nm crit\n",
+    "status": 0
+   },
+   {
+    "out": "1\nm crit\nm crit\nm crit\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "journalctl mistakes",
+  "user": "student",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "journalctl -p foo; echo $?",
+   "journalctl --since foo; echo $?",
+   "journalctl --until 25:00; echo $?",
+   "journalctl -o foo; echo $?",
+   "journalctl foo; echo $?",
+   "journalctl FOO; echo $?",
+   "journalctl /usr/bin/nope; echo $?",
+   "journalctl FOO=1; echo $?",
+   "journalctl --since today --until yesterday; echo $?",
+   "journalctl -n x; echo $?",
+   "journalctl -Z; echo $?",
+   "journalctl --nope; echo $?",
+   "journalctl -u; echo $?",
+   "journalctl -u nosuch; echo $?",
+   "journalctl -u nosuch.service -n 5; echo $?",
+   "journalctl -b 500; echo $?",
+   "journalctl -b -500; echo $?",
+   "journalctl -b xyz; echo $?",
+   "journalctl --vacuum-size=x; echo $?",
+   "journalctl --vacuum-time=x; echo $?",
+   "journalctl --lines=-3; echo $?",
+   "journalctl --facility=foo; echo $?",
+   "journalctl -f -r; echo $?",
+   "journalctl -g '('  2>&1 | cut -c1-15",
+   "journalctl --facility=help | head -n 5",
+   "journalctl -o help | head -n 5"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Unknown log level foo\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse timestamp: foo\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse timestamp: 25:00\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown output format 'foo'.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to add match 'foo': Invalid argument\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to add match 'FOO': Invalid argument\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Couldn't canonicalize path: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "-- No entries --\n0\n",
+    "status": 0
+   },
+   {
+    "out": "--since= must be before --until=.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to add match 'x': Invalid argument\n1\n",
+    "status": 0
+   },
+   {
+    "out": "journalctl: invalid option -- 'Z'\n1\n",
+    "status": 0
+   },
+   {
+    "out": "journalctl: unrecognized option '--nope'\n1\n",
+    "status": 0
+   },
+   {
+    "out": "journalctl: option requires an argument -- 'u'\n1\n",
+    "status": 0
+   },
+   {
+    "out": "-- No entries --\n0\n",
+    "status": 0
+   },
+   {
+    "out": "-- No entries --\n0\n",
+    "status": 0
+   },
+   {
+    "out": "No journal boot entry found from the specified boot offset (+500).\n1\n",
+    "status": 0
+   },
+   {
+    "out": "No journal boot entry found from the specified boot offset (-500).\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to add match 'xyz': Invalid argument\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse vacuum size: x\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse vacuum time: x\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse --lines='-3'.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Bad --facility= argument \"foo\".\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Please specify either --reverse or --follow, not both.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Bad pattern \"(\"\n",
+    "status": 0
+   },
+   {
+    "out": "Available facilities:\nkern\nuser\nmail\ndaemon\n",
+    "status": 0
+   },
+   {
+    "out": "short\nshort-full\nshort-iso\nshort-iso-precise\nshort-precise\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "who may read the journal",
+  "user": "student",
+  "setup": "{ rm -f /etc/rsyslog.d/9*.conf /var/log/{one,two,find,zap,l2,l3,l4,app,cap,web}.log; rm -rf /var/log/by /var/log/nodir; systemctl reset-failed; systemctl restart syslog.socket rsyslog; systemctl reset-failed rsyslog; sleep 1; } >/dev/null 2>&1",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "sudo -u nobody journalctl -n 1; echo $?",
+   "sudo -u nobody journalctl -q; echo $?",
+   "sudo -u nobody systemctl status cron | head -n 4 | cut -c1-35",
+   "journalctl -n 1 -q -o cat | wc -l",
+   "journalctl --rotate; echo $?",
+   "dmesg; echo $?",
+   "dmesg -C; echo $?",
+   "cat /var/log/syslog | wc -l | sed 's/[1-9][0-9]*/N/'",
+   "sudo -u nobody cat /var/log/syslog; echo $?",
+   "ls -l /var/log/syslog /var/log/auth.log | awk '{print $1,$3,$4,$NF}'",
+   "ls -ld /var/log | awk '{print $1,$3,$4}'",
+   "ls -ld /var/log/journal | awk '{print $3,$4}'",
+   "logrotate /etc/logrotate.conf; echo $?"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Hint: You are currently not seeing messages from other users and the system.\n      Users in groups 'adm', 'systemd-journal' can see all messages.\n      Pass -q to turn off this notice.\nNo journal files were opened due to insufficient permissions.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "No journal files were opened due to insufficient permissions.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "● cron.service - Regular backgrou\n     Loaded: loaded (/usr/lib/syste\n     Active: active (running) since\n       Docs: man:cron(8)\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to connect to /run/systemd/journal/io.systemd.journal: Permission denied\n1\n",
+    "status": 0
+   },
+   {
+    "out": "dmesg: read kernel buffer failed: Operation not permitted\n1\n",
+    "status": 0
+   },
+   {
+    "out": "dmesg: clear kernel buffer failed: Operation not permitted\n1\n",
+    "status": 0
+   },
+   {
+    "out": "N\n",
+    "status": 0
+   },
+   {
+    "out": "cat: /var/log/syslog: Permission denied\n1\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r----- syslog adm /var/log/auth.log\n-rw-r----- syslog adm /var/log/syslog\n",
+    "status": 0
+   },
+   {
+    "out": "drwxrwxr-x root syslog\n",
+    "status": 0
+   },
+   {
+    "out": "root systemd-journal\n",
+    "status": 0
+   },
+   {
+    "out": "error: error opening state file /var/lib/logrotate/status: Permission denied\n3\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "journal space",
+  "user": "root",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "journalctl --disk-usage | sed -E 's/[0-9.]+[MG]/N/'",
+   "logger -t vac before; journalctl --rotate; echo $?; journalctl -t vac -n 1 -o cat",
+   "journalctl --vacuum-size=1K 2>&1 | grep -c 'Deleted archived journal' | sed 's/[1-9][0-9]*/N/'",
+   "journalctl -t vac -o cat",
+   "journalctl --vacuum-time=2d 2>&1 | sed -E 's/[0-9a-f]{32}/ID/; s/freed [0-9.]+[BKM]/freed N/' | sort",
+   "journalctl --vacuum-files=1 2>&1 | grep -c Vacuuming",
+   "logger -t vac after; journalctl -t vac -n 1 -o cat",
+   "journalctl --list-boots | tail -n 1 | awk '{print $1, length($2)}'",
+   "journalctl --list-boots | head -n 1",
+   "ls /var/log/journal/$(cat /etc/machine-id) | grep '^system.journal'",
+   "journalctl --flush; echo $?; journalctl --sync; echo $?",
+   "systemctl restart systemd-journald; echo $?; logger -t vac again; journalctl -t vac -n 1 -o cat"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Archived and active journals take up N in the file system.\n",
+    "status": 0
+   },
+   {
+    "out": "0\nbefore\n",
+    "status": 0
+   },
+   {
+    "out": "N\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Vacuuming done, freed N of archived journals from /run/log/journal.\nVacuuming done, freed N of archived journals from /var/log/journal.\nVacuuming done, freed N of archived journals from /var/log/journal/ID.\n",
+    "status": 0
+   },
+   {
+    "out": "3\n",
+    "status": 0
+   },
+   {
+    "out": "after\n",
+    "status": 0
+   },
+   {
+    "out": "0 32\n",
+    "status": 0
+   },
+   {
+    "out": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n",
+    "status": 0
+   },
+   {
+    "out": "system.journal\n",
+    "status": 0
+   },
+   {
+    "out": "0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "0\nagain\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "systemd-cat",
+  "user": "student",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "echo hi | systemd-cat -t tag; sleep 0.3; journalctl -t tag -n 1",
+   "echo oops | systemd-cat -t tag -p err; sleep 0.2; journalctl -t tag -p err -n 1 -o cat; journalctl -t tag -p warning..warning",
+   "systemd-cat -t run echo running; sleep 0.2; journalctl -t run -n 1 -o cat",
+   "systemd-cat ls /nope; echo $?; sleep 0.2; journalctl -t ls -n 1 -o cat",
+   "echo plain | systemd-cat; sleep 0.2; journalctl -t cat -n 1 -o cat",
+   "systemd-cat -p bad echo x; echo $?; systemd-cat nosuchcmd; echo $?",
+   "printf '<3>heavy\\n<6>light\\n' | systemd-cat -t pre; sleep 0.2; journalctl -t pre -p err -o cat -n 1; journalctl -t pre -o cat -n 2",
+   "journalctl -t run -n 1 -o json | tr ',' '\\n' | grep TRANSPORT | tr -d '{}'"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "DATE pc01 tag[PID]: hi\n",
+    "status": 0
+   },
+   {
+    "out": "oops\n-- No entries --\n",
+    "status": 0
+   },
+   {
+    "out": "running\n",
+    "status": 0
+   },
+   {
+    "out": "2\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse priority value.\n1\nFailed to execute process: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "heavy\nheavy\nlight\n",
+    "status": 0
+   },
+   {
+    "out": "\"_TRANSPORT\":\"stdout\"\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "rsyslog rules",
+  "user": "root",
+  "setup": "{ rm -f /etc/rsyslog.d/9*.conf /var/log/{one,two,find,zap,l2,l3,l4,app,cap,web}.log; rm -rf /var/log/by /var/log/nodir; systemctl reset-failed; systemctl restart syslog.socket rsyslog; systemctl reset-failed rsyslog; sleep 1; } >/dev/null 2>&1",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "printf '%s\\n' 'local0.* /var/log/one.log' 'local1.info;local1.!err /var/log/two.log' > /etc/rsyslog.d/90-my.conf; systemctl restart rsyslog; echo $?; systemctl reset-failed rsyslog",
+   "logger -p local0.info -t app first; logger -p local0.debug -t app second; sleep 0.5; cat /var/log/one.log; ls -l /var/log/one.log | awk '{print $1,$3,$4}'",
+   "for p in debug info warning err crit; do logger -p local1.$p -t app \"two $p\"; done; sleep 0.5; cat /var/log/two.log",
+   "tail -n 2 /var/log/syslog",
+   "printf '%s\\n' 'local2.=info;local2.=err /var/log/l2.log' 'local3.!warn /var/log/l3.log' 'local3.info;local3.!=err /var/log/l4.log' > /etc/rsyslog.d/90-my.conf; systemctl restart rsyslog; echo $?; systemctl reset-failed rsyslog",
+   "for p in debug info notice warning err crit; do logger -p local2.$p \"l2 $p\"; logger -p local3.$p \"l3 $p\"; done; sleep 0.5; cat /var/log/l2.log; ls /var/log/l3.log; cat /var/log/l4.log",
+   "printf '%s\\n' ':msg, contains, \"find\" /var/log/find.log' '& stop' 'if $programname == '\\''zap'\\'' and $syslogseverity <= 4 then { action(type=\"omfile\" file=\"/var/log/zap.log\") stop }' > /etc/rsyslog.d/90-my.conf; systemctl restart rsyslog; echo $?; systemctl reset-failed rsyslog",
+   "logger 'please find me'; logger -t zap -p user.err z1; logger -t zap z2; sleep 0.5; cat /var/log/find.log /var/log/zap.log; tail -n 1 /var/log/syslog",
+   "printf '%s\\n' '$template PerApp,\"/var/log/by/%programname%.log\"' 'local4.* ?PerApp' 'local4.* ~' > /etc/rsyslog.d/90-my.conf; systemctl restart rsyslog; echo $?; systemctl reset-failed rsyslog",
+   "logger -p local4.info -t aa one; logger -p local4.info -t bb two; sleep 0.5; ls /var/log/by; cat /var/log/by/aa.log; ls -ld /var/log/by | awk '{print $1,$3,$4}'",
+   "printf '%s\\n' 'template(name=\"Mine\" type=\"string\" string=\"%programname%|%syslogtag%|%msg%|%pri%|%syslogfacility-text%.%syslogseverity-text%|%hostname%\\n\")' 'local5.* action(type=\"omfile\" file=\"/var/log/app.log\" template=\"Mine\")' > /etc/rsyslog.d/90-my.conf; systemctl restart rsyslog; echo $?; systemctl reset-failed rsyslog",
+   "logger -p local5.warning -t prog 'hello x'; logger -i -t prog -p local5.err e; sleep 0.5; cat /var/log/app.log",
+   "printf '%s\\n' 'local6.* /var/log/nodir/deep/a.log' > /etc/rsyslog.d/90-my.conf; systemctl restart rsyslog; echo $?; systemctl reset-failed rsyslog",
+   "logger -p local6.info x; sleep 0.5; ls -l /var/log/nodir/deep | awk 'NR>1{print $1,$3,$4,$NF}'"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 app: first\n<ISO> pc01 app: second\n-rw-r----- syslog adm\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 app: two info\n<ISO> pc01 app: two warning\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 app: two err\n<ISO> pc01 app: two crit\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 root: l2 info\n<ISO> pc01 root: l2 err\nls: cannot access '/var/log/l3.log': No such file or directory\n<ISO> pc01 root: l3 info\n<ISO> pc01 root: l3 notice\n<ISO> pc01 root: l3 warning\n<ISO> pc01 root: l3 crit\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 root: please find me\n<ISO> pc01 zap: z1\n<ISO> pc01 zap: z2\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "aa.log  bb.log\n<ISO> pc01 aa: one\ndrwxr-xr-x syslog syslog\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "prog|prog:| hello x|172|local5.warning|pc01\nprog|prog[PID]:| e|171|local5.err|pc01\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r----- syslog adm a.log\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "rsyslog stopping and turning over",
+  "user": "root",
+  "setup": "{ rm -f /etc/rsyslog.d/9*.conf /var/log/{one,two,find,zap,l2,l3,l4,app,cap,web}.log; rm -rf /var/log/by /var/log/nodir; systemctl reset-failed; systemctl restart syslog.socket rsyslog; systemctl reset-failed rsyslog; sleep 1; } >/dev/null 2>&1",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "systemctl stop rsyslog",
+   "sleep 1; systemctl is-active rsyslog",
+   "systemctl stop syslog.socket rsyslog; echo $?; systemctl is-active rsyslog",
+   "logger -t gone lost; sleep 0.5; grep -c lost /var/log/syslog; journalctl -t gone -n 1 -o cat",
+   "systemctl start rsyslog; logger -t back again; sleep 0.5; grep -c 'gone: lost' /var/log/syslog; tail -n 1 /var/log/syslog",
+   "for i in 1 2 3; do logger -t rep same; done; logger -t rep other; sleep 0.5; tail -n 3 /var/log/syslog",
+   "logger -t rep twice; logger -t rep twice; logger -t rep end; sleep 0.5; tail -n 3 /var/log/syslog",
+   "mv /var/log/syslog /var/log/two.log; logger -t mv old; sleep 0.5; ls /var/log/syslog; tail -n 1 /var/log/two.log",
+   "systemctl kill -s HUP rsyslog; sleep 0.5; logger -t mv new; sleep 0.5; tail -n 1 /var/log/syslog; tail -n 1 /var/log/two.log | grep -c new",
+   "rm /var/log/syslog; logger -t rm x; sleep 0.5; ls /var/log/syslog; pkill -HUP rsyslogd; sleep 0.5; logger -t rm y; sleep 0.5; tail -n 1 /var/log/syslog",
+   "ls /var/log/syslog >/dev/null && : > /var/log/syslog; logger -t cut z; sleep 0.5; cat /var/log/syslog",
+   "systemctl status rsyslog | sed -n '1,4p' | cut -c1-60",
+   "systemctl disable rsyslog",
+   "systemctl enable rsyslog",
+   "systemctl is-enabled rsyslog syslog.socket syslog.service"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Stopping 'rsyslog.service', but its triggering units are still active:\nsyslog.socket\n",
+    "status": 0
+   },
+   {
+    "out": "active\n",
+    "status": 0
+   },
+   {
+    "out": "0\ninactive\n",
+    "status": 3
+   },
+   {
+    "out": "0\nlost\n",
+    "status": 0
+   },
+   {
+    "out": "0\n<ISO> pc01 back: again\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 rep: same\n<ISO> pc01 rep: message repeated 2 times: [ same]\n<ISO> pc01 rep: other\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 rep: twice\n<ISO> pc01 rep: twice\n<ISO> pc01 rep: end\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access '/var/log/syslog': No such file or directory\n<ISO> pc01 mv: old\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 mv: new\n0\n",
+    "status": 1
+   },
+   {
+    "out": "ls: cannot access '/var/log/syslog': No such file or directory\n<ISO> pc01 rm: y\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 cut: z\n",
+    "status": 0
+   },
+   {
+    "out": "● rsyslog.service - System Logging Service\n     Loaded: loaded (/usr/lib/systemd/system/rsyslog.service\n     Active: active (running) since DATE\nTriggeredBy: ● syslog.socket\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/multi-user.target.wants/rsyslog.service\".\nRemoved \"/etc/systemd/system/syslog.service\".\n",
+    "status": 0
+   },
+   {
+    "out": "Created symlink /etc/systemd/system/syslog.service → /usr/lib/systemd/system/rsyslog.service.\nCreated symlink /etc/systemd/system/multi-user.target.wants/rsyslog.service → /usr/lib/systemd/system/rsyslog.service.\n",
+    "status": 0
+   },
+   {
+    "out": "enabled\nstatic\nalias\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "rsyslogd -N1",
+  "user": "root",
+  "setup": "{ rm -f /etc/rsyslog.d/9*.conf /var/log/{one,two,find,zap,l2,l3,l4,app,cap,web}.log; rm -rf /var/log/by /var/log/nodir; systemctl reset-failed; systemctl restart syslog.socket rsyslog; systemctl reset-failed rsyslog; sleep 1; } >/dev/null 2>&1",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "rsyslogd -N1; echo $?",
+   "printf '%s\\n' 'local0.* /var/log/one.log' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' 'local0.foo /var/log/one.log' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' 'local0.* var/log/x.log' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' 'garbage' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' 'module(load=\"nosuch\")' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' 'if $programname == \"x\" then /var/log/x.log' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' '$Foo bar' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' 'module(load=\"imudp\")' 'input(type=\"imudp\" port=\"514\")' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' 'action(type=\"omfile\" fil=\"/var/log/x\")' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   "printf '%s\\n' '*.* @@192.0.2.1:514' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+   {
+    "run": "printf '%s\\n' 'local9.* /var/log/x.log' > /etc/rsyslog.d/90-my.conf; rsyslogd -N1 2>&1 | sort; echo ${PIPESTATUS[0]}",
+    "skip": "本物は、終了ステータスが1になるだけで、理由を出さない（練習用の環境では、知らない名前を知らせる）"
+   }
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\nrsyslogd: End of config validation run. Bye.\n0\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: End of config validation run. Bye.\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n0\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: unknown priority name \"foo\" [v8.2312.0]\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n1\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: error during parsing file /etc/rsyslog.d/90-my.conf, on or before line 1: warnings occurred in file '/etc/rsyslog.d/90-my.conf' around line 1 [v8.2312.0 try https://www.rsyslog.com/e/2207 ]\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n1\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: error during parsing file /etc/rsyslog.d/90-my.conf, on or before line 1: warnings occurred in file '/etc/rsyslog.d/90-my.conf' around line 1 [v8.2312.0 try https://www.rsyslog.com/e/2207 ]\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n1\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: could not load module 'nosuch', errors: trying to load module /usr/lib/x86_64-linux-gnu/rsyslog/nosuch.so: /usr/lib/x86_64-linux-gnu/rsyslog/nosuch.so: cannot open shared object file: No such file or directory [v8.2312.0 try https://www.rsyslog.com/e/2066 ]\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n1\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: End of config validation run. Bye.\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n0\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: invalid or yet-unknown config file command 'Foo' - have you forgotten to load a module? [v8.2312.0 try https://www.rsyslog.com/e/3003 ]\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n1\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: End of config validation run. Bye.\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n0\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: error during parsing file /etc/rsyslog.d/90-my.conf, on or before line 1: errors occurred in file '/etc/rsyslog.d/90-my.conf' around line 1 [v8.2312.0 try https://www.rsyslog.com/e/2207 ]\nrsyslogd: error during parsing file /etc/rsyslog.d/90-my.conf, on or before line 1: omfile: either the \"file\" or \"dynafile\" parameter must be given [v8.2312.0 try https://www.rsyslog.com/e/2207 ]\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n1\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: End of config validation run. Bye.\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n0\n",
+    "status": 0
+   },
+   {
+    "out": "rsyslogd: error during parsing file /etc/rsyslog.d/90-my.conf, on or before line 1: errors occurred in file '/etc/rsyslog.d/90-my.conf' around line 1 [v8.2312.0 try https://www.rsyslog.com/e/2207 ]\nrsyslogd: error during parsing file /etc/rsyslog.d/90-my.conf, on or before line 1: warnings occurred in file '/etc/rsyslog.d/90-my.conf' around line 1 [v8.2312.0 try https://www.rsyslog.com/e/2207 ]\nrsyslogd: invalid character in selector line - ';template' expected [v8.2312.0]\nrsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "dmesg",
+  "user": "root",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "dmesg -l foo; echo $?",
+   "dmesg -f foo; echo $?",
+   "dmesg foo; echo $?",
+   "dmesg -Z; echo $?",
+   "dmesg --nope; echo $?",
+   "dmesg -T > d; head -n 1 d | grep -cE '^\\[[A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9]{2} [0-9:]{8} [0-9]{4}\\] '",
+   "dmesg -t > d; head -n 1 d | cut -c1-1 | grep -c '\\['",
+   "dmesg -x | tail -n 1 | grep -cE '^(kern|user|daemon|syslog) *:[a-z]+ *: \\['",
+   "dmesg -l emerg | wc -l",
+   "dmesg --level=err,warn > /dev/null; echo $?",
+   "dmesg | grep -c . | sed 's/[1-9][0-9]*/N/'",
+   "dmesg --time-format iso | tail -n 1 | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8},[0-9]{6}\\+09:00 '",
+   "journalctl -k -n 1 -o cat | wc -l"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "dmesg: unknown level 'foo'\n1\n",
+    "status": 0
+   },
+   {
+    "out": "dmesg: unknown facility 'foo'\n1\n",
+    "status": 0
+   },
+   {
+    "out": "dmesg: bad usage\nTry 'dmesg --help' for more information.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "dmesg: invalid option -- 'Z'\nTry 'dmesg --help' for more information.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "dmesg: unrecognized option '--nope'\nTry 'dmesg --help' for more information.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 1
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "N\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "logrotate",
+  "user": "root",
+  "setup": "mkdir -p /srv/lr; rm -rf /srv/lr/*; chmod 755 /srv/lr; rm -f /tmp/st*",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "printf '%s\\n' '/srv/lr/app.log {' '    daily' '    rotate 3' '    compress' '    delaycompress' '    missingok' '    notifempty' '    create 0640 root adm' '    postrotate' '        echo done' '    endscript' '}' > /srv/lr/lr.conf",
+   "cd /srv/lr; logrotate -d -s /tmp/st lr.conf; echo $?",
+   "echo hello > app.log; logrotate -d -s /tmp/st lr.conf",
+   "logrotate -v -s /tmp/st lr.conf; echo $?; cat /tmp/st",
+   "logrotate -v -f -s /tmp/st lr.conf; echo $?; ls -l | awk '{print $1,$3,$4,$5,$NF}'; cat /tmp/st",
+   "logrotate -v -f -s /tmp/st lr.conf | cat",
+   "echo two > app.log; logrotate -v -f -s /tmp/st lr.conf",
+   "echo three > app.log; logrotate -v -f -s /tmp/st lr.conf 2>&1 | tail -n 14",
+   "for i in 1 2 3; do echo $i > app.log; logrotate -f -s /tmp/st lr.conf; done; ls -l | awk '{print $1,$3,$4,$5,$NF}'; zcat app.log.3.gz",
+   "echo x > app.log; logrotate -v -f -s /tmp/st lr.conf 2>&1 | tail -n 5",
+   "logrotate -s /tmp/st lr.conf; ls"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d+-\\d+-\\d+:\\d+:\\d+",
+    "STATE"
+   ],
+   [
+    "\\d{8}",
+    "YMD"
+   ],
+   [
+    "\\(pid \\d+\\)",
+    "(pid N)"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "warning: logrotate in debug mode does nothing except printing debug messages!  Consider using verbose mode (-v) instead if this is not what you want.\n\nreading config file lr.conf\nReading state from file: /tmp/st\nstate file /tmp/st does not exist\nAllocating hash table for state file, size 64 entries\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/app.log  after 1 days (3 rotations)\nempty log files are not rotated, old logs are removed\nconsidering log /srv/lr/app.log\n  log /srv/lr/app.log does not exist -- skipping\nCreating new state\n0\n",
+    "status": 0
+   },
+   {
+    "out": "warning: logrotate in debug mode does nothing except printing debug messages!  Consider using verbose mode (-v) instead if this is not what you want.\n\nreading config file lr.conf\nReading state from file: /tmp/st\nstate file /tmp/st does not exist\nAllocating hash table for state file, size 64 entries\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/app.log  after 1 days (3 rotations)\nempty log files are not rotated, old logs are removed\nconsidering log /srv/lr/app.log\nCreating new state\n  Now: DATE\n  Last rotated at DATE\n  log does not need rotating (log has already been rotated)\n",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nCreating stub state file: /tmp/st\nacquired lock on state file /tmp/stReading state from file: /tmp/st\nAllocating hash table for state file, size 64 entries\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/app.log  after 1 days (3 rotations)\nempty log files are not rotated, old logs are removed\nconsidering log /srv/lr/app.log\nCreating new state\n  Now: DATE\n  Last rotated at DATE\n  log does not need rotating (log has already been rotated)\n0\nlogrotate state -- version 2\n\"/srv/lr/app.log\" STATE\n",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nacquired lock on state file /tmp/stReading state from file: /tmp/st\nAllocating hash table for state file, size 64 entries\nCreating new state\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/app.log  forced from command line (3 rotations)\nempty log files are not rotated, old logs are removed\nconsidering log /srv/lr/app.log\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nrotating log /srv/lr/app.log, log->rotateCount is 3\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nprevious log /srv/lr/app.log.1 does not exist\nrenaming /srv/lr/app.log.3.gz to /srv/lr/app.log.4.gz (rotatecount 3, logstart 1, i 3),\nold log /srv/lr/app.log.3.gz does not exist\nrenaming /srv/lr/app.log.2.gz to /srv/lr/app.log.3.gz (rotatecount 3, logstart 1, i 2),\nold log /srv/lr/app.log.2.gz does not exist\nrenaming /srv/lr/app.log.1.gz to /srv/lr/app.log.2.gz (rotatecount 3, logstart 1, i 1),\nold log /srv/lr/app.log.1.gz does not exist\nlog /srv/lr/app.log.4.gz doesn't exist -- won't try to dispose of it\nrenaming /srv/lr/app.log to /srv/lr/app.log.1\ncreating new /srv/lr/app.log mode = 0640 uid = 0 gid = 4\nrunning postrotate script\ndone\n0\ntotal    8\n-rw-r----- root adm 0 app.log\n-rw-r--r-- root root 6 app.log.1\n-rw-r--r-- root root 175 lr.conf\nlogrotate state -- version 2\n\"/srv/lr/app.log\" STATE\n",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nacquired lock on state file /tmp/stReading state from file: /tmp/st\nAllocating hash table for state file, size 64 entries\nCreating new state\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/app.log  forced from command line (3 rotations)\nempty log files are not rotated, old logs are removed\nconsidering log /srv/lr/app.log\n  Now: DATE\n  Last rotated at DATE\n  log does not need rotating (log is empty)\n",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nacquired lock on state file /tmp/stReading state from file: /tmp/st\nAllocating hash table for state file, size 64 entries\nCreating new state\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/app.log  forced from command line (3 rotations)\nempty log files are not rotated, old logs are removed\nconsidering log /srv/lr/app.log\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nrotating log /srv/lr/app.log, log->rotateCount is 3\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\ncompressing log with: /bin/gzip\nrenaming /srv/lr/app.log.3.gz to /srv/lr/app.log.4.gz (rotatecount 3, logstart 1, i 3),\nold log /srv/lr/app.log.3.gz does not exist\nrenaming /srv/lr/app.log.2.gz to /srv/lr/app.log.3.gz (rotatecount 3, logstart 1, i 2),\nold log /srv/lr/app.log.2.gz does not exist\nrenaming /srv/lr/app.log.1.gz to /srv/lr/app.log.2.gz (rotatecount 3, logstart 1, i 1),\nlog /srv/lr/app.log.4.gz doesn't exist -- won't try to dispose of it\nrenaming /srv/lr/app.log to /srv/lr/app.log.1\ncreating new /srv/lr/app.log mode = 0640 uid = 0 gid = 4\nrunning postrotate script\ndone\n",
+    "status": 0
+   },
+   {
+    "out": "  log needs rotating\nrotating log /srv/lr/app.log, log->rotateCount is 3\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\ncompressing log with: /bin/gzip\nrenaming /srv/lr/app.log.3.gz to /srv/lr/app.log.4.gz (rotatecount 3, logstart 1, i 3),\nold log /srv/lr/app.log.3.gz does not exist\nrenaming /srv/lr/app.log.2.gz to /srv/lr/app.log.3.gz (rotatecount 3, logstart 1, i 2),\nrenaming /srv/lr/app.log.1.gz to /srv/lr/app.log.2.gz (rotatecount 3, logstart 1, i 1),\nlog /srv/lr/app.log.4.gz doesn't exist -- won't try to dispose of it\nrenaming /srv/lr/app.log to /srv/lr/app.log.1\ncreating new /srv/lr/app.log mode = 0640 uid = 0 gid = 4\nrunning postrotate script\ndone\n",
+    "status": 0
+   },
+   {
+    "out": "done\ndone\ndone\ntotal    16\n-rw-r----- root adm 0 app.log\n-rw-r----- root adm 2 app.log.1\n-rw-r----- root adm 22 app.log.2.gz\n-rw-r----- root adm 22 app.log.3.gz\n-rw-r--r-- root root 175 lr.conf\n1\n",
+    "status": 0
+   },
+   {
+    "out": "renaming /srv/lr/app.log to /srv/lr/app.log.1\ncreating new /srv/lr/app.log mode = 0640 uid = 0 gid = 4\nrunning postrotate script\ndone\nremoving old log /srv/lr/app.log.4.gz\n",
+    "status": 0
+   },
+   {
+    "out": "app.log  app.log.1  app.log.2.gz  app.log.3.gz  lr.conf\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "logrotate settings",
+  "user": "root",
+  "setup": "mkdir -p /srv/lr; rm -rf /srv/lr/*; chmod 755 /srv/lr; rm -f /tmp/st*",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "cd /srv/lr; printf '%s\\n' '/srv/lr/*.txt {' ' rotate 2' ' dateext' ' size 1k' ' copytruncate' '}' > /srv/lr/lr.conf",
+   "head -c 2000 /dev/zero > big.txt; echo s > small.txt; logrotate -v -s /tmp/st2 lr.conf; ls -l | awk '{print $1,$3,$4,$5,$NF}'",
+   "logrotate -v -f -s /tmp/st2 lr.conf; echo $?; ls | sort",
+   "printf '%s\\n' '/srv/lr/a.log {' ' rotate 1' ' weekly' ' nocreate' '}' > /srv/lr/lr.conf; for i in 1 2 3; do echo $i > a.log; logrotate -f -s /tmp/st3 lr.conf; done; ls a.*; cat a.log.1",
+   "printf '%s\\n' '/srv/lr/b.log /srv/lr/c.log {' ' rotate 2' ' monthly' ' sharedscripts' ' prerotate' '  echo pre $1' ' endscript' ' postrotate' '  echo post' ' endscript' '}' > /srv/lr/lr.conf; echo b > b.log; echo c > c.log; logrotate -vf -s /tmp/st3 lr.conf; ls b.* c.*",
+   "printf '%s\\n' '/srv/lr/b.log {' ' rotate 2' ' daily' ' postrotate' '  exit 3' ' endscript' '}' > /srv/lr/lr.conf; echo b > b.log; logrotate -f -s /tmp/st3 lr.conf; echo $?",
+   "printf '%s\\n' '/srv/lr/b.log {' ' rotate 2' ' daily' ' olddir /srv/lr/old' '}' > /srv/lr/lr.conf; logrotate -f -s /tmp/st3 lr.conf; echo $?; mkdir old; echo b > b.log; logrotate -f -s /tmp/st3 lr.conf; echo $?; ls old",
+   "printf '%s\\n' '/srv/lr/d.log {' ' daily' ' compress' ' rotate 5' '}' > /srv/lr/lr.conf; echo d > d.log; printf 'logrotate state -- version 2\\n\"/srv/lr/d.log\" 2026-1-2-3:4:5\\n' > /tmp/st4; logrotate -v -s /tmp/st4 lr.conf 2>&1 | grep -v renaming | grep -v 'old log'; ls d.*",
+   "printf '%s\\n' '/srv/lr/d.log {' ' minsize 1M' ' daily' '}' > /srv/lr/lr.conf; echo d > d.log; printf 'logrotate state -- version 2\\n\"/srv/lr/d.log\" 2026-1-2-3:4:5\\n' > /tmp/st4; logrotate -v -s /tmp/st4 lr.conf 2>&1 | tail -n 4",
+   "mkdir -p inc; printf '%s\\n' '/srv/lr/d.log {' ' daily' ' rotate 1' '}' > inc/one; cp inc/one inc/two.bak; touch inc/empty; printf '%s\\n' 'include /srv/lr/inc' 'weekly' > /srv/lr/lr.conf; logrotate -v -f -s /tmp/st4 lr.conf 2>&1 | grep -E 'incl|read|Ignor|Hand|rotating p' | sort"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d+-\\d+-\\d+:\\d+:\\d+",
+    "STATE"
+   ],
+   [
+    "\\d{8}",
+    "YMD"
+   ],
+   [
+    "\\(pid \\d+\\)",
+    "(pid N)"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nCreating stub state file: /tmp/st2\nacquired lock on state file /tmp/st2Reading state from file: /tmp/st2\nAllocating hash table for state file, size 64 entries\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/*.txt  1024 bytes (2 rotations)\nempty log files are rotated, old logs are removed\nconsidering log /srv/lr/big.txt\nCreating new state\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nconsidering log /srv/lr/small.txt\nCreating new state\n  Now: DATE\n  Last rotated at DATE\n  log does not need rotating (log size is below the 'size' threshold)\nrotating log /srv/lr/big.txt, log->rotateCount is 2\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nglob finding old rotated logs failed\ncopying /srv/lr/big.txt to /srv/lr/big.txt-YMD\ntruncating /srv/lr/big.txt\ntotal    12\n-rw-r--r-- root root 0 big.txt\n-rw-r--r-- root root 2000 big.txt-YMD\n-rw-r--r-- root root 60 lr.conf\n-rw-r--r-- root root 2 small.txt\n",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nacquired lock on state file /tmp/st2Reading state from file: /tmp/st2\nAllocating hash table for state file, size 64 entries\nCreating new state\nCreating new state\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/*.txt  forced from command line (2 rotations)\nempty log files are rotated, old logs are removed\nconsidering log /srv/lr/big.txt\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nconsidering log /srv/lr/small.txt\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nrotating log /srv/lr/big.txt, log->rotateCount is 2\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nerror: destination /srv/lr/big.txt-YMD already exists, skipping rotation\nrotating log /srv/lr/small.txt, log->rotateCount is 2\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nglob finding old rotated logs failed\ncopying /srv/lr/small.txt to /srv/lr/small.txt-YMD\ntruncating /srv/lr/small.txt\n1\nbig.txt\nbig.txt-YMD\nlr.conf\nsmall.txt\nsmall.txt-YMD\n",
+    "status": 0
+   },
+   {
+    "out": "a.log.1\n3\n",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nacquired lock on state file /tmp/st3Reading state from file: /tmp/st3\nAllocating hash table for state file, size 64 entries\nCreating new state\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/b.log /srv/lr/c.log  forced from command line (2 rotations)\nempty log files are rotated, old logs are removed\nconsidering log /srv/lr/b.log\nCreating new state\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nconsidering log /srv/lr/c.log\nCreating new state\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nrotating log /srv/lr/b.log, log->rotateCount is 2\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nrenaming /srv/lr/b.log.2 to /srv/lr/b.log.3 (rotatecount 2, logstart 1, i 2),\nold log /srv/lr/b.log.2 does not exist\nrenaming /srv/lr/b.log.1 to /srv/lr/b.log.2 (rotatecount 2, logstart 1, i 1),\nold log /srv/lr/b.log.1 does not exist\nlog /srv/lr/b.log.3 doesn't exist -- won't try to dispose of it\nrotating log /srv/lr/c.log, log->rotateCount is 2\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nrenaming /srv/lr/c.log.2 to /srv/lr/c.log.3 (rotatecount 2, logstart 1, i 2),\nold log /srv/lr/c.log.2 does not exist\nrenaming /srv/lr/c.log.1 to /srv/lr/c.log.2 (rotatecount 2, logstart 1, i 1),\nold log /srv/lr/c.log.1 does not exist\nlog /srv/lr/c.log.3 doesn't exist -- won't try to dispose of it\nrunning prerotate script\npre /srv/lr/b.log /srv/lr/c.log\nrenaming /srv/lr/b.log to /srv/lr/b.log.1\nrenaming /srv/lr/c.log to /srv/lr/c.log.1\nrunning postrotate script\npost\nb.log.1  c.log.1\n",
+    "status": 0
+   },
+   {
+    "out": "error: error running non-shared postrotate script for /srv/lr/b.log of '/srv/lr/b.log '\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: lr.conf:5 error verifying olddir path /srv/lr/old: No such file or directory\n1\n0\nb.log.1\n",
+    "status": 0
+   },
+   {
+    "out": "reading config file lr.conf\nwarning: state file /tmp/st4 is world-readable and thus can be locked from other unprivileged users. Skipping lock acquisition...\nReading state from file: /tmp/st4\nAllocating hash table for state file, size 64 entries\nCreating new state\n\nHandling 1 logs\n\nrotating pattern: /srv/lr/d.log  after 1 days (5 rotations)\nconsidering log /srv/lr/d.log\n  Now: DATE\n  Last rotated at DATE\n  log needs rotating\nrotating log /srv/lr/d.log, log->rotateCount is 5\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nlog /srv/lr/d.log.6.gz doesn't exist -- won't try to dispose of it\ncompressing log with: /bin/gzip\nd.log.1.gz\n",
+    "status": 0
+   },
+   {
+    "out": "considering log /srv/lr/d.log\n  Now: DATE\n  Last rotated at DATE\n  log does not need rotating ('minsize' directive is used and the log size is smaller than the minsize value)\n",
+    "status": 0
+   },
+   {
+    "out": "Handling 1 logs\nIgnoring empty because it's empty.\nIgnoring two.bak, because of *.bak pattern match\nincluding /srv/lr/inc\nreading config file lr.conf\nreading config file one\nrotating pattern: /srv/lr/d.log  forced from command line (1 rotations)\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "logrotate mistakes",
+  "user": "root",
+  "setup": "mkdir -p /srv/lr; rm -rf /srv/lr/*; chmod 755 /srv/lr; rm -f /tmp/st*; { rm -f /etc/rsyslog.d/9*.conf /var/log/{one,two,find,zap,l2,l3,l4,app,cap,web}.log; rm -rf /var/log/by /var/log/nodir; systemctl reset-failed; systemctl restart syslog.socket rsyslog; systemctl reset-failed rsyslog; sleep 1; } >/dev/null 2>&1",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "logrotate; echo $?",
+   "logrotate /nope; echo $?",
+   "logrotate -Z; echo $?",
+   "cd /srv/lr; printf '%s\\n' '/x {' ' foo' '}' > /srv/lr/lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "printf '%s\\n' '/srv/lr/none.log {' ' daily' '}' > /srv/lr/lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "printf '%s\\n' '/srv/lr/a.log {' ' rotate x' '}' > /srv/lr/lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "printf '%s\\n' 'daily' '}' > /srv/lr/lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "printf '%s\\n' '/srv/lr/a.log {' ' postrotate' ' echo' '}' > /srv/lr/lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "printf '%s\\n' '/srv/lr/a.log {' ' size 1x' '}' > /srv/lr/lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "printf '%s\\n' '/srv/lr/a.log {' ' create 644 nouser root' '}' > /srv/lr/lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "echo x > a.log; printf '%s\\n' '/srv/lr/a.log {' ' daily' '}' > /srv/lr/lr.conf; chmod 666 lr.conf; logrotate -s /tmp/st lr.conf; echo $?; chmod 755 lr.conf; logrotate -s /tmp/st lr.conf; echo $?; chmod 644 lr.conf; chown student lr.conf; logrotate -s /tmp/st lr.conf; echo $?",
+   "echo x > /var/log/app.log; printf '%s\\n' '/var/log/app.log {' ' daily' ' rotate 1' '}' > /srv/lr/lr.conf; chown root lr.conf; logrotate -f -s /tmp/st lr.conf; echo $?",
+   "printf '%s\\n' '/var/log/app.log {' ' su root adm' ' daily' ' rotate 1' '}' > /srv/lr/lr.conf; logrotate -vf -s /tmp/st lr.conf 2>&1 | tail -n 9; ls /var/log/app.log*; rm -f /var/log/app.log*",
+   "su student -c 'logrotate -s ~/st /srv/lr/lr.conf'; echo $?"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d+-\\d+-\\d+:\\d+:\\d+",
+    "STATE"
+   ],
+   [
+    "\\d{8}",
+    "YMD"
+   ],
+   [
+    "\\(pid \\d+\\)",
+    "(pid N)"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "logrotate 3.21.0 - Copyright (C) 1995-2001 Red Hat, Inc.\nThis may be freely redistributed under the terms of the GNU General Public License\n\nUsage: logrotate [-dfv?] [-d|--debug] [-f|--force] [-m|--mail=command]\n        [-s|--state=statefile] [--skip-state-lock] [--wait-for-state-lock]\n        [-v|--verbose] [-l|--log=logfile] [--version] [-?|--help] [--usage]\n        [OPTION...] <configfile>\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: cannot stat /nope: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "logrotate: bad argument -Z: unknown error\n2\n",
+    "status": 0
+   },
+   {
+    "out": "error: lr.conf:2 unknown option 'foo' -- ignoring line\nerror: stat of /x failed: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: stat of /srv/lr/none.log failed: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: lr.conf:2 bad rotation count 'x'\nerror: found error in /srv/lr/a.log , skipping\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: lr.conf:2 unexpected }\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: lr.conf:prerotate, postrotate or preremove without endscript\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: lr.conf:2 unknown unit 'x'\nerror: found error in /srv/lr/a.log , skipping\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: lr.conf:2 unknown user 'nouser'\nerror: found error in /srv/lr/a.log , skipping\n1\n",
+    "status": 0
+   },
+   {
+    "out": "warning: Potentially dangerous mode on lr.conf: 0666\nerror: Ignoring lr.conf because it is writable by group or others.\n0\nwarning: Potentially dangerous mode on lr.conf: 0755\n0\nerror: Ignoring lr.conf because the file owner is wrong (should be root or user with uid 0).\n0\n",
+    "status": 0
+   },
+   {
+    "out": "error: skipping \"/var/log/app.log\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "  log needs rotating\nrotating log /var/log/app.log, log->rotateCount is 1\ndateext suffix '-YMD'\nglob pattern '-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'\nrenaming /var/log/app.log.1 to /var/log/app.log.2 (rotatecount 1, logstart 1, i 1),\nold log /var/log/app.log.1 does not exist\nlog /var/log/app.log.2 doesn't exist -- won't try to dispose of it\nrenaming /var/log/app.log to /var/log/app.log.1\nswitching euid from 0 to 0 and egid from 4 to 0 (pid N)\n/var/log/app.log.1\n",
+    "status": 0
+   },
+   {
+    "out": "error: error switching euid from 1000 to 0 and egid from 1000 to 4 (pid N): Operation not permitted\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "logrotate and rsyslog",
+  "user": "root",
+  "setup": "{ rm -f /etc/rsyslog.d/9*.conf /var/log/{one,two,find,zap,l2,l3,l4,app,cap,web}.log; rm -rf /var/log/by /var/log/nodir; systemctl reset-failed; systemctl restart syslog.socket rsyslog; systemctl reset-failed rsyslog; sleep 1; } >/dev/null 2>&1; rm -f /var/log/syslog.* /var/log/auth.log.* /var/lib/logrotate/status; logger -p auth.info x; sleep 0.5",
+  "lines": [
+   "export SYSTEMD_PAGER=cat",
+   "logger -t lr before; sleep 0.5; logrotate -f /etc/logrotate.conf; echo $?; ls -l /var/log/syslog /var/log/syslog.1 /var/log/auth.log /var/log/auth.log.1 | awk '{print $1,$3,$4,$NF}'",
+   "sleep 0.5; logger -t lr after; sleep 0.5; tail -n 1 /var/log/syslog; tail -n 1 /var/log/syslog.1 | cut -d' ' -f3-",
+   "logrotate -v -f /etc/logrotate.d/rsyslog 2>&1 | grep -E '^(error|warn)'; echo $?",
+   "sleep 0.2; logger -t lr third; sleep 0.5; logrotate -f /etc/logrotate.conf; ls /var/log/syslog*",
+   "zcat /var/log/syslog.2.gz | tail -n 1 | cut -d' ' -f3-",
+   "grep -c '\"/var/log/syslog\"' /var/lib/logrotate/status",
+   "systemctl start logrotate; echo $?; systemctl is-active logrotate; systemctl is-active logrotate.timer; systemctl show -p Result logrotate"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|pc01)",
+    "$2"
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "0\n-rw-r----- syslog adm /var/log/auth.log\n-rw-r----- syslog adm /var/log/auth.log.1\n-rw-r----- syslog adm /var/log/syslog\n-rw-r----- syslog adm /var/log/syslog.1\n",
+    "status": 0
+   },
+   {
+    "out": "<ISO> pc01 lr: after\nlr: before\n",
+    "status": 0
+   },
+   {
+    "out": "error: skipping \"/var/log/syslog\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.\nerror: skipping \"/var/log/mail.log\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.\nerror: skipping \"/var/log/kern.log\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.\nerror: skipping \"/var/log/auth.log\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.\nerror: skipping \"/var/log/user.log\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.\nerror: skipping \"/var/log/cron.log\" because parent directory has insecure permissions (It's world writable or writable by group which is not \"root\") Set \"su\" directive in config file to tell logrotate which user/group should be used for rotation.\n0\n",
+    "status": 0
+   },
+   {
+    "out": "/var/log/syslog  /var/log/syslog.1  /var/log/syslog.2.gz\n",
+    "status": 0
+   },
+   {
+    "out": "lr: before\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "0\ninactive\nactive\nResult=success\n",
+    "status": 0
+   }
+  ]
+ }
+]

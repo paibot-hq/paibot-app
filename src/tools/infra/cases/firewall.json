@@ -1,0 +1,841 @@
+[
+ {
+  "name": "ufw",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "user": "root",
+  "lines": [
+   "ufw status",
+   "ufw status verbose",
+   "ufw enable",
+   "ufw status",
+   "ufw status verbose",
+   "ufw allow 22",
+   "ufw allow 22/tcp",
+   "ufw allow OpenSSH",
+   "ufw allow http",
+   "ufw allow https",
+   "ufw allow 22",
+   "ufw deny from 192.168.1.0/24 to any port 22",
+   "ufw limit ssh",
+   "ufw allow 53",
+   "ufw allow 6000:6010/tcp",
+   "ufw allow 6000:6010",
+   "ufw allow 80,443/tcp",
+   "ufw allow proto tcp from 192.168.1.10 to any port 3306",
+   "ufw deny out 25/tcp",
+   "ufw reject 23",
+   "ufw allow from 192.168.1.20",
+   "ufw allow from 192.168.1.20 to any port 22 proto tcp",
+   "ufw insert 1 deny from 203.0.113.0/24",
+   "ufw prepend deny 9999",
+   "ufw allow in on enp0s3 to any port 8080 proto tcp",
+   "ufw allow 9000/tcp comment 'my app'",
+   "ufw status",
+   "ufw status verbose",
+   "ufw status numbered",
+   "ufw show added",
+   "ufw delete allow 22",
+   "ufw delete allow http",
+   "ufw delete allow 12345",
+   {
+    "run": "ufw delete 1",
+    "type": [
+     "y"
+    ]
+   },
+   {
+    "run": "echo n | ufw delete 1"
+   },
+   "ufw --force delete 2",
+   "ufw delete 99",
+   "ufw status numbered",
+   "ufw reload",
+   "ufw disable",
+   "ufw status",
+   "ufw allow 7777",
+   "ufw delete allow 7777",
+   "echo y | ufw delete 1",
+   "ufw reload"
+  ],
+  "ignore": [
+   "\\(y\\|n\\)\\? ?\\n?",
+   "DATE",
+   "\\d{8}_\\d{6}"
+  ],
+  "real": [
+   {
+    "out": "Status: inactive\n",
+    "status": 0
+   },
+   {
+    "out": "Status: inactive\n",
+    "status": 0
+   },
+   {
+    "out": "Firewall is active and enabled on system startup\n",
+    "status": 0
+   },
+   {
+    "out": "Status: active\n",
+    "status": 0
+   },
+   {
+    "out": "Status: active\nLogging: on (low)\nDefault: deny (incoming), allow (outgoing), deny (routed)\nNew profiles: skip\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Skipping adding existing rule\nSkipping adding existing rule (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\n",
+    "status": 0
+   },
+   {
+    "out": "Rule updated\nRule updated (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "ERROR: Must specify 'tcp' or 'udp' with multiple ports\n",
+    "status": 1
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\n",
+    "status": 0
+   },
+   {
+    "out": "Rule inserted\n",
+    "status": 0
+   },
+   {
+    "out": "Rule inserted\nRule inserted (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule added\nRule added (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Status: active\n\nTo                         Action      From\n--                         ------      ----\n9999                       DENY        Anywhere\nAnywhere                   DENY        203.0.113.0/24\n22                         ALLOW       Anywhere\n22/tcp                     LIMIT       Anywhere\nOpenSSH                    ALLOW       Anywhere\n80/tcp                     ALLOW       Anywhere\n443                        ALLOW       Anywhere\n22                         DENY        192.168.1.0/24\n53                         ALLOW       Anywhere\n6000:6010/tcp              ALLOW       Anywhere\n80,443/tcp                 ALLOW       Anywhere\n3306/tcp                   ALLOW       192.168.1.10\n23                         REJECT      Anywhere\nAnywhere                   ALLOW       192.168.1.20\n22/tcp                     ALLOW       192.168.1.20\n8080/tcp on enp0s3         ALLOW       Anywhere\n9000/tcp                   ALLOW       Anywhere                   # my app\n9999 (v6)                  DENY        Anywhere (v6)\n22 (v6)                    ALLOW       Anywhere (v6)\n22/tcp (v6)                LIMIT       Anywhere (v6)\nOpenSSH (v6)               ALLOW       Anywhere (v6)\n80/tcp (v6)                ALLOW       Anywhere (v6)\n443 (v6)                   ALLOW       Anywhere (v6)\n53 (v6)                    ALLOW       Anywhere (v6)\n6000:6010/tcp (v6)         ALLOW       Anywhere (v6)\n80,443/tcp (v6)            ALLOW       Anywhere (v6)\n23 (v6)                    REJECT      Anywhere (v6)\n8080/tcp (v6) on enp0s3    ALLOW       Anywhere (v6)\n9000/tcp (v6)              ALLOW       Anywhere (v6)              # my app\n\n25/tcp                     DENY OUT    Anywhere\n25/tcp (v6)                DENY OUT    Anywhere (v6)\n\n",
+    "status": 0
+   },
+   {
+    "out": "Status: active\nLogging: on (low)\nDefault: deny (incoming), allow (outgoing), deny (routed)\nNew profiles: skip\n\nTo                         Action      From\n--                         ------      ----\n9999                       DENY IN     Anywhere\nAnywhere                   DENY IN     203.0.113.0/24\n22                         ALLOW IN    Anywhere\n22/tcp                     LIMIT IN    Anywhere\n22/tcp (OpenSSH)           ALLOW IN    Anywhere\n80/tcp                     ALLOW IN    Anywhere\n443                        ALLOW IN    Anywhere\n22                         DENY IN     192.168.1.0/24\n53                         ALLOW IN    Anywhere\n6000:6010/tcp              ALLOW IN    Anywhere\n80,443/tcp                 ALLOW IN    Anywhere\n3306/tcp                   ALLOW IN    192.168.1.10\n23                         REJECT IN   Anywhere\nAnywhere                   ALLOW IN    192.168.1.20\n22/tcp                     ALLOW IN    192.168.1.20\n8080/tcp on enp0s3         ALLOW IN    Anywhere\n9000/tcp                   ALLOW IN    Anywhere                   # my app\n9999 (v6)                  DENY IN     Anywhere (v6)\n22 (v6)                    ALLOW IN    Anywhere (v6)\n22/tcp (v6)                LIMIT IN    Anywhere (v6)\n22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)\n80/tcp (v6)                ALLOW IN    Anywhere (v6)\n443 (v6)                   ALLOW IN    Anywhere (v6)\n53 (v6)                    ALLOW IN    Anywhere (v6)\n6000:6010/tcp (v6)         ALLOW IN    Anywhere (v6)\n80,443/tcp (v6)            ALLOW IN    Anywhere (v6)\n23 (v6)                    REJECT IN   Anywhere (v6)\n8080/tcp (v6) on enp0s3    ALLOW IN    Anywhere (v6)\n9000/tcp (v6)              ALLOW IN    Anywhere (v6)              # my app\n\n25/tcp                     DENY OUT    Anywhere\n25/tcp (v6)                DENY OUT    Anywhere (v6)\n\n",
+    "status": 0
+   },
+   {
+    "out": "Status: active\n\n     To                         Action      From\n     --                         ------      ----\n[ 1] 9999                       DENY IN     Anywhere\n[ 2] Anywhere                   DENY IN     203.0.113.0/24\n[ 3] 22                         ALLOW IN    Anywhere\n[ 4] 22/tcp                     LIMIT IN    Anywhere\n[ 5] OpenSSH                    ALLOW IN    Anywhere\n[ 6] 80/tcp                     ALLOW IN    Anywhere\n[ 7] 443                        ALLOW IN    Anywhere\n[ 8] 22                         DENY IN     192.168.1.0/24\n[ 9] 53                         ALLOW IN    Anywhere\n[10] 6000:6010/tcp              ALLOW IN    Anywhere\n[11] 80,443/tcp                 ALLOW IN    Anywhere\n[12] 3306/tcp                   ALLOW IN    192.168.1.10\n[13] 25/tcp                     DENY OUT    Anywhere                   (out)\n[14] 23                         REJECT IN   Anywhere\n[15] Anywhere                   ALLOW IN    192.168.1.20\n[16] 22/tcp                     ALLOW IN    192.168.1.20\n[17] 8080/tcp on enp0s3         ALLOW IN    Anywhere\n[18] 9000/tcp                   ALLOW IN    Anywhere                   # my app\n[19] 9999 (v6)                  DENY IN     Anywhere (v6)\n[20] 22 (v6)                    ALLOW IN    Anywhere (v6)\n[21] 22/tcp (v6)                LIMIT IN    Anywhere (v6)\n[22] OpenSSH (v6)               ALLOW IN    Anywhere (v6)\n[23] 80/tcp (v6)                ALLOW IN    Anywhere (v6)\n[24] 443 (v6)                   ALLOW IN    Anywhere (v6)\n[25] 53 (v6)                    ALLOW IN    Anywhere (v6)\n[26] 6000:6010/tcp (v6)         ALLOW IN    Anywhere (v6)\n[27] 80,443/tcp (v6)            ALLOW IN    Anywhere (v6)\n[28] 25/tcp (v6)                DENY OUT    Anywhere (v6)              (out)\n[29] 23 (v6)                    REJECT IN   Anywhere (v6)\n[30] 8080/tcp (v6) on enp0s3    ALLOW IN    Anywhere (v6)\n[31] 9000/tcp (v6)              ALLOW IN    Anywhere (v6)              # my app\n\n",
+    "status": 0
+   },
+   {
+    "out": "Added user rules (see 'ufw status' for running firewall):\nufw deny 9999\nufw deny from 203.0.113.0/24\nufw allow 22\nufw limit 22/tcp\nufw allow OpenSSH\nufw allow 80/tcp\nufw allow 443\nufw deny from 192.168.1.0/24 to any port 22\nufw allow 53\nufw allow 6000:6010/tcp\nufw allow 80,443/tcp\nufw allow from 192.168.1.10 to any port 3306 proto tcp\nufw deny out 25/tcp\nufw reject 23\nufw allow from 192.168.1.20\nufw allow from 192.168.1.20 to any port 22 proto tcp\nufw allow in on enp0s3 to any port 8080 proto tcp\nufw allow 9000/tcp comment 'my app'\n",
+    "status": 0
+   },
+   {
+    "out": "Rule deleted\nRule deleted (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rule deleted\nRule deleted (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Could not delete non-existent rule\nCould not delete non-existent rule (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Deleting:\n deny 9999\nProceed with operation IGNRule deleted\n",
+    "status": 0
+   },
+   {
+    "out": "Deleting:\n deny from 203.0.113.0/24\nProceed with operation IGNAborted\n",
+    "status": 0
+   },
+   {
+    "out": "Rule deleted\n",
+    "status": 0
+   },
+   {
+    "out": "ERROR: Could not find rule '99'\n",
+    "status": 1
+   },
+   {
+    "out": "Status: active\n\n     To                         Action      From\n     --                         ------      ----\n[ 1] Anywhere                   DENY IN     203.0.113.0/24\n[ 2] OpenSSH                    ALLOW IN    Anywhere\n[ 3] 443                        ALLOW IN    Anywhere\n[ 4] 22                         DENY IN     192.168.1.0/24\n[ 5] 53                         ALLOW IN    Anywhere\n[ 6] 6000:6010/tcp              ALLOW IN    Anywhere\n[ 7] 80,443/tcp                 ALLOW IN    Anywhere\n[ 8] 3306/tcp                   ALLOW IN    192.168.1.10\n[ 9] 25/tcp                     DENY OUT    Anywhere                   (out)\n[10] 23                         REJECT IN   Anywhere\n[11] Anywhere                   ALLOW IN    192.168.1.20\n[12] 22/tcp                     ALLOW IN    192.168.1.20\n[13] 8080/tcp on enp0s3         ALLOW IN    Anywhere\n[14] 9000/tcp                   ALLOW IN    Anywhere                   # my app\n[15] 9999 (v6)                  DENY IN     Anywhere (v6)\n[16] 22/tcp (v6)                LIMIT IN    Anywhere (v6)\n[17] OpenSSH (v6)               ALLOW IN    Anywhere (v6)\n[18] 443 (v6)                   ALLOW IN    Anywhere (v6)\n[19] 53 (v6)                    ALLOW IN    Anywhere (v6)\n[20] 6000:6010/tcp (v6)         ALLOW IN    Anywhere (v6)\n[21] 80,443/tcp (v6)            ALLOW IN    Anywhere (v6)\n[22] 25/tcp (v6)                DENY OUT    Anywhere (v6)              (out)\n[23] 23 (v6)                    REJECT IN   Anywhere (v6)\n[24] 8080/tcp (v6) on enp0s3    ALLOW IN    Anywhere (v6)\n[25] 9000/tcp (v6)              ALLOW IN    Anywhere (v6)              # my app\n\n",
+    "status": 0
+   },
+   {
+    "out": "Firewall reloaded\n",
+    "status": 0
+   },
+   {
+    "out": "Firewall stopped and disabled on system startup\n",
+    "status": 0
+   },
+   {
+    "out": "Status: inactive\n",
+    "status": 0
+   },
+   {
+    "out": "Rules updated\nRules updated (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Rules updated\nRules updated (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Deleting:\n deny from 203.0.113.0/24\nProceed with operation IGNRules updated\n",
+    "status": 0
+   },
+   {
+    "out": "Firewall not enabled (skipping reload)\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ufw: mistakes",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "user": "root",
+  "lines": [
+   "ufw",
+   "ufw delete",
+   "ufw allow",
+   "ufw allow 80/xyz",
+   "ufw allow 22 tcp",
+   "ufw allow foo",
+   "ufw allow 99999",
+   "ufw allow to any port 80",
+   "ufw allow from 300.1.1.1",
+   "ufw allow from 192.168.1.0/24 port",
+   "ufw allow from any to any port foo",
+   "ufw foo",
+   "ufw insert 5 allow 22",
+   "ufw enable foo",
+   "ufw status foo",
+   "ufw app list",
+   "ufw app info OpenSSH",
+   "ufw app info foo",
+   "ufw default deny incoming",
+   "ufw default allow outgoing",
+   "ufw default allow",
+   "ufw default reject incoming",
+   "ufw default foo",
+   "ufw logging off",
+   "ufw logging medium",
+   "ufw logging foo",
+   "ufw status verbose",
+   {
+    "run": "ufw reset",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "ufw reset",
+    "type": [
+     "y"
+    ]
+   },
+   "ufw --force enable",
+   "ufw status verbose",
+   "ufw --version",
+   "iptables -V"
+  ],
+  "ignore": [
+   "\\(y\\|n\\)\\? ?\\n?",
+   "DATE",
+   "\\d{8}_\\d{6}"
+  ],
+  "real": [
+   {
+    "out": "ERROR: not enough args\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Invalid syntax\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Invalid syntax\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Bad port\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Need 'to' or 'from' clause\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Could not find a profile matching 'foo'\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Bad port\n",
+    "status": 1
+   },
+   {
+    "out": "Rules updated\nRules updated (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "ERROR: Bad source address\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Wrong number of arguments\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Bad port 'foo'\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Invalid syntax\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Invalid position '5'\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Invalid syntax\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: Invalid syntax\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "Available applications:\n  OpenSSH\n",
+    "status": 0
+   },
+   {
+    "out": "Profile: OpenSSH\nTitle: Secure shell server, an rshd replacement\nDescription: OpenSSH is a free implementation of the Secure Shell protocol.\n\nPort:\n  22/tcp\n",
+    "status": 0
+   },
+   {
+    "out": "ERROR: Could not find profile 'foo'\n",
+    "status": 1
+   },
+   {
+    "out": "Default incoming policy changed to 'deny'\n(be sure to update your rules accordingly)\n",
+    "status": 0
+   },
+   {
+    "out": "Default outgoing policy changed to 'allow'\n(be sure to update your rules accordingly)\n",
+    "status": 0
+   },
+   {
+    "out": "Default incoming policy changed to 'allow'\n(be sure to update your rules accordingly)\n",
+    "status": 0
+   },
+   {
+    "out": "Default incoming policy changed to 'reject'\n(be sure to update your rules accordingly)\n",
+    "status": 0
+   },
+   {
+    "out": "ERROR: Invalid syntax\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "Logging disabled\n",
+    "status": 0
+   },
+   {
+    "out": "Logging enabled\n",
+    "status": 0
+   },
+   {
+    "out": "ERROR: Invalid syntax\n\nUsage: ufw COMMAND\n\nCommands:\n enable                          enables the firewall\n disable                         disables the firewall\n default ARG                     set default policy\n logging LEVEL                   set logging to LEVEL\n allow ARGS                      add allow rule\n deny ARGS                       add deny rule\n reject ARGS                     add reject rule\n limit ARGS                      add limit rule\n delete RULE|NUM                 delete RULE\n insert NUM RULE                 insert RULE at NUM\n prepend RULE                    prepend RULE\n route RULE                      add route RULE\n route delete RULE|NUM           delete route RULE\n route insert NUM RULE           insert route RULE at NUM\n reload                          reload firewall\n reset                           reset firewall\n status                          show firewall status\n status numbered                 show firewall status as numbered list of RULES\n status verbose                  show verbose firewall status\n show ARG                        show firewall report\n version                         display version information\n\nApplication profile commands:\n app list                        list application profiles\n app info PROFILE                show information on PROFILE\n app update PROFILE              update PROFILE\n app default ARG                 set default application policy\n\n",
+    "status": 1
+   },
+   {
+    "out": "Status: inactive\n",
+    "status": 0
+   },
+   {
+    "out": "Resetting all rules to installed defaults. Proceed with operation IGNAborted\n",
+    "status": 0
+   },
+   {
+    "out": "Resetting all rules to installed defaults. Proceed with operation IGNBacking up 'user.rules' to '/etc/ufw/user.rules.IGN'\nBacking up 'before.rules' to '/etc/ufw/before.rules.IGN'\nBacking up 'after.rules' to '/etc/ufw/after.rules.IGN'\nBacking up 'user6.rules' to '/etc/ufw/user6.rules.IGN'\nBacking up 'before6.rules' to '/etc/ufw/before6.rules.IGN'\nBacking up 'after6.rules' to '/etc/ufw/after6.rules.IGN'\n\n",
+    "status": 0
+   },
+   {
+    "out": "Firewall is active and enabled on system startup\n",
+    "status": 0
+   },
+   {
+    "out": "Status: active\nLogging: on (medium)\nDefault: reject (incoming), allow (outgoing), deny (routed)\nNew profiles: skip\n",
+    "status": 0
+   },
+   {
+    "out": "ufw 0.36.2\nCopyright 2008-2023 Canonical Ltd.\n",
+    "status": 0
+   },
+   {
+    "out": "iptables v1.8.10 (nf_tables)\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ufw as student",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "ufw status",
+   "ufw enable",
+   "sudo ufw status",
+   "sudo ufw allow ssh",
+   "sudo ufw show added"
+  ],
+  "real": [
+   {
+    "out": "ERROR: You need to be root to run this script\n",
+    "status": 1
+   },
+   {
+    "out": "ERROR: You need to be root to run this script\n",
+    "status": 1
+   },
+   {
+    "out": "Status: inactive\n",
+    "status": 0
+   },
+   {
+    "out": "Rules updated\nRules updated (v6)\n",
+    "status": 0
+   },
+   {
+    "out": "Added user rules (see 'ufw status' for running firewall):\nufw allow 22/tcp\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "firewall-cmd",
+  "setup": "[ -x /lab/reset.sh ] && { /lab/reset.sh; systemctl start firewalld; ip link set enp0s3 name enp0s3; sleep 1; firewall-cmd --state; } >/dev/null 2>&1; true",
+  "user": "root",
+  "machine": "server01",
+  "lines": [
+   "firewall-cmd --state",
+   "firewall-cmd --get-default-zone",
+   {
+    "run": "firewall-cmd --get-active-zones",
+    "skip": "AlmaLinux の版（1.3.4）と表示の形が違う。カードの名前も違う"
+   },
+   "firewall-cmd --get-zones",
+   "firewall-cmd --list-all",
+   "firewall-cmd --add-service=http",
+   "firewall-cmd --add-service=http",
+   "firewall-cmd --add-service=foo",
+   "firewall-cmd --permanent --add-service=http",
+   "firewall-cmd --permanent --add-service=http",
+   "firewall-cmd --permanent --add-service=foo",
+   "firewall-cmd --add-port=8080/tcp",
+   "firewall-cmd --add-port=8080",
+   "firewall-cmd --add-port=99999/tcp",
+   "firewall-cmd --add-port=80/foo",
+   "firewall-cmd --remove-port=81/tcp",
+   "firewall-cmd --permanent --remove-port=81/tcp",
+   "firewall-cmd --list-services",
+   "firewall-cmd --list-ports",
+   "firewall-cmd --query-service=http",
+   "firewall-cmd --query-service=https",
+   "firewall-cmd --reload",
+   "firewall-cmd --list-ports",
+   "firewall-cmd --list-all",
+   "firewall-cmd --add-service=https --add-service=ftp",
+   "firewall-cmd --runtime-to-permanent",
+   "firewall-cmd --permanent --list-all",
+   "firewall-cmd --zone=dmz --list-all",
+   "firewall-cmd --zone=foo --list-all",
+   "firewall-cmd --set-default-zone=public",
+   "firewall-cmd --set-default-zone=home",
+   {
+    "run": "firewall-cmd --get-active-zones",
+    "skip": "AlmaLinux の版（1.3.4）と表示の形が違う。カードの名前も違う"
+   },
+   "firewall-cmd --list-services",
+   "firewall-cmd --set-default-zone=foo",
+   "firewall-cmd",
+   "firewall-cmd --foo",
+   "firewall-cmd --info-service=ssh",
+   "firewall-cmd --add-service=http --list-all",
+   "firewall-cmd --get-zone-of-interface=lo",
+   "firewall-cmd --set-default-zone=public",
+   "firewall-cmd --permanent --remove-service=http",
+   "firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.1.0/24 service name=ssh accept'",
+   "firewall-cmd --reload",
+   "firewall-cmd --list-rich-rules",
+   "firewall-cmd --permanent --state",
+   "firewall-cmd --permanent --new-zone=mine",
+   "firewall-cmd --permanent --new-zone=mine",
+   "firewall-cmd --reload",
+   "firewall-cmd --zone=mine --add-port=1000-1010/udp",
+   "firewall-cmd --zone=mine --list-ports",
+   "firewall-cmd --zone=drop --list-all",
+   "firewall-cmd --add-port",
+   "firewall-cmd --query-port=22/tcp",
+   "firewall-cmd --add-service http",
+   "firewall-cmd --add-service=ssh --zone=block",
+   "firewall-cmd --zone=block --list-services",
+   "firewall-cmd --remove-service=nope",
+   "firewall-cmd --check-config",
+   "firewall-cmd --add-masquerade",
+   "firewall-cmd --query-masquerade"
+  ],
+  "ignore": [
+   "^public( \\(.*\\))?$",
+   "target: (\\S+)\\n(  ingress-priority: 0\\n  egress-priority: 0\\n)?",
+   "\\((default, )?active\\)| \\(default\\)$",
+   "(cockpit )?dhcpv6-client",
+   "interfaces:.*",
+   "\\(default, active\\)"
+  ],
+  "real": [
+   {
+    "out": "running\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\n",
+    "status": 0
+   },
+   {
+    "out": "block dmz drop external home internal nm-shared public trusted work\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\n  IGN  icmp-block-inversion: no\n  IGN\n  sources:\n  services: IGN ssh\n  ports:\n  protocols:\n  forward: yes\n  masquerade: no\n  forward-ports:\n  source-ports:\n  icmp-blocks:\n  rich rules:\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: ALREADY_ENABLED: 'http' already in 'public'\nsuccess\n",
+    "status": 0
+   },
+   {
+    "out": "Error: INVALID_SERVICE: foo\n",
+    "status": 101
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: ALREADY_ENABLED: http\nsuccess\n",
+    "status": 0
+   },
+   {
+    "out": "Error: INVALID_SERVICE: Zone 'public': 'foo' not among existing services\n",
+    "status": 101
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "Error: INVALID_PORT: bad port (most likely missing protocol), correct syntax is portid[-portid]/protocol\n",
+    "status": 102
+   },
+   {
+    "out": "Error: INVALID_PORT: 99999\n",
+    "status": 102
+   },
+   {
+    "out": "Error: INVALID_PROTOCOL: 'foo' not in {'tcp'|'udp'|'sctp'|'dccp'}\n",
+    "status": 103
+   },
+   {
+    "out": "Warning: NOT_ENABLED: '81:tcp' not in 'public'\nsuccess\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: NOT_ENABLED: 81:tcp\nsuccess\n",
+    "status": 0
+   },
+   {
+    "out": "IGN http ssh\n",
+    "status": 0
+   },
+   {
+    "out": "8080/tcp\n",
+    "status": 0
+   },
+   {
+    "out": "yes\n",
+    "status": 0
+   },
+   {
+    "out": "no\n",
+    "status": 1
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\n  IGN  icmp-block-inversion: no\n  IGN\n  sources:\n  services: IGN http ssh\n  ports:\n  protocols:\n  forward: yes\n  masquerade: no\n  forward-ports:\n  source-ports:\n  icmp-blocks:\n  rich rules:\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\n  IGN  icmp-block-inversion: no\n  IGN\n  sources:\n  services: IGN ftp http https ssh\n  ports:\n  protocols:\n  forward: yes\n  masquerade: no\n  forward-ports:\n  source-ports:\n  icmp-blocks:\n  rich rules:\n",
+    "status": 0
+   },
+   {
+    "out": "dmz\n  IGN  icmp-block-inversion: no\n  IGN\n  sources:\n  services: ssh\n  ports:\n  protocols:\n  forward: yes\n  masquerade: no\n  forward-ports:\n  source-ports:\n  icmp-blocks:\n  rich rules:\n",
+    "status": 0
+   },
+   {
+    "out": "Error: INVALID_ZONE: foo\n",
+    "status": 112
+   },
+   {
+    "out": "Warning: ZONE_ALREADY_SET: public\nsuccess\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "homeIGN\n",
+    "status": 0
+   },
+   {
+    "out": "IGN mdns samba-client ssh\n",
+    "status": 0
+   },
+   {
+    "out": "Error: INVALID_ZONE: foo\n",
+    "status": 112
+   },
+   {
+    "out": "State: running\n\nNo options specified\nusage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page\n",
+    "status": 2
+   },
+   {
+    "out": "usage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page\nfirewall-cmd: error: unrecognized arguments: --foo\n",
+    "status": 2
+   },
+   {
+    "out": "ssh\n  ports: 22/tcp\n  protocols:\n  source-ports:\n  modules:\n  destination:\n  includes:\n  helpers:\n",
+    "status": 0
+   },
+   {
+    "out": "usage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page\nfirewall-cmd: error: argument --list-all: not allowed with argument --add-service\n",
+    "status": 2
+   },
+   {
+    "out": "no zone\n",
+    "status": 2
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "rule family=\"ipv4\" source address=\"192.168.1.0/24\" service name=\"ssh\" accept\n",
+    "status": 0
+   },
+   {
+    "out": "usage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page\nCan't use stand-alone options with other options.\n",
+    "status": 2
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "Error: NAME_CONFLICT: new_zone(): 'mine'\n",
+    "status": 26
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "1000-1010/udp\n",
+    "status": 0
+   },
+   {
+    "out": "drop\n  IGN  icmp-block-inversion: no\n  IGN\n  sources:\n  services:\n  ports:\n  protocols:\n  forward: yes\n  masquerade: no\n  forward-ports:\n  source-ports:\n  icmp-blocks:\n  rich rules:\n",
+    "status": 0
+   },
+   {
+    "out": "usage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page\nfirewall-cmd: error: argument --add-port: expected one argument\n",
+    "status": 2
+   },
+   {
+    "out": "no\n",
+    "status": 1
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "ssh\n",
+    "status": 0
+   },
+   {
+    "out": "Error: INVALID_SERVICE: nope\n",
+    "status": 101
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "success\n",
+    "status": 0
+   },
+   {
+    "out": "yes\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "firewall-cmd as student",
+  "setup": "[ -x /lab/reset.sh ] && { /lab/reset.sh; systemctl start firewalld; ip link set enp0s3 name enp0s3; sleep 1; firewall-cmd --state; } >/dev/null 2>&1; true",
+  "machine": "server01",
+  "lines": [
+   "firewall-cmd --state",
+   "firewall-cmd --list-all",
+   "firewall-cmd --add-service=http",
+   "firewall-cmd --get-default-zone",
+   "firewall-cmd --reload",
+   "sudo firewall-cmd --list-services"
+  ],
+  "ignore": [
+   "^public( \\(.*\\))?$",
+   "target: (\\S+)\\n(  ingress-priority: 0\\n  egress-priority: 0\\n)?",
+   "\\((default, )?active\\)| \\(default\\)$",
+   "(cockpit )?dhcpv6-client",
+   "interfaces:.*",
+   "\\(default, active\\)"
+  ],
+  "real": [
+   {
+    "out": "Authorization failed.\n    Make sure polkit agent is running or run the application as superuser.\n",
+    "status": 253
+   },
+   {
+    "out": "Authorization failed.\n    Make sure polkit agent is running or run the application as superuser.\n",
+    "status": 253
+   },
+   {
+    "out": "Authorization failed.\n    Make sure polkit agent is running or run the application as superuser.\n",
+    "status": 253
+   },
+   {
+    "out": "IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Authorization failed.\n    Make sure polkit agent is running or run the application as superuser.\n",
+    "status": 253
+   },
+   {
+    "out": "IGN ssh\n",
+    "status": 0
+   }
+  ]
+ }
+]

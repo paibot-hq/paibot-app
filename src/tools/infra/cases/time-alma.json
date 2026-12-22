@@ -1,0 +1,396 @@
+[
+ {
+  "name": "cal (AlmaLinux)",
+  "user": "root",
+  "machine": "server01",
+  "lines": [
+   "cal 1 2027",
+   "cal 5 2027",
+   "cal -3 1 2027",
+   "cal 2027",
+   "cal -m 1 2027",
+   "cal -s 1 2027",
+   "cal -y 2027 | head -n 4",
+   "cal foo",
+   "cal 13 2027",
+   "cal -x",
+   "cal 0",
+   "cal 1 2 3 4",
+   "cal 18 1 2027",
+   "cal 18 1 2027 | cat",
+   "cal -j 1 2027",
+   "cal -n 2 1 2027",
+   "cal -w 1 2027",
+   "cal -w -m 1 2027",
+   "cal jan 2027",
+   "cal 2027-01-18",
+   "cal 5 13 2027",
+   "cal 32 1 2027",
+   "cal 1 0",
+   "cal -3m 1 2027",
+   "cal -m -j 1 2027",
+   "cal --color=always 18 1 2027",
+   "cal -3 -j 1 2027",
+   "cal 9 1752",
+   "cal -y -j 2027",
+   "cal -n 5 11 2027",
+   "cal 2028 | tail -n 8",
+   "cal --version",
+   "cal | head -n 1 | grep -c \"$(date +'%B %Y')\"",
+   "ncal",
+   "cal +1month | wc -l; cal tomorrow | wc -l"
+  ],
+  "real": [
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "      May 2027\nSu Mo Tu We Th Fr Sa\n                   1\n 2  3  4  5  6  7  8\n 9 10 11 12 13 14 15\n16 17 18 19 20 21 22\n23 24 25 26 27 28 29\n30 31\n",
+    "status": 0
+   },
+   {
+    "out": "    December 2026         January 2027          February 2027\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n       1  2  3  4  5                  1  2      1  2  3  4  5  6\n 6  7  8  9 10 11 12   3  4  5  6  7  8  9   7  8  9 10 11 12 13\n13 14 15 16 17 18 19  10 11 12 13 14 15 16  14 15 16 17 18 19 20\n20 21 22 23 24 25 26  17 18 19 20 21 22 23  21 22 23 24 25 26 27\n27 28 29 30 31        24 25 26 27 28 29 30  28\n                      31\n",
+    "status": 0
+   },
+   {
+    "out": "                               2027\n\n       January               February                 March\nSu Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa\n                1  2       1  2  3  4  5  6       1  2  3  4  5  6\n 3  4  5  6  7  8  9    7  8  9 10 11 12 13    7  8  9 10 11 12 13\n10 11 12 13 14 15 16   14 15 16 17 18 19 20   14 15 16 17 18 19 20\n17 18 19 20 21 22 23   21 22 23 24 25 26 27   21 22 23 24 25 26 27\n24 25 26 27 28 29 30   28                     28 29 30 31\n31\n        April                   May                   June\nSu Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa\n             1  2  3                      1          1  2  3  4  5\n 4  5  6  7  8  9 10    2  3  4  5  6  7  8    6  7  8  9 10 11 12\n11 12 13 14 15 16 17    9 10 11 12 13 14 15   13 14 15 16 17 18 19\n18 19 20 21 22 23 24   16 17 18 19 20 21 22   20 21 22 23 24 25 26\n25 26 27 28 29 30      23 24 25 26 27 28 29   27 28 29 30\n                       30 31\n        July                  August                September\nSu Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa\n             1  2  3    1  2  3  4  5  6  7             1  2  3  4\n 4  5  6  7  8  9 10    8  9 10 11 12 13 14    5  6  7  8  9 10 11\n11 12 13 14 15 16 17   15 16 17 18 19 20 21   12 13 14 15 16 17 18\n18 19 20 21 22 23 24   22 23 24 25 26 27 28   19 20 21 22 23 24 25\n25 26 27 28 29 30 31   29 30 31               26 27 28 29 30\n\n       October               November               December\nSu Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa\n                1  2       1  2  3  4  5  6             1  2  3  4\n 3  4  5  6  7  8  9    7  8  9 10 11 12 13    5  6  7  8  9 10 11\n10 11 12 13 14 15 16   14 15 16 17 18 19 20   12 13 14 15 16 17 18\n17 18 19 20 21 22 23   21 22 23 24 25 26 27   19 20 21 22 23 24 25\n24 25 26 27 28 29 30   28 29 30               26 27 28 29 30 31\n31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nMo Tu We Th Fr Sa Su\n             1  2  3\n 4  5  6  7  8  9 10\n11 12 13 14 15 16 17\n18 19 20 21 22 23 24\n25 26 27 28 29 30 31\n\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "                               2027\n\n       January               February                 March\nSu Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa\n",
+    "status": 0
+   },
+   {
+    "out": "cal: failed to parse timestamp or unknown month name: foo\n",
+    "status": 1
+   },
+   {
+    "out": "cal: illegal month value: use 1-12\n",
+    "status": 1
+   },
+   {
+    "out": "cal: invalid option -- 'x'\nTry 'cal --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "cal: illegal year value: use positive integer\n",
+    "status": 1
+   },
+   {
+    "out": "cal: bad usage\nTry 'cal --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "        January 2027\nSun Mon Tue Wed Thu Fri Sat\n                      1   2\n  3   4   5   6   7   8   9\n 10  11  12  13  14  15  16\n 17  18  19  20  21  22  23\n 24  25  26  27  28  29  30\n 31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027          February 2027\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n                1  2      1  2  3  4  5  6\n 3  4  5  6  7  8  9   7  8  9 10 11 12 13\n10 11 12 13 14 15 16  14 15 16 17 18 19 20\n17 18 19 20 21 22 23  21 22 23 24 25 26 27\n24 25 26 27 28 29 30  28\n31\n",
+    "status": 0
+   },
+   {
+    "out": "      January 2027\n   Su Mo Tu We Th Fr Sa\n 1                 1  2\n 2  3  4  5  6  7  8  9\n 3 10 11 12 13 14 15 16\n 4 17 18 19 20 21 22 23\n 5 24 25 26 27 28 29 30\n 6 31\n",
+    "status": 0
+   },
+   {
+    "out": "      January 2027\n   Mo Tu We Th Fr Sa Su\n53              1  2  3\n 1  4  5  6  7  8  9 10\n 2 11 12 13 14 15 16 17\n 3 18 19 20 21 22 23 24\n 4 25 26 27 28 29 30 31\n\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "cal: illegal month value: use 1-12\n",
+    "status": 1
+   },
+   {
+    "out": "cal: illegal day value: use 1-31\n",
+    "status": 1
+   },
+   {
+    "out": "cal: illegal year value: use positive integer\n",
+    "status": 1
+   },
+   {
+    "out": "    December 2026         January 2027          February 2027\nMo Tu We Th Fr Sa Su  Mo Tu We Th Fr Sa Su  Mo Tu We Th Fr Sa Su\n    1  2  3  4  5  6               1  2  3   1  2  3  4  5  6  7\n 7  8  9 10 11 12 13   4  5  6  7  8  9 10   8  9 10 11 12 13 14\n14 15 16 17 18 19 20  11 12 13 14 15 16 17  15 16 17 18 19 20 21\n21 22 23 24 25 26 27  18 19 20 21 22 23 24  22 23 24 25 26 27 28\n28 29 30 31           25 26 27 28 29 30 31\n\n",
+    "status": 0
+   },
+   {
+    "out": "        January 2027\nMon Tue Wed Thu Fri Sat Sun\n                  1   2   3\n  4   5   6   7   8   9  10\n 11  12  13  14  15  16  17\n 18  19  20  21  22  23  24\n 25  26  27  28  29  30  31\n\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "       December 2026                 January 2027\nSun Mon Tue Wed Thu Fri Sat  Sun Mon Tue Wed Thu Fri Sat\n        335 336 337 338 339                        1   2\n340 341 342 343 344 345 346    3   4   5   6   7   8   9\n347 348 349 350 351 352 353   10  11  12  13  14  15  16\n354 355 356 357 358 359 360   17  18  19  20  21  22  23\n361 362 363 364 365           24  25  26  27  28  29  30\n                              31\n       February 2027\nSun Mon Tue Wed Thu Fri Sat\n     32  33  34  35  36  37\n 38  39  40  41  42  43  44\n 45  46  47  48  49  50  51\n 52  53  54  55  56  57  58\n 59\n\n",
+    "status": 0
+   },
+   {
+    "out": "   September 1752\nSu Mo Tu We Th Fr Sa\n       1  2 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n\n\n\n",
+    "status": 0
+   },
+   {
+    "out": "                           2027\n\n          January                       February\nSun Mon Tue Wed Thu Fri Sat   Sun Mon Tue Wed Thu Fri Sat\n                      1   2        32  33  34  35  36  37\n  3   4   5   6   7   8   9    38  39  40  41  42  43  44\n 10  11  12  13  14  15  16    45  46  47  48  49  50  51\n 17  18  19  20  21  22  23    52  53  54  55  56  57  58\n 24  25  26  27  28  29  30    59\n 31\n           March                         April\nSun Mon Tue Wed Thu Fri Sat   Sun Mon Tue Wed Thu Fri Sat\n     60  61  62  63  64  65                    91  92  93\n 66  67  68  69  70  71  72    94  95  96  97  98  99 100\n 73  74  75  76  77  78  79   101 102 103 104 105 106 107\n 80  81  82  83  84  85  86   108 109 110 111 112 113 114\n 87  88  89  90               115 116 117 118 119 120\n\n            May                           June\nSun Mon Tue Wed Thu Fri Sat   Sun Mon Tue Wed Thu Fri Sat\n                        121           152 153 154 155 156\n122 123 124 125 126 127 128   157 158 159 160 161 162 163\n129 130 131 132 133 134 135   164 165 166 167 168 169 170\n136 137 138 139 140 141 142   171 172 173 174 175 176 177\n143 144 145 146 147 148 149   178 179 180 181\n150 151\n            July                         August\nSun Mon Tue Wed Thu Fri Sat   Sun Mon Tue Wed Thu Fri Sat\n                182 183 184   213 214 215 216 217 218 219\n185 186 187 188 189 190 191   220 221 222 223 224 225 226\n192 193 194 195 196 197 198   227 228 229 230 231 232 233\n199 200 201 202 203 204 205   234 235 236 237 238 239 240\n206 207 208 209 210 211 212   241 242 243\n\n         September                      October\nSun Mon Tue Wed Thu Fri Sat   Sun Mon Tue Wed Thu Fri Sat\n            244 245 246 247                       274 275\n248 249 250 251 252 253 254   276 277 278 279 280 281 282\n255 256 257 258 259 260 261   283 284 285 286 287 288 289\n262 263 264 265 266 267 268   290 291 292 293 294 295 296\n269 270 271 272 273           297 298 299 300 301 302 303\n                              304\n          November                      December\nSun Mon Tue Wed Thu Fri Sat   Sun Mon Tue Wed Thu Fri Sat\n    305 306 307 308 309 310               335 336 337 338\n311 312 313 314 315 316 317   339 340 341 342 343 344 345\n318 319 320 321 322 323 324   346 347 348 349 350 351 352\n325 326 327 328 329 330 331   353 354 355 356 357 358 359\n332 333 334                   360 361 362 363 364 365\n\n",
+    "status": 0
+   },
+   {
+    "out": "    November 2027         December 2027         January 2028\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n    1  2  3  4  5  6            1  2  3  4                     1\n 7  8  9 10 11 12 13   5  6  7  8  9 10 11   2  3  4  5  6  7  8\n14 15 16 17 18 19 20  12 13 14 15 16 17 18   9 10 11 12 13 14 15\n21 22 23 24 25 26 27  19 20 21 22 23 24 25  16 17 18 19 20 21 22\n28 29 30              26 27 28 29 30 31     23 24 25 26 27 28 29\n                                            30 31\n    February 2028          March 2028\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n       1  2  3  4  5            1  2  3  4\n 6  7  8  9 10 11 12   5  6  7  8  9 10 11\n13 14 15 16 17 18 19  12 13 14 15 16 17 18\n20 21 22 23 24 25 26  19 20 21 22 23 24 25\n27 28 29              26 27 28 29 30 31\n\n",
+    "status": 0
+   },
+   {
+    "out": "       October               November               December\nSu Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa   Su Mo Tu We Th Fr Sa\n 1  2  3  4  5  6  7             1  2  3  4                   1  2\n 8  9 10 11 12 13 14    5  6  7  8  9 10 11    3  4  5  6  7  8  9\n15 16 17 18 19 20 21   12 13 14 15 16 17 18   10 11 12 13 14 15 16\n22 23 24 25 26 27 28   19 20 21 22 23 24 25   17 18 19 20 21 22 23\n29 30 31               26 27 28 29 30         24 25 26 27 28 29 30\n                                              31\n",
+    "status": 0
+   },
+   {
+    "out": "cal from util-linux 2.37.4\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ncal: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "8\n8\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "time zone (AlmaLinux)",
+  "user": "root",
+  "machine": "server01",
+  "setup": "timedatectl set-timezone Asia/Tokyo",
+  "lines": [
+   "ls -l /etc/localtime | awk '{print $9,$10,$11}'; ls /etc/timezone",
+   "timedatectl set-timezone UTC; readlink /etc/localtime; timedatectl | grep zone; date +%Z",
+   "timedatectl foo",
+   "timedatectl -x",
+   "timedatectl set-timezone Asia/Tokio",
+   "timedatectl set-timezone",
+   "timedatectl timesync-status",
+   "timedatectl show | grep -v -e NTP -e USec",
+   "timedatectl set-timezone Asia/Tokyo; date -d '2027-01-18 09:00 UTC'",
+   "tzselect --version",
+   "timedatectl | cut -d: -f1",
+   "date --version | head -n 1; hwclock --version"
+  ],
+  "real": [
+   {
+    "out": "/etc/localtime -> ../usr/share/zoneinfo/Asia/Tokyo\nls: cannot access '/etc/timezone': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "../usr/share/zoneinfo/UTC\n                Time zone: UTC (UTC, +0000)\nUTC\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown command verb foo.\n",
+    "status": 1
+   },
+   {
+    "out": "timedatectl: invalid option -- 'x'\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to set time zone: Invalid or not installed time zone 'Asia/Tokio'\n",
+    "status": 1
+   },
+   {
+    "out": "Too few arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to query server: The name is not activatable\n",
+    "status": 1
+   },
+   {
+    "out": "Timezone=UTC\nLocalRTC=no\n",
+    "status": 0
+   },
+   {
+    "out": "DATE\n",
+    "status": 0
+   },
+   {
+    "out": "tzselect (GNU libc) 2.34\n",
+    "status": 0
+   },
+   {
+    "out": "               Local time\n           Universal time\n                 RTC time\n                Time zone\nSystem clock synchronized\n              NTP service\n          RTC in local TZ\n",
+    "status": 0
+   },
+   {
+    "out": "date (GNU coreutils) 8.32\nhwclock from util-linux 2.37.4\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "locale (AlmaLinux)",
+  "user": "root",
+  "machine": "server01",
+  "setup": "printf 'LANG=\"C.UTF-8\"\\n' > /etc/locale.conf; printf 'KEYMAP=\"us\"\\nFONT=\"eurlatgr\"\\n' > /etc/vconsole.conf; rm -f /etc/X11/xorg.conf.d/00-keyboard.conf",
+  "lines": [
+   "localectl | cat",
+   "localectl list-locales | cat",
+   "localectl set-locale LANG=ja_JP.UTF-8",
+   "localectl set-locale LANG=xx",
+   "localectl set-locale FOO=bar",
+   "localectl set-keymap nosuch",
+   "localectl set-keymap",
+   "localectl foo",
+   "locale -a",
+   "locale",
+   "LANG=ja_JP.UTF-8 locale | tail -n 2",
+   "locale charmap",
+   "locale-gen",
+   "export LC_ALL=ja_JP.UTF-8; unset LC_ALL",
+   "localectl set-locale LANG=C.UTF-8; cat /etc/locale.conf; localectl | cat",
+   "locale --version | head -n 1",
+   "update-locale LANG=C"
+  ],
+  "real": [
+   {
+    "out": "System Locale: LANG=C.UTF-8\n    VC Keymap: us\n   X11 Layout: (unset)\n",
+    "status": 0
+   },
+   {
+    "out": "C.UTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to issue method call: Locale ja_JP.UTF-8 not installed, refusing.\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to issue method call: Locale xx not installed, refusing.\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to issue method call: Locale assignment FOO=bar not valid, refusing.\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to set keymap: Keymap nosuch is not installed.\n",
+    "status": 1
+   },
+   {
+    "out": "Too few arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "Unknown command verb foo.\n",
+    "status": 1
+   },
+   {
+    "out": "C\nC.utf8\nPOSIX\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=C.UTF-8\nLC_CTYPE=\"C.UTF-8\"\nLC_NUMERIC=\"C.UTF-8\"\nLC_TIME=\"C.UTF-8\"\nLC_COLLATE=\"C.UTF-8\"\nLC_MONETARY=\"C.UTF-8\"\nLC_MESSAGES=\"C.UTF-8\"\nLC_PAPER=\"C.UTF-8\"\nLC_NAME=\"C.UTF-8\"\nLC_ADDRESS=\"C.UTF-8\"\nLC_TELEPHONE=\"C.UTF-8\"\nLC_MEASUREMENT=\"C.UTF-8\"\nLC_IDENTIFICATION=\"C.UTF-8\"\nLC_ALL=\n",
+    "status": 0
+   },
+   {
+    "out": "locale: Cannot set LC_CTYPE to default locale: No such file or directory\nlocale: Cannot set LC_MESSAGES to default locale: No such file or directory\nlocale: Cannot set LC_ALL to default locale: No such file or directory\nLC_IDENTIFICATION=\"ja_JP.UTF-8\"\nLC_ALL=\n",
+    "status": 0
+   },
+   {
+    "out": "UTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "bash: locale-gen: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "bash: warning: setlocale: LC_ALL: cannot change locale (ja_JP.UTF-8): No such file or directory\nbash: warning: setlocale: LC_ALL: cannot change locale (ja_JP.UTF-8)\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=\"C.UTF-8\"\nSystem Locale: LANG=C.UTF-8\n    VC Keymap: us\n   X11 Layout: (unset)\n",
+    "status": 0
+   },
+   {
+    "out": "locale (GNU libc) 2.34\n",
+    "status": 0
+   },
+   {
+    "out": "bash: update-locale: command not found\n",
+    "status": 127
+   }
+  ]
+ },
+ {
+  "name": "hostnamectl (AlmaLinux)",
+  "user": "root",
+  "machine": "server01",
+  "setup": "umount /etc/hostname 2>/dev/null; hostnamectl set-hostname server01; rm -f /etc/machine-info",
+  "lines": [
+   "hostnamectl | cut -d: -f1 | grep -v -e Hardware -e Firmware",
+   "hostnamectl foo",
+   "hostnamectl set-hostname a b",
+   "hostnamectl set-hostname web.example.lan; hostname; cat /etc/hostname; hostnamectl hostname; hostnamectl --static; hostname -s",
+   "hostnamectl set-hostname 'My Server'; hostnamectl | grep hostname; cat /etc/machine-info",
+   "hostnamectl set-hostname server01; hostnamectl | grep hostname; hostname",
+   "hostnamectl set-chassis server; hostnamectl chassis; hostnamectl | head -n 3; rm -f /etc/machine-info"
+  ],
+  "real": [
+   {
+    "out": " Static hostname\n       Icon name\n         Chassis\n      Machine ID\n         Boot ID\n  Virtualization\nOperating System\n     CPE OS Name\n          Kernel\n    Architecture\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown command verb foo.\n",
+    "status": 1
+   },
+   {
+    "out": "Too many arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "web.example.lan\nweb.example.lan\nweb.example.lan\nweb.example.lan\nweb\n",
+    "status": 0
+   },
+   {
+    "out": " Static hostname: MyServer\n Pretty hostname: My Server\nPRETTY_HOSTNAME=\"My Server\"\n",
+    "status": 0
+   },
+   {
+    "out": " Static hostname: server01\nserver01\n",
+    "status": 0
+   },
+   {
+    "out": "server\n Static hostname: server01\n       Icon name: computer-server\n         Chassis: server 🖳\n",
+    "status": 0
+   }
+  ]
+ }
+]

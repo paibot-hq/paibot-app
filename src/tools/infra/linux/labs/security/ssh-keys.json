@@ -1,0 +1,177 @@
+{
+  "demos": {
+    "key": {
+      "title": "鍵を作って、登録する",
+      "unreal": "pc01 と server01 の2台を使う",
+      "tasks": [
+        {
+          "ask": "pc01 で、種類が `ed25519` の鍵を作りましょう。練習なので、3つの質問には何も打たずに Enter で答えます。",
+          "hint": "`ssh-keygen` に `-t ed25519` を付けます。",
+          "answer": {
+            "run": "ssh-keygen -t ed25519",
+            "type": [
+              "",
+              "",
+              ""
+            ]
+          },
+          "check": {
+            "state": "grep -q '^ssh-ed25519 ' /home/student/.ssh/id_ed25519.pub && [ -s /home/student/.ssh/id_ed25519 ]"
+          },
+          "done": "`~/.ssh` に、秘密鍵 `id_ed25519` と公開鍵 `id_ed25519.pub` ができました。"
+        },
+        {
+          "ask": "公開鍵を server01 に登録しましょう。はじめての相手なので `yes` と答え、パスワードは `student` です。",
+          "hint": "`ssh-copy-id` のあとに、相手の名前を書きます。",
+          "answer": {
+            "run": "ssh-copy-id server01",
+            "type": [
+              "yes",
+              "student"
+            ]
+          },
+          "check": {
+            "state": "grep -q '^ssh-ed25519 ' /home/student/.ssh/authorized_keys",
+            "on": "server01"
+          },
+          "done": "server01 の `~/.ssh/authorized_keys` に、公開鍵が1行入りました。"
+        },
+        {
+          "ask": "`ssh` で server01 に入り、`hostname` を実行してみましょう。何か聞かれるでしょうか。",
+          "hint": "`ssh server01 hostname` の1行で、実行して戻ってこられます。",
+          "answer": "ssh server01 hostname",
+          "check": {
+            "ran": "\\bssh\\b.*\\bserver01\\b"
+          },
+          "done": "パスワードを聞かれずに入れました。鍵が本人の証明になっています。"
+        }
+      ]
+    },
+    "agent": {
+      "title": "鍵をエージェントに預ける",
+      "intro": "server01 に登録ずみの鍵があり、パスフレーズ `himitsu7` で守られています。",
+      "unreal": "pc01 と server01 の2台を使う",
+      "setup": {
+        "server01": "dnf -y install nginx >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null; su - student -c \"mkdir -p -m 700 .ssh; ssh-keygen -q -t ed25519 -N '' -C student@pc01 -f k; cp k.pub .ssh/authorized_keys; chmod 600 .ssh/authorized_keys\"; cp /home/student/k /usr/share/nginx/html/k; chmod 644 /usr/share/nginx/html/k; rm /home/student/k /home/student/k.pub; firewall-cmd --add-service=http >/dev/null",
+        "pc01": "su - student -c \"mkdir -p -m 700 .ssh; cd .ssh; ssh-keyscan server01 2>/dev/null > known_hosts; curl -s http://192.168.1.20/k > id_ed25519; chmod 600 id_ed25519; ssh-keygen -y -f id_ed25519 > id_ed25519.pub; ssh -o BatchMode=yes -i id_ed25519 server01 'sudo sh -c \\\"rm -f /usr/share/nginx/html/k; systemctl disable --now nginx; dnf -y remove nginx; firewall-cmd --reload\\\" >/dev/null 2>&1'; ssh-keygen -p -P '' -N himitsu7 -f id_ed25519 >/dev/null\" >/dev/null 2>&1"
+      },
+      "tasks": [
+        {
+          "ask": "`ssh-agent` を始めて、その設定を今のシェルに取り込みましょう。",
+          "hint": "`eval \"$(ssh-agent)\"` と打ちます。`ssh-agent` が出した行を、`eval` が実行します。",
+          "answer": "eval \"$(ssh-agent)\"",
+          "check": {
+            "shell": "[ -S \"$SSH_AUTH_SOCK\" ]"
+          },
+          "done": "エージェントが動き、`SSH_AUTH_SOCK` に連絡先が入りました。"
+        },
+        {
+          "ask": "`ssh-add` で鍵を預けましょう。合い言葉は `himitsu7` です。",
+          "hint": "`ssh-add` だけで、標準の名前の鍵を見つけてくれます。",
+          "answer": {
+            "run": "ssh-add",
+            "type": [
+              "himitsu7"
+            ]
+          },
+          "check": {
+            "shell": "ssh-add -l"
+          },
+          "done": "鍵が開かれて、エージェントのメモリーに入りました。"
+        },
+        {
+          "ask": "`ssh server01 hostname` を実行して、合い言葉を聞かれないことを確かめましょう。",
+          "hint": "聞かれずに `server01` と出れば成功です。",
+          "answer": "ssh server01 hostname",
+          "check": {
+            "ran": "\\bssh\\b.*\\bserver01\\b"
+          },
+          "done": "署名はエージェントが作ってくれました。このシェルでは、何度つないでも聞かれません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "鍵の引っ越し",
+    "intro": "新しいパソコン pc01 に、前のパソコンから仕事用の鍵 `~/.ssh/id_work` を移してきました。この鍵は server01 に登録ずみですが、なぜか使えません。整えて、毎日の接続を楽にしてください。server01 の `student` のパスワードは `student` です。",
+    "unreal": "pc01 と server01 の2台を使う",
+    "setup": {
+      "server01": "dnf -y install nginx >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null; su - student -c \"mkdir -p -m 700 .ssh; ssh-keygen -q -t rsa -N '' -C student@pc01 -f k; cp k.pub .ssh/authorized_keys; chmod 600 .ssh/authorized_keys\"; cp /home/student/k /usr/share/nginx/html/k; chmod 644 /usr/share/nginx/html/k; rm /home/student/k /home/student/k.pub; firewall-cmd --add-service=http >/dev/null",
+      "pc01": "su - student -c \"mkdir -p -m 700 .ssh; cd .ssh; ssh-keyscan server01 2>/dev/null > known_hosts; curl -s http://192.168.1.20/k > id_work; chmod 600 id_work; ssh-keygen -y -f id_work > id_work.pub; ssh -o BatchMode=yes -i id_work server01 'sudo sh -c \\\"rm -f /usr/share/nginx/html/k; firewall-cmd --reload\\\" >/dev/null 2>&1'\" >/dev/null 2>&1; chmod 644 /home/student/.ssh/id_work"
+    },
+    "tasks": [
+      {
+        "ask": "`ssh -i ~/.ssh/id_work server01` と打つと、鍵が無視されてパスワードを聞かれます。秘密鍵 `~/.ssh/id_work` の権限を、自分だけが読み書きできる形に直してください。",
+        "hint": "読み書きは数字で 6、ほかの人には 0 です。",
+        "answer": "chmod 600 ~/.ssh/id_work",
+        "check": {
+          "state": "[ \"$(stat -c %a /home/student/.ssh/id_work)\" = 600 ]"
+        },
+        "done": "これで `ssh` が、この鍵を信用して使うようになります。"
+      },
+      {
+        "ask": "`~/.ssh/config` を作り、`web` という名前で、`192.168.1.20` に、利用者 `student`、鍵 `~/.ssh/id_work` でつながるようにしてください。",
+        "hint": "`Host web` の下に、`HostName`、`User`、`IdentityFile` を1行ずつ書きます。`printf` と `>` でも、`vi` でもかまいません。",
+        "answer": "printf 'Host web\\n  HostName 192.168.1.20\\n  User student\\n  IdentityFile ~/.ssh/id_work\\n' > ~/.ssh/config",
+        "check": {
+          "state": "su - student -c 'ssh -G web' > /tmp/g; grep -qx 'hostname 192.168.1.20' /tmp/g && grep -qx 'user student' /tmp/g && grep -qE '^identityfile .*id_work$' /tmp/g"
+        },
+        "done": "住所も利用者も鍵も、`web` の3文字にまとまりました。"
+      },
+      {
+        "ask": "付けた名前でつなぎ、相手のホスト名を表示してください。住所でつなぐのははじめてなので、ホスト鍵を聞かれたら `yes` と答えます。",
+        "hint": "`ssh` のあとに `web`、続けて相手で実行するコマンド `hostname` を書きます。",
+        "answer": {
+          "run": "ssh web hostname",
+          "type": [
+            "yes"
+          ]
+        },
+        "check": {
+          "ran": "\\bssh\\s+(\\S+\\s+)*web\\b",
+          "state": "test \"$(su - student -c 'ssh -o BatchMode=yes web hostname')\" = server01"
+        },
+        "done": "パスワードなしで `server01` と返ってきました。"
+      },
+      {
+        "ask": "鍵を新しくします。`~/.ssh/id_new` という名前で、種類 `ed25519` の鍵を作ってください。パスフレーズは空でかまいません。",
+        "hint": "種類は `-t`、置き場所は `-f` で決められます。",
+        "answer": {
+          "run": "ssh-keygen -t ed25519 -f ~/.ssh/id_new",
+          "type": [
+            "",
+            ""
+          ]
+        },
+        "check": {
+          "state": "grep -q '^ssh-ed25519 ' /home/student/.ssh/id_new.pub && [ -s /home/student/.ssh/id_new ]"
+        },
+        "done": "`id_new` と `id_new.pub` ができました。登録するのは `.pub` のほうです。"
+      },
+      {
+        "ask": "`id_new` の公開鍵を、`server01` の `student` に登録してください。前の鍵の登録は残したままにします。",
+        "hint": "`ssh-copy-id` は、`-i` で登録する鍵を選べます。相手は `server01` と書きます。",
+        "answer": {
+          "run": "ssh-copy-id -i ~/.ssh/id_new.pub server01",
+          "type": [
+            "student"
+          ]
+        },
+        "check": {
+          "state": "grep -q '^ssh-ed25519 ' /home/student/.ssh/authorized_keys && grep -q '^ssh-rsa ' /home/student/.ssh/authorized_keys",
+          "on": "server01"
+        },
+        "done": "`authorized_keys` が2行になりました。新しい鍵で入れると確かめてから、古い行を消せば引っ越しは完了です。"
+      },
+      {
+        "ask": "server01 の80番で動く作りかけのページは、外には閉じています。`web` への SSH を使って、pc01 の8080番から見られるように、転送だけを裏で動かしてください。",
+        "hint": "`-L 手元のポート:localhost:相手のポート` に、転送だけの `-N` と、裏で動く `-f` を足します。",
+        "answer": "ssh -fN -L 8080:localhost:80 web",
+        "check": {
+          "state": "curl -s -m 3 http://localhost:8080 | grep -qi \"<html\""
+        },
+        "done": "`curl http://localhost:8080` と打つと、server01 のページが出ます。80番は、外には閉じたままです。"
+      }
+    ]
+  }
+}

@@ -46,6 +46,12 @@ export default [
     route('cs', 'tools/cs/route.tsx'),
     route('cs/:unit/:item', 'tools/cs/item.tsx'),
     route('cs/:unit/:item/:set', 'tools/cs/set.tsx'),
+    // Linux (src/tools/infra/linux/catalog.ts), the same; CCNA and AWS are to stand beside it under /infra.
+    route('infra/linux', 'tools/infra/linux/route.tsx'),
+    route('infra/linux/test', 'tools/infra/linux/tests.tsx'),
+    route('infra/linux/test/:test', 'tools/infra/linux/test.tsx'),
+    route('infra/linux/:unit/:item', 'tools/infra/linux/item.tsx'),
+    route('infra/linux/:unit/:item/:set', 'tools/infra/linux/set.tsx'),
     // Workshops (src/tools/workshop/catalog.ts): a trial, not in the app catalog either.
     route('workshop', 'tools/workshop/home.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),

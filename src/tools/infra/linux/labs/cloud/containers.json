@@ -1,0 +1,95 @@
+{
+  "demos": {
+    "first": {
+      "title": "終わったコンテナはどこへ",
+      "intro": "この端末には、`docker` を入れてあります。",
+      "setup": "apt-get install -y docker.io >/dev/null 2>&1; :",
+      "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+      "tasks": [
+        {
+          "ask": "あいさつを1つ表示するだけのイメージ `hello-world` を、コンテナで動かしてみましょう。",
+          "hint": "`sudo docker container run` の後ろに、イメージの名前を書きます。",
+          "answer": "sudo docker container run hello-world",
+          "check": {
+            "state": "docker container ls -a --format '{{.Image}}' | grep -q hello-world"
+          },
+          "done": "手元に無かったので、まずイメージを取り寄せました。それから動いて、文章を表示しています。"
+        },
+        {
+          "ask": "動いているコンテナの一覧を見てみましょう。",
+          "hint": "`docker container` に `ls` を続けます。",
+          "answer": "sudo docker container ls",
+          "check": {
+            "out": true
+          },
+          "done": "見出しだけでした。表示の仕事が終わったので、もう動いていません。"
+        },
+        {
+          "ask": "止まったものも含めて、一覧を見てみましょう。",
+          "hint": "さっきの行に `-a` を足します。",
+          "answer": "sudo docker container ls -a",
+          "check": {
+            "ran": "docker\\s+(container\\s+(ls|ps|list)|ps)\\s+(.*\\s)?(-\\w*a\\w*|--all)\\b"
+          },
+          "done": "`STATUS` が `Exited (0)` のコンテナが残っていました。右端は、自動で付いた名前です。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "試しの Web サーバーを、コンテナで",
+    "intro": "チームで見る仮のページを、`pc01` の中のコンテナで出すことになりました。`docker` は入れてあります。終わったら、きれいに片づけます。",
+    "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+    "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q nginx >/dev/null 2>&1; docker pull -q ubuntu >/dev/null 2>&1; docker container run --name old-test ubuntu true; :",
+    "tasks": [
+      {
+        "ask": "まず確認です。`pc01` は物理マシンでしょうか、それとも仮想マシンでしょうか。しくみの名前を表示してください。",
+        "hint": "`systemd` の道具です。`detect` は「見つける」、`virt` は仮想化の略です。",
+        "answer": "systemd-detect-virt",
+        "check": {
+          "ran": "^(sudo\\s+)?(systemd-detect-virt(\\s+(-v|--vm))?|lscpu\\b.*|hostnamectl\\b.*)\\s*$"
+        },
+        "done": "しくみの名前は `kvm` です。`pc01` は仮想マシンなので、これから作るのは「仮想マシンの中のコンテナ」です。"
+      },
+      {
+        "ask": "イメージ `nginx` を、`site` という名前のコンテナで、裏で動かしてください。`pc01` の8081番で受けて、コンテナの80番につなぎます。",
+        "hint": "`-d`、`--name`、`-p` の3つを使います。`-p` は、外側の番号が左です。",
+        "answer": "sudo docker container run -d --name site -p 8081:80 nginx",
+        "check": {
+          "state": "curl -s http://localhost:8081 | grep -q nginx && docker container ls --format '{{.Names}}' | grep -qx site"
+        },
+        "done": "`curl http://localhost:8081` と打つと、ページが返ってきます。`pc01` に `nginx` は入っていないのに、です。"
+      },
+      {
+        "ask": "このコンテナの中は、どの Linux でしょうか。動いている `site` の中で `cat /etc/os-release` を実行してください。",
+        "hint": "動いているコンテナの中でコマンドを打つのは `exec` です。",
+        "answer": "sudo docker container exec site cat /etc/os-release",
+        "check": {
+          "out": true
+        },
+        "done": "外は Ubuntu なのに、中は Debian でした。違うのはファイルだけで、カーネルは共有しています。"
+      },
+      {
+        "ask": "ページの確認が終わりました。`site` を止めてください。まだ消しません。",
+        "hint": "止めるのは `stop` です。",
+        "answer": "sudo docker container stop site",
+        "check": {
+          "state": "docker container ls -a --format '{{.Names}} {{.State}}' | grep -qx 'site exited'"
+        },
+        "done": "一覧からは見えなくなりましたが、`start` でまた動かせます。"
+      },
+      {
+        "ask": "`site` のほかにも、前に誰かが試したコンテナが、止まったまま残っています。名前を調べて、コンテナを全部消してください。イメージは残してかまいません。",
+        "hint": "`ls -a` で名前を見てから、`rm` に並べて渡します。",
+        "answer": [
+          "sudo docker container ls -a",
+          "sudo docker container rm site old-test"
+        ],
+        "check": {
+          "state": "[ -z \"$(docker container ls -aq)\" ]"
+        },
+        "done": "コンテナは1つも残っていません。止まったものをまとめて消す `docker container prune` という命令もあります。"
+      }
+    ]
+  }
+}

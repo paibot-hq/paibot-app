@@ -18,12 +18,14 @@ import styles from './practice.module.css';
 // (練習1, 2, ...) and the previous and next items of the unit. The lesson, problems and explanations are in Japanese, or in
 // lessonLang where the book has translated them (AI・DS: tools/ai-ds/i18n.server.ts). A book
 // with demos draws them in the lesson's steps through renderDemo.
-export default function PracticeItemPage({ book, unit, item, exams, lesson, lessonLang = 'ja', neighbors, sets, related, connections, renderDemo }: {
+export default function PracticeItemPage({ book, unit, item, exams, lesson, lessonLang = 'ja', neighbors, sets, related, connections, renderDemo, drill }: {
   book: PracticeBook; unit: string; item: string; exams: readonly string[]; lesson: PracticeLesson | null; lessonLang?: string;
   neighbors: { previous: string | null; next: string | null }; sets: { id: string; ready: boolean }[];
   related?: ReactNode;
   connections?: ReactNode;
   renderDemo?: (id: string) => ReactNode;
+  // Work with one's own hands, between the lesson and the practice sets (the Linux book's terminal), and its name in the links.
+  drill?: { label: string; node: ReactNode };
 }) {
   const t = useBookT(book);
   const tp = useTranslations('App.practice');
@@ -49,6 +51,7 @@ export default function PracticeItemPage({ book, unit, item, exams, lesson, less
         <a href="#explanation">{tl('grasp')}</a>
         <a href="#formal">{tl('formal')}</a>
         {lesson.examples.length > 0 && <a href="#examples">{ti('examples')}</a>}
+        {drill && <a href="#drill">{drill.label}</a>}
         <a href="#practice">{ti('practice')}</a>
         {related}
       </nav>}
@@ -58,6 +61,7 @@ export default function PracticeItemPage({ book, unit, item, exams, lesson, less
       {connections}
       {locale !== lessonLang && <p className={page.description}><small>{t('problemsInJapanese')}</small></p>}
       {lesson && <PracticeLessonView lesson={lesson} lang={lessonLang} renderDemo={renderDemo} />}
+      {drill && <section id="drill" className={styles.drill} lang={lessonLang}><h2>{drill.label}</h2>{drill.node}</section>}
       <h2 id="practice" className={page.choose}>{tp('chooseSet')}</h2>
       <ul className={page.sets}>
         {sets.map(set => <li key={set.id}>

@@ -1,0 +1,153 @@
+{
+  "demos": {
+    "look": {
+      "title": "自分のプロセスを見つける",
+      "tasks": [
+        {
+          "ask": "まず `sleep 600 &` と `sleep 700 &` を打って、2つを裏で動かしましょう。",
+          "hint": "行の終わりに `&` を付けると、すぐに次の行を打てるようになります。1行ずつでも大丈夫です。",
+          "answer": [
+            "sleep 600 &",
+            "sleep 700 &"
+          ],
+          "check": {
+            "state": "pgrep -u student -f '^sleep 600' && pgrep -u student -f '^sleep 700'"
+          },
+          "done": "角かっこの右に出た数が、それぞれの PID です。"
+        },
+        {
+          "ask": "`pgrep` に `-a` を付けて、`sleep` という名前のプロセスを、打ったままの行といっしょに出しましょう。",
+          "hint": "`pgrep`、`-a`、探す名前の順です。",
+          "answer": "pgrep -a sleep",
+          "check": {
+            "out": true
+          },
+          "done": "何十もある中から、2つだけが出ました。引数の違いで見分けられます。"
+        },
+        {
+          "ask": "今度は `ps aux` で全員分を出してみましょう。長いので、`| head` を付けても構いません。",
+          "hint": "`ps aux | head` と打つと、最初の10行だけになります。",
+          "answer": "ps aux | head",
+          "check": {
+            "ran": "\\bps\\s+-?(aux|axu|uax)\\b"
+          },
+          "done": "`TTY` が `?` のものは、端末を使わずに動いている裏方です。角かっこの名前は、カーネルの中の仕事です。"
+        }
+      ],
+      "ignore": [
+        [
+          "^\\S+ +\\d+ +[\\d.]+ +[\\d.]+ .*\\n?",
+          ""
+        ],
+        "^\\d+(?= sleep)"
+      ]
+    },
+    "signals": {
+      "title": "素直なプログラムと、頑固なプログラム",
+      "setup": "cp /usr/bin/sleep /usr/local/bin/thumbs; su student -c 'exec > /dev/null 2>&1; thumbs 7000 &'; printf '#!/bin/bash\\n# TERM を無視して、回り続ける\\ntrap \"\" TERM\\nwhile :; do :; done\\n' > /home/student/stubborn.sh; chmod 755 /home/student/stubborn.sh; chown student: /home/student/stubborn.sh",
+      "tasks": [
+        {
+          "ask": "`thumbs` という名前のプロセスに、`pkill` で `TERM` を送りましょう。",
+          "hint": "`TERM` は既定なので、名前だけを渡せば足ります。",
+          "answer": "pkill thumbs",
+          "check": {
+            "state": "! pgrep -x thumbs"
+          },
+          "done": "素直に終わりました。`pgrep thumbs` と打っても、もう何も出ません。"
+        },
+        {
+          "ask": "ホームにある `stubborn.sh` を裏で動かしましょう。`./stubborn.sh &` と打ちます。",
+          "hint": "`./` は「今いる場所の」という意味です。忘れると見つかりません。",
+          "answer": "./stubborn.sh &",
+          "check": {
+            "state": "pgrep -x stubborn.sh"
+          },
+          "done": "動き出しました。これは `TERM` を無視するように書いてあります。試しに `pkill stubborn.sh` と打っても、`pgrep stubborn.sh` で見ると残っています。"
+        },
+        {
+          "ask": "では `KILL` を送って、`stubborn.sh` を終わらせましょう。",
+          "hint": "`pkill` のすぐ後ろに `-KILL` か `-9` を付けます。",
+          "answer": "pkill -KILL stubborn.sh",
+          "check": {
+            "state": "! pgrep -x stubborn.sh"
+          },
+          "done": "`KILL` は無視できません。片づけをする間もなく終わるので、最後の手段です。"
+        }
+      ],
+      "ignore": [
+        [
+          "^\\n*\\[\\d+\\][-+ ] +(Stopped|Terminated|Killed) .*\\n?",
+          ""
+        ]
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだパソコンの大掃除",
+    "intro": "前の担当者から引き継いだパソコンで、見慣れないプログラムがいくつも動いています。残すものと終わらせるものを、名前と持ち主で見分けてください。",
+    "setup": "for n in mailer thumbs report indexer; do cp /usr/bin/sleep /usr/local/bin/$n; done; su student -c 'exec > /dev/null 2>&1; mailer 5000 & mailer 6000 & thumbs 7000 & report 8000 &'; (exec > /dev/null 2>&1; indexer 9000 &)",
+    "tasks": [
+      {
+        "ask": "自分（student）の持ち物として動いているプロセスを、`ps` で一覧にしてください。",
+        "hint": "`-u` の後ろに利用者の名前を書きます。全員分を出してから探しても構いません。",
+        "answer": "ps -u student",
+        "check": {
+          "ran": "\\bps\\s+(\\S+\\s+)*(-\\w*[uU]|--user|x|xu|ux|-x|-?a?ux|-?axu|-\\w*e\\w*)"
+        },
+        "done": "`mailer` が2つと、`thumbs`、`report` が見つかりました。"
+      },
+      {
+        "ask": "`mailer` は2つあります。`pgrep` で、PID と、引数まで含めた行を表示して、違いを確かめてください。",
+        "hint": "名前だけでなく打ったままの行を見せるのは `-a` です。",
+        "answer": "pgrep -a mailer",
+        "check": {
+          "out": true
+        },
+        "done": "`mailer 5000` が今の設定、`mailer 6000` は古い設定の残りです。"
+      },
+      {
+        "ask": "古いほうの `mailer 6000` だけを終わらせてください。`mailer 5000` は残します。",
+        "hint": "PID を指定して `kill` を使うか、引数まで比べる `pkill -f` を使います。",
+        "answer": "pkill -f 'mailer 6000'",
+        "check": {
+          "state": "! pgrep -xf 'mailer 6000' && pgrep -xf 'mailer 5000'"
+        },
+        "done": "名前が同じでも、狙った1つだけを終わらせられました。"
+      },
+      {
+        "ask": "`thumbs` はもう使っていません。終わらせてください。",
+        "hint": "名前で選べるコマンドが2つあります。PID を調べてから `kill` でもできます。",
+        "answer": "killall thumbs",
+        "check": {
+          "state": "! pgrep -x thumbs && pgrep -xf 'mailer 5000' && pgrep -x report"
+        },
+        "done": "`TERM` が届いて、終わりました。"
+      },
+      {
+        "ask": "`report` は大事な集計ですが、今だけ休ませたいです。終わらせずに、一時停止させてください。",
+        "hint": "送るシグナルは `STOP` です。`pkill` にも `kill` にも、`-STOP` を付けられます。",
+        "answer": "pkill -STOP report",
+        "check": {
+          "state": "[ \"$(ps -o stat= -C report | cut -c1)\" = T ]"
+        },
+        "done": "`ps -C report -o stat,comm` で見ると、`T` になっています。続きは `CONT` を送れば始まります。"
+      },
+      {
+        "ask": "`indexer` は root が動かしています。もういらないので、これも終わらせてください。",
+        "hint": "そのままでは `Operation not permitted` になります。管理者として送りましょう。",
+        "answer": "sudo pkill indexer",
+        "check": {
+          "state": "! pgrep -x indexer && pgrep -x report && pgrep -xf 'mailer 5000'"
+        },
+        "done": "ほかの利用者のプロセスに合図を送れるのは、管理者だけです。大掃除はこれで終わりです。"
+      }
+    ],
+    "ignore": [
+      [
+        "^ *\\d+ (\\?|pts/\\d) .*\\n?",
+        ""
+      ],
+      "^\\d+(?= mailer)"
+    ]
+  }
+}

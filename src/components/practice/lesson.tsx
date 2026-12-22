@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 import MathText from '../math-text';
+import PracticeBlocks from './blocks';
 import { MathTex } from '../math-tex';
 import { judgeAnswer } from '../../lib/practice-answer';
 import { lessonMarker, type PracticeLesson, type PracticeLessonExample, type PracticeLessonFigure, type PracticeLessonFormal, type PracticeLessonQuick } from '../../lib/practice';
@@ -34,6 +35,7 @@ export default function PracticeLessonView({ lesson, lang = 'ja', renderDemo, re
         </h3>
         {step.paragraphs.map((paragraph, at) => <div key={at} className={styles.paragraph}>
           <p><MathText text={paragraph} /></p>
+          {at === 0 && <PracticeBlocks blocks={step.blocks} />}
           {at === 0 && figures(step.figures)}
           {at === 0 && step.demo && renderDemo && <div className={styles.demo}>{renderDemo(step.demo.id)}</div>}
         </div>)}
@@ -76,6 +78,7 @@ function FormalSection({ section, figures }: { section: PracticeLessonFormal; fi
     {section.paragraphs.map((paragraph, at) => <FormalParagraph key={at} text={paragraph}
       back={at === 0 && (section.back ?? paragraph.startsWith('さっき'))} />)}
     {section.formulas?.map(formula => <div key={formula} className={styles.formula}><MathTex tex={formula} block /></div>)}
+    <PracticeBlocks blocks={section.blocks} />
     {figures}
     {section.after?.map((paragraph, at) => <FormalParagraph key={at} text={paragraph} fold />)}
   </>;
@@ -146,6 +149,7 @@ function Example({ number, example, figure }: { number: number; example: Practic
   return <div className={styles.example}>
     <h3>{ti('exampleNumber', { number })}</h3>
     <p><MathText text={example.prompt} /></p>
+    <PracticeBlocks blocks={example.blocks} />
     {figure}
     <p className={styles.exampleHeading}>{ti('steps')}</p>
     <ol className={styles.exampleSteps}>

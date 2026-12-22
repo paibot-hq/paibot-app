@@ -1,0 +1,481 @@
+{
+  "hook": {
+    "title": "借りたサーバーは、本物の1台？ それとも中の1室？",
+    "lead": [
+      "月に数百円でサーバーを1台借りました。でも、その値段で本物の機械を丸ごと1台貸せるはずがありません。では、いま打っているこの端末の向こうには、何があるのでしょう。",
+      "答えは、Linux の中から1行で確かめられます。確かめたら、今度は自分の手で、この端末の中に小さな Linux をもう1つ動かしてみます。AIの開発環境を配るのにも、Web サービスを動かすのにも、いまはこのやり方がよく使われます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "この端末は、本物の機械なのか",
+      "paragraphs": [
+        "`systemd-detect-virt` は、自分がどんな場所で動いているかを調べるコマンドです。この端末 `pc01` で打つと、`kvm` と返ってきました。",
+        "`kvm` は、1台の機械の中に、別のコンピューターがあるように見せるしくみの名前です。つまり `pc01` は、触れる機械ではなく「仮想マシン」でした。本物の機械（物理マシン）の上で直接動いていれば、`none` と返ります。",
+        "CPU の情報を出す `lscpu` にも、同じ手がかりが出ます。`Hypervisor vendor` の行があれば、仮想マシンの中です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ systemd-detect-virt\nkvm\n$ lscpu | grep Hypervisor\nHypervisor vendor:                       KVM",
+          "lang": "shell",
+          "run": {
+            "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ある Linux で `systemd-detect-virt` と打つと `none` と出た。どう読む？",
+        "choices": [
+          "物理マシンの上で直接動いている",
+          "仮想マシンの中で動いている",
+          "コマンドが失敗した"
+        ],
+        "answer": "物理マシンの上で直接動いている",
+        "why": "仮想マシンやコンテナの印が見つからなかった、という意味です。仮想マシンなら、`kvm` のようなしくみの名前が出ます。"
+      }
+    },
+    {
+      "heading": "仮想マシンは、1台ずつ自分のカーネルを持つ",
+      "paragraphs": [
+        "`pc01` と `server01` は、別々の Linux です。それぞれの `uname -r` を比べると、番号が違います。これは、機械を直接動かす中心のプログラム「カーネル」の版です。",
+        "1台の物理マシンの上に仮想マシンを何台も並べ、CPU やメモリーを分け与えるソフトウェアを「ハイパーバイザー」といいます。仮想マシンから見ると、専用の機械が1台あるように見えます。",
+        "だから、それぞれに好きな OS を丸ごと入れられます。その代わり、OS の全部を起動するので、立ち上がりに時間がかかり、メモリーも多めに使います。"
+      ],
+      "blocks": [
+        {
+          "code": "$ uname -r\n6.8.0-90-generic",
+          "lang": "shell",
+          "caption": "pc01（Ubuntu）",
+          "run": {
+            "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない"
+          }
+        },
+        {
+          "code": "$ uname -r\n5.14.0-570.12.1.el9_6.x86_64",
+          "lang": "shell",
+          "caption": "server01（AlmaLinux）",
+          "run": {
+            "machine": "server01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "物理マシン1台の上に、Linux の仮想マシンが3台ある。仮想マシンの中で動いているカーネルは、全部でいくつ？",
+        "choices": null,
+        "answer": "3",
+        "why": "仮想マシンは、1台ずつ自分の OS を起動します。カーネルも1台に1つずつです。"
+      }
+    },
+    {
+      "heading": "コンテナは、カーネルを借りて動く",
+      "paragraphs": [
+        "今度は「コンテナ」です。先に `sudo apt install docker.io` で `docker` を入れておき、AlmaLinux のコンテナを動かして、中で2つのコマンドを打たせました。",
+        "OS の名前は AlmaLinux です。ところが、カーネルの番号は外の `pc01` とまったく同じでした。コンテナは自分のカーネルを持たず、外側の Linux のカーネルをそのまま使います。中にあるのは、AlmaLinux のファイルとプログラムだけです。",
+        "つまりコンテナの正体は、ほかから見えないように囲われた、ふつうのプロセスです。OS を起動しないので、始まるまで待たされることがほとんどありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ uname -r\n6.8.0-90-generic\n$ sudo docker container run --rm almalinux uname -r\n6.8.0-90-generic\n$ sudo docker container run --rm almalinux \\\n> head -1 /etc/os-release\nNAME=\"AlmaLinux\"",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q almalinux >/dev/null 2>&1; :",
+            "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Ubuntu の上で動く AlmaLinux のコンテナ。その中で動いているカーネルは？",
+        "choices": [
+          "外側の Ubuntu のもの",
+          "コンテナ専用の AlmaLinux のもの",
+          "カーネルは動いていない"
+        ],
+        "answer": "外側の Ubuntu のもの",
+        "why": "コンテナの中のプログラムも、外側の Linux のプロセスとして動いています。だから `uname -r` の結果が同じになります。",
+        "check": {
+          "kind": "out",
+          "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q almalinux >/dev/null 2>&1; :",
+          "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+          "run": "[ $(sudo docker container run --rm almalinux uname -r) = $(uname -r) ] && echo outside || echo own",
+          "values": [
+            "outside",
+            "own",
+            "none"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "動かしたはずのコンテナが、一覧に無い",
+      "paragraphs": [
+        "コンテナを1つ動かすのは `docker container run` です。後ろに書くのは「イメージ」の名前です。イメージは、中に入れるファイル一式を固めたひな型で、手元に無ければ配布元から自動で取り寄せられます。",
+        "動いているコンテナの一覧は `docker container ls` で出ます。ところが、`hello-world` を動かした直後に見ても、何も並びません。あいさつを1つ表示したら仕事が終わり、コンテナも止まったからです。",
+        "止まったコンテナは、消えたわけではありません。`-a`（all）を付けると出てきます。この端末で確かめてみてください。"
+      ],
+      "demo": {
+        "id": "cloud/containers:first",
+        "spec": "hello-world を docker container run で動かし、ls と ls -a の違いから、終わったコンテナが止まって残ることを見る端末。"
+      },
+      "quick": {
+        "q": "`docker container ls` に何も出ない。止まったコンテナも含めて見るには？",
+        "choices": [
+          "`docker container ls -a`",
+          "`docker container run -a`",
+          "`docker image ls`"
+        ],
+        "answer": "`docker container ls -a`",
+        "why": "`ls` だけだと、動いているものしか出ません。`docker image ls` に並ぶのは、コンテナの元になるひな型のほうです。"
+      }
+    },
+    {
+      "heading": "Web サーバーを、1行で立てる",
+      "paragraphs": [
+        "`nginx` という Web サーバーを、コンテナで動かします。オプションが3つ付きました。",
+        "`-d`（detach）は裏で動かしつづける指定です。`--name` は、あとで呼ぶための名前です。`-p 8080:80` は、外側の8080番の入口を、コンテナの中の80番につなぎます。左が外、右が中です。",
+        "この端末には `nginx` を入れていません。それでも Web サーバーが動き、要らなくなればコンテナごと消せます。これが便利なところです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo docker container run -d --name web -p 8080:80 nginx\n…\n$ curl -s http://localhost:8080 | grep title\n<title>Welcome to nginx!</title>\n$ sudo docker container ls --format '{{.Names}} {{.State}}'\nweb running",
+          "lang": "shell",
+          "caption": "`--format` は、広い表から見たい項目だけを選ぶ指定",
+          "run": {
+            "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q nginx >/dev/null 2>&1; :",
+            "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`-p 3000:80` で動かした `nginx` を、同じコンピューターの `curl` で見るには？",
+        "choices": [
+          "`curl http://localhost:80`",
+          "`curl http://localhost:3000`",
+          "`curl http://localhost:3080`"
+        ],
+        "answer": "`curl http://localhost:3000`",
+        "why": "`-p` の左が外側の番号です。80番はコンテナの中での番号なので、外からは3000番に頼みます。",
+        "check": {
+          "kind": "choice",
+          "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q nginx >/dev/null 2>&1; docker container run -d -p 3000:80 nginx >/dev/null",
+          "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+          "commands": [
+            "curl -s http://localhost:80 | grep title",
+            "curl -s http://localhost:3000 | grep title",
+            "curl -s http://localhost:3080 | grep title"
+          ],
+          "out": "<title>Welcome to nginx!</title>"
+        }
+      }
+    },
+    {
+      "heading": "作り直したら、書いたファイルが無い",
+      "paragraphs": [
+        "1つ目のコンテナで `/memo` というファイルを作りました。続けて同じ `ubuntu` のイメージから動かすと、`/memo` はありません。",
+        "`run` は、打つたびにイメージから新しいコンテナを作ります。1つ目で書いたものは、1つ目のコンテナの中だけのものです。そして `docker container rm` でそのコンテナを消すと、中のファイルも一緒に消えます。",
+        "捨てて作り直すのが前提なので、残したいデータは外側に置きます。片づけるときは、`docker container stop 名前` で止めてから、`docker container rm 名前` で消します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo docker container run ubuntu touch /memo\n$ sudo docker container run ubuntu ls /memo\nls: cannot access '/memo': No such file or directory",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q ubuntu >/dev/null 2>&1; :",
+            "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`docker container stop web` のあと、`web` はどうなっている？",
+        "choices": [
+          "止まって残っている",
+          "イメージごと消えている",
+          "コンテナだけが消えている"
+        ],
+        "answer": "止まって残っている",
+        "why": "`stop` は止めるだけです。`docker container start web` で、同じコンテナをもう一度動かせます。消すのは `rm` です。",
+        "check": {
+          "kind": "out",
+          "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q nginx >/dev/null 2>&1; docker container run -d --name web nginx >/dev/null",
+          "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+          "lines": [
+            "sudo docker container stop web"
+          ],
+          "run": "sudo docker container ls -a --format '{{.State}}'; sudo docker image ls -q | wc -l",
+          "values": [
+            "exited 1",
+            "0",
+            "1"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "物理マシン、仮想マシン、コンテナ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「専用の機械に見える」と「囲われたプロセス」の違いは、正確には、どこを境に分けるかの違いです。物理マシンは、機械の上で OS が1つ、直接動きます。仮想マシンは機械そのものをまねて分け、コンテナは1つの OS の中でプロセスを分けます。"
+      ],
+      "blocks": [
+        {
+          "code": "仮想マシン            コンテナ\n[ アプリ ][ アプリ ]  [ アプリ ][ アプリ ]\n[   OS   ][   OS   ]  [  部品  ][  部品  ]\n[ ハイパーバイザー ]  [コンテナの実行環境]\n                      [  OS（カーネル）  ]\n[    物理マシン    ]  [    物理マシン    ]",
+          "lang": "text",
+          "caption": "下ほど機械に近い"
+        },
+        {
+          "table": [
+            [
+              "比べる点",
+              "仮想マシン",
+              "コンテナ"
+            ],
+            [
+              "カーネル",
+              "1台ごとに持つ",
+              "外側のものを共有"
+            ],
+            [
+              "中の OS",
+              "外と違う種類でもよい",
+              "外と同じカーネルで動くもの"
+            ],
+            [
+              "始まる速さ",
+              "OS の起動を待つ",
+              "プロセスを始めるだけ"
+            ],
+            [
+              "大きさ",
+              "OS 丸ごと",
+              "必要なファイルだけ"
+            ],
+            [
+              "分かれ方",
+              "強い",
+              "カーネルを共有する分だけ弱い"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "仮想マシンの中でコンテナを動かすこともできます。クラウドのサーバーで `docker` を使うときは、たいていこの形です。",
+        "取り違えやすい点：AlmaLinux のコンテナを動かしても、AlmaLinux のカーネルは動きません。カーネルの設定や版を試したいなら、仮想マシンを使います。",
+        "発展：囲いは、Linux カーネルの2つの働きで作られています。見える範囲を分ける名前空間（namespace）と、使える CPU やメモリーの量を決める cgroup です。"
+      ]
+    },
+    {
+      "heading": "ハイパーバイザー型とホスト型",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「CPU やメモリーを分け与えるソフトウェア」は、正確には、どこで動くかによって2つの型に分けられます。物理マシンの上で直接動くのがハイパーバイザー型、ふつうの OS（ホスト OS）の上で1つのアプリとして動くのがホスト型です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "ハイパーバイザー型",
+              "ホスト型"
+            ],
+            [
+              "動く場所",
+              "機械の上で直接",
+              "ホスト OS の上"
+            ],
+            [
+              "無駄",
+              "少ない",
+              "ホスト OS の分だけ増える"
+            ],
+            [
+              "向く場面",
+              "サーバー、クラウド",
+              "手元のパソコンで試す"
+            ],
+            [
+              "代表",
+              "Xen、KVM",
+              "VirtualBox"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "KVM は、Linux カーネルに組み込まれた機能です。Linux 自身がハイパーバイザーになって機械を直接扱うので、ふつうハイパーバイザー型に数えます。ただ、その Linux をホスト OS とみなして、ホスト型と説明する資料もあります。",
+        "どちらの型でも、仮想マシンの中の OS をゲスト OS と呼びます。ホスト型では、ゲスト OS の下にホスト OS がもう1つある、と考えると見分けられます。",
+        "発展：KVM で仮想マシンを動かす側の機械には、CPU の支援機能が要ります。`/proc/cpuinfo` の `flags` に、Intel の CPU なら `vmx`、AMD の CPU なら `svm` があるかどうかで分かります。"
+      ]
+    },
+    {
+      "heading": "中から見分ける",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「自分がどんな場所で動いているか」は、正確には、`systemd-detect-virt` が、仮想マシンとコンテナの両方の印を探した結果です。仮想マシンの中のコンテナのように重なっているときは、いちばん内側だけを答えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "結果",
+              "意味"
+            ],
+            [
+              "`none`",
+              "どちらでもない（物理マシン）"
+            ],
+            [
+              "`kvm`",
+              "KVM の仮想マシン"
+            ],
+            [
+              "`xen`",
+              "Xen の仮想マシン"
+            ],
+            [
+              "`oracle`",
+              "VirtualBox の仮想マシン"
+            ],
+            [
+              "`docker`",
+              "Docker のコンテナ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`-v`（`--vm`）を付けると仮想マシンだけを、`-c`（`--container`）を付けるとコンテナだけを調べます。`pc01` で `systemd-detect-virt -c` と打つと `none` です。何かを見つければ終了ステータスは0、`none` なら0以外なので、スクリプトの条件にも使えます。",
+        "`lscpu` では、`Hypervisor vendor` が `KVM` や `Xen` などの名前を、`Virtualization type` が `full` などの方式を示します。物理マシンでは、`Hypervisor vendor` の行は出ません。",
+        "取り違えやすい点：配られているコンテナのイメージは小さく作られていて、`systemd-detect-virt` が入っていないことがよくあります。「コマンドが無い」のは、物理マシンだという意味ではありません。"
+      ]
+    },
+    {
+      "heading": "`docker container` のコマンド",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「ひな型」と「動いているもの」は、正確には、イメージとコンテナです。イメージは書き換わらないファイル一式で、コンテナは、それに書き込める層を1枚重ねて動かしたものです。1つのイメージから、コンテナをいくつでも作れます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コマンド",
+              "働き"
+            ],
+            [
+              "`docker container run イメージ`",
+              "作って動かす"
+            ],
+            [
+              "`docker container ls`",
+              "動いているものの一覧"
+            ],
+            [
+              "`docker container ls -a`",
+              "止まったものも含む一覧"
+            ],
+            [
+              "`docker container stop 名前`",
+              "止める"
+            ],
+            [
+              "`docker container start 名前`",
+              "止まったものを動かす"
+            ],
+            [
+              "`docker container exec 名前 コマンド`",
+              "動いている中でコマンドを打つ"
+            ],
+            [
+              "`docker container rm 名前`",
+              "消す（先に止める）"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "`run` のオプション",
+              "働き"
+            ],
+            [
+              "`-d`",
+              "裏で動かす"
+            ],
+            [
+              "`-it`",
+              "中のシェルなどを手で操作する"
+            ],
+            [
+              "`--name 名前`",
+              "名前を付ける"
+            ],
+            [
+              "`-p 外:中`",
+              "外側のポートを中につなぐ"
+            ],
+            [
+              "`--rm`",
+              "終わったら自動で消す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`run` のイメージ名の後ろに書いたものは、コンテナの中で動かすコマンドになります。だから `docker` 自身へのオプションは、イメージ名より前に書きます。",
+        "`docker run` は `docker container run`、`docker ps` は `docker container ls` と同じ意味の、短い昔からの書き方です。",
+        "取り違えやすい点：コンテナが動いているのは、最初に始めたコマンドが動いている間だけです。`docker container run -d ubuntu` がすぐ止まるのは、故障ではありません。中の `bash` に入力がつながっておらず、することが無いので終わるからです。"
+      ]
+    },
+    {
+      "heading": "`sudo` が要るわけ",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきからコマンドの前に付けている `sudo` は、正確には、裏で動いている `docker` のサービスに頼むための権限です。コンテナを実際に作るのは `docker.service` で、手元の `docker` コマンドは、そこへ注文を伝える窓口です。",
+        "`docker` というグループに入ったユーザーは、`sudo` なしで注文できます。ただし、コンテナに外側の好きな場所を見せられるので、管理者の権限を渡すのとほぼ同じです。誰でも入れてよいグループではありません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3台のサーバーを見分ける",
+      "prompt": "3台の Linux で `systemd-detect-virt` を打つと、A は `none`、B は `oracle`、C は `docker` だった。それぞれ、どんな場所で動いているか。",
+      "steps": [
+        "A の `none` は、仮想マシンの印もコンテナの印も無いという答えです。",
+        "B の `oracle` は VirtualBox です。ホスト OS の上でアプリとして動く、ホスト型の仮想マシンです。",
+        "C の `docker` はコンテナです。その外側がさらに仮想マシンかどうかは、内側しか答えないので、これだけでは分かりません。"
+      ],
+      "answer": "A は物理マシン、B は VirtualBox の仮想マシン、C は Docker のコンテナ。"
+    },
+    {
+      "title": "起動したのに、すぐ止まるコンテナ",
+      "prompt": "`ubuntu` のコンテナを裏で動かしておくつもりだったのに、`docker container ls` に出てこない。",
+      "steps": [
+        "`ls -a` で見ると `exited`、つまり止まっています。エラーではなく、最初のコマンド `bash` が、入力が無いのですぐ終わったのです。",
+        "中に入って作業したいなら、`-d` ではなく `-it` を付けて動かします。`exit` と打つまで、コンテナは動きつづけます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo docker container run -d --name box ubuntu\n…\n$ sudo docker container ls -q\n$ sudo docker container ls -a --format '{{.Names}} {{.State}}'\nbox exited",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q ubuntu >/dev/null 2>&1; :",
+            "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない"
+          }
+        }
+      ],
+      "answer": "`sudo docker container run -it ubuntu` と打って、中のシェルを使う。"
+    }
+  ],
+  "summary": [
+    "仮想マシンは1台ごとに自分のカーネルを持つ。コンテナは外側のカーネルを共有する、囲われたプロセス。`systemd-detect-virt` や `lscpu` で中から見分けられる。",
+    "機械の上で直接動くのがハイパーバイザー型（Xen、KVM）、ホスト OS の上で動くのがホスト型（VirtualBox）。",
+    "`docker container run` でイメージから作って動かし、`docker container ls` で見る。終わったコンテナは止まって残り、`-a` で見えて、`rm` で消える。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

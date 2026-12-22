@@ -1,0 +1,137 @@
+{
+  "demos": {
+    "epel": {
+      "title": "棚を1つ増やす",
+      "machine": "server01",
+      "unreal": "server01（AlmaLinux 9）で打つ",
+      "tasks": [
+        {
+          "ask": "まず、`server01` が今どのリポジトリを見ているか、一覧を出しましょう。",
+          "hint": "`dnf` に `repolist` と続けます。",
+          "answer": "dnf repolist",
+          "check": {
+            "out": true
+          },
+          "done": "`appstream`、`baseos`、`extras` の3つです。EPEL はまだありません。"
+        },
+        {
+          "ask": "EPEL の設定が入ったパッケージを入れましょう。",
+          "hint": "パッケージの名前は `epel-release` です。",
+          "answer": "sudo dnf install -y epel-release",
+          "check": {
+            "on": "server01",
+            "state": "rpm -q epel-release >/dev/null"
+          },
+          "done": "`dnf repolist` と打つと、`epel` の行が増えています。"
+        },
+        {
+          "ask": "もう一度、`htop` を入れてみましょう。",
+          "hint": "さっき断られたのと同じ命令です。",
+          "answer": "sudo dnf install -y htop",
+          "check": {
+            "on": "server01",
+            "state": "rpm -q htop >/dev/null"
+          },
+          "done": "今度は見つかりました。初めて使うリポジトリなので、途中で署名の鍵も取り込まれています。"
+        }
+      ]
+    },
+    "verify": {
+      "title": "入れたときと比べる",
+      "machine": "server01",
+      "unreal": "server01（AlmaLinux 9）で打つ",
+      "setup": "echo '# test' >> /etc/chrony.conf",
+      "tasks": [
+        {
+          "ask": "まず `bash` を、入れたときの記録と比べてみましょう。",
+          "hint": "`rpm` に、大文字の `-V` とパッケージの名前を渡します。",
+          "answer": "rpm -V bash",
+          "check": {
+            "ran": "^(sudo\\s+)?rpm\\s+(-\\S*V\\S*|--verify)\\s+bash$"
+          },
+          "done": "何も出ませんでした。変わったファイルは無い、という知らせです。"
+        },
+        {
+          "ask": "同じように、時計を合わせる `chrony` を比べてみましょう。管理者しか読めない設定ファイルがあるので、`sudo` を付けます。",
+          "hint": "先頭に `sudo` を付け、パッケージの名前を変えます。",
+          "answer": "sudo rpm -V chrony",
+          "check": {
+            "out": true,
+            "fails": true
+          },
+          "done": "`/etc/chrony.conf` の大きさ、中身、時刻が変わっています。誰かが書き換えたようです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだサーバーを点検する",
+    "intro": "前の担当者から `server01`（AlmaLinux 9）を引き継ぎました。変わった所が無いかを調べ、足りない道具を入れてください。",
+    "machine": "server01",
+    "unreal": "server01（AlmaLinux 9）で打つ",
+    "setup": "echo '# test' >> /etc/logrotate.conf; cd /home/student; dnf download -q unzip >/dev/null 2>&1; chown student: *.rpm; :",
+    "tasks": [
+      {
+        "ask": "ログの整理のしかたを決める `/etc/logrotate.conf` が、見慣れない内容になっています。このファイルを置いたのがどのパッケージか、表示してください。",
+        "hint": "ファイル（file）から問い合わせる（query）オプションです。",
+        "answer": "rpm -qf /etc/logrotate.conf",
+        "check": {
+          "out": true
+        },
+        "done": "`logrotate` というパッケージでした。次は、これを調べます。"
+      },
+      {
+        "ask": "そのパッケージのファイルのうち、入れたときから変わっているものを表示してください。",
+        "hint": "検査（verify）のオプションは大文字です。渡すのは、版を除いたパッケージの名前です。",
+        "answer": "sudo rpm -V logrotate",
+        "check": {
+          "out": true,
+          "fails": true
+        },
+        "done": "`S`、`5`、`T` が付きました。大きさも中身も変わっています。書き換えられたのは、この設定ファイルだけです。"
+      },
+      {
+        "ask": "このあと開発用の部品を使う予定です。最初は止めてあるリポジトリ `crb` を、これからずっと使えるようにしてください。",
+        "hint": "`dnf config-manager` に、有効にするオプションと `crb` を渡します。",
+        "answer": "sudo dnf config-manager --set-enabled crb",
+        "check": {
+          "on": "server01",
+          "state": "dnf -q repolist | grep -q '^crb '"
+        },
+        "done": "`dnf repolist` に `crb` が加わりました。設定ファイルの `enabled` が `1` に変わっています。"
+      },
+      {
+        "ask": "Web サーバーの速さを測る `/usr/bin/ab` を使いたいのですが、`ab` という名前のパッケージはありません。持っているパッケージを探して、入れてください。",
+        "hint": "まだ入っていないファイルの持ち主は、`dnf provides` で探せます。",
+        "answer": [
+          "dnf provides /usr/bin/ab",
+          "sudo dnf install -y httpd-tools"
+        ],
+        "check": {
+          "on": "server01",
+          "state": "[ -x /usr/bin/ab ]"
+        },
+        "done": "`httpd-tools` に入っていました。必要な部品も、一緒に届いています。"
+      },
+      {
+        "ask": "ホームに、前の担当者が落とした `unzip` の `.rpm` ファイルがあります。入れる前に、こわれていないことと署名を確かめてください。",
+        "hint": "`rpm` の大文字の `-K` に、ファイルの名前を渡します。",
+        "answer": "rpm -K unzip-6.0-58.el9_5.x86_64.rpm",
+        "check": {
+          "out": true
+        },
+        "done": "`digests signatures OK` と出ました。安心して入れられます。"
+      },
+      {
+        "ask": "そのファイルから `unzip` を入れてください。",
+        "hint": "`dnf` にも `rpm` にも頼めます。`dnf` なら `./` を付けて渡します。",
+        "answer": "sudo dnf install -y ./unzip-6.0-58.el9_5.x86_64.rpm",
+        "check": {
+          "on": "server01",
+          "state": "rpm -q unzip >/dev/null"
+        },
+        "done": "手元のファイルから入りました。`unzip` は足りない部品が無いので、`rpm -ivh` でも入ります。"
+      }
+    ]
+  }
+}

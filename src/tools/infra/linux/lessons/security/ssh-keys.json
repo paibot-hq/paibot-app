@@ -1,0 +1,568 @@
+{
+  "hook": {
+    "title": "パスワードを1回も送らずに、サーバーへ入る",
+    "lead": [
+      "クラウドでサーバーを借りると、最初に渡されるのはパスワードではなく、小さな鍵のファイルであることがほとんどです。AIの学習に使う計算用のマシンも、入口はたいてい鍵だけです。",
+      "理由は単純で、パスワードは当てられるからです。SSH の入口には、よくあるパスワードを順に試す自動の通信が絶えず届きます。鍵は長い乱数でできているので、試して当てることができません。",
+      "この回では、鍵を作り、サーバーに登録し、合い言葉で守り、最後は SSH の中を通って閉じた入口まで届くところまで進みます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "はじめての相手には、名前を確かめる",
+      "paragraphs": [
+        "pc01 から server01 へ、はじめて SSH でつないでみます。`ssh server01 hostname` は、server01 に入って `hostname` を1つ実行し、すぐ戻ってくる書き方です。すると、パスワードより先に質問が出ました。",
+        "「この相手が本物の server01 だと、まだ確かめられません。続けますか」という意味です。`SHA256:` で始まる文字は、相手の鍵を短くまとめた指紋です。本来は、サーバーの管理者から聞いた指紋と見くらべて、同じなら `yes` と答えます。",
+        "答えると、相手の鍵が `~/.ssh/known_hosts` に書きとめられます。次からは自動で照らし合わせるので、質問は出ません。もし偽物が server01 を名乗っても、鍵が違うのでそこで止まります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh server01 hostname\nThe authenticity of host 'server01 (192.168.1.20)' can't be established.\nED25519 key fingerprint is SHA256:u7t9j8hpxGCwri5ggcDdqQ/FmwkIQPbFED3NEPgJhfg.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'server01' (ED25519) to the list of known hosts.\nstudent@server01's password:\nserver01",
+          "lang": "shell",
+          "caption": "パスワードは、打っても画面に出ない",
+          "run": {
+            "type": [
+              [
+                "yes",
+                "student"
+              ]
+            ],
+            "ignore": [
+              "<cr>",
+              "SHA256:\\S+",
+              "\\(yes/no/\\[fingerprint\\]\\).*"
+            ],
+            "unreal": "pc01 と server01 の2台を使う"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "同じサーバーへの2回目の接続では、この質問が出なかった。なぜ？",
+        "choices": [
+          "相手の鍵が `known_hosts` に控えてあるから",
+          "2回目からは、相手を確かめるのをやめるから",
+          "自分のパスワードが pc01 に保存されたから"
+        ],
+        "answer": "相手の鍵が `known_hosts` に控えてあるから",
+        "why": "確かめるのをやめたのではなく、控えと自動でくらべています。違っていれば警告を出して止まります。"
+      }
+    },
+    {
+      "heading": "鍵は、2つで1組",
+      "paragraphs": [
+        "次は、パスワードの代わりになる自分の鍵を作ります。手元の pc01 で `ssh-keygen -t ed25519` と打つと、置き場所と、鍵を守る合い言葉（パスフレーズ）を聞かれ、2つのファイルができます。",
+        "`id_ed25519` が秘密鍵、`.pub` の付いたほうが公開鍵です。印鑑と、役所に届けた印影のような関係だと思ってください。手元の秘密鍵で署名を作ると、公開鍵を持つサーバーは、それが本人のものかを確かめられます。",
+        "本物の印鑑と違うのは、公開鍵から秘密鍵を作り直すことが、現実の時間ではできない点です。だから公開鍵はだれに見られてもかまいません。秘密鍵のほうは、手元から一度も出しません。サーバーにも送りません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh-keygen -t ed25519\nGenerating public/private ed25519 key pair.\n…\nYour identification has been saved in /home/student/.ssh/id_ed25519\nYour public key has been saved in /home/student/.ssh/id_ed25519.pub\n…\n$ cat ~/.ssh/id_ed25519.pub\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICdKVMz student@pc01",
+          "lang": "shell",
+          "caption": "公開鍵は1行。種類、鍵の本体（ここでは途中まで）、覚え書きの順",
+          "run": {
+            "type": [
+              [
+                "",
+                "",
+                ""
+              ]
+            ],
+            "ignore": [
+              "AAAAC3\\S+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "サーバーに登録してもらうために、管理者へメールで送ってよいのは？",
+        "choices": [
+          "`id_ed25519.pub`",
+          "`id_ed25519`",
+          "両方をまとめた zip"
+        ],
+        "answer": "`id_ed25519.pub`",
+        "why": "渡すのは公開鍵だけです。秘密鍵を1度でも人に渡したら、その組はもう使わず、作り直します。"
+      }
+    },
+    {
+      "heading": "公開鍵を、サーバーに登録する",
+      "paragraphs": [
+        "公開鍵を届ける先は、サーバーの自分のホームにある `~/.ssh/authorized_keys` というファイルです。ここに1行足された公開鍵の持ち主だけが、鍵で入れます。",
+        "手で書き写す必要はありません。`ssh-copy-id server01` と打つと、公開鍵を選び、パスワードを1回だけ聞いて、書き足しまでしてくれます。この端末で鍵を作るところから始めて、最後にパスワードなしで入れることを確かめてください。"
+      ],
+      "demo": {
+        "id": "security/ssh-keys:key",
+        "spec": "pc01 で ssh-keygen で鍵を作り、ssh-copy-id で server01 に登録して、パスワードを聞かれずに ssh できることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`ssh-copy-id server01` を pc01 で打った。書き足されるのは、どのファイル？",
+        "choices": [
+          "server01 の `~/.ssh/authorized_keys`",
+          "server01 の `~/.ssh/known_hosts`",
+          "pc01 の `~/.ssh/authorized_keys`"
+        ],
+        "answer": "server01 の `~/.ssh/authorized_keys`",
+        "why": "入られる側のサーバーが、入ってよい人の公開鍵を持ちます。`known_hosts` は、入る側が相手を覚えておくためのファイルです。"
+      }
+    },
+    {
+      "heading": "鍵があるのに断られたら、権限を見る",
+      "paragraphs": [
+        "鍵を別のパソコンから移してきたら、使えなくなることがあります。読んでみると、秘密鍵の権限 `0644` が「開けっぴろげすぎる」ので、この鍵は無視する、と言っています。",
+        "ほかの利用者にも読める秘密鍵は、もう秘密ではありません。そこで `ssh` は使うのを断ります。`chmod 600 ~/.ssh/id_ed25519` で、自分だけが読み書きできるようにすれば直ります。",
+        "サーバーの側も同じ考えです。`~/.ssh` は 700、`authorized_keys` は 600 が目安です。ほかの人が書き込める状態だと、勝手に鍵を足せてしまうので、サーバーはその登録を信用しません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ chmod 644 ~/.ssh/id_ed25519\n$ ssh-keygen -y -f ~/.ssh/id_ed25519\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/student/.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"/home/student/.ssh/id_ed25519\": bad permissions",
+          "lang": "shell",
+          "caption": "`ssh` でつなぐときも同じ警告が出る",
+          "run": {
+            "setup": "su - student -c \"mkdir -p -m 700 .ssh; ssh-keygen -q -t ed25519 -N '' -f .ssh/id_ed25519\""
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "秘密鍵のファイルの権限として、ふさわしいのは？",
+        "choices": [
+          "`600`",
+          "`644`",
+          "`755`"
+        ],
+        "answer": "`600`",
+        "why": "持ち主だけが読み書きできる形です。`644` も `755` も、ほかの利用者が中身を読めます。"
+      }
+    },
+    {
+      "heading": "合い言葉を打つのは、1日1回にする",
+      "paragraphs": [
+        "ノートパソコンごと盗まれたら、秘密鍵も持っていかれます。そこで効くのが、鍵を作るときに決めるパスフレーズです。鍵のファイルが暗号化されるので、合い言葉を知らない人には使えません。",
+        "でも、つなぐたびに打つのは面倒です。`ssh-agent` は、開いた鍵をメモリーの中で預かってくれる係です。`eval \"$(ssh-agent)\"` で始め、`ssh-add` で鍵を預けると、そのあとは合い言葉なしでつながります。この端末のパスフレーズは `himitsu7` です。"
+      ],
+      "demo": {
+        "id": "security/ssh-keys:agent",
+        "spec": "パスフレーズつきの鍵を ssh-agent に預け、合い言葉を聞かれずに server01 へ入れることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`ssh-agent` に鍵を預けたあと、`ssh server01` で合い言葉を聞かれなくなった。鍵のファイルは？",
+        "choices": [
+          "暗号化されたまま",
+          "合い言葉のない鍵に変わった",
+          "server01 に移された"
+        ],
+        "answer": "暗号化されたまま",
+        "why": "エージェントがメモリーの中に、開いた鍵を持っているだけです。`ssh-agent` を終わらせれば、また合い言葉が要ります。"
+      }
+    },
+    {
+      "heading": "長い接続先に、短い名前を付ける",
+      "paragraphs": [
+        "つなぐサーバーが増えると、住所、利用者の名前、鍵の組み合わせを覚えきれません。`~/.ssh/config` に書いておけば、`ssh web` だけでつながります。",
+        "`Host` の行が付けたい名前で、その下に、相手の住所（`HostName`）、利用者（`User`）、使う鍵（`IdentityFile`）を並べます。ここに書いた名前は、`scp` や `ssh-copy-id` でもそのまま使えます。"
+      ],
+      "blocks": [
+        {
+          "code": "Host web\n    HostName 192.168.1.20\n    User student\n    IdentityFile ~/.ssh/id_work",
+          "lang": "conf",
+          "caption": "`~/.ssh/config`"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この設定で `ssh web` と打つと、つなぎにいく相手は？",
+        "choices": [
+          "`192.168.1.20`",
+          "`web` という名前を DNS で調べた相手",
+          "`student` という名前のサーバー"
+        ],
+        "answer": "`192.168.1.20`",
+        "why": "`Host` に書いた `web` は自分だけの呼び名です。実際の接続先は `HostName` で決まります。",
+        "check": {
+          "kind": "out",
+          "setup": "su - student -c \"mkdir -m 700 .ssh; printf 'Host web\\n    HostName 192.168.1.20\\n    User student\\n    IdentityFile ~/.ssh/id_work\\n' > .ssh/config\"",
+          "run": "ssh -G web | awk '$1 == \"hostname\" {print $2}'",
+          "values": [
+            "192.168.1.20",
+            "web",
+            "student"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "SSH の中を通って、閉じた入口へ",
+      "paragraphs": [
+        "server01 では、作りかけのWebページが80番で動いています。でも外には公開したくないので、ファイアウォールは閉じたまま。それでも自分の pc01 からは見たい、というときに使うのがポート転送です。",
+        "`-L 8080:localhost:80` は、「pc01 の8080番に来た通信を SSH の中に通し、server01 から見た `localhost` の80番へ渡す」という意味です。開いているのは22番だけなのに、ページが届きました。通り道は暗号化されています。",
+        "`-N` は「コマンドを実行せず、転送だけする」、`-f` は「裏で動く」です。使い終わったら、その `ssh` のプロセスを終わらせると、通り道も消えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ curl -s -m 3 http://192.168.1.20 || echo blocked\nblocked\n$ ssh -fN -L 8080:localhost:80 server01\n$ curl -s http://localhost:8080 | head -2\n<!DOCTYPE html>\n<html>",
+          "lang": "shell",
+          "caption": "鍵は登録ずみ",
+          "run": {
+            "setup": {
+              "server01": "dnf -y install nginx >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null; su - student -c \"mkdir -p -m 700 .ssh; ssh-keygen -q -t ed25519 -N '' -C student@pc01 -f k; cp k.pub .ssh/authorized_keys; chmod 600 .ssh/authorized_keys\"; cp /home/student/k /usr/share/nginx/html/k; chmod 644 /usr/share/nginx/html/k; rm /home/student/k /home/student/k.pub; firewall-cmd --add-service=http >/dev/null",
+              "pc01": "su - student -c \"mkdir -p -m 700 .ssh; cd .ssh; ssh-keyscan server01 2>/dev/null > known_hosts; curl -s http://192.168.1.20/k > id_ed25519; chmod 600 id_ed25519; ssh-keygen -y -f id_ed25519 > id_ed25519.pub; ssh -o BatchMode=yes -i id_ed25519 server01 'sudo sh -c \\\"rm -f /usr/share/nginx/html/k; firewall-cmd --reload\\\" >/dev/null 2>&1'\" >/dev/null 2>&1"
+            },
+            "unreal": "pc01 と server01 の2台を使う"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ssh -L 8080:localhost:80 server01` の `localhost` は、どのコンピューターのこと？",
+        "choices": [
+          "server01",
+          "pc01",
+          "どちらでもよい"
+        ],
+        "answer": "server01",
+        "why": "行き先の名前は、トンネルの出口になる server01 の側で読まれます。だから server01 自身の80番に届きます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "公開鍵認証のしくみ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「印鑑と印影」は、正確には公開鍵暗号の署名です。クライアントは、その接続だけの値をふくむデータに秘密鍵で署名して送ります。サーバーは `authorized_keys` にある公開鍵で、その署名を検証します。",
+        "署名の材料が接続ごとに変わるので、盗み聞きした署名を別の日に使いまわすことはできません。秘密鍵もパスフレーズも、ネットワークを流れません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "秘密鍵",
+              "公開鍵"
+            ],
+            [
+              "置く場所",
+              "手元だけ",
+              "相手に渡してよい"
+            ],
+            [
+              "署名では",
+              "署名を作る",
+              "署名を確かめる"
+            ],
+            [
+              "暗号化では",
+              "暗号を解く",
+              "暗号にする"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "同じ仕組みを、サーバーの側も使っています。サーバーは `/etc/ssh/ssh_host_ed25519_key` などのホスト鍵を持ち、つないできた相手に、自分が本物だと示します。`known_hosts` に控えるのは、このホスト鍵の公開鍵です。",
+        "取り違えやすい点：`authorized_keys` は「入ってよい人」の一覧でサーバー側にあり、`known_hosts` は「知っているサーバー」の一覧でクライアント側にあります。"
+      ]
+    },
+    {
+      "heading": "`~/.ssh` の中身と権限",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「権限が開けっぴろげ」という話は、正確には、クライアントの `ssh` は秘密鍵を、サーバーの `sshd` は登録ファイルとそこまでのディレクトリを、使う前に点検する、ということです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ファイル",
+              "役目",
+              "権限の目安"
+            ],
+            [
+              "`~/.ssh`",
+              "全部の入れ物",
+              "700"
+            ],
+            [
+              "`id_ed25519`",
+              "秘密鍵",
+              "600"
+            ],
+            [
+              "`id_ed25519.pub`",
+              "公開鍵",
+              "644"
+            ],
+            [
+              "`authorized_keys`",
+              "入ってよい人の公開鍵",
+              "600"
+            ],
+            [
+              "`known_hosts`",
+              "知っている相手のホスト鍵",
+              "600 か 644"
+            ],
+            [
+              "`config`",
+              "クライアントの設定",
+              "600"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`~/.ssh` はディレクトリなので、600 にすると実行権が無くなり、中のファイルを開けません。ディレクトリは 700、ファイルは 600 と覚えます。サーバー側では、ホームディレクトリそのものがほかの人に書き込める状態でも、鍵の登録は無視されます。",
+        "サーバーを入れ直すとホスト鍵が変わり、`REMOTE HOST IDENTIFICATION HAS CHANGED!` という警告が出てつながらなくなります。入れ直したと管理者に確かめられたら、`ssh-keygen -R server01` でその相手の古い控えだけを消します。心当たりがないなら、つないではいけません。"
+      ]
+    },
+    {
+      "heading": "鍵の種類：rsa、ecdsa、ed25519",
+      "fold": null,
+      "paragraphs": [
+        "さっき `-t` で選んだ `ed25519` は、正確には公開鍵アルゴリズムの名前です。どれも署名を作って確かめる役目は同じで、もとになる数学の問題と、鍵の長さが違います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`-t`",
+              "もとになる難しさ",
+              "長さ（`-b`）"
+            ],
+            [
+              "`rsa`",
+              "大きな数の素因数分解",
+              "3072 が既定。4096 も使う"
+            ],
+            [
+              "`ecdsa`",
+              "楕円曲線の離散対数",
+              "256 が既定。384、521"
+            ],
+            [
+              "`ed25519`",
+              "楕円曲線の離散対数",
+              "決まっている（256）"
+            ]
+          ]
+        },
+        {
+          "code": "$ ssh-keygen -q -t rsa -N '' -f r\n$ ssh-keygen -q -t ed25519 -N '' -f e\n$ wc -c r.pub e.pub\n566 r.pub\n 94 e.pub\n660 total",
+          "lang": "shell",
+          "caption": "公開鍵の大きさのちがい（バイト）",
+          "run": {}
+        }
+      ],
+      "after": [
+        "新しく作るなら、短くて速く、設定に迷う所の少ない `ed25519` が第一の候補です。`rsa` は古い機器にも通じるのが強みで、そのぶん鍵が長くなります。`rsa` の 1024 ビットの鍵は、もう使いません。",
+        "取り違えやすい点：ビット数は、種類をまたいで大小をくらべられません。256 ビットの `ed25519` は、おおよそ 3072 ビットの `rsa` と同じくらい破りにくいとされています。指紋と長さは `ssh-keygen -l -f 公開鍵` で確かめられます。",
+        "`-t` を書かないときの種類は、OpenSSH の版で違います。Ubuntu 24.04 では `ed25519` です。AlmaLinux 9 では、9.7 までが `rsa`、9.8 からが `ed25519` と、同じ 9 の中でも変わりました。迷わないように、いつも `-t` を書くのが確実です。"
+      ]
+    },
+    {
+      "heading": "ssh-agent と ssh-add",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「預かってくれる係」は、正確には、秘密鍵をメモリーに持ち、頼まれたときに署名だけを代わりに作るプロセスです。鍵そのものは外に出しません。`ssh` は、環境変数 `SSH_AUTH_SOCK` に書かれたソケットを通じて頼みます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つもの",
+              "働き"
+            ],
+            [
+              "`eval \"$(ssh-agent)\"`",
+              "始めて、環境変数を今のシェルに入れる"
+            ],
+            [
+              "`ssh-add`",
+              "標準の名前の鍵を預ける"
+            ],
+            [
+              "`ssh-add ~/.ssh/id_work`",
+              "名前を指定して預ける"
+            ],
+            [
+              "`ssh-add -l`",
+              "預けた鍵の一覧"
+            ],
+            [
+              "`ssh-add -t 3600`",
+              "3600秒だけ預ける"
+            ],
+            [
+              "`ssh-add -D`",
+              "全部返してもらう"
+            ],
+            [
+              "`eval \"$(ssh-agent -k)\"`",
+              "エージェントを終わらせる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`ssh-agent` とだけ打つと、エージェントは始まりますが、設定の行が画面に出るだけで、今のシェルには伝わりません。`ssh-add` は「Could not open a connection to your authentication agent.」と言って止まります。`eval` が要るのは、そのためです。",
+        "自分で始めたエージェントは、ログアウトしても動きつづけます。使い終わったら `-k` で終わらせましょう。デスクトップの環境では、ログインしたときに自動で始まっていることもあります。",
+        "あとからパスフレーズを付けたり変えたりするには、`ssh-keygen -p -f ~/.ssh/id_ed25519` を使います。鍵の組は変わらないので、サーバーに登録し直す必要はありません。"
+      ]
+    },
+    {
+      "heading": "設定が決まる順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `~/.ssh/config` は、正確には、クライアントが読む3か所の設定の1つです。コマンドラインのオプション、自分の `~/.ssh/config`、全員用の `/etc/ssh/ssh_config` の順に見て、項目ごとに、最初に見つかった値を使います。",
+        "1つのファイルの中でも同じで、当てはまる `Host` の段を上から順に読み、先に出てきた値が勝ちます。だから、特別な相手を上に、`Host *`（全部に当てはまる段）をいちばん下に書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat ~/.ssh/config\nHost web\n    HostName 192.168.1.20\n    User deploy\n\nHost *\n    User student\n    Port 22\n$ ssh -G web | grep -E '^(hostname|user|port) '\nuser deploy\nhostname 192.168.1.20\nport 22",
+          "lang": "shell",
+          "caption": "`ssh -G` は、つながずに、決まった設定だけを見せる",
+          "run": {
+            "setup": "su - student -c \"mkdir -m 700 .ssh; printf 'Host web\\n    HostName 192.168.1.20\\n    User deploy\\n\\nHost *\\n    User student\\n    Port 22\\n' > .ssh/config\""
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`/etc/ssh/ssh_config` は、つなぐ側（クライアント）の設定です。つながれる側（サーバー）の設定は `/etc/ssh/sshd_config` で、`d` が1文字多いだけの別のファイルです。",
+        "利用者の名前を書かないと、手元で使っている名前でつなぎます。別の名前にするには `ssh deploy@server01` か `ssh -l deploy server01` と書き、これは設定ファイルの `User` より優先されます。",
+        "別の場所の鍵を1回だけ使うなら、`ssh -i ~/.ssh/id_work server01` のように `-i` で指定します。"
+      ]
+    },
+    {
+      "heading": "ポート転送の3つの形",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「SSH の中を通す」は、正確にはローカルポート転送です。`-L 待ち受けるポート:行き先:行き先のポート` と書き、待ち受けは手元、行き先を探すのは SSH の相手です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "オプション",
+              "待ち受ける側",
+              "行き先"
+            ],
+            [
+              "`-L 8080:localhost:80`",
+              "手元の8080番",
+              "相手から見た localhost の80番"
+            ],
+            [
+              "`-R 9000:localhost:3000`",
+              "相手の9000番",
+              "手元から見た localhost の3000番"
+            ],
+            [
+              "`-D 1080`",
+              "手元の1080番",
+              "通信ごとに決まる（SOCKS プロキシ）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "行き先は、SSH の相手そのものでなくてもかまいません。`-L 5433:db.example.lan:5432 server01` なら、server01 から届くデータベースサーバーへ、server01 を踏み台にしてつなぎます。",
+        "`-L` の待ち受けは、何も書かなければ `127.0.0.1` だけなので、手元のコンピューターからしか使えません。便利な反面、閉じた入口に抜け道を作ることでもあります。仕事のネットワークでは、使ってよいかを管理者に確かめてください。"
+      ]
+    },
+    {
+      "heading": "パスワードの入口を閉める",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「パスワードは当てられる」という心配は、正確には、サーバーがパスワード認証を受け付けているあいだは消えません。全員が鍵で入れるようになったら、サーバーの `sshd` の設定で止めます。設定は `/etc/ssh/sshd_config` か、`/etc/ssh/sshd_config.d` の中の `.conf` ファイルに書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "PasswordAuthentication no\nPermitRootLogin no",
+          "lang": "conf",
+          "caption": "パスワードと、root での直接のログインを断る"
+        },
+        {
+          "code": "$ sudo sshd -t\n$ sudo systemctl reload sshd",
+          "lang": "shell",
+          "caption": "server01 で。`-t` は書き間違いの点検で、何も出なければよい",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+          }
+        }
+      ],
+      "after": [
+        "サービスの名前は、AlmaLinux などの RHEL 系では `sshd`、Ubuntu などの Debian 系では `ssh` です。2か所に違うことが書いてあると、先に読まれるほう（ふつうは `sshd_config.d` の中）が勝ちます。いま効いている値は `sudo sshd -T | grep -i passwordauth` で確かめられます。",
+        "取り違えやすい点：確かめる前に、今の接続を閉じないでください。設定を間違えると、だれも入れなくなります。つないだまま別の端末を開き、鍵で新しく入れることを見てから閉じます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "鍵を渡したのに、パスワードを聞かれる",
+      "prompt": "`~/.ssh/id_work` の公開鍵は、server01 に登録ずみ。それなのに `ssh server01` と打つと、パスワードを聞かれる。権限は 600 で正しい。何が足りない？",
+      "steps": [
+        "`ssh` が自分から試すのは、`id_rsa`、`id_ecdsa`、`id_ed25519` のような標準の名前の鍵だけです。",
+        "`id_work` は標準の名前ではないので、あることに気づいてもらえません。",
+        "`-i` で「この鍵を使って」と伝えます。毎回打つのが面倒なら、`~/.ssh/config` の `IdentityFile` に書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh -i ~/.ssh/id_work server01 hostname\nserver01",
+          "lang": "shell",
+          "run": {
+            "setup": {
+              "server01": "dnf -y install nginx >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null; su - student -c \"mkdir -p -m 700 .ssh; ssh-keygen -q -t ed25519 -N '' -C student@pc01 -f k; cp k.pub .ssh/authorized_keys; chmod 600 .ssh/authorized_keys\"; cp /home/student/k /usr/share/nginx/html/k; chmod 644 /usr/share/nginx/html/k; rm /home/student/k /home/student/k.pub; firewall-cmd --add-service=http >/dev/null",
+              "pc01": "su - student -c \"mkdir -p -m 700 .ssh; cd .ssh; ssh-keyscan server01 2>/dev/null > known_hosts; curl -s http://192.168.1.20/k > id_work; chmod 600 id_work; ssh-keygen -y -f id_work > id_work.pub; ssh -o BatchMode=yes -i id_work server01 'sudo sh -c \\\"rm -f /usr/share/nginx/html/k; systemctl disable --now nginx; dnf -y remove nginx; firewall-cmd --reload\\\" >/dev/null 2>&1'\" >/dev/null 2>&1"
+            },
+            "unreal": "pc01 と server01 の2台を使う"
+          }
+        }
+      ],
+      "answer": "`-i ~/.ssh/id_work` か、`~/.ssh/config` の `IdentityFile` で、使う鍵を教える"
+    },
+    {
+      "title": "なくしたノートパソコンの鍵を締め出す",
+      "prompt": "サーバーの `~/.ssh/authorized_keys` に、公開鍵が3行ある。ノートパソコンをなくしたので、覚え書きが `student@note` の鍵だけを使えなくしたい。",
+      "steps": [
+        "鍵の1行が、入ってよい人1人分です。消せば、その鍵では入れなくなります。",
+        "行の最後にある覚え書きで見分けます。`sed` の `d` で、その行だけを消します。",
+        "残った行を数えて、ほかの鍵まで消していないことを確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cut -d ' ' -f 1,3 ~/.ssh/authorized_keys\nssh-ed25519 student@pc01\nssh-ed25519 student@note\nssh-rsa student@office\n$ sed -i '/ student@note$/d' ~/.ssh/authorized_keys\n$ wc -l < ~/.ssh/authorized_keys\n2",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -m 700 /home/student/.ssh; cd /tmp; for n in pc01 note; do ssh-keygen -q -t ed25519 -N '' -C student@$n -f $n; done; ssh-keygen -q -t rsa -N '' -C student@office -f office; cat pc01.pub note.pub office.pub > /home/student/.ssh/authorized_keys; chmod 600 /home/student/.ssh/authorized_keys; chown -R student: /home/student/.ssh"
+          }
+        }
+      ],
+      "answer": "`sed -i '/ student@note$/d' ~/.ssh/authorized_keys` でその1行を消す"
+    },
+    {
+      "title": "社内のデータベースへ、踏み台を通って届く",
+      "prompt": "データベース `db.example.lan` の5432番には、server01 からしか届かない。自分の pc01 では5432番を別のものが使っているので、5433番から使いたい。",
+      "steps": [
+        "待ち受けるのは手元の5433番なので、`-L` の最初は `5433` です。",
+        "行き先は server01 から見た名前とポートで、`db.example.lan:5432` です。",
+        "シェルは要らないので `-N` を付けます。このあと pc01 で、接続先を `localhost` の5433番にすれば届きます。"
+      ],
+      "blocks": [
+        {
+          "code": "ssh -N -L 5433:db.example.lan:5432 server01",
+          "lang": "bash"
+        }
+      ],
+      "answer": "`ssh -N -L 5433:db.example.lan:5432 server01`"
+    }
+  ],
+  "summary": [
+    "秘密鍵は手元で 600、公開鍵はサーバーの `~/.ssh/authorized_keys` へ。登録は `ssh-copy-id`、相手の確認は `known_hosts`。",
+    "パスフレーズで秘密鍵を守り、`ssh-agent` と `ssh-add` で打つ回数を減らす。",
+    "接続先は `~/.ssh/config` にまとめ、閉じたポートへは `-L 手元のポート:行き先:行き先のポート` で届く。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

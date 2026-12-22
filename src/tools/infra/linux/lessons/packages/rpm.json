@@ -1,0 +1,551 @@
+{
+  "hook": {
+    "title": "apt が通じないサーバー。道具はどうやって入れる？",
+    "lead": [
+      "自分のパソコンでは `apt install` で何でも入ったのに、会社のサーバーで同じように打つと `command not found`。こわれているわけではありません。Linux には大きな流派がいくつかあり、そのサーバーは、もう1つの流派なのです。",
+      "Red Hat Enterprise Linux（RHEL）と、その仲間の AlmaLinux や Rocky Linux は、会社のサーバーでよく使われます。こちらの流派では `dnf` と `rpm` が道具をそろえます。しかも `rpm` は、入れたファイルがあとで誰かに書き換えられていないかまで調べられます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "`apt` の代わりに、`dnf` に頼む",
+      "paragraphs": [
+        "`server01` は AlmaLinux です。フォルダーの中を枝分かれの形で見せる `tree` を入れてみます。",
+        "頼み方は `sudo dnf install` で、形は `apt` とそっくりです。ただし `-y` を付けないと、途中の質問は `Is this ok [y/N]` です。大文字の `N` が既定なので、Enter だけを押すと取りやめになります。",
+        "入ったパッケージは `tree-1.8.0-10.el9.x86_64` と呼ばれています。左から、名前、版、作り直しの番号（リリース）、CPU の種類です。このひとまとまりを収めたファイルは `.rpm` で終わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ apt install tree\nbash: apt: command not found\n$ sudo dnf install -y tree\n…\nInstalled:\n  tree-1.8.0-10.el9.x86_64\n\nComplete!",
+          "lang": "shell",
+          "run": {
+            "machine": "server01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`bash-5.1.8-9.el9.x86_64` の、版（バージョン）は？",
+        "choices": [
+          "`5.1.8`",
+          "`9.el9`",
+          "`x86_64`"
+        ],
+        "answer": "`5.1.8`",
+        "why": "名前の `bash` の次が版です。`9.el9` は同じ版を作り直した番号で、`el9` は RHEL 9 の仲間向けという印です。",
+        "check": {
+          "kind": "out",
+          "machine": "server01",
+          "run": "rpm -q --qf '%{VERSION}' bash",
+          "values": [
+            "5.1.8",
+            "9.el9",
+            "x86_64"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "更新は `check-update` で見て、`upgrade` で入れる",
+      "paragraphs": [
+        "更新が出ているかは `dnf check-update` で分かります。右の列は、その新しい版がある配布元の名前です。",
+        "`apt` には、目録だけを取り直す `update` がありました。`dnf` は、手元の目録が古くなっていれば、仕事の前に自分で取り直します。だから、その段階を打つ必要はありません。",
+        "新しい版に入れ替えるのは `sudo dnf upgrade` です。後ろにパッケージの名前を書けば、それと、それに必要なものだけを新しくします。`dnf update` は `dnf upgrade` の別名で、こちらでも中身が入れ替わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ dnf -q check-update\n\ncurl.x86_64           7.76.1-31.el9_6.1   baseos\n…\ntzdata.noarch         2025c-1.el9         baseos\n…",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              [
+                " +",
+                " "
+              ]
+            ],
+            "machine": "server01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "AlmaLinux で `sudo dnf update -y` と打つと、どうなる？",
+        "choices": [
+          "目録だけが新しくなる",
+          "更新のあるパッケージが新しい版になる",
+          "更新の一覧が出るだけで終わる"
+        ],
+        "answer": "更新のあるパッケージが新しい版になる",
+        "why": "`apt update` とは意味が違います。一覧を見るだけなら `dnf check-update` です。"
+      }
+    },
+    {
+      "heading": "見つからない道具は、別の棚にある",
+      "paragraphs": [
+        "`htop` を頼んだら、「一致するものが無い」と断られました。名前はまちがっていません。",
+        "パッケージの配布元を「リポジトリ」といいます。`server01` が今見ているのは `baseos`、`appstream`、`extras` の3つで、`htop` はそのどれにも入っていません。そんな道具を有志が集めた追加の棚が EPEL です。",
+        "EPEL を使えるようにする設定そのものが、`epel-release` というパッケージになっています。まずそれを入れて、棚を1つ増やします。この端末で、`htop` にたどり着いてみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo dnf install -y htop\n…\nError: Unable to find a match: htop",
+          "lang": "shell",
+          "run": {
+            "machine": "server01"
+          }
+        }
+      ],
+      "demo": {
+        "id": "packages/rpm:epel",
+        "spec": "server01 で dnf repolist を見て、epel-release を入れて棚を増やし、htop を入れる端末。"
+      },
+      "quick": {
+        "q": "`epel-release` を入れると、何が増える？",
+        "choices": [
+          "`htop` などのプログラム",
+          "EPEL という配布元の設定",
+          "AlmaLinux の新しい版"
+        ],
+        "answer": "EPEL という配布元の設定",
+        "why": "入るのは、配布元の住所を書いたファイルと、署名を確かめる鍵です。プログラムは、そのあと1つずつ `dnf install` で入れます。"
+      }
+    },
+    {
+      "heading": "持ち主を調べるには、`rpm` と `dnf provides`",
+      "paragraphs": [
+        "`/usr/bin/dig` を置いたのは、どのパッケージでしょう。入っているものの台帳を持っているのは `rpm` です。",
+        "`-q` は query、つまり問い合わせです。`-qf` はファイルから持ち主を、`-ql` はパッケージから置いたファイルの一覧を引きます。`-qa` なら、入っているパッケージが全部並びます。",
+        "`tree` のように、まだ入っていないものは台帳にありません。配布元の目録まで探すのは `dnf provides` です。コマンドの場所を渡すと、それを持つパッケージが出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ rpm -qf /usr/bin/dig\nbind-utils-9.16.23-29.el9_6.x86_64\n$ dnf -q provides /usr/bin/tree\ntree-1.8.0-10.el9.x86_64 : File system tree viewer\n…",
+          "lang": "shell",
+          "run": {
+            "machine": "server01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "手順書にある `/usr/sbin/nginx` は、まだこのサーバーに無い。どのパッケージに入っているか調べるのは？",
+        "choices": [
+          "`rpm -qf /usr/sbin/nginx`",
+          "`rpm -ql /usr/sbin/nginx`",
+          "`dnf provides /usr/sbin/nginx`"
+        ],
+        "answer": "`dnf provides /usr/sbin/nginx`",
+        "why": "`rpm` が答えられるのは、すでに入っているパッケージのことだけです。無いファイルを渡しても、見つからないと言われます。",
+        "check": {
+          "kind": "choice",
+          "machine": "server01",
+          "commands": [
+            "rpm -qf /usr/sbin/nginx",
+            "rpm -ql /usr/sbin/nginx",
+            "dnf -q provides /usr/sbin/nginx | head -1"
+          ],
+          "out": "nginx-core-2:1.20.1-22.el9_6.2.x86_64 : nginx minimal core"
+        }
+      }
+    },
+    {
+      "heading": "もらった `.rpm` を、`rpm` で入れたら断られた",
+      "paragraphs": [
+        "ファイルを1つにまとめて圧縮する `zip` の、`.rpm` ファイルを手元に落としておきました。ところが、`rpm -ivh` で入れようとすると止まります。",
+        "`zip` のパッケージは、`unzip` というパッケージも入っていることを求めています。こういう「これが無いと動かない」というつながりが依存関係です。`rpm` は渡されたファイルだけを扱うので、足りないものを知らせて、何も入れずにやめます。",
+        "`sudo dnf install ./zip-3.0-35.el9.x86_64.rpm` なら、足りない部品を配布元から探して、一緒に入れてくれます。手元のファイルだと分かるように、`./` を付けて渡します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo rpm -ivh zip-3.0-35.el9.x86_64.rpm\nerror: Failed dependencies:\n  unzip is needed by zip-3.0-35.el9.x86_64",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; dnf download -q zip >/dev/null 2>&1; chown student: *.rpm; :",
+            "ignore": [
+              [
+                "^\\s+",
+                "  "
+              ]
+            ],
+            "machine": "server01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "足りない依存関係を、配布元から自動で取り寄せてくれるのは？",
+        "choices": [
+          "`rpm -ivh`",
+          "`rpm -Uvh`",
+          "`dnf install`"
+        ],
+        "answer": "`dnf install`",
+        "why": "`rpm` の `-i` も `-U` も、配布元を見に行くことはありません。足りないものがあれば、名前を知らせて終わります。"
+      }
+    },
+    {
+      "heading": "誰かが設定をいじった？ `rpm -V` に聞く",
+      "paragraphs": [
+        "きのうまで合っていた時計がずれています。設定ファイルを触った人がいるのかもしれません。`rpm` は、入れたときのファイルの大きさや指紋（ハッシュ値）を覚えています。`-V` は、それと今のファイルを比べます。",
+        "何も変わっていなければ、何も表示されません。違いがあると、その種類を表す文字が並びます。`S` は大きさ、`5` は中身の指紋、`M` は権限、`T` は変更時刻です。管理者しか読めないファイルがあるときは `sudo` を付けて、この端末で2つのパッケージを比べてみてください。"
+      ],
+      "demo": {
+        "id": "packages/rpm:verify",
+        "spec": "server01 で、変わっていない bash と、設定が書き換えられた chrony を rpm -V で比べる端末。"
+      },
+      "quick": {
+        "q": "`rpm -V tar` と打ったら、何も表示されなかった。どういう意味？",
+        "choices": [
+          "`tar` が入っていない",
+          "入れたときから変わったファイルが無い",
+          "調べる権限が足りない"
+        ],
+        "answer": "入れたときから変わったファイルが無い",
+        "why": "違いだけを知らせるので、静かなのは良い知らせです。入っていなければ `package … is not installed` と出ます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "リポジトリの設定ファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「棚」は、正確には、`/etc/yum.repos.d/` の中の、`.repo` で終わるファイルに書かれたリポジトリです。1つのファイルに、`[名前]` で始まる組をいくつでも書けます。全体に効く設定は `/etc/dnf/dnf.conf` の `[main]` に書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "[tools]\nname=Tools for EL $releasever\nbaseurl=https://files.example.net/tools/$basearch/\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-tools",
+          "lang": "ini",
+          "caption": "/etc/yum.repos.d/tools.repo の例"
+        },
+        {
+          "table": [
+            [
+              "項目",
+              "意味"
+            ],
+            [
+              "`[tools]`",
+              "リポジトリの名前（ID）"
+            ],
+            [
+              "`baseurl`",
+              "配布元の住所。代わりに `mirrorlist` や `metalink` で、複製の一覧を指すこともある"
+            ],
+            [
+              "`enabled`",
+              "`1` なら使う、`0` なら使わない"
+            ],
+            [
+              "`gpgcheck`",
+              "`1` ならパッケージの署名を確かめる"
+            ],
+            [
+              "`gpgkey`",
+              "確かめるための公開鍵の場所"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "EPEL の設定は、AlmaLinux や Rocky Linux なら `extras` にある `epel-release` で入ります。RHEL そのものでは、EPEL の公式ページにある住所を `dnf install` に渡して入れます。",
+        "`$releasever` は `9` のような版に、`$basearch` は `x86_64` のような CPU の種類に置き換わります。",
+        "使うかどうかは、ファイルを書き換えなくても `sudo dnf config-manager --set-enabled crb` で切り替えられます。`crb` は、開発用の部品などを集めた、最初は使わない設定のリポジトリです。EPEL のパッケージには、この `crb` の部品を必要とするものが多くあります。止めるのは `--set-disabled`、外の `.repo` ファイルを足すのは `--add-repo 住所` です。",
+        "取り違えやすい点：`dnf repolist` に出るのは、使う設定のものだけです。止めてあるものも見るには `dnf repolist --all` と打ちます。この1回だけ使いたいなら、`dnf --enablerepo=crb install 名前` のように書けます。"
+      ]
+    },
+    {
+      "heading": "`dnf` の使い方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「自分で目録を取り直す」は、正確には、メタデータの有効期限が切れていれば、`dnf` が実行のたびに取り寄せる、ということです。今すぐ取り直すなら `dnf makecache`、手元の控えを消すなら `dnf clean all` を使います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "コマンド"
+            ],
+            [
+              "言葉で探す",
+              "`dnf search 言葉`"
+            ],
+            [
+              "説明を読む",
+              "`dnf info 名前`"
+            ],
+            [
+              "ファイルから探す",
+              "`dnf provides 場所`"
+            ],
+            [
+              "更新を見る",
+              "`dnf check-update`"
+            ],
+            [
+              "更新する",
+              "`dnf upgrade [名前]`"
+            ],
+            [
+              "消す",
+              "`dnf remove 名前`"
+            ],
+            [
+              "入れずに `.rpm` だけ取る",
+              "`dnf download 名前`"
+            ],
+            [
+              "これまでの作業を見る",
+              "`dnf history`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`dnf remove` は、設定 `clean_requirements_on_remove=True` のおかげで、使われなくなった部品も一緒に消します。書き換えてある設定ファイルは消さずに、名前の後ろへ `.rpmsave` を付けて残します。`apt purge` に当たる命令はありません。",
+        "更新のときも、書き換えてある設定ファイルの内容は失われません。多くは今の内容がそのまま使われ、新しい版のファイルが `.rpmnew` という名前で横に置かれます。パッケージによっては逆に、新しい版のほうへ入れ替わり、今までの内容が `.rpmsave` に残ります。",
+        "発展：古い手順書に出てくる `yum` は、`dnf` の前の世代のコマンドです。RHEL 8 からは `dnf` への別名として残っていて、打つと `dnf` が動きます。`/etc/yum.repos.d/` という名前も、その名残です。"
+      ]
+    },
+    {
+      "heading": "`rpm` の問い合わせ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「台帳に問い合わせる」は、正確には、RPM データベースを `-q` で引くことです。`-q` のあとに、何を手がかりに、何を知りたいかを足していきます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "分かること"
+            ],
+            [
+              "`rpm -q 名前`",
+              "入っているか、どの版か"
+            ],
+            [
+              "`rpm -qa`",
+              "入っているもの全部"
+            ],
+            [
+              "`rpm -qi 名前`",
+              "説明、版、署名など"
+            ],
+            [
+              "`rpm -ql 名前`",
+              "置いたファイルの一覧"
+            ],
+            [
+              "`rpm -qc 名前`",
+              "そのうち設定ファイルだけ"
+            ],
+            [
+              "`rpm -qd 名前`",
+              "そのうち説明書だけ"
+            ],
+            [
+              "`rpm -qR 名前`",
+              "必要とするもの（依存関係）"
+            ],
+            [
+              "`rpm -qf 場所`",
+              "ファイルの持ち主"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "まだ入れていない `.rpm` ファイルを調べるときは、`p` を足します。`rpm -qpl x.rpm` は、そのファイルに入っているものの一覧です。",
+        "取り違えやすい点：`-qf` に渡すのはファイルの場所、`-ql` に渡すのはパッケージの名前です。逆にすると、`is not installed` や `No such file or directory` と言われます。"
+      ]
+    },
+    {
+      "heading": "`rpm` で入れる、上げる、消す",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「渡されたファイルだけを扱う」は、正確には、`rpm` が依存関係を調べはするが、解決はしない、ということです。足りなければ失敗し、ほかから必要とされているものは消そうとしても断ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "働き"
+            ],
+            [
+              "`rpm -i x.rpm`",
+              "新しく入れる"
+            ],
+            [
+              "`rpm -U x.rpm`",
+              "新しい版に上げる。無ければ入れる"
+            ],
+            [
+              "`rpm -F x.rpm`",
+              "入っているときだけ上げる"
+            ],
+            [
+              "`rpm -e 名前`",
+              "消す（ファイル名ではなく名前）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`-ivh` や `-Uvh` の `v` は詳しい表示、`h` は進み具合を `#` で見せる指定で、入れ方には影響しません。",
+        "足りないものは、パッケージの名前ではなく `libbz2.so.1()(64bit)` のようなライブラリの名前で示されることもあります。その文字をそのまま `dnf provides` に渡せば、持っているパッケージを探せます。",
+        "取り違えやすい点：`--nodeps` を付けると依存関係を無視して入りますが、足りない部品が増えるわけではありません。入ったのに動かない、という状態になるので、`dnf` に任せるのが基本です。"
+      ]
+    },
+    {
+      "heading": "署名と、変更の検査",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `rpm -V` の文字は、正確には、9つの検査の結果を決まった位置に並べたものです。合っている所は `.` です。その後ろの `c` は、設定ファイルだという印です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo rpm -V chrony\nS.5....T.  c /etc/chrony.conf",
+          "lang": "shell",
+          "run": {
+            "setup": "echo '# test' >> /etc/chrony.conf",
+            "machine": "server01"
+          }
+        },
+        {
+          "table": [
+            [
+              "文字",
+              "食い違っているもの"
+            ],
+            [
+              "`S`",
+              "大きさ"
+            ],
+            [
+              "`M`",
+              "権限や種類"
+            ],
+            [
+              "`5`",
+              "中身の指紋（ダイジェスト）"
+            ],
+            [
+              "`U`・`G`",
+              "所有者・グループ"
+            ],
+            [
+              "`T`",
+              "変更時刻"
+            ],
+            [
+              "`missing`",
+              "ファイルが無くなっている"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "設定ファイルに変更があるのは、ふつうのことです。`/usr/bin` のプログラムに `5` が付いたら、こわれたか、すり替えられたおそれがあります。`sudo` を付けずに打つと、読む権限が無いファイルは中身を比べられず、`5` の位置に `?` が出ます。",
+        "`rpm -V` は「入れたあと」の検査です。「入れる前」の `.rpm` ファイルは `rpm -K x.rpm` で確かめます。`digests signatures OK` と出れば、こわれておらず、署名も手元の公開鍵で確かめられたという意味です。",
+        "鍵は、リポジトリの `gpgkey` から `dnf` が初めて使うときに取り込みます。手で取り込むなら `sudo rpm --import 鍵ファイル` です。取り込んだ鍵は `rpm -qa gpg-pubkey` で並びます。"
+      ]
+    },
+    {
+      "heading": "Debian 系との対応",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「もう1つの流派」は、正確には、`.rpm` 形式と RPM データベースを使うディストリビューションのことです。考え方は同じで、配布元とやりとりする道具と、手元のパッケージを扱う道具の2段になっています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "RHEL 系",
+              "Debian 系"
+            ],
+            [
+              "入れる",
+              "`dnf install`",
+              "`apt install`"
+            ],
+            [
+              "全部を更新",
+              "`dnf upgrade`",
+              "`apt update` のあと `apt upgrade`"
+            ],
+            [
+              "ファイルの持ち主",
+              "`rpm -qf`",
+              "`dpkg -S`"
+            ],
+            [
+              "置いたファイル",
+              "`rpm -ql`",
+              "`dpkg -L`"
+            ],
+            [
+              "入れる前に探す",
+              "`dnf provides`",
+              "`apt-file search`"
+            ],
+            [
+              "配布元の設定",
+              "`/etc/yum.repos.d/`",
+              "`/etc/apt/sources.list.d/`"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "更新の中から、1つだけ入れる",
+      "prompt": "`dnf check-update` にいくつも更新が並んだ。いまは `sudo` の修正だけを急いで入れたい。",
+      "steps": [
+        "`dnf upgrade` の後ろに、パッケージの名前を書きます。名前を書かないと、全部が対象になります。",
+        "入れ替わったかどうかは、前後で `rpm -q` を打って版を比べると分かります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ rpm -q sudo\nsudo-1.9.5p2-10.el9_3.x86_64\n$ sudo dnf upgrade -y sudo\n…\nComplete!\n$ rpm -q sudo\nsudo-1.9.5p2-10.el9_6.2.x86_64",
+          "lang": "shell",
+          "run": {
+            "machine": "server01"
+          }
+        }
+      ],
+      "answer": "`sudo dnf upgrade -y sudo`"
+    },
+    {
+      "title": "入れる前に、もらった `.rpm` を調べる",
+      "prompt": "同僚から `zip-3.0-35.el9.x86_64.rpm` を受け取った。本物か、何が必要かを、入れる前に知りたい。",
+      "steps": [
+        "`rpm -K` で、こわれていないか、署名が手元の鍵で確かめられるかを見ます。",
+        "まだ入れていないファイルなので、問い合わせには `p` を足します。必要とするものは `-qpR` です。ライブラリの名前がたくさん並ぶので、ここでは `unzip` の行だけを抜き出しました。",
+        "`unzip` が要ると分かったので、`rpm -i` ではなく `dnf install ./…` で入れます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ rpm -K zip-3.0-35.el9.x86_64.rpm\nzip-3.0-35.el9.x86_64.rpm: digests signatures OK\n$ rpm -qpR zip-3.0-35.el9.x86_64.rpm | grep unzip\nunzip",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; dnf download -q zip >/dev/null 2>&1; chown student: *.rpm; :",
+            "machine": "server01"
+          }
+        }
+      ],
+      "answer": "署名は確かめられた。`unzip` が必要なので、`dnf install` に任せる。"
+    }
+  ],
+  "summary": [
+    "RHEL 系では `sudo dnf install 名前` で入れる。目録は `dnf` が自分で取り直し、`dnf upgrade`（別名 `update`）は中身を入れ替える。",
+    "リポジトリは `/etc/yum.repos.d/` の `.repo` ファイルで決まる。標準に無い道具は、`epel-release` を入れて EPEL から探す。",
+    "入っているものは `rpm -q` で聞く。`-qf` は持ち主、`-ql` はファイル、`-V` は入れたときとの違い。依存関係の解決は `dnf` の仕事。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

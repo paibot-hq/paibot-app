@@ -111,6 +111,17 @@ is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, `lessons.json`
 `src/routes.ts`, its noindex check in `root.tsx` and `response-headers.server.ts`, and its names under `App.<book>`; what every book says is under
 `App.practice`. `/cs` has its catalog (15 units, 84 items) but no problems or lessons yet.
 
+## Linux practice
+
+`/infra/linux` (`src/tools/infra/linux/`; plan: `docs/plans/linux-practice.md`) is another book on the same pages, over the published
+scope of LinuC Level 1 Version 11.0, in Japanese and noindex like all of `/infra`. Its lessons and drills hold terminals
+(`src/tools/infra/terminal.tsx`) on a practice shell written in plain TypeScript (`src/tools/infra/shell/`, loaded when a terminal
+is opened): two imitated computers, Ubuntu 24.04 and AlmaLinux 9, that connect to nothing. Its commands print what the real ones do:
+`src/tools/infra/cases/*.json` keep a real Ubuntu's output (`scripts/infra/compare.mjs --record`), and `npm test` compares. The
+guides are `scripts/infra/commands.md` (a command), `write.md` and `review.md` (an item); `scripts/verify_infra.py` checks shape and
+wording, `scripts/infra/verify.mjs [--real]` runs every command that the lessons, labs and problems show. Change a problem through
+`scripts/infra/bank.py`, run both, and have it reviewed blind before it is published. CCNA and AWS books are to go beside it.
+
 ## Workshops
 
 「作って学ぶAI」: `/workshop` (`home.tsx`, the list: workshops that exist, then 課題2-8 as 準備中 from `WORKSHOPS_PLANNED`),

@@ -1,0 +1,161 @@
+{
+  "demos": {
+    "close": {
+      "title": "覚えのない3306番",
+      "machine": "server01",
+      "setup": "dnf -y install nginx nmap mariadb-server >/dev/null 2>&1; systemctl enable --now nginx mariadb 2>/dev/null",
+      "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない",
+      "tasks": [
+        {
+          "ask": "server01 が TCP で待ち受けているポートを、番号のまま一覧にしてみましょう。",
+          "hint": "`ss` に、TCP の `-t`、待ち受けの `-l`、番号の `-n` をまとめて付けます。",
+          "answer": "ss -tln",
+          "check": {
+            "ran": "\\bss\\b.*\\s-(\\w*l|-listening)"
+          },
+          "done": "22、80、3306 の3つが待っています。Webサーバーに 3306 は要らないはずです。"
+        },
+        {
+          "ask": "3306番を開けているプロセスを調べましょう。",
+          "hint": "`sudo lsof -i :3306` です。`sudo ss -tlnp` でも分かります。",
+          "answer": "sudo lsof -i :3306",
+          "check": {
+            "ran": "\\bsudo\\b.*(\\blsof\\b.*3306|\\bss\\b.*\\s-(\\w*p|-processes)|\\bfuser\\b.*3306)"
+          },
+          "done": "`mariadbd`、データベースの MariaDB でした。"
+        },
+        {
+          "ask": "使わないと確かめられたとします。`mariadb` を今すぐ止め、次の起動でも始まらないようにしましょう。",
+          "hint": "`systemctl disable` に `--now` を付けます。管理者の権限が要ります。",
+          "answer": "sudo systemctl disable --now mariadb",
+          "check": {
+            "state": "! systemctl is-active -q mariadb && [ \"$(systemctl is-enabled mariadb)\" != enabled ]",
+            "on": "server01"
+          },
+          "done": "もう一度 `ss -tln` と打つと、3306番の行が消えています。"
+        }
+      ]
+    },
+    "fw": {
+      "title": "今の決まりと、保存する決まり",
+      "machine": "server01",
+      "setup": "dnf -y install nginx nmap >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null",
+      "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない",
+      "tasks": [
+        {
+          "ask": "今だけ `http` を通す決まりを足して、`sudo firewall-cmd --list-services` で確かめましょう。",
+          "hint": "`sudo firewall-cmd --add-service=http` のあとに、一覧を出します。",
+          "answer": [
+            "sudo firewall-cmd --add-service=http",
+            "sudo firewall-cmd --list-services"
+          ],
+          "check": {
+            "state": "firewall-cmd -q --query-service=http",
+            "ran": "firewall-cmd.*--list-(services|all)",
+            "on": "server01"
+          },
+          "done": "`http` が並びました。この時点で、外から80番に届きます。"
+        },
+        {
+          "ask": "設定を読み込み直して、もう一度一覧を見てみましょう。",
+          "hint": "`--reload` のあとに `--list-services` です。",
+          "answer": [
+            "sudo firewall-cmd --reload",
+            "sudo firewall-cmd --list-services"
+          ],
+          "check": {
+            "state": "! firewall-cmd -q --query-service=http",
+            "ran": "firewall-cmd.*--list-(services|all)",
+            "on": "server01"
+          },
+          "done": "`http` が消えました。保存用の決まりには書いていなかったからです。"
+        },
+        {
+          "ask": "今度は `http` の許可を保存用に書き、読み込んで、今も次も通るようにしましょう。",
+          "hint": "`--permanent --add-service=http` と打ってから `--reload` します。",
+          "answer": [
+            "sudo firewall-cmd --permanent --add-service=http",
+            "sudo firewall-cmd --reload"
+          ],
+          "check": {
+            "state": "firewall-cmd -q --query-service=http && firewall-cmd -q --permanent --query-service=http",
+            "on": "server01"
+          },
+          "done": "これで、再起動しても `http` は通ったままです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだサーバーの戸締まり",
+    "intro": "server01 を引き継ぎました。このサーバーの仕事は、Webページを見せることと、SSH で管理することだけです。ほかの入口を見つけて閉めてください。nmap を使うのは、自分で管理しているこの server01 に対してだけです。",
+    "machine": "server01",
+    "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない",
+    "setup": "dnf -y install nginx nmap mariadb-server >/dev/null 2>&1; systemctl enable --now nginx mariadb 2>/dev/null; (firewall-cmd --permanent --add-service=http; firewall-cmd --permanent --add-port=3306/tcp; firewall-cmd --reload) >/dev/null",
+    "tasks": [
+      {
+        "ask": "まず、待ち受けている TCP のポートを、番号と、開けているプロセスの名前まで一度に見てください。",
+        "hint": "`ss` の待ち受け一覧に、プロセスを出すオプションを足し、管理者の権限で打ちます。",
+        "answer": "sudo ss -tlnp",
+        "check": {
+          "ran": "\\bsudo\\b.*(\\bss\\b(?=.*\\s-(\\w*l|-listening))(?=.*\\s-(\\w*p|-processes))|\\blsof\\b.*LISTEN|\\blsof\\b.*-i)"
+        },
+        "done": "`sshd` と `nginx` のほかに、`mariadbd` が3306番を開けています。"
+      },
+      {
+        "ask": "Webページに MariaDB は使っていないと確認が取れました。サービス `mariadb` を今すぐ止め、再起動しても始まらないようにしてください。",
+        "hint": "「止める」と「起動のときに始めない」の両方が要ります。",
+        "answer": "sudo systemctl disable --now mariadb",
+        "check": {
+          "state": "! systemctl is-active -q mariadb && [ \"$(systemctl is-enabled mariadb)\" != enabled ]",
+          "on": "server01"
+        },
+        "done": "持ち主がいなくなり、3306番の待ち受けも消えました。"
+      },
+      {
+        "ask": "次は門番です。今のデフォルトゾーンで許可されているサービスとポートを、まとめて確かめてください。",
+        "hint": "`firewall-cmd` で、ゾーンの中身を全部並べます。",
+        "answer": "sudo firewall-cmd --list-all",
+        "check": {
+          "ran": "firewall-cmd\\b.*--list-(all|ports)"
+        },
+        "done": "`ports:` に `3306/tcp` が残っています。サービスを止めても、許可は別に残るのです。"
+      },
+      {
+        "ask": "`3306/tcp` の許可を外してください。今の設定からも、保存されている設定からも消します。",
+        "hint": "足すときの `--add-port` の逆で、保存用を変えて読み込み直します。",
+        "answer": [
+          "sudo firewall-cmd --permanent --remove-port=3306/tcp",
+          "sudo firewall-cmd --reload"
+        ],
+        "check": {
+          "state": "! firewall-cmd -q --query-port=3306/tcp && ! firewall-cmd -q --permanent --query-port=3306/tcp && firewall-cmd -q --query-service=ssh && firewall-cmd -q --permanent --query-service=ssh",
+          "on": "server01"
+        },
+        "done": "これで、だれかがまた MariaDB を動かしても、外からは届きません。"
+      },
+      {
+        "ask": "管理画面の `cockpit` も使っていません。`cockpit` というサービスの許可を、同じように今と保存の両方から外してください。",
+        "hint": "今度は番号ではなく、サービスの名前で外します。",
+        "answer": [
+          "sudo firewall-cmd --permanent --remove-service=cockpit",
+          "sudo firewall-cmd --reload"
+        ],
+        "check": {
+          "state": "! firewall-cmd -q --query-service=cockpit && ! firewall-cmd -q --permanent --query-service=cockpit && firewall-cmd -q --query-service=ssh && firewall-cmd -q --query-service=http",
+          "on": "server01"
+        },
+        "done": "残る許可は、仕事に要る `http` と `ssh`、それに住所をもらうための `dhcpv6-client` だけです。"
+      },
+      {
+        "ask": "仕上げに、`nmap` でこの server01 自身（`localhost`）のポートを調べ、開いているのが2つだけなのを確かめてください。",
+        "hint": "`nmap` のあとに、調べる相手の名前を書くだけです。",
+        "answer": "nmap localhost",
+        "check": {
+          "ran": "\\bnmap\\b.*(localhost|127\\.0\\.0\\.1|server01|192\\.168\\.1\\.20)"
+        },
+        "done": "`22/tcp` と `80/tcp` だけになりました。仕事に要る入口だけが残っています。"
+      }
+    ]
+  }
+}

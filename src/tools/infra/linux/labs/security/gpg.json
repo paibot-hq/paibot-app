@@ -1,0 +1,175 @@
+{
+  "demos": {
+    "seal": {
+      "title": "美咲さんにだけ読めるファイル",
+      "intro": "ホームに、美咲さんの公開鍵 `misaki.asc` と、送りたい `plan.txt` があります。自分の鍵は作ってあります。",
+      "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf 'price: 200\\n' > plan.txt; chown student: plan.txt; su - student -c 'gpg -k' >/dev/null 2>&1",
+      "ignore": [
+        [
+          "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+          ""
+        ],
+        "\\b[0-9A-F]{16,40}\\b",
+        "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+        "Signature made .*",
+        "\\d{4}-\\d\\d-\\d\\d"
+      ],
+      "tasks": [
+        {
+          "ask": "`misaki.asc` を、自分の鍵束に取り込みましょう。",
+          "hint": "`gpg --import` のあとに、ファイル名を書きます。",
+          "answer": "gpg --import misaki.asc",
+          "check": {
+            "state": "su - student -c 'gpg -k misaki@example.com' >/dev/null 2>&1"
+          },
+          "done": "公開鍵が入りました。指紋は、電話で本人と読み合わせたことにします。"
+        },
+        {
+          "ask": "`plan.txt` を、`misaki@example.com` あてに暗号化しましょう。鍵を使ってよいか聞かれたら、`y` と答えます。",
+          "hint": "`gpg -e -r 相手 ファイル` の形です。",
+          "answer": {
+            "run": "gpg -e -r misaki@example.com plan.txt",
+            "type": [
+              "y"
+            ]
+          },
+          "check": {
+            "state": "gpg --homedir /root/m -d /home/student/plan.txt.gpg 2>/dev/null | grep -q \"price: 200\""
+          },
+          "done": "`plan.txt.gpg` ができました。もとの `plan.txt` も残っています。"
+        },
+        {
+          "ask": "できた `plan.txt.gpg` を、自分で開けられるか試してみましょう。",
+          "hint": "`gpg -d` で復号を頼みます。失敗しても大丈夫です。",
+          "answer": "gpg -d plan.txt.gpg",
+          "check": {
+            "ran": "\\bgpg\\b.*\\s(-d|--decrypt)\\b",
+            "fails": true
+          },
+          "done": "`No secret key` と断られました。開けられるのは、秘密鍵を持つ美咲さんだけです。"
+        }
+      ]
+    },
+    "check": {
+      "title": "署名を確かめる",
+      "intro": "ホームに、美咲さんからのお知らせ `notice.txt` と、その署名 `notice.txt.asc` があります。公開鍵は取り込んで、指紋も確かめてあります。",
+      "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf 'The bank account has not changed.\\n' > notice.txt; gpg --homedir /root/m --batch --quiet --armor --detach-sign -o notice.txt.asc notice.txt; chown student: notice.txt notice.txt.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg --batch --yes --sign-key misaki@example.com' >/dev/null 2>&1; su - student -c 'gpg -k' >/dev/null 2>&1",
+      "ignore": [
+        [
+          "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+          ""
+        ],
+        "\\b[0-9A-F]{16,40}\\b",
+        "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+        "Signature made .*",
+        "\\d{4}-\\d\\d-\\d\\d"
+      ],
+      "tasks": [
+        {
+          "ask": "お知らせが美咲さんのもので、変えられていないことを確かめましょう。",
+          "hint": "`gpg --verify` に、署名、もとのファイルの順で渡します。",
+          "answer": "gpg --verify notice.txt.asc notice.txt",
+          "check": {
+            "ran": "\\bgpg\\b.*--verify\\b.*notice\\.txt\\.asc"
+          },
+          "done": "`Good signature` と出ました。美咲さんの鍵で署名され、そのまま届いています。"
+        },
+        {
+          "ask": "わざと書き換えます。`notice.txt` の後ろに、`new account: 999` という行を足しましょう。",
+          "hint": "`echo` の出力を `>>` で足します。",
+          "answer": "echo 'new account: 999' >> notice.txt",
+          "check": {
+            "state": "tail -1 /home/student/notice.txt | grep -q \"new account: 999\" && head -1 /home/student/notice.txt | grep -q \"has not changed\""
+          },
+          "done": "だれかが途中で書き足した、という状況を作りました。"
+        },
+        {
+          "ask": "もう一度、同じように確かめてみましょう。",
+          "hint": "`↑` で、前に打った `gpg --verify` を呼び出せます。",
+          "answer": "gpg --verify notice.txt.asc notice.txt",
+          "check": {
+            "ran": "\\bgpg\\b.*--verify\\b.*notice\\.txt\\.asc",
+            "fails": true
+          },
+          "done": "`BAD signature` に変わりました。1行の書き足しも見逃しません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "取引先と、安全にやり取りする",
+    "intro": "美咲さんから、公開鍵 `misaki.asc`、お知らせ `notice.txt` とその署名 `notice.txt.asc`、自分あてに暗号化された `meeting.gpg` が届きました。自分の鍵（`student@example.com`）は作ってあり、練習用なので合い言葉はありません。",
+    "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf 'The new office opens in May.\\n' > notice.txt; gpg --homedir /root/m --batch --quiet --armor --detach-sign -o notice.txt.asc notice.txt; chown student: notice.txt notice.txt.asc; su - student -c 'gpg --armor --export student@example.com' > /root/s.asc; gpg --homedir /root/m --batch --quiet --import /root/s.asc 2>/dev/null; echo 'May 10, 10:00' > /root/when; gpg --homedir /root/m --batch --quiet --trust-model always -e -r student@example.com -o /home/student/meeting.gpg /root/when 2>/dev/null; chown student: /home/student/meeting.gpg; cd /home/student; printf 'total: 5000\\n' > invoice.txt; chown student: invoice.txt; cd /home/student; printf 'I will be there.\\n' > reply.txt; chown student: reply.txt; su - student -c 'gpg -k' >/dev/null 2>&1",
+    "ignore": [
+      [
+        "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+        ""
+      ],
+      "\\b[0-9A-F]{16,40}\\b",
+      "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+      "Signature made .*",
+      "\\d{4}-\\d\\d-\\d\\d"
+    ],
+    "tasks": [
+      {
+        "ask": "美咲さんの公開鍵を、自分の鍵束に取り込んでください。",
+        "hint": "取り込むのは `--import`、書き出すのは `--export` です。",
+        "answer": "gpg --import misaki.asc",
+        "check": {
+          "state": "su - student -c 'gpg -k misaki@example.com' >/dev/null 2>&1"
+        },
+        "done": "これで、美咲さんの署名を確かめることも、美咲さんあてに暗号化することもできます。"
+      },
+      {
+        "ask": "指紋は電話で照合できたとします。美咲さんの鍵に自分の署名を付けて、本人のものだと確かめた印にしてください。",
+        "hint": "`gpg --sign-key` に相手のメールアドレスを付け、最後の質問に `y` と答えます。",
+        "answer": {
+          "run": "gpg --sign-key misaki@example.com",
+          "type": [
+            "y"
+          ]
+        },
+        "check": {
+          "state": "su - student -c 'gpg -k misaki@example.com' 2>/dev/null | grep '^uid' | grep -Eq 'full|ultimate'"
+        },
+        "done": "`gpg -k` で見ると、`[ unknown]` が `[  full  ]` に変わっています。"
+      },
+      {
+        "ask": "`notice.txt` が、美咲さんの署名したままの内容かどうかを確かめてください。",
+        "hint": "`--verify` に、署名のファイル、もとのファイルの順で渡します。",
+        "answer": "gpg --verify notice.txt.asc notice.txt",
+        "check": {
+          "ran": "\\bgpg\\b.*--verify\\b.*notice\\.txt\\.asc"
+        },
+        "done": "`Good signature` で、警告も出ません。鍵も内容も信用できます。"
+      },
+      {
+        "ask": "自分あての `meeting.gpg` を復号して、中身を `meeting.txt` に保存してください。",
+        "hint": "`-d` は画面に出します。ファイルに入れるには `-o` か `>` を使います。",
+        "answer": "gpg -o meeting.txt -d meeting.gpg",
+        "check": {
+          "state": "grep -q \"May 10\" /home/student/meeting.txt"
+        },
+        "done": "自分の秘密鍵で開きました。`cat meeting.txt` で日時を読めます。"
+      },
+      {
+        "ask": "`invoice.txt` を、美咲さんだけが読めるように暗号化して、`invoice.txt.gpg` を作ってください。",
+        "hint": "だれの、どちらの鍵で閉じるのかを考えて、`-r` に書きます。",
+        "answer": "gpg -e -r misaki@example.com invoice.txt",
+        "check": {
+          "state": "gpg --homedir /root/m -d /home/student/invoice.txt.gpg 2>/dev/null | grep -q \"total: 5000\""
+        },
+        "done": "鍵に印を付けてあるので、今度は使ってよいか聞かれませんでした。"
+      },
+      {
+        "ask": "返事の `reply.txt` に、自分の署名を付けます。もとのファイルは変えずに、文字だけの形の分離署名 `reply.txt.asc` を作ってください。",
+        "hint": "分離署名は `--detach-sign`（`-b`）、文字だけの形にするのは `--armor`（`-a`）です。",
+        "answer": "gpg --armor --detach-sign reply.txt",
+        "check": {
+          "state": "su - student -c 'gpg --verify reply.txt.asc reply.txt' > /root/v 2>&1 && ! grep -q 'not a detached' /root/v && head -1 /home/student/reply.txt.asc | grep -q 'BEGIN PGP SIGNATURE'"
+        },
+        "done": "`reply.txt` と `reply.txt.asc` を一緒に送れば、美咲さんが自分の公開鍵で確かめられます。"
+      }
+    ]
+  }
+}
