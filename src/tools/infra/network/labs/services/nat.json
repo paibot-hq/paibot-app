@@ -177,7 +177,7 @@
       "tasks": [
         {
           "ask": "まず `R1` に、どちらが内側かを教えます。`g0/0/1` を内側、`g0/0/0` を外側にしましょう。",
-          "hint": "`interface g0/0/1` に入って `ip nat inside`、`interface g0/0/0` に入って `ip nat outside` です。",
+          "hint": "`interface` で口に入り、`ip nat` のあとに `inside` か `outside` を書きます。口ごとに1行です。",
           "answer": [
             [
               "R1",
@@ -205,7 +205,7 @@
         },
         {
           "ask": "`192.168.1.0/24` を選ぶアクセスリスト `1` を作り、選んだアドレスを `g0/0/0` のアドレスに書きかえましょう。1つを何台もで分け合えるようにします。",
-          "hint": "`access-list 1 permit 192.168.1.0 0.0.0.255` のあと、`ip nat inside source list 1 interface g0/0/0 overload` です。",
+          "hint": "`access-list 1 permit アドレス ワイルドカード` で選び、`ip nat inside source list 番号 interface 口 overload` で書きかえます。`/24` のワイルドカードは `0.0.0.255` です。",
           "answer": [
             [
               "R1",

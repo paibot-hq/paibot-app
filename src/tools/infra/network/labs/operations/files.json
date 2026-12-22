@@ -1,0 +1,384 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.20/24",
+          "gateway": "192.168.10.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/1\ndescription LAN\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nip route 192.168.50.0 255.255.255.0 10.0.12.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.50.1 255.255.255.0\nno shutdown\nip route 192.168.10.0 255.255.255.0 10.0.12.1"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "label": "保管用 SRV1",
+          "ip": "192.168.50.10/24",
+          "gateway": "192.168.50.1",
+          "tcp": [
+            22
+          ],
+          "users": {
+            "backup": "Copy-2027"
+          },
+          "files": {
+            "isr-17.12.05.bin": "isr-universal image 17.12.05 / complete copy"
+          }
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - SRV1"
+      ]
+    },
+    "upgrade": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.20/24",
+          "gateway": "192.168.10.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/1\ndescription LAN\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nip route 192.168.50.0 255.255.255.0 10.0.12.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.50.1 255.255.255.0\nno shutdown\nip route 192.168.10.0 255.255.255.0 10.0.12.1"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "label": "保管用 SRV1",
+          "ip": "192.168.50.10/24",
+          "gateway": "192.168.50.1",
+          "tcp": [
+            22
+          ],
+          "users": {
+            "backup": "Copy-2027"
+          },
+          "files": {
+            "isr-17.12.05.bin": "isr-universal image 17.12.05 / broken",
+            "new/isr-17.12.05.bin": "isr-universal image 17.12.05 / complete copy"
+          }
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - SRV1"
+      ]
+    }
+  },
+  "demos": {
+    "backup": {
+      "title": "設定を、外へ写して取り戻す",
+      "intro": "`R1` の設定を、保管用のサーバー `SRV1`（`192.168.50.10`）に写します。サーバーの利用者は `backup`、パスワードは `Copy-2027` です。",
+      "topology": "office",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "今動いている設定を、SCP で `SRV1` に `r1-20270118.cfg` という名前で写しましょう。",
+          "hint": "`enable` のあと、`copy running-config scp:` です。アドレス、利用者、ファイル名、パスワードの順に答えます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "copy running-config scp:",
+              "> 192.168.50.10",
+              "> backup",
+              "> r1-20270118.cfg",
+              "> Copy-2027"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "clock ; copy scp://backup@192.168.50.10/r1-20270118.cfg flash:zz.tmp ;  ;  ; Copy-2027 ; more flash:zz.tmp",
+            "has": "^hostname R1$"
+          },
+          "done": "サーバーに控えができました。これで、`R1` が壊れても設定は残ります。"
+        },
+        {
+          "ask": "控えが読めることを確かめます。`SRV1` の `r1-20270118.cfg` を、`R1` の `flash:` に写しましょう。",
+          "hint": "もとになるほうを先に書きます。`copy scp://backup@192.168.50.10/r1-20270118.cfg flash:` です。",
+          "answer": [
+            [
+              "R1",
+              "copy scp://backup@192.168.50.10/r1-20270118.cfg flash:",
+              "> ",
+              "> ",
+              "> Copy-2027"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "flash:",
+            "has": "r1-20270118\\.cfg"
+          },
+          "done": "今度は、サーバーから `R1` へ運ばれました。"
+        },
+        {
+          "ask": "写したファイルの中身を、`more` で表示しましょう。",
+          "hint": "`more flash:r1-20270118.cfg` です。",
+          "answer": [
+            [
+              "R1",
+              "more flash:r1-20270118.cfg"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^more (flash:/?)?r1-20270118\\.cfg"
+          },
+          "done": "いつもの設定が、文字で書かれているだけです。だから、別の機器にも流しこめます。"
+        }
+      ]
+    },
+    "md5": {
+      "title": "指紋を比べる",
+      "intro": "新しいソフトウェア `isr-17.12.05.bin` を入れる準備です。公式のページに載っている MD5 の値は `981eb1446d09e57375a5ba6932d29c26` です。`SRV1` には2つ置いてあり、`new/` の中のほうが、あとからもらい直したものです。",
+      "topology": "upgrade",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`SRV1` の `isr-17.12.05.bin` を、SCP で `R1` の `flash:` に写しましょう。利用者は `backup`、パスワードは `Copy-2027` です。",
+          "hint": "`copy scp://backup@192.168.50.10/isr-17.12.05.bin flash:` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "copy scp://backup@192.168.50.10/isr-17.12.05.bin flash:",
+              "> ",
+              "> ",
+              "> Copy-2027"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "flash:",
+            "has": "isr-17\\.12\\.05\\.bin"
+          },
+          "done": "写せました。でも、中身が無事かどうかは、まだ分かりません。"
+        },
+        {
+          "ask": "写したファイルの MD5 を計算して、公式の値と比べましょう。",
+          "hint": "`verify /md5 flash:isr-17.12.05.bin` です。後ろに公式の値を書くと、機器が比べてくれます。",
+          "answer": [
+            [
+              "R1",
+              "verify /md5 flash:isr-17.12.05.bin 981eb1446d09e57375a5ba6932d29c26"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^verify /md5 (flash:/?)?isr-17\\.12\\.05\\.bin"
+          },
+          "done": "値が合いません。大きさはほとんど同じなのに、中身は壊れていました。"
+        },
+        {
+          "ask": "`SRV1` の `new/isr-17.12.05.bin` を写して、壊れたファイルと入れ替え、公式の値と合うことを確かめましょう。",
+          "hint": "`delete flash:isr-17.12.05.bin` で消してから、`copy scp://backup@192.168.50.10/new/isr-17.12.05.bin flash:` です。最後に `verify /md5` を打ちます。",
+          "answer": [
+            [
+              "R1",
+              "delete flash:isr-17.12.05.bin",
+              "> ",
+              "> ",
+              "copy scp://backup@192.168.50.10/new/isr-17.12.05.bin flash:",
+              "> ",
+              "> ",
+              "> Copy-2027",
+              "verify /md5 flash:isr-17.12.05.bin 981eb1446d09e57375a5ba6932d29c26"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R1",
+              "show": "clock ; verify /md5 flash:isr-17.12.05.bin 981eb1446d09e57375a5ba6932d29c26",
+              "has": "^Verified"
+            },
+            {
+              "on": "R1",
+              "ran": "^verify /md5"
+            }
+          ],
+          "done": "`Verified` と出ました。このファイルなら、安心して起動に使えます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "入れ替えの前の、最後の点検",
+    "intro": "今夜、`R1` のソフトウェアを `isr-17.12.05.bin` に入れ替えて再起動します。前の担当者は「準備は済んでいる」と言っていますが、念のため自分で確かめましょう。保管用の `SRV1` は `192.168.50.10`、利用者は `backup`、パスワードは `Copy-2027` です。公式のページの MD5 は `981eb1446d09e57375a5ba6932d29c26` です。",
+    "topology": "upgrade",
+    "start": "R1",
+    "setup": {
+      "R1": "!exec write memory\nip route 0.0.0.0 0.0.0.0 10.0.12.2\n!exec copy scp://backup:Copy-2027@192.168.50.10/isr-17.12.05.bin flash:"
+    },
+    "tasks": [
+      {
+        "ask": "まず控えです。`R1` の今の設定を、SCP で `SRV1` に `r1-before.cfg` という名前で写しましょう。",
+        "hint": "`copy running-config scp:` と打ち、聞かれたことに順に答えます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "copy running-config scp:",
+            "> 192.168.50.10",
+            "> backup",
+            "> r1-before.cfg",
+            "> Copy-2027"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "clock ; copy scp://backup@192.168.50.10/r1-before.cfg flash:zz.tmp ;  ;  ; Copy-2027 ; more flash:zz.tmp",
+          "has": "^hostname R1$"
+        },
+        "done": "何があっても、作業前の設定に戻せるようになりました。"
+      },
+      {
+        "ask": "前の担当者が `flash:` に置いた `isr-17.12.05.bin` が無事か、MD5 を計算して公式の値と比べましょう。",
+        "hint": "`verify /md5 flash:isr-17.12.05.bin` です。後ろに公式の値を続けて書けます。",
+        "answer": [
+          [
+            "R1",
+            "dir",
+            "verify /md5 flash:isr-17.12.05.bin 981eb1446d09e57375a5ba6932d29c26"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^verify /md5 (flash:/?)?isr-17\\.12\\.05\\.bin"
+        },
+        "done": "値が違います。このまま再起動していたら、立ち上がらなかったかもしれません。"
+      },
+      {
+        "ask": "壊れたファイルを消し、`SRV1` の `new/isr-17.12.05.bin` を `flash:` に写しましょう。名前は `isr-17.12.05.bin` のままにします。",
+        "hint": "`delete flash:isr-17.12.05.bin` のあと、`copy scp://backup@192.168.50.10/new/isr-17.12.05.bin flash:` です。",
+        "answer": [
+          [
+            "R1",
+            "delete flash:isr-17.12.05.bin",
+            "> ",
+            "> ",
+            "copy scp://backup@192.168.50.10/new/isr-17.12.05.bin flash:",
+            "> ",
+            "> ",
+            "> Copy-2027"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "clock ; verify /md5 flash:isr-17.12.05.bin 981eb1446d09e57375a5ba6932d29c26",
+          "has": "^Verified"
+        },
+        "done": "新しいほうは、公式の値と合っています。`verify /md5` を打って、自分の目でも確かめてください。"
+      },
+      {
+        "ask": "次は設定です。`R1` の動いている設定と保存した設定で、`ip route` の行を見比べましょう。",
+        "hint": "`show running-config | include ip route` と、`show startup-config | include ip route` です。",
+        "answer": [
+          [
+            "R1",
+            "show running-config | include ip route",
+            "show startup-config | include ip route"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show startup-config"
+        },
+        "done": "`ip route 0.0.0.0 0.0.0.0 10.0.12.2` が、保存した設定にはありません。再起動すると、外への出口が消えるところでした。"
+      },
+      {
+        "ask": "今の設定を保存しましょう。",
+        "hint": "`copy running-config startup-config` で、聞かれたら Enter です。",
+        "answer": [
+          [
+            "R1",
+            "copy running-config startup-config",
+            "> "
+          ]
+        ],
+        "check": {
+          "saved": "R1"
+        },
+        "done": "2つの設定がそろいました。"
+      },
+      {
+        "ask": "再起動し、`PC1` から保管用の `192.168.50.10` へ `ping` を送って、つながることを確かめましょう。",
+        "hint": "`reload` で `[confirm]` に Enter、起動したらもう一度 Enter です。そのあと `PC1` に切り替えます。",
+        "answer": [
+          [
+            "R1",
+            "reload",
+            "> ",
+            "> "
+          ],
+          [
+            "PC1",
+            "ping 192.168.50.10"
+          ]
+        ],
+        "check": [
+          {
+            "on": "PC1",
+            "ran": "^ping .*192\\.168\\.50\\.10( |$)"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.50.10"
+            ]
+          },
+          {
+            "config": "R1",
+            "has": "^ip route 0\\.0\\.0\\.0 0\\.0\\.0\\.0 10\\.0\\.12\\.2$"
+          }
+        ],
+        "done": "デフォルトルートも残っていて、元どおりつながりました。本物の入れ替えでは、`show version` で新しい版になったことも見ます。（練習用の環境では、版は変わりません）"
+      }
+    ]
+  }
+}

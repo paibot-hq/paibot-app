@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "あるルーターの経路の表に `O 10.40.0.0/16 [110/30] via 10.1.1.2, 00:05:12, GigabitEthernet0/0/1` という行がある。`30` が表しているのは？",
       "choices": [
         "宛先まで通るルーターの数",
@@ -23,7 +24,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "経路の表に次の4行がある。`10.20.45.9` あての荷物は、どの相手に渡される？",
       "blocks": [
         {
@@ -70,7 +72,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の表は次のとおり。`R1` に届いた荷物のうち、行き先が決まらずに捨てられるのは、どの宛先のもの？",
       "blocks": [
         {
@@ -131,7 +134,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` と `R2` は2本の線（`g0/0/0` どうし、`g0/0/2` どうし）でつながっていて、どちらの線でも OSPF を使っている。`172.16.10.0/24` は `R2` の先にある。`R1` の表に、`g0/0/2` を通る道が載らないのはなぜ？",
       "blocks": [
         {
@@ -182,7 +186,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` は OSPF で `172.16.10.0/24` を知っていて、静的ルートは次の3行がある。どの次の相手にも届く。`R1` が `172.16.10.10` あての荷物に使う道は？",
       "blocks": [
         {
@@ -234,7 +239,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ルーターの経路の表に、`172.20.8.0/24` への静的ルートを足したい。次に渡すルーターのアドレスは `10.1.1.2`。設定モードで打つのは？",
       "choices": [
         "`ip route 10.1.1.2 255.255.255.0 172.20.8.0`",
@@ -283,7 +289,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`ip route 0.0.0.0 0.0.0.0 203.0.113.1` を設定した。この行が使われるのは、どんな宛先の荷物？",
       "choices": [
         "経路の表のほかのどの行にも合わない宛先",
@@ -300,11 +307,12 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次の `R1` で、`192.168.7.0/24` への静的ルートが `show ip route` に出てこない。原因は？",
       "blocks": [
         {
-          "code": "R1#show running-config | include ip route\nip route 192.168.7.0 255.255.255.0 10.0.0.6\nR1#show ip interface brief | exclude down\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   10.0.0.1        YES manual up                    up\nGigabitEthernet0/0/1   192.168.5.1     YES manual up                    up\nR1#show ip route connected | include 10.0.0\n      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks\nC        10.0.0.0/30 is directly connected, GigabitEthernet0/0/0\nL        10.0.0.1/32 is directly connected, GigabitEthernet0/0/0",
+          "code": "R1#show running-config | include ip route\nip route 192.168.7.0 255.255.255.0 10.0.0.6\nR1#show ip interface brief | exclude down\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   10.0.0.1        YES manual up                    up\nGigabitEthernet0/0/1   192.168.5.1     YES manual up                    up\nR1#show ip route | include 10.0.0\n      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks\nC        10.0.0.0/30 is directly connected, GigabitEthernet0/0/0\nL        10.0.0.1/32 is directly connected, GigabitEthernet0/0/0",
           "lang": "shell",
           "run": {
             "topology": "wrong-hop"
@@ -359,7 +367,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`PC1`（`192.168.1.10`）と `PC2`（`192.168.2.10`）の間に `R1` と `R2` がある。`R1` には `192.168.2.0/24` への道が正しく書いてあり、`PC1` のゲートウェイは `R1`、`PC2` のゲートウェイは `R2`。`PC1` から `PC2` への `ping` に返事がなく、`R2` の表は次のとおり。`R2` に足す行は？",
       "blocks": [
         {
@@ -402,7 +411,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` は `192.168.2.0/24` への道を、ふだんは OSPF で知っている（表では `O` と `[110/2]`）。別の線 `10.0.21.2` 行きの静的ルートを、OSPF の道が消えたときだけ使う予備にしたい。`R1` に打つのは？",
       "choices": [
         "`ip route 192.168.2.0 255.255.255.0 10.0.21.2`",
@@ -435,12 +445,220 @@
       }
     },
     {
+      "id": "routing-011",
+      "item": "static-ipv6",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`R1` から見て、`2001:db8:0:2::/64` の部屋は `R2` の先にある。`R2` は、`R1` の `g0/0/0` の線の向こうにいて、アドレスは `2001:db8:0:12::2`。`R1` の設定モードで打つのは？",
+      "choices": [
+        "`ipv6 route 2001:db8:0:12::/64 2001:db8:0:12::2`",
+        "`ipv6 route 2001:db8:0:2::/128 2001:db8:0:12::2`",
+        "`ipv6 address 2001:db8:0:2::/64 2001:db8:0:12::2`",
+        "`ipv6 route 2001:db8:0:2::/64 2001:db8:0:12::2`"
+      ],
+      "answerIndex": 3,
+      "explanation": "宛先の部屋 `2001:db8:0:2::/64`、次に渡す相手の順に書きます。1つめの宛先は、すでに直接つながっている線のネットワークです。`/128` は1つのアドレスだけの道で、部屋全体には合いません。`ipv6 address` は、自分の口にアドレスを付ける命令です。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R2": "ipv6 route 2001:db8:0:1::/64 g0/0/0 fe80::1"
+        },
+        "on": "R1",
+        "check": {
+          "ping": [
+            "PC1",
+            "2001:db8:0:2::10"
+          ]
+        }
+      }
+    },
+    {
+      "id": "routing-012",
+      "item": "static-ipv6",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`R1` から支店の `2001:db8:0:2::10` へ `ping` を送ったあと、次の表を見た。`FE80::2` の行が表していることは？",
+      "blocks": [
+        {
+          "code": "R1#show ipv6 neighbors\nIPv6 Address                              Age Link-layer Addr State Interface\nFE80::2                                     0 aabb.cc00.0300  REACH Gi0/0/0",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ipv6 route 2001:db8:0:2::/64 g0/0/0 fe80::2",
+              "R2": "ipv6 route 2001:db8:0:1::/64 g0/0/0 fe80::1"
+            },
+            "before": [
+              [
+                "R1",
+                "ping 2001:db8:0:2::10"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "支店のパソコン `2001:db8:0:2::10` が、`FE80::2` という別名を持っている",
+        "`R1` が次に渡す相手の MACアドレスを、近隣探索で調べて覚えている",
+        "`FE80::2` への静的ルートが、経路の表に載っている",
+        "`R1` の `g0/0/0` に付いているリンクローカルアドレスが `FE80::2` である"
+      ],
+      "answerIndex": 1,
+      "explanation": "`show ipv6 neighbors` は、同じ線の上の相手と MACアドレスの組を覚えた表で、IPv4 の ARP の表に当たります。遠くの宛先に送るときに調べるのは、次に渡す隣のルーターだけなので、支店のパソコンは載りません。自分の口のアドレスは `show ipv6 interface brief`、経路は `show ipv6 route` で見ます。"
+    },
+    {
+      "id": "routing-013",
+      "item": "static-ipv6",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` は `g0/0/0` の線で `R2` と、`g0/0/1` の線で部屋のパソコンとつながっている。`R2` のアドレスは、`g0/0/0` の線の側がリンクローカル `fe80::2` とグローバル `2001:db8:0:12::2`。`R2` の先の `2001:db8:0:2::/64` に届くのは、`R1` にどれを書いたとき？",
+      "choices": [
+        "`ipv6 route 2001:db8:0:2::/64 g0/0/0 fe80::2`",
+        "`ipv6 route 2001:db8:0:2::/64 fe80::2`",
+        "`ipv6 route 2001:db8:0:2::/64 g0/0/1 fe80::2`",
+        "`ipv6 route 2001:db8:0:2::/64 g0/0/0`"
+      ],
+      "answerIndex": 0,
+      "explanation": "リンクローカルを次の相手にするときは、その相手がいる線の口を一緒に書きます。口がないと、どの線の `fe80::2` か決まりません。`g0/0/1` はパソコン側の線で、そこに `R2` はいません。口だけを書くと、遠くの宛先そのものを線の上で探してしまい、イーサネットでは届きません。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R2": "ipv6 route 2001:db8:0:1::/64 g0/0/0 fe80::1"
+        },
+        "on": "R1",
+        "check": {
+          "ping": [
+            "PC1",
+            "2001:db8:0:2::10"
+          ]
+        }
+      }
+    },
+    {
+      "id": "routing-014",
+      "item": "static-ipv6",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R2` の先の部屋にいる `PC2`（`2001:db8:0:2::10`）に届かない。`R1` の道は正しく、`PC2` のアドレスとゲートウェイも正しい。画面から分かる、直し方は？",
+      "blocks": [
+        {
+          "code": "R1#ping 2001:db8:0:2::1\n…\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms\nR1#ping 2001:db8:0:2::10\n…\nSuccess rate is 0 percent (0/5)\nR2#show running-config | include unicast|ipv6 route\nipv6 route 2001:DB8:0:1::/64 GigabitEthernet0/0/0 FE80::1",
+          "lang": "shell",
+          "run": {
+            "topology": "half",
+            "setup": {
+              "R1": "ipv6 route 2001:db8:0:2::/64 g0/0/0 fe80::2",
+              "R2": "ipv6 route 2001:db8:0:1::/64 g0/0/0 fe80::1"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`R1` に `ipv6 route 2001:db8:0:2::/64 g0/0/0 fe80::1` を足す",
+        "`R2` に `ipv6 route 2001:db8:0:2::/64 g0/0/1` を足す",
+        "`R2` に `ipv6 unicast-routing` を足す",
+        "`R2` の `g0/0/1` で `no shutdown` を打つ"
+      ],
+      "answerIndex": 2,
+      "explanation": "`R1` から `R2` の奥の口 `2001:db8:0:2::1` までは届いているので、線も口も生きています。`R2` の設定に `ipv6 unicast-routing` の行がなく、口から口への転送をしていないのが原因です。`2001:db8:0:2::/64` は `R2` に直接つながった部屋なので、静的ルートは要りません。`fe80::1` は `R1` 自身です。",
+      "check": {
+        "kind": "try",
+        "topology": "half",
+        "setup": {
+          "R1": "ipv6 route 2001:db8:0:2::/64 g0/0/0 fe80::2",
+          "R2": "ipv6 route 2001:db8:0:1::/64 g0/0/0 fe80::1"
+        },
+        "on": "R2",
+        "commands": [
+          "!",
+          "ipv6 route 2001:db8:0:2::/64 g0/0/1",
+          "ipv6 unicast-routing",
+          "interface g0/0/1\nno shutdown"
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "2001:db8:0:2::10"
+          ]
+        }
+      }
+    },
+    {
+      "id": "routing-015",
+      "item": "static-ipv6",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` には4行の静的ルートがあり、どの口も `up`。`2001:db8:40:2::10` あての荷物は、どこへ渡される？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | include ipv6 route\nipv6 route 2001:DB8:40::/48 GigabitEthernet0/0/2 FE80::2\nipv6 route 2001:DB8:40:2::/64 GigabitEthernet0/0/2 FE80::2 200\nipv6 route 2001:DB8:40:2::/64 GigabitEthernet0/0/0 FE80::2\nipv6 route ::/0 2001:DB8:40:99::1",
+          "lang": "shell",
+          "run": {
+            "topology": "branch",
+            "setup": {
+              "R1": "ipv6 route 2001:db8:40::/48 g0/0/2 fe80::2\nipv6 route 2001:db8:40:2::/64 g0/0/2 fe80::2 200\nipv6 route 2001:db8:40:2::/64 g0/0/0 fe80::2\nipv6 route ::/0 2001:db8:40:99::1"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`g0/0/2` の先の `fe80::2`",
+        "`g0/0/3` の先の `2001:db8:40:99::1`",
+        "`g0/0/0` と `g0/0/2` の両方に、半分ずつ",
+        "`g0/0/0` の先の `fe80::2`"
+      ],
+      "answerIndex": 3,
+      "explanation": "まず、いちばん長く一致する行を探します。`2001:db8:40:2::/64` への行が2つあり、`::/0` や `/48` より長く一致します。その2行では距離の小さい `1` が勝つので、`200` を付けた `g0/0/2` の行は表に載りません。距離は、宛先と長さが同じ行どうしだけで比べます。",
+      "check": {
+        "kind": "which",
+        "topology": "branch",
+        "setup": {
+          "R1": "ipv6 route 2001:db8:40::/48 g0/0/2 fe80::2\nipv6 route 2001:db8:40:2::/64 g0/0/2 fe80::2 200\nipv6 route 2001:db8:40:2::/64 g0/0/0 fe80::2\nipv6 route ::/0 2001:db8:40:99::1"
+        },
+        "checks": [
+          {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "40:2::/64 \\[\\d+/0\\]\\n +via FE80::2, GigabitEthernet0/0/2"
+          },
+          {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "40:2::/64 \\[\\d+/0\\]\\n +via 2001:DB8:40:99::1"
+          },
+          {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "40:2::/64 \\[\\d+/0\\]\\n +via FE80::2, GigabitEthernet0/0/0\\n +via FE80::2, GigabitEthernet0/0/2"
+          },
+          {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "40:2::/64 \\[1/0\\]\\n +via FE80::2, GigabitEthernet0/0/0(?!\\n +via)"
+          }
+        ]
+      }
+    },
+    {
       "id": "routing-016",
       "item": "ospf",
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の `g0/0/0` は `10.4.16.1/28`、`g0/0/1` は `10.4.16.33/28`。`router ospf 1` の中で、`g0/0/0` だけをエリア `0` に入れる行は？",
       "choices": [
         "`network 10.4.16.0 0.0.0.255 area 0`",
@@ -474,7 +692,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "2台のルーターを線で結び、どちらも OSPF をエリア `0` で動かした。ルーターIDは別々で、アドレスとマスク、Hello と Dead の間隔はそろっている。片方の `show ip ospf neighbor` に1行も出ないとき、原因として考えられるのは？",
       "choices": [
         "`router ospf` のプロセス番号が違う",
@@ -507,7 +726,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` と `R2` の `g0/0/0` どうしがつながっていて、OSPF を設定したのにネイバーにならない。両方の表示は次のとおりで、Hello と Dead の間隔は同じ、ルーターIDは別々。原因は？",
       "blocks": [
         {
@@ -549,7 +769,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "全ルーターで `auto-cost reference-bandwidth 10000` を設定した。`R1` から宛先の LAN へは2つの道がある。道Aで荷物が出ていく口は、1 Gbps、100 Mbps、1 Gbps の順。道Bは、1 Gbps の口を4つ通る。`R1` の表に載るメトリックは？",
       "choices": [
         "`40`",
@@ -570,7 +791,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` と `R2` は `FULL` のネイバーなのに、`R2` の表に `R1` の LAN（`g0/0/1`、`192.168.1.1/24`）が出てこない。`R1` の設定は次のとおりで、`g0/0/1` は `up`。`R1` で直すには？",
       "blocks": [
         {
@@ -618,7 +840,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次の口がすべて `up` のルーター `R5` で、`router-id` を書かずに OSPF を始めた。ルーターIDになるのは？",
       "blocks": [
         {
@@ -670,7 +893,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "4台のルーターが1台のスイッチにつながり、同時に起動した。口の OSPF の優先度とルーターIDは次のとおり。DR になるのは？",
       "blocks": [
         {
@@ -722,7 +946,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` と `R2` の2台が `g0/0/0` どうしでつながっている。`R1` を DR にしたくて優先度を `255` にしたが、`R1` の表示は次のとおり変わらない。`R1` を DR にするために、`R2` で打つのは？",
       "blocks": [
         {
@@ -777,7 +1002,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` と `R2` は OSPF のネイバー。`R1` の経路の表にはデフォルトルートがなく、`R2` にもない。`R1` の表がこのままでも、`R2` に `R1` 行きのデフォルトルートが載るようにしたい。`R1` の `router ospf 1` の中で打つのは？",
       "choices": [
         "`default-information originate`",
@@ -810,7 +1036,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` と `R2` は互いに `FULL` のネイバーなのに、`R1` の表に `R2` の LAN への `O` の行が出てこない。両方の表示は次のとおりで、`R2` の LAN は OSPF に入っている。`R2` で直すには？",
       "blocks": [
         {
@@ -858,7 +1085,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "IPv6 だけを使うルーター `R1` には、`ipv6 unicast-routing` と、口ごとの `ipv6 ospf 1 area 0` を設定した。IPv4 アドレスはどの口にも付いていない。隣の `R2` は正しく設定されているのに、ネイバーが1台も見えない。`R1` に足すのは？",
       "choices": [
         "`ipv6 router ospf 1` の中で `router-id 1.1.1.1`",
@@ -891,7 +1119,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の IPv6 の経路の表に次の行がある。`2001:db8:2::10` あての荷物を、`R1` は次にどこへ渡す？",
       "blocks": [
         {
@@ -943,7 +1172,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の `g0/0/1` には `2001:db8:1::1/64` が付いている。`R1` では OSPFv3 のプロセス `1` が動いていて、`R2` とは `FULL` のネイバー。`R2` の表に `2001:db8:1::/64` を載せるには、`R1` で何を打つ？",
       "choices": [
         "`router ospf 1` の中で `network 192.168.1.0 0.0.0.255 area 0`",
@@ -979,8 +1209,9 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "`R1` と `R2` の間で、IPv4 の道も IPv6 の道も OSPF で教え合っている。`R1` の `g0/0/0` で `no ipv6 ospf 1 area 0` を打った。`R1` の表はどうなる？",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "1本の線でつながった `R1` と `R2` が、IPv4 の道は `router ospf 1`、IPv6 の道は `ipv6 router ospf 1` で教え合っている。`R1` の `g0/0/0` で `no ipv6 ospf 1 area 0` を打った。`R1` の表はどうなる？",
       "choices": [
         "IPv4 の `O` の行だけが残る",
         "IPv6 の `O` の行だけが残る",
@@ -1053,7 +1284,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` と `R2` の `g0/0/0` どうしをつないだが、OSPFv3 のネイバーにならない。両方の設定は次のとおりで、Hello と Dead の間隔は既定のまま、`ipv6 unicast-routing` もある。`R2` で直すのは？",
       "blocks": [
         {
@@ -1087,6 +1319,312 @@
           "show": "ipv6 ospf neighbor",
           "has": "FULL"
         }
+      }
+    },
+    {
+      "id": "routing-031",
+      "item": "redundancy",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`R2` で次の表を見た。この表から分かることは？",
+      "blocks": [
+        {
+          "code": "R2#show standby brief\n                     P indicates configured to preempt.\n                     |\nInterface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0/1     1    100   Standby 192.168.1.2     local           192.168.1.1",
+          "lang": "shell",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "interface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 priority 110",
+              "R2": "interface g0/0/1\nstandby 1 ip 192.168.1.1"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`R2` が担当で、パソコンの荷物を転送している",
+        "担当は `192.168.1.2` のルーターで、`R2` は控えに付いている",
+        "`R2` は担当のルーターを見つけられず、1台だけで動いている",
+        "仮想IPは `192.168.1.2` で、パソコンのゲートウェイにはこれを書く"
+      ],
+      "answerIndex": 1,
+      "explanation": "`State` が `Standby`、`Standby` の列が `local` なので、`R2` は控えです。担当は `Active` の列の `192.168.1.2` です。相手が見つからなければ、`unknown` と出ます。パソコンに書くのは、いちばん右の `Virtual IP` にある `192.168.1.1` です。",
+      "check": {
+        "kind": "which",
+        "topology": "shop",
+        "setup": {
+          "R1": "interface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 priority 110",
+          "R2": "interface g0/0/1\nstandby 1 ip 192.168.1.1"
+        },
+        "checks": [
+          {
+            "on": "R2",
+            "show": "standby brief",
+            "has": " Active +local"
+          },
+          {
+            "on": "R2",
+            "show": "standby brief",
+            "has": "Standby 192\\.168\\.1\\.2 +local"
+          },
+          {
+            "on": "R2",
+            "show": "standby brief",
+            "has": "unknown"
+          },
+          {
+            "on": "R2",
+            "show": "standby brief",
+            "has": "192\\.168\\.1\\.2$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-032",
+      "item": "redundancy",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "HSRP の担当が `R1` から `R2` に替わった。パソコンの ARP の表にある、ゲートウェイ `192.168.1.1` の MACアドレスはどうなる？",
+      "choices": [
+        "`R1` の口の MACアドレスから、`R2` の口の MACアドレスに変わる",
+        "表の行が消えて、人が `arp` の設定をし直すまで外に出られない",
+        "仮想MACアドレスのまま変わらず、新しい担当の `R2` がそれを名乗る",
+        "`R1` と `R2` の MACアドレスが2行並び、交互に使われる"
+      ],
+      "answerIndex": 2,
+      "explanation": "担当は、仮想IPといっしょに仮想MACアドレスも引き継ぎます。だからパソコンが覚えている組は正しいままで、何も直さずに通信が続きます。本物の口の MACアドレスを教えてしまうと、交代のたびに覚え直しが要ります。",
+      "check": {
+        "kind": "which",
+        "topology": "shop",
+        "setup": {
+          "R1": "interface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 priority 110",
+          "R2": "interface g0/0/1\nstandby 1 ip 192.168.1.1"
+        },
+        "before": [
+          [
+            "PC1",
+            "ping 198.51.100.10"
+          ],
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/1",
+            "shutdown"
+          ],
+          [
+            "PC1",
+            "ping 198.51.100.10"
+          ]
+        ],
+        "checks": [
+          {
+            "on": "PC1",
+            "show": "arp -a",
+            "has": "192\\.168\\.1\\.1 +aa-bb-cc"
+          },
+          {
+            "on": "PC1",
+            "show": "arp -a",
+            "not": "192\\.168\\.1\\.1 "
+          },
+          {
+            "on": "PC1",
+            "show": "arp -a",
+            "has": "192\\.168\\.1\\.1 +00-00-0c-07-ac-01"
+          },
+          {
+            "on": "PC1",
+            "show": "arp -a",
+            "has": "192\\.168\\.1\\.1 +aa-bb-cc[^\\n]*\\n +192\\.168\\.1\\.1 +aa-bb-cc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-033",
+      "item": "redundancy",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` の故障が直り、線をつなぎ直した。優先度は `R1` が110、`R2` が100なのに、`R1` は控えのまま。今すぐ `R1` を担当に戻すために、`R1` の `g0/0/1` で打つのは？",
+      "blocks": [
+        {
+          "code": "R1#show standby brief\n                     P indicates configured to preempt.\n                     |\nInterface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0/1     1    110   Standby 192.168.1.3     local           192.168.1.1",
+          "lang": "shell",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "interface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 priority 110",
+              "R2": "interface g0/0/1\nstandby 1 ip 192.168.1.1"
+            },
+            "before": [
+              [
+                "R1",
+                "configure terminal",
+                "interface g0/0/1",
+                "shutdown",
+                "no shutdown",
+                "end"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`standby 1 preempt`",
+        "`standby 1 priority 200`",
+        "`standby 2 ip 192.168.1.1`",
+        "`vrrp 1 preempt`"
+      ],
+      "answerIndex": 0,
+      "explanation": "HSRP は、動いている担当から取り上げてよいという `preempt` がないと、優先度の差に関係なく替わりません。だから200に上げても控えのままです。グループを2に分けると、`R2` とは別の組になり、2台とも担当を名乗ってしまいます。`vrrp` は別の方式の命令です。",
+      "check": {
+        "kind": "try",
+        "topology": "shop",
+        "setup": {
+          "R1": "interface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 priority 110",
+          "R2": "interface g0/0/1\nstandby 1 ip 192.168.1.1"
+        },
+        "before": [
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/1",
+            "shutdown",
+            "no shutdown"
+          ]
+        ],
+        "on": "R1",
+        "commands": [
+          "interface g0/0/1\nstandby 1 preempt",
+          "interface g0/0/1\nstandby 1 priority 200",
+          "interface g0/0/1\nstandby 2 ip 192.168.1.1",
+          "interface g0/0/1\nvrrp 1 preempt"
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "standby brief",
+            "has": "^Gi0/0/1 +1 +\\d+ +P? +Active +local"
+          },
+          {
+            "on": "R2",
+            "show": "standby brief",
+            "has": "Standby 192\\.168\\.1\\.2 +local"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-034",
+      "item": "redundancy",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` と `R2` を HSRP で組にしたつもりが、2台とも担当になっている。2台の間の線は正常で、`ping` も通る。`R2` の `g0/0/1` で直すには？",
+      "blocks": [
+        {
+          "code": "R1#show standby brief\n                     P indicates configured to preempt.\n                     |\nInterface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0/1     1    100   Active  local           unknown         192.168.1.1\nR2#show standby brief\n                     P indicates configured to preempt.\n                     |\nInterface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0/1     10   100   Active  local           unknown         192.168.1.1",
+          "lang": "shell",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "interface g0/0/1\nstandby 1 ip 192.168.1.1",
+              "R2": "interface g0/0/1\nstandby 10 ip 192.168.1.1"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`standby 10 priority 90` と打ち、`R2` の優先度を `R1` より下げる",
+        "`standby 10 preempt` と打ち、控えに回れるようにする",
+        "`no standby 10 ip 192.168.1.1` と `standby 1 ip 192.168.1.11` を打つ",
+        "`no standby 10 ip 192.168.1.1` と `standby 1 ip 192.168.1.1` を打つ"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Grp` が `R1` は1、`R2` は10です。番号が違うグループは別の組なので、それぞれが担当になります。番号も仮想IPも `R1` にそろえます。組が別のままでは、優先度やプリエンプトを変えても比べる相手がいません。`192.168.1.11` では、パソコンのゲートウェイを引き継げません。",
+      "check": {
+        "kind": "try",
+        "topology": "shop",
+        "setup": {
+          "R1": "interface g0/0/1\nstandby 1 ip 192.168.1.1",
+          "R2": "interface g0/0/1\nstandby 10 ip 192.168.1.1"
+        },
+        "on": "R2",
+        "commands": [
+          "interface g0/0/1\nstandby 10 priority 90",
+          "interface g0/0/1\nstandby 10 preempt",
+          "interface g0/0/1\nno standby 10 ip 192.168.1.1\nstandby 1 ip 192.168.1.11",
+          "interface g0/0/1\nno standby 10 ip 192.168.1.1\nstandby 1 ip 192.168.1.1"
+        ],
+        "check": {
+          "on": "R2",
+          "show": "standby brief",
+          "has": "^Gi0/0/1 +1 +100 +Standby 192\\.168\\.1\\.2 +local +192\\.168\\.1\\.1$"
+        }
+      }
+    },
+    {
+      "id": "routing-035",
+      "item": "redundancy",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` と `R2` の設定は次のとおりで、`track 1` は `R1` の外の口を見張る。ふだんは `R1` が担当のまま、外の口が落ちたときだけ `R2` に替わるようにしたい。`R1` の `g0/0/1` に足すのは？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | include track|standby\ntrack 1 interface GigabitEthernet0/0/0 line-protocol\n standby 1 ip 192.168.1.1\n standby 1 priority 120\n standby 1 preempt\nR2#show running-config | include track|standby\n standby 1 ip 192.168.1.1\n standby 1 preempt",
+          "lang": "shell",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "track 1 interface g0/0/0 line-protocol\ninterface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 priority 120\nstandby 1 preempt",
+              "R2": "interface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 preempt"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`standby 1 track 1`",
+        "`standby 1 track 1 decrement 15`",
+        "`standby 1 track 1 decrement 30`",
+        "`standby 1 priority 90`"
+      ],
+      "answerIndex": 2,
+      "explanation": "外の口が落ちたとき、`R1` が `R2` の100より小さくなる必要があります。30なら120から90に下がり、`preempt` のある `R2` が取り上げます。何も書かないと下げる量は10で110、15でも105なので、まだ `R1` が上です。優先度を90にすると、ふだんから `R2` が担当になります。",
+      "check": {
+        "kind": "try",
+        "topology": "shop",
+        "setup": {
+          "R1": "track 1 interface g0/0/0 line-protocol\ninterface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 priority 120\nstandby 1 preempt",
+          "R2": "interface g0/0/1\nstandby 1 ip 192.168.1.1\nstandby 1 preempt"
+        },
+        "on": "R1",
+        "commands": [
+          "interface g0/0/1\nstandby 1 track 1\ninterface g0/0/0\nshutdown",
+          "interface g0/0/1\nstandby 1 track 1 decrement 15\ninterface g0/0/0\nshutdown",
+          "interface g0/0/1\nstandby 1 track 1 decrement 30\ninterface g0/0/0\nshutdown",
+          "interface g0/0/1\nstandby 1 priority 90\ninterface g0/0/0\nshutdown"
+        ],
+        "check": [
+          {
+            "on": "R2",
+            "show": "standby brief",
+            "has": "Active +local"
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "priority 120$"
+          }
+        ]
       }
     }
   ]

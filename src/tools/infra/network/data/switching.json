@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`VLAN 40` を新しく作り、`CAMERA` という名前を付けたい。設定モードで打つのは？",
       "choices": [
         "`interface vlan 40` と `description CAMERA`",
@@ -39,7 +40,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`PC1`〜`PC4` は、`SW1` の `Gi1/0/1`〜`Gi1/0/4` に、この順で挿してある。アドレスは4台とも `192.168.1.0/24` の中で、正しく付いている。`PC2` から `ping` を送って返事が来るのは？",
       "blocks": [
         {
@@ -162,8 +164,9 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
-      "question": "`Gi1/0/3` の `PC3` と `Gi1/0/4` の `PC4` は、昨日まで `ping` が通っていたが、今日は通らない。線はどちらもつながっていて、`Gi1/0/4` の設定も `Gi1/0/3` と同じ。1行で2台とも元どおりにするには、設定モードで何を打つ？",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`Gi1/0/3` の `PC3` と `Gi1/0/4` の `PC4` は、昨日まで `ping` が通っていたが、今日は通らない。線はどちらもつながっていて、`Gi1/0/4` の設定も `Gi1/0/3` と同じ。1行だけ打って、2台がまた話せるようにするには、設定モードで何を打つ？",
       "blocks": [
         {
           "code": "SW1#show vlan brief | include Gi1/\n1    default                          active    Gi1/0/5, Gi1/0/6, Gi1/0/7\n10   SALES                            active    Gi1/0/1, Gi1/0/2\nSW1#show running-config | section interface GigabitEthernet1/0/3\ninterface GigabitEthernet1/0/3\n switchport access vlan 20\n switchport mode access",
@@ -205,7 +208,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`PC2` を `Gi1/0/2` から `Gi1/0/6` に挿し替えたら、`PC1`（`Gi1/0/1`）に届かなくなった。アドレスは変えていない。`PC1` の口の設定は変えずに、`PC2` が `PC1` と話せるようにするには？",
       "blocks": [
         {
@@ -255,7 +259,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`Gi1/0/1` のパソコンが、全員あてのフレーム（宛先 `ffff.ffff.ffff`）を1つ送った。`SW1` がこのフレームを出す口は？",
       "blocks": [
         {
@@ -359,7 +364,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW2` のトランク `g1/0/8` は次の状態で、VLAN 1・10・20・99がある。この口に、タグの付いていないフレームが届いた。`SW2` は、どのVLANのものとして扱う？",
       "blocks": [
         {
@@ -419,7 +425,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "新しい2台のスイッチを、`g1/0/8` どうしでつないだ。どちらの口も、モードははじめの `dynamic auto` のまま。`SW2` には手を付けず、`SW1` の `g1/0/8` に1行だけ足して、線をトランクにしたい。打つのは？",
       "choices": [
         "`switchport mode access`",
@@ -452,7 +459,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` にはVLAN 10・20・30がある。次の状態の `g1/0/8` で、VLAN 30も通そうとして、設定モードの口の中で `switchport trunk allowed vlan 30` と打った。このあと、この口が許可しているVLANは？",
       "blocks": [
         {
@@ -520,7 +528,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "VLAN 30を `SW1` の先まで運びたい。線の向こうの `SW2` では、VLAN 30の作成もトランクの許可も済んでいる。`SW1` の表示は次のとおり。`SW1` に足りないのは？",
       "blocks": [
         {
@@ -570,7 +579,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` と `SW2` は `g1/0/8` どうしのトランクでつながり、VLAN 10と20は両方のスイッチにある。スイッチをまたいだVLAN 10の通信は届くのに、VLAN 20だけが届かない。表示は次のとおり。`SW2` の `g1/0/8` に打って直すなら？",
       "blocks": [
         {
@@ -629,7 +639,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "L3スイッチ `SW1` がVLANの間を取り次いでいる。SVIの一覧は次のとおりで、マスクはどれも `/24`。VLAN 20にいる `192.168.20.57` のパソコンに設定する、デフォルトゲートウェイは？",
       "blocks": [
         {
@@ -662,7 +673,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "L3スイッチ `SW1` で、口の状態を見た。`Gi1/0/8` について正しいのは？",
       "blocks": [
         {
@@ -727,7 +739,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "L3スイッチ `SW1` にVLAN 10と20のSVIを作った。`PC1`（VLAN 10）は自分のゲートウェイに届くが、VLAN 20の `PC2` には届かない。表示は次のとおり。`SW1` の設定モードで打つのは？",
       "blocks": [
         {
@@ -776,7 +789,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "倉庫用にVLAN 30とそのSVIを用意した。いまの `SW1` の表示は次のとおり。`Vlan30` の回線プロトコルが `down` なのはなぜ？",
       "blocks": [
         {
@@ -834,7 +848,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の `g0/0/0` と `SW1` の `g1/0/8` をつなぎ、1本の線でVLAN 10と20のゲートウェイにしている。VLAN 20のパソコンは `192.168.20.1` に届くのに、VLAN 10のパソコンは `192.168.10.1` に届かない。`SW1` は変えずに直すとき、`R1` の `g0/0/0.10` に打つのは？",
       "blocks": [
         {
@@ -885,7 +900,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "別の部署が管理する `SW2` では、2つの口がどちらも `channel-group 1 mode passive` になっている。`SW1` の `g1/0/7` と `g1/0/8` をまとめて選んだところで打ち、2本を束にできるのは？",
       "choices": [
         "`channel-group 1 mode on`",
@@ -921,7 +937,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` と `SW2` の間の束について、次のように表示された。いまの状態として正しいのは？",
       "blocks": [
         {
@@ -994,7 +1011,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` と `SW3` の間に、L3の束を作っている。`SW3` の側は `10.0.0.2/30` で設定済み。`SW1` では、次の設定まで打ち終わった。`10.0.0.2` に届くように、続けて打つのは？",
       "blocks": [
         {
@@ -1038,7 +1056,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW2` の束に、1本しか入っていない。表示は次のとおりで、`SW1` の側は2本とも正しく設定されている。`interface g1/0/8` で打つのは？",
       "blocks": [
         {
@@ -1088,7 +1107,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` と `SW2` の間の2本を束ねたが、パソコンの通信が通らない。両側の表示は次のとおり。原因は？",
       "blocks": [
         {
@@ -1164,12 +1184,728 @@
       }
     },
     {
+      "id": "switching-021",
+      "item": "spanning-tree",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "4台のスイッチを輪の形につないだ。VLAN 10の優先度（設定した値）とMACアドレスは表のとおり。VLAN 10のルートブリッジになるのは？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "スイッチ",
+              "優先度",
+              "MACアドレス"
+            ],
+            [
+              "`SW1`",
+              "32768",
+              "`aabb.cc00.0100`"
+            ],
+            [
+              "`SW2`",
+              "28672",
+              "`aabb.cc00.0200`"
+            ],
+            [
+              "`SW3`",
+              "28672",
+              "`aabb.cc00.0300`"
+            ],
+            [
+              "`SW4`",
+              "36864",
+              "`aabb.cc00.0400`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`SW1`",
+        "`SW2`",
+        "`SW3`",
+        "`SW4`"
+      ],
+      "answerIndex": 1,
+      "explanation": "先に優先度を比べます。いちばん小さい `28672` は `SW2` と `SW3` の2台なので、次にMACアドレスを比べ、小さい `SW2` が選ばれます。`SW1` はMACアドレスが最小ですが、優先度で先に負けています。`SW4` は優先度がいちばん大きいので、最後まで選ばれません。",
+      "check": {
+        "kind": "which",
+        "topology": "four",
+        "setup": {
+          "SW2": "spanning-tree vlan 10 priority 28672",
+          "SW3": "spanning-tree vlan 10 priority 28672",
+          "SW4": "spanning-tree vlan 10 priority 36864"
+        },
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "spanning-tree vlan 10",
+            "has": "This bridge is the root"
+          },
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "This bridge is the root"
+          },
+          {
+            "on": "SW3",
+            "show": "spanning-tree vlan 10",
+            "has": "This bridge is the root"
+          },
+          {
+            "on": "SW4",
+            "show": "spanning-tree vlan 10",
+            "has": "This bridge is the root"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-022",
+      "item": "spanning-tree",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "三角形につないだ3台のうち、`SW1` の表示は次のとおり。通信には問題がない。`Gi1/0/1` について正しいのは？",
+      "blocks": [
+        {
+          "code": "SW1#show spanning-tree vlan 10 | include Role|Gi1\nInterface           Role Sts Cost      Prio.Nbr Type\nGi1/0/1             Altn BLK 4         128.1    P2p\nGi1/0/2             Root FWD 4         128.2    P2p",
+          "lang": "shell",
+          "run": {
+            "topology": "triangle"
+          }
+        }
+      ],
+      "choices": [
+        "線が抜けかけているので、挿し直す必要がある",
+        "エラーで止められたので、`shutdown` と `no shutdown` で戻す",
+        "ルートブリッジへ向かう、いちばん近い口として働いている",
+        "輪を防ぐために止まっていて、このままでよい"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Altn BLK` は代替ポートで、輪にならないようデータを止めて待っている、正常な姿です。ルートブリッジへ向かっているのは `Root FWD` の `Gi1/0/2` です。線が抜けた口や、エラーで止められた口は、この一覧に出てきません。無理に開けようとする必要はありません。"
+    },
+    {
+      "id": "switching-023",
+      "item": "spanning-tree",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` のVLAN 20の表示は次のとおり。`SW1` のMACアドレスは `aabb.cc00.0300` である。`SW1` をVLAN 20のルートブリッジにするには、`SW1` の設定モードで何を打てばよいか。",
+      "blocks": [
+        {
+          "code": "SW1#show spanning-tree vlan 20 | begin Root ID\n  Root ID    Priority    24596\n             Address     aabb.cc00.0100\n             Cost        4\n             Port        2 (GigabitEthernet1/0/2)\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "triangle",
+            "setup": {
+              "SW3": "spanning-tree vlan 20 priority 24576"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`spanning-tree vlan 20 priority 24576`",
+        "`spanning-tree vlan 20 priority 28672`",
+        "`spanning-tree vlan 20 priority 20480`",
+        "`spanning-tree vlan 20 priority 24000`"
+      ],
+      "answerIndex": 2,
+      "explanation": "いまのルートブリッジの優先度は、`24596` からVLANの番号20を引いた `24576` です。同じ `24576` にすると、MACアドレスの小さい相手が勝ちます。それより小さい `20480` なら、MACアドレスに関係なく選ばれます。`24000` は `4096` の倍数ではないので、受け付けられません。",
+      "check": {
+        "kind": "try",
+        "topology": "triangle",
+        "setup": {
+          "SW3": "spanning-tree vlan 20 priority 24576"
+        },
+        "on": "SW1",
+        "check": {
+          "on": "SW1",
+          "show": "spanning-tree vlan 20",
+          "has": "This bridge is the root"
+        }
+      }
+    },
+    {
+      "id": "switching-024",
+      "item": "spanning-tree",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "3台を三角形につないだ。ルートブリッジは `SW1` で、ほかの優先度は既定のまま。線の速さは表のとおりで、コストは100Mbpsが `19`、1Gbpsが `4` である。止まる口はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "線",
+              "速さ"
+            ],
+            [
+              "`SW1` と `SW2`",
+              "100Mbps"
+            ],
+            [
+              "`SW1` と `SW3`",
+              "1Gbps"
+            ],
+            [
+              "`SW2` と `SW3`",
+              "1Gbps"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`SW1` の、`SW2` へ向かう口",
+        "`SW2` の、`SW1` へ向かう口",
+        "`SW2` の、`SW3` へ向かう口",
+        "`SW3` の、`SW2` へ向かう口"
+      ],
+      "answerIndex": 1,
+      "explanation": "`SW2` から `SW1` へは、直接だと `19`、`SW3` を回ると `4` と `4` で `8` です。だから `SW2` のルートポートは `SW3` へ向かう口になります。`SW1` と `SW2` の間の線では、ルートブリッジである `SW1` の側が指定ポートになり、`SW2` の側が止まります。直接つながっている口が、いつもルートポートになるとは限りません。",
+      "check": {
+        "kind": "which",
+        "topology": "triangle",
+        "setup": {
+          "SW1": "spanning-tree vlan 10 priority 24576\ninterface g1/0/1\nspeed 100",
+          "SW2": "interface g1/0/1\nspeed 100"
+        },
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/1 +Altn BLK"
+          },
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/1 +Altn BLK"
+          },
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/2 +Altn BLK"
+          },
+          {
+            "on": "SW3",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/2 +Altn BLK"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-025",
+      "item": "spanning-tree",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`SW1`（VLAN 10のルートブリッジ）と `SW2` を、1Gbpsの線2本でつないだ。`SW1` の `Gi1/0/1` は `SW2` の `Gi1/0/4` へ、`SW1` の `Gi1/0/2` は `SW2` の `Gi1/0/3` へつながっている。`SW2` の表示は次のとおり。`SW2` だけに設定を足して、`Gi1/0/3` をルートポートにするには？",
+      "blocks": [
+        {
+          "code": "SW2#show spanning-tree vlan 10 | include Gi1\nGi1/0/3             Altn BLK 4         128.3    P2p\nGi1/0/4             Root FWD 4         128.4    P2p",
+          "lang": "shell",
+          "run": {
+            "topology": "pair"
+          }
+        }
+      ],
+      "choices": [
+        "`interface g1/0/3` で `spanning-tree cost 3`",
+        "`interface g1/0/3` で `spanning-tree port-priority 64`",
+        "`interface g1/0/4` で `spanning-tree cost 3`",
+        "`spanning-tree vlan 10 priority 4096`"
+      ],
+      "answerIndex": 0,
+      "explanation": "コストも隣のスイッチも同じなので、相手の `SW1` の口の番号が小さいほう、つまり `Gi1/0/4` の線が選ばれています。`SW2` の側で道を選ぶにはコストを変え、使いたい `Gi1/0/3` を小さくします。`SW2` の `port-priority` は隣のスイッチが比べるための値なので、`SW2` のルートポートは変わりません。`priority 4096` では `SW2` 自身がルートブリッジになり、ルートポートがなくなります。",
+      "check": {
+        "kind": "try",
+        "topology": "pair",
+        "on": "SW2",
+        "commands": [
+          "interface g1/0/3\nspanning-tree cost 3",
+          "interface g1/0/3\nspanning-tree port-priority 64",
+          "interface g1/0/4\nspanning-tree cost 3",
+          "spanning-tree vlan 10 priority 4096"
+        ],
+        "check": {
+          "on": "SW2",
+          "show": "spanning-tree vlan 10",
+          "has": "^Gi1/0/3 +Root FWD"
+        }
+      }
+    },
+    {
+      "id": "switching-026",
+      "item": "stp-guards",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "会議室の口 `SW2` の `g1/0/3` は、パソコン用である。だれかがスイッチをつないだら、優先度に関係なく、その口が `err-disabled` になるようにしたい。`interface g1/0/3` で打つのは？",
+      "choices": [
+        "`spanning-tree guard loop`",
+        "`spanning-tree portfast`",
+        "`spanning-tree bpduguard enable`",
+        "`spanning-tree guard root`"
+      ],
+      "answerIndex": 2,
+      "explanation": "スイッチがつながればBPDUが届きます。届いただけで口を落とすのはBPDUガードです。ルートガードは、いまのルートブリッジより優れたBPDUのときだけ止めるので、おとなしいスイッチはつながってしまいます。`portfast` だけでは、口がすぐ開くようになるだけで、止める力はありません。",
+      "check": {
+        "kind": "try",
+        "topology": "desk",
+        "on": "SW2",
+        "commands": [
+          "interface g1/0/3\nspanning-tree guard loop",
+          "interface g1/0/3\nspanning-tree portfast",
+          "interface g1/0/3\nspanning-tree bpduguard enable",
+          "interface g1/0/3\nspanning-tree guard root"
+        ],
+        "check": {
+          "on": "SW2",
+          "show": "interfaces status err-disabled",
+          "has": "^Gi1/0/3 .*bpduguard"
+        }
+      }
+    },
+    {
+      "id": "switching-027",
+      "item": "stp-guards",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "「席の線がつながらない」と連絡が来た。`SW2` を調べると、次のように出た。この口に起きたことは？",
+      "blocks": [
+        {
+          "code": "SW2#show interfaces status err-disabled | include Gi1\nGi1/0/3                         err-disabled bpduguard",
+          "lang": "shell",
+          "caption": "口、状態、理由（`Reason`）の順",
+          "run": {
+            "topology": "desk",
+            "setup": {
+              "SW2": "interface g1/0/3\nspanning-tree bpduguard enable"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "線が傷んでいて、こわれたフレームが多かった",
+        "管理者が設定で口を止めた",
+        "許していないMACアドレスの機器がつながった",
+        "スイッチが出す知らせのBPDUが、この口に届いた"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Reason` が `bpduguard` なので、BPDUを受け取ってBPDUガードが口を落としたと分かります。だれかがスイッチをつないだのでしょう。管理者が `shutdown` した口は `disabled` と出て、この一覧には載りません。許していない機器なら、理由は `psecure-violation` になります。"
+    },
+    {
+      "id": "switching-028",
+      "item": "stp-guards",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`SW2` には次の設定があり、ほかにスパニングツリーの設定はない。`g1/0/1` と `g1/0/2` はパソコン用のアクセスポート、`g1/0/8` は `SW1` へのトランクである。BPDUが届いたら `err-disabled` になる口は？",
+      "blocks": [
+        {
+          "code": "spanning-tree portfast default\nspanning-tree portfast bpduguard default\n!\ninterface GigabitEthernet1/0/2\n spanning-tree portfast disable",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`g1/0/1` だけ",
+        "`g1/0/1` と `g1/0/2`",
+        "`g1/0/8` だけ",
+        "3つの口すべて"
+      ],
+      "answerIndex": 0,
+      "explanation": "全体に書いた `bpduguard default` が働くのは、PortFastが効いている口だけです。`g1/0/2` は `portfast disable` で外してあり、`g1/0/8` はトランクなので `portfast default` の対象になりません。口に `spanning-tree bpduguard enable` と書いた場合は、PortFastに関係なく働きます。",
+      "check": {
+        "kind": "which",
+        "topology": "desk",
+        "setup": {
+          "SW2": "spanning-tree portfast default\nspanning-tree portfast bpduguard default\ninterface g1/0/2\nspanning-tree portfast disable\ninterface g1/0/3\nshutdown"
+        },
+        "checks": [
+          [
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/1",
+              "has": "Edge"
+            },
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/2",
+              "not": "Edge"
+            },
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/8",
+              "not": "Edge"
+            }
+          ],
+          [
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/1",
+              "has": "Edge"
+            },
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/2",
+              "has": "Edge"
+            }
+          ],
+          [
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/1",
+              "not": "Edge"
+            },
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/8",
+              "has": "Edge"
+            }
+          ],
+          [
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/1",
+              "has": "Edge"
+            },
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/2",
+              "has": "Edge"
+            },
+            {
+              "on": "SW2",
+              "show": "spanning-tree interface g1/0/8",
+              "has": "Edge"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "switching-029",
+      "item": "stp-guards",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`SW2` の `g1/0/2` には、別会社のスイッチ `SW3` がつながっている。`SW2` の表示は次のとおりで、`SW3` の優先度は `4096`、本来のルートブリッジ `SW1` は `24576` である。`g1/0/2` をまた使えるようにするには、`SW3` の設定モードで何を打てばよいか。",
+      "blocks": [
+        {
+          "code": "SW2#show spanning-tree vlan 10 | include Gi1/0/2\nGi1/0/2             Desg BKN*4         128.2    P2p *ROOT_Inc",
+          "lang": "shell",
+          "run": {
+            "topology": "partner",
+            "setup": {
+              "SW2": "interface g1/0/2\nspanning-tree guard root"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`interface g1/0/1` で `shutdown` と `no shutdown`",
+        "`spanning-tree vlan 1,10 root primary`",
+        "`interface g1/0/1` で `spanning-tree guard root`",
+        "`spanning-tree vlan 1,10 priority 32768`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`*ROOT_Inc` は、ルートガードが優れたBPDUを断って止めている印です。`SW3` の優先度を `SW1` より大きくすれば、優れたBPDUが出なくなり、`SW2` の口は自動で開きます。口を閉じて開き直しても、同じBPDUがまた届きます。`root primary` は、ルートブリッジになろうとする側の命令で、逆効果です。",
+      "check": {
+        "kind": "try",
+        "topology": "partner",
+        "setup": {
+          "SW2": "interface g1/0/2\nspanning-tree guard root"
+        },
+        "on": "SW3",
+        "commands": [
+          "interface g1/0/1\nshutdown\nno shutdown",
+          "spanning-tree vlan 1,10 root primary",
+          "interface g1/0/1\nspanning-tree guard root",
+          "spanning-tree vlan 1,10 priority 32768"
+        ],
+        "check": {
+          "on": "SW2",
+          "show": "spanning-tree vlan 10",
+          "has": "^Gi1/0/2 +Desg FWD"
+        }
+      }
+    },
+    {
+      "id": "switching-030",
+      "item": "stp-guards",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "新人が `SW2` で `interface range g1/0/1 - 8` に入り、`spanning-tree bpduguard enable` と打った。すると、`SW1` へのトランク `g1/0/8` が落ちて、`SW2` の全員が社内につながらなくなった。`g1/0/8` で打って直すなら？",
+      "choices": [
+        "`shutdown` と `no shutdown`",
+        "`no spanning-tree bpduguard enable`",
+        "`no spanning-tree bpduguard enable`、`shutdown`、`no shutdown`",
+        "`spanning-tree portfast trunk`、`shutdown`、`no shutdown`"
+      ],
+      "answerIndex": 2,
+      "explanation": "口に書いたBPDUガードはトランクでも働くので、`SW1` のBPDUで `g1/0/8` が `err-disabled` になりました。原因の行を消し、そのあとで口を開き直します。開き直すだけでは、次のBPDUでまた落ちます。行を消すだけでは、`err-disabled` のままです。`portfast trunk` を足しても、BPDUガードは残っています。",
+      "check": {
+        "kind": "try",
+        "topology": "desk",
+        "setup": {
+          "SW2": "interface range g1/0/1 - 8\nspanning-tree bpduguard enable"
+        },
+        "on": "SW2",
+        "commands": [
+          "interface g1/0/8\nshutdown\nno shutdown",
+          "interface g1/0/8\nno spanning-tree bpduguard enable",
+          "interface g1/0/8\nno spanning-tree bpduguard enable\nshutdown\nno shutdown",
+          "interface g1/0/8\nspanning-tree portfast trunk\nshutdown\nno shutdown"
+        ],
+        "check": {
+          "on": "SW2",
+          "show": "interfaces status",
+          "has": "^Gi1/0/8 +connected"
+        }
+      }
+    },
+    {
+      "id": "switching-031",
+      "item": "edge-ports",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`g1/0/2` に電話機をつなぎ、そのうしろにパソコンをつなぐ。パソコンのデータはVLAN 10、声はVLAN 30に入れる。口は `switchport mode access` にしてある。足す設定は？",
+      "choices": [
+        "`switchport access vlan 30` と `switchport voice vlan 10`",
+        "`switchport access vlan 10` と `switchport access vlan 30`",
+        "`switchport access vlan 10` と `switchport voice vlan 30`",
+        "`switchport trunk allowed vlan 10,30`"
+      ],
+      "answerIndex": 2,
+      "explanation": "タグなしで届くパソコンのデータは `access vlan`、電話機がタグを付ける声は `voice vlan` に入ります。逆に書くと、パソコンが声のVLANに入ってしまいます。`access vlan` は1つしか持てず、2行目を打つと1行目が置きかわります。`allowed vlan` は、トランクのときにだけ働く行です。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "interface g1/0/2\nswitchport mode access"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/2\nswitchport access vlan 30\nswitchport voice vlan 10",
+          "interface g1/0/2\nswitchport access vlan 10\nswitchport access vlan 30",
+          "interface g1/0/2\nswitchport access vlan 10\nswitchport voice vlan 30",
+          "interface g1/0/2\nswitchport trunk allowed vlan 10,30"
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/2 switchport",
+            "has": "Access Mode VLAN: 10 "
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/2 switchport",
+            "has": "Voice VLAN: 30 "
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-032",
+      "item": "edge-ports",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`g1/0/2` の電話機の電源が入らない。`SW1` の表示は次のとおり。`interface g1/0/2` で打つのは？",
+      "blocks": [
+        {
+          "code": "SW1#show power inline | include 240|Gi1/0/[23]\n1           240.0       25.5       214.5\nGi1/0/2   never  off        0.0     n/a                 n/a   30.0\nGi1/0/3   auto   on         25.5    AP                  4     30.0",
+          "lang": "shell",
+          "caption": "1行目は、全体の上限、使用中、残りの順",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/2\npower inline never"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`power inline auto`",
+        "`no shutdown`",
+        "`switchport voice vlan 30`",
+        "`cdp enable`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Admin` が `never` なので、この口はPoEを使わない設定です。`auto` に戻すと、スイッチが相手を確かめて電気を送ります。合計の残りは十分なので、上限のせいではありません。口は止められていないので `no shutdown` では変わらず、音声VLANとCDPは、電源が入ったあとの話です。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "interface g1/0/2\npower inline never"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/2\npower inline auto",
+          "interface g1/0/2\nno shutdown",
+          "interface g1/0/2\nswitchport voice vlan 30",
+          "interface g1/0/2\ncdp enable"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "power inline",
+          "has": "^Gi1/0/2 +auto +on "
+        }
+      }
+    },
+    {
+      "id": "switching-033",
+      "item": "edge-ports",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "仮想化したサーバーの口 `g1/0/4` を、次のように設定した。サーバーを再起動するたびに、通信が始まるまで30秒ほどかかる。口がつながったらすぐ使えるようにするには、この口に何を足せばよいか。",
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/4\n switchport trunk allowed vlan 10,20\n switchport mode trunk\n spanning-tree portfast",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`switchport nonegotiate`",
+        "`spanning-tree bpduguard enable`",
+        "`spanning-tree portfast trunk`",
+        "`switchport trunk native vlan 20`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`spanning-tree portfast` は、トランクとして動いている間は効きません。トランクの口では `portfast trunk` と書きます。`nonegotiate` はDTPを止める行で、付けておくとよいのですが、スパニングツリーの待ち時間は残ります。BPDUガードは守るための設定で、開くのを早くはしません。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "interface g1/0/4\nswitchport trunk allowed vlan 10,20\nswitchport mode trunk\nspanning-tree portfast"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/4\nswitchport nonegotiate",
+          "interface g1/0/4\nspanning-tree bpduguard enable",
+          "interface g1/0/4\nspanning-tree portfast trunk",
+          "interface g1/0/4\nswitchport trunk native vlan 20"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "spanning-tree interface g1/0/4",
+          "has": "Edge"
+        }
+      }
+    },
+    {
+      "id": "switching-034",
+      "item": "edge-ports",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "APは、社員の電波をVLAN 10のタグ付きで流し、AP自身あてのデータはタグなしでやりとりする。AP自身のアドレスは `192.168.40.11` で、VLAN 40に入れたい。`SW1` の口は次のとおりで、APに `ping` が届かない。この口に足すのは？",
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/3\n switchport trunk allowed vlan 10,40\n switchport mode trunk\n spanning-tree portfast trunk",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`switchport access vlan 40`",
+        "`switchport trunk native vlan 40`",
+        "`switchport voice vlan 40`",
+        "`switchport trunk allowed vlan add 40`"
+      ],
+      "answerIndex": 1,
+      "explanation": "タグなしのデータは、トランクのネイティブVLANに入ります。何も書いていないので `1` のままで、APのデータはVLAN 40に入りません。許可の一覧には、もう `40` があります。`access vlan` は、トランクとして動いている間は使われません。`voice vlan` は、アクセスポートの電話機のための設定です。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "interface g1/0/3\nswitchport mode trunk\nswitchport trunk allowed vlan 10,40\nspanning-tree portfast trunk"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/3\nswitchport access vlan 40",
+          "interface g1/0/3\nswitchport trunk native vlan 40",
+          "interface g1/0/3\nswitchport voice vlan 40",
+          "interface g1/0/3\nswitchport trunk allowed vlan add 40"
+        ],
+        "check": {
+          "ping": [
+            "SW1",
+            "192.168.40.11"
+          ]
+        }
+      }
+    },
+    {
+      "id": "switching-035",
+      "item": "edge-ports",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`PC1` はVLAN 10の口にいて、`192.168.10.11/24` である。同じスイッチの `g1/0/5` に、`192.168.10.50/24` のプリンターをつないだが、`PC1` から届かない。`g1/0/5` の設定は次のとおり。直すには、この口で何を打てばよいか。",
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/5\n switchport mode access\n switchport voice vlan 10",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`no switchport voice vlan`",
+        "`switchport mode trunk`",
+        "`spanning-tree portfast`",
+        "`switchport access vlan 10`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`voice vlan 10` に入るのは、電話機のようにVLAN 10のタグを付けて送る機器だけです。プリンターはタグを付けないので `access vlan` に入りますが、その行がなく、既定のVLAN 1になっています。`access vlan 10` で `PC1` と同じVLANになります。トランクにしても、タグなしのデータはネイティブVLANの1に入ります。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "interface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/5\nswitchport mode access\nswitchport voice vlan 10"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/5\nno switchport voice vlan",
+          "interface g1/0/5\nswitchport mode trunk",
+          "interface g1/0/5\nspanning-tree portfast",
+          "interface g1/0/5\nswitchport access vlan 10"
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "192.168.10.50"
+          ]
+        }
+      }
+    },
+    {
       "id": "switching-036",
       "item": "neighbors",
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` の `g1/0/2` から出ている線は、どこに刺さっている？",
       "blocks": [
         {
@@ -1221,7 +1957,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` で、隣の機器をくわしく調べた。`SW1` の `g1/0/2` の先にいる機器へ `ping` を送って確かめたい。宛先は？",
       "blocks": [
         {
@@ -1273,7 +2010,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` の `g1/0/7` と `SW2` の `g1/0/8` がつながっている。LLDPで `SW2` を見つけたいのに、`SW1` の表示は次のとおり。どちらの口にも、CDPやLLDPを止める設定は入れていない。直すために打つのは？",
       "blocks": [
         {
@@ -1341,7 +2079,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` ではCDPとLLDPの両方が動いている。`g1/0/3` の先は、ほかの会社が管理する `SW3` になった。`g1/0/3` ではもう `no cdp enable` を打ったのに、`SW3` の側には、まだ `SW1` の名前とアドレスが見えている。社内の口はいまのまま変えずに、`g1/0/3` から名乗るのを止めるには？",
       "choices": [
         "`g1/0/3` の設定で `no lldp receive`",
@@ -1391,7 +2130,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "図面をなくした配線棚で、`SW1` にはパスワードが分からず入れない。そこで、`SW1` とつながる3台で一覧を出した。どの機器とも、`SW1` との線は1本だけ。`SW1` の `g1/0/7` の線を抜くと、`SW1` と直接つながらなくなるのは？",
       "blocks": [
         {

@@ -1,0 +1,383 @@
+{
+  "topologies": {
+    "watch": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.20/24",
+          "gateway": "192.168.10.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/1\ndescription LAN\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nip route 192.168.50.0 255.255.255.0 10.0.12.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.50.1 255.255.255.0\nno shutdown\nip route 192.168.10.0 255.255.255.0 10.0.12.1"
+        },
+        "LOG1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "label": "監視用 LOG1",
+          "ip": "192.168.50.10/24",
+          "gateway": "192.168.50.1",
+          "tcp": [
+            22
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - LOG1"
+      ]
+    },
+    "open": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.20/24",
+          "gateway": "192.168.10.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/1\ndescription LAN\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nip route 192.168.50.0 255.255.255.0 10.0.12.2\nsnmp-server community public rw"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.50.1 255.255.255.0\nno shutdown\nip route 192.168.10.0 255.255.255.0 10.0.12.1"
+        },
+        "LOG1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "label": "監視用 LOG1",
+          "ip": "192.168.50.10/24",
+          "gateway": "192.168.50.1",
+          "tcp": [
+            22
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - LOG1"
+      ]
+    }
+  },
+  "demos": {
+    "send": {
+      "title": "記録を、外のサーバーへ送る",
+      "intro": "監視用のサーバー `LOG1`（`192.168.50.10`）が用意できました。`R1` の記録を送るようにします。",
+      "topology": "watch",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` の記録の送り先を、`192.168.50.10` にしましょう。",
+          "hint": "設定モードで `logging host 192.168.50.10` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "logging host 192.168.50.10"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "logging",
+            "has": "Logging to 192\\.168\\.50\\.10 "
+          },
+          "done": "これで、`informational`（6）までの記録が `LOG1` に送られます。"
+        },
+        {
+          "ask": "多すぎるので、重大度 4（警告）までにしぼりましょう。",
+          "hint": "`logging trap` のあとに、名前の `warnings` か番号の `4` を書きます。",
+          "answer": [
+            [
+              "R1",
+              "logging trap warnings"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "logging",
+            "has": "Trap logging: level warnings"
+          },
+          "done": "送られるのは 0 から 4 までになりました。"
+        },
+        {
+          "ask": "試しに、使っていない `g0/0/2` に `no shutdown` を打ち、特権モードに戻って `show logging` で機器の中の記録を見ましょう。",
+          "hint": "`interface g0/0/2`、`no shutdown`、`end`、`show logging` の順です。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/2",
+              "no shutdown",
+              "end",
+              "show logging"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R1",
+              "ran": "^show logging"
+            },
+            {
+              "config": "R1",
+              "in": "interface GigabitEthernet0/0/2",
+              "not": "^shutdown"
+            }
+          ],
+          "done": "いちばん下に記録が並びました。`%LINK-3-UPDOWN` は線の内側なので `LOG1` にも送られ、`%SYS-5-CONFIG_I` は機器の中にだけ残ります。"
+        }
+      ]
+    },
+    "v3": {
+      "title": "`public` を片付けて、v3 にする",
+      "intro": "`R1` は、だれでも知っている合い言葉でSNMPを受け付けているようです。",
+      "topology": "open",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` の設定から、`snmp` を含む行を探しましょう。",
+          "hint": "特権モードで `show running-config | include snmp` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "show running-config | include snmp"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show (running-config|snmp)"
+          },
+          "done": "`public` で `RW` です。この名前を知っていれば、だれでも設定を書きかえられます。"
+        },
+        {
+          "ask": "その行を消しましょう。",
+          "hint": "設定モードで、同じ行の頭に `no` を付けます。",
+          "answer": [
+            [
+              "R1",
+              "configure terminal",
+              "no snmp-server community public rw"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "not": "^snmp-server community public"
+          },
+          "done": "合い言葉での受け付けはなくなりました。"
+        },
+        {
+          "ask": "SNMPv3 のグループ `NMS` を、認証と暗号化の両方が要る段階（`priv`）で作りましょう。",
+          "hint": "`snmp-server group 名前 v3 段階` です。",
+          "answer": [
+            [
+              "R1",
+              "snmp-server group NMS v3 priv"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^snmp-server group NMS v3 priv"
+          },
+          "done": "このグループの人は、暗号化しないと話せません。"
+        },
+        {
+          "ask": "グループ `NMS` に、利用者 `nmsuser` を作りましょう。認証は SHA で `Auth-2027`、暗号化は AES の 128 で `Priv-2027` です。",
+          "hint": "`snmp-server user nmsuser NMS v3 auth sha …` のあとに `priv aes 128 …` を続けます。",
+          "answer": [
+            [
+              "R1",
+              "snmp-server user nmsuser NMS v3 auth sha Auth-2027 priv aes 128 Priv-2027"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^snmp-server user nmsuser NMS v3 auth sha Auth-2027 priv aes 128 Priv-2027"
+          },
+          "done": "`show running-config` を見ても、この行は出てきません。消えたのではなく、別の場所に隠して保存されています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "何も言わなくなったルーター",
+    "intro": "監視用のサーバー `LOG1`（`192.168.50.10`）に、先月から `R1` の記録が1つも届いていません。しかも点検で「`R1` のSNMPがだれにでも開いている」と注意されました。`R1` を調べて直しましょう。",
+    "topology": "watch",
+    "start": "R1",
+    "setup": {
+      "R1": "logging host 192.168.50.100\nlogging trap critical\nsnmp-server community public rw"
+    },
+    "tasks": [
+      {
+        "ask": "まず、記録の送り先と、どの重さまで送る設定なのかを調べましょう。",
+        "hint": "`show logging` です。`| include Trap|Logging to` を付けると、要る所だけ出ます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "show logging | include Trap|Logging to"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show (logging|running-config)"
+        },
+        "done": "送り先が `192.168.50.100` で、`LOG1` ではありません。線も `critical`（2）なので、よほどのことがないと送りません。"
+      },
+      {
+        "ask": "送り先を `192.168.50.10` に直しましょう。古い送り先は消します。",
+        "hint": "`no logging host 192.168.50.100` と `logging host 192.168.50.10` です。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "no logging host 192.168.50.100",
+            "logging host 192.168.50.10"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "logging",
+            "has": "Logging to 192\\.168\\.50\\.10 ",
+            "not": "Logging to 192\\.168\\.50\\.100"
+          }
+        ],
+        "done": "`LOG1` に向きました。消さずに足しただけだと、いない相手にも送り続けます。"
+      },
+      {
+        "ask": "だれかが設定を変えた記録（`%SYS-5-CONFIG_I`）まで届くように、重大度の線を引き直しましょう。それより軽いものは送りません。",
+        "hint": "見出しのまん中の数が重大度です。5番の名前は `notifications` です。",
+        "answer": [
+          [
+            "R1",
+            "logging trap notifications"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "logging",
+          "has": "Trap logging: level notifications"
+        },
+        "done": "0 から 5 までが送られます。口の上げ下げも、設定の変更も届きます。"
+      },
+      {
+        "ask": "SNMPの `public` を消しましょう。代わりに、合い言葉 `Rd-7xQ2` で読むだけを許し、相手は番号 `10` のアクセスリストで `192.168.50.10` の1台にしぼります。",
+        "hint": "`access-list 10 permit 192.168.50.10` と、`snmp-server community Rd-7xQ2 ro 10` です。",
+        "answer": [
+          [
+            "R1",
+            "no snmp-server community public rw",
+            "access-list 10 permit 192.168.50.10",
+            "snmp-server community Rd-7xQ2 ro 10"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "has": "^snmp-server community Rd-7xQ2 RO 10$",
+            "not": "community public"
+          },
+          {
+            "on": "R1",
+            "show": "ip access-lists 10",
+            "has": "permit (host )?192\\.168\\.50\\.10( |,|$)",
+            "not": "permit any"
+          }
+        ],
+        "done": "書きかえられる入口がなくなり、聞けるのも `LOG1` だけになりました。"
+      },
+      {
+        "ask": "急ぎの知らせも `LOG1` に送ります。トラップを有効にして、送り先を `192.168.50.10`、版は `2c`、合い言葉は `Rd-7xQ2` にしましょう。",
+        "hint": "`snmp-server enable traps` と、`snmp-server host 192.168.50.10 version 2c Rd-7xQ2` の2行です。",
+        "answer": [
+          [
+            "R1",
+            "snmp-server enable traps",
+            "snmp-server host 192.168.50.10 version 2c Rd-7xQ2"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "has": "^snmp-server enable traps"
+          },
+          {
+            "config": "R1",
+            "has": "^snmp-server host 192\\.168\\.50\\.10 version 2c Rd-7xQ2"
+          }
+        ],
+        "done": "「何を」と「だれに」がそろって、はじめてトラップが出ます。"
+      },
+      {
+        "ask": "記録が作られることを確かめます。LAN側の `g0/0/1` をいったん `shutdown` して、すぐ `no shutdown` に戻し、`show logging` で見ましょう。",
+        "hint": "`interface g0/0/1` の中で2つを続けて打ち、`end` のあと `show logging` です。",
+        "answer": [
+          [
+            "R1",
+            "interface g0/0/1",
+            "shutdown",
+            "no shutdown",
+            "end",
+            "show logging"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "ran": "^show logging"
+          },
+          {
+            "on": "R1",
+            "show": "logging",
+            "has": "%LINK-3-UPDOWN: Interface GigabitEthernet0/0/1, changed state to up"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.50.10"
+            ]
+          }
+        ],
+        "done": "`%LINK-5-CHANGED` は人が止めた記録、`%LINK-3-UPDOWN` は口が上がった記録です。どちらも線の内側なので、`LOG1` にも届きます。使っている口で試すと通信が切れるので、本番では使っていない口を選びます。"
+      }
+    ]
+  }
+}

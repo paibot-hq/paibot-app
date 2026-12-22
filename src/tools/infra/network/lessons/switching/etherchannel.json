@@ -282,7 +282,7 @@
       ],
       "blocks": [
         {
-          "code": "SW1(config)#interface port-channel 1\nSW1(config-if)#switchport trunk native vlan 99\nSW1(config-if)#do show running-config | section l1$|net1/0/[78]\ninterface Port-channel1\n switchport trunk native vlan 99\n switchport mode trunk\ninterface GigabitEthernet1/0/7\n switchport trunk native vlan 99\n switchport mode trunk\n channel-group 1 mode active\ninterface GigabitEthernet1/0/8\n switchport trunk native vlan 99\n switchport mode trunk\n channel-group 1 mode active",
+          "code": "SW1(config)#interface port-channel 1\nSW1(config-if)#switchport trunk allowed vlan 10\nSW1(config-if)#do show running-config | section l1$|net1/0/[78]\ninterface Port-channel1\n switchport trunk allowed vlan 10\n switchport mode trunk\ninterface GigabitEthernet1/0/7\n switchport trunk allowed vlan 10\n switchport mode trunk\n channel-group 1 mode active\ninterface GigabitEthernet1/0/8\n switchport trunk allowed vlan 10\n switchport mode trunk\n channel-group 1 mode active",
           "lang": "shell",
           "caption": "束に1行打つと、中の2つの口にも同じ行が入る",
           "run": {
@@ -487,5 +487,6 @@
     "2本の線をただつなぐと、片方はスパニングツリーに止められる。束ねれば1つの口として扱われ、2本とも働く。",
     "LACPは、片側が `active` なら束になる。`passive` どうしと、片側だけの `on` は束にならない。",
     "`(P)` は働いている口、`(s)` は止められた口。モードと、口どうしの設定の違いを見比べる。L3の束では、`no switchport` が先、アドレスは束の口に付ける。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

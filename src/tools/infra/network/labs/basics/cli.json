@@ -161,10 +161,17 @@
               "> "
             ]
           ],
-          "check": {
-            "config": "R1",
-            "has": "^hostname R1$"
-          },
+          "check": [
+            {
+              "config": "R1",
+              "has": "^hostname R1$"
+            },
+            {
+              "on": "R1",
+              "show": "logging",
+              "not": "CONFIG_I"
+            }
+          ],
           "done": "名前が `R1` に戻りました。`Osaka` は、動いている間だけの設定だったのです。"
         },
         {
@@ -263,7 +270,7 @@
       },
       {
         "ask": "ここまでの設定を保存しましょう。",
-        "hint": "`end` で特権モードに戻り、`copy running-config startup-config` です。",
+        "hint": "`end` で特権モードに戻ります。`copy` のあとに、「どこから、どこへ」の順で2つの設定の名前を書きます。",
         "answer": [
           [
             "R1",

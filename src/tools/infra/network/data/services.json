@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`192.168.7.0/24` を配るプールがある。`192.168.7.1` から `192.168.7.30` までは手で付ける機器に使うので、配らないようにしたい。`R1` の設定モードで打つのは？",
       "choices": [
         "`ip dhcp excluded-address 192.168.7.30`",
@@ -38,7 +39,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "朝から1台だけつながらない `PC1` で、次のように出た。この表示から分かることは？",
       "blocks": [
         {
@@ -65,7 +67,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`PC1` は `R1` からアドレス `192.168.7.21` をもらい、`192.168.7.1` への `ping` は通る。しかし、`R1` の先にある `10.9.9.2` には届かない。`R1` と `10.9.9.2` の間は正しく動いていて、`R1` の設定は次のとおり。プール `LAN` に足して、`PC1` でもらい直すと直る行は？",
       "blocks": [
         {
@@ -115,7 +118,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`PC1` は `R1` の `g0/0/1`（`172.16.40.1`）につながり、DHCPサーバーは `R1` の `g0/0/0` の先にいる `10.1.0.2`。サーバーの設定と、行き帰りの道は正しい。`PC1` がアドレスをもらえるようにする `R1` の設定は？",
       "choices": [
         "`g0/0/0` で `ip helper-address 10.1.0.2`",
@@ -148,7 +152,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "支店の `R1`（`g0/0/1` が `192.168.20.1`、`g0/0/0` が `10.0.12.1`）は、パソコンの呼びかけを本社の `R2`（`10.0.12.2`）へ正しく取りついでいる。それでも支店のパソコンはアドレスをもらえない。`R2` は次のとおり。`R2` で打つと直るのは？",
       "blocks": [
         {
@@ -193,12 +198,274 @@
       }
     },
     {
+      "id": "services-006",
+      "item": "dns",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "会社のサイト `www.example.com` を、外の業者のサーバーへ移す。業者の説明は「向け先は `host77.example.net` です。アドレスは予告なく変わるので、番号は登録しないでください」。`www.example.com` に登録するレコードは？",
+      "choices": [
+        "A",
+        "PTR",
+        "CNAME",
+        "MX"
+      ],
+      "answerIndex": 2,
+      "explanation": "「本当の名前はあちら」と名前で指すのが CNAME です。番号が変わっても、業者が `host77.example.net` の A を直すだけで済みます。A は番号を書く札なので、変わるたびに開かなくなります。PTR は番号から名前を引く札、MX はメールの届け先です。"
+    },
+    {
+      "id": "services-007",
+      "item": "dns",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`PC1` から `cart.example.lan` が開かない。次の画面から分かることは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup cart.example.lan\nサーバー:  dns1.example.lan\nAddress:  192.168.20.53\n\n*** dns1.example.lan が cart.example.lan を見つけられません: Non-existent domain",
+          "lang": "shell",
+          "run": {
+            "topology": "store",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "DNSサーバーは答えていて、この名前の登録がないと言っている",
+        "`PC1` が、存在しないDNSサーバーに聞いている",
+        "途中のアクセスリストが、DNS の荷物を止めている",
+        "`cart.example.lan` のサーバーの、電源が切れている"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Non-existent domain` は、サーバーからの「その名前はない」という返事です。聞く相手がまちがっていたり、途中で止められていたりすると、返事がないので時間切れになります。電源が切れていても、登録があればアドレスは返ってきます。",
+      "check": {
+        "kind": "which",
+        "topology": "store",
+        "checks": [
+          [
+            {
+              "on": "PC1",
+              "show": "nslookup cart.example.lan",
+              "has": "Non-existent domain"
+            },
+            {
+              "on": "PC1",
+              "show": "nslookup www.example.lan",
+              "has": "Address: +192\\.168\\.20\\.81"
+            }
+          ],
+          {
+            "on": "PC1",
+            "show": "nslookup www.example.lan",
+            "has": "timed out"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.20.53"
+            ],
+            "ok": false
+          },
+          {
+            "on": "PC1",
+            "show": "nslookup cart.example.lan",
+            "has": "名前: +cart"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-008",
+      "item": "dns",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "アドレスを手で付けている `PC1` は、番号ならどこへでも届くが、名前では届かない。次の表示を見て、正しいDNSサーバーは `192.168.20.53` だと分かった。`PC1` で、これからずっと名前が使えるようにする命令は？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup www.example.lan\n…\nサーバー:  UnKnown\nAddress:  192.168.20.35\n…\n*** UnKnown への要求がタイムアウトしました\nC:\\Users\\student>ipconfig /all\n…\n   IPv4 アドレス . . . . . . . . . . . .: 192.168.20.10\n   サブネット マスク . . . . . . . . . .: 255.255.255.0\n   デフォルト ゲートウェイ . . . . . . .: 192.168.20.1\n   DNS サーバー. . . . . . . . . . . . . .: 192.168.20.35",
+          "lang": "shell",
+          "run": {
+            "topology": "store-old",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "`nslookup www.example.lan 192.168.20.53`",
+        "`ipconfig /flushdns`",
+        "`netsh interface ip set address \"イーサネット\" static 192.168.20.53 255.255.255.0 192.168.20.1`",
+        "`netsh interface ip set dns \"イーサネット\" static 192.168.20.53`"
+      ],
+      "answerIndex": 3,
+      "explanation": "聞く相手の設定を `set dns` で直します。`nslookup` の後ろにサーバーを書くと答えは返りますが、その1回だけで、設定は変わりません。`/flushdns` は覚えた答えを消すだけです。`set address` は `PC1` 自身のアドレスを変える命令で、DNSサーバーと同じ番号になってぶつかります。",
+      "check": {
+        "kind": "try",
+        "topology": "store-old",
+        "on": "PC1",
+        "mode": "exec",
+        "check": {
+          "on": "PC1",
+          "show": "ping www.example.lan",
+          "has": "192\\.168\\.20\\.81 からの応答: バイト数"
+        }
+      }
+    },
+    {
+      "id": "services-009",
+      "item": "dns",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "社内サイトは名前で開くのに、`example.lan` あてのメールだけがどこからも届かない。次の画面を見て、DNSサーバーに足すレコードは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup -type=mx example.lan\n…\nexample.lan MX preference = 10, mail exchanger = mx1.example.lan\nC:\\Users\\student>nslookup mx1.example.lan\n…\n*** dns1.example.lan が mx1.example.lan を見つけられません: Non-existent domain",
+          "lang": "shell",
+          "run": {
+            "topology": "store",
+            "on": "PC1",
+            "ignore": [
+              "[ \\t]+MX"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`example.lan` の MX",
+        "`mx1.example.lan` の A",
+        "`example.lan` の CNAME",
+        "`mx1.example.lan` の NS"
+      ],
+      "answerIndex": 1,
+      "explanation": "MX はもうあり、届け先は `mx1.example.lan` だと答えています。ところが、その名前の番号が引けないので、メールを送る側は接続先が分かりません。`mx1` の A を足せば直ります。`example.lan` には MX があるので、CNAME は一緒に付けられません。NS は、範囲を受け持つDNSサーバーを示す札です。",
+      "check": {
+        "kind": "which",
+        "topology": "store",
+        "checks": [
+          {
+            "on": "PC1",
+            "show": "nslookup -type=mx example.lan",
+            "not": "mail exchanger"
+          },
+          [
+            {
+              "on": "PC1",
+              "show": "nslookup -type=mx example.lan",
+              "has": "mail exchanger = mx1"
+            },
+            {
+              "on": "PC1",
+              "show": "nslookup mx1.example.lan",
+              "has": "Non-existent domain"
+            }
+          ],
+          {
+            "on": "PC1",
+            "show": "nslookup -type=cname example.lan",
+            "has": "canonical name"
+          },
+          {
+            "on": "PC1",
+            "show": "nslookup -type=ns example.lan",
+            "not": "nameserver = dns1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-010",
+      "item": "dns",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "Webサーバーを `192.168.20.80` から `192.168.20.81` へ引っ越した。`http://192.168.20.81` と `http://www.example.lan` は開くが、同じサーバーの `http://intra.example.lan` は、どのパソコンからも開かない。DNSサーバーは1台だけで、中身は次のとおり。直すのは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup www.example.lan\n…\n名前:    sv3.example.lan\nAddress:  192.168.20.81\nAliases:  www.example.lan\nC:\\Users\\student>nslookup intra.example.lan\n…\n名前:    intra.example.lan\nAddress:  192.168.20.80",
+          "lang": "shell",
+          "run": {
+            "topology": "store",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "`sv3.example.lan` の A を `192.168.20.80` に直す",
+        "各パソコンで `ipconfig /flushdns` を打つ",
+        "`www.example.lan` の CNAME を `intra.example.lan` に向ける",
+        "`intra.example.lan` の A を `192.168.20.81` に直す"
+      ],
+      "answerIndex": 3,
+      "explanation": "`intra` は別名ではなく、自分の A を持っています。引っ越しのときに `sv3` の A だけが直され、`intra` には古い番号が残りました。`nslookup` はサーバーに直接聞いているので、パソコンが覚えた答えを消しても変わりません。`sv3` を戻したり、`www` を `intra` に向けたりすると、開いている `www` まで開かなくなります。",
+      "check": {
+        "kind": "which",
+        "topology": "store",
+        "checks": [
+          {
+            "tcp": [
+              "PC1",
+              "192.168.20.80",
+              80
+            ]
+          },
+          {
+            "on": "PC1",
+            "show": "ipconfig /flushdns ; nslookup intra.example.lan",
+            "has": "Address: +192\\.168\\.20\\.81"
+          },
+          {
+            "tcp": [
+              "PC1",
+              "intra.example.lan",
+              80
+            ]
+          },
+          [
+            {
+              "tcp": [
+                "PC1",
+                "intra.example.lan",
+                80
+              ],
+              "ok": false
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.20.81",
+                80
+              ]
+            },
+            {
+              "tcp": [
+                "PC1",
+                "www.example.lan",
+                80
+              ]
+            },
+            {
+              "on": "PC1",
+              "show": "nslookup intra.example.lan",
+              "has": "Address: +192\\.168\\.20\\.80"
+            }
+          ]
+        ]
+      }
+    },
+    {
       "id": "services-011",
       "item": "nat",
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の変換の表が次のとおり。`172.16.5.20` のパソコンの通信は、外のサーバーからは、どの相手から来たように見える？",
       "blocks": [
         {
@@ -282,7 +549,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` は `g0/0/1` が `ip nat inside`、`g0/0/0` が `ip nat outside`。アクセスリスト `1` は、内側の `172.16.5.0/24` を選んでいる。内側の全員で、`g0/0/0` に付いた1つのアドレスを分け合って外へ出るには、どの行を足す？",
       "choices": [
         "`ip nat inside source static 172.16.5.10 198.51.100.2`",
@@ -330,7 +598,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`172.16.5.10` のパソコンは外のページを開けるのに、`172.16.5.20` のパソコンは開けない。どちらもゲートウェイは `R1` で、`R1` には正しく届いている。`R1` の設定は次のとおり。`R1` に足すと直る行は？",
       "blocks": [
         {
@@ -374,7 +643,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` は `g0/0/1` の先に社員のパソコン、`g0/0/0` の先に接続業者がいる。`access-list 1` と PAT の行は正しいのに、だれも外へ出られず、変換の表は空のまま。次の表示から分かる原因は？",
       "blocks": [
         {
@@ -433,7 +703,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "内側の3台のうち、先に使い始めた2台は外へ出られ、3台目の `172.16.5.30` だけが出られない。2台が使い終わるのを待たず、3台とも同時に出られるようにするには、どうする？ 使える外のアドレスはプールの2個だけ。",
       "blocks": [
         {

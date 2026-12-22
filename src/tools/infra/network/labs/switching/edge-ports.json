@@ -1,0 +1,383 @@
+{
+  "topologies": {
+    "floor": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24"
+        },
+        "PH1": {
+          "kind": "phone",
+          "at": [
+            0,
+            1
+          ],
+          "ip": "192.168.30.11/24",
+          "poe": 7,
+          "label": "電話機"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname OFFICE\nvlan 20\nname SERVERS\nvlan 30\nname VOICE\nvlan 40\nname AP\ninterface vlan 40\nip address 192.168.40.1 255.255.255.0\nno shutdown"
+        },
+        "AP1": {
+          "kind": "ap",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.40.11/24",
+          "poe": 25.5,
+          "label": "AP1"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip": "192.168.20.100/24",
+          "locked": true,
+          "label": "仮想化サーバー"
+        },
+        "PRN1": {
+          "kind": "server",
+          "at": [
+            2,
+            0
+          ],
+          "ip": "192.168.10.50/24",
+          "tcp": [
+            9100
+          ],
+          "locked": true,
+          "label": "プリンター"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PH1 - SW1 g1/0/2",
+        "AP1 - SW1 g1/0/3",
+        "SW1 g1/0/4 - SRV1",
+        "SW1 g1/0/5 - PRN1"
+      ]
+    }
+  },
+  "demos": {
+    "phone": {
+      "title": "電話機の口に、2つのVLANを書く",
+      "intro": "事務所のデータはVLAN 10、声はVLAN 30と決めました。電話機がどの口に挿さっているかは、まだ分かっていません。パソコンは、あとで電話機のうしろにつなぎます。",
+      "topology": "floor",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` で、隣の機器を知らせ合いの記録（CDP）から探し、電話機がどの口にいるかを見つけましょう。",
+          "hint": "`enable` のあと、`show cdp neighbors` です。`Platform` が `IP Phone` の行を見ます。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "show cdp neighbors"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^show (cdp|power inline)"
+          },
+          "done": "`IP Phone` は `Gig 1/0/2`、つまり `g1/0/2` にいます。"
+        },
+        {
+          "ask": "その口をアクセスポートに固定して、データはVLAN `10`、声はVLAN `30` に入るようにしましょう。",
+          "hint": "`interface g1/0/2` で、`switchport mode access`、`switchport access vlan 10`、`switchport voice vlan 30` の3行です。",
+          "answer": [
+            [
+              "SW1",
+              "configure terminal",
+              "interface g1/0/2",
+              "switchport mode access",
+              "switchport access vlan 10",
+              "switchport voice vlan 30"
+            ]
+          ],
+          "check": [
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/2 switchport",
+              "has": "Access Mode VLAN: 10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/2 switchport",
+              "has": "Voice VLAN: 30 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/2 switchport",
+              "has": "Administrative Mode: static access"
+            }
+          ],
+          "done": "2つのVLANが、1つの口に載りました。"
+        },
+        {
+          "ask": "VLANの一覧で、`Gi1/0/2` がどの行に出ているかを見ましょう。",
+          "hint": "`end` のあと、`show vlan brief` です。",
+          "answer": [
+            [
+              "SW1",
+              "end",
+              "show vlan brief"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^show (vlan|interfaces)"
+          },
+          "done": "`10` と `30` の両方の行に `Gi1/0/2` がいます。"
+        }
+      ]
+    },
+    "server": {
+      "title": "仮想化したサーバーの口を作る",
+      "intro": "`g1/0/4` のサーバーの中では、VLAN 10とVLAN 20の仮想マシンが動いています。",
+      "topology": "floor",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`g1/0/4` をトランクに固定し、許可するVLANを `10` と `20` だけにして、DTPのやりとりも止めましょう。",
+          "hint": "`switchport mode trunk`、`switchport trunk allowed vlan 10,20`、`switchport nonegotiate` の3行です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "interface g1/0/4",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20",
+              "switchport nonegotiate"
+            ]
+          ],
+          "check": [
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/4",
+              "has": "^switchport nonegotiate$"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces trunk",
+              "has": "^Gi1/0/4 +10,20$"
+            }
+          ],
+          "done": "必要な2つのVLANだけが通る、固定のトランクになりました。"
+        },
+        {
+          "ask": "サーバーが起動したらすぐ使えるように、トランクでも効くPortFastを付けましょう。",
+          "hint": "`spanning-tree portfast` の後ろに、もう1語足します。",
+          "answer": [
+            [
+              "SW1",
+              "spanning-tree portfast trunk"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "show": "spanning-tree interface g1/0/4",
+            "has": "Edge"
+          },
+          "done": "`Edge` が付きました。警告が出るのは、スイッチへの口に付けると危ないからです。相手がサーバーなので、このまま使います。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "新しい事務所の口を仕上げる",
+    "intro": "1台のスイッチ `SW1` に、パソコン（`g1/0/1`）、電話機（`g1/0/2`）、天井のAP（`g1/0/3`）、仮想化したサーバー（`g1/0/4`）、プリンター（`g1/0/5`）をつなぎました。VLANは、事務所が10、サーバーが20、声が30、AP自身が40です。APの口だけは前の担当者が設定したそうですが、APが動いていません。",
+    "topology": "floor",
+    "start": "SW1",
+    "setup": {
+      "SW1": "interface g1/0/3\nswitchport mode trunk\nswitchport trunk allowed vlan 10,40\npower inline never"
+    },
+    "tasks": [
+      {
+        "ask": "パソコンの `g1/0/1` とプリンターの `g1/0/5` を、VLAN `10` のアクセスポートにして、つないだらすぐ使えるようにしましょう。",
+        "hint": "離れた口は `interface range g1/0/1 , g1/0/5` でまとめて入れます。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "configure terminal",
+            "interface range g1/0/1 , g1/0/5",
+            "switchport mode access",
+            "switchport access vlan 10",
+            "spanning-tree portfast"
+          ]
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "192.168.10.50",
+              9100
+            ]
+          },
+          {
+            "on": "SW1",
+            "show": "spanning-tree interface g1/0/1",
+            "has": "Edge"
+          },
+          {
+            "on": "SW1",
+            "show": "spanning-tree interface g1/0/5",
+            "has": "Edge"
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/1 switchport",
+            "has": "Administrative Mode: static access"
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/5 switchport",
+            "has": "Administrative Mode: static access"
+          }
+        ],
+        "done": "パソコンから、プリンターに印刷を送れるようになりました。"
+      },
+      {
+        "ask": "電話機の `g1/0/2` は、パソコンのデータをVLAN `10`、声をVLAN `30` に入れます。アクセスポートに固定し、PortFastも付けましょう。",
+        "hint": "1つ前の口の型に、`switchport voice vlan` の行を足します。",
+        "answer": [
+          [
+            "SW1",
+            "interface g1/0/2",
+            "switchport mode access",
+            "switchport access vlan 10",
+            "switchport voice vlan 30",
+            "spanning-tree portfast"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/2 switchport",
+            "has": "Access Mode VLAN: 10 "
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/2 switchport",
+            "has": "Voice VLAN: 30 "
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/2 switchport",
+            "has": "Administrative Mode: static access"
+          },
+          {
+            "on": "SW1",
+            "show": "spanning-tree interface g1/0/2",
+            "has": "Edge"
+          }
+        ],
+        "done": "電話機の口ができました。"
+      },
+      {
+        "ask": "天井のAPは、ランプもついていません。`SW1` で、口ごとの給電の様子を見ましょう。",
+        "hint": "`end` のあと、`show power inline` です。",
+        "answer": [
+          [
+            "SW1",
+            "end",
+            "show power inline"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "^show (power inline|running-config)"
+        },
+        "done": "`Gi1/0/3` の `Admin` が `never` です。これでは電気が送られません。"
+      },
+      {
+        "ask": "`g1/0/3` から、APに電気を送れるようにしましょう。",
+        "hint": "`never` の代わりに、相手を確かめて送る、はじめの値に戻します。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/3",
+            "power inline auto"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "power inline",
+          "has": "^Gi1/0/3 +(auto|static) +on "
+        },
+        "done": "`25.5` ワットの給電が始まり、APが起動しました。"
+      },
+      {
+        "ask": "ところが、APの `192.168.40.11` へ届きません。APは、自分あてのデータをタグなしでやりとりします。`g1/0/3` のトランクで、タグなしのデータがVLAN `40` に入るようにしましょう。",
+        "hint": "タグなしのデータが入るのは、ネイティブVLANです。",
+        "answer": [
+          [
+            "SW1",
+            "switchport trunk native vlan 40"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "SW1",
+              "192.168.40.11"
+            ]
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/3 .*trunking +40$"
+          }
+        ],
+        "done": "`SW1` からAPへ届くようになりました。ネイティブVLANがはじめの `1` のままだったのが、原因です。"
+      },
+      {
+        "ask": "最後に、サーバーの `g1/0/4` です。VLAN `10` と `20` だけを通すトランクに固定し、トランクでも効くPortFastを付けましょう。",
+        "hint": "`switchport mode trunk`、許可の行、`spanning-tree portfast trunk` の3行です。`nonegotiate` を足してもかまいません。",
+        "answer": [
+          [
+            "SW1",
+            "interface g1/0/4",
+            "switchport mode trunk",
+            "switchport trunk allowed vlan 10,20",
+            "spanning-tree portfast trunk"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/4 +10,20$"
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/4 switchport",
+            "has": "Administrative Mode: trunk"
+          },
+          {
+            "on": "SW1",
+            "show": "spanning-tree interface g1/0/4",
+            "has": "Edge"
+          }
+        ],
+        "done": "5つの機器が、それぞれの型でつながりました。"
+      }
+    ]
+  }
+}

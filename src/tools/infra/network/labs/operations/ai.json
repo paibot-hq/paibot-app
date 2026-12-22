@@ -1,0 +1,144 @@
+{
+  "topologies": {
+    "desk": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "label": "受付",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.2.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "SV1": {
+          "kind": "server",
+          "label": "サーバー",
+          "at": [
+            2,
+            0
+          ],
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1",
+          "tcp": [
+            23,
+            80,
+            443
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - SV1"
+      ]
+    }
+  },
+  "demos": {
+    "check-answer": {
+      "title": "AIの答えを試す",
+      "intro": "受付のパソコン（`PC1`）から、サーバー（`192.168.2.10`）への Telnet だけを止めたい、という頼みでした。サーバーでは、Telnet と社内のページ（HTTP と HTTPS）が動いています。",
+      "topology": "desk",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "まず、AIの答えの4行を、そのまま `R1` に入れましょう。拡張アクセスリスト `NO-TELNET` に `deny tcp any host 192.168.2.10 eq 23` を書き、`g0/0/1` の `in` に付けます。",
+          "hint": "`enable`、`configure terminal` のあと、4行を上から順に打ちます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "ip access-list extended NO-TELNET",
+              "deny tcp any host 192.168.2.10 eq 23",
+              "interface g0/0/1",
+              "ip access-group NO-TELNET in"
+            ]
+          ],
+          "check": [
+            {
+              "tcp": [
+                "PC1",
+                "192.168.2.10",
+                23
+              ],
+              "ok": false
+            },
+            {
+              "config": "R1",
+              "in": "interface GigabitEthernet0/0/1",
+              "has": "ip access-group NO-TELNET in"
+            }
+          ],
+          "done": "エラーは1つも出ず、Telnet は止まりました。頼みどおりに見えます。"
+        },
+        {
+          "ask": "止めてはいけないほうも試します。`PC1` で `curl http://192.168.2.10` を打って、社内のページが開くか見ましょう。",
+          "hint": "上の「受付」を押して画面を切り替えてから打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "curl http://192.168.2.10"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^curl .*192\\.168\\.2\\.10"
+          },
+          "done": "ページも開きません。アクセスリストの最後には、書いていなくても「残りは全部断る」があるからです。AIの答えには、残りを通す1行が抜けていました。"
+        },
+        {
+          "ask": "`NO-TELNET` に1行足して、Telnet は止めたまま、ほかの通信は全部通るようにしましょう。",
+          "hint": "アクセスリストの中に入り直し、`permit` で、IPの通信を「どこからでも、どこへでも」通します。",
+          "answer": [
+            [
+              "R1",
+              "ip access-list extended NO-TELNET",
+              "permit ip any any"
+            ]
+          ],
+          "check": [
+            {
+              "tcp": [
+                "PC1",
+                "192.168.2.10",
+                80
+              ]
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.2.10",
+                443
+              ]
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.2.10"
+              ]
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.2.10",
+                23
+              ],
+              "ok": false
+            }
+          ],
+          "done": "ページは開き、Telnet だけが止まりました。止まるほうと通るほうの両方を試したから、抜けに気づけたのです。"
+        }
+      ]
+    }
+  }
+}

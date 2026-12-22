@@ -1,0 +1,553 @@
+{
+  "hook": {
+    "title": "「ネットが見られません」。電話を切ったあと、最初の1手は？",
+    "lead": [
+      "月曜の朝、電話が鳴りました。「社内のページが開かないんです」。わかっているのは、それだけです。線が抜けたのか、設定が変わったのか、サーバーが止まったのか。候補は何十もあります。",
+      "あてずっぽうに設定をいじると、直らないうえに、どこを変えたのかも分からなくなります。上手な人が速いのは、ひらめくからではありません。1回確かめるたびに、候補が半分になる順番を知っているからです。これまでに習った命令を、その順番に並べてみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "「つながらない」を、「どこまで届くか」に言い直す",
+      "paragraphs": [
+        "はじめに、困っているパソコンから近い順に `ping` を打ちます。自分のゲートウェイ、遠くのサーバーのアドレス、最後にサーバーの名前です。どこで返事が途切れるかで、調べる場所が決まります。",
+        "この表のとおり、名前だけがだめなら、線も道も生きています。逆に、ゲートウェイに届かないうちは、サーバーの設定を見ても意味がありません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`ping` の相手",
+              "返事があれば分かること"
+            ],
+            [
+              "自分のゲートウェイ",
+              "線・VLAN・自分のアドレスは正しい"
+            ],
+            [
+              "遠くのサーバーのアドレス",
+              "行きと帰りの経路がある"
+            ],
+            [
+              "サーバーの名前",
+              "DNSも答えている"
+            ]
+          ],
+          "caption": "近い順に打ち、はじめて途切れた所を調べる"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`PC1` から、ゲートウェイへもサーバーの `192.168.20.53` へも `ping` が通る。`www.example.lan` だけが「見つかりません」になる。次に調べるのは？",
+        "choices": [
+          "`PC1` の線",
+          "名前を引く相手（DNSサーバー）",
+          "ルーターの経路"
+        ],
+        "answer": "名前を引く相手（DNSサーバー）",
+        "why": "アドレスで届いているので、線と経路は働いています。残っているのは、名前をアドレスに直すところです。"
+      }
+    },
+    {
+      "heading": "下から順に、1段ずつ合格にする",
+      "paragraphs": [
+        "ゲートウェイにも届かないときは、いちばん下から見ます。線と口は上がっているか、VLAN は合っているか、アドレスは付いているか。1段が合格してから、次の段へ進みます。",
+        "この `R1` では、`g0/0/0` の左が `administratively down` です。これは故障ではなく、だれかが `shutdown` で止めている印です。線が抜けているときは、`down` とだけ出ます。",
+        "下の段がだめなら、上の段は全部だめに見えます。経路が消える、ネイバーがいなくなる、ページが開かない、の3つとも、口が1つ止まっただけで起きます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip interface brief | exclude unassigned\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   10.0.12.1       YES manual administratively down down\nGigabitEthernet0/0/1.10 192.168.10.1    YES manual up                    up",
+          "lang": "shell",
+          "caption": "`unassigned`（アドレスなし）の行は除いてある",
+          "run": {
+            "topology": "hq",
+            "setup": {
+              "R1": "interface g0/0/0\nshutdown"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "operations/troubleshooting:layers",
+        "spec": "ping が通らない PC1 のために、R1 の口の状態を見て、止まっている口を起こす。"
+      },
+      "quick": {
+        "q": "`show ip interface brief` で、ある口が `up` と `down`（右の `Protocol` だけ `down`）になっていた。どう読む？",
+        "choices": [
+          "だれかが `shutdown` を打った",
+          "線がどこにも挿さっていない",
+          "信号は来ているが、相手とデータの話が合っていない"
+        ],
+        "answer": "信号は来ているが、相手とデータの話が合っていない",
+        "why": "左の `Status` は信号、右の `Protocol` はその上のデータのやりとりです。`shutdown` なら `administratively down`、線がなければ両方 `down` になります。"
+      }
+    },
+    {
+      "heading": "最後に返事をした機器の、その先を見る",
+      "paragraphs": [
+        "ゲートウェイには届くのに、遠くへ届かない。こんなときは `tracert` です。通ったルーターが1台ずつ返事をするので、どこまで行けたかが見えます。",
+        "ここでは、1台めの `R1` だけが答え、その先は `*` が続いています。`R1` までは往復できました。けれど、その先の `R2` に行けなかったのか、`R2` からの返事が帰れなかったのかは、この結果だけでは決まりません。",
+        "「止まった場所の手前か、その次」と範囲をしぼって、次の確かめへ進みます。"
+      ],
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>tracert 192.168.20.53\n192.168.20.53 へのルートをトレースしています。経由するホップ数は最大 30 です\n  1    <1 ms    <1 ms    <1 ms  192.168.10.1\n  2     *        *        *     要求がタイムアウトしました。\n  3     *        *        *     要求がタイムアウトしました。\n…",
+          "lang": "shell",
+          "caption": "`PC1` から、サーバーへの通り道をたどる",
+          "run": {
+            "topology": "hq",
+            "setup": {
+              "R1": "router ospf 1\nno network 192.168.10.0 0.0.0.255 area 0"
+            },
+            "on": "PC1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`tracert` の1行めと2行めにはルーターのアドレスが出て、3行めから `*` が続いた。まず調べる範囲は？",
+        "choices": [
+          "2台めのルーターと、その次の機器",
+          "1台めのルーターだけ",
+          "自分のパソコンの線"
+        ],
+        "answer": "2台めのルーターと、その次の機器",
+        "why": "2台めまでは往復できています。その先への道か、その先からの帰り道のどちらかで切れています。"
+      }
+    },
+    {
+      "heading": "ルーターから試すなら、出どころをパソコン側にする",
+      "paragraphs": [
+        "`R1` に入って `ping` を打つと、サーバーから返事が来ました。では `R1` から先は無事でしょうか。まだ決められません。ルーターが打つ `ping` の差出人は、出ていく口の `10.0.12.1` になるからです。",
+        "`source` を付けて、差出人をパソコン側の `192.168.10.1` に変えると、結果がひっくり返りました。`R2` は `10.0.12.0/30` への帰り道は知っていて、`192.168.10.0/24` への帰り道は知らないのです。",
+        "このように条件を付けて打つ `ping` を「拡張ping」といいます。パソコンの前まで行かなくても、パソコンに近い立場で試せます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#ping 192.168.20.53\n…\n.!!!!\nSuccess rate is 80 percent (4/5), round-trip min/avg/max = 1/1/3 ms\nR1#ping 192.168.20.53 source 192.168.10.1\n…\nPacket sent with a source address of 192.168.10.1\n.....\nSuccess rate is 0 percent (0/5)",
+          "lang": "shell",
+          "caption": "1回めの先頭の `.` は、相手のMACアドレスを調べている間の1つで、故障ではない",
+          "run": {
+            "topology": "hq",
+            "setup": {
+              "R1": "router ospf 1\nno network 192.168.10.0 0.0.0.255 area 0"
+            },
+            "ignore": [
+              "min/avg/max = .*$"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "operations/troubleshooting:source",
+        "spec": "R1 の ping は成功するのに PC1 からは届かない場面で、source を付けた ping で帰り道の不足を見つけ、R2 に道を足す。"
+      },
+      "quick": {
+        "q": "`R1` からの `ping` は成功、`source` にLAN側の口を付けると失敗した。疑うのは？",
+        "choices": [
+          "`R1` に、サーバーへの行きの道がない",
+          "相手の側に、LANへの帰り道がない",
+          "サーバーの電源が切れている"
+        ],
+        "answer": "相手の側に、LANへの帰り道がない",
+        "why": "行きの道とサーバーは、1回めの成功で確かめられています。変わったのは差出人だけなので、差出人への帰り道が残ります。"
+      }
+    },
+    {
+      "heading": "`ping` は通るのに、ページが開かない",
+      "paragraphs": [
+        "`ping` が確かめるのは、相手の機器に届くところまでです。ページを見るには、さらにサーバーの80番のポートが開いていて、途中でだれも止めていないことが要ります。",
+        "失敗のしかたを見分けてください。`refused` は、相手が「そのポートは閉まっています」と断った印です。届いてはいるので、サーバーの中を調べます。`timed out` はだれの返事も来ない形で、途中のアクセスリストが捨てている疑いがあります。",
+        "`R2` のアクセスリストを見ると、`deny` の行の後ろに当たった数が付いていました。捨てた犯人が、自分で数えていたわけです。"
+      ],
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>curl http://192.168.20.53\ncurl: (28) Failed to connect to 192.168.20.53 port 80: Connection timed out\nR2#show ip access-lists\nExtended IP access list EDGE\n    10 deny tcp any host 192.168.20.53 eq www (1 match)\n    20 permit ip any any (4 matches)",
+          "lang": "shell",
+          "caption": "当たった数は、試した回数で変わる",
+          "run": {
+            "topology": "hq",
+            "setup": {
+              "R2": "ip access-list extended EDGE\n10 deny tcp any host 192.168.20.53 eq www\n20 permit ip any any\ninterface g0/0/0\nip access-group EDGE in"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.20.53"
+              ]
+            ],
+            "on": "PC1",
+            "ignore": [
+              "\\(\\d+ match(es)?\\)"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ping` は通る。ブラウザの代わりに `curl` を打つと、すぐに `Connection refused` と出た。いちばんありそうなのは？",
+        "choices": [
+          "サーバーで、そのポートの受け付けが動いていない",
+          "途中のルーターに経路がない",
+          "`PC1` のゲートウェイがまちがっている"
+        ],
+        "answer": "サーバーで、そのポートの受け付けが動いていない",
+        "why": "断りの返事が帰ってきているので、行きも帰りも道はあります。サーバーのプログラムが止まっているか、別のポートで動いています。"
+      }
+    },
+    {
+      "heading": "いつから？ ログに聞く",
+      "paragraphs": [
+        "「朝から」と言われたら、機器のログで時刻を確かめます。`show logging` を打つと、口が落ちた、ネイバーが消えた、設定が変えられた、といった出来事が古い順に並んでいます。",
+        "この例では、`R1` の口が落ち、続けて OSPF のネイバーが消えています。同じ時刻に起きた2つは、別々の故障ではありません。いちばん先に書かれたものが、もとの出来事です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "時刻",
+              "記録の名前",
+              "内容（要点）"
+            ],
+            [
+              "`00:10:12`",
+              "`%LINK-3-UPDOWN`",
+              "`GigabitEthernet0/0/0` が `down` に変わった"
+            ],
+            [
+              "`00:10:12`",
+              "`%LINEPROTO-5-UPDOWN`",
+              "その口の、データのやりとりも `down`"
+            ],
+            [
+              "`00:10:12`",
+              "`%OSPF-5-ADJCHG`",
+              "ネイバー `2.2.2.2` が `FULL` から `DOWN`"
+            ]
+          ],
+          "caption": "`R1` の `show logging` に並んだ3行を、列に分けたもの。上ほど先に書かれた"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ログに、口が `down` になった行と、その直後に OSPF のネイバーが `DOWN` になった行がある。先に調べるのは？",
+        "choices": [
+          "OSPF のエリア番号",
+          "サーバーのログ",
+          "落ちた口と、その線"
+        ],
+        "answer": "落ちた口と、その線",
+        "why": "口が落ちれば、その先のネイバーは必ず消えます。線を直せば、2つともまとめて戻ります。"
+      }
+    },
+    {
+      "heading": "それでも決まらなければ、流れているデータを見る",
+      "paragraphs": [
+        "設定を見ても決まらないときは、線を流れるデータそのものを記録します。これを「パケットキャプチャ」といい、パソコンなら Wireshark のようなソフトで取れます。1行が1つのパケットです。",
+        "ここでは、`PC1` が「つなぎたい」（`SYN`）を3回送り、返事が1つもありません。間隔が1秒、2秒とのびるのは、`PC1` があきらめずに送り直しているからです。相手が元気なら、すぐ次の行に `SYN, ACK` が見えるはずです。",
+        "同じ記録をサーバーの側でも取れば、決着がつきます。向こうにも `SYN` が着いていれば帰り道、着いていなければ行きの途中です。"
+      ],
+      "blocks": [
+        {
+          "code": "秒    送り手         宛先           中身\n0.00  192.168.10.21  192.168.20.53  TCP 51200 → 80 [SYN]\n1.01  192.168.10.21  192.168.20.53  TCP 51200 → 80 [SYN] 再送\n3.02  192.168.10.21  192.168.20.53  TCP 51200 → 80 [SYN] 再送",
+          "lang": "text",
+          "caption": "`PC1` で取った記録の例。列はしぼってある"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`PC1` の側で取ると `SYN` が3つ出ている。サーバーの側で取ると、`SYN` が1つも来ていない。分かることは？",
+        "choices": [
+          "サーバーが断った",
+          "`SYN` は、行きの途中で消えた",
+          "返事だけが、帰りの途中で消えた"
+        ],
+        "answer": "`SYN` は、行きの途中で消えた",
+        "why": "出たのに着いていないので、消えたのは行きの途中です。サーバーが断ったなら、サーバー側に `SYN` と断りの返事が両方見えます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "切り分けの順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1段ずつ合格にする」は、正確には、ネットワークの階層を下から順に確かめる進め方で、ボトムアップといいます。上の段は下の段の上に乗っているので、下が合格するまで上の結果は当てになりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "段",
+              "見る命令",
+              "よくある原因"
+            ],
+            [
+              "線と口",
+              "`show ip interface brief`、`show interfaces status`",
+              "抜けた線、`shutdown`、`err-disabled`"
+            ],
+            [
+              "VLAN",
+              "`show vlan brief`、`show interfaces trunk`",
+              "口の番号ちがい、トランクで許可していない"
+            ],
+            [
+              "アドレス",
+              "`ipconfig`、`show ip interface brief`",
+              "`169.254` の番号、マスクやゲートウェイのまちがい"
+            ],
+            [
+              "経路",
+              "`show ip route`、`show ip ospf neighbor`",
+              "帰り道がない、ネイバーが消えた"
+            ],
+            [
+              "アプリ",
+              "`nslookup`、`curl`、`show ip access-lists`",
+              "名前の登録ちがい、`deny` の行"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "いつも一番下から始めなくてもかまいません。遠くへの `ping` が通ったなら、そこから下の段は一度に全部合格です。まず真ん中を試して、通れば上、だめなら下へ進むのがいちばん速く、これを分割統治といいます。",
+        "取り違えやすい点：思いついた所を何か所もまとめて変えると、どれが効いたのか分からず、元にも戻せません。変えるのは一度に1か所。直らなければ、すぐ元に戻してから次を試します。",
+        "直ったあとに、することが3つあります。困っていた人と同じ操作で確かめる。設定を保存する。何が原因で、どこをどう変えたかを書き残す。ここまでやって、はじめて「直った」です。"
+      ]
+    },
+    {
+      "heading": "拡張ping",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `source` は、正確には、送信元のアドレスを指定する拡張pingの1項目です。`ping` とだけ打つと、1つずつ質問されます。角かっこの中は既定の値で、変えなくてよい所は Enter を押します。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#ping\nProtocol [ip]:\nTarget IP address: 192.168.20.53\nRepeat count [5]:\nDatagram size [100]: 1400\nTimeout in seconds [2]:\nExtended commands [n]: y\nSource address or interface: 192.168.10.1\nType of service [0]:\nSet DF bit in IP header? [no]:\nValidate reply data? [no]:\nData pattern [0x0000ABCD]:\nLoose, Strict, Record, Timestamp, Verbose[none]:\nSweep range of sizes [n]:\nType escape sequence to abort.\nSending 5, 1400-byte ICMP Echos to 192.168.20.53, timeout is 2 seconds:\nPacket sent with a source address of 192.168.10.1\n.!!!!\nSuccess rate is 80 percent (4/5), round-trip min/avg/max = 1/1/3 ms",
+          "lang": "shell",
+          "caption": "LAN側の差出人で、1400バイトを送る。質問の数と並びは、版によって少し違う",
+          "run": {
+            "topology": "hq",
+            "ignore": [
+              "min/avg/max = .*$"
+            ]
+          }
+        },
+        {
+          "table": [
+            [
+              "記号",
+              "意味"
+            ],
+            [
+              "`!`",
+              "返事が来た"
+            ],
+            [
+              "`.`",
+              "2秒待っても返事がない"
+            ],
+            [
+              "`U`",
+              "途中の機器が「宛先に届けられない」と返した"
+            ],
+            [
+              "`M`",
+              "大きすぎて、分割しないと通せない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "最初の1つだけが `.` で残りが `!` のときは、たいてい故障ではありません。相手のMACアドレスを ARP で調べている間に、1つめが時間切れになっただけです。もう一度打てば、全部 `!` になります。",
+        "1行で書くなら `ping 192.168.20.53 source g0/0/1.10 repeat 100` のように、オプションを後ろに並べます。`source` には、アドレスの代わりに口の名前も書けます。",
+        "発展：小さな `ping` は通るのに、大きなファイルだけが途中で止まるときは、大きさを1500バイトにして「分割しない」（DF ビット）を `yes` にして送ります。`M` が返れば、途中に小さいパケットしか通せない所があります。"
+      ]
+    },
+    {
+      "heading": "traceroute のしくみ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「通ったルーターが1台ずつ返事をする」は、正確には、パケットの寿命（TTL）を使っています。ルーターは TTL を1つ減らし、0になったら捨てて「時間切れ」のICMPを送り主に返します。TTL を1、2、3と増やして送れば、近い順に返事が集まります。",
+        "Windows の `tracert` は ICMP の問い合わせを、IOS の `traceroute` は UDP を送ります。だから、途中のアクセスリストしだいで、片方だけが最後まで届くことがあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "表示",
+              "読み方"
+            ],
+            [
+              "アドレスが出た",
+              "そこまでは往復できた"
+            ],
+            [
+              "`*` が途中に1行だけ",
+              "返事をしない設定の機器。後ろが続けば問題ない"
+            ],
+            [
+              "`*` がずっと続く",
+              "その先へ行けないか、返事が帰れない"
+            ],
+            [
+              "`!H`（tracert では「到達できません」）",
+              "そのルーターが、宛先へ送る道を持っていない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`*` が出た機器が故障しているとはかぎりません。答えない設定にしてある機器や、忙しいときは返事を後回しにする機器もあります。後ろの行に続きがあるかで判断します。",
+        "IOS で止まらなくなったら `Ctrl+Shift+6` で打ち切ります。Windows では `Ctrl+C` です。"
+      ]
+    },
+    {
+      "heading": "パケットキャプチャの取り方と読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「データそのものを記録する」は、正確には、口を通るフレームを写しとって、時刻と中身を並べることです。パソコンの上で取るほか、IOS XE のルーターは自分の口を通るものを記録できます。この例では `CAP` が記録の名前です。"
+      ],
+      "blocks": [
+        {
+          "code": "monitor capture CAP interface GigabitEthernet0/0/0 both\nmonitor capture CAP match ipv4 protocol tcp any any\nmonitor capture CAP start\nmonitor capture CAP stop\nshow monitor capture CAP buffer brief\nno monitor capture CAP",
+          "lang": "text",
+          "caption": "特権モードで1行ずつ打つ。場所、条件、開始、停止、表示、後片付け"
+        },
+        {
+          "table": [
+            [
+              "見えたもの",
+              "読み方"
+            ],
+            [
+              "ARP の問い合わせばかりで返事がない",
+              "相手が同じ VLAN にいないか、止まっている"
+            ],
+            [
+              "DHCP の Discover だけがくり返す",
+              "DHCPサーバーに届いていないか、返事が戻らない"
+            ],
+            [
+              "`SYN` だけがくり返す",
+              "途中で捨てられているか、帰り道がない"
+            ],
+            [
+              "`SYN` のすぐあとに `RST`",
+              "相手には届いたが、そのポートは閉まっている"
+            ],
+            [
+              "`SYN`、`SYN, ACK`、`ACK`",
+              "TCPはつながった。調べるのはアプリの中身"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "どこで取ったかを必ず書き残します。同じ通信でも、NAT の内側と外側では送り手のアドレスが違って見えます。行きだけが見える場所、帰りだけが見える場所もあります。",
+        "取り違えやすい点：スイッチにつないだパソコンで取っても、ほかの人どうしの通信は見えません。スイッチは、宛先のいる口にしか出さないからです。ほかの口の通信を見るには、その機器で取るか、スイッチで通信を写し出す設定（ポートミラーリング）をします。",
+        "記録には、だれがどこを見たかや、暗号化していないパスワードまで入ります。取ってよいかを管理する人に確かめ、必要な相手だけに条件でしぼり、使い終えたら消します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "1台だけが `169.254`",
+      "prompt": "同じ `SW1` につながる席のうち、`PC1` だけがアドレスをもらえず `169.254` になった。隣の席は問題ない。どこから見るか。",
+      "steps": [
+        "隣は動いているので、`R1` の DHCP と、`SW1` から先のトランクは合格です。残るのは、`PC1` の線と、挿している口だけです。",
+        "まず `show interfaces status` で、`Gi1/0/1` が `connected` なのを見ます。線は合格です。次に `show vlan brief` を見ると、隣の `Gi1/0/2` は `VLAN 10` なのに、`Gi1/0/1` は `VLAN 1` にいます。",
+        "`interface g1/0/1` で `switchport access vlan 10` を打ち、`PC1` でアドレスをもらい直します。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include Gi1/\n1    default                          active    Gi1/0/1, Gi1/0/3, Gi1/0/4\n                                                Gi1/0/5, Gi1/0/6, Gi1/0/7\n10   STAFF                            active    Gi1/0/2",
+          "lang": "shell",
+          "caption": "`PC1` は `Gi1/0/1`、隣の席は `Gi1/0/2` に挿してある",
+          "run": {
+            "topology": "hq",
+            "setup": {
+              "SW1": "interface g1/0/1\nno switchport access vlan 10"
+            }
+          }
+        }
+      ],
+      "answer": "`Gi1/0/1` を、隣と同じ `VLAN 10` に入れる",
+      "check": {
+        "kind": "holds",
+        "topology": "hq",
+        "setup": {
+          "SW1": "interface g1/0/1\nno switchport access vlan 10"
+        },
+        "before": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/1",
+            "switchport access vlan 10"
+          ]
+        ],
+        "check": {
+          "on": "PC1",
+          "show": "ping 192.168.10.1",
+          "has": "0% の損失"
+        }
+      }
+    },
+    {
+      "title": "口は元気なのに、ネイバーだけが消えた",
+      "prompt": "`R2` の設定を見直した日から、`PC1` がサーバーに届かない。`R1` のログには、口が落ちた記録がない。どこを見るか。",
+      "steps": [
+        "`R1` のログに `Dead timer expired` とあります。相手のあいさつ（Hello）が来なくなって、あきらめたという意味です。",
+        "`UPDOWN` の行がないので、線と口は生きています。あいさつだけが止まる原因を、相手の側で探します。",
+        "`R2` の `show ip protocols` を見ると、`R1` との間の口が `Passive Interface(s)` に入っていました。`router ospf 1` の中で `no passive-interface g0/0/0` と打って戻します。"
+      ],
+      "blocks": [
+        {
+          "code": "%OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/0/0\n  from FULL to DOWN, Neighbor Down: Dead timer expired",
+          "lang": "text",
+          "caption": "`R1` のログにあった1行。見やすいように折り返し、時刻は省いた"
+        },
+        {
+          "code": "R2#show ip protocols | include Passive|Gigabit\n  Passive Interface(s):\n    GigabitEthernet0/0/0",
+          "lang": "shell",
+          "run": {
+            "topology": "hq",
+            "setup": {
+              "R2": "router ospf 1\npassive-interface g0/0/0"
+            }
+          }
+        }
+      ],
+      "answer": "`R2` で、`R1` との間の口をパッシブから外す",
+      "check": {
+        "kind": "holds",
+        "topology": "hq",
+        "setup": {
+          "R2": "router ospf 1\npassive-interface g0/0/0"
+        },
+        "before": [
+          [
+            "R2",
+            "configure terminal",
+            "router ospf 1",
+            "no passive-interface g0/0/0"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "192.168.20.53"
+          ]
+        }
+      }
+    }
+  ],
+  "summary": [
+    "近い順に `ping` を打ち、途切れた所を見つける。下の段（線、VLAN、アドレス、経路、アプリ）が合格するまで、上は見ない。",
+    "ルーターから試すときは `source` でパソコン側の差出人にする。`tracert` の `*` は、行きか帰りのどちらかが切れている印。",
+    "ログで「いつ、何が先か」を、キャプチャで「出たか、着いたか」を確かめる。変えるのは一度に1か所、直したら保存する。"
+  ]
+}

@@ -1,12 +1,263 @@
 {
   "problems": [
     {
+      "id": "security-001",
+      "item": "device-access",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`R1` には利用者、ドメイン名、`line vty 0 15` の `login local` と `transport input ssh` を設定済み。`PC1` から SSH でつなぐと `Connection refused` になり、`R1` の表示は次のとおり。次に打つのは？",
+      "blocks": [
+        {
+          "code": "R1#show ip ssh\nSSH Disabled - version 1.99\n%Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip domain name example.lan\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`ip ssh version 2`",
+        "`service password-encryption`",
+        "`transport input all`",
+        "`crypto key generate rsa modulus 2048`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`SSH Disabled` と、鍵を作るようにという案内が出ています。暗号の鍵がないと、SSH の受付は始まりません。版を2に決めても鍵の代わりにはなりません。`transport input all` で開くのは Telnet で、SSH は閉じたままです。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R1": "ip domain name example.lan\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh"
+        },
+        "on": "R1",
+        "commands": [
+          "ip ssh version 2",
+          "service password-encryption",
+          "line vty 0 15\ntransport input all",
+          "crypto key generate rsa modulus 2048"
+        ],
+        "check": {
+          "tcp": [
+            "PC1",
+            "192.168.1.1",
+            22
+          ]
+        }
+      }
+    },
+    {
+      "id": "security-002",
+      "item": "device-access",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "機器の設定を印刷した紙をなくした。載っていた次の3行から、拾った人がパスワードを簡単に読み戻せるのは？",
+      "blocks": [
+        {
+          "code": "username admin secret 9 $9$4CbNSmDpCCk7XW$kRPSsN8kHJuAH/uM2zf6\nusername old password 0 hello\nusername kato password 7 050303032D43",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`admin` だけ",
+        "`old` と `kato`",
+        "`admin` と `kato`",
+        "3人とも"
+      ],
+      "answerIndex": 1,
+      "explanation": "`password 0` はそのままの文字、`password 7` は決まった手順で置き換えただけなので、すぐ元に戻せます。`secret 9` は元に戻せないハッシュです。`service password-encryption` がするのはタイプ7への変換なので、守りとしては足りません。"
+    },
+    {
+      "id": "security-003",
+      "item": "device-access",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`access-list 20 permit 192.168.1.0 0.0.0.255` を作った。`R1` の画面に SSH で入れるのを `192.168.1.0/24` からだけにしたい。来客用の部屋（`g0/0/1` の先）から外のサーバーへの通信は、今までどおり通す。続けて打つのは？",
+      "choices": [
+        "`interface g0/0/1` と `ip access-group 20 in`",
+        "`line con 0` と `access-class 20 in`",
+        "`line vty 0 15` と `access-class 20 in`",
+        "`interface g0/0/0` と `ip access-group 20 in`"
+      ],
+      "answerIndex": 2,
+      "explanation": "遠くから画面に入る人の受付は `line vty` で、そこには `access-class` で付けます。`g0/0/1` に `ip access-group` で付けると、来客用の部屋から出る通信が全部止まります。`line con 0` は本体に直接つなぐ口、`g0/0/0` は管理する部屋の側なので、来客用の部屋からの SSH は止まりません。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh\naccess-list 20 permit 192.168.1.0 0.0.0.255"
+        },
+        "on": "R1",
+        "commands": [
+          "interface g0/0/1\nip access-group 20 in",
+          "line con 0\naccess-class 20 in",
+          "line vty 0 15\naccess-class 20 in",
+          "interface g0/0/0\nip access-group 20 in"
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "192.168.1.1",
+              22
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "192.168.2.1",
+              22
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC2",
+              "10.0.0.49"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-004",
+      "item": "device-access",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` の設定は次のとおり。TACACS+ のサーバーは動いていて、`R1` と話せている。`R1` の中にだけいる利用者 `admin` が、正しいパスワードで SSH に入ろうとすると？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | include aaa|username\naaa new-model\naaa authentication login default group tacacs+ local\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "before": [
+              [
+                "R1",
+                "configure terminal",
+                "ip domain name example.lan",
+                "crypto key generate rsa modulus 2048",
+                "username admin secret Sakura-Tree-9",
+                "line vty 0 15",
+                "login local",
+                "transport input ssh",
+                "aaa new-model",
+                "tacacs server SV1",
+                "address ipv4 10.0.0.49",
+                "key Himitsu-Kagi",
+                "aaa authentication login default group tacacs+ local",
+                "end"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "サーバーが「知らない人」と答えるので、断られる",
+        "サーバーに断られたあと、`local` で確かめて入れる",
+        "先に `local` で確かめるので、すぐに入れる",
+        "名前もパスワードも聞かれず、そのまま入れる"
+      ],
+      "answerIndex": 0,
+      "explanation": "方法は左から順に試しますが、次へ進むのは、前の方法から返事がないときだけです。サーバーが知らないと答えれば、そこで終わります。`local` が使われるのは、サーバーが止まったり線が切れたりしたときです。"
+    },
+    {
+      "id": "security-005",
+      "item": "device-access",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "利用者 `admin` は作ってある。`PC1` から SSH をすると、パスワードは聞かれるのに、正しいものを打っても断られる。`R1` の設定から分かる、直し方は？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ssh admin@192.168.1.1\nadmin@192.168.1.1's password:\nPermission denied, please try again.",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nip ssh version 2\nusername admin secret Sakura-Tree-9\nline vty 0 15\ntransport input ssh"
+            },
+            "on": "PC1",
+            "secrets": [
+              "Sakura-Tree-9"
+            ]
+          }
+        },
+        {
+          "code": "R1#show running-config | section line vty\nline vty 0 4\n login\n transport input ssh\nline vty 5 15\n login\n transport input ssh",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nip ssh version 2\nusername admin secret Sakura-Tree-9\nline vty 0 15\ntransport input ssh"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`username admin` の行を、同じパスワードでもう一度打つ",
+        "`line vty 0 15` で `login local` を打つ",
+        "`line vty 0 15` で `transport input all` を打つ",
+        "`crypto key generate rsa modulus 4096` で鍵を作り直す"
+      ],
+      "answerIndex": 1,
+      "explanation": "VTY の `login` は、その回線の `password` だけで確かめる設定で、`username` の名簿を見ません。SSH は名前で確かめるので、`login local` にします。パスワードを聞かれる所まで来ているので、鍵と `transport input` は働いています。`transport input all` は Telnet まで開けてしまいます。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nip ssh version 2\nusername admin secret Sakura-Tree-9\nline vty 0 15\ntransport input ssh"
+        },
+        "on": "R1",
+        "commands": [
+          "username admin secret Sakura-Tree-9",
+          "line vty 0 15\nlogin local",
+          "line vty 0 15\ntransport input all",
+          "crypto key generate rsa modulus 4096"
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "line vty 0 4",
+            "has": "^login local$"
+          },
+          {
+            "tcp": [
+              "PC1",
+              "192.168.1.1",
+              22
+            ]
+          },
+          {
+            "tcp": [
+              "PC1",
+              "192.168.1.1",
+              23
+            ],
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
       "id": "security-006",
       "item": "standard-acl",
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次のリストが口に付いている。通れる送り元は？",
       "blocks": [
         {
@@ -39,7 +290,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R2` の、サーバーへ出ていく口に次のリストを付けた。`10.4.2.0/24` だけを断るつもりだったのに、`10.4.1.0/24` の人まで届かなくなった。リスト `7` に足す行は？",
       "blocks": [
         {
@@ -91,7 +343,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R2` の `g0/0/0` の先に `R1` があり、その奥に `PC1`（`10.4.1.10`）と `PC2`（`10.4.2.10`）がいる。`R2` の `g0/0/1` には `SV1`、`g0/0/2` には `SV2` がつながる。`R2` には `access-list 9 deny 10.4.2.0 0.0.0.255` と `access-list 9 permit any` がある。`PC2` から `SV1` だけを止め、ほかの通信は全部通すには、リスト `9` をどこに付ける？",
       "choices": [
         "`g0/0/1` に `ip access-group 9 out`",
@@ -149,7 +402,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`g0/0/3` の `out` に付いているリスト `30` は次のとおり。`192.168.20.0/24` のうち `192.168.20.10` だけを断り、残りの人は今までどおり通したい。`ip access-list standard 30` に入って打つのは？",
       "blocks": [
         {
@@ -213,7 +467,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "いまのリストは `permit 172.16.8.0 0.0.3.255` の1行だけ。`172.16.13.0/24` の部屋から「通れない」と言われた。`172.16.8.0/24` から `172.16.15.0/24` までの8個は全部通し、`172.16.7.0/24` と `172.16.16.0/24` は通さない1行に書きかえるなら？",
       "choices": [
         "`permit 172.16.8.0 0.0.15.255`",
@@ -234,7 +489,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`10.20.1.0/24` のパソコンから、サーバー `10.20.9.5` のHTTPS（TCP 443番）だけを通したい。パソコン側の口の `in` に付ける番号 `150` のリストに書く行は？",
       "choices": [
         "`access-list 150 permit tcp host 10.20.9.5 10.20.1.0 0.0.0.255 eq 443`",
@@ -286,7 +542,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次のリストが、`10.20.1.0/24` のパソコンがいる口の `in` に付いている。通る通信は？",
       "blocks": [
         {
@@ -350,7 +607,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "サーバー `10.20.9.5` へはHTTPSだけを通し、サーバーへのほかの通信は断り、サーバー以外への通信は全部通したい。リスト `APP-IN` は次のとおりで、HTTPSも届かない。`ip access-list extended APP-IN` に入って打つのは？",
       "blocks": [
         {
@@ -416,7 +674,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の `g0/0/1` の先にパソコン（`10.20.1.0/24`）、`g0/0/2` の先にサーバー `10.20.9.5` がある。サーバー側の `g0/0/2` の `in` に、番号 `150` のリストを付ける。パソコンから始めたサーバーのHTTP（80番）は使え、サーバーからパソコンへ新しく始める通信は断る。リストに書く行は？",
       "choices": [
         "`access-list 150 permit tcp host 10.20.9.5 eq 80 any established`",
@@ -468,7 +727,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "管理者が「サーバー `10.20.9.5` にSSHできなくなった」と言っている。リスト `ADMIN-IN` は、管理者のパソコンがいる口の `in` に付いている。数を0に戻してから、SSHを1回だけ試してもらうと次のようになった。いちばん確からしい原因は？",
       "blocks": [
         {
@@ -523,6 +783,612 @@
           ]
         }
       }
+    },
+    {
+      "id": "security-016",
+      "item": "port-security",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "会議室の口 `g1/0/1` の表示は次のとおり。この口のいまの様子として正しいのは？",
+      "blocks": [
+        {
+          "code": "SW1#show port-security interface g1/0/1\nPort Security              : Enabled\nPort Status                : Secure-up\nViolation Mode             : Restrict\n…\nMaximum MAC Addresses      : 1\nTotal MAC Addresses        : 1\n…\nSecurity Violation Count   : 4",
+          "lang": "shell",
+          "run": {
+            "topology": "room",
+            "setup": {
+              "SW1": "interface g1/0/1\nswitchport port-security\nswitchport port-security violation restrict"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.10.100"
+              ],
+              [
+                "PC2",
+                "ping 192.168.10.100"
+              ]
+            ],
+            "ignore": [
+              "Count   : \\d+"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "違反があったので、口は `err-disabled` で止まっている",
+        "違反は起きておらず、1台がふつうに使っている",
+        "名簿の機器は使えて、名簿にない機器のデータだけを捨てている",
+        "上限を超えた機器も、記録したうえで通している"
+      ],
+      "answerIndex": 2,
+      "explanation": "`Violation Mode` が `Restrict` なので、違反しても口は落ちず、`Port Status` は `Secure-up` のままです。違反の数が増えていることから、名簿にない機器のデータを捨てていると分かります。`Restrict` は記録もしますが、データを通すことはありません。",
+      "check": {
+        "kind": "which",
+        "topology": "room",
+        "setup": {
+          "SW1": "interface g1/0/1\nswitchport port-security\nswitchport port-security violation restrict"
+        },
+        "before": [
+          [
+            "PC1",
+            "ping 192.168.10.100"
+          ],
+          [
+            "PC2",
+            "ping 192.168.10.100"
+          ]
+        ],
+        "checks": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.100"
+            ],
+            "ok": false
+          },
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Violation Count +: 0$"
+          },
+          [
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.100"
+              ]
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.10.100"
+              ],
+              "ok": false
+            }
+          ],
+          {
+            "ping": [
+              "PC2",
+              "192.168.10.100"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-017",
+      "item": "port-security",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "買ったままの設定に `switchport access vlan 10` だけを足した口 `g1/0/2` で、`switchport port-security` と打つと、次のように断られた。この口でポートセキュリティを始めるには、どの順に打てばよいか。",
+      "blocks": [
+        {
+          "code": "SW1(config)#interface g1/0/2\nSW1(config-if)#switchport port-security\nCommand rejected: GigabitEthernet1/0/2 is a dynamic port.",
+          "lang": "shell",
+          "run": {
+            "topology": "room"
+          }
+        }
+      ],
+      "choices": [
+        "`no shutdown`、`switchport port-security`",
+        "`switchport mode access`、`switchport port-security`",
+        "`switchport port-security maximum 2`、`switchport port-security`",
+        "`switchport port-security mac-address sticky`、`switchport port-security`"
+      ],
+      "answerIndex": 1,
+      "explanation": "断られた理由は、モードが相手まかせ（dynamic）だからです。`switchport mode access` で固定すると受け付けられます。`maximum` や `sticky` の行を先に書いても、モードは変わらないので、同じように断られます。",
+      "check": {
+        "kind": "try",
+        "topology": "room",
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/2\nno shutdown\nswitchport port-security",
+          "interface g1/0/2\nswitchport mode access\nswitchport port-security",
+          "interface g1/0/2\nswitchport port-security maximum 2\nswitchport port-security",
+          "interface g1/0/2\nswitchport port-security mac-address sticky\nswitchport port-security"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "port-security interface g1/0/2",
+          "has": "Port Security +: Enabled"
+        }
+      }
+    },
+    {
+      "id": "security-018",
+      "item": "port-security",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`g1/0/1` に次の設定を入れて、`copy running-config startup-config` で保存した。そのあとで初めて `PC1` をつなぐと、`mac-address sticky` の後ろに `PC1` のMACアドレスが付いた行が増えた。保存し直さないうちに停電があり、`SW1` が再起動した。起動したあとの `g1/0/1` は？",
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/1\n switchport mode access\n switchport port-security\n switchport port-security mac-address sticky",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`PC1` のMACアドレスは残っていて、ほかの機器は使えない",
+        "ポートセキュリティの設定も、全部消えている",
+        "口は `err-disabled` のままで、だれも使えない",
+        "`PC1` のMACアドレスは消えていて、次に通信した1台を覚える"
+      ],
+      "answerIndex": 3,
+      "explanation": "`sticky` で覚えたMACアドレスは `running-config` に書きこまれます。保存したのは覚える前なので、`startup-config` にはその行がありません。3行の設定は保存されているので、ポートセキュリティは働き、次に通信した1台を新しく覚えます。覚えたあとにもう一度保存するのが正しい手順です。"
+    },
+    {
+      "id": "security-019",
+      "item": "port-security",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "受付の `g1/0/2` のパソコンを `PC3` に交換した。`PC3` が通信すると口が `err-disabled` になる。設定は次のとおり。知らない機器は断れるまま、`PC3` を使えるようにするには、口の設定で何を打てばよいか。",
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/2\n switchport access vlan 10\n switchport mode access\n switchport port-security\n switchport port-security mac-address sticky\n switchport port-security mac-address sticky 5254.0000.9999",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`shutdown`、`no shutdown`",
+        "`no switchport port-security mac-address sticky 5254.0000.9999`、`shutdown`、`no shutdown`",
+        "`switchport port-security violation restrict`、`shutdown`、`no shutdown`",
+        "`no switchport port-security`、`shutdown`、`no shutdown`"
+      ],
+      "answerIndex": 1,
+      "explanation": "上限の1台分を、前のパソコンの `5254.0000.9999` が使っています。この行を消してから口を開き直せば、`PC3` が新しく載ります。開き直すだけでは、また違反で落ちます。`restrict` にすると口は落ちませんが、`PC3` のデータは捨てられたままです。`no switchport port-security` では使えるようになりますが、どの機器でも入れてしまいます。",
+      "check": {
+        "kind": "try",
+        "topology": "room",
+        "setup": {
+          "SW1": "interface g1/0/2\nswitchport mode access\nswitchport port-security\nswitchport port-security mac-address sticky\nswitchport port-security mac-address sticky 5254.0000.9999"
+        },
+        "before": [
+          [
+            "PC3",
+            "ping 192.168.10.100"
+          ]
+        ],
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/2\nshutdown\nno shutdown",
+          "interface g1/0/2\nno switchport port-security mac-address sticky 5254.0000.9999\nshutdown\nno shutdown",
+          "interface g1/0/2\nswitchport port-security violation restrict\nshutdown\nno shutdown",
+          "interface g1/0/2\nno switchport port-security\nshutdown\nno shutdown"
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC3",
+              "192.168.10.100"
+            ]
+          },
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/2",
+            "has": "Port Security +: Enabled"
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-020",
+      "item": "port-security",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "1Gbpsの口に、次の設定だけがある。この口に入ってくる全員あてのデータの量が、口の速さに対して5%、25%、15%、8%の順に変わった。スイッチの動きは？",
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/1\n storm-control broadcast level 20.00 10.00",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "25%のときだけ捨て、15%では通し直す",
+        "25%で口が `err-disabled` になり、人が戻すまで使えない",
+        "25%と15%のときに捨て、8%で通し直す",
+        "25%で捨てはじめ、最後の8%のときも、まだ捨て続ける"
+      ],
+      "answerIndex": 2,
+      "explanation": "1つ目の `20` を超えた25%で捨てはじめます。いったん捨てはじめると、2つ目の `10` を下回るまで続けるので、15%でもまだ捨てています。8%は10%を下回っているので、そこで通し直します。口が落ちるのは、`storm-control action shutdown` を書いたときだけです。"
+    },
+    {
+      "id": "security-021",
+      "item": "snooping",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`SW1` で DHCPスヌーピングを VLAN 10 に始めたところ、だれもアドレスをもらえなくなった。`g1/0/1` と `g1/0/2` はパソコン、`g1/0/5` は持ちこみの箱、`g1/0/7` は DHCPサーバー、`g1/0/8` はルーター。DHCPサーバーから正しくもらえるようにするには？",
+      "choices": [
+        "`interface g1/0/8` と `ip dhcp snooping trust`",
+        "`interface g1/0/5` と `ip dhcp snooping trust`",
+        "`interface g1/0/7` と `ip dhcp snooping trust`",
+        "`interface range g1/0/1 - 2` と `ip dhcp snooping trust`"
+      ],
+      "answerIndex": 2,
+      "explanation": "信頼するのは、本物のサーバーの返事が入ってくる口です。はじめは全部の口が信頼されないので、本物の返事まで捨てられていました。`g1/0/5` を信頼すると、箱が配り始めてしまいます。パソコンの口やルーターの口を信頼しても、`g1/0/7` から来る返事は捨てられたままです。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/8\nip dhcp snooping trust",
+          "interface g1/0/5\nip dhcp snooping trust",
+          "interface g1/0/7\nip dhcp snooping trust",
+          "interface range g1/0/1 - 2\nip dhcp snooping trust"
+        ],
+        "check": {
+          "on": "PC1",
+          "show": "ipconfig /renew",
+          "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.1$"
+        }
+      }
+    },
+    {
+      "id": "security-022",
+      "item": "snooping",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "DHCPスヌーピングを設定したのに、にせのサーバーの返事が止まらない。`SW1` の表示は次のとおりで、サーバーの口は正しく信頼してある。足りない1行は？",
+      "blocks": [
+        {
+          "code": "SW1#show ip dhcp snooping\nSwitch DHCP snooping is disabled\nSwitch DHCP gleaning is disabled\nDHCP snooping is configured on following VLANs:\n10\nDHCP snooping is operational on following VLANs:\nnone\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "ip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`ip arp inspection vlan 10`",
+        "`ip dhcp snooping`",
+        "`ip dhcp snooping limit rate 15`",
+        "`no ip dhcp snooping information option`"
+      ],
+      "answerIndex": 1,
+      "explanation": "1行めが `disabled` で、VLAN 10 は「設定されている」だけで「動いている（operational）」のほうは `none` です。VLANの行とは別に、全体を始める `ip dhcp snooping` が要ります。DAI は ARP の見張り、`limit rate` は数の上限で、どちらも見張りを始める命令ではありません。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "ip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust"
+        },
+        "on": "SW1",
+        "commands": [
+          "ip arp inspection vlan 10",
+          "ip dhcp snooping",
+          "interface range g1/0/1 - 6\nip dhcp snooping limit rate 15",
+          "no ip dhcp snooping information option"
+        ],
+        "check": {
+          "on": "PC1",
+          "show": "ipconfig /renew",
+          "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.1$"
+        }
+      }
+    },
+    {
+      "id": "security-023",
+      "item": "snooping",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` は VLAN 10 で DHCPスヌーピングと DAI を使っていて、`g1/0/7` と `g1/0/8` は ARP についても信頼してある。控えは次の表のとおり。DAI が捨てる ARP は？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "MacAddress",
+              "IpAddress",
+              "Interface"
+            ],
+            [
+              "`52:54:00:00:01:10`",
+              "`192.168.10.21`",
+              "`GigabitEthernet1/0/1`"
+            ],
+            [
+              "`52:54:00:00:02:10`",
+              "`192.168.10.22`",
+              "`GigabitEthernet1/0/2`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`g1/0/2` から来た「`192.168.10.22` は `5254.0000.0210` です」",
+        "`g1/0/1` から来た「`192.168.10.21` は `5254.0000.0110` です」",
+        "`g1/0/8` から来た「`192.168.10.1` は `aabb.cc00.0500` です」",
+        "`g1/0/2` から来た「`192.168.10.1` は `5254.0000.0210` です」"
+      ],
+      "answerIndex": 3,
+      "explanation": "信頼しない `g1/0/2` から来た名乗りは、控えと同じ組でなければ捨てられます。`5254.0000.0210` が借りたのは `192.168.10.22` で、`192.168.10.1` を名乗るのは出口のなりすましです。`g1/0/8` は信頼する口なので、控えになくても調べずに通します。ほかの2つは控えのとおりです。"
+    },
+    {
+      "id": "security-024",
+      "item": "snooping",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "DAI を VLAN 10 に始めた直後から、どのパソコンも出口の `192.168.10.1` に届かない。アドレスは DHCP で正しくもらえていて、控えにも全員が載っている。ルーターは `g1/0/8` にいる。次の設定のうち、守りを弱めずに直すのは？",
+      "blocks": [
+        {
+          "code": "SW1#show running-config interface g1/0/8\n…\ninterface GigabitEthernet1/0/8\n switchport access vlan 10\n switchport mode access\nend",
+          "lang": "shell",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust\nip arp inspection vlan 10"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`g1/0/8` に `ip arp inspection trust` を付ける",
+        "`g1/0/8` に `ip dhcp snooping trust` を付ける",
+        "`g1/0/1` から `g1/0/7` に `ip arp inspection trust` を付ける",
+        "`no ip arp inspection vlan 10` で DAI をやめる"
+      ],
+      "answerIndex": 0,
+      "explanation": "ルーターは手で番号を付けているので控えになく、信頼しない `g1/0/8` でその ARP が捨てられています。ARP について信頼すれば通ります。`ip dhcp snooping trust` は DHCP の返事のための信頼で、ARP には効きません。パソコンの口を信頼するのも、DAI をやめるのも、なりすましを通すことになります。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "setup": {
+          "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust\nip arp inspection vlan 10"
+        },
+        "before": [
+          [
+            "PC1",
+            "ipconfig /renew"
+          ],
+          [
+            "PC2",
+            "ipconfig /renew"
+          ]
+        ],
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/8\nip arp inspection trust",
+          "interface g1/0/8\nip dhcp snooping trust",
+          "interface range g1/0/1 - 7\nip arp inspection trust",
+          "no ip arp inspection vlan 10"
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.1"
+            ]
+          },
+          {
+            "config": "SW1",
+            "has": "^ip arp inspection vlan 10$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/5",
+            "not": "inspection trust"
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-025",
+      "item": "snooping",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`g1/0/1` から `g1/0/6` はパソコン、`g1/0/8` は IPv6 のルーターへ向かう口。パソコンの側から流れるにせのルーター広告だけを止め、本物のルーターの広告は届くままにしたい。ポリシー `P1` の作り方と付ける口は？",
+      "choices": [
+        "`device-role host` にして、`g1/0/8` に付ける",
+        "`device-role router` にして、`g1/0/1` から `g1/0/6` に付ける",
+        "`device-role host` にして、`g1/0/1` から `g1/0/6` に付ける",
+        "`device-role host` にして、`g1/0/1` から `g1/0/8` の全部に付ける"
+      ],
+      "answerIndex": 2,
+      "explanation": "`device-role` には、その口の先に何がいるかを書きます。パソコンの口を `host` にすれば、そこから来たルーター広告は捨てられます。`router` にすると、にせの広告も認めてしまいます。`g1/0/8` に `host` を付けると、本物のルーターの広告まで捨てられ、パソコンが出口を失います。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "on": "SW1",
+        "commands": [
+          "ipv6 nd raguard policy P1\ndevice-role host\ninterface g1/0/8\nipv6 nd raguard attach-policy P1",
+          "ipv6 nd raguard policy P1\ndevice-role router\ninterface range g1/0/1 - 6\nipv6 nd raguard attach-policy P1",
+          "ipv6 nd raguard policy P1\ndevice-role host\ninterface range g1/0/1 - 6\nipv6 nd raguard attach-policy P1",
+          "ipv6 nd raguard policy P1\ndevice-role host\ninterface range g1/0/1 - 8\nipv6 nd raguard attach-policy P1"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "ipv6 nd raguard policy P1",
+          "has": "device-role host[\\s\\S]*Gi1/0/1 [\\s\\S]*Gi1/0/6 ",
+          "not": "Gi1/0/8 "
+        }
+      }
+    },
+    {
+      "id": "security-026",
+      "item": "vpn",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "設計事務所の10人が、それぞれの自宅や工事現場から、会社の図面サーバーを使いたい。自宅のルーターは家族のもので、会社は設定できない。現場では毎回ちがう回線を使う。合う組み方は？",
+      "choices": [
+        "会社と10人の自宅のルーターの間に、拠点間VPNを張る",
+        "図面サーバーのアドレスを、NATで外に公開して直接つなぐ",
+        "会社の入口と10人のパソコンの間に、リモートアクセスVPNを張る",
+        "会社と現場のルーターの間を、AH のトンネルで結ぶ"
+      ],
+      "answerIndex": 2,
+      "explanation": "場所が変わり、手前のルーターも設定できないので、持ち歩くパソコン自身がトンネルの端になります。拠点間VPNは、両側の機器を設定できる、場所の決まった事務所どうしに向きます。NATで公開すると、だれからでもサーバーが見えてしまいます。AH は中身を隠しません。"
+    },
+    {
+      "id": "security-027",
+      "item": "vpn",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "拠点間VPNが、ESP のトンネルモードで動いている。支店の `172.16.5.20` から本社の `172.16.1.8` へ送った荷物を、インターネットの途中で録音した。いちばん外側のIPヘッダーから分かるのは？",
+      "choices": [
+        "送信元が支店のルーター、宛先が本社のルーターだということ",
+        "送信元が `172.16.5.20`、宛先が `172.16.1.8` だということ",
+        "送信元が `172.16.5.20`、宛先が本社のルーターだということ",
+        "送信元も宛先も暗号になっていて、何も分からないということ"
+      ],
+      "answerIndex": 0,
+      "explanation": "トンネルモードでは、もとの荷物をIPヘッダーごと暗号にし、ルーターどうしの新しいIPヘッダーを付けます。もとの2つのアドレスは暗号の中なので見えません。外側のヘッダーまで暗号にすると、途中のルーターが運べなくなります。"
+    },
+    {
+      "id": "security-028",
+      "item": "vpn",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "支店のルーターは、ビルの共用ルーターのPATの内側にいる。本社との IKEv2 は、はじめの1往復だけ成功し、その先へ進まない。両側の暗号の候補も事前共有鍵も同じと確かめた。共用ルーターの記録には、`UDP 500番は許可、ほかのUDPは拒否` とある。許可してもらうのは？",
+      "choices": [
+        "TCP 443番",
+        "UDP 4500番",
+        "TCP 50番",
+        "UDP 53番"
+      ],
+      "answerIndex": 1,
+      "explanation": "途中にNATがあると分かると、IKE は2往復めから UDP 4500番に移り、暗号にした荷物も UDP 4500番に入れて送ります。50 は ESP のプロトコル番号で、TCP のポートではありません。443番は TLS を使う VPN、53番は DNS のポートです。"
+    },
+    {
+      "id": "security-029",
+      "item": "vpn",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "本社と支店の IKEv2 が「候補が合わない」と出てつながらない。両側の設定は次のとおり。そろえなければならない行は？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "項目",
+              "本社",
+              "支店"
+            ],
+            [
+              "暗号",
+              "AES-256",
+              "AES-256"
+            ],
+            [
+              "ハッシュ",
+              "SHA-256",
+              "SHA-256"
+            ],
+            [
+              "DHグループ",
+              "19",
+              "14"
+            ],
+            [
+              "ライフタイム",
+              "86400秒",
+              "28800秒"
+            ],
+            [
+              "守る範囲",
+              "本社LAN → 支店LAN",
+              "支店LAN → 本社LAN"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "ライフタイム",
+        "守る範囲",
+        "暗号とハッシュ",
+        "DHグループ"
+      ],
+      "answerIndex": 3,
+      "explanation": "DHグループは鍵を作る計算の種類で、両側に共通する番号がないと相談がまとまりません。IKEv2 のライフタイムは相談せず、それぞれの設定で決めるので違ってもかまいません。守る範囲は、向きが鏡に映したように逆になっているのが正しい形です。"
+    },
+    {
+      "id": "security-030",
+      "item": "vpn",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "支店の `PC2` から、本社のサーバーへ `ping` を送ったが返事がない。両方のルーターで、VPNの数は次のように変わった。`ping` を送る前は、どれも 0 だった。原因として考えられるのは？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "包んだ（encaps）",
+              "開けた（decaps）"
+            ],
+            [
+              "支店のルーター",
+              "20",
+              "0"
+            ],
+            [
+              "本社のルーター",
+              "0",
+              "20"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "支店と本社の事前共有鍵が食い違っている",
+        "支店のルーターが、本社あての荷物をトンネルの対象にしていない",
+        "インターネットの途中で、支店から本社への ESP が止められている",
+        "サーバーの返事が、本社のルーターでトンネルに入らずに別の道へ出ている"
+      ],
+      "answerIndex": 3,
+      "explanation": "本社で20個開けているので、行きは着いています。本社で包んだ数が 0 なので、返事はトンネルに入っていません。サーバーのゲートウェイや本社の経路、守る範囲、PATの除外を調べます。事前共有鍵が違えばトンネルができず、支店で対象になっていなければ支店の包んだ数が増えません。途中で止まっていれば、本社の開けた数は 0 のはずです。"
     }
   ]
 }

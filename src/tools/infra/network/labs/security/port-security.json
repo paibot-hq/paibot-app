@@ -1,0 +1,301 @@
+{
+  "topologies": {
+    "room": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24"
+        },
+        "HUB1": {
+          "kind": "hub",
+          "at": [
+            1,
+            0
+          ],
+          "label": "会議室のハブ"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "vlan 10\nname OFFICE\ninterface range g1/0/1 , g1/0/8\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport access vlan 10"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.13/24"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "192.168.10.100/24",
+          "tcp": [
+            80
+          ],
+          "locked": true
+        }
+      },
+      "links": [
+        "PC1 - HUB1 port1",
+        "PC2 - HUB1 port2",
+        "HUB1 port3 - SW1 g1/0/1",
+        "SW1 g1/0/2 - PC3",
+        "SW1 g1/0/8 - SRV1"
+      ]
+    }
+  },
+  "demos": {
+    "limit": {
+      "title": "2台目で、口が落ちるのを見る",
+      "intro": "会議室の `g1/0/1` には、ハブを通して `PC1` と `PC2` がつながっています。相手のサーバーは `192.168.10.100` です。",
+      "topology": "room",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` の `g1/0/1` で、ポートセキュリティを始めましょう。上限も動きも、はじめの値のままにします。",
+          "hint": "`enable`、`configure terminal`、`interface g1/0/1` のあと、`switchport port-security` の1行です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "interface g1/0/1",
+              "switchport port-security"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Port Security +: Enabled"
+          },
+          "done": "名簿の席が1つできました。まだだれも載っていません。"
+        },
+        {
+          "ask": "先に `PC1` から、次に `PC2` から、`192.168.10.100` へ `ping` を送りましょう。",
+          "hint": "「PC1」と「PC2」に切り替えて、同じ `ping 192.168.10.100` を打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.10.100"
+            ],
+            [
+              "PC2",
+              "ping 192.168.10.100"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Secure-shutdown"
+          },
+          "done": "`PC1` には返事が来ましたが、`PC2` が話した瞬間に口が落ちました。"
+        },
+        {
+          "ask": "`SW1` で、`g1/0/1` のポートセキュリティの様子を見ましょう。最後に話した機器のMACアドレスも分かります。",
+          "hint": "`end` のあと、`show port-security interface g1/0/1` です。",
+          "answer": [
+            [
+              "SW1",
+              "end",
+              "show port-security interface g1/0/1"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^show port-security"
+          },
+          "done": "`Secure-shutdown` と出ています。`5254.0000.0210` が `PC2` のMACアドレスです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "受付と会議室の口を守る",
+    "intro": "`g1/0/2` は受付の `PC3` 専用の口、`g1/0/1` は会議室の口です。会議室にはハブがあり、社員の `PC1` と `PC2` が使います。会議室の口は前の担当者が設定したそうですが、「`PC1` を使うとつながらなくなる」と言われています。サーバーは `192.168.10.100` です。",
+    "topology": "room",
+    "start": "SW1",
+    "setup": {
+      "SW1": "interface g1/0/1\nswitchport port-security\nswitchport port-security mac-address sticky\nswitchport port-security mac-address sticky 5254.0000.9999"
+    },
+    "tasks": [
+      {
+        "ask": "受付の `g1/0/2` で、ポートセキュリティを始めましょう。覚えたMACアドレスが、設定に書きこまれるようにもします。",
+        "hint": "断られたら、メッセージを読みます。モードを固定してから、`switchport port-security` と `mac-address sticky` の行です。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "configure terminal",
+            "interface g1/0/2",
+            "switchport mode access",
+            "switchport port-security",
+            "switchport port-security mac-address sticky"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/2",
+            "has": "Port Security +: Enabled"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/2",
+            "has": "^switchport port-security mac-address sticky$"
+          }
+        ],
+        "done": "受付の口で、名簿の確認が始まりました。"
+      },
+      {
+        "ask": "`PC3` から `192.168.10.100` へ `ping` を送って、名簿に載せましょう。",
+        "hint": "「PC3」に切り替えて打ちます。",
+        "answer": [
+          [
+            "PC3",
+            "ping 192.168.10.100"
+          ]
+        ],
+        "check": {
+          "config": "SW1",
+          "in": "interface GigabitEthernet1/0/2",
+          "has": "^switchport port-security mac-address sticky 5254\\.0000"
+        },
+        "done": "`PC3` のMACアドレスが、`SW1` の設定に自動で書きこまれました。"
+      },
+      {
+        "ask": "会議室の故障を再現します。`PC1` から `192.168.10.100` へ `ping` を送り、そのあと `SW1` で `g1/0/1` のポートセキュリティの様子を見ましょう。",
+        "hint": "`SW1` では `end` のあと、`show port-security interface g1/0/1` です。",
+        "answer": [
+          [
+            "PC1",
+            "ping 192.168.10.100"
+          ],
+          [
+            "SW1",
+            "end",
+            "show port-security interface g1/0/1"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Secure-shutdown"
+          },
+          {
+            "on": "SW1",
+            "ran": "^show (port-security|interfaces|running-config|logging)"
+          }
+        ],
+        "done": "`Secure-shutdown` です。上限は1、スティッキーが1つ。`PC1` より前に、だれかが席を取っています。"
+      },
+      {
+        "ask": "席を取っているのは、もう使っていない `5254.0000.9999` です。`g1/0/1` の設定から、この行を消しましょう。",
+        "hint": "消したい行をそのまま書いて、頭に `no` を付けます。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/1",
+            "no switchport port-security mac-address sticky 5254.0000.9999"
+          ]
+        ],
+        "check": [
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/1",
+            "not": "9999"
+          },
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Port Security +: Enabled"
+          }
+        ],
+        "done": "古い名前が消えました。でも、口はまだ落ちたままです。"
+      },
+      {
+        "ask": "会議室では2台使います。`g1/0/1` の上限を `2` 台にし、違反しても口は落とさず、記録だけ残す動きに変えて、口を開き直しましょう。",
+        "hint": "`maximum` と `violation` の行のあと、`shutdown` と `no shutdown` です。",
+        "answer": [
+          [
+            "SW1",
+            "switchport port-security maximum 2",
+            "switchport port-security violation restrict",
+            "shutdown",
+            "no shutdown"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Violation Mode +: Restrict"
+          },
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Maximum MAC Addresses +: 2"
+          },
+          {
+            "on": "SW1",
+            "show": "port-security interface g1/0/1",
+            "has": "Secure-up"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.100"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.10.100"
+            ]
+          }
+        ],
+        "done": "`PC1` も `PC2` も使えるようになりました。3台目が来ても、そのデータを捨てて記録するだけです。"
+      },
+      {
+        "ask": "最後に、会議室の機器がこわれたときに備えます。`g1/0/1` で、全員あてのデータを口の速さの `5`%で捨てはじめ、`3`%を下回ったら通し直すようにしましょう。",
+        "hint": "`storm-control broadcast level` の後ろに、2つの数を並べます。",
+        "answer": [
+          [
+            "SW1",
+            "storm-control broadcast level 5 3"
+          ]
+        ],
+        "check": {
+          "config": "SW1",
+          "in": "interface GigabitEthernet1/0/1",
+          "has": "^storm-control broadcast level 5\\.00 3\\.00$"
+        },
+        "done": "だれがつなぐかと、どれだけ送るかの両方に、限りが付きました。"
+      }
+    ]
+  }
+}

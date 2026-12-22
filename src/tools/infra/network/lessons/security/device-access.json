@@ -1,0 +1,471 @@
+{
+  "hook": {
+    "title": "ルーターの合言葉を、辞めた人も知っている",
+    "lead": [
+      "会社のルーターには、全員が同じ合言葉で入っています。先月辞めた人も、去年だけ手伝いに来た業者も、同じ合言葉を知っています。設定が夜中に変わっていても、だれがやったのか分かりません。",
+      "おまけに、その合言葉は線の上をそのままの文字で流れています。同じ線をのぞける人がいれば、読めてしまいます。1人ずつの名前、暗号のかかった通り道、入ってよい場所、の順に直していきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "合言葉を、1人ずつの名前に変える",
+      "paragraphs": [
+        "ルーターの中に、利用者を1人ずつ作ります。`username` のあとに名前、`secret` のあとにパスワードです。設定を見ると、打った文字は残っておらず、`9` で始まる長い文字列に変わっています。",
+        "これは「ハッシュ」で、元の文字に戻せない形です。同じように打てる命令に `username 名前 password` もありますが、こちらは元の文字がそのまま設定に残ります。新しく作るときは、いつも `secret` を選びます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1(config)#username admin secret Sakura-Tree-9\nR1(config)#username old password hello\nR1(config)#do show running-config | include username\nusername admin secret 9 $9$4CbNSmDpCCk7XW$kRPSsN8kHJu…\nusername old password 0 hello",
+          "lang": "shell",
+          "caption": "`secret` は読めない形に、`password` はそのままの文字で残る",
+          "run": {
+            "topology": "office",
+            "ignore": [
+              "\\$9\\$\\S+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "設定のファイルを人に見られても、パスワードそのものが読まれにくい作り方は？",
+        "choices": [
+          "`username kato secret Umi-88`",
+          "`username kato password Umi-88`"
+        ],
+        "answer": "`username kato secret Umi-88`",
+        "why": "`secret` は元に戻せない形で残ります。`password` は、打った文字がそのまま設定に載ります。",
+        "check": {
+          "kind": "try",
+          "topology": "office",
+          "on": "R1",
+          "check": [
+            {
+              "config": "R1",
+              "has": "^username kato"
+            },
+            {
+              "config": "R1",
+              "not": "Umi-88"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "のぞかれない通り道、SSH を開く",
+      "paragraphs": [
+        "離れた所から機器の画面に入る方法は2つあります。Telnet は、名前もパスワードもそのままの文字で流します。SSH は全部を暗号にします。だから SSH だけを開けます。",
+        "SSH には暗号の鍵が要ります。鍵には `R1.example.lan` のような名前が付くので、先に機器の名前とドメイン名を決め、それから鍵を作ります。長さは2048ビット以上にします。",
+        "最後に、遠くから入る人の受付である `line vty 0 15` に、2つのことを書きます。名簿は機器の中の利用者（`login local`）、入り方は SSH だけ（`transport input ssh`）です。この練習で、順に打ってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nip ssh version 2\nline vty 0 15\n login local\n transport input ssh",
+          "lang": "conf",
+          "caption": "名前、鍵、受付の順"
+        }
+      ],
+      "demo": {
+        "id": "security/device-access:ssh",
+        "spec": "利用者とドメイン名と鍵を用意し、VTY を SSH だけにして、パソコンから入れることと Telnet が閉じたことを確かめる。"
+      },
+      "quick": {
+        "q": "`crypto key generate rsa` を打ったら `% Please define a domain-name first.` と断られた。先に打つのは？",
+        "choices": [
+          "`ip domain name example.lan`",
+          "`ip ssh version 2`",
+          "`transport input ssh`"
+        ],
+        "answer": "`ip domain name example.lan`",
+        "why": "鍵の名前は、機器の名前とドメイン名をつないで作ります。ドメイン名がまだ決まっていない、という断りです。",
+        "check": {
+          "kind": "try",
+          "topology": "office",
+          "on": "R1",
+          "commands": [
+            "ip domain name example.lan\ncrypto key generate rsa modulus 2048",
+            "ip ssh version 2\ncrypto key generate rsa modulus 2048",
+            "transport input ssh\ncrypto key generate rsa modulus 2048"
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip ssh",
+            "has": "SSH Enabled"
+          }
+        }
+      }
+    },
+    {
+      "heading": "入った先にも、もう1枚の扉",
+      "paragraphs": [
+        "SSH で入れても、着いた先は見るだけの `R1>` です。設定を変えるには `enable` で奥へ進みます。ところが、奥の扉にパスワードがないと、遠くから来た人は `% No password set` と断られ、進めません。",
+        "そこで `enable secret` で奥の扉のパスワードを決めます。もう1つの方法は、利用者のほうに `privilege 15` を付けることです。こちらの人は、入ったときから `R1#` です。どこまでしてよいかを表すこの数を「権限レベル」といい、15がいちばん上です。"
+      ],
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ssh admin@192.168.1.1\nadmin@192.168.1.1's password:\nR1>enable\nPassword:\nR1#",
+          "lang": "shell",
+          "caption": "打ったパスワードは画面に出ない",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh\nenable secret Yama-3776"
+            },
+            "on": "PC1",
+            "secrets": [
+              "Sakura-Tree-9",
+              "Yama-3776"
+            ]
+          }
+        },
+        {
+          "code": "enable secret Yama-3776\nusername boss privilege 15 secret Kawa-55",
+          "lang": "conf"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`username boss privilege 15 secret …` で作った利用者が SSH で入った。はじめに出るプロンプトは？",
+        "choices": [
+          "`R1>`",
+          "`R1#`",
+          "`R1(config)#`"
+        ],
+        "answer": "`R1#`",
+        "why": "権限レベル15は、`enable` のあとと同じ特権モードです。設定モードへは、そこから `configure terminal` で入ります。"
+      }
+    },
+    {
+      "heading": "来てよい場所を、名簿で絞る",
+      "paragraphs": [
+        "名前とパスワードがあっても、店の来客用の回線から受付が見えているのは落ち着きません。管理する部屋 `192.168.1.0/24` からだけ来られるようにします。",
+        "使うのは、差出人を見る標準アクセスリストです。ただし、口（インターフェイス）ではなく受付の `line vty` に付けます。命令も `ip access-group` ではなく `access-class` です。",
+        "別の部屋の `PC2` で試すと、`ping` は通るのに SSH だけが断られます。絞ったのは、ルーター自身の画面に入ることだけで、ルーターを通り抜ける通信はそのままです。"
+      ],
+      "blocks": [
+        {
+          "code": "access-list 10 permit 192.168.1.0 0.0.0.255\nline vty 0 15\n access-class 10 in",
+          "lang": "conf"
+        },
+        {
+          "code": "C:\\Users\\student>ping 192.168.2.1\n…\n    パケット数: 送信 = 4、受信 = 4、損失 = 0 (0% の損失)、\n…\nC:\\Users\\student>ssh admin@192.168.2.1\nssh: connect to host 192.168.2.1 port 22: Connection refused",
+          "lang": "shell",
+          "caption": "管理する部屋ではない `PC2` から",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh\naccess-list 10 permit 192.168.1.0 0.0.0.255\nline vty 0 15\naccess-class 10 in"
+            },
+            "on": "PC2"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`access-class 10 in` を `line vty 0 15` に付けた。止まるのは？",
+        "choices": [
+          "名簿にない部屋から、ルーターを通って外へ出る通信",
+          "名簿にない部屋から、ルーターの画面に入ること",
+          "ルーターの本体の口（コンソール）に線を挿して入ること"
+        ],
+        "answer": "名簿にない部屋から、ルーターの画面に入ること",
+        "why": "`line vty` は、遠くから画面に入る人の受付です。通り抜ける荷物も、本体に直接つなぐ人も、ここは通りません。"
+      }
+    },
+    {
+      "heading": "機器が30台なら、名簿は1か所に",
+      "paragraphs": [
+        "ルーターとスイッチが30台あると、1人辞めるたびに30台の利用者を消すことになります。そこで、名簿を認証サーバーに置き、機器はログインのたびにサーバーへ尋ねます。",
+        "この仕組みを入れる合図が `aaa new-model` です。続いて、サーバーの場所と、機器とサーバーだけが知る共通の鍵を書きます。最後の1行は「ログインは、まず `tacacs+` のサーバー、だめなら機器の中の `local`」という順番です。",
+        "サーバーとの話し方には TACACS+ と RADIUS の2つがあります。この練習では TACACS+ を使い、機器の中にはいない `sato` でログインしてみます。"
+      ],
+      "blocks": [
+        {
+          "code": "aaa new-model\ntacacs server SV1\n address ipv4 10.0.0.49\n key Himitsu-Kagi\naaa authentication login default group tacacs+ local",
+          "lang": "conf"
+        }
+      ],
+      "demo": {
+        "id": "security/device-access:aaa",
+        "spec": "TACACS+ のサーバーと共通の鍵、尋ねる順番を設定し、機器の中にはいない利用者でログインできることを確かめる。"
+      },
+      "quick": {
+        "q": "30台の機器が、1つの認証サーバーに尋ねる形になっている。辞めた人の名前を消すのはどこ？",
+        "choices": [
+          "認証サーバーだけ",
+          "30台の機器の全部",
+          "機器とサーバーの両方"
+        ],
+        "answer": "認証サーバーだけ",
+        "why": "機器は自分で名簿を持たず、毎回サーバーに尋ねます。だから1か所を直せば、全部の機器に効きます。"
+      }
+    },
+    {
+      "heading": "「だめなら `local`」の、だめとは",
+      "paragraphs": [
+        "サーバーが動いているときに、機器の中にしかいない `admin` で入ろうとすると断られます。「だめなら `local`」と書いたのに、なぜでしょう。",
+        "サーバーが「その人は知りません」と答えたら、それが返事です。次には進みません。`local` を使うのは、線が切れたり止まったりして、サーバーから返事そのものがないときだけです。",
+        "だから `local` と、機器の中の利用者1人は、サーバーが倒れた日の非常口として残しておきます。非常口がないまま線が切れると、だれも機器に入れなくなります。"
+      ],
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ssh admin@192.168.1.1\nadmin@192.168.1.1's password:\nPermission denied, please try again.",
+          "lang": "shell",
+          "caption": "サーバーは動いている。機器の中の正しいパスワードを打っても断られる",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh\naaa new-model\ntacacs server SV1\naddress ipv4 10.0.0.49\nkey Himitsu-Kagi\naaa authentication login default group tacacs+ local"
+            },
+            "on": "PC1",
+            "secrets": [
+              "Sakura-Tree-9"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`group tacacs+ local` の設定で、サーバーへの線が切れている。機器の中の `admin` でログインすると？",
+        "choices": [
+          "入れる",
+          "断られる"
+        ],
+        "answer": "入れる",
+        "why": "サーバーから返事がないので、次の `local` に進みます。機器の中の利用者とパスワードで確かめます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "パスワードの残り方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「`9` で始まる長い文字列」は、正確には、パスワードの保存の形（タイプ）の番号と、その中身です。設定に `secret 9` と出れば、タイプ9で保存されています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "タイプ",
+              "中身",
+              "使ってよいか"
+            ],
+            [
+              "0",
+              "そのままの文字",
+              "使わない"
+            ],
+            [
+              "7",
+              "決まった手順で置き換えただけ。すぐ元に戻せる",
+              "使わない"
+            ],
+            [
+              "5",
+              "MD5 によるハッシュ",
+              "古い。作り直す"
+            ],
+            [
+              "8、9",
+              "強いハッシュ（8は PBKDF2、9は scrypt）",
+              "使う"
+            ]
+          ]
+        },
+        {
+          "code": "R1(config)#service password-encryption\nR1(config)#do show running-config | include password\nservice password-encryption\nusername old password 7 050303032D43",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "username old password hello"
+            }
+          }
+        }
+      ],
+      "after": [
+        "`service password-encryption` は、設定に残っているそのままの文字を、まとめてタイプ7に変えます。画面をちらっと見られたときの目隠しにはなりますが、守りにはなりません。`secret` に作り直すのが本筋です。",
+        "取り違えやすい点：`enable password` と `enable secret` の両方があると、使われるのは `enable secret` です。古い `enable password` は、`no enable password` で消しておきます。"
+      ]
+    },
+    {
+      "heading": "SSH が使える条件と、VTY の行",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「受付」は、正確には VTY（仮想端末）回線といい、`0` から `15` までの16本が、同時に入れる人数に当たります。設定では `line vty 0 4` と `line vty 5 15` の2つに分かれて見えます。片方だけ直すと、もう片方が古い入り方のまま残ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "行",
+              "意味"
+            ],
+            [
+              "`login local`",
+              "機器の中の利用者で確かめる"
+            ],
+            [
+              "`login`",
+              "その回線の `password` だけで確かめる（名前は聞かない）"
+            ],
+            [
+              "`transport input ssh`",
+              "SSH だけを受け付ける"
+            ],
+            [
+              "`transport input none`",
+              "どの入り方も受け付けない"
+            ],
+            [
+              "`exec-timeout 5 0`",
+              "5分なにも打たなければ追い出す（はじめは10分）"
+            ]
+          ]
+        },
+        {
+          "code": "R1#show ip ssh\nSSH Enabled - version 2.0\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh\nip ssh version 2"
+            }
+          }
+        }
+      ],
+      "after": [
+        "`show ip ssh` で `version 1.99` と出るのは、古い版1と版2の両方を受け付ける、という意味です。`ip ssh version 2` で版2だけにします。版2には、768ビット以上の鍵が要ります。",
+        "取り違えやすい点：SSH はいつも利用者の名前を使うので、`login` だけの回線では、正しい名前とパスワードを打っても入れません。`login local` か AAA が要ります。",
+        "本体に直接つなぐコンソールの回線は `line con 0` です。ここにも `login local` を書かないと、機器の前に立った人はだれでも入れます。"
+      ]
+    },
+    {
+      "heading": "AAA の3つの A",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「サーバーに尋ねる」仕組みは、正確には AAA といい、認証（Authentication）、認可（Authorization）、アカウンティング（Accounting）の3つを分けて考えます。順に、だれなのか、何をしてよいか、何をしたかの記録です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "TACACS+",
+              "RADIUS"
+            ],
+            [
+              "運び方",
+              "TCP 49",
+              "UDP 1812 と 1813"
+            ],
+            [
+              "暗号になる所",
+              "中身の全部",
+              "パスワードだけ"
+            ],
+            [
+              "認証と認可",
+              "別々に扱う",
+              "まとめて返す"
+            ],
+            [
+              "得意な仕事",
+              "機器の管理。命令ごとに許せる",
+              "人や端末をネットワークに入れる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "RADIUS の認証は 1812 番、アカウンティングは 1813 番が標準です。ただし IOS は、何も書かないと古い番号の 1645 と 1646 を使います。`address ipv4 10.0.0.49 auth-port 1812 acct-port 1813` のように、サーバーに合わせて書きます。",
+        "無線LANの 802.1X で、利用者を確かめる相手になるのも RADIUS サーバーです。",
+        "発展：ログインのあとの権限までサーバーに決めさせるには `aaa authorization exec default group tacacs+ local`、入った時刻と出た時刻を残すには `aaa accounting exec default start-stop group tacacs+` を足します。"
+      ]
+    },
+    {
+      "heading": "`aaa authentication login` の読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「まずサーバー、だめなら `local`」は、正確には、方法を左から順に並べた一覧（メソッドリスト）です。次の方法に進むのは、前の方法が返事をしなかったときだけで、断られたときは、そこで終わります。"
+      ],
+      "blocks": [
+        {
+          "code": "aaa authentication login {default | 一覧の名前} 方法1 [方法2 …]",
+          "lang": "text"
+        },
+        {
+          "table": [
+            [
+              "方法",
+              "尋ねる相手"
+            ],
+            [
+              "`group tacacs+`、`group radius`",
+              "その種類の、設定したサーバー"
+            ],
+            [
+              "`group 名前`",
+              "`aaa group server` でまとめたサーバー"
+            ],
+            [
+              "`local`",
+              "機器の中の利用者"
+            ],
+            [
+              "`enable`",
+              "`enable secret` のパスワード"
+            ],
+            [
+              "`none`",
+              "だれにも尋ねずに通す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`default` の一覧は、コンソールも含めたすべての回線に効きます。名前を付けた一覧は、回線の中の `login authentication 名前` で選んだ所だけに効きます。",
+        "取り違えやすい点：`aaa new-model` を打った瞬間に、VTY のログインは機器の中の利用者で確かめる形に変わります。`username` を1人も作らずに遠くから打つと、次から入れなくなります。先に利用者を作り、別の画面で入れることを確かめてから、今の画面を閉じます。",
+        "鍵がサーバーと1文字でも違うと、サーバーの返事を信じられず、返事がないのと同じ扱いになります。サーバーは生きているのに `local` の利用者だけが入れるときは、鍵を疑います。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "`Connection refused` と言われた",
+      "prompt": "`PC1` から `ssh admin@192.168.1.1` と打つと、パスワードを聞かれる前に `Connection refused` と出る。`ping` は通る。`R1` で何を見るか。",
+      "steps": [
+        "`ping` が通るので、線とアドレスは合っています。断っているのは `R1` の受付です。",
+        "1つめは鍵です。`show ip ssh` で `SSH Disabled` なら、`crypto key generate rsa` がまだです。",
+        "2つめは `transport input` に `ssh` があるか、3つめは `access-class` の名簿に `PC1` の部屋があるかです。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip ssh\nSSH Disabled - version 1.99\n%Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "office"
+          }
+        }
+      ],
+      "answer": "`show ip ssh`、`transport input`、`access-class` の順に見る"
+    },
+    {
+      "title": "30台めのスイッチだけ、サーバーの利用者で入れない",
+      "prompt": "ほかの29台では `sato` で入れるのに、新しいスイッチでは断られ、機器の中の `admin` なら入れる。サーバーへの `ping` は通る。",
+      "steps": [
+        "`admin` で入れるので、`local` まで進んでいます。サーバーからの返事を受け取れていない、ということです。",
+        "線は生きているので、残るのはサーバーの場所と共通の鍵です。",
+        "動いている機器の `show running-config | section tacacs server` と並べ、`address` と `key` を見比べます。"
+      ],
+      "answer": "共通の鍵（`key`）かサーバーのアドレスの書きまちがい"
+    }
+  ],
+  "summary": [
+    "利用者は1人ずつ `username 名前 secret …` で作り、`enable secret` と合わせて、読み戻せない形で残す。",
+    "SSH は、機器の名前、ドメイン名、鍵を用意し、`line vty 0 15` に `login local` と `transport input ssh`。来てよい場所は `access-class` で絞る。",
+    "台数が増えたら AAA で名簿をサーバーに集める。`group tacacs+ local` の `local` が使われるのは、サーバーの返事がないときだけ。"
+  ]
+}

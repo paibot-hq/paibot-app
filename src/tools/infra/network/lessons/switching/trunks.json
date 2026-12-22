@@ -382,11 +382,11 @@
       "fold": null,
       "paragraphs": [
         "さっきの「札を付けないVLAN」は、正確には、802.1Qのトランクでタグなしのフレームが属するVLANのことです。出ていく口のネイティブVLANと同じVLANのフレームは、タグなしで送られます。既定はVLAN 1です。",
-        "食い違うと、片方のVLANの荷物がもう片方のVLANに漏れ、輪ができる危険もあります。VLANごとにスパニングツリーを動かすスイッチ（PVST+ と Rapid PVST+）は、違うVLANから来た制御用のフレームに気づき、その口で両方のVLANを止めます。CDP（隣の機器を知らせ合うしくみ）が動いていれば、食い違いを知らせるログも出ます。"
+        "食い違うと、片方のVLANの荷物がもう片方のVLANに漏れ、輪ができる危険もあります。VLANごとにスパニングツリーを動かすスイッチ（PVST+ と Rapid PVST+）は、違うVLANから来た制御用のフレームに気づき、その口で両方のVLANを止めます。CDP（隣の機器を知らせ合うしくみ）が動いていれば、食い違いを知らせるログも出ます。相手のネイティブVLANの番号は、`show cdp neighbors detail` にも出ます。"
       ],
       "blocks": [
         {
-          "code": "SW2#show spanning-tree vlan 10 | include Gi1/0\nGi1/0/1             Desg FWD 4         128.1    P2p \nGi1/0/8             Desg BKN*4         128.8    P2p *PVID_Inc \nSW2#show cdp neighbors detail | include Device|Native\nDevice ID: SW1\nNative VLAN: 1",
+          "code": "SW2#show spanning-tree vlan 10 | include Gi1/0\nGi1/0/1             Desg FWD 4         128.1    P2p \nGi1/0/8             Desg BKN*4         128.8    P2p *PVID_Inc ",
           "lang": "shell",
           "caption": "`SW2` のネイティブVLANだけが `10`。止まった口には `*PVID_Inc` と出る",
           "run": {
@@ -514,5 +514,6 @@
     "トランクは、フレームに802.1Qのタグを付けて、1本の線でいくつものVLANを運ぶ。両側を `switchport mode trunk` で固定する。",
     "`allowed vlan` に番号だけを書くと一覧ごと置きかわる。足すときは `add`。`show interfaces trunk` は、番号がどの段で消えたかを見る。",
     "ネイティブVLANだけはタグなしで流れる。両側で番号が違うと、その2つのVLANが止まる。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

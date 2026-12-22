@@ -1,0 +1,467 @@
+{
+  "hook": {
+    "title": "ルーターが壊れた。代わりの箱は届いた。設定は、どこにある？",
+    "lead": [
+      "朝、ルーターの電源が入らなくなりました。予備の機器はすぐ届きましたが、箱から出したばかりで中身は空です。何年もかけて足してきた設定は、壊れたほうの箱の中にしかありません。",
+      "設定を1つのファイルにして、ほかの場所に置いてあれば、話は変わります。流しこめば終わりです。機器のファイルを外へ写す、戻す、入れ替える。そして、入れ替える前に確かめる。地味ですが、いざというときに差がつく仕事です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "設定を、機器の外へ写しておく",
+      "paragraphs": [
+        "`copy` は「どこから、どこへ」の順に書く命令でした。行き先を `scp:` にすると、ネットワークの向こうのサーバーへ写せます。相手のアドレス、利用者の名前、ファイルの名前、パスワードを順に聞かれます。",
+        "名前は、機器と日付が分かるように付けます。`r1-confg` のような既定の名前のままだと、次の日の控えが上に重なって、前のものが消えてしまいます。",
+        "これで、`R1` が壊れても設定は残ります。大きな作業の前と後にも、1つずつ取っておくと安心です。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#copy running-config scp:\nAddress or name of remote host []? 192.168.50.10\nDestination username [R1]? backup\nDestination filename [r1-confg]? r1-20270118.cfg\nPassword:\nWriting r1-20270118.cfg !\n339 bytes copied in 1.204 secs (282 bytes/sec)",
+          "lang": "shell",
+          "caption": "パスワードは、打っても画面に出ない",
+          "run": {
+            "topology": "office",
+            "secrets": [
+              "Copy-2027"
+            ],
+            "ignore": [
+              "\\d+ bytes copied.*$"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "operations/files:backup",
+        "spec": "R1 の設定を SCP でサーバーに写し、flash に取り戻して、中身が読めることを確かめる。"
+      },
+      "quick": {
+        "q": "今動いている `R1` の設定を、サーバーに写したい。`copy` の後ろの順番は？",
+        "choices": [
+          "`scp:`、`running-config`",
+          "`running-config`、`scp:`",
+          "`startup-config`、`running-config`"
+        ],
+        "answer": "`running-config`、`scp:`",
+        "why": "`copy` は、もとになるほうを先に書きます。逆にすると、サーバーのファイルを `R1` に入れることになります。"
+      }
+    },
+    {
+      "heading": "同じ `copy` でも、運び方で安全さが違う",
+      "paragraphs": [
+        "行き先の頭の言葉は、運び方を表します。昔からある `tftp:` は、パスワードもなく、中身もそのまま流れます。設定ファイルには、利用者の名前やパスワードのもとが入っています。途中でのぞかれたら、機器を渡したのと同じです。",
+        "`scp:` と `sftp:` は、SSHの暗号化した通り道の中を運びます。だれが受け取るかも、名前とパスワードで確かめます。選べるなら、このどちらかです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "相手の確認",
+              "暗号化"
+            ],
+            [
+              "`tftp:`",
+              "なし",
+              "なし"
+            ],
+            [
+              "`ftp:`",
+              "名前とパスワード",
+              "なし"
+            ],
+            [
+              "`scp:`",
+              "名前とパスワード（SSH）",
+              "あり"
+            ],
+            [
+              "`sftp:`",
+              "名前とパスワード（SSH）",
+              "あり"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "社外の回線を通って、設定ファイルを写したい。選ぶのは？",
+        "choices": [
+          "`tftp:`",
+          "`ftp:`",
+          "`scp:`"
+        ],
+        "answer": "`scp:`",
+        "why": "`tftp:` と `ftp:` は、中身を暗号化しません。`ftp:` にはパスワードがありますが、そのパスワードもそのまま流れます。"
+      }
+    },
+    {
+      "heading": "戻すときは、「重ねる」か「置き換える」か",
+      "paragraphs": [
+        "控えを戻すとき、`copy scp: running-config` と打ちたくなります。通ることは通りますが、注意が要ります。これは今の設定を消さずに、控えの行を上から重ねる命令だからです。控えに書いていない行は、そのまま残ります。",
+        "たとえば、作業中に足したまちがいの `ip route` は、控えを重ねても消えません。きれいに戻したいなら `configure replace` です。今の設定と控えを比べて、余分な行は消し、足りない行は足してくれます。",
+        "空の機器に入れるときは、`startup-config` に写してから `reload` する方法もあります。こちらは重ならず、丸ごと入れ替わります。"
+      ],
+      "blocks": [
+        {
+          "code": "copy flash:before.cfg running-config\nconfigure replace flash:before.cfg",
+          "lang": "text",
+          "caption": "上は重ねる、下は置き換える。どちらも特権モードで打つ"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "作業の前に控えを取った。作業中に `ip route 172.16.0.0 255.255.0.0 10.0.12.9` を足したが、まちがいだった。控えを `copy` で `running-config` に写すと、この行は？",
+        "choices": [
+          "残る",
+          "消える",
+          "`10.0.12.2` に直る"
+        ],
+        "answer": "残る",
+        "why": "`copy` は重ねるだけです。控えにこの行がないことは「消せ」という意味になりません。`no ip route …` と打つか、`configure replace` を使います。"
+      }
+    },
+    {
+      "heading": "大きなファイルを入れる前に、空きを見る",
+      "paragraphs": [
+        "ルーターを動かすソフトウェアも、`flash:` に置かれた1つのファイルです。新しい版に入れ替えるときは、まずサーバーから `flash:` へ写します。",
+        "先に `dir` を打って、いちばん下の `bytes free` を見てください。新しいファイルより小さければ、写しても途中で止まります。`flash:` は、機器の中の保存場所です。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#copy scp://backup@192.168.50.10/isr-17.12.05.bin flash:\nAddress or name of remote host [192.168.50.10]?\nSource filename [isr-17.12.05.bin]?\nPassword:\n…\n48218156 bytes copied in 12.318 secs (3914447 bytes/sec)\nR1#dir\n…\n   11  -rw-          48218156  Jan 18 2027 08:10:00 +00:00  isr-17.12.05.bin\n11353194496 bytes total (9828325054 bytes free)",
+          "lang": "shell",
+          "caption": "URL に名前や場所を書いておくと、聞かれたときに Enter だけで済む",
+          "run": {
+            "topology": "office",
+            "secrets": [
+              "Copy-2027"
+            ],
+            "ignore": [
+              "\\d+ bytes copied.*$",
+              "^ +\\d+ +-rw- +",
+              " \\+00:00",
+              "\\w+ \\d+ \\d+ \\d\\d:\\d\\d:\\d\\d",
+              "\\(\\d+ bytes free\\)"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "入れたいファイルは 48,218,156 バイト。`dir` の最後は `31500000 bytes free` だった。どうする？",
+        "choices": [
+          "そのまま写す。足りない分は自動で空く",
+          "いらないファイルを消して、空きを作ってから写す",
+          "先に `reload` する"
+        ],
+        "answer": "いらないファイルを消して、空きを作ってから写す",
+        "why": "空きが足りないので、写しても途中で失敗します。古い版の残りや、使わない控えを消してから写します。今動いているソフトウェアは消さないでください。"
+      }
+    },
+    {
+      "heading": "届いたファイルを、指紋で確かめる",
+      "paragraphs": [
+        "大きなファイルは、途中で欠けることがあります。名前も大きさもそれらしく見えるのに、中身が壊れている。そのまま再起動すると、立ち上がらなくなるかもしれません。",
+        "そこで、ファイルの「指紋」を比べます。`verify /md5` は、ファイルの全部を読んで32文字の値を計算します。1文字でも中身が違えば、まるで別の値になります。",
+        "比べる相手は、ソフトウェアを配っている公式のページに書いてある値です。後ろに続けて書くと、機器が見比べてくれます。`Verified` と出れば合格です。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#verify /md5 flash:isr-17.12.05.bin\n.............Done!\nverify /md5 (flash:isr-17.12.05.bin) = 981eb1446d09e57375a5ba6932d29c26",
+          "lang": "shell",
+          "caption": "長い点の列は、読み進めている印",
+          "run": {
+            "topology": "office",
+            "before": [
+              [
+                "R1",
+                "copy scp://backup@192.168.50.10/isr-17.12.05.bin flash:",
+                "> ",
+                "> ",
+                "> Copy-2027"
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "operations/files:md5",
+        "spec": "サーバーからソフトウェアを写し、公式の値と比べて、壊れていることに気づき、写し直す。"
+      },
+      "quick": {
+        "q": "`verify /md5` の値が、公式のページの値と最後の1文字だけ違っていた。どうする？",
+        "choices": [
+          "ファイルを消して、もう一度写す",
+          "ほぼ同じなので使ってよい",
+          "`reload` すれば直る"
+        ],
+        "answer": "ファイルを消して、もう一度写す",
+        "why": "合うか合わないかの2つしかありません。1文字でも違えば、中身は別物です。使わずに消し、写し直してからもう一度確かめます。"
+      }
+    },
+    {
+      "heading": "再起動のボタンに手をかける前に",
+      "paragraphs": [
+        "新しいソフトウェアは、再起動してはじめて動きだします。再起動の間は、その機器を通る通信が全部止まります。戻らなくなったら、現場へ走ることになります。だから、`reload` の前に見ることを決めておきます。",
+        "忘れやすいのが、保存です。だれかが打って保存していない行があると、再起動で消えます。`reload` が `System configuration has been modified. Save?` と聞いてきたら、動いている設定と保存した設定が違う、という知らせです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見ること",
+              "命令"
+            ],
+            [
+              "いまの設定を保存したか",
+              "`show running-config` と `show startup-config`"
+            ],
+            [
+              "控えが機器の外にあるか",
+              "`copy running-config scp:`"
+            ],
+            [
+              "ファイルが壊れていないか",
+              "`verify /md5`"
+            ],
+            [
+              "次に何で起動するか",
+              "`show boot`、`show running-config`"
+            ],
+            [
+              "止まってよい時間か",
+              "使う人への連絡、戻す手順の用意"
+            ]
+          ],
+          "caption": "`reload` の前の確認表"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "自分は何も変えていないのに、`reload` で `System configuration has been modified. Save? [yes/no]:` と聞かれた。まずすることは？",
+        "choices": [
+          "`no` と答えて進める",
+          "電源を抜く",
+          "いったんやめて、2つの設定のどこが違うかを見る"
+        ],
+        "answer": "いったんやめて、2つの設定のどこが違うかを見る",
+        "why": "だれかの保存していない変更があります。要る行なら `no` と答えると消えてしまい、まちがいの行なら `yes` で残ってしまいます。中身を見てから決めます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "`copy` の書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どこから、どこへ」は、正確には、ファイルの場所をURLの形で指定することです。足りない項目だけを聞かれるので、全部書いておけば Enter を押すだけになります。"
+      ],
+      "blocks": [
+        {
+          "code": "copy scp://利用者@アドレス/ファイル flash:\ncopy running-config sftp://利用者@アドレス/ファイル",
+          "lang": "text",
+          "caption": "相手がサーバーのとき"
+        },
+        {
+          "table": [
+            [
+              "名前",
+              "中身"
+            ],
+            [
+              "`running-config`",
+              "今動いている設定（RAM）"
+            ],
+            [
+              "`startup-config`",
+              "次に起動するときの設定（NVRAM）"
+            ],
+            [
+              "`flash:`",
+              "ソフトウェアや控えを置く所"
+            ],
+            [
+              "`scp:` `sftp:` `tftp:`",
+              "ネットワークの向こう"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：URL の中には `利用者:パスワード@` の形でパスワードも書けますが、画面にも、打った命令の履歴にも残ります。聞かれてから打つほうが安全です。",
+        "`%Error opening … (Timed out)` は相手まで届いていないか、SSHが動いていない印、`(Permission denied)` は名前かパスワードのちがいです。先に `ping` で相手まで届くかを見ると、切り分けが早くなります。"
+      ]
+    },
+    {
+      "heading": "SCPとSFTPの、両側の役",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「SSHの通り道」は、正確には、TCPの22番を使うSSHの接続です。機器から `copy … scp:` と打つとき、機器はお客の側（クライアント）で、相手のサーバーにSSHが動いていれば足ります。",
+        "逆に、管理する人のパソコンから機器へファイルを取りに行くなら、機器がサーバーの役をします。SSHの設定に加えて、次のように受け付けを始めます。"
+      ],
+      "blocks": [
+        {
+          "code": "aaa new-model\naaa authentication login default local\naaa authorization exec default local\nusername admin privilege 15 secret 長いパスワード\nip scp server enable",
+          "lang": "conf",
+          "caption": "`R1` をSCPのサーバーにする。SSHの鍵は作ってあるものとする"
+        }
+      ],
+      "after": [
+        "この向きでは、特権レベル15の利用者だけがファイルをやりとりできます。レベルが足りないと、接続はすぐに切れます。",
+        "取り違えやすい点：IOS XE の `sftp:` は、お客の側だけです。機器をSFTPのサーバーにすることはできないので、機器が受ける側になるならSCPを使います。",
+        "発展：機器のSSHがどの口のアドレスで出ていくかは、`ip ssh source-interface` で固定できます。サーバーの側で、相手のアドレスをしぼっているときに使います。"
+      ]
+    },
+    {
+      "heading": "戻し方の違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「重ねる」と「置き換える」は、正確には、控えにない行を残すか消すかの違いです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "戻し方",
+              "控えにない行"
+            ],
+            [
+              "`copy 控え running-config`",
+              "残る（重ねるだけ）"
+            ],
+            [
+              "`configure replace 控え`",
+              "消える（差だけを直す）"
+            ],
+            [
+              "`copy 控え startup-config` のあと `reload`",
+              "消える（再起動が要る）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`configure replace` に渡す控えは、機器の設定を丸ごと写したファイルでなければいけません。何行かだけを書いたファイルを渡すと、書いていない設定が全部消えます。",
+        "取り違えやすい点：新品のルーターに `copy 控え running-config` で重ねると、口が止まったままになります。控えには `no shutdown` という行が書かれないからです。口ごとに `no shutdown` を打つか、`startup-config` に写して再起動します。",
+        "`configure replace flash:before.cfg time 10` のように分の数を付けると、その間に `configure confirm` と打たないかぎり、自動でもとに戻ります。遠くの機器を直していて、自分がつながらなくなるまちがいに備えられます。",
+        "発展：`archive` の設定をしておくと、機器が控えをためてくれます。`path` で置き場所を、`time-period` で間隔（分）を決め、`show archive` で一覧を見ます。"
+      ]
+    },
+    {
+      "heading": "ファイルを確かめる",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「指紋」は、正確にはハッシュ値といい、中身から決まる固定の長さの値です。MD5 は32文字（128ビット）で表します。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#verify /md5 flash:isr-17.12.05.bin 981eb1446d09e57375a5ba6932d29c26\n.............Done!\nverify /md5 (flash:isr-17.12.05.bin) = 981eb1446d09e57375a5ba6932d29c26\nVerified (flash:isr-17.12.05.bin) = 981eb1446d09e57375a5ba6932d29c26",
+          "lang": "shell",
+          "caption": "後ろに正しい値を書くと、見比べてくれる",
+          "run": {
+            "topology": "office",
+            "before": [
+              [
+                "R1",
+                "copy scp://backup@192.168.50.10/isr-17.12.05.bin flash:",
+                "> ",
+                "> ",
+                "> Copy-2027"
+              ]
+            ]
+          }
+        }
+      ],
+      "after": [
+        "MD5 で分かるのは、運ぶ途中で壊れていないことです。中身をわざとすり替えた人が、同じ値になるように作ることもできるため、にせ物かどうかの判定には弱くなっています。公式のページには、より強い SHA-512 の値も載っています。",
+        "取り違えやすい点：比べる相手の値は、ファイルをもらった同じ場所からではなく、作った会社の公式のページから取ります。ファイルと値が一緒にすり替えられていたら、合っていても意味がありません。",
+        "発展：最近のスイッチやルーターでは、1つのファイルを `boot system` で指す方法のほかに、`install add file flash:… activate commit` で中身を部品に分けて入れる方法（インストールモード）があります。こちらは、`flash:packages.conf` から起動し、作業の中で再起動まで進みます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "作業の前に、手元にも控えを置く",
+      "prompt": "これから `R1` の設定を大きく変える。まちがえて、サーバーまでの道が切れるかもしれない。戻せるように準備したい。",
+      "steps": [
+        "サーバーに写した控えは、道が切れると取りに行けません。機器の中の `flash:` にも1つ置きます。",
+        "`copy running-config flash:before.cfg` と打ち、ファイルの名前を聞かれたら Enter を押します。",
+        "`more flash:before.cfg` で中身を見て、設定が書かれていることを確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#copy running-config flash:before.cfg\nDestination filename [before.cfg]?\n339 bytes copied in 0.412 secs (823 bytes/sec)\nR1#more flash:before.cfg | include hostname|ip route\nhostname R1\nip route 192.168.50.0 255.255.255.0 10.0.12.2",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "ignore": [
+              "\\d+ bytes copied.*$"
+            ]
+          }
+        }
+      ],
+      "answer": "`copy running-config flash:before.cfg`",
+      "check": {
+        "kind": "holds",
+        "topology": "office",
+        "before": [
+          [
+            "R1",
+            "copy running-config flash:before.cfg",
+            "> "
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "flash:",
+          "has": "before\\.cfg"
+        }
+      }
+    },
+    {
+      "title": "保存していないのは、どの行？",
+      "prompt": "`R1` で `reload` しようとしたら、保存するかと聞かれた。`Ctrl+C` でやめて、違いを調べたい。",
+      "steps": [
+        "2つの設定を、同じ条件でしぼって見比べます。まず、変えることの多い `ip route` から見ます。",
+        "`running-config` には `10.0.12.2` 行きの道が2行、`startup-config` には1行しかありません。`0.0.0.0` の行は、だれかが打って保存していないものです。",
+        "`PC1` がインターネットへ出るのに使う道なので、残すべき行です。`copy running-config startup-config` で保存してから、`reload` に進みます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show running-config | include ip route\nip route 192.168.50.0 255.255.255.0 10.0.12.2\nip route 0.0.0.0 0.0.0.0 10.0.12.2\nR1#show startup-config | include ip route\nip route 192.168.50.0 255.255.255.0 10.0.12.2",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "!exec write memory\nip route 0.0.0.0 0.0.0.0 10.0.12.2"
+            }
+          }
+        }
+      ],
+      "answer": "デフォルトルートの行。保存してから再起動する",
+      "check": {
+        "kind": "holds",
+        "topology": "office",
+        "setup": {
+          "R1": "!exec write memory\nip route 0.0.0.0 0.0.0.0 10.0.12.2"
+        },
+        "check": [
+          {
+            "config": "R1",
+            "has": "^ip route 0\\.0\\.0\\.0 "
+          },
+          {
+            "on": "R1",
+            "show": "startup-config",
+            "not": "^ip route 0\\.0\\.0\\.0 "
+          }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    "設定は `copy running-config scp:` で機器の外にも置く。`tftp:` は暗号化しないので、`scp:` か `sftp:` を選ぶ。",
+    "控えを `running-config` に `copy` すると重なるだけで、余分な行は残る。置き換えるなら `configure replace`。",
+    "ソフトウェアは、空きを見て、写して、`verify /md5` で公式の値と比べる。保存と控えを確かめてから `reload` する。"
+  ]
+}

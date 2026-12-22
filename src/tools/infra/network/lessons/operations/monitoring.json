@@ -1,0 +1,538 @@
+{
+  "hook": {
+    "title": "昨夜2時に、だれが何をした？ ルーターは覚えているか",
+    "lead": [
+      "朝になって、昨夜の2時ごろに30分だけつながらなかったと知らされました。今は元気に動いています。機器の画面を見ても、おかしな所はありません。",
+      "ルーターは、出来事を自分で書き留めています。ただし、再起動すれば消え、古いものから上書きされます。外へ送っておけば、あとから何台分でも並べて読めます。「何が起きたか」を送る syslog と、「今どうか」をたずねる SNMP。この2つで、機器を見張るしくみを作りましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "記録の1行には、決まった形がある",
+      "paragraphs": [
+        "口が落ちたとき、`R1` の画面にはこの1行が出ます。長く見えますが、`%` から最初の `:` までが見出しです。`LINK` は「何の話か」、`UPDOWN` は「何が起きたか」の名前になります。",
+        "はさまれた `3` が「どれくらい重いか」です。0 から 7 まであり、小さいほど重大です。`3` なら、放っておけない異常を表します。",
+        "その後ろは、人が読むための説明です。見出しだけを拾えば、長い記録でも目で追えます。"
+      ],
+      "blocks": [
+        {
+          "code": "*Jan 18 00:12:04.684: %LINK-3-UPDOWN: Interface GigabitEthernet0/0/1,\n  changed state to down",
+          "lang": "text",
+          "caption": "`R1` の画面に出る1行。見やすいように折り返してある"
+        },
+        {
+          "table": [
+            [
+              "部分",
+              "例"
+            ],
+            [
+              "時刻",
+              "`*Jan 18 00:12:04.684`"
+            ],
+            [
+              "何の話か",
+              "`LINK`"
+            ],
+            [
+              "重さ（0〜7）",
+              "`3`"
+            ],
+            [
+              "何が起きたか",
+              "`UPDOWN`"
+            ],
+            [
+              "説明",
+              "`Interface … changed state to down`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`%SYS-5-CONFIG_I: Configured from console by admin on vty0` の重さは？（数だけ）",
+        "choices": null,
+        "answer": "5",
+        "why": "見出しの、2つの `-` にはさまれた数です。5 は「正常だが、知っておくべきこと」で、だれかが設定を変えたという記録です。"
+      }
+    },
+    {
+      "heading": "重さは8段階。小さいほど大ごと",
+      "paragraphs": [
+        "8段階には、番号と名前があります。0 は「使いものにならない」、7 は「調べもの用の細かい記録」です。数が大きいほど重い、と思いこむと、まるで逆になります。",
+        "機器に「`warnings` を送って」と頼むと、4番だけが送られるのではありません。4番と、それより重い 0 から 3 も全部送られます。「ここまでは知らせて」という線を引く、と考えてください。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "番号",
+              "名前",
+              "意味"
+            ],
+            [
+              "0",
+              "`emergencies`",
+              "システムが使えない"
+            ],
+            [
+              "1",
+              "`alerts`",
+              "すぐに手当てが要る"
+            ],
+            [
+              "2",
+              "`critical`",
+              "危険な状態"
+            ],
+            [
+              "3",
+              "`errors`",
+              "エラー"
+            ],
+            [
+              "4",
+              "`warnings`",
+              "警告"
+            ],
+            [
+              "5",
+              "`notifications`",
+              "正常だが重要なこと"
+            ],
+            [
+              "6",
+              "`informational`",
+              "お知らせ"
+            ],
+            [
+              "7",
+              "`debugging`",
+              "調べもの用の細かい記録"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`errors`（3）までを送る設定にした。送られないのは？",
+        "choices": [
+          "重さ `2` の `%SPANTREE-2-BLOCK_BPDUGUARD`",
+          "重さ `5` の `%LINEPROTO-5-UPDOWN`",
+          "重さ `3` の `%LINK-3-UPDOWN`"
+        ],
+        "answer": "重さ `5` の `%LINEPROTO-5-UPDOWN`",
+        "why": "送られるのは 0・1・2・3 です。`5` は 3 より軽いので、線の外になります。"
+      }
+    },
+    {
+      "heading": "記録の行き先は4つある",
+      "paragraphs": [
+        "記録は、コンソールの画面、遠隔でつないだ画面、機器の中のメモリ、外のサーバーの4か所へ行きます。それぞれに、どの重さまで送るかを決められます。",
+        "`show logging` で、いまの線の引き方と、メモリに残った記録を見られます。メモリは決まった大きさしかなく、いっぱいになると古いものから消えます。再起動でも消えます。昨夜のことを朝に調べたいなら、外のサーバーが要るわけです。",
+        "SSHでつないだ画面には、はじめは何も出ません。`terminal monitor` と打った人の画面にだけ、その接続の間だけ流れます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show logging | include level|Log Buffer\n    Console logging: level debugging, 0 messages logged, xml disabled,\n    Monitor logging: level debugging, 0 messages logged, xml disabled,\n    Buffer logging:  level debugging, 0 messages logged, xml disabled,\n    Trap logging: level informational, 0 message lines logged\nLog Buffer (16384 bytes):",
+          "lang": "shell",
+          "caption": "4つの行き先と、それぞれの線。上から、コンソール・遠隔の画面・メモリ・外のサーバー",
+          "run": {
+            "topology": "watch",
+            "setup": {
+              "R1": "logging buffered 16384"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "SSHで `R1` に入って口を止めたのに、画面に記録が1行も出ない。まず打つのは？",
+        "choices": [
+          "`logging host 192.168.50.10`",
+          "`reload`",
+          "`terminal monitor`"
+        ],
+        "answer": "`terminal monitor`",
+        "why": "記録は作られていますが、遠隔の画面には流さないのがはじめの動きです。`terminal monitor` で、自分の画面にも流れるようになります。"
+      }
+    },
+    {
+      "heading": "外のサーバーへ、まとめて送る",
+      "paragraphs": [
+        "送り先は `logging host`、どの重さまでかは `logging trap` で決めます。何も書かなければ `informational`（6）までです。サーバーの側では、UDPの514番で待ち受けています。",
+        "`logging source-interface` で差出人のアドレスを決めておくと、どの口から出ても同じ機器の記録だと分かります。機器の中のメモリにも残したいので、`logging buffered` で大きさを広げました。"
+      ],
+      "blocks": [
+        {
+          "code": "logging buffered 16384\nlogging host 192.168.50.10\nlogging trap warnings\nlogging source-interface GigabitEthernet0/0/1",
+          "lang": "conf",
+          "caption": "0〜4 を `192.168.50.10` へ送り、差出人はLAN側の口にする"
+        }
+      ],
+      "demo": {
+        "id": "operations/monitoring:send",
+        "spec": "R1 の記録をサーバーへ送る設定をし、送る重さの線を引いてから、口を止めて記録を見る。"
+      },
+      "quick": {
+        "q": "`logging trap warnings` を `logging trap 4` と書き換えると、送られる記録はどう変わる？",
+        "choices": [
+          "変わらない",
+          "4番だけが送られる",
+          "4番より軽いものが送られる"
+        ],
+        "answer": "変わらない",
+        "why": "`warnings` は 4 の名前です。どちらで書いても、0 から 4 までが送られます。"
+      }
+    },
+    {
+      "heading": "時計がずれていると、並べても読めない",
+      "paragraphs": [
+        "10台の記録を1つに並べても、時計がばらばらでは順番が分かりません。どちらが先に落ちたのかを知るには、全部の機器が同じ時計を見ている必要があります。",
+        "`ntp server` で、時計の先生になるサーバーを決めます。`service timestamps` は、記録に日付と時刻を付ける設定です。",
+        "時刻の頭の `*` は「この時計は、正しいと確かめられていない」という印です。NTP で合えば消えます。`*` の付いた記録を、ほかの機器と秒単位で比べてはいけません。"
+      ],
+      "blocks": [
+        {
+          "code": "ntp server 192.168.50.10\nservice timestamps log datetime msec localtime show-timezone",
+          "lang": "conf",
+          "caption": "1行めで時計を合わせ、2行めで記録にミリ秒までの時刻と時間帯を付ける"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "2台のルーターの記録を見比べたい。`R1` の時刻には `*` が付き、`R2` には付いていない。どう読む？",
+        "choices": [
+          "`R1` のほうが重大な記録だ",
+          "`R1` の時刻は、ずれているかもしれない",
+          "`R2` の記録は消えかけている"
+        ],
+        "answer": "`R1` の時刻は、ずれているかもしれない",
+        "why": "`*` は時計が合わせられていない印で、記録の重さとは関係がありません。`R1` に `ntp server` を設定してから比べます。"
+      }
+    },
+    {
+      "heading": "こちらから聞きに行く。SNMP",
+      "paragraphs": [
+        "syslog は、何か起きたときに機器がひとりごとを送るしくみです。では「この1時間、回線はどれくらい混んでいた？」はどうでしょう。何も起きていなければ、記録は1行もありません。",
+        "そこで、監視する側が定期的に聞きます。口の受信量やCPUの忙しさを5分おきにたずねて、グラフにするのです。この聞き方の約束が SNMP です。聞く側を「マネージャー」、機器の中で答える側を「エージェント」といいます。",
+        "エージェントのほうから、急ぎの知らせを送ることもできます。これを「トラップ」といいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "くらべる点",
+              "syslog",
+              "SNMP"
+            ],
+            [
+              "話しかけるのは",
+              "機器から",
+              "おもに監視する側から"
+            ],
+            [
+              "分かること",
+              "何が起きたか",
+              "いまの数と状態"
+            ],
+            [
+              "ポート（UDP）",
+              "514",
+              "161（質問）、162（トラップ）"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "回線の混み具合を5分おきに集めて、1か月のグラフにしたい。向いているのは？",
+        "choices": [
+          "SNMPで定期的に聞く",
+          "syslog の `logging trap` を `debugging` にする",
+          "`terminal monitor` を打っておく"
+        ],
+        "answer": "SNMPで定期的に聞く",
+        "why": "知りたいのは出来事ではなく、そのときどきの数です。決まった間隔で数を聞くのは、SNMPの得意な仕事です。"
+      }
+    },
+    {
+      "heading": "合い言葉だけの版と、鍵をかける版",
+      "paragraphs": [
+        "SNMP には3つの版があります。v1 と v2c は「コミュニティ名」という合い言葉だけで相手を確かめ、中身も合い言葉もそのまま流れます。`public` のようなよくある名前で、書きこみ（`RW`）まで許していたら、だれでも設定を変えられます。",
+        "v3 は、利用者の名前とパスワードで相手を確かめ、中身を暗号化できます。新しく作るなら v3 を選びます。",
+        "どうしても v2c を使うなら、推測されにくい名前にして、読むだけ（`RO`）、相手はアクセスリストで1台にしぼります。"
+      ],
+      "blocks": [
+        {
+          "code": "no snmp-server community public\naccess-list 10 permit 192.168.50.10\nsnmp-server community Rd-7xQ2 RO 10",
+          "lang": "conf",
+          "caption": "v2c を使うなら、ここまでしぼる"
+        },
+        {
+          "code": "snmp-server group NMS v3 priv\nsnmp-server user nmsuser NMS v3 auth sha 認証用 priv aes 128 暗号用",
+          "lang": "conf",
+          "caption": "v3 の例。`認証用` と `暗号用` の所に、長いパスワードを1つずつ書く"
+        }
+      ],
+      "demo": {
+        "id": "operations/monitoring:v3",
+        "spec": "だれでも書きこめる public を見つけて消し、SNMPv3 のグループと利用者を作る。"
+      },
+      "quick": {
+        "q": "`snmp-server community Rd-7xQ2 RO 10` の最後の `10` は？",
+        "choices": [
+          "1回に答える数の上限",
+          "SNMPの版",
+          "問い合わせてよい相手を決める、アクセスリストの番号"
+        ],
+        "answer": "問い合わせてよい相手を決める、アクセスリストの番号",
+        "why": "番号10のアクセスリストで許した相手だけが、この合い言葉を使えます。合い言葉がもれても、ほかの場所からは使えません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "syslog の1行の書式",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「見出し」は、正確には `%ファシリティ-重大度-ニーモニック` という形です。`service sequence-numbers` を設定すると、いちばん前に通し番号も付きます。"
+      ],
+      "blocks": [
+        {
+          "code": "時刻: %ファシリティ-重大度-ニーモニック: 説明",
+          "lang": "text"
+        },
+        {
+          "code": "R1#show logging | include SYS\n*Jan 18 00:10:12.844: %SYS-5-CONFIG_I: Configured from console by console",
+          "lang": "shell",
+          "caption": "`SYS` は機器全体、`CONFIG_I` は設定が変わったという名前",
+          "run": {
+            "topology": "watch",
+            "before": [
+              [
+                "R1",
+                "configure terminal",
+                "hostname R1",
+                "end"
+              ]
+            ],
+            "ignore": [
+              "\\d\\d:\\d\\d:\\d\\d\\.\\d+"
+            ]
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：「ファシリティ」には2つの意味があります。1行の中の `LINK` や `SYS` は、IOS が付ける「何の話か」です。もう1つは、サーバーへ送るときに付く分類で、`logging facility` で決めます。既定は `local7` です。サーバーは、こちらの分類を見て、書きこむファイルを分けたりします。",
+        "発展：サーバーへ送る1通の先頭には `<189>` のような数が付きます。分類の番号に8を掛けて、重大度を足したものです。`local7` は 23 番なので、重大度 5 なら $23 \\times 8 + 5 = 189$ になります。"
+      ]
+    },
+    {
+      "heading": "行き先と、重大度の線",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「線を引く」は、正確には、行き先ごとに重大度のしきい値を決めることです。しきい値と同じか、それより小さい番号の記録が送られます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "行き先",
+              "設定",
+              "既定の線"
+            ],
+            [
+              "コンソール",
+              "`logging console`",
+              "`debugging`"
+            ],
+            [
+              "遠隔の画面",
+              "`logging monitor` と `terminal monitor`",
+              "`debugging`"
+            ],
+            [
+              "機器のメモリ",
+              "`logging buffered`",
+              "機種によって違う"
+            ],
+            [
+              "外のサーバー",
+              "`logging host` と `logging trap`",
+              "`informational`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`logging host` を何行も書けば、同じ記録を何台にも送れます。送り先をまちがえて直すときは、古い行を `no` で消すのを忘れないでください。残しておくと、いない相手へ送り続けます。",
+        "コンソールの画面は遅いので、記録があふれると機器まで重くなります。ふだんは `logging console warnings` などで線を上げるか、`no logging console` で止め、メモリとサーバーに残す使い方が無難です。",
+        "取り違えやすい点：`logging trap` の `trap` は、外のサーバーへ送る syslog のことです。SNMP のトラップとは別のしくみで、設定も別に要ります。",
+        "取り違えやすい点：UDP は、届いたかを確かめません。口が落ちた瞬間の記録は、その口が唯一の道なら届かないこともあります。だから、機器のメモリにも残しておきます。"
+      ]
+    },
+    {
+      "heading": "SNMP のやりとり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「聞く」と「知らせる」は、正確には、次の種類のメッセージです。聞ける項目は MIB という一覧表にまとまっていて、1つずつに OID という数字の住所が付いています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "メッセージ",
+              "向き",
+              "はたらき"
+            ],
+            [
+              "Get",
+              "監視する側 → 機器",
+              "1つの値を聞く"
+            ],
+            [
+              "GetNext",
+              "監視する側 → 機器",
+              "次の値を順に聞く"
+            ],
+            [
+              "GetBulk",
+              "監視する側 → 機器",
+              "たくさんまとめて聞く（v2c から）"
+            ],
+            [
+              "Set",
+              "監視する側 → 機器",
+              "値を書きかえる"
+            ],
+            [
+              "Trap",
+              "機器 → 監視する側",
+              "知らせる。返事は待たない"
+            ],
+            [
+              "Inform",
+              "機器 → 監視する側",
+              "知らせて、受け取りの返事を待つ（v2c から）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "トラップは送りっぱなしなので、途中で消えても機器は気づきません。Inform は返事がなければ送り直すので確実ですが、そのぶん機器のメモリと回線を使います。",
+        "トラップを送るには、2つの設定が要ります。何を知らせるかの `snmp-server enable traps` と、だれに送るかの `snmp-server host` です。片方だけでは届きません。"
+      ]
+    },
+    {
+      "heading": "SNMP の版と、守りの段階",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「合い言葉だけの版」と「鍵をかける版」は、正確には、セキュリティのしくみが違います。v3 では、確かめ方を3つの段階から選びます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "版・段階",
+              "相手の確認",
+              "暗号化"
+            ],
+            [
+              "v1、v2c",
+              "コミュニティ名（そのまま流れる）",
+              "なし"
+            ],
+            [
+              "v3 `noauth`",
+              "利用者の名前だけ",
+              "なし"
+            ],
+            [
+              "v3 `auth`",
+              "名前とパスワード（MD5・SHA）",
+              "なし"
+            ],
+            [
+              "v3 `priv`",
+              "名前とパスワード（MD5・SHA）",
+              "あり（AES など）"
+            ]
+          ]
+        },
+        {
+          "code": "snmp-server group NMS v3 priv\nsnmp-server user nmsuser NMS v3 auth sha Auth-2027 priv aes 128 Priv-2027\nsnmp-server enable traps\nsnmp-server host 192.168.50.10 version 3 priv nmsuser",
+          "lang": "conf",
+          "caption": "グループが守りの段階を、利用者がパスワードを決める"
+        }
+      ],
+      "after": [
+        "`auth` は改ざんとなりすましを防ぎ、`priv` はそれに加えて中身を読まれないようにします。選べるなら `priv` にし、方式は MD5 や DES より SHA と AES を選びます。",
+        "取り違えやすい点：`snmp-server user` の行は、`show running-config` に出てきません。設定が消えたのではないので、`show snmp user` で確かめます。控えの設定ファイルにも入らないため、機器を入れ替えたら打ち直します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "サーバーに、口の上げ下げだけが届かない",
+      "prompt": "`R1` から `LOG1` へ、エラーの記録は届いている。ところが `%LINEPROTO-5-UPDOWN` は1つも届かない。何を直すか。",
+      "steps": [
+        "エラーが届いているので、送り先のアドレスも、途中の道も合っています。違うのは、重さだけです。",
+        "`show logging` の `Trap logging` を見ると、線は `errors` でした。届くのは 0 から 3 までです。",
+        "`LINEPROTO` は 5 なので、線を `notifications` まで下げます。`logging trap notifications` と打ちます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show logging | include Trap logging|Logging to\n    Trap logging: level errors, 0 message lines logged\n        Logging to 192.168.50.10  (udp port 514, audit disabled,",
+          "lang": "shell",
+          "run": {
+            "topology": "watch",
+            "setup": {
+              "R1": "logging host 192.168.50.10\nlogging trap errors"
+            }
+          }
+        }
+      ],
+      "answer": "`logging trap notifications`（または `logging trap 5`）",
+      "check": {
+        "kind": "holds",
+        "topology": "watch",
+        "setup": {
+          "R1": "logging host 192.168.50.10\nlogging trap errors"
+        },
+        "before": [
+          [
+            "R1",
+            "configure terminal",
+            "logging trap notifications"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "logging",
+          "has": "Trap logging: level notifications"
+        }
+      }
+    },
+    {
+      "title": "記録に付いた数から、分類と重さを読む",
+      "prompt": "syslog サーバーで、`R1` から来た1通の先頭に `<188>` とあった。分類と重大度は何か。",
+      "steps": [
+        "8 で割ります。$188 \\div 8 = 23$ 余り $4$ です。",
+        "商の 23 が分類の番号で、`local7` にあたります。IOS の既定の分類です。",
+        "余りの 4 が重大度で、`warnings` です。"
+      ],
+      "answer": "分類は `local7`、重大度は 4（`warnings`）",
+      "check": {
+        "kind": "calc",
+        "expr": "'分類は local7、重大度は '+(188 % 8)+'（'+['emergencies','alerts','critical','errors','warnings'][188 % 8]+'）'"
+      }
+    }
+  ],
+  "summary": [
+    "記録は `%LINK-3-UPDOWN` の形。まん中の数が重大度で、小さいほど重い。線を引いた番号と、それより小さい番号が送られる。",
+    "`logging host` で送り先、`logging trap` で重さの線を決める。時計は NTP で合わせ、`*` の付いた時刻は疑う。",
+    "SNMP は数をたずねるしくみで、質問は UDP の161番、トラップは162番。v1 と v2c は合い言葉がそのまま流れるので、v3 の `priv` を選ぶ。"
+  ]
+}

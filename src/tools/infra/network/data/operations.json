@@ -1,3 +1,1350 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "operations-001",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`PC1` からサーバー `192.168.20.53` へつながらない。`PC1` で次のように打った。この結果から言えることは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>tracert 192.168.20.53\n192.168.20.53 へのルートをトレースしています。経由するホップ数は最大 30 です\n  1    <1 ms    <1 ms    <1 ms  192.168.10.1\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "static",
+            "setup": {
+              "R1": "no ip route 192.168.20.0 255.255.255.0 10.0.12.2"
+            },
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "`PC1` の線が抜けている",
+        "`R1` が、宛先への道を持っていない",
+        "サーバーの80番のポートが閉まっている",
+        "`PC1` に、ゲートウェイの設定がない"
+      ],
+      "answerIndex": 1,
+      "explanation": "「到達できません」と答えているのは、ゲートウェイの `192.168.10.1`（`R1`）です。`R1` までは届いていて、その `R1` が送り先を決められませんでした。線が抜けているか、ゲートウェイの設定がなければ、`R1` の返事は来ません。ポートが閉まっているだけなら、`tracert` は最後まで届きます。",
+      "check": {
+        "kind": "which",
+        "topology": "static",
+        "setup": {
+          "R1": "no ip route 192.168.20.0 255.255.255.0 10.0.12.2"
+        },
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/1 status",
+            "has": "notconnect"
+          },
+          {
+            "on": "R1",
+            "show": "ip route",
+            "not": "192\\.168\\.20\\.0"
+          },
+          {
+            "on": "SRV1",
+            "show": "curl http://192.168.20.53",
+            "has": "refused"
+          },
+          {
+            "on": "PC1",
+            "show": "ipconfig",
+            "not": "192\\.168\\.10\\.1$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-002",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "サーバー `192.168.20.53` のページが開かない。`PC1` でパケットキャプチャを取ると、次の2行がくり返されていた。いちばん合う説明は？",
+      "blocks": [
+        {
+          "code": "秒    送り手         宛先           中身\n0.000 192.168.10.21  192.168.20.53  TCP 51340 → 80 [SYN]\n0.001 192.168.20.53  192.168.10.21  TCP 80 → 51340 [RST, ACK]",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "途中のルーターが、行きのパケットを捨てている",
+        "サーバーが、帰り道を知らない",
+        "`PC1` が、サーバーの名前を引けていない",
+        "サーバーには届いていて、80番の受け付けが動いていない"
+      ],
+      "answerIndex": 3,
+      "explanation": "`SYN` のすぐあとに、サーバー自身から断りの `RST` が返っています。行きも帰りも届いているので、調べるのはサーバーの中です。途中で捨てられたり、帰り道がなかったりすれば、`SYN` だけがくり返されます。宛先のアドレスへ送れているので、名前の問題でもありません。",
+      "check": {
+        "kind": "which",
+        "topology": "closed",
+        "checks": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.20.53"
+            ],
+            "ok": false
+          },
+          {
+            "on": "R2",
+            "show": "ip route",
+            "not": "192\\.168\\.10\\.0"
+          },
+          {
+            "on": "PC1",
+            "show": "nslookup www.example.lan",
+            "not": "名前:"
+          },
+          [
+            {
+              "ping": [
+                "PC1",
+                "192.168.20.53"
+              ]
+            },
+            {
+              "on": "PC1",
+              "show": "curl http://192.168.20.53",
+              "has": "refused"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "operations-003",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` のLAN側は `192.168.10.0/24`。静的ルートでつないでいる。`R1` で次のように打った。`PC1` からサーバーへ届くようにするには、どこに何を足す？",
+      "blocks": [
+        {
+          "code": "R1#ping 192.168.20.53\n…\n.!!!!\nSuccess rate is 80 percent (4/5), round-trip min/avg/max = 1/1/3 ms\nR1#ping 192.168.20.53 source 192.168.10.1\n…\nPacket sent with a source address of 192.168.10.1\n.....\nSuccess rate is 0 percent (0/5)",
+          "lang": "shell",
+          "run": {
+            "topology": "static",
+            "ignore": [
+              "min/avg/max = .*$"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`R1` に `ip route 192.168.20.0 255.255.255.0 10.0.12.2`",
+        "`R2` に `ip route 192.168.20.0 255.255.255.0 10.0.12.1`",
+        "`R2` に `ip route 192.168.10.0 255.255.255.0 10.0.12.1`",
+        "`R1` に `ip route 192.168.10.0 255.255.255.0 10.0.12.2`"
+      ],
+      "answerIndex": 2,
+      "explanation": "1回めの成功で、行きの道とサーバーは確かめられています。差出人を `192.168.10.1` に変えると失敗するのは、`R2` に `192.168.10.0/24` への帰り道がないからです。足すのは `R2` で、宛先は `PC1` のいるネットワーク、次の相手は `R1` の `10.0.12.1` になります。`192.168.20.0/24` は `R2` に直接つながっているので、`R2` に道を書く必要はありません。",
+      "check": {
+        "kind": "which",
+        "topology": "static",
+        "before": [
+          [
+            "R2",
+            "configure terminal",
+            "ip route 192.168.10.0 255.255.255.0 10.0.12.1"
+          ]
+        ],
+        "checks": [
+          {
+            "ping": [
+              "R1",
+              "192.168.20.53"
+            ],
+            "ok": false
+          },
+          {
+            "on": "R2",
+            "show": "ip route static",
+            "has": "192\\.168\\.20\\.0"
+          },
+          [
+            {
+              "ping": [
+                "PC1",
+                "192.168.20.53"
+              ]
+            },
+            {
+              "on": "R2",
+              "show": "ip route static",
+              "has": "192\\.168\\.10\\.0/24 \\[1/0\\] via 10\\.0\\.12\\.1"
+            }
+          ],
+          {
+            "on": "R1",
+            "show": "ip route static",
+            "has": "192\\.168\\.10\\.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-004",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "朝から `PC1` がサーバーに届かない。`R1` のログを見ると、次の3行が同じ時刻に並んでいた。次にすることとして、いちばんよいのは？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "時刻",
+              "記録の名前",
+              "内容（要点）"
+            ],
+            [
+              "`00:10:12`",
+              "`%LINK-3-UPDOWN`",
+              "`GigabitEthernet0/0/0` が `down` に変わった"
+            ],
+            [
+              "`00:10:12`",
+              "`%LINEPROTO-5-UPDOWN`",
+              "その口の、データのやりとりも `down`"
+            ],
+            [
+              "`00:10:12`",
+              "`%OSPF-5-ADJCHG`",
+              "ネイバー `2.2.2.2` が `FULL` から `DOWN`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "OSPF の設定を消して、はじめから書き直す",
+        "`g0/0/0` の線と、その先の `R2` の口を調べる",
+        "`R1` に、サーバーへの静的ルートを足す",
+        "`PC1` で、アドレスをもらい直す"
+      ],
+      "answerIndex": 1,
+      "explanation": "いちばん先に書かれているのは、`g0/0/0` が落ちた記録です。OSPF のネイバーは、口が落ちた結果として消えただけなので、設定を書き直しても戻りません。口が落ちている間は、静的ルートを足しても、その線の先には届きません。`PC1` のアドレスは、この記録とは関係がありません。",
+      "check": {
+        "kind": "which",
+        "topology": "hq",
+        "before": [
+          [
+            "R2",
+            "configure terminal",
+            "interface g0/0/0",
+            "shutdown"
+          ]
+        ],
+        "checks": [
+          {
+            "config": "R1",
+            "not": "^router ospf 1$"
+          },
+          {
+            "on": "R2",
+            "show": "ip interface brief",
+            "has": "^GigabitEthernet0/0/0 .*down"
+          },
+          {
+            "on": "R1",
+            "show": "ip interface brief",
+            "has": "^GigabitEthernet0/0/0 .*up +up"
+          },
+          {
+            "on": "PC1",
+            "show": "ipconfig",
+            "has": "169\\.254"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-005",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`PC1` のブラウザで `http://192.168.20.53` は開くのに、`http://www.example.lan` は開かない。DNSサーバーは同じ `192.168.20.53` で、名前も正しく登録してある。`R2` は、`PC1` の側から入る口に次の `EDGE` を付けている。`EDGE` に足す行は？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ping 192.168.20.53\n…\n    パケット数: 送信 = 4、受信 = 4、損失 = 0 (0% の損失)、\n…\nC:\\Users\\student>nslookup www.example.lan\n…\nサーバー:  UnKnown\nAddress:  192.168.20.53\n…\n*** UnKnown への要求がタイムアウトしました\nR2#show ip access-lists\nExtended IP access list EDGE\n    10 permit icmp any any (4 matches)\n    20 permit ospf any any\n    30 permit tcp any host 192.168.20.53 eq www",
+          "lang": "shell",
+          "run": {
+            "topology": "hq",
+            "setup": {
+              "R2": "ip access-list extended EDGE\n10 permit icmp any any\n20 permit ospf any any\n30 permit tcp any host 192.168.20.53 eq www\ninterface g0/0/0\nip access-group EDGE in"
+            },
+            "on": "PC1",
+            "ignore": [
+              " \\(\\d+ match(es)?\\)"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`permit tcp any host 192.168.20.53 eq domain`",
+        "`permit udp any eq domain host 192.168.20.53`",
+        "`permit udp any host 192.168.20.53 eq domain`",
+        "`permit udp host 192.168.20.53 any eq domain`"
+      ],
+      "answerIndex": 2,
+      "explanation": "アドレスなら開くので、線・経路・80番は合格です。残るのは名前を引く通信で、ふつうの問い合わせは宛先が UDP の53番（`domain`）です。`EDGE` には許す行がなく、書いていない最後の拒否で捨てられていました。`tcp` の行では UDP は通りません。`eq domain` を `any` の後ろに書くと送信元の番号になり、送信元をサーバーにした行は、`PC1` からの問い合わせに当たりません。",
+      "check": {
+        "kind": "try",
+        "topology": "hq",
+        "setup": {
+          "R2": "ip access-list extended EDGE\n10 permit icmp any any\n20 permit ospf any any\n30 permit tcp any host 192.168.20.53 eq www\ninterface g0/0/0\nip access-group EDGE in"
+        },
+        "on": "R2",
+        "commands": [
+          "ip access-list extended EDGE\npermit tcp any host 192.168.20.53 eq domain",
+          "ip access-list extended EDGE\npermit udp any eq domain host 192.168.20.53",
+          "ip access-list extended EDGE\npermit udp any host 192.168.20.53 eq domain",
+          "ip access-list extended EDGE\npermit udp host 192.168.20.53 any eq domain"
+        ],
+        "check": [
+          {
+            "on": "PC1",
+            "show": "nslookup www.example.lan",
+            "has": "名前:"
+          },
+          {
+            "tcp": [
+              "PC1",
+              "www.example.lan",
+              80
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-006",
+      "item": "clients",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Linux のパソコンで、次のように打った。この部屋から外へ出るときに、荷物を渡す相手のアドレスは？",
+      "blocks": [
+        {
+          "code": "student@PC1:~$ ip -br addr\nlo               UNKNOWN        127.0.0.1/8 ::1/128\neth0             UP             10.2.7.41/16 fe80::5054:ff:fe00:110/64\nstudent@PC1:~$ ip route\ndefault via 10.2.0.1 dev eth0 proto static\n10.2.0.0/16 dev eth0 proto kernel scope link src 10.2.7.41",
+          "lang": "shell",
+          "run": {
+            "topology": "floor"
+          }
+        }
+      ],
+      "choices": [
+        "`10.2.7.41`",
+        "`10.2.0.0`",
+        "`127.0.0.1`",
+        "`10.2.0.1`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`ip route` の `default via` の後ろが、デフォルトゲートウェイです。`10.2.7.41` は自分のアドレス、`10.2.0.0/16` は直接届く範囲（自分のいるネットワーク）を表します。`127.0.0.1` は自分の中だけで使うアドレスで、`lo` の行に出ています。",
+      "check": {
+        "kind": "which",
+        "topology": "floor",
+        "checks": [
+          {
+            "on": "PC1",
+            "show": "ip route",
+            "has": "default via 10\\.2\\.7\\.41 "
+          },
+          {
+            "on": "PC1",
+            "show": "ip route",
+            "has": "default via 10\\.2\\.0\\.0 "
+          },
+          {
+            "on": "PC1",
+            "show": "ip route",
+            "has": "default via 127\\.0\\.0\\.1 "
+          },
+          {
+            "on": "PC1",
+            "show": "ip route",
+            "has": "default via 10\\.2\\.0\\.1 "
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-007",
+      "item": "clients",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "外のページを開けない `PC1` と、開ける `PC2` がある。2台は同じ部屋にいて、`PC1` から `PC2` へは `ping` が通る。`PC1` で直すのは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ipconfig\n…\n   IPv4 アドレス . . . . . . . . . . . .: 192.168.4.30\n   サブネット マスク . . . . . . . . . .: 255.255.255.0\n   デフォルト ゲートウェイ . . . . . . .: 192.168.4.254",
+          "lang": "shell",
+          "caption": "`PC1` の画面",
+          "run": {
+            "topology": "desk",
+            "on": "PC1"
+          }
+        },
+        {
+          "code": "C:\\Users\\student>ipconfig\n…\n   IPv4 アドレス . . . . . . . . . . . .: 192.168.4.31\n   サブネット マスク . . . . . . . . . .: 255.255.255.0\n   デフォルト ゲートウェイ . . . . . . .: 192.168.4.1",
+          "lang": "shell",
+          "caption": "`PC2` の画面",
+          "run": {
+            "topology": "desk",
+            "on": "PC2"
+          }
+        }
+      ],
+      "choices": [
+        "IPv4 アドレス",
+        "サブネット マスク",
+        "デフォルト ゲートウェイ",
+        "ネットワークのケーブル"
+      ],
+      "answerIndex": 2,
+      "explanation": "同じ部屋の2台なら、マスクとゲートウェイは同じ値になるはずです。`PC1` だけゲートウェイが `192.168.4.254` で、`PC2` の `192.168.4.1` と違います。アドレスは1台ずつ違うのが正しく、`PC2` に届くので線もつながっています。",
+      "check": {
+        "kind": "try",
+        "topology": "desk",
+        "on": "PC1",
+        "mode": "exec",
+        "commands": [
+          "netsh interface ip set address \"イーサネット\" static 192.168.4.32 255.255.255.0 192.168.4.254",
+          "netsh interface ip set address \"イーサネット\" static 192.168.4.30 255.255.0.0 192.168.4.254",
+          "netsh interface ip set address \"イーサネット\" static 192.168.4.30 255.255.255.0 192.168.4.1",
+          "ipconfig"
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "198.51.100.20"
+          ]
+        }
+      }
+    },
+    {
+      "id": "operations-008",
+      "item": "clients",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`192.168.8.0/24` の部屋で、1台のパソコンに、まちがえて `192.168.8.70`、マスク `255.255.255.224` と設定した。このパソコンが、ゲートウェイに渡さずに直接届けようとする相手は？",
+      "choices": [
+        "`192.168.8.50`",
+        "`192.168.8.90`",
+        "`192.168.8.100`",
+        "`192.168.8.130`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`255.255.255.224` は `/27` で、区切りは32ずつです。`.70` は `.64` から `.95` の区切りに入るので、近所だと思うのは `.90` だけです。ほかの3台は同じ部屋にいるのに外の人だと判断し、ゲートウェイに渡そうとします。",
+      "check": {
+        "kind": "calc",
+        "expr": "['192.168.8.50','192.168.8.90','192.168.8.100','192.168.8.130'].filter(ip => same(ip, '192.168.8.70', length('255.255.255.224'))).join(',')"
+      }
+    },
+    {
+      "id": "operations-009",
+      "item": "clients",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "Mac で次のように打った。`www.example.net` を開けるようにするには、何を打つ？ 正しいDNSサーバーは `198.51.100.20`、接続の名前は `Ethernet`。",
+      "blocks": [
+        {
+          "code": "student@PC1 ~ % ping -c 2 198.51.100.20\n…\n2 packets transmitted, 2 packets received, 0.0% packet loss\nstudent@PC1 ~ % ping -c 2 www.example.net\nping: www.example.net: Unknown host\nstudent@PC1 ~ % nslookup www.example.net\n;; connection timed out; no servers could be reached",
+          "lang": "shell",
+          "run": {
+            "topology": "mac"
+          }
+        }
+      ],
+      "choices": [
+        "`networksetup -setdnsservers Ethernet 198.51.100.20`",
+        "`networksetup -setmanual Ethernet 198.51.100.20 255.255.255.0 192.168.6.1`",
+        "`networksetup -setmanual Ethernet 192.168.6.12 255.255.255.0 198.51.100.20`",
+        "`networksetup -getinfo Ethernet 198.51.100.20`"
+      ],
+      "answerIndex": 0,
+      "explanation": "アドレスを指定した `ping` は外まで届いているので、アドレス・マスク・ゲートウェイは正しいと分かります。だめなのは名前を聞く相手だけです。`-setmanual` は、自分のアドレス・マスク・ゲートウェイを順に付ける命令なので、2つめは自分のアドレスを、3つめはゲートウェイを壊します。`-getinfo` は表示するだけで、何も変えません。",
+      "check": {
+        "kind": "try",
+        "topology": "mac",
+        "on": "PC1",
+        "mode": "exec",
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "www.example.net"
+            ]
+          },
+          {
+            "on": "PC1",
+            "show": "nslookup www.example.net",
+            "has": "198\\.51\\.100\\.20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-010",
+      "item": "clients",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "Linux の `PC1` が外に出られない。ゲートウェイを付けようとすると断られた。同じ部屋の `PC2` は `172.16.5.20/24`、ゲートウェイ `172.16.5.1` で、外に出られている。`PC1` のアドレスの番号を変えずに直す手順は？",
+      "blocks": [
+        {
+          "code": "student@PC1:~$ ip -br addr\nlo               UNKNOWN        127.0.0.1/8 ::1/128\neth0             UP             172.16.5.200/25 fe80::5054:ff:fe00:110/64\nstudent@PC1:~$ ip route\n172.16.5.128/25 dev eth0 proto kernel scope link src 172.16.5.200\nstudent@PC1:~$ sudo ip route add default via 172.16.5.1\nError: Nexthop has invalid gateway.",
+          "lang": "shell",
+          "run": {
+            "topology": "half"
+          }
+        }
+      ],
+      "choices": [
+        "`/25` のアドレスのまま、`sudo ip route add default via 172.16.5.129` を打つ",
+        "アドレスを消して `172.16.5.200/24` で付け直し、`172.16.5.1` を出口にする",
+        "アドレスを消して `172.16.5.200/26` で付け直し、`172.16.5.1` を出口にする",
+        "アドレスを消して `172.16.5.200/24` で付け直し、`172.16.5.200` を出口にする"
+      ],
+      "answerIndex": 1,
+      "explanation": "`172.16.5.200/25` の近所は `.128` から `.255` です。`172.16.5.1` はその外にあるので、渡す相手になれないと断られました。`PC2` と同じ `/24` にすれば、`.1` が近所に入ります。`.129` は近所に入りますが、そこにルーターはいません。`/26` では近所がさらにせまくなり、自分自身を出口にしても、外へ運ぶ相手がいません。",
+      "check": {
+        "kind": "try",
+        "topology": "half",
+        "on": "PC1",
+        "mode": "exec",
+        "commands": [
+          "sudo ip route add default via 172.16.5.129",
+          "sudo ip addr del 172.16.5.200/25 dev eth0\nsudo ip addr add 172.16.5.200/24 dev eth0\nsudo ip route add default via 172.16.5.1",
+          "sudo ip addr del 172.16.5.200/25 dev eth0\nsudo ip addr add 172.16.5.200/26 dev eth0\nsudo ip route add default via 172.16.5.1",
+          "sudo ip addr del 172.16.5.200/25 dev eth0\nsudo ip addr add 172.16.5.200/24 dev eth0\nsudo ip route add default via 172.16.5.200"
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "198.51.100.20"
+          ]
+        }
+      }
+    },
+    {
+      "id": "operations-011",
+      "item": "files",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "サーバー `192.168.50.10` に置いてある `branch.cfg` を、`R1` の `flash:` に、暗号化した通り道で写したい。サーバーの利用者は `backup`。`R1#` で打つのは？",
+      "choices": [
+        "`copy flash: scp://backup@192.168.50.10/branch.cfg`",
+        "`copy tftp://192.168.50.10/branch.cfg flash:`",
+        "`copy scp://backup@192.168.50.10/branch.cfg flash:`",
+        "`copy scp://backup@192.168.50.10/branch.cfg running-config`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`copy` は、もとになるほうを先に書きます。1つめは向きが逆で、`R1` からサーバーへ写す形です。`tftp:` は暗号化しません。最後のものは `flash:` にファイルを置くのではなく、書いてある行を今の設定に重ねてしまいます。",
+      "check": {
+        "kind": "try",
+        "topology": {
+          "devices": {
+            "PC1": {
+              "kind": "pc",
+              "at": [
+                0,
+                0
+              ],
+              "os": "windows",
+              "ip": "192.168.10.20/24",
+              "gateway": "192.168.10.1"
+            },
+            "R1": {
+              "kind": "router",
+              "at": [
+                1,
+                0
+              ],
+              "config": "interface g0/0/1\ndescription LAN\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nip route 192.168.50.0 255.255.255.0 10.0.12.2"
+            },
+            "R2": {
+              "kind": "router",
+              "at": [
+                2,
+                0
+              ],
+              "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.50.1 255.255.255.0\nno shutdown\nip route 192.168.10.0 255.255.255.0 10.0.12.1"
+            },
+            "SRV1": {
+              "kind": "server",
+              "at": [
+                3,
+                0
+              ],
+              "label": "保管用 SRV1",
+              "ip": "192.168.50.10/24",
+              "gateway": "192.168.50.1",
+              "tcp": [
+                22
+              ],
+              "users": {
+                "backup": "Copy-2027"
+              },
+              "files": {
+                "branch.cfg": "hostname BRANCH\n"
+              }
+            }
+          },
+          "links": [
+            "PC1 - R1 g0/0/1",
+            "R1 g0/0/0 - R2 g0/0/0",
+            "R2 g0/0/1 - SRV1"
+          ]
+        },
+        "on": "R1",
+        "mode": "exec",
+        "commands": [
+          "copy flash: scp://backup@192.168.50.10/branch.cfg\n> \n> \n> Copy-2027",
+          "copy tftp://192.168.50.10/other.cfg flash:\n> \n> ",
+          "copy scp://backup@192.168.50.10/branch.cfg flash:\n> \n> \n> Copy-2027",
+          "copy scp://backup@192.168.50.10/branch.cfg running-config\n> \n> \n> Copy-2027"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "flash:",
+          "has": "branch\\.cfg"
+        }
+      }
+    },
+    {
+      "id": "operations-012",
+      "item": "files",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`R1` のソフトウェアを、サーバーにある新しい版に入れ替える。安全に進める順番は？",
+      "choices": [
+        "写す、再起動する、`verify /md5` を打つ、設定を保存する",
+        "空きを見る、写す、`verify /md5` を打つ、設定を保存して再起動する",
+        "`verify /md5` を打つ、空きを見る、写す、設定を保存して再起動する",
+        "空きを見る、今動いている版を消す、設定を保存して再起動する、写す"
+      ],
+      "answerIndex": 1,
+      "explanation": "写す前に空きを見て、写したあとに `verify /md5` で中身を確かめ、最後に再起動します。再起動のあとで壊れていると分かっても、もう立ち上がらないかもしれません。写す前には、確かめるファイルが `flash:` にまだありません。動いている版を先に消すと、次の起動に使うファイルがなくなります。"
+    },
+    {
+      "id": "operations-013",
+      "item": "files",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` で、まちがえた静的ルートを1行足し、要る静的ルートを1行消してしまった。まだ保存していない。前に保存した設定と、まったく同じ状態に戻す方法は？",
+      "choices": [
+        "`copy startup-config running-config`",
+        "`copy running-config startup-config` のあと、`reload`",
+        "`erase startup-config` のあと、`reload`",
+        "`reload` を打ち、保存するか聞かれたら `no` と答える"
+      ],
+      "answerIndex": 3,
+      "explanation": "正しい設定は `startup-config` に残っています。保存せずに再起動すれば、それだけが読みこまれます。1つめは今の設定に重ねるだけなので、消した行は戻っても、足した行が残ります。2つめは、まちがった設定のほうを保存してしまいます。3つめは、残っていた正しい設定まで消えます。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R1": "!exec write memory\nip route 172.16.0.0 255.255.0.0 10.0.12.9\nno ip route 192.168.50.0 255.255.255.0 10.0.12.2"
+        },
+        "on": "R1",
+        "mode": "exec",
+        "commands": [
+          "copy startup-config running-config\n> ",
+          "copy running-config startup-config\n> \nreload\n> \n> ",
+          "erase startup-config\n> \nreload\n> no\n> \n> ",
+          "reload\n> no\n> \n> "
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "has": "^ip route 192\\.168\\.50\\.0 255\\.255\\.255\\.0 10\\.0\\.12\\.2$",
+            "not": "172\\.16\\.0\\.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-014",
+      "item": "files",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` から `copy running-config scp:` で、サーバー `192.168.50.10` へ設定を写そうとすると、`Timed out` で失敗する。サーバーでは、SSHの受け付けが動いている。`R1` で次のように試した。原因として考えられるのは？",
+      "blocks": [
+        {
+          "code": "R1#ping 192.168.50.10\n…\n.!!!!\nSuccess rate is 80 percent (4/5), round-trip min/avg/max = 1/1/3 ms\nR1#ssh -l backup 192.168.50.10\n% Connection timed out; remote host not responding",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R2": "ip access-list extended IN\ndeny tcp any any eq 22\npermit ip any any\ninterface g0/0/0\nip access-group IN in"
+            },
+            "ignore": [
+              "min/avg/max = .*$"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "途中で、TCPの22番が止められている",
+        "サーバーの電源が切れている",
+        "`R1` に、サーバーへの経路がない",
+        "利用者の名前かパスワードがちがう"
+      ],
+      "answerIndex": 0,
+      "explanation": "`ping` に返事があるので、サーバーは動いていて、行きも帰りも道があります。SCPはSSHと同じTCPの22番を使うため、途中のアクセスリストがそこだけを捨てていると、`ping` は通るのに、`ssh` も `scp:` も時間切れになります。名前やパスワードがちがうときは、相手から断られるので `Permission denied` と出ます。",
+      "check": {
+        "kind": "which",
+        "topology": "office",
+        "setup": {
+          "R2": "ip access-list extended IN\ndeny tcp any any eq 22\npermit ip any any\ninterface g0/0/0\nip access-group IN in"
+        },
+        "checks": [
+          [
+            {
+              "tcp": [
+                "R1",
+                "192.168.50.10",
+                22
+              ],
+              "ok": false
+            },
+            {
+              "tcp": [
+                "R2",
+                "192.168.50.10",
+                22
+              ]
+            }
+          ],
+          {
+            "ping": [
+              "R1",
+              "192.168.50.10"
+            ],
+            "ok": false
+          },
+          {
+            "on": "R1",
+            "show": "ip route",
+            "not": "192\\.168\\.50\\.0"
+          },
+          {
+            "on": "R1",
+            "show": "clock ; copy running-config scp://backup@192.168.50.10/r1.cfg ;  ;  ; Copy-2027",
+            "has": "Permission denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-015",
+      "item": "files",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "昨日、`R1` と `R2` の間の番号を `10.0.12.0/30` から `10.0.12.4/30` に変え、`PC1` から保管用のサーバーまで届くようになった。`R2` は保存した。`R1` は次の状態。今 `R1` だけを再起動し、保存するか聞かれて `no` と答えると、`PC1` からサーバーへは？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | include 10.0.12\n ip address 10.0.12.5 255.255.255.252\nip route 192.168.50.0 255.255.255.0 10.0.12.6\nR1#show startup-config | include 10.0.12\n ip address 10.0.12.1 255.255.255.252\nip route 192.168.50.0 255.255.255.0 10.0.12.2",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "!exec write memory\ninterface g0/0/0\nip address 10.0.12.5 255.255.255.252\nno ip route 192.168.50.0 255.255.255.0 10.0.12.2\nip route 192.168.50.0 255.255.255.0 10.0.12.6",
+              "R2": "interface g0/0/0\nip address 10.0.12.6 255.255.255.252\nno ip route 192.168.10.0 255.255.255.0 10.0.12.1\nip route 192.168.10.0 255.255.255.0 10.0.12.5\n!exec write memory"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "届く。`running-config` の設定で起動するから",
+        "届く。`R2` を保存してあり、`R1` は `R2` に合わせて直るから",
+        "届かない。`R1` の設定が全部消えて、空の状態で起動するから",
+        "届かない。`R1` が前の番号に戻り、`R2` と話せなくなるから"
+      ],
+      "answerIndex": 3,
+      "explanation": "起動するときに読むのは `startup-config` です。そこには、`R1` の口の古い番号 `10.0.12.1` と、古い相手 `10.0.12.2` への道が残っています。`R2` は新しい番号のままなので、同じサブネットにいなくなります。空になるのは `erase startup-config` をしたときだけで、隣の機器の設定に自動で合わせることもありません。`yes` と答えていれば、届いたままでした。",
+      "check": {
+        "kind": "which",
+        "topology": "office",
+        "setup": {
+          "R1": "!exec write memory\ninterface g0/0/0\nip address 10.0.12.5 255.255.255.252\nno ip route 192.168.50.0 255.255.255.0 10.0.12.2\nip route 192.168.50.0 255.255.255.0 10.0.12.6",
+          "R2": "interface g0/0/0\nip address 10.0.12.6 255.255.255.252\nno ip route 192.168.10.0 255.255.255.0 10.0.12.1\nip route 192.168.10.0 255.255.255.0 10.0.12.5\n!exec write memory"
+        },
+        "before": [
+          [
+            "R1",
+            "reload",
+            "> no",
+            "> ",
+            "> "
+          ]
+        ],
+        "checks": [
+          [
+            {
+              "ping": [
+                "PC1",
+                "192.168.50.10"
+              ]
+            },
+            {
+              "config": "R1",
+              "has": "10\\.0\\.12\\.5"
+            }
+          ],
+          {
+            "ping": [
+              "PC1",
+              "192.168.50.10"
+            ]
+          },
+          [
+            {
+              "ping": [
+                "PC1",
+                "192.168.50.10"
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.1"
+              ],
+              "ok": false
+            }
+          ],
+          [
+            {
+              "ping": [
+                "PC1",
+                "192.168.50.10"
+              ],
+              "ok": false
+            },
+            {
+              "config": "R1",
+              "has": "ip address 10\\.0\\.12\\.1 "
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "operations-016",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`R1` に `logging host 192.0.2.50` だけを設定し、重さの線は変えていない。`R1` で作られた次の記録のうち、サーバーに送られないのは？",
+      "choices": [
+        "`%LINK-3-UPDOWN`",
+        "`%LINEPROTO-5-UPDOWN`",
+        "`debug` で出した重大度 7 の記録",
+        "重大度 6 の「お知らせ」の記録"
+      ],
+      "answerIndex": 2,
+      "explanation": "`logging trap` を書かなければ、既定の `informational`（6）が線になります。0 から 6 までは送られ、それより軽い 7 の `debugging` だけが送られません。`%LINK-3-UPDOWN` の 3 も `%LINEPROTO-5-UPDOWN` の 5 も、6 より小さいので送られます。",
+      "check": {
+        "kind": "which",
+        "topology": "watch",
+        "setup": {
+          "R1": "logging host 192.168.50.10"
+        },
+        "checks": [
+          {
+            "on": "R1",
+            "show": "logging",
+            "has": "Trap logging: level (emergencies|alerts|critical),"
+          },
+          {
+            "on": "R1",
+            "show": "logging",
+            "has": "Trap logging: level (errors|warnings),"
+          },
+          {
+            "on": "R1",
+            "show": "logging",
+            "has": "Trap logging: level informational,"
+          },
+          {
+            "on": "R1",
+            "show": "logging",
+            "has": "Trap logging: level notifications,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-017",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "機器の温度が上がりすぎたとき、監視用のサーバーから聞かれるのを待たずに、機器のほうからすぐ知らせたい。返事が来なければ送り直してほしい。SNMP で使うのは？",
+      "choices": [
+        "Get",
+        "Trap",
+        "Set",
+        "Inform"
+      ],
+      "answerIndex": 3,
+      "explanation": "機器のほうから知らせるのは Trap と Inform です。Trap は送りっぱなしで、届いたかを確かめません。Inform は受け取りの返事を待ち、来なければ送り直します。Get と Set は、監視する側から機器へ話しかけるメッセージです。"
+    },
+    {
+      "id": "operations-018",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` の記録のうち、重大度 0〜4 だけをサーバー `192.168.50.10` へ送りたい。設定モードで打つのは？",
+      "choices": [
+        "`logging host 192.168.50.10` と `logging console warnings`",
+        "`logging host 192.168.50.10` と `logging trap warnings`",
+        "`logging host 192.168.50.10` と `logging trap errors`",
+        "`snmp-server host 192.168.50.10 version 2c warnings` と `logging trap warnings`"
+      ],
+      "answerIndex": 1,
+      "explanation": "外のサーバーへ送る重さの線は `logging trap` で決め、4 の名前は `warnings` です。`logging console` は、コンソールの画面に出す線です。`errors` では 3 までしか送られません。`snmp-server host` はSNMPのトラップの送り先で、syslog は送られません。",
+      "check": {
+        "kind": "try",
+        "topology": "watch",
+        "on": "R1",
+        "commands": [
+          "logging host 192.168.50.10\nlogging console warnings",
+          "logging host 192.168.50.10\nlogging trap warnings",
+          "logging host 192.168.50.10\nlogging trap errors",
+          "snmp-server host 192.168.50.10 version 2c warnings\nlogging trap warnings"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "logging",
+          "has": "Trap logging: level warnings[\\s\\S]*Logging to 192\\.168\\.50\\.10 "
+        }
+      }
+    },
+    {
+      "id": "operations-019",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "syslog サーバーに、先頭が `<187>` の1通が届いた。この数は、分類の番号 × 8 + 重大度 で作られている。`local0` は16番、`local7` は23番である。正しい読み方は？",
+      "choices": [
+        "`local7` の、重大度 3（`errors`）",
+        "`local7` の、重大度 7（`debugging`）",
+        "`local0` の、重大度 3（`errors`）",
+        "`local3` の、重大度 7（`debugging`）"
+      ],
+      "answerIndex": 0,
+      "explanation": "$187 = 23 \\times 8 + 3$ なので、分類は23番の `local7`、重大度は 3 の `errors` です。IOS の機器は、変えなければ `local7` で送ります。`local0` の重大度 3 なら $16 \\times 8 + 3 = 131$ になります。",
+      "check": {
+        "kind": "calc",
+        "expr": "'local'+(Math.floor(187/8)-16)+' '+(187%8)",
+        "values": [
+          "local7 3",
+          "local7 7",
+          "local0 3",
+          "local3 7"
+        ]
+      }
+    },
+    {
+      "id": "operations-020",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` のSNMPの設定は次の4行である。`192.168.10.20` のパソコンを使う人が、`public` と `Ops-3k` の2つの合い言葉を両方とも知っている。この人が `R1` に対して、SNMPでできることは？",
+      "blocks": [
+        {
+          "code": "access-list 10 permit 192.168.50.10\nsnmp-server community Mon-7q RO 10\nsnmp-server community Ops-3k RW 10\nsnmp-server community public RO",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "何もできない",
+        "`R1` の状態を読めるが、設定は変えられない",
+        "`R1` の状態を読めて、設定も変えられる",
+        "設定を変えられるが、状態は読めない"
+      ],
+      "answerIndex": 1,
+      "explanation": "`public` にはアクセスリストが付いていないので、どこからでも読めます。ただし `RO` なので、書きかえはできません。書きかえられる `Ops-3k` は `10` のアクセスリストで `192.168.50.10` だけに許されていて、`192.168.10.20` からは使えません。それでも、だれにでも読まれる `public` は消すべき行です。",
+      "check": {
+        "kind": "calc",
+        "expr": "[['ro', true], ['rw', matches('192.168.10.20', '192.168.50.10', '0.0.0.0')]].filter(x => x[1]).map(x => x[0]).join('+')",
+        "values": [
+          "",
+          "ro",
+          "ro+rw",
+          "rw"
+        ]
+      }
+    },
+    {
+      "id": "operations-021",
+      "item": "automation",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "ある会社には、小さな店が60あり、どの店にも機器にくわしい人がいない。本社の担当者は2人で、ブラウザから全部の店の機器の設定と様子を見たい。管理用のサーバーを自分たちで置いて世話をするのは避けたい。いちばん合う管理のしかたは？",
+      "choices": [
+        "店ごとに、機器へコンソールの線でつないで設定する",
+        "本社にコントローラーのサーバーを置き、2人で更新していく",
+        "事業者がクラウドで動かす管理画面に、各店の機器を登録する",
+        "各店の設定の手順書を作り、店の人に打ってもらう"
+      ],
+      "answerIndex": 2,
+      "explanation": "クラウドによる管理なら、まとめ役は事業者が動かし、担当者はどこからでも同じ画面を使えます。自社に置くコントローラーでもまとめて管理できますが、サーバーの世話が残ります。1台ずつの方法と手順書は、くわしい人がいない60の店には向きません。"
+    },
+    {
+      "id": "operations-022",
+      "item": "automation",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "次の名簿に対して、`hosts: access` と書いたプレイブックを、ほかの指定を付けずに実行する。設定が変わる可能性がある機器は？",
+      "blocks": [
+        {
+          "code": "all:\n  children:\n    core:\n      hosts:\n        CORE1:\n          ansible_host: 10.0.99.1\n    access:\n      hosts:\n        SW1:\n          ansible_host: 10.0.99.11\n        SW2:\n          ansible_host: 10.0.99.12\n    branch:\n      hosts:\n        RT1:\n          ansible_host: 10.0.99.21",
+          "lang": "yaml",
+          "caption": "`inventory.yml`"
+        }
+      ],
+      "choices": [
+        "`CORE1` だけ",
+        "`SW1` と `SW2`",
+        "`CORE1`・`SW1`・`SW2`",
+        "`SW1`・`SW2`・`RT1`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`access` の `hosts` の下に字下げされているのは `SW1` と `SW2` だけです。`CORE1` は `core`、`RT1` は `branch` のグループで、`access` とは並びの関係です。全部を相手にするのは、`hosts: all` と書いたときです。"
+    },
+    {
+      "id": "operations-023",
+      "item": "automation",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "VLANと口の説明を整える同じプレイブックを、毎朝実行している。使っているモジュールはどれも、望んだ姿と違うときだけ設定を変える。昨日の朝は、3台とも `ok=2 changed=0` だった。ファイルは昨日から変えていない。今朝のまとめ（右の列は省略）から言えることは？",
+      "blocks": [
+        {
+          "code": "PLAY RECAP *******************************************\nSW1 : ok=2  changed=0  unreachable=0  failed=0\nSW2 : ok=2  changed=1  unreachable=0  failed=0\nSW3 : ok=0  changed=0  unreachable=1  failed=0",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`SW1` では、プレイブックが実行されなかった",
+        "`SW2` は、昨日の実行のあとで設定が変わっていて、元の姿に戻された",
+        "`SW2` は、2つの作業のうち1つに失敗した",
+        "`SW3` は、設定の書き方がまちがっていて断られた"
+      ],
+      "answerIndex": 1,
+      "explanation": "昨日は直す所がなかったのに、今朝は1つ直しています。ファイルは同じなので、変わったのは機器のほうで、だれかが手で変えたと考えられます。`SW1` の `ok=2` は、2つとも確かめて、直す所がなかったという意味です。失敗なら `failed` に数えます。`SW3` は `unreachable` で、そもそもつながっていません。"
+    },
+    {
+      "id": "operations-024",
+      "item": "automation",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` には、はじめからあるVLAN 1などのほかに、自分たちで作ったVLAN 10・20・30がある。次の作業を `SW1` に実行すると、自分たちのVLANはどうなる？",
+      "blocks": [
+        {
+          "code": "- name: VLANをそろえる\n  cisco.ios.ios_vlans:\n    config:\n      - vlan_id: 20\n        name: DEV\n      - vlan_id: 40\n        name: CAMERA\n    state: overridden",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "10・20・30・40の4つになる",
+        "40だけになる",
+        "10・20・30のままで、40は作られない",
+        "20と40の2つになる"
+      ],
+      "answerIndex": 3,
+      "explanation": "`state: overridden` は、全体を書いたとおりの姿にします。書いてある20と40は残るか作られ、書いていない10と30は消えます。10・20・30を残して40を足すなら `merged` です。"
+    },
+    {
+      "id": "operations-025",
+      "item": "automation",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "次のプレイブックを初めて実行したら、`SW2` は1つめの作業が `changed`、2つめの作業が失敗で終わった。原因を直し、プレイブックは変えずに、もう一度初めから全部を実行すると、`SW2` は最後までうまくいった。ほかにだれも `SW2` の設定を変えていない。この2回目の `SW2` のまとめは？",
+      "blocks": [
+        {
+          "code": "- name: 監視用の設定\n  hosts: all\n  gather_facts: false\n  tasks:\n    - name: 監視用のVLANを作る\n      cisco.ios.ios_vlans:\n        config:\n          - vlan_id: 40\n            name: CAMERA\n        state: merged\n\n    - name: ログの送り先を書く\n      cisco.ios.ios_config:\n        lines: logging host 192.168.99.50\n\n    - name: 時計のずれを見る\n      cisco.ios.ios_command:\n        commands: show clock",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`ok=3 changed=1 failed=0`",
+        "`ok=2 changed=1 failed=0`",
+        "`ok=3 changed=2 failed=0`",
+        "`ok=3 changed=0 failed=0`"
+      ],
+      "answerIndex": 0,
+      "explanation": "2回目も初めから3つの作業を行うので `ok=3` です。VLAN 40は1回目にできているので変えず、ログの送り先だけを書いて `changed=1`、`show clock` は見るだけなので変えません。`ok=2` は、失敗した所から続きをすると考えた数です。`changed=2` は、済んでいるVLANまで作り直したと考えた数です。"
+    },
+    {
+      "id": "operations-026",
+      "item": "ai",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "運用のエージェントに任せる仕事を4つ考えた。会社の決まりは「元に戻しにくい操作と、多くの人の通信に響く操作は、人が承認してから行う」。承認を待たせずに任せてよいのは？",
+      "choices": [
+        "しばらく使われていないように見えるVLANを、全部のスイッチから消す",
+        "メモリーの残りが少ない本社のルーターを、昼休みのうちに再起動する",
+        "外からの通信が増えたら、入口のアクセスリストを書きかえる",
+        "毎朝、全部のスイッチのエラーの数を読み、前の日より増えた口を一覧にする"
+      ],
+      "answerIndex": 3,
+      "explanation": "数を読んで一覧にするのは見るだけの仕事で、まちがっていても通信は変わりません。VLANを消す、再起動する、入口のアクセスリストを変えるのは、どれも多くの人の通信に響きます。「使われていないように見える」という判断も、人が根拠を確かめる所です。"
+    },
+    {
+      "id": "operations-027",
+      "item": "ai",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "会社の決まりでは、許可されたAIに、内側のアドレスと機器名は渡してよいが、パスワード・鍵・合言葉と個人情報は渡してはいけない。VLANの間の通信について聞くために次の設定を貼るなら、先に消すか置きかえるべき行は？",
+      "blocks": [
+        {
+          "code": "hostname SW-3F\nsnmp-server community M1mamori ro\nip routing\nusername ops password 7 1122334455AABB\ninterface Vlan10\n ip address 192.168.10.1 255.255.255.0\ninterface Vlan20\n ip address 192.168.20.1 255.255.255.0",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "2行目と4行目",
+        "4行目だけ",
+        "1行目と5行目",
+        "2行目だけ"
+      ],
+      "answerIndex": 0,
+      "explanation": "2行目はSNMPの合言葉（コミュニティ名）です。4行目の `password 7` のあとは、読めない形に見えても簡単に元に戻せるので、パスワードそのものとして扱います。1行目の機器名と5行目からのアドレスは、この会社の決まりでは渡せます。ただし、質問に要らない行は、貼らないのがいちばんです。"
+    },
+    {
+      "id": "operations-028",
+      "item": "ai",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "2台のスイッチの間のトランクで、VLAN 20だけが通らない。許可されたAIに、`show interfaces trunk` の表示を貼って、原因を調べる手がかりをもらいたい。いちばんよい頼み方は？",
+      "choices": [
+        "あなたは世界一のネットワークの専門家です。VLAN 20が通らないので、絶対に正しい直し方を、分かりやすく教えてください。",
+        "2台の `show running-config` を、パスワードの行も含めて全部貼ります。原因を見つけて、入れるだけの設定にしてください。",
+        "スイッチの運用担当者として答えてください。貼った2台の表示だけから、VLAN 20が通らない原因を2つまで、根拠の行と、次に打つ `show` を付けて表にしてください。",
+        "トランクについて、しくみ、設定の書き方、よくある原因を、初めての人にも分かるように、なるべくたくさん書いてください。"
+      ],
+      "answerIndex": 2,
+      "explanation": "役、使う情報、やること、出力の形がそろっていて、根拠の行があるので答えを確かめられます。「絶対に正しい」と頼んでも正しくはならず、1つめは表示を使うことも形も決めていません。2つめはパスワードを渡しています。4つめで返ってくるのは一般の説明で、この2台の原因には近づきません。"
+    },
+    {
+      "id": "operations-029",
+      "item": "ai",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "機器の一覧の文章をAIに渡し、返ってきた答えを、そのまま台帳に取り込むプログラムに読ませたい。プログラムは、1行目が見出し `name,ip,floor` のCSVだけを受け取る。頼み方の最後に足す文として、いちばんよいのは？",
+      "choices": [
+        "結果は、見やすい表にして、最後に要点を3行でまとめてください。",
+        "結果は、`name,ip,floor` を1行目にしたCSVだけを返してください。前置き・説明・記号の囲みは付けず、分からない値は空にしてください。",
+        "結果は、台帳のプログラムが読める形にしてください。形はおまかせします。",
+        "結果は、CSVの専門家として、まちがいのないように、ていねいに返してください。"
+      ],
+      "answerIndex": 1,
+      "explanation": "プログラムは、決まった形でないと読めません。列の名前と順番、余計な文を付けないこと、分からない値の書き方まで決めます。表とまとめは人には読みやすくても、CSVではありません。「読める形」や「ていねいに」では、どの列がどの順かが決まりません。取り込む前に、値が合っているかも確かめます。"
+    },
+    {
+      "id": "operations-030",
+      "item": "ai",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "運用のエージェントから、次の承認の依頼が届いた。承認する人の判断として、いちばんよいのは？",
+      "blocks": [
+        {
+          "code": "承認の依頼: SW1 の g1/0/7 を shutdown する\n理由: 30日以上使われていない口なので、閉じて安全にする\n影響: なし\n根拠: show interfaces g1/0/7\n  GigabitEthernet1/0/7 is up, line protocol is up (connected)\n  …\n  5 minute input rate 412000 bits/sec, 96 packets/sec\n  5 minute output rate 388000 bits/sec, 81 packets/sec\n戻し方: no shutdown",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`shutdown` はあとで取り消せるので、承認してから、困る人がいるかを見る",
+        "影響は「なし」と調べてあるので、承認する",
+        "口が `connected` のままなら `shutdown` は受け付けられないので、承認しても何も起きない",
+        "付いている表示では今も通信が流れていて、理由と合わないので、承認せずに調べ直させる"
+      ],
+      "answerIndex": 3,
+      "explanation": "根拠の表示には、直近5分に毎秒96と81のパケットが出入りしていたとあり、「使われていない」という理由と食い違います。理由の文章ではなく、根拠の表示を読むのが承認する人の仕事です。`shutdown` は取り消せますが、その間、使っている人の通信は止まります。つながっている口にも `shutdown` は効きます。"
+    },
+    {
+      "id": "operations-031",
+      "item": "virtualization",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "会社の Windows のパソコンに、仮想マシンを動かすアプリを入れ、その中で Linux の仮想マシンを2台動かしている。この使い方について正しいのは？",
+      "choices": [
+        "タイプ1で、Windows を再起動しても、Linux の2台は動き続ける",
+        "タイプ2で、Windows を再起動しても、Linux の2台は動き続ける",
+        "タイプ1で、Windows を再起動すると、Linux の2台も止まる",
+        "タイプ2で、Windows を再起動すると、Linux の2台も止まる"
+      ],
+      "answerIndex": 3,
+      "explanation": "ハイパーバイザーが、Windows という土台のOSの上でアプリとして動いているので、タイプ2です。土台が再起動すれば、その上のアプリも、アプリの中の仮想マシンも止まります。タイプ1は、機械に直接入れて、間にふつうのOSを置かない形です。"
+    },
+    {
+      "id": "operations-032",
+      "item": "virtualization",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Linux のサーバー1台に、よその会社から預かったプログラムを何社分か載せたい。どのプログラムも、カーネルの設定を自由に変えることを求めている。1社の中で起きたことが、ほかの会社に届かないよう、できるだけ厚く仕切りたい。いちばん合うのは？",
+      "choices": [
+        "会社ごとにコンテナを分ける。カーネルもコンテナごとに別になる",
+        "会社ごとに仮想マシンを分ける。カーネルも仮想マシンごとに別になる",
+        "1つのOSの中で、会社ごとに利用者の名前を分ける",
+        "1つのコンテナに全部の会社のプログラムを入れる"
+      ],
+      "answerIndex": 1,
+      "explanation": "仮想マシンは1台ずつ自分のカーネルを持つので、設定を変えても、ほかの会社には響きません。仕切りも厚くなります。コンテナは、ホストのカーネルを一緒に使うので、会社ごとに自由に変えることはできません。利用者の名前を分けるだけでは、もっと薄い仕切りです。"
+    },
+    {
+      "id": "operations-033",
+      "item": "virtualization",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` の `g1/0/8` の先に、仮想マシンのホストがある。中の仮想スイッチは、`VM1`（VLAN 10）と `VM2`（VLAN 20）のフレームに、それぞれのVLANのタグを付けて送る。今の口の状態は次のとおりで、どちらの仮想マシンにも外から届かない。`interface g1/0/8` の中で打って、両方に届くようにするのは？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces g1/0/8 switchport | include Operational Mode|Access Mode\nOperational Mode: static access\nAccess Mode VLAN: 10 (WEB)",
+          "lang": "shell",
+          "run": {
+            "topology": "rack"
+          }
+        }
+      ],
+      "choices": [
+        "`switchport trunk allowed vlan 10,20`",
+        "`switchport access vlan 20`",
+        "`switchport mode trunk` と `switchport trunk allowed vlan 10,20`",
+        "`switchport mode trunk` と `switchport trunk native vlan 10`"
+      ],
+      "answerIndex": 2,
+      "explanation": "タグの付いた2つのVLANを1本で運ぶので、口をトランクにして、10と20を許可します。許可の一覧だけでは、口は `static access` のままです。`access vlan 20` にしても、アクセスポートがタグなしで1つのVLANを運ぶことは変わりません。ネイティブVLANを10にすると、`SW1` はVLAN 10をタグなしで送るので、`VM1` に届きません。",
+      "check": {
+        "kind": "try",
+        "topology": "rack",
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/8\nswitchport trunk allowed vlan 10,20",
+          "interface g1/0/8\nswitchport access vlan 20",
+          "interface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20",
+          "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 10"
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.21"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.20.21"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-034",
+      "item": "virtualization",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "同じホストの同じ仮想スイッチに、VLAN 10の `VM1` と `VM3` がいる。2台の間の通信を止めたくて、ホストをつなぐ `SW1` の口に、2台の間を断るアクセスリストを付けた。リストの書き方は正しいのに、2台は今も通信できる。理由は？",
+      "choices": [
+        "仮想マシンの通信には、IPアドレスが使われていないから",
+        "アクセスリストは、`SW1` を再起動するまで効かないから",
+        "`VM1` と `VM3` のMACアドレスが同じだから",
+        "2台の間のフレームは仮想スイッチの中で届き、`SW1` を通らないから"
+      ],
+      "answerIndex": 3,
+      "explanation": "同じ仮想スイッチの同じVLANどうしなら、フレームは箱の中で相手に渡ります。外の `SW1` は通らないので、そこに付けたリストは働く機会がありません。VLANを分けて間にルーターを通すか、仮想化の側やゲストOSの側で止めます。仮想マシンの口にも、IPアドレスと別々のMACアドレスがあります。"
+    },
+    {
+      "id": "operations-035",
+      "item": "virtualization",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "ホスト（`192.168.10.30`）で、ページを出す `web` と、データベースの `db` の2つのコンテナが動いていて、状態は次のとおり。ホストではほかに何も待ち受けておらず、間にアクセスリストや社内のファイアウォールもない。同じ社内の別のパソコンから、つながるのは？",
+      "blocks": [
+        {
+          "code": "$ docker ps --format 'table {{.Names}}\\t{{.Ports}}'\nNAMES     PORTS\nweb       0.0.0.0:8080->80/tcp\ndb        5432/tcp",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`192.168.10.30` の80番",
+        "`192.168.10.30` の8080番",
+        "`192.168.10.30` の5432番",
+        "`172.17.0.2`（`web` のコンテナのアドレス）の80番"
+      ],
+      "answerIndex": 1,
+      "explanation": "`8080->80` の左がホストの番号なので、外からは `192.168.10.30` の8080番に入ります。80番はコンテナの中の番号で、ホストの80番ではだれも待っていません。`db` の行には `->` がなく、5432番は外に公開されていません。`172.17.0.2` はホストの中だけのアドレスで、別のパソコンからは道がありません。"
+    }
+  ]
 }

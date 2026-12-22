@@ -280,8 +280,8 @@
         }
       ],
       "after": [
-        "`1` から `1005` までの VLAN の番号と名前は、`vlan.dat` というファイルにしまわれます。一方、口の `switchport access vlan` は `running-config` に入ります。口の割り当ては、`copy running-config startup-config` で保存しないと再起動で消えます。",
-        "取り違えやすい点：`startup-config` を消して再起動しても、`vlan.dat` は別のファイルなので残ります。中古のスイッチに見覚えのない VLAN があるのは、たいていこのためです。"
+        "`1` から `1005` までの VLAN の番号と名前は、フラッシュメモリの `vlan.dat` というファイルにしまわれます。一方、口の `switchport access vlan` は `running-config` に入ります。口の割り当ては、`copy running-config startup-config` で保存しないと再起動で消えます。",
+        "取り違えやすい点：`startup-config` を消して再起動しても、`vlan.dat` は別のファイルなので残ります。中古のスイッチに見覚えのない VLAN があったら、このためかもしれません。"
       ]
     },
     {
@@ -375,5 +375,6 @@
     "VLAN は、1台のスイッチを番号で区切るしくみ。全員あてのデータは、同じ VLAN の口にしか出ない。",
     "`vlan 10` で作り、口に `switchport mode access` と `switchport access vlan 10` を打つ。確かめるのは `show vlan brief`。",
     "VLAN が違えば、同じネットワークのIPアドレスでも届かない。間を渡すのはルーターの働き。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

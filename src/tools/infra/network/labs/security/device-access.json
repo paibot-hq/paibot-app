@@ -1,0 +1,399 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.2.20/24",
+          "gateway": "192.168.2.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.0.1 255.255.255.0\nno shutdown"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            2,
+            0
+          ],
+          "ip": "10.0.0.49/24",
+          "gateway": "10.0.0.1",
+          "users": {
+            "sato": "Asagao-7"
+          },
+          "key": "Himitsu-Kagi",
+          "label": "認証サーバー",
+          "locked": true
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/0",
+        "PC2 - R1 g0/0/1",
+        "R1 g0/0/2 - SV1"
+      ]
+    }
+  },
+  "demos": {
+    "ssh": {
+      "title": "SSH だけで入れるルーターにする",
+      "topology": "office",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` に、名前が `admin`、パスワードが `Sakura-Tree-9` の利用者を、読み戻せない形で作りましょう。",
+          "hint": "`username 名前 secret パスワード` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "username admin secret Sakura-Tree-9"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^username admin (privilege \\d+ )?secret 9 "
+          },
+          "done": "利用者ができました。まだ鍵がないので、SSH は閉じたままです。"
+        },
+        {
+          "ask": "ドメイン名を `example.lan` にして、2048ビットの RSA の鍵を作りましょう。",
+          "hint": "`ip domain name` のあとに、`crypto key generate rsa modulus 2048` です。",
+          "answer": [
+            [
+              "R1",
+              "ip domain name example.lan",
+              "crypto key generate rsa modulus 2048"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip ssh",
+            "has": "SSH Enabled"
+          },
+          "done": "`R1.example.lan` という名前の鍵ができ、SSH が動き始めました。"
+        },
+        {
+          "ask": "`line vty 0 15` で、機器の中の利用者で確かめ、SSH だけを受け付けるようにしましょう。",
+          "hint": "`login local` と `transport input ssh` の2行です。",
+          "answer": [
+            [
+              "R1",
+              "line vty 0 15",
+              "login local",
+              "transport input ssh"
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "in": "line vty 0 4",
+              "has": "^login local$"
+            },
+            {
+              "config": "R1",
+              "in": "line vty 5 15",
+              "has": "^login local$"
+            },
+            {
+              "config": "R1",
+              "in": "line vty 0 4",
+              "has": "^transport input ssh$"
+            },
+            {
+              "config": "R1",
+              "in": "line vty 5 15",
+              "has": "^transport input ssh$"
+            }
+          ],
+          "done": "16本の受付が、全部 SSH だけになりました。"
+        },
+        {
+          "ask": "`PC1` から `ssh admin@192.168.1.1` で入り、入った先で `show users` を打って、自分がどこにいるかを見ましょう。",
+          "hint": "`PC1` の画面に切り替えます。パスワードは `Sakura-Tree-9` で、打っても画面には出ません。",
+          "answer": [
+            [
+              "PC1",
+              "ssh admin@192.168.1.1",
+              "> Sakura-Tree-9",
+              "show users"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R1",
+              "ran": "show users"
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.1.1",
+                22
+              ]
+            }
+          ],
+          "done": "`vty 0` に `admin` がいて、`192.168.1.10` から来たと分かります。だれが入っているかが、名前で見えるようになりました。"
+        }
+      ]
+    },
+    "aaa": {
+      "title": "名簿をサーバーに任せる",
+      "topology": "office",
+      "start": "R1",
+      "setup": {
+        "R1": "ip domain name example.lan\ncrypto key generate rsa modulus 2048\nusername admin secret Sakura-Tree-9\nline vty 0 15\nlogin local\ntransport input ssh"
+      },
+      "tasks": [
+        {
+          "ask": "`R1` で AAA を使い始め、TACACS+ のサーバーを `SV1` という名前で登録しましょう。アドレスは `10.0.0.49`、鍵は `Himitsu-Kagi` です。",
+          "hint": "`aaa new-model` のあと、`tacacs server SV1` の中に `address ipv4` と `key` を書きます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "aaa new-model",
+              "tacacs server SV1",
+              "address ipv4 10.0.0.49",
+              "key Himitsu-Kagi"
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "has": "^aaa new-model$"
+            },
+            {
+              "config": "R1",
+              "in": "tacacs server SV1",
+              "has": "^address ipv4 10\\.0\\.0\\.49$"
+            },
+            {
+              "config": "R1",
+              "in": "tacacs server SV1",
+              "has": "^key Himitsu-Kagi$"
+            }
+          ],
+          "done": "サーバーの場所と鍵がそろいました。まだ、ログインで尋ねる順番を決めていません。"
+        },
+        {
+          "ask": "ログインは、まず TACACS+ のサーバー、返事がなければ機器の中の利用者、という順番にしましょう。",
+          "hint": "`aaa authentication login default` の後ろに、方法を順に並べます。",
+          "answer": [
+            [
+              "R1",
+              "aaa authentication login default group tacacs+ local"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^aaa authentication login default group \\S+ local$"
+          },
+          "done": "これで、すべての回線がサーバーに尋ねるようになりました。"
+        },
+        {
+          "ask": "`PC1` から、サーバーにだけいる `sato`（パスワードは `Asagao-7`）で SSH に入り、`show users` を打ちましょう。",
+          "hint": "`ssh sato@192.168.1.1` です。",
+          "answer": [
+            [
+              "PC1",
+              "ssh sato@192.168.1.1",
+              "> Asagao-7",
+              "show users"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "show users"
+          },
+          "done": "`R1` の中には `sato` はいません。サーバーが「知っている人です」と答えたので入れました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "合言葉1つのルーターを、引き継いで直す",
+    "intro": "`R1` は長い間、全員が同じ合言葉の Telnet で入っていました。管理する部屋は `PC1` のいる `192.168.1.0/24`、`PC2` は来客用の部屋です。前の担当者は「入れる場所は絞ってある」と言っていますが、`R1` の名簿はだれも見直していません。",
+    "topology": "office",
+    "start": "R1",
+    "setup": {
+      "R1": "access-list 10 permit 192.168.11.0 0.0.0.255\nline vty 0 15\npassword kaisha\nlogin\ntransport input telnet\naccess-class 10 in"
+    },
+    "tasks": [
+      {
+        "ask": "`R1` に、入ってすぐ設定できる（権限レベル15の）利用者 `admin` を、パスワード `Fuyu-Zora-5` で作りましょう。読み戻せない形で残します。続けて、ドメイン名を `example.lan` にして、2048ビットの SSH の鍵を作ります。",
+        "hint": "`username` の行では、名前と `secret` の間に `privilege 15` を書きます。鍵より先に、ドメイン名を決めます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "username admin privilege 15 secret Fuyu-Zora-5",
+            "ip domain name example.lan",
+            "crypto key generate rsa modulus 2048"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "has": "^username admin privilege 15 secret 9 "
+          },
+          {
+            "on": "R1",
+            "show": "ip ssh",
+            "has": "SSH Enabled"
+          }
+        ],
+        "done": "名前と鍵がそろいました。受付のほうは、まだ Telnet のままです。"
+      },
+      {
+        "ask": "16本の VTY 回線を全部、SSH だけを受け付け、機器の中の利用者で確かめる形に変えましょう。",
+        "hint": "`line vty 0 15` をまとめて開きます。変えるのは `transport input` と `login` の2行です。",
+        "answer": [
+          [
+            "R1",
+            "line vty 0 15",
+            "transport input ssh",
+            "login local"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "line vty 0 4",
+            "has": "^login local$"
+          },
+          {
+            "config": "R1",
+            "in": "line vty 5 15",
+            "has": "^login local$"
+          },
+          {
+            "config": "R1",
+            "in": "line vty 0 4",
+            "has": "^transport input ssh$"
+          },
+          {
+            "config": "R1",
+            "in": "line vty 5 15",
+            "has": "^transport input ssh$"
+          }
+        ],
+        "done": "Telnet の受付は閉じました。`PC1` から入れるかを試してみましょう。"
+      },
+      {
+        "ask": "`PC1` から `ssh admin@192.168.1.1` と打って、どうなるか見ましょう。",
+        "hint": "`PC1` の画面に切り替えます。",
+        "answer": [
+          [
+            "PC1",
+            "ssh admin@192.168.1.1"
+          ]
+        ],
+        "check": {
+          "on": "PC1",
+          "ran": "^ssh .*192\\.168\\.1\\.1"
+        },
+        "done": "パスワードを聞かれる前に断られました。鍵も受付もそろっているので、残るのは来てよい場所の名簿です。"
+      },
+      {
+        "ask": "受付の名簿を調べて直し、管理する部屋 `192.168.1.0/24` からは SSH で入れて、`PC2` の部屋からは入れない形にしましょう。",
+        "hint": "`show running-config | include access-` で、名簿の番号と中身が見えます。`no access-list 10` で消して作り直せます。",
+        "answer": [
+          [
+            "R1",
+            "do show running-config | include access-",
+            "no access-list 10",
+            "access-list 10 permit 192.168.1.0 0.0.0.255"
+          ]
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "192.168.1.1",
+              22
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "192.168.2.1",
+              22
+            ],
+            "ok": false
+          }
+        ],
+        "done": "部屋の番号が `192.168.11.0` になっていました。名簿の1文字で、管理する人まで閉め出していたのです。"
+      },
+      {
+        "ask": "最後に、名簿をサーバーに移しましょう。TACACS+ のサーバーは名前を `SV1`、アドレスを `10.0.0.49`、鍵を `Himitsu-Kagi` とし、ログインは TACACS+、返事がなければ機器の中の利用者の順にします。",
+        "hint": "`aaa new-model`、`tacacs server SV1` とその中身、`aaa authentication login default …` の順です。",
+        "answer": [
+          [
+            "R1",
+            "aaa new-model",
+            "tacacs server SV1",
+            "address ipv4 10.0.0.49",
+            "key Himitsu-Kagi",
+            "aaa authentication login default group tacacs+ local"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "tacacs server SV1",
+            "has": "^address ipv4 10\\.0\\.0\\.49$"
+          },
+          {
+            "config": "R1",
+            "in": "tacacs server SV1",
+            "has": "^key Himitsu-Kagi$"
+          },
+          {
+            "config": "R1",
+            "has": "^aaa authentication login default group \\S+ local$"
+          }
+        ],
+        "done": "先に `admin` を作ってあるので、サーバーが倒れても入れます。"
+      },
+      {
+        "ask": "`PC1` から、サーバーにだけいる `sato`（パスワードは `Asagao-7`）で SSH に入り、`show users` で自分の名前を確かめましょう。",
+        "hint": "`ssh sato@192.168.1.1` です。",
+        "answer": [
+          [
+            "PC1",
+            "ssh sato@192.168.1.1",
+            "> Asagao-7",
+            "show users"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "show users"
+        },
+        "done": "合言葉1つのルーターが、名前と場所を確かめるルーターになりました。"
+      }
+    ]
+  }
+}

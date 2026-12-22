@@ -310,7 +310,7 @@
       "tasks": [
         {
           "ask": "今は `R3` が代表（DR）です。`R1` の `g0/0/0` の OSPF の優先度を `200` に上げましょう。",
-          "hint": "`interface g0/0/0` に入り、`ip ospf priority 200` です。",
+          "hint": "`interface g0/0/0` に入り、`ip ospf priority` の後ろに数を書きます。",
           "answer": [
             [
               "R1",
@@ -341,7 +341,7 @@
           "check": {
             "on": "R1",
             "show": "ip ospf interface g0/0/0",
-            "has": "^  Designated Router \\(ID\\) 2\\.2\\.2\\.2"
+            "has": "^  Designated Router \\(ID\\) [12]\\."
           },
           "done": "控えだった `R2` が代表に上がり、空いた控えの席に優先度のいちばん高い `R1` が入りました。"
         },
@@ -424,7 +424,7 @@
     "tasks": [
       {
         "ask": "`R1` はルーターIDを決めていないので、`203.0.113.2` というアドレスをそのまま名乗っています。`R1` のルーターIDを `1.1.1.1` にして、OSPF をやり直して効かせましょう。",
-        "hint": "`router ospf 1` の中で `router-id 1.1.1.1`、`end` のあと `clear ip ospf process` です。",
+        "hint": "`router ospf 1` の中で `router-id` を書き、`end` で特権モードに戻ってから、OSPF をやり直す `clear` のコマンドです。",
         "answer": [
           [
             "R1",
@@ -513,7 +513,7 @@
       },
       {
         "ask": "`R2` と `R3` は、`g0/0/1` どうしの2台だけの線でもつながっています。この線では代表を選ばないように、両端をポイントツーポイントにしましょう。",
-        "hint": "`R2` と `R3` の両方の `g0/0/1` に、`ip ospf network point-to-point` を書きます。",
+        "hint": "`ip ospf network` の後ろに種類を書きます。`R2` と `R3` の両方の `g0/0/1` に要ります。",
         "answer": [
           [
             "R2",

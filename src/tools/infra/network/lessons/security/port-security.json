@@ -1,0 +1,525 @@
+{
+  "hook": {
+    "title": "知らないパソコンが、会議室の壁の口に挿さっていた",
+    "lead": [
+      "廊下に面した会議室には、壁の差し込み口があります。ある朝見ると、だれのものか分からないパソコンがつながっていました。VLANで分けてあっても、線を挿せば同じVLANの中には入れてしまいます。",
+      "社員のパソコンなら使えて、知らない機器なら使えない口にはできないでしょうか。スイッチは、届いたデータの送信元のMACアドレスを、いつも見ています。それを名簿として使うのが「ポートセキュリティ」です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "1つの口に、つなげる機器の数を決める",
+      "paragraphs": [
+        "`switchport port-security` と打つと、その口（インターフェイス）で名簿の確認が始まります。何も足さなければ、つなげるのは1台だけ。最初にデータを送ってきた機器のMACアドレスが、自動で名簿に載ります。",
+        "ところが、何もしていない口で打つと断られます。モードが相手まかせ（dynamic）の口では使えないからです。先に `switchport mode access` で固定します。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW1(config)#interface g1/0/2\nSW1(config-if)#switchport port-security\nCommand rejected: GigabitEthernet1/0/2 is a dynamic port.\nSW1(config-if)#switchport mode access\nSW1(config-if)#switchport port-security\nSW1(config-if)#do show port-security | include Gi1\n    Gi1/0/2              1            0                  0         Shutdown",
+          "lang": "shell",
+          "caption": "最後の行は、左から口、上限の数、いまの数、違反の数、違反したときの動き",
+          "run": {
+            "topology": "room"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`switchport port-security` と打ったら、`is a dynamic port` と断られた。先に打つのは？",
+        "choices": [
+          "`no shutdown`",
+          "`switchport mode access`",
+          "`switchport access vlan 10`"
+        ],
+        "answer": "`switchport mode access`",
+        "why": "使えるのは、モードを固定した口だけです。VLANの番号を決めても、モードは相手まかせのままです。",
+        "check": {
+          "kind": "try",
+          "topology": "room",
+          "on": "SW1",
+          "commands": [
+            "interface g1/0/2\nno shutdown\nswitchport port-security",
+            "interface g1/0/2\nswitchport mode access\nswitchport port-security",
+            "interface g1/0/2\nswitchport access vlan 10\nswitchport port-security"
+          ],
+          "check": {
+            "on": "SW1",
+            "show": "port-security interface g1/0/2",
+            "has": "Enabled"
+          }
+        }
+      }
+    },
+    {
+      "heading": "2台目が話しはじめると、口が落ちる",
+      "paragraphs": [
+        "会議室の `g1/0/1` には、小さなハブを通して `PC1` と `PC2` がつながっています。先に `PC1` が通信すると、名簿の1つしかない席が埋まります。",
+        "そのあと `PC2` がデータを1つ送った瞬間、スイッチは「違反」と判断し、口を `err-disabled` にします。巻きぞえで `PC1` も使えなくなります。最後に話した機器のMACアドレスは、`Last Source Address` に残ります。",
+        "この端末で、口が落ちるところを自分で起こしてみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show port-security interface g1/0/1\nPort Security              : Enabled\nPort Status                : Secure-shutdown\nViolation Mode             : Shutdown\n…\nMaximum MAC Addresses      : 1\n…\nLast Source Address:Vlan   : 5254.0000.0210:10\nSecurity Violation Count   : 1",
+          "lang": "shell",
+          "caption": "`Secure-shutdown` が、違反で止まった印。`5254.0000.0210` は `PC2`",
+          "run": {
+            "topology": "room",
+            "setup": {
+              "SW1": "interface g1/0/1\nswitchport port-security"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.10.100"
+              ],
+              [
+                "PC2",
+                "ping 192.168.10.100"
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "security/port-security:limit",
+        "spec": "会議室の口でポートセキュリティを始め、2台目の通信で口が err-disabled になるのを見る。"
+      },
+      "quick": {
+        "q": "上限が1の口で違反が起き、はじめの設定のまま口が落ちた。名簿に載っていた1台目は？",
+        "choices": [
+          "1台目だけは使い続けられる",
+          "1台目のデータは、別の口へ回される",
+          "1台目も使えなくなる"
+        ],
+        "answer": "1台目も使えなくなる",
+        "why": "はじめの動きは `shutdown` で、口ごと止めます。悪いのが2台目だけでも、同じ口の機器は全部つながらなくなります。",
+        "check": {
+          "kind": "which",
+          "topology": "room",
+          "setup": {
+            "SW1": "interface g1/0/1\nswitchport port-security"
+          },
+          "before": [
+            [
+              "PC1",
+              "ping 192.168.10.100"
+            ],
+            [
+              "PC2",
+              "ping 192.168.10.100"
+            ]
+          ],
+          "checks": [
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.100"
+              ]
+            },
+            [
+              {
+                "ping": [
+                  "PC1",
+                  "192.168.10.100"
+                ]
+              },
+              {
+                "ping": [
+                  "PC2",
+                  "192.168.10.100"
+                ]
+              }
+            ],
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.100"
+              ],
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "覚えた名簿を、設定に書きとめる",
+      "paragraphs": [
+        "自動で載ったMACアドレスは、口の線が抜けると消えます。次に別の機器を挿せば、今度はそちらが1台目です。これでは、知らない機器を断る力が弱いままです。",
+        "かといって、全員のMACアドレスを手で打つのも大変です。そこで `switchport port-security mac-address sticky` を足します。sticky は「くっつく」という意味で、最初に見たMACアドレスを、設定の行として自動で書きこんでくれます。",
+        "書きこまれるのは、いま動いている設定です。`copy running-config startup-config` で保存しなければ、電源が切れたときに消えます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show running-config interface g1/0/1\n…\ninterface GigabitEthernet1/0/1\n switchport access vlan 10\n switchport mode access\n switchport port-security\n switchport port-security mac-address sticky\n switchport port-security mac-address sticky 5254.0000.0110\nend",
+          "lang": "shell",
+          "caption": "最後の1行は人が打ったのではなく、`PC1` が通信したときに書きこまれた",
+          "run": {
+            "topology": "room",
+            "setup": {
+              "SW1": "interface g1/0/1\nswitchport port-security\nswitchport port-security mac-address sticky"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.10.100"
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`sticky` で覚えたMACアドレスを、再起動のあとも残すには？",
+        "choices": [
+          "設定を保存する",
+          "何もしなくても残る",
+          "`sticky` では残せない"
+        ],
+        "answer": "設定を保存する",
+        "why": "書きこまれる先は `running-config` です。`startup-config` に写しておけば、再起動しても同じ機器だけを通します。"
+      }
+    },
+    {
+      "heading": "違反したとき、どこまで厳しくするか",
+      "paragraphs": [
+        "会議のたびに口が落ちては、直しに行くほうが大変です。違反したときの動きは3つから選べます。はじめの `shutdown` は、口ごと落とします。",
+        "`restrict` は、名簿にない機器のデータだけを捨て、違反の数を数えてログにも残します。`protect` も捨てるだけですが、何も残しません。どちらも、名簿に載っている機器はそのまま使えます。",
+        "だれかが試したことに気づきたいなら、`restrict` のほうが向いています。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show port-security | include Gi1\n    Gi1/0/1              1            1                  4         Restrict\nSW1#show interfaces status err-disabled | include Gi1\nSW1#",
+          "lang": "shell",
+          "caption": "違反の数は増えたが、口は落ちていない",
+          "run": {
+            "topology": "room",
+            "setup": {
+              "SW1": "interface g1/0/1\nswitchport port-security\nswitchport port-security violation restrict"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.10.100"
+              ],
+              [
+                "PC2",
+                "ping 192.168.10.100"
+              ]
+            ],
+            "ignore": [
+              "(?<=1 {12}1 {18})\\d+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "知らない機器のデータは捨てたいが、名簿の機器は止めたくない。違反があったことも後から知りたい。選ぶのは？",
+        "choices": [
+          "`protect`",
+          "`shutdown`",
+          "`restrict`"
+        ],
+        "answer": "`restrict`",
+        "why": "`protect` は捨てるだけで、数もログも残りません。`shutdown` は、名簿の機器まで一緒に止まります。"
+      }
+    },
+    {
+      "heading": "名簿の機器でも、出しすぎは困る",
+      "paragraphs": [
+        "名簿に載っている機器でも、こわれて全員あてのデータを出し続けることがあります。スイッチはそれを全部の口へ配るので、1台のせいで全員が遅くなります。",
+        "「ストーム制御」は、口に入ってくる全員あてのデータの量を1秒ごとに測り、決めた割合を超えたら捨てるしくみです。`storm-control broadcast level 5 3` なら、口の速さの5%で捨てはじめ、3%を下回ったら通し直します。",
+        "こちらは、だれが送ったかではなく、どれだけ送ったかを見ます。ポートセキュリティとは役目が違うので、両方を付けてもかまいません。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/1\n storm-control broadcast level 5.00 3.00",
+          "lang": "conf",
+          "caption": "設定には、割合が小数2けたで残る"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`storm-control broadcast level 5 3` の口で、全員あてのデータが4%になった。いままで一度も5%を超えていない。どうなる？",
+        "choices": [
+          "捨てる",
+          "通す",
+          "口が落ちる"
+        ],
+        "answer": "通す",
+        "why": "捨てはじめるのは5%からです。3%は、いったん捨てはじめたあとで、通し直す目安です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "設定の行と、はじめの値",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名簿」は、正確にはセキュアMACアドレスの一覧です。最初の1行 `switchport port-security` がなければ、ほかの行を書いても働きません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "設定",
+              "はじめの値"
+            ],
+            [
+              "`switchport port-security`",
+              "切ってある"
+            ],
+            [
+              "`switchport port-security maximum 2`",
+              "`1`"
+            ],
+            [
+              "`switchport port-security violation restrict`",
+              "`shutdown`"
+            ],
+            [
+              "`switchport port-security mac-address sticky`",
+              "切ってある"
+            ],
+            [
+              "`switchport port-security aging time 60`",
+              "`0`（時間では消さない）"
+            ]
+          ]
+        },
+        {
+          "code": "interface GigabitEthernet1/0/1\n switchport mode access\n switchport port-security\n switchport port-security maximum 2\n switchport port-security violation restrict\n switchport port-security mac-address sticky",
+          "lang": "conf",
+          "caption": "全部そろえた形"
+        }
+      ],
+      "after": [
+        "使えるのは、`access` か `trunk` に固定した口です。束ねた口（EtherChannel）では使えません。",
+        "電話機とパソコンをつなぐ口では、上限を増やします。電話機のMACアドレスは、2つのVLANの両方で数えられることがあるので、パソコン1台なら `maximum 3` にしておくのが目安です。",
+        "取り違えやすい点：`maximum` や `violation` の行だけを書いて、`switchport port-security` を忘れることがあります。`show port-security` の一覧に口が出てこなければ、まだ始まっていません。"
+      ]
+    },
+    {
+      "heading": "名簿への載せ方と、消え方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「自動で載る」と「書きとめる」は、正確には3種類に分かれます。違うのは、どこにしまわれ、いつ消えるかです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "種類",
+              "載せ方",
+              "再起動すると"
+            ],
+            [
+              "スタティック",
+              "`mac-address 5254.0000.0110` と人が書く",
+              "保存してあれば残る"
+            ],
+            [
+              "ダイナミック",
+              "通信した機器を自動で覚える",
+              "消える"
+            ],
+            [
+              "スティッキー",
+              "自動で覚え、設定にも書きこむ",
+              "保存してあれば残る"
+            ]
+          ]
+        },
+        {
+          "code": "SW1#show port-security address | include Secure[SD]|Type\nVlan    Mac Address       Type                          Ports   Remaining Age\n  10    5254.0000.0110    SecureSticky                  Gi1/0/1      -\n  10    5254.0000.0510    SecureDynamic                 Gi1/0/2      -",
+          "lang": "shell",
+          "caption": "名簿と種類の一覧",
+          "run": {
+            "topology": "room",
+            "setup": {
+              "SW1": "interface g1/0/1\nswitchport port-security\nswitchport port-security mac-address sticky\ninterface g1/0/2\nswitchport mode access\nswitchport port-security"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.10.100"
+              ],
+              [
+                "PC3",
+                "ping 192.168.10.100"
+              ]
+            ]
+          }
+        }
+      ],
+      "after": [
+        "パソコンを新しいものに替えたら、古いスティッキーの行を消します。`no switchport port-security mac-address sticky 5254.0000.0110` のように、その1行に `no` を付けます。口を直しても古い行が残っていれば、新しいパソコンはまた違反になります。",
+        "取り違えやすい点：上限の数には、3種類すべてが入ります。上限が `1` で、人が1台分を書いてあれば、自動で覚える席はもうありません。"
+      ]
+    },
+    {
+      "heading": "違反と、3つの動き",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「違反」は、正確には2つの場合に起こります。上限まで埋まった口に名簿にない機器のデータが届いたときと、ある口の名簿に載っている機器が、同じVLANの別のポートセキュリティの口に現れたときです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "動き",
+              "名簿の機器",
+              "残るもの"
+            ],
+            [
+              "`protect`",
+              "使える",
+              "なし"
+            ],
+            [
+              "`restrict`",
+              "使える",
+              "違反の数とログ"
+            ],
+            [
+              "`shutdown`",
+              "口が落ちて使えない",
+              "違反の数と、口が落ちたログ"
+            ]
+          ],
+          "caption": "名簿にない機器のデータは、どの動きでも通らない"
+        },
+        {
+          "code": "SW1#show interfaces status err-disabled | include Gi1\nGi1/0/1                         err-disabled psecure-violation",
+          "lang": "shell",
+          "caption": "`shutdown` で落ちた口の理由は `psecure-violation`",
+          "run": {
+            "topology": "room",
+            "setup": {
+              "SW1": "interface g1/0/1\nswitchport port-security"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.10.100"
+              ],
+              [
+                "PC2",
+                "ping 192.168.10.100"
+              ]
+            ]
+          }
+        }
+      ],
+      "after": [
+        "戻し方は、BPDUガードで落ちた口と同じです。原因の機器を外すか、名簿や上限を直してから、口で `shutdown` と `no shutdown` を打ちます。`errdisable recovery cause psecure-violation` で、自動で戻すこともできます。",
+        "取り違えやすい点：`show port-security` の `Security Action` は、違反したら何をするかの設定です。`Shutdown` と書いてあっても、いま口が落ちているという意味ではありません。落ちているかは `Port Status` で見ます。",
+        "取り違えやすい点：MACアドレスは、パソコンの側で書きかえられます。名簿の機器のふりをされると見分けられないので、しっかり確かめたい場所では、利用者を認証する802.1Xという別のしくみを使います。"
+      ]
+    },
+    {
+      "heading": "ストーム制御",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「割合」は、正確には口の速さ（帯域）に対する割合です。1Gbpsの口の `5.00` なら、1秒あたり50メガビットまでということです。対象は全員あて（`broadcast`）、マルチキャスト（`multicast`）、1台あて（`unicast`）から選びます。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/1\n storm-control broadcast level 5.00 3.00\n storm-control multicast level 10.00\n storm-control action shutdown",
+          "lang": "conf"
+        },
+        {
+          "table": [
+            [
+              "`action` の行",
+              "超えたとき"
+            ],
+            [
+              "書かない",
+              "超えている間、その種類のデータを捨てる"
+            ],
+            [
+              "`action shutdown`",
+              "口を `err-disabled` にする"
+            ],
+            [
+              "`action trap`",
+              "SNMPで監視の機器に知らせる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "2つ目の数を書かなければ、1つ目の数を下回ったところで通し直します。`100` は制限なし、`0` は全部捨てるという意味です。いまの量と設定は、`show storm-control` で見られます。",
+        "取り違えやすい点：マルチキャストの制限で捨てられるとき、スイッチどうしのBPDUやCDPは止まりませんが、OSPFのような経路の知らせは一緒に捨てられます。ルーターへの口では、値を慎重に選びます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "受付の口を、いまのパソコンだけに限る",
+      "prompt": "受付の `g1/0/2` を、いまつながっている `PC3` だけが使える口にしたい。MACアドレスを調べて打つ手間は省きたい。知らない機器が来たら、口を止めてよい。",
+      "steps": [
+        "`switchport mode access` で固定してから、`switchport port-security` で始めます。",
+        "上限は1台、違反の動きは `shutdown` でよいので、どちらもはじめの値のままです。",
+        "`switchport port-security mac-address sticky` を足します。`PC3` が通信すると、そのMACアドレスが設定に書きこまれます。",
+        "最後に `copy running-config startup-config` で保存します。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/2\n switchport mode access\n switchport port-security\n switchport port-security mac-address sticky",
+          "lang": "conf"
+        }
+      ],
+      "answer": "`switchport port-security` と `mac-address sticky` を付け、覚えたあとに保存する"
+    },
+    {
+      "title": "パソコンを新しくしたら、口が落ちた",
+      "prompt": "`g1/0/2` のパソコンを新しいものに交換した。つないだとたんに口が `err-disabled` になり、`shutdown` と `no shutdown` を打っても、また落ちる。設定は次のとおり。どう直すか。",
+      "steps": [
+        "`sticky` の行に、古いパソコンの `5254.0000.9999` が残っています。上限は1なので、新しいパソコンの席がありません。",
+        "`no switchport port-security mac-address sticky 5254.0000.9999` で、古い行を消します。",
+        "それから `shutdown` と `no shutdown` で口を開き直します。新しいパソコンが通信すると、そのMACアドレスが書きこまれます。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/2\n switchport access vlan 10\n switchport mode access\n switchport port-security\n switchport port-security mac-address sticky\n switchport port-security mac-address sticky 5254.0000.9999",
+          "lang": "conf"
+        }
+      ],
+      "answer": "古いスティッキーの行を消してから、口を開き直す",
+      "check": {
+        "kind": "holds",
+        "topology": "room",
+        "setup": {
+          "SW1": "interface g1/0/2\nswitchport mode access\nswitchport port-security\nswitchport port-security mac-address sticky\nswitchport port-security mac-address sticky 5254.0000.9999"
+        },
+        "before": [
+          [
+            "PC3",
+            "ping 192.168.10.100"
+          ],
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/2",
+            "no switchport port-security mac-address sticky 5254.0000.9999",
+            "shutdown",
+            "no shutdown"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC3",
+            "192.168.10.100"
+          ]
+        }
+      }
+    }
+  ],
+  "summary": [
+    "ポートセキュリティは、口につなげる機器をMACアドレスで限る。`switchport mode access` のあと、`switchport port-security` で始まり、上限は1台。",
+    "`sticky` は覚えたMACアドレスを設定に書きこむ。違反したときは、`protect` は黙って捨て、`restrict` は記録し、`shutdown` は口を落とす。",
+    "ストーム制御は、送った機器ではなく量を見る。決めた割合を超えたデータを捨てるか、口を落とす。"
+  ]
+}

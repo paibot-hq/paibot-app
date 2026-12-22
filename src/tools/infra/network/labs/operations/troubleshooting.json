@@ -1,0 +1,526 @@
+{
+  "topologies": {
+    "hq": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname STAFF\ninterface g1/0/1\ndescription PC1\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/2\ndescription PC2\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/8\ndescription TO-R1\nswitchport mode trunk"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ip dhcp excluded-address 192.168.10.1 192.168.10.20\nip dhcp pool STAFF\nnetwork 192.168.10.0 255.255.255.0\ndefault-router 192.168.10.1\ndns-server 192.168.20.53\ninterface g0/0/1\nno shutdown\ninterface g0/0/1.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.10.0 0.0.0.255 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.20.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.20.0 0.0.0.255 area 0"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.20.53/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            22,
+            80
+          ],
+          "records": [
+            {
+              "name": "www.example.lan",
+              "type": "A",
+              "value": "192.168.20.53"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - SRV1"
+      ]
+    },
+    "static": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname STAFF\ninterface g1/0/1\ndescription PC1\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/2\ndescription PC2\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/8\ndescription TO-R1\nswitchport mode trunk"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ip dhcp excluded-address 192.168.10.1 192.168.10.20\nip dhcp pool STAFF\nnetwork 192.168.10.0 255.255.255.0\ndefault-router 192.168.10.1\ndns-server 192.168.20.53\ninterface g0/0/1\nno shutdown\ninterface g0/0/1.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nip route 192.168.20.0 255.255.255.0 10.0.12.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.20.1 255.255.255.0\nno shutdown"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.20.53/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            22,
+            80
+          ],
+          "records": [
+            {
+              "name": "www.example.lan",
+              "type": "A",
+              "value": "192.168.20.53"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - SRV1"
+      ]
+    },
+    "monday": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname STAFF\ninterface g1/0/1\ndescription PC1\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/2\ndescription PC2\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/8\ndescription TO-R1\nswitchport mode trunk\nswitchport trunk allowed vlan 20"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ip dhcp excluded-address 192.168.10.1 192.168.10.20\nip dhcp pool STAFF\nnetwork 192.168.10.0 255.255.255.0\ndefault-router 192.168.10.1\ndns-server 192.168.20.53\ninterface g0/0/1\nno shutdown\ninterface g0/0/1.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.12.0 0.0.0.3 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.20.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.20.0 0.0.0.255 area 0\nip access-list extended EDGE\n10 deny tcp any host 192.168.20.53 eq www\n20 permit ip any any\ninterface g0/0/0\nip access-group EDGE in"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.20.53/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            22,
+            80
+          ],
+          "records": [
+            {
+              "name": "www.example.lan",
+              "type": "A",
+              "value": "192.168.20.53"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - SRV1"
+      ]
+    },
+    "closed": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname STAFF\ninterface g1/0/1\ndescription PC1\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/2\ndescription PC2\nswitchport mode access\nswitchport access vlan 10\nspanning-tree portfast\ninterface g1/0/8\ndescription TO-R1\nswitchport mode trunk"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ip dhcp excluded-address 192.168.10.1 192.168.10.20\nip dhcp pool STAFF\nnetwork 192.168.10.0 255.255.255.0\ndefault-router 192.168.10.1\ndns-server 192.168.20.53\ninterface g0/0/1\nno shutdown\ninterface g0/0/1.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.10.0 0.0.0.255 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.20.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.20.0 0.0.0.255 area 0"
+        },
+        "SRV1": {
+          "kind": "server",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.20.53/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            22
+          ],
+          "records": [
+            {
+              "name": "www.example.lan",
+              "type": "A",
+              "value": "192.168.20.53"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - SRV1"
+      ]
+    }
+  },
+  "demos": {
+    "layers": {
+      "title": "止まっている口を起こす",
+      "intro": "`PC1` から社内のサーバー `192.168.20.53` へ届きません。下の段から見ていきましょう。",
+      "topology": "hq",
+      "start": "PC1",
+      "setup": {
+        "R1": "interface g0/0/0\nshutdown"
+      },
+      "tasks": [
+        {
+          "ask": "`PC1` から、ゲートウェイの `192.168.10.1` へ `ping` を送りましょう。",
+          "hint": "`ping 192.168.10.1` です。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.10.1"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ping .*192\\.168\\.10\\.1( |$)"
+          },
+          "done": "返事が来ました。`PC1` の線も、VLAN も、アドレスも合格です。次は `R1` を見ます。"
+        },
+        {
+          "ask": "`R1` で、口の状態とアドレスの一覧を見て、サーバーの側へ出る口がどうなっているか調べましょう。",
+          "hint": "`R1` に切り替えて `enable`、`show ip interface brief` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "show ip interface brief"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show (ip interface|interfaces)"
+          },
+          "done": "`GigabitEthernet0/0/0` が `administratively down` です。だれかが止めたまま、忘れています。"
+        },
+        {
+          "ask": "その口を使えるようにして、`PC1` からサーバーへ届くようにしましょう。",
+          "hint": "設定モードで `interface g0/0/0` に入り、`no shutdown` です。",
+          "answer": [
+            [
+              "R1",
+              "configure terminal",
+              "interface g0/0/0",
+              "no shutdown"
+            ]
+          ],
+          "check": {
+            "ping": [
+              "PC1",
+              "192.168.20.53"
+            ]
+          },
+          "done": "口が上がり、OSPF のネイバーも経路も自動で戻りました。上の段は、何も直していません。"
+        }
+      ]
+    },
+    "source": {
+      "title": "差出人を変えて試す",
+      "intro": "静的ルートでつないだネットワークです。`PC1` からサーバー `192.168.20.53` へ `ping` が通りません。`R1` から調べます。",
+      "topology": "static",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "まず、`R1` からサーバー `192.168.20.53` へ、ふつうの `ping` を打ちましょう。",
+          "hint": "`enable` のあと、`ping 192.168.20.53` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "ping 192.168.20.53"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^ping .*192\\.168\\.20\\.53$"
+          },
+          "done": "成功しました。でも、差出人は `10.0.12.1` です。`PC1` の立場では、まだ試していません。"
+        },
+        {
+          "ask": "同じ相手へ、差出人を `192.168.10.1` にした `ping` を、1行の形で打ちましょう。",
+          "hint": "後ろに `source 192.168.10.1` を足します。",
+          "answer": [
+            [
+              "R1",
+              "ping 192.168.20.53 source 192.168.10.1"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^ping .*192\\.168\\.20\\.53 .*source (192\\.168\\.10\\.1|GigabitEthernet0/0/1\\.10)"
+          },
+          "done": "今度は `.....` です。`R2` が、`192.168.10.0/24` への帰り道を知りません。"
+        },
+        {
+          "ask": "`R2` に、`192.168.10.0/24` への道を足しましょう。次に渡す相手は `R1` の `10.0.12.1` です。",
+          "hint": "`R2` の設定モードで `ip route 宛先 マスク 次の相手` です。",
+          "answer": [
+            [
+              "R2",
+              "enable",
+              "configure terminal",
+              "ip route 192.168.10.0 255.255.255.0 10.0.12.1"
+            ]
+          ],
+          "check": {
+            "ping": [
+              "PC1",
+              "192.168.20.53"
+            ]
+          },
+          "done": "帰り道ができました。`PC1` から打っても、返事が来ます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "月曜の朝、社内のページが開かない",
+    "intro": "週末に、別の担当者がネットワークの作業をしました。今朝は `PC1` から社内のページ `http://www.example.lan`（サーバーは `192.168.20.53`）が開きません。不具合は1つとはかぎりません。下の段から順に見つけて直しましょう。",
+    "topology": "monday",
+    "start": "PC1",
+    "tasks": [
+      {
+        "ask": "`PC1` のアドレスを調べましょう。",
+        "hint": "`ipconfig` です。",
+        "answer": [
+          [
+            "PC1",
+            "ipconfig"
+          ]
+        ],
+        "check": {
+          "on": "PC1",
+          "ran": "^ipconfig"
+        },
+        "done": "`169.254` で始まる番号です。`R1` の DHCP に、声が届いていないようです。間にあるのは `SW1` です。"
+      },
+      {
+        "ask": "`PC1` は `SW1` の `VLAN 10` にいます。`SW1` を調べて、`PC1` が `R1` からアドレスをもらえるように直しましょう。",
+        "hint": "`PC1` の口は正しく入っています。`show interfaces trunk` で、`R1` との間の `Gi1/0/8` がどの VLAN を通しているか見ます。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "show interfaces trunk",
+            "configure terminal",
+            "interface g1/0/8",
+            "switchport trunk allowed vlan 10"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "192.168.10.1"
+          ]
+        },
+        "done": "トランクで許可されていたのは `VLAN 20` だけでした。`PC1` にアドレスが配られ、ゲートウェイまで届くようになりました。"
+      },
+      {
+        "ask": "サーバーへは、まだ届きません。`R1` から `192.168.20.53` へ、差出人を `192.168.10.1` にした `ping` を1行の形で打ちましょう。",
+        "hint": "`ping 192.168.20.53 source 192.168.10.1` です。`source` なしの結果とも比べてみてください。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "ping 192.168.20.53",
+            "ping 192.168.20.53 source 192.168.10.1"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^ping .*192\\.168\\.20\\.53 .*source (192\\.168\\.10\\.1|GigabitEthernet0/0/1\\.10)"
+        },
+        "done": "`source` なしなら成功、LAN側を差出人にすると失敗です。`R2` が `192.168.10.0/24` への帰り道を知らないようです。"
+      },
+      {
+        "ask": "このネットワークの経路は、OSPF（プロセス番号 `1`、エリア `0`）で教え合う約束です。`R2` が `192.168.10.0/24` を知るように、`R1` の設定を直しましょう。",
+        "hint": "`show running-config | section ospf` を見ると、`R1` の `network` が1行足りません。`/24` のワイルドカードマスクは `0.0.0.255` です。",
+        "answer": [
+          [
+            "R1",
+            "show running-config | section ospf",
+            "configure terminal",
+            "router ospf 1",
+            "network 192.168.10.0 0.0.0.255 area 0"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.20.53"
+            ]
+          },
+          {
+            "on": "R2",
+            "show": "ip route ospf",
+            "has": "192\\.168\\.10\\.0/24"
+          }
+        ],
+        "done": "`R2` に帰り道が伝わり、`PC1` からサーバーへ `ping` が通りました。"
+      },
+      {
+        "ask": "`ping` は通るのに、`PC1` で `curl http://www.example.lan` と打つと時間切れになります。`R2` を調べて、ページが開くように直しましょう。",
+        "hint": "`R2` の `show ip access-lists` で、`deny` の行を探します。`ip access-list extended EDGE` に入り、行の番号に `no` を付けると、その行だけ消えます。",
+        "answer": [
+          [
+            "PC1",
+            "curl http://www.example.lan"
+          ],
+          [
+            "R2",
+            "enable",
+            "show ip access-lists",
+            "configure terminal",
+            "ip access-list extended EDGE",
+            "no 10"
+          ]
+        ],
+        "check": {
+          "tcp": [
+            "PC1",
+            "192.168.20.53",
+            80
+          ]
+        },
+        "done": "サーバーの80番あてを捨てる行がありました。消すと、ページが開きます。"
+      },
+      {
+        "ask": "変えた3台（`SW1`、`R1`、`R2`）の設定を、忘れずに保存しましょう。",
+        "hint": "それぞれ `end` で特権モードに戻り、`copy running-config startup-config` です。",
+        "answer": [
+          [
+            "SW1",
+            "end",
+            "copy running-config startup-config",
+            "> "
+          ],
+          [
+            "R1",
+            "end",
+            "copy running-config startup-config",
+            "> "
+          ],
+          [
+            "R2",
+            "end",
+            "copy running-config startup-config",
+            "> "
+          ]
+        ],
+        "check": [
+          {
+            "saved": "SW1"
+          },
+          {
+            "saved": "R1"
+          },
+          {
+            "saved": "R2"
+          }
+        ],
+        "done": "トランク、経路、アクセスリスト。3つの不具合を下から順に片付けました。上から見ていたら、最初の2つに気づくまで遠回りしたはずです。"
+      }
+    ]
+  }
+}

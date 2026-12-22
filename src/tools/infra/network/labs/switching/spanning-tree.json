@@ -1,0 +1,407 @@
+{
+  "topologies": {
+    "triangle": {
+      "devices": {
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            2,
+            1
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode trunk\ninterface g1/0/5\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            0,
+            1
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode trunk\ninterface g1/0/5\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode trunk"
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            2,
+            2
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24"
+        }
+      },
+      "links": [
+        "SW1 g1/0/1 - SW2 g1/0/1",
+        "SW1 g1/0/2 - SW3 g1/0/1",
+        "SW2 g1/0/2 - SW3 g1/0/2",
+        "SW2 g1/0/5 - PC1",
+        "SW3 g1/0/5 - PC2"
+      ]
+    },
+    "pair": {
+      "devices": {
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            0,
+            0
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 2\nswitchport mode trunk\nspanning-tree vlan 10 priority 24576"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "vlan 10\ninterface range g1/0/3 - 4\nswitchport mode trunk"
+        }
+      },
+      "links": [
+        "SW1 g1/0/1 - SW2 g1/0/4",
+        "SW1 g1/0/2 - SW2 g1/0/3"
+      ]
+    },
+    "four": {
+      "devices": {
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            0,
+            0
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 2\nswitchport mode trunk"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 2\nswitchport mode trunk"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 2\nswitchport mode trunk"
+        },
+        "SW4": {
+          "kind": "switch",
+          "at": [
+            0,
+            1
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 2\nswitchport mode trunk"
+        }
+      },
+      "links": [
+        "SW1 g1/0/1 - SW2 g1/0/1",
+        "SW2 g1/0/2 - SW3 g1/0/1",
+        "SW3 g1/0/2 - SW4 g1/0/1",
+        "SW4 g1/0/2 - SW1 g1/0/2"
+      ]
+    }
+  },
+  "demos": {
+    "choose-root": {
+      "title": "中心のスイッチを、ルートブリッジにする",
+      "intro": "3台のスイッチを三角形につないだところです。中心は `SW1` のつもりですが、VLAN 10のルートブリッジは `SW3` になっています。",
+      "topology": "triangle",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` で、VLAN `10` のスパニングツリーを見ましょう。止まっている口（`BLK`）を探します。",
+          "hint": "`enable` のあと、`show spanning-tree vlan 10` です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "show spanning-tree vlan 10"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^show spanning-tree"
+          },
+          "done": "`Gi1/0/1` が `BLK` です。中心のはずの `SW1` の口が止まっています。"
+        },
+        {
+          "ask": "`SW1` を、VLAN `10` のルートブリッジにしましょう。",
+          "hint": "設定モードで `spanning-tree vlan 10 root primary` と打ちます。",
+          "answer": [
+            [
+              "SW1",
+              "configure terminal",
+              "spanning-tree vlan 10 root primary"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "show": "spanning-tree vlan 10",
+            "has": "This bridge is the root"
+          },
+          "done": "優先度が `24576` に下がり、`SW1` がルートブリッジになりました。"
+        },
+        {
+          "ask": "`SW2` で、VLAN `10` のスパニングツリーを見ましょう。止まる口はどこへ移ったでしょうか。",
+          "hint": "「SW2」に切り替えて、同じ `show` の行を打ちます。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "show spanning-tree vlan 10"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "ran": "^show spanning-tree"
+          },
+          "done": "今度は `SW2` の `Gi1/0/2` が止まっています。中心から遠い、端どうしの線です。"
+        }
+      ]
+    },
+    "failover": {
+      "title": "線が切れたときの交代を見る",
+      "intro": "`SW1` がルートブリッジです。`SW2` の `g1/0/1` が `SW1` へ、`g1/0/2` が `SW3` へつながっています。",
+      "topology": "triangle",
+      "start": "SW2",
+      "setup": {
+        "SW1": "spanning-tree vlan 10 priority 24576"
+      },
+      "tasks": [
+        {
+          "ask": "`SW2` で、VLAN `10` のスパニングツリーを見ましょう。",
+          "hint": "`enable` のあと、`show spanning-tree vlan 10` です。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "show spanning-tree vlan 10"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "ran": "^show spanning-tree"
+          },
+          "done": "`Gi1/0/1` がルートポート、`Gi1/0/2` が代替ポートです。"
+        },
+        {
+          "ask": "`SW2` の `g1/0/1` を `shutdown` で止めてから、もう一度スパニングツリーを見ましょう。",
+          "hint": "`configure terminal`、`interface g1/0/1`、`shutdown`、`end` のあとに `show spanning-tree vlan 10` です。",
+          "answer": [
+            [
+              "SW2",
+              "configure terminal",
+              "interface g1/0/1",
+              "shutdown",
+              "end",
+              "show spanning-tree vlan 10"
+            ]
+          ],
+          "check": [
+            {
+              "on": "SW2",
+              "show": "spanning-tree vlan 10",
+              "has": "^Gi1/0/2 +Root FWD"
+            },
+            {
+              "on": "SW2",
+              "ran": "^show spanning-tree"
+            }
+          ],
+          "done": "待っていた `Gi1/0/2` が、ルートポートになって開きました。"
+        },
+        {
+          "ask": "`PC1` から `192.168.10.12` へ `ping` を送って、通信が続いていることを確かめましょう。",
+          "hint": "「PC1」に切り替えて、`ping 192.168.10.12` です。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.10.12"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC1",
+              "ran": "^ping 192\\.168\\.10\\.12"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.12"
+              ]
+            }
+          ],
+          "done": "届きました。予備の線が、だれの手も借りずに引き継いだのです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "三角形につないだ3台を、きちんと仕上げる",
+    "intro": "新しい中心のスイッチ `SW1` が届き、古い `SW2`・`SW3` と三角形につなぎました。トランクの設定は済んでいます。VLAN 10と20を使っていますが、スパニングツリーは運まかせのままです。",
+    "topology": "triangle",
+    "start": "SW1",
+    "setup": {
+      "SW2": "interface g1/0/1\nspanning-tree cost 100"
+    },
+    "tasks": [
+      {
+        "ask": "`SW1` で、VLANごとのルートブリッジを一覧で見ましょう。",
+        "hint": "`show spanning-tree root` なら、VLANごとに1行で出ます。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "show spanning-tree root"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "^show spanning-tree"
+        },
+        "done": "どのVLANも、ルートブリッジのアドレスは `aabb.cc00.0100`。`SW3` です。"
+      },
+      {
+        "ask": "`SW1` を、VLAN `10` とVLAN `20` の両方のルートブリッジにしましょう。",
+        "hint": "VLANの番号は `10,20` のように並べて書けます。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "spanning-tree vlan 10,20 root primary"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "spanning-tree vlan 10",
+            "has": "This bridge is the root"
+          },
+          {
+            "on": "SW1",
+            "show": "spanning-tree vlan 20",
+            "has": "This bridge is the root"
+          }
+        ],
+        "done": "2つのVLANの中心が、`SW1` になりました。"
+      },
+      {
+        "ask": "`SW1` が故障したときの2番手も決めておきます。`SW2` の優先度を、VLAN `10` と `20` で `28672` にしましょう。",
+        "hint": "`root secondary` と書くか、`priority 28672` と書きます。",
+        "answer": [
+          [
+            "SW2",
+            "enable",
+            "configure terminal",
+            "spanning-tree vlan 10,20 root secondary"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "\\(priority 28672 sys-id-ext 10\\)"
+          },
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 20",
+            "has": "\\(priority 28672 sys-id-ext 20\\)"
+          }
+        ],
+        "done": "`SW1` が止まれば、次は `SW2` が選ばれます。`SW3` には回りません。"
+      },
+      {
+        "ask": "`SW2` は `SW1` と `g1/0/1` で直接つながっています。ところが、2階の通信が遅いそうです。`SW2` のスパニングツリーを見て、ルートポートがどれかを確かめましょう。",
+        "hint": "設定モードにいるなら `end` で戻り、`show spanning-tree vlan 10` です。",
+        "answer": [
+          [
+            "SW2",
+            "end",
+            "show spanning-tree vlan 10"
+          ]
+        ],
+        "check": {
+          "on": "SW2",
+          "ran": "^show spanning-tree"
+        },
+        "done": "ルートポートは `Gi1/0/2`。`SW3` を回る遠回りです。直結の `Gi1/0/1` は、コストの列だけ `100` になっています。"
+      },
+      {
+        "ask": "原因は、前の担当者が `g1/0/1` に残したコストの設定です。取り消して、`Gi1/0/1` をルートポートに戻しましょう。",
+        "hint": "`interface g1/0/1` で、`spanning-tree cost` の行の頭に `no` を付けます。",
+        "answer": [
+          [
+            "SW2",
+            "configure terminal",
+            "interface g1/0/1",
+            "no spanning-tree cost 100"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/1 +Root FWD 4 "
+          },
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 20",
+            "has": "^Gi1/0/1 +Root FWD 4 "
+          }
+        ],
+        "done": "直結の線がルートポートになりました。いま止まっているのは、`SW3` の `Gi1/0/2` だけです。"
+      },
+      {
+        "ask": "最後に、切れたときの動きを試します。`SW2` の `g1/0/1` を `shutdown` で止めて、`PC1` から `192.168.10.12` へ `ping` を送りましょう。",
+        "hint": "`shutdown` のあと、「PC1」に切り替えて `ping` です。",
+        "answer": [
+          [
+            "SW2",
+            "shutdown"
+          ],
+          [
+            "PC1",
+            "ping 192.168.10.12"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/2 +Root FWD"
+          },
+          {
+            "on": "PC1",
+            "ran": "^ping 192\\.168\\.10\\.12"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.12"
+            ]
+          }
+        ],
+        "done": "`Gi1/0/2` が引き継ぎ、`ping` は通りました。確かめ終わったら、`no shutdown` で戻しておきます。"
+      }
+    ]
+  }
+}

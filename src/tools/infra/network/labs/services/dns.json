@@ -1,0 +1,750 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "linux",
+          "ip": "192.168.1.12/24",
+          "gateway": "192.168.1.1",
+          "dns": "192.168.10.53"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\nip dhcp excluded-address 192.168.1.1 192.168.1.20\nip dhcp pool OFFICE\ndefault-router 192.168.1.1\ndns-server 192.168.10.53\nnetwork 192.168.1.0 255.255.255.0"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            3,
+            0
+          ]
+        },
+        "WEB1": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip": "192.168.10.80/24",
+          "gateway": "192.168.10.1",
+          "tcp": [
+            80
+          ]
+        },
+        "DNS1": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "ip": "192.168.10.53/24",
+          "gateway": "192.168.10.1",
+          "records": [
+            {
+              "name": "example.lan",
+              "type": "NS",
+              "value": "dns1.example.lan"
+            },
+            {
+              "name": "example.lan",
+              "type": "MX",
+              "value": "10 mail1.example.lan"
+            },
+            {
+              "name": "example.lan",
+              "type": "MX",
+              "value": "20 mail2.example.lan"
+            },
+            {
+              "name": "dns1.example.lan",
+              "type": "A",
+              "value": "192.168.10.53"
+            },
+            {
+              "name": "web1.example.lan",
+              "type": "A",
+              "value": "192.168.10.80"
+            },
+            {
+              "name": "www.example.lan",
+              "type": "CNAME",
+              "value": "web1.example.lan"
+            },
+            {
+              "name": "mail1.example.lan",
+              "type": "A",
+              "value": "192.168.10.25"
+            },
+            {
+              "name": "mail2.example.lan",
+              "type": "A",
+              "value": "192.168.10.26"
+            },
+            {
+              "name": "app.example.lan",
+              "type": "A",
+              "value": "192.168.10.80"
+            },
+            {
+              "name": "app.example.lan",
+              "type": "AAAA",
+              "value": "2001:db8:10::80"
+            },
+            {
+              "name": "stock.example.lan",
+              "type": "CNAME",
+              "value": "web9.example.lan"
+            },
+            {
+              "name": "53.10.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "dns1.example.lan"
+            },
+            {
+              "name": "80.10.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "web1.example.lan"
+            },
+            {
+              "name": "25.10.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "mail1.example.lan"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - SW2 g1/0/8",
+        "SW2 g1/0/1 - WEB1",
+        "SW2 g1/0/2 - DNS1"
+      ]
+    },
+    "moved": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "linux",
+          "ip": "192.168.1.12/24",
+          "gateway": "192.168.1.1",
+          "dns": "192.168.10.53"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\nip dhcp excluded-address 192.168.1.1 192.168.1.20\nip dhcp pool OFFICE\ndefault-router 192.168.1.1\ndns-server 192.168.10.35\nnetwork 192.168.1.0 255.255.255.0\nip access-list extended GUARD\npermit icmp any any\npermit tcp any any\ninterface g0/0/0\nip access-group GUARD out"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            3,
+            0
+          ]
+        },
+        "WEB1": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip": "192.168.10.80/24",
+          "gateway": "192.168.10.1",
+          "tcp": [
+            80
+          ]
+        },
+        "DNS1": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "ip": "192.168.10.53/24",
+          "gateway": "192.168.10.1",
+          "records": [
+            {
+              "name": "example.lan",
+              "type": "NS",
+              "value": "dns1.example.lan"
+            },
+            {
+              "name": "example.lan",
+              "type": "MX",
+              "value": "10 mail1.example.lan"
+            },
+            {
+              "name": "example.lan",
+              "type": "MX",
+              "value": "20 mail2.example.lan"
+            },
+            {
+              "name": "dns1.example.lan",
+              "type": "A",
+              "value": "192.168.10.53"
+            },
+            {
+              "name": "web1.example.lan",
+              "type": "A",
+              "value": "192.168.10.80"
+            },
+            {
+              "name": "www.example.lan",
+              "type": "CNAME",
+              "value": "web1.example.lan"
+            },
+            {
+              "name": "mail1.example.lan",
+              "type": "A",
+              "value": "192.168.10.25"
+            },
+            {
+              "name": "mail2.example.lan",
+              "type": "A",
+              "value": "192.168.10.26"
+            },
+            {
+              "name": "app.example.lan",
+              "type": "A",
+              "value": "192.168.10.80"
+            },
+            {
+              "name": "app.example.lan",
+              "type": "AAAA",
+              "value": "2001:db8:10::80"
+            },
+            {
+              "name": "stock.example.lan",
+              "type": "CNAME",
+              "value": "web9.example.lan"
+            },
+            {
+              "name": "53.10.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "dns1.example.lan"
+            },
+            {
+              "name": "80.10.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "web1.example.lan"
+            },
+            {
+              "name": "25.10.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "mail1.example.lan"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - SW2 g1/0/8",
+        "SW2 g1/0/1 - WEB1",
+        "SW2 g1/0/2 - DNS1"
+      ]
+    },
+    "desk": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1",
+          "dns": "192.168.1.35"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "WEB1": {
+          "kind": "server",
+          "at": [
+            2,
+            0
+          ],
+          "ip": "192.168.1.80/24",
+          "gateway": "192.168.1.1",
+          "tcp": [
+            80
+          ]
+        },
+        "DNS1": {
+          "kind": "server",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.1.53/24",
+          "gateway": "192.168.1.1",
+          "records": [
+            {
+              "name": "www.example.lan",
+              "type": "A",
+              "value": "192.168.1.80"
+            },
+            {
+              "name": "53.1.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "dns1.example.lan"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/2 - WEB1",
+        "SW1 g1/0/3 - DNS1"
+      ]
+    },
+    "store": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.20.10/24",
+          "gateway": "192.168.20.1",
+          "dns": "192.168.20.53"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "WEB1": {
+          "kind": "server",
+          "at": [
+            2,
+            0
+          ],
+          "ip": "192.168.20.81/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            80
+          ]
+        },
+        "DNS1": {
+          "kind": "server",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.20.53/24",
+          "gateway": "192.168.20.1",
+          "records": [
+            {
+              "name": "sv3.example.lan",
+              "type": "A",
+              "value": "192.168.20.81"
+            },
+            {
+              "name": "www.example.lan",
+              "type": "CNAME",
+              "value": "sv3.example.lan"
+            },
+            {
+              "name": "intra.example.lan",
+              "type": "A",
+              "value": "192.168.20.80"
+            },
+            {
+              "name": "example.lan",
+              "type": "MX",
+              "value": "10 mx1.example.lan"
+            },
+            {
+              "name": "example.lan",
+              "type": "NS",
+              "value": "dns1.example.lan"
+            },
+            {
+              "name": "dns1.example.lan",
+              "type": "A",
+              "value": "192.168.20.53"
+            },
+            {
+              "name": "53.20.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "dns1.example.lan"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/2 - WEB1",
+        "SW1 g1/0/3 - DNS1"
+      ]
+    },
+    "store-old": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.20.10/24",
+          "gateway": "192.168.20.1",
+          "dns": "192.168.20.35"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "WEB1": {
+          "kind": "server",
+          "at": [
+            2,
+            0
+          ],
+          "ip": "192.168.20.81/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            80
+          ]
+        },
+        "DNS1": {
+          "kind": "server",
+          "at": [
+            1,
+            1
+          ],
+          "ip": "192.168.20.53/24",
+          "gateway": "192.168.20.1",
+          "records": [
+            {
+              "name": "sv3.example.lan",
+              "type": "A",
+              "value": "192.168.20.81"
+            },
+            {
+              "name": "www.example.lan",
+              "type": "CNAME",
+              "value": "sv3.example.lan"
+            },
+            {
+              "name": "intra.example.lan",
+              "type": "A",
+              "value": "192.168.20.80"
+            },
+            {
+              "name": "example.lan",
+              "type": "MX",
+              "value": "10 mx1.example.lan"
+            },
+            {
+              "name": "example.lan",
+              "type": "NS",
+              "value": "dns1.example.lan"
+            },
+            {
+              "name": "dns1.example.lan",
+              "type": "A",
+              "value": "192.168.20.53"
+            },
+            {
+              "name": "53.20.168.192.in-addr.arpa",
+              "type": "PTR",
+              "value": "dns1.example.lan"
+            }
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/2 - WEB1",
+        "SW1 g1/0/3 - DNS1"
+      ]
+    }
+  },
+  "demos": {
+    "ask": {
+      "title": "3種類の札を引く",
+      "topology": "office",
+      "start": "PC1",
+      "tasks": [
+        {
+          "ask": "`PC1` で、`www.example.lan` のアドレスを引きましょう。答えの名前が、たずねた名前と違うことに注目します。",
+          "hint": "`nslookup` の後ろに、名前をそのまま書きます。",
+          "answer": [
+            [
+              "PC1",
+              "nslookup www.example.lan"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^nslookup (-\\w+=[aA] )?www\\.example\\.lan"
+          },
+          "done": "本当の名前は `web1.example.lan` でした。`www` は `Aliases`、つまり別名です。"
+        },
+        {
+          "ask": "`example.lan` あてのメールを受け取るサーバーを引きましょう。種類は `mx` です。",
+          "hint": "`nslookup` と名前の間に `-type=mx` を書きます。名前は、`@` の後ろの `example.lan` です。",
+          "answer": [
+            [
+              "PC1",
+              "nslookup -type=mx example.lan"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^nslookup -\\w+=[mM][xX] example\\.lan"
+          },
+          "done": "2台ありました。数の小さい `mail1` に先に届けます。"
+        },
+        {
+          "ask": "今度は逆に、`192.168.10.80` という番号から名前を引きましょう。",
+          "hint": "`nslookup` の後ろに、名前の代わりに番号を書きます。",
+          "answer": [
+            [
+              "PC1",
+              "nslookup 192.168.10.80"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^nslookup (-\\w+=[pP][tT][rR] )?(192\\.168\\.10\\.80|80\\.10\\.168\\.192\\.in-addr\\.arpa)"
+          },
+          "done": "PTR の札から `web1.example.lan` と分かりました。`www` ではなく、登録された名前が出ます。"
+        }
+      ]
+    },
+    "wrong-server": {
+      "title": "黙っているDNSサーバー",
+      "intro": "DNSサーバーは、先週 `192.168.1.35` から `192.168.1.53` に変わりました。`PC1` は、まだ古いほうに聞いています。",
+      "topology": "desk",
+      "start": "PC1",
+      "tasks": [
+        {
+          "ask": "`PC1` の設定はそのままで、新しいサーバー `192.168.1.53` を名指しして、`www.example.lan` を引いてみましょう。",
+          "hint": "`nslookup 名前 サーバーの番号` の順に書きます。",
+          "answer": [
+            [
+              "PC1",
+              "nslookup www.example.lan 192.168.1.53"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^nslookup (-\\w+=[aA] )?www\\.example\\.lan 192\\.168\\.1\\.53"
+          },
+          "done": "新しいサーバーは、ちゃんと答えます。悪いのは、`PC1` が聞く相手の番号です。"
+        },
+        {
+          "ask": "`PC1` のDNSサーバーを `192.168.1.53` に直しましょう。`netsh interface ip set dns \"イーサネット\" static 番号` の形です。",
+          "hint": "`番号` の所に、新しいサーバーの `192.168.1.53` を入れます。",
+          "answer": [
+            [
+              "PC1",
+              "netsh interface ip set dns \"イーサネット\" static 192.168.1.53"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "show": "nslookup www.example.lan",
+            "has": "Address: +192\\.168\\.1\\.80"
+          },
+          "done": "サーバーを名指ししなくても、名前が引けるようになりました。ふだんは Windows の設定画面でも直せます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "DNSサーバーが引っ越した朝",
+    "intro": "週末に、DNSサーバーを `192.168.10.35` から `192.168.10.53`（`DNS1`）へ移しました。月曜の朝、`PC1` から「社内サイトが開かない」と連絡が来ました。`PC1` のアドレスは、`R1` が DHCP で配っています。",
+    "topology": "moved",
+    "start": "PC1",
+    "tasks": [
+      {
+        "ask": "まず `PC1` で `www.example.lan` を `nslookup` で引き、返事の種類と、聞いた相手の番号を見ましょう。",
+        "hint": "名前だけを後ろに書きます。サーバーは名指ししません。",
+        "answer": [
+          [
+            "PC1",
+            "nslookup www.example.lan"
+          ]
+        ],
+        "check": {
+          "on": "PC1",
+          "ran": "^nslookup (-\\w+=[aA] )?www\\.example\\.lan$"
+        },
+        "done": "時間切れで、聞いた相手は `192.168.10.35` でした。もういないサーバーです。"
+      },
+      {
+        "ask": "`R1` の DHCP のプール `OFFICE` が配るDNSサーバーを `192.168.10.53` に直し、`PC1` でもらい直しましょう。",
+        "hint": "`ip dhcp pool OFFICE` の中で `dns-server` を書き直します。`PC1` では `ipconfig /renew` です。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "ip dhcp pool OFFICE",
+            "dns-server 192.168.10.53",
+            "end"
+          ],
+          [
+            "PC1",
+            "ipconfig /renew"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "ip dhcp pool OFFICE",
+            "has": "dns-server 192\\.168\\.10\\.53"
+          },
+          {
+            "on": "PC1",
+            "show": "ipconfig /all",
+            "has": "DNS サーバー.*192\\.168\\.10\\.53"
+          }
+        ],
+        "done": "聞く相手は正しくなりました。ところが、`PC1` で名前を引くと、まだ時間切れです。"
+      },
+      {
+        "ask": "`ping 192.168.10.53` は通るので、道はあります。`R1` に入っているアクセスリストの中身を表示しましょう。",
+        "hint": "特権モードで、`show` から始まる命令です。",
+        "answer": [
+          [
+            "R1",
+            "show ip access-lists"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show ((ip )?access-lists|running-config)"
+        },
+        "done": "`GUARD` が許しているのは ICMP と TCP だけです。DNS のたずねる荷物は UDP の53番なので、最後の見えない拒否で捨てられています。"
+      },
+      {
+        "ask": "`GUARD` に、`DNS1`（`192.168.10.53`）あての UDP 53番だけを許す行を足し、`PC1` から名前が引けるようにしましょう。送信元は `any` でかまいません。",
+        "hint": "`ip access-list extended GUARD` に入り、`permit udp 送信元 host 宛先 eq ポート` の形で書きます。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "ip access-list extended GUARD",
+            "permit udp any host 192.168.10.53 eq 53"
+          ]
+        ],
+        "check": [
+          {
+            "on": "PC1",
+            "show": "nslookup www.example.lan",
+            "has": "Address: +192\\.168\\.10\\.80"
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/0",
+            "has": "ip access-group GUARD out"
+          },
+          {
+            "config": "R1",
+            "in": "ip access-list extended GUARD",
+            "not": "permit (ip|udp) any any$"
+          }
+        ],
+        "done": "`PC1` で社内サイトの名前が引けるようになりました。ほかの UDP は、止まったままです。"
+      },
+      {
+        "ask": "`R1` 自身も名前を引けるように、DNSサーバーとして `192.168.10.53` を教えましょう。",
+        "hint": "設定モードの `ip name-server` です。プールの `dns-server` は、配るための行でした。",
+        "answer": [
+          [
+            "R1",
+            "ip name-server 192.168.10.53"
+          ]
+        ],
+        "check": {
+          "config": "R1",
+          "has": "^ip name-server 192\\.168\\.10\\.53"
+        },
+        "done": "これで `R1` からも `ping www.example.lan` と打てます。"
+      },
+      {
+        "ask": "「`stock.example.lan` だけは、まだ開かない」と言われました。`PC2`（Linux）で `dig +short stock.example.lan` と打ち、何が返るかを見ましょう。",
+        "hint": "上の「PC2」を押して画面を切り替えます。番号が出るか、名前だけかに注目します。",
+        "answer": [
+          [
+            "PC2",
+            "dig +short stock.example.lan"
+          ]
+        ],
+        "check": {
+          "on": "PC2",
+          "ran": "^(dig|nslookup) .*stock\\.example\\.lan"
+        },
+        "done": "返ってきたのは `web9.example.lan.` という名前だけで、番号がありません。CNAME の先の `web9` に A がないのです。直すのは、DNSサーバーの札です。"
+      }
+    ]
+  }
+}
