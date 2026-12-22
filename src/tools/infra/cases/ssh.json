@@ -1,0 +1,803 @@
+[
+ {
+  "name": "ssh-keygen",
+  "lines": [
+   {
+    "run": "ssh-keygen",
+    "type": [
+     "",
+     "",
+     ""
+    ],
+    "delay": 0.6
+   },
+   "ls -l .ssh | tr -s ' ' | cut -d' ' -f1,3,4,5,9; stat -c %a .ssh",
+   "head -1 .ssh/id_ed25519; tail -1 .ssh/id_ed25519; cat .ssh/id_ed25519.pub; wc -l .ssh/id_ed25519",
+   {
+    "run": "ssh-keygen -t ed25519",
+    "type": [
+     "",
+     "n"
+    ]
+   },
+   {
+    "run": "ssh-keygen -t ed25519 -f k1",
+    "type": [
+     "abcde",
+     "xabcde",
+     "abcde",
+     "abcde"
+    ]
+   },
+   "ssh-keygen -t rsa -b 4096 -C 'a b' -f k2 -N ''",
+   "ssh-keygen -t ecdsa -f k3 -N ''",
+   "ssh-keygen -t rsa -f k4 -N ''; wc -c k4 k4.pub k2.pub k3.pub k1 k1.pub",
+   "ssh-keygen -l -f k1; ssh-keygen -lf k2; ssh-keygen -lf k3.pub; ssh-keygen -lf nofile",
+   {
+    "run": "ssh-keygen -y -f k1",
+    "type": [
+     "abcde"
+    ]
+   },
+   {
+    "run": "ssh-keygen -y -f k1",
+    "type": [
+     "wrong"
+    ]
+   },
+   "ssh-keygen -y -f k2 | cut -c1-20; ssh-keygen -y -f nofile",
+   {
+    "run": "ssh-keygen -p -f k1",
+    "type": [
+     "abcde",
+     "",
+     ""
+    ]
+   },
+   {
+    "run": "ssh-keygen -p -f k1",
+    "type": [
+     "newpass",
+     "newpass"
+    ]
+   },
+   {
+    "run": "ssh-keygen -p -f k1",
+    "type": [
+     "bad"
+    ]
+   },
+   {
+    "run": "ssh-keygen -p",
+    "type": [
+     "k2",
+     "12345",
+     "12345"
+    ]
+   },
+   "ssh-keygen -t foo; ssh-keygen -t rsa -b 512 -f k9 -N ''; ssh-keygen -t ed25519 -f /root/x -N ''; ssh-keygen -t ed25519 -f nodir/x -N ''; ssh-keygen -b abc -t rsa; ssh-keygen -t ecdsa -b 100 -f e4 -N ''",
+   "ssh-keygen -q -t ed25519 -f k12 -N ''; ls; ssh-keygen -R server01; ssh-keygen -F server01",
+   "ssh-keygen -t; ssh-keygen k1",
+   "chmod 644 k3; ssh-keygen -y -f k3; ssh-keygen -lf k3; ssh-keygen -t ecdsa -C '' -N '' -q -f k5; ssh-keygen -lf k5; ssh-keygen -lf k5.pub; echo hello > junk; ssh-keygen -lf junk; chmod 600 junk; ssh-keygen -y -f junk; ssh-keygen -lf .",
+   "ssh-keygen -c -C 'y z' -f k12; ssh-keygen -p -N abcde -f k12; ssh-keygen -p -P bad -N '' -f k12; ssh-keygen -p -P abcde -N '' -f k12; ssh-keygen -p -f nofile; ssh-keygen -R x -f nofile; tail -c 5 k12.pub",
+   {
+    "run": "ssh-keygen -c -f k12",
+    "type": [
+     "neu"
+    ]
+   },
+   {
+    "run": "ssh-keygen -p -f k12",
+    "type": [
+     "abcde",
+     "abcdf"
+    ]
+   },
+   "ssh-keygen -A; echo $?"
+  ],
+  "ignore": [
+   "SHA256:[A-Za-z0-9+/]{43}",
+   "AAAA[A-Za-z0-9+/]+=*",
+   "\\|1\\|\\S+",
+   "^\\|.{17}\\|$",
+   "(save the key \\(\\S+\\):|Overwrite \\(y/n\\)\\?|New comment:|the key is \\(\\S+\\):)\\s*"
+  ],
+  "real": [
+   {
+    "out": "Generating public/private ed25519 key pair.\nEnter file in which to IGNCreated directory '/home/student/.ssh'.\nEnter passphrase (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/student/.ssh/id_ed25519\nYour public key has been saved in /home/student/.ssh/id_ed25519.pub\nThe key fingerprint is:\nIGN student@pc01\nThe key's randomart image is:\n+--[ED25519 256]--+\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\n+----[SHA256]-----+\n",
+    "status": 0
+   },
+   {
+    "out": "total\n-rw------- student student 399 id_ed25519\n-rw-r--r-- student student 94 id_ed25519.pub\n700\n",
+    "status": 0
+   },
+   {
+    "out": "-----BEGIN OPENSSH PRIVATE KEY-----\n-----END OPENSSH PRIVATE KEY-----\nssh-ed25519 IGN student@pc01\n7 .ssh/id_ed25519\n",
+    "status": 0
+   },
+   {
+    "out": "Generating public/private ed25519 key pair.\nEnter file in which to IGN/home/student/.ssh/id_ed25519 already exists.\nIGN",
+    "status": 1
+   },
+   {
+    "out": "Generating public/private ed25519 key pair.\nEnter passphrase (empty for no passphrase):\nEnter same passphrase again:\nPassphrases do not match.  Try again.\nEnter passphrase (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in k1\nYour public key has been saved in k1.pub\nThe key fingerprint is:\nIGN student@pc01\nThe key's randomart image is:\n+--[ED25519 256]--+\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\n+----[SHA256]-----+\n",
+    "status": 0
+   },
+   {
+    "out": "Generating public/private rsa key pair.\nYour identification has been saved in k2\nYour public key has been saved in k2.pub\nThe key fingerprint is:\nIGN a b\nThe key's randomart image is:\n+---[RSA 4096]----+\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\n+----[SHA256]-----+\n",
+    "status": 0
+   },
+   {
+    "out": "Generating public/private ecdsa key pair.\nYour identification has been saved in k3\nYour public key has been saved in k3.pub\nThe key fingerprint is:\nIGN student@pc01\nThe key's randomart image is:\n+---[ECDSA 256]---+\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\n+----[SHA256]-----+\n",
+    "status": 0
+   },
+   {
+    "out": "Generating public/private rsa key pair.\nYour identification has been saved in k4\nYour public key has been saved in k4.pub\nThe key fingerprint is:\nIGN student@pc01\nThe key's randomart image is:\n+---[RSA 3072]----+\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\nIGN\n+----[SHA256]-----+\n2602 k4\n 566 k4.pub\n 729 k2.pub\n 174 k3.pub\n 444 k1\n  94 k1.pub\n4609 total\n",
+    "status": 0
+   },
+   {
+    "out": "256 IGN student@pc01 (ED25519)\n4096 IGN a b (RSA)\n256 IGN student@pc01 (ECDSA)\nssh-keygen: nofile: No such file or directory\n",
+    "status": 255
+   },
+   {
+    "out": "Enter passphrase:\nssh-ed25519 IGN student@pc01\n",
+    "status": 0
+   },
+   {
+    "out": "Enter passphrase:\nLoad key \"k1\": incorrect passphrase supplied to decrypt private key\n",
+    "status": 255
+   },
+   {
+    "out": "ssh-rsa IGN\nnofile: No such file or directory\n",
+    "status": 255
+   },
+   {
+    "out": "Enter old passphrase:\nKey has comment 'student@pc01'\nEnter new passphrase (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved with the new passphrase.\n",
+    "status": 0
+   },
+   {
+    "out": "Key has comment 'student@pc01'\nEnter new passphrase (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved with the new passphrase.\n",
+    "status": 0
+   },
+   {
+    "out": "Enter old passphrase:\nFailed to load key k1: incorrect passphrase supplied to decrypt private key\n",
+    "status": 255
+   },
+   {
+    "out": "Enter file in which IGNKey has comment 'a b'\nEnter new passphrase (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved with the new passphrase.\n",
+    "status": 0
+   },
+   {
+    "out": "unknown key type foo\nInvalid RSA key length: minimum is 1024 bits\nGenerating public/private ed25519 key pair.\nSaving key \"/root/x\" failed: Permission denied\nGenerating public/private ed25519 key pair.\nSaving key \"nodir/x\" failed: No such file or directory\nBits has bad value abc (invalid)\nInvalid ECDSA key length: valid lengths are 256, 384 or 521 bits\n",
+    "status": 255
+   },
+   {
+    "out": "k1  k1.pub  k12  k12.pub  k2  k2.pub  k3  k3.pub  k4  k4.pub\nCannot stat /home/student/.ssh/known_hosts: No such file or directory\nCannot stat /home/student/.ssh/known_hosts: No such file or directory\n",
+    "status": 255
+   },
+   {
+    "out": "option requires an argument -- t\nusage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n                  [-m format] [-N new_passphrase] [-O option]\n                  [-t dsa | ecdsa | ecdsa-sk | ed25519 | ed25519-sk | rsa]\n                  [-w provider] [-Z cipher]\n       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n                   [-P old_passphrase] [-Z cipher]\n       ssh-keygen -i [-f input_keyfile] [-m key_format]\n       ssh-keygen -e [-f input_keyfile] [-m key_format]\n       ssh-keygen -y [-f input_keyfile]\n       ssh-keygen -c [-a rounds] [-C comment] [-f keyfile] [-P passphrase]\n       ssh-keygen -l [-v] [-E fingerprint_hash] [-f input_keyfile]\n       ssh-keygen -B [-f input_keyfile]\n       ssh-keygen -D pkcs11\n       ssh-keygen -F hostname [-lv] [-f known_hosts_file]\n       ssh-keygen -H [-f known_hosts_file]\n       ssh-keygen -K [-a rounds] [-w provider]\n       ssh-keygen -R hostname [-f known_hosts_file]\n       ssh-keygen -r hostname [-g] [-f input_keyfile]\n       ssh-keygen -M generate [-O option] output_file\n       ssh-keygen -M screen [-f input_file] [-O option] output_file\n       ssh-keygen -I certificate_identity -s ca_key [-hU] [-D pkcs11_provider]\n                  [-n principals] [-O option] [-V validity_interval]\n                  [-z serial_number] file ...\n       ssh-keygen -L [-f input_keyfile]\n       ssh-keygen -A [-a rounds] [-f prefix_path]\n       ssh-keygen -k -f krl_file [-u] [-s ca_public] [-z version_number]\n                  file ...\n       ssh-keygen -Q [-l] -f krl_file [file ...]\n       ssh-keygen -Y find-principals -s signature_file -f allowed_signers_file\n       ssh-keygen -Y match-principals -I signer_identity -f allowed_signers_file\n       ssh-keygen -Y check-novalidate -n namespace -s signature_file\n       ssh-keygen -Y sign -f key_file -n namespace file [-O option] ...\n       ssh-keygen -Y verify -f allowed_signers_file -I signer_identity\n                  -n namespace -s signature_file [-r krl_file] [-O option]\nToo many arguments.\nusage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n                  [-m format] [-N new_passphrase] [-O option]\n                  [-t dsa | ecdsa | ecdsa-sk | ed25519 | ed25519-sk | rsa]\n                  [-w provider] [-Z cipher]\n       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n                   [-P old_passphrase] [-Z cipher]\n       ssh-keygen -i [-f input_keyfile] [-m key_format]\n       ssh-keygen -e [-f input_keyfile] [-m key_format]\n       ssh-keygen -y [-f input_keyfile]\n       ssh-keygen -c [-a rounds] [-C comment] [-f keyfile] [-P passphrase]\n       ssh-keygen -l [-v] [-E fingerprint_hash] [-f input_keyfile]\n       ssh-keygen -B [-f input_keyfile]\n       ssh-keygen -D pkcs11\n       ssh-keygen -F hostname [-lv] [-f known_hosts_file]\n       ssh-keygen -H [-f known_hosts_file]\n       ssh-keygen -K [-a rounds] [-w provider]\n       ssh-keygen -R hostname [-f known_hosts_file]\n       ssh-keygen -r hostname [-g] [-f input_keyfile]\n       ssh-keygen -M generate [-O option] output_file\n       ssh-keygen -M screen [-f input_file] [-O option] output_file\n       ssh-keygen -I certificate_identity -s ca_key [-hU] [-D pkcs11_provider]\n                  [-n principals] [-O option] [-V validity_interval]\n                  [-z serial_number] file ...\n       ssh-keygen -L [-f input_keyfile]\n       ssh-keygen -A [-a rounds] [-f prefix_path]\n       ssh-keygen -k -f krl_file [-u] [-s ca_public] [-z version_number]\n                  file ...\n       ssh-keygen -Q [-l] -f krl_file [file ...]\n       ssh-keygen -Y find-principals -s signature_file -f allowed_signers_file\n       ssh-keygen -Y match-principals -I signer_identity -f allowed_signers_file\n       ssh-keygen -Y check-novalidate -n namespace -s signature_file\n       ssh-keygen -Y sign -f key_file -n namespace file [-O option] ...\n       ssh-keygen -Y verify -f allowed_signers_file -I signer_identity\n                  -n namespace -s signature_file [-r krl_file] [-O option]\n",
+    "status": 1
+   },
+   {
+    "out": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for 'k3' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"k3\": bad permissions\n256 IGN student@pc01 (ECDSA)\n256 IGN k5.pub (ECDSA)\n256 IGN no comment (ECDSA)\njunk is not a public key file.\nLoad key \"junk\": error in libcrypto\n. is not a public key file.\n",
+    "status": 255
+   },
+   {
+    "out": "Old comment: student@pc01\nComment 'y z' applied\nKey has comment 'y z'\nYour identification has been saved with the new passphrase.\nFailed to load key k12: incorrect passphrase supplied to decrypt private key\nKey has comment 'y z'\nYour identification has been saved with the new passphrase.\nnofile: No such file or directory\nCannot stat nofile: No such file or directory\n y z\n",
+    "status": 0
+   },
+   {
+    "out": "Old comment: y z\nIGNComment 'neu' applied\n",
+    "status": 0
+   },
+   {
+    "out": "Key has comment 'neu'\nEnter new passphrase (empty for no passphrase):\nEnter same passphrase again:\nPass phrases do not match.  Try again.\n",
+    "status": 1
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "fingerprints",
+  "lines": [
+   "echo 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDbWpxAVgpT7aPtWVlAVmnjkTyB7ufWf2cHaglbMJud12YAQla46RjauTCz2jfrA1IEpbJVTTUmlwIRlzZh3I+XYgggNceUjaez2D16v87nw90WXC9KbZGL4jnM1FCGyWnxb0FQGXRWtM3QVao6ZkZpsPqhhuIG1Zv6VSrg6eq0Fw== student@pc01' > a.pub; echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICywJzJNBbJcH1wMt+GB2tKP/kca5edo7inCI/WHbjps me@pc01' > b.pub; echo 'ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBBEYL+TQMDdemurRSbQ/kATtOAcTMyC4elRcT/3oBQ50qNLnsjso0GxRo/GDVaI3vVwlLTbug12AtC50xt1eNL90jpIs7QMdasyMdIVDPAYaycN5OVv1bLqHxcMBv3Ze1g==' > c.pub; ssh-keygen -lvf a.pub; ssh-keygen -lvf b.pub; ssh-keygen -lvf c.pub",
+   "ssh-keygen -l -E md5 -f a.pub; ssh-keygen -lv -E md5 -f b.pub; cat a.pub b.pub > both; ssh-keygen -lf both; ssh-keygen -e -f b.pub; ssh-keygen -E foo -lf a.pub",
+   "mkdir -m 700 .ssh; (echo \"server01,192.168.1.20 $(cut -d' ' -f1,2 b.pub)\"; echo \"pc02 $(cut -d' ' -f1,2 a.pub)\"; echo '# a remark') > .ssh/known_hosts; ssh-keygen -lf .ssh/known_hosts",
+   "ssh-keygen -F server01; ssh-keygen -F 192.168.1.20 -l; ssh-keygen -F pc03; echo $?",
+   "ssh-keygen -H; cut -c1-3 .ssh/known_hosts; ssh-keygen -F pc02 -l; ssh-keygen -F server01 -l; ssh-keygen -R server01; ssh-keygen -F 192.168.1.20 -l; ssh-keygen -R pc02; ssh-keygen -R pc02; ls -a .ssh",
+   "echo '|1|eTHsHV8mTVpmwYVDwcEKUHC7ksY=|nI9nY8iTQFyMfRV5C0pjB4IKFb8= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICywJzJNBbJcH1wMt+GB2tKP/kca5edo7inCI/WHbjps' > kh; ssh-keygen -F server01 -f kh; ssh-keygen -F server02 -f kh; echo $?"
+  ],
+  "real": [
+   {
+    "out": "1024 SHA256:SmUNwcziTDMKho3LalKCZ5UsdE/SqkaAY+1qJJJIxS0 student@pc01 (RSA)\n+---[RSA 1024]----+\n|.==o+o.+o.       |\n|*o=E+=* +o       |\n|**.+.*.+o .      |\n|Oo=.o oo         |\n|=*..  . S        |\n|o+o  . .         |\n|+.    .          |\n|                 |\n|                 |\n+----[SHA256]-----+\n256 SHA256:KPGc9+Peksy+7fRpL5LuYD5kvGqSiG3/Wr8dLs3tWU8 me@pc01 (ED25519)\n+--[ED25519 256]--+\n|                 |\n|                 |\n|    .            |\n|     + o         |\n|    . = S.       |\n|     . . .+      |\n|   o . ..===oo  E|\n|  . + o..=OO=o+=.|\n|   . .o=o+OXO+=oo|\n+----[SHA256]-----+\n384 SHA256:0xjrwcfi6RhVHaX6AMlOeK4jugelgsrTaAraw4/hi3s no comment (ECDSA)\n+---[ECDSA 384]---+\n|            ...  |\n|       o . . o   |\n|      . B . o    |\n|    .  * O .     |\n|.  o    S *      |\n|o o    = * o     |\n|+o+.. + +   .    |\n|+OE=.. =         |\n|BoO*. . .        |\n+----[SHA256]-----+\n",
+    "status": 0
+   },
+   {
+    "out": "1024 MD5:d4:4f:ba:b5:d2:48:00:86:c6:5e:e8:de:d5:ce:66:a5 student@pc01 (RSA)\n256 MD5:86:be:51:13:fe:a7:2b:33:9d:88:21:55:cc:a6:b6:8c me@pc01 (ED25519)\n+--[ED25519 256]--+\n|       o         |\n|        =        |\n|       +.        |\n|      +o .       |\n|     =..S        |\n|    E.+o o       |\n|     .oo o...    |\n|      .o= oo     |\n|      .  +o.     |\n+------[MD5]------+\n1024 SHA256:SmUNwcziTDMKho3LalKCZ5UsdE/SqkaAY+1qJJJIxS0 student@pc01 (RSA)\n256 SHA256:KPGc9+Peksy+7fRpL5LuYD5kvGqSiG3/Wr8dLs3tWU8 me@pc01 (ED25519)\n---- BEGIN SSH2 PUBLIC KEY ----\nComment: \"256-bit ED25519, converted by student@pc01 from OpenSSH\"\nAAAAC3NzaC1lZDI1NTE5AAAAICywJzJNBbJcH1wMt+GB2tKP/kca5edo7inCI/WHbjps\n---- END SSH2 PUBLIC KEY ----\nInvalid hash algorithm \"foo\"\n",
+    "status": 255
+   },
+   {
+    "out": "256 SHA256:KPGc9+Peksy+7fRpL5LuYD5kvGqSiG3/Wr8dLs3tWU8 server01,192.168.1.20 (ED25519)\n1024 SHA256:SmUNwcziTDMKho3LalKCZ5UsdE/SqkaAY+1qJJJIxS0 pc02 (RSA)\n",
+    "status": 0
+   },
+   {
+    "out": "# Host server01 found: line 1\nserver01,192.168.1.20 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICywJzJNBbJcH1wMt+GB2tKP/kca5edo7inCI/WHbjps\n# Host 192.168.1.20 found: line 1\n192.168.1.20 ED25519 SHA256:KPGc9+Peksy+7fRpL5LuYD5kvGqSiG3/Wr8dLs3tWU8\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/home/student/.ssh/known_hosts updated.\nOriginal contents retained as /home/student/.ssh/known_hosts.old\nWARNING: /home/student/.ssh/known_hosts.old contains unhashed entries\nDelete this file to ensure privacy of hostnames\n|1|\n|1|\n|1|\n# a\n# Host pc02 found: line 3\npc02 RSA SHA256:SmUNwcziTDMKho3LalKCZ5UsdE/SqkaAY+1qJJJIxS0\n# Host server01 found: line 1\nserver01 ED25519 SHA256:KPGc9+Peksy+7fRpL5LuYD5kvGqSiG3/Wr8dLs3tWU8\n# Host server01 found: line 1\n/home/student/.ssh/known_hosts updated.\nOriginal contents retained as /home/student/.ssh/known_hosts.old\n# Host 192.168.1.20 found: line 1\n192.168.1.20 ED25519 SHA256:KPGc9+Peksy+7fRpL5LuYD5kvGqSiG3/Wr8dLs3tWU8\n# Host pc02 found: line 2\n/home/student/.ssh/known_hosts updated.\nOriginal contents retained as /home/student/.ssh/known_hosts.old\nHost pc02 not found in /home/student/.ssh/known_hosts\n.  ..  known_hosts  known_hosts.old\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "first contact",
+  "setup": "[ -x /usr/local/sbin/reset-server01 ] && reset-server01 >/dev/null 2>&1; rm -f /etc/ssh/ssh_config.d/lab.conf; mkdir -m 700 /home/student/.ssh; chown student:student /home/student/.ssh",
+  "lines": [
+   {
+    "run": "ssh server01 hostname",
+    "type": [
+     "no"
+    ]
+   },
+   {
+    "run": "ssh server01 hostname",
+    "type": [
+     "maybe",
+     "yes",
+     "student"
+    ],
+    "delay": 0.7
+   },
+   "ls -l .ssh | tr -s ' ' | cut -d' ' -f1,3,4,5,9; cat .ssh/known_hosts",
+   {
+    "run": "ssh server01 hostname",
+    "type": [
+     "bad",
+     "student"
+    ],
+    "delay": 6
+   },
+   {
+    "run": "ssh student@192.168.1.20 'echo $SHELL; tty; false'",
+    "type": [
+     "yes",
+     "student"
+    ],
+    "delay": 0.7
+   },
+   {
+    "run": "ssh nouser@server01",
+    "type": [
+     "a",
+     "b",
+     "c"
+    ],
+    "delay": 5
+   },
+   {
+    "run": "ssh root@server01",
+    "type": [
+     "student",
+     "b",
+     "c"
+    ],
+    "delay": 5
+   },
+   "ssh nohost.example.com; ssh; ssh -Z server01; ssh -p abc server01; ssh -o Foo=1 server01; ssh -i nokey -o BatchMode=yes server01 true; ssh -p",
+   "ssh -V; ssh -o StrictHostKeyChecking=yes pc01 true; ssh -o StrictHostKeyChecking=no -o BatchMode=yes pc01 true; ssh -o StrictHostKeyChecking=maybe pc01; ssh -o BatchMode=yes 192.168.1.10",
+   "ssh-keygen -F server01; ssh-keygen -R server01; ls .ssh; ssh-keygen -R server01; ssh-keygen -F server01; echo $?",
+   {
+    "run": "ssh-keygen -t ed25519 -N '' -q -f .ssh/id_ed25519; ssh-copy-id server01",
+    "type": [
+     "yes",
+     "student"
+    ],
+    "delay": 2
+   },
+   "ssh server01 hostname; ssh server01 'cat .ssh/authorized_keys; stat -c \"%a %U\" .ssh .ssh/authorized_keys'",
+   "ssh-keyscan server01 2>/dev/null | cut -c1-24 | sort; ssh-keyscan -t ed25519 server01 2>/dev/null | cut -d' ' -f1,2; ssh-keyscan; ssh-keyscan nohost.example.com 2>&1 | tail -1"
+  ],
+  "ignore": [
+   "SHA256:[A-Za-z0-9+/]{43}",
+   "AAAA[A-Za-z0-9+/]+=*",
+   "\\|1\\|\\S+",
+   "^\\|.{17}\\|$",
+   "(save the key \\(\\S+\\):|Overwrite \\(y/n\\)\\?|New comment:|the key is \\(\\S+\\):)\\s*"
+  ],
+  "real": [
+   {
+    "out": "\nThe authenticity of host 'server01 (192.168.1.20)' can't be established.\nED25519 key fingerprint is IGN.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])?\nHost key verification failed.\n",
+    "status": 255
+   },
+   {
+    "out": "\nThe authenticity of host 'server01 (192.168.1.20)' can't be established.\nED25519 key fingerprint is IGN.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])?\n\nPlease type 'yes', 'no' or the fingerprint:\nWarning: Permanently added 'server01' (ED25519) to the list of known hosts.\n\nstudent@server01's password:\nserver01\n",
+    "status": 0
+   },
+   {
+    "out": "total\n-rw------- student student 978 known_hosts\n-rw-r--r-- student student 142 known_hosts.old\nIGN ssh-ed25519 IGN\nIGN ssh-rsa IGN\nIGN ecdsa-sha2-nistp256 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "\nstudent@server01's password:\nPermission denied, please try again.\n\nstudent@server01's password:\nserver01\n",
+    "status": 0
+   },
+   {
+    "out": "\nThe authenticity of host '192.168.1.20 (192.168.1.20)' can't be established.\nED25519 key fingerprint is IGN.\nThis host key is known by the following other names/addresses:\n    ~/.ssh/known_hosts:1: [hashed name]\nAre you sure you want to continue connecting (yes/no/[fingerprint])?\nWarning: Permanently added '192.168.1.20' (ED25519) to the list of known hosts.\n\nstudent@192.168.1.20's password:\n/bin/bash\nnot a tty\n",
+    "status": 1
+   },
+   {
+    "out": "\nnouser@server01's password:\nPermission denied, please try again.\n\nnouser@server01's password:\nPermission denied, please try again.\n\nnouser@server01's password:\nnouser@server01: Permission denied (publickey,password).\n",
+    "status": 255
+   },
+   {
+    "out": "\nroot@server01's password:\nPermission denied, please try again.\n\nroot@server01's password:\nPermission denied, please try again.\n\nroot@server01's password:\nroot@server01: Permission denied (publickey,password).\n",
+    "status": 255
+   },
+   {
+    "out": "ssh: Could not resolve hostname nohost.example.com: Name or service not known\nusage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\nunknown option -- Z\nusage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\nBad port 'abc'\ncommand-line: line 0: Bad configuration option: foo\nWarning: Identity file nokey not accessible: No such file or directory.\nstudent@server01: Permission denied (publickey,password).\noption requires an argument -- p\nusage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\n",
+    "status": 255
+   },
+   {
+    "out": "OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024\nNo ED25519 host key is known for pc01 and you have requested strict checking.\nHost key verification failed.\nWarning: Permanently added 'pc01' (ED25519) to the list of known hosts.\nstudent@pc01: Permission denied (publickey,password).\ncommand-line line 0: unsupported option \"maybe\".\nHost key verification failed.\n",
+    "status": 255
+   },
+   {
+    "out": "# Host server01 found: line 1\nIGN ssh-ed25519 IGN\n# Host server01 found: line 2\nIGN ssh-rsa IGN\n# Host server01 found: line 3\nIGN ecdsa-sha2-nistp256 IGN\n# Host server01 found: line 1\n# Host server01 found: line 2\n# Host server01 found: line 3\n/home/student/.ssh/known_hosts updated.\nOriginal contents retained as /home/student/.ssh/known_hosts.old\nknown_hosts  known_hosts.old\nHost server01 not found in /home/student/.ssh/known_hosts\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n\nThe authenticity of host 'server01 (192.168.1.20)' can't be established.\nED25519 key fingerprint is IGN.\nThis host key is known by the following other names/addresses:\n    ~/.ssh/known_hosts:1: [hashed name]\nAre you sure you want to continue connecting (yes/no/[fingerprint])?\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\n\nstudent@server01's password:\n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh 'server01'\"\nand check to make sure that only the key(s) you wanted were added.\n\n",
+    "status": 0
+   },
+   {
+    "out": "server01\nssh-ed25519 IGN student@pc01\n700 student\n600 student\n",
+    "status": 0
+   },
+   {
+    "out": "server01 ecdsa-sha2-nist\nserver01 ssh-ed25519 AAA\nserver01 ssh-rsa IGN\nserver01 ssh-ed25519\nusage: ssh-keyscan [-46cDHv] [-f file] [-O option] [-p port] [-T timeout]\n                   [-t type] [host | addrlist namelist]\ngetaddrinfo nohost.example.com: Name or service not known\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "public keys",
+  "setup": "[ -x /usr/local/sbin/reset-server01 ] && reset-server01 >/dev/null 2>&1; rm -f /etc/ssh/ssh_config.d/lab.conf; mkdir -m 700 /home/student/.ssh; chown student:student /home/student/.ssh; echo 'StrictHostKeyChecking accept-new' > /etc/ssh/ssh_config.d/lab.conf; chmod 644 /etc/ssh/ssh_config.d/lab.conf",
+  "lines": [
+   "ssh-copy-id server01; ssh-copy-id; ssh-copy-id -i nofile server01; ssh-copy-id -Z x; ssh-copy-id a b",
+   {
+    "run": "ssh-keygen -t ed25519 -N '' -q -f .ssh/id_ed25519; ssh-copy-id server01",
+    "type": [
+     "student"
+    ],
+    "delay": 2
+   },
+   "ssh-copy-id server01; ssh-copy-id nohost.example.com; ssh-copy-id -n server01; cat .ssh/known_hosts | wc -l; ls .ssh",
+   "ssh server01 'chmod 777 .ssh'; ssh -o BatchMode=yes server01 true; echo $?; ssh -o PasswordAuthentication=no server01 true",
+   {
+    "run": "ssh server01 'chmod 700 .ssh; chmod 666 .ssh/authorized_keys'",
+    "type": [
+     "student"
+    ],
+    "delay": 1
+   },
+   {
+    "run": "ssh server01 'chmod 600 .ssh/authorized_keys; chmod o+w .'",
+    "type": [
+     "student"
+    ],
+    "delay": 1
+   },
+   {
+    "run": "ssh server01 'chmod o-w .'",
+    "type": [
+     "student"
+    ],
+    "delay": 1
+   },
+   "ssh server01 <<E\nhostname\necho $USER\nexit 4\nE",
+   "echo $?; ssh server01 'exit 7'; echo $?; ssh server01 nocmd; echo $?; echo hi | ssh server01 cat; ssh server01 sleep 0 '&&' pwd",
+   "ssh -t server01 'test -t 1 && echo a terminal'; ssh server01 'test -t 1 || echo no terminal'; ssh server01 'echo $SSH_CONNECTION; echo $-; echo $0; echo $HOME $USER $LOGNAME $SHELL $PWD'",
+   "chmod 644 .ssh/id_ed25519; ssh -o BatchMode=yes server01 true; ssh -o BatchMode=yes -i .ssh/id_ed25519 server01 true; chmod 600 .ssh/id_ed25519",
+   "for i in 1 2; do echo $i; done | while read x; do echo $x; ssh server01 true; done; for i in 1 2; do echo $i; done | while read x; do echo $x; ssh -n server01 true; done",
+   "ssh -n server01 cat; ssh -q -t server01 true; ssh server01 'echo err >&2; echo out' 2>/dev/null; ssh server01 -- hostname; ssh server01 -p 22 -l student hostname; ssh ssh://student@server01:22 hostname; ssh -tt server01 hostname < /dev/null",
+   "printf 'Host web w?b2\\n  HostName 192.168.1.20\\n  User student\\n  Port 22\\n  IdentityFile ~/.ssh/id_ed25519\\n' > .ssh/config; ssh web hostname; ssh wxb2 hostname; chmod 666 .ssh/config; ssh web hostname; chmod 600 .ssh/config; ssh -G web | head -4",
+   "printf 'Host web\\n  Foo bar\\n  Port x\\n' > .ssh/config; ssh web hostname; printf 'Port 22\\nUser\\n' > .ssh/config; ssh web; rm .ssh/config; ssh -F nofile server01; ssh -F /dev/null server01 hostname",
+   "echo junk > j; chmod 600 j; ssh -o BatchMode=yes -i j server01 hostname; ssh-keygen -t ed25519 -f o -N '' -q; ssh -i o -o IdentitiesOnly=yes -o BatchMode=yes server01 hostname; ssh -i .ssh/id_ed25519 -l root -o BatchMode=yes server01",
+   "ssh -f server01; ssh -L foo server01; ssh -L 80 server01; ssh -L a:b:c server01",
+   "rm .ssh/id_ed25519; ssh -o BatchMode=yes server01 true"
+  ],
+  "ignore": [
+   "SHA256:[A-Za-z0-9+/]{43}",
+   "AAAA[A-Za-z0-9+/]+=*",
+   "\\|1\\|\\S+",
+   "^\\|.{17}\\|$",
+   "(save the key \\(\\S+\\):|Overwrite \\(y/n\\)\\?|New comment:|the key is \\(\\S+\\):)\\s*",
+   "^192.168.1.10 \\d+ ",
+   "ssh: connect to host nohost.*"
+  ],
+  "real": [
+   {
+    "out": "/usr/bin/ssh-copy-id: ERROR: No identities found\nUsage: /usr/bin/ssh-copy-id [-h|-?|-f|-n|-s|-x] [-i [identity_file]] [-p port] [-F alternative ssh_config file] [-t target_path] [[-o <ssh -o options>] ...] [user@]hostname\n\t-f: force mode -- copy keys without trying to check if they are already installed\n\t-n: dry run    -- no keys are actually copied\n\t-s: use sftp   -- use sftp instead of executing remote-commands. Can be useful if the remote only allows sftp\n\t-x: debug      -- enables -x in this shell, for debugging\n\t-h|-?: print this help\n\n/usr/bin/ssh-copy-id: ERROR: failed to open ID file 'nofile.pub': No such file\nIllegal option -Z\nUsage: /usr/bin/ssh-copy-id [-h|-?|-f|-n|-s|-x] [-i [identity_file]] [-p port] [-F alternative ssh_config file] [-t target_path] [[-o <ssh -o options>] ...] [user@]hostname\n\t-f: force mode -- copy keys without trying to check if they are already installed\n\t-n: dry run    -- no keys are actually copied\n\t-s: use sftp   -- use sftp instead of executing remote-commands. Can be useful if the remote only allows sftp\n\t-x: debug      -- enables -x in this shell, for debugging\n\t-h|-?: print this help\n/usr/bin/ssh-copy-id: ERROR: Too many arguments.  Expecting a target hostname, got:\n\nUsage: /usr/bin/ssh-copy-id [-h|-?|-f|-n|-s|-x] [-i [identity_file]] [-p port] [-F alternative ssh_config file] [-t target_path] [[-o <ssh -o options>] ...] [user@]hostname\n\t-f: force mode -- copy keys without trying to check if they are already installed\n\t-n: dry run    -- no keys are actually copied\n\t-s: use sftp   -- use sftp instead of executing remote-commands. Can be useful if the remote only allows sftp\n\t-x: debug      -- enables -x in this shell, for debugging\n\t-h|-?: print this help\n",
+    "status": 1
+   },
+   {
+    "out": "/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\n\nstudent@server01's password:\n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh 'server01'\"\nand check to make sure that only the key(s) you wanted were added.\n\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n\n/usr/bin/ssh-copy-id: WARNING: All keys were skipped because they already exist on the remote system.\n\t\t(if you think this is a mistake, you may want to use -f option)\n\n/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n\n/usr/bin/ssh-copy-id: ERROR: ssh: Could not resolve hostname nohost.example.com: Name or service not known\n\n/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n\n/usr/bin/ssh-copy-id: WARNING: All keys were skipped because they already exist on the remote system.\n\t\t(if you think this is a mistake, you may want to use -f option)\n\n3\nid_ed25519  id_ed25519.pub  known_hosts  known_hosts.old\n",
+    "status": 0
+   },
+   {
+    "out": "student@server01: Permission denied (publickey,password).\n255\nstudent@server01: Permission denied (publickey,password).\n",
+    "status": 255
+   },
+   {
+    "out": "\nstudent@server01's password:\n",
+    "status": 0
+   },
+   {
+    "out": "\nstudent@server01's password:\n",
+    "status": 0
+   },
+   {
+    "out": "\nstudent@server01's password:\n",
+    "status": 0
+   },
+   {
+    "out": "Pseudo-terminal will not be allocated because stdin is not a terminal.\nserver01\nstudent\n",
+    "status": 4
+   },
+   {
+    "out": "4\n7\nbash: line 1: nocmd: command not found\n127\nhi\n/home/student\n",
+    "status": 0
+   },
+   {
+    "out": "a terminal\nConnection to server01 closed.\nno terminal\nIGN192.168.1.20 22\nhBc\nbash\n/home/student student student /bin/bash /home/student\n",
+    "status": 0
+   },
+   {
+    "out": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/student/.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"/home/student/.ssh/id_ed25519\": bad permissions\nstudent@server01: Permission denied (publickey,password).\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \".ssh/id_ed25519\": bad permissions\nstudent@server01: Permission denied (publickey,password).\n",
+    "status": 0
+   },
+   {
+    "out": "1\n1\n2\n",
+    "status": 0
+   },
+   {
+    "out": "out\nserver01\nserver01\nserver01\nserver01\nConnection to server01 closed.\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: Permanently added '192.168.1.20' (ED25519) to the list of known hosts.\nserver01\nserver01\nBad owner or permissions on /home/student/.ssh/config\nhost web\nuser student\nhostname 192.168.1.20\nport 22\n",
+    "status": 0
+   },
+   {
+    "out": "/home/student/.ssh/config: line 2: Bad configuration option: foo\n/home/student/.ssh/config line 3: Bad port 'x'.\n/home/student/.ssh/config: terminating, 2 bad configuration options\n/home/student/.ssh/config line 2: no argument after keyword \"user\"\n/home/student/.ssh/config: terminating, 1 bad configuration options\nCan't open user config file nofile: No such file or directory\nserver01\n",
+    "status": 0
+   },
+   {
+    "out": "Load key \"j\": error in libcrypto\nstudent@server01: Permission denied (publickey,password).\nstudent@server01: Permission denied (publickey,password).\nroot@server01: Permission denied (publickey,password).\n",
+    "status": 255
+   },
+   {
+    "out": "Cannot fork into background without a command to execute.\nBad local forwarding specification 'foo'\nBad local forwarding specification '80'\nBad local forwarding specification 'a:b:c'\n",
+    "status": 255
+   },
+   {
+    "out": "student@server01: Permission denied (publickey,password).\n",
+    "status": 255
+   }
+  ]
+ },
+ {
+  "name": "agent",
+  "setup": "[ -x /usr/local/sbin/reset-server01 ] && reset-server01 >/dev/null 2>&1; rm -f /etc/ssh/ssh_config.d/lab.conf; mkdir -m 700 /home/student/.ssh; chown student:student /home/student/.ssh; echo 'StrictHostKeyChecking accept-new' > /etc/ssh/ssh_config.d/lab.conf; chmod 644 /etc/ssh/ssh_config.d/lab.conf",
+  "lines": [
+   "ssh-add -l; ssh-add; ssh-add nokey; ssh-agent -k",
+   "eval \"$(ssh-agent)\"; ssh-add -l; ssh-add; echo $?",
+   {
+    "run": "ssh-keygen -t ed25519 -N secret -q -f .ssh/id_ed25519 -C me; ssh-copy-id server01",
+    "type": [
+     "student"
+    ],
+    "delay": 2
+   },
+   {
+    "run": "ssh server01 hostname",
+    "type": [
+     "bad",
+     "secret"
+    ],
+    "delay": 1
+   },
+   {
+    "run": "ssh-add",
+    "type": [
+     "bad",
+     "secret"
+    ],
+    "delay": 0.5
+   },
+   "ssh-add -l; ssh-add -L; ssh server01 hostname",
+   "ssh-keygen -q -N '' -t rsa -f k2; ssh-add k2; ssh-add -l; ssh-add -d k2; ssh-add -d k2; ssh-add -l; ssh-add -D; ssh-add -l; echo $?; chmod 644 k2; ssh-add k2; echo $?; ssh-add nokey; ssh-add -d nokey; echo x > j; chmod 600 j; ssh-add j; ssh-add -t x",
+   "ssh-agent -k; sleep 0.5; eval \"$(ssh-agent -k)\"; ssh-add -l",
+   "chmod 600 k2; ssh-agent bash -c 'ssh-add -t 60 k2; ssh-add -l | cut -c1-5'"
+  ],
+  "ignore": [
+   "SHA256:[A-Za-z0-9+/]{43}",
+   "AAAA[A-Za-z0-9+/]+=*",
+   "\\|1\\|\\S+",
+   "^\\|.{17}\\|$",
+   "(save the key \\(\\S+\\):|Overwrite \\(y/n\\)\\?|New comment:|the key is \\(\\S+\\):)\\s*",
+   "Agent pid \\d+",
+   "^echo Agent.*"
+  ],
+  "real": [
+   {
+    "out": "Could not open a connection to your authentication agent.\nCould not open a connection to your authentication agent.\nCould not open a connection to your authentication agent.\nSSH_AGENT_PID not set, cannot kill agent\n",
+    "status": 1
+   },
+   {
+    "out": "IGN\nThe agent has no identities.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\n\nstudent@server01's password:\n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh 'server01'\"\nand check to make sure that only the key(s) you wanted were added.\n\n",
+    "status": 0
+   },
+   {
+    "out": "\nEnter passphrase for key '/home/student/.ssh/id_ed25519':\n\nEnter passphrase for key '/home/student/.ssh/id_ed25519':\nserver01\n",
+    "status": 0
+   },
+   {
+    "out": "Enter passphrase for /home/student/.ssh/id_ed25519:\nBad passphrase, try again for /home/student/.ssh/id_ed25519:\nIdentity added: /home/student/.ssh/id_ed25519 (me)\n",
+    "status": 0
+   },
+   {
+    "out": "256 IGN me (ED25519)\nssh-ed25519 IGN me\nserver01\n",
+    "status": 0
+   },
+   {
+    "out": "Identity added: k2 (student@pc01)\n256 IGN me (ED25519)\n3072 IGN student@pc01 (RSA)\nIdentity removed: k2 RSA (student@pc01)\nCould not remove identity \"k2\": agent refused operation\n256 IGN me (ED25519)\nAll identities removed.\nThe agent has no identities.\n1\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for 'k2' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\n1\nnokey: No such file or directory\nBad key file nokey: No such file or directory\nError loading key \"j\": error in libcrypto\nInvalid lifetime\n",
+    "status": 1
+   },
+   {
+    "out": "unset SSH_AUTH_SOCK;\nunset SSH_AGENT_PID;\necho IGN killed;\nkill: No such process\nError connecting to agent: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "Identity added: k2 (student@pc01)\nLifetime set to 60 seconds\n3072\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "changed host key",
+  "setup": "[ -x /usr/local/sbin/reset-server01 ] && reset-server01 >/dev/null 2>&1; rm -f /etc/ssh/ssh_config.d/lab.conf; mkdir -m 700 /home/student/.ssh; chown student:student /home/student/.ssh; echo 'StrictHostKeyChecking ask' > /etc/ssh/ssh_config.d/lab.conf; chmod 644 /etc/ssh/ssh_config.d/lab.conf",
+  "lines": [
+   "ssh-keygen -q -t ed25519 -f h -N ''; echo \"server01 $(cut -d' ' -f1,2 h.pub)\" > .ssh/known_hosts; ssh server01 hostname",
+   "ssh -o StrictHostKeyChecking=no server01 hostname; echo $?; cat .ssh/known_hosts | wc -l; ssh-keygen -f '/home/student/.ssh/known_hosts' -R 'server01'; cat .ssh/known_hosts",
+   {
+    "run": "ssh server01 hostname",
+    "type": [
+     "yes",
+     "student"
+    ],
+    "delay": 1
+   }
+  ],
+  "ignore": [
+   "SHA256:[A-Za-z0-9+/]{43}",
+   "AAAA[A-Za-z0-9+/]+=*",
+   "\\|1\\|\\S+",
+   "^\\|.{17}\\|$",
+   "(save the key \\(\\S+\\):|Overwrite \\(y/n\\)\\?|New comment:|the key is \\(\\S+\\):)\\s*"
+  ],
+  "real": [
+   {
+    "out": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nIT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!\nSomeone could be eavesdropping on you right now (man-in-the-middle attack)!\nIt is also possible that a host key has just been changed.\nThe fingerprint for the ED25519 key sent by the remote host is\nIGN.\nPlease contact your system administrator.\nAdd correct host key in /home/student/.ssh/known_hosts to get rid of this message.\nOffending ED25519 key in /home/student/.ssh/known_hosts:1\n  remove with:\n  ssh-keygen -f '/home/student/.ssh/known_hosts' -R 'server01'\nHost key for server01 has changed and you have requested strict checking.\nHost key verification failed.\n",
+    "status": 255
+   },
+   {
+    "out": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nIT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!\nSomeone could be eavesdropping on you right now (man-in-the-middle attack)!\nIt is also possible that a host key has just been changed.\nThe fingerprint for the ED25519 key sent by the remote host is\nIGN.\nPlease contact your system administrator.\nAdd correct host key in /home/student/.ssh/known_hosts to get rid of this message.\nOffending ED25519 key in /home/student/.ssh/known_hosts:1\n  remove with:\n  ssh-keygen -f '/home/student/.ssh/known_hosts' -R 'server01'\nPassword authentication is disabled to avoid man-in-the-middle attacks.\nKeyboard-interactive authentication is disabled to avoid man-in-the-middle attacks.\nUpdateHostkeys is disabled because the host key is not trusted.\nstudent@server01: Permission denied (publickey,password).\n255\n1\n# Host server01 found: line 1\n/home/student/.ssh/known_hosts updated.\nOriginal contents retained as /home/student/.ssh/known_hosts.old\n",
+    "status": 0
+   },
+   {
+    "out": "\nThe authenticity of host 'server01 (192.168.1.20)' can't be established.\nED25519 key fingerprint is IGN.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])?\nWarning: Permanently added 'server01' (ED25519) to the list of known hosts.\n\nstudent@server01's password:\nserver01\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "scp",
+  "setup": "[ -x /usr/local/sbin/reset-server01 ] && reset-server01 >/dev/null 2>&1; rm -f /etc/ssh/ssh_config.d/lab.conf; mkdir -m 700 /home/student/.ssh; chown student:student /home/student/.ssh; echo 'StrictHostKeyChecking accept-new' > /etc/ssh/ssh_config.d/lab.conf; chmod 644 /etc/ssh/ssh_config.d/lab.conf",
+  "lines": [
+   {
+    "run": "ssh-keygen -t ed25519 -N '' -q -f .ssh/id_ed25519; ssh-copy-id server01 2>/dev/null",
+    "type": [
+     "student"
+    ],
+    "delay": 2
+   },
+   "scp nofile server01:; echo a > a.txt; scp a.txt server01:; scp server01:a.txt b.txt; cat b.txt; scp a.txt server01:/root/; scp server01:nofile .; mkdir -p d/e; echo y > d/e/y; scp d server01:; scp -r d server01:; scp",
+   "ssh server01 'find d | sort'; scp -r server01:d copied; find copied | sort; scp a.txt b.txt server01:/tmp; scp a.txt b.txt server01:/tmp/nodir; scp a.txt c.txt; scp 'server01:/tmp/*.txt' .; scp -q a.txt server01:; scp server01:/etc/shadow . ; ls",
+   "scp a.txt server01:nodir/; scp server01:nodir/x .; scp server01:.ssh .; scp a.txt server01:x y; scp a.txt; scp a.txt nofile server01:; scp server01:a.txt nodir/; scp server01:a.txt /root/; scp server01:a.txt /etc/x",
+   "head -c 50000 /dev/zero > big; scp big server01:; scp -q server01:big big2; ls -l big2 | tr -s ' ' | cut -d' ' -f5; scp -Z a b; scp -r nofile server01:",
+   "chmod 750 a.txt; touch -d '2020-01-02 03:04:05' a.txt; scp -qp a.txt server01:p.txt; ssh server01 stat -c '%a' p.txt; scp -q a.txt server01:q.txt; ssh server01 \"stat -c '%a' q.txt; ls -l --time-style=long-iso p.txt | tr -s ' ' | cut -d' ' -f5-\"",
+   "scp -p 2222 a.txt server01:"
+  ],
+  "ignore": [
+   " +\\d+\\.\\dKB/s",
+   " +\\d+\\.\\d[MG]B/s"
+  ],
+  "real": [
+   {
+    "out": "\nstudent@server01's password:\n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh 'server01'\"\nand check to make sure that only the key(s) you wanted were added.\n\n",
+    "status": 0
+   },
+   {
+    "out": "scp: stat local \"nofile\": No such file or directory\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\na\nscp: dest open \"/root/a.txt\": Permission denied\nscp: failed to upload file a.txt to /root/\nscp: nofile: No such file or directory\nscp: local \"d\" is not a regular file\nscp: failed to upload file d to .\n\ny                                               0%    0IGN   --:-- ETA\ny                                             100%    2IGN   00:00\nusage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n",
+    "status": 1
+   },
+   {
+    "out": "d\nd/e\nd/e/y\n\ny                                               0%    0IGN   --:-- ETA\ny                                             100%    2IGN   00:00\ncopied\ncopied/e\ncopied/e/y\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\n\nb.txt                                           0%    0IGN   --:-- ETA\nb.txt                                         100%    2IGN   00:00\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\n\nb.txt                                           0%    0IGN   --:-- ETA\nb.txt                                         100%    2IGN   00:00\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\n\nb.txt                                           0%    0IGN   --:-- ETA\nb.txt                                         100%    2IGN   00:00\nscp: remote open \"/etc/shadow\": Permission denied\na.txt  b.txt  c.txt  copied  d\n",
+    "status": 0
+   },
+   {
+    "out": "scp: dest open \"nodir/\": Failure\nscp: failed to upload file a.txt to nodir/\nscp: nodir/x: No such file or directory\nscp: download .ssh/: not a regular file\ny: No such file or directory\nusage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\nscp: stat local \"nofile\": No such file or directory\nscp: open local \"nodir/\": Is a directory\nscp: open local \"/root/a.txt\": Permission denied\nscp: open local \"/etc/x\": Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "\nbig                                             0%    0IGN   --:-- ETA\nbig                                           100%   49KBIGN   00:00\n50000\nscp: unknown option -- Z\nusage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\nscp: stat local \"nofile\": No such file or directory\n",
+    "status": 255
+   },
+   {
+    "out": "750\n750\n2 DATE p.txt\n",
+    "status": 0
+   },
+   {
+    "out": "scp: stat local \"2222\": No such file or directory\n",
+    "status": 255
+   }
+  ]
+ },
+ {
+  "name": "sftp",
+  "setup": "[ -x /usr/local/sbin/reset-server01 ] && reset-server01 >/dev/null 2>&1; rm -f /etc/ssh/ssh_config.d/lab.conf; mkdir -m 700 /home/student/.ssh; chown student:student /home/student/.ssh; echo 'StrictHostKeyChecking accept-new' > /etc/ssh/ssh_config.d/lab.conf; chmod 644 /etc/ssh/ssh_config.d/lab.conf",
+  "lines": [
+   {
+    "run": "ssh-keygen -t ed25519 -N '' -q -f .ssh/id_ed25519; ssh-copy-id server01 2>/dev/null",
+    "type": [
+     "student"
+    ],
+    "delay": 2
+   },
+   "echo a > a.txt; mkdir copied; mkdir -p e/f; echo 1 > e/f/g; scp -q a.txt server01:; scp -qr e server01:d",
+   {
+    "run": "sftp server01",
+    "type": [
+     "pwd",
+     "lpwd",
+     "ls",
+     "ls -l",
+     "ls -1",
+     "cd d",
+     "ls",
+     "lls",
+     "lcd copied",
+     "lpwd",
+     "get f/g",
+     "get nofile",
+     "put nolocal",
+     "mkdir new",
+     "ls",
+     "rm nofile",
+     "rmdir new",
+     "foo",
+     "cd nodir",
+     "!ls",
+     "version",
+     "lcd ..",
+     "put -r e",
+     "put a.txt",
+     "bye"
+    ],
+    "delay": 0.4
+   },
+   {
+    "run": "sftp server01:d",
+    "type": [
+     "pwd",
+     "ls nofile",
+     "ls *.txt",
+     "get",
+     "put",
+     "cd",
+     "pwd",
+     "mkdir a.txt",
+     "rename a.txt c.txt",
+     "ls c*",
+     "chmod 600 c.txt",
+     "ls -l c.txt",
+     "rmdir nodir",
+     "get c.txt /etc/",
+     "get d",
+     "get -r d",
+     "put e",
+     "lcd nodir",
+     "put a.txt d/f",
+     "put a.txt d/zz",
+     "ls d",
+     "get /etc/hostname",
+     "progress",
+     "get c.txt",
+     "help",
+     "quit"
+    ],
+    "delay": 0.4
+   },
+   "sftp server01:c.txt; sftp server01:nofile; sftp nohost.example.com; sftp -Z; printf 'pwd\\nget nofile\\npwd\\n' > b; sftp -b b server01; echo $?; sftp server01 < b"
+  ],
+  "ignore": [
+   " +\\d+\\.\\dKB/s",
+   "^sftp>.*$",
+   "ssh: Could not resolve.*"
+  ],
+  "real": [
+   {
+    "out": "\nstudent@server01's password:\n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh 'server01'\"\nand check to make sure that only the key(s) you wanted were added.\n\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Connected to server01.\nIGN\nRemote working directory: /home/student\nIGN\nLocal working directory: /home/student\nIGN\na.txt  d\nIGN\n-rw-r--r--    ? student  student         2 DATE a.txt\ndrwxr-xr-x    ? student  student      4096 DATE d\nIGN\na.txt\nd\nIGN\nIGN\nf\nIGN\na.txt  copied  e\nIGN\nIGN\nLocal working directory: /home/student/copied\nIGN\nFetching /home/student/d/f/g to g\n\ng                                               0%    0IGN   --:-- ETA\ng                                             100%    2IGN   00:00\nIGN\nFile \"/home/student/d/nofile\" not found.\nIGN\nstat nolocal: No such file or directory\nIGN\nIGN\nf    new\nIGN\nRemoving /home/student/d/nofile\nremote delete /home/student/d/nofile: No such file or directory\nIGN\nIGN\nInvalid command.\nIGN\nstat remote: No such file or directory\nIGN\ng\nIGN\nSFTP protocol version 3\nIGN\nIGN\nUploading e/ to /home/student/d/e\nEntering e/\nEntering e/f\n\ng                                               0%    0IGN   --:-- ETA\ng                                             100%    2IGN   00:00\nIGN\nUploading a.txt to /home/student/d/a.txt\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "Connected to server01.\nChanging to: /home/student/d\nIGN\nRemote working directory: /home/student/d\nIGN\nCan't ls: \"/home/student/d/nofile\" not found\nIGN\na.txt\nIGN\nYou must specify at least one path after a get command.\nIGN\nYou must specify at least one path after a put command.\nIGN\nIGN\nRemote working directory: /home/student\nIGN\nremote mkdir \"/home/student/a.txt\": Failure\nIGN\nIGN\nc.txt\nIGN\nChanging mode on /home/student/c.txt\nIGN\n-rw-------    ? student  student         2 DATE c.txt\nIGN\nremote rmdir \"/home/student/nodir\": No such file or directory\nIGN\nFetching /home/student/c.txt to /etc/c.txt\nopen local \"/etc/c.txt\": Permission denied\nIGN\nFetching /home/student/d/ to d\ndownload /home/student/d/: not a regular file\nIGN\nFetching /home/student/d/ to d\nRetrieving /home/student/d\nRetrieving /home/student/d/f\n\ng                                               0%    0IGN   --:-- ETA\ng                                             100%    2IGN   00:00\nRetrieving /home/student/d/e\nRetrieving /home/student/d/e/f\n\ng                                               0%    0IGN   --:-- ETA\ng                                             100%    2IGN   00:00\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\nIGN\nUploading e/ to /home/student/e\nlocal \"e/\" is not a regular file\nIGN\nCouldn't change local directory to \"nodir\": No such file or directory\nIGN\nUploading a.txt to /home/student/d/f/a.txt\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\nIGN\nUploading a.txt to /home/student/d/zz\n\na.txt                                           0%    0IGN   --:-- ETA\na.txt                                         100%    2IGN   00:00\nIGN\nd/a.txt   d/e       d/f       d/zz\nIGN\nFetching /etc/hostname to hostname\n\nhostname                                        0%    0IGN   --:-- ETA\nhostname                                      100%    9IGN   00:00\nIGN\nProgress meter disabled\nIGN\nFetching /home/student/c.txt to c.txt\nIGN\nAvailable commands:\nbye                                Quit sftp\ncd path                            Change remote directory to 'path'\nchgrp [-h] grp path                Change group of file 'path' to 'grp'\nchmod [-h] mode path               Change permissions of file 'path' to 'mode'\nchown [-h] own path                Change owner of file 'path' to 'own'\ncopy oldpath newpath               Copy remote file\ncp oldpath newpath                 Copy remote file\ndf [-hi] [path]                    Display statistics for current directory or\n                                   filesystem containing 'path'\nexit                               Quit sftp\nget [-afpR] remote [local]         Download file\nhelp                               Display this help text\nlcd path                           Change local directory to 'path'\nlls [ls-options [path]]            Display local directory listing\nlmkdir path                        Create local directory\nln [-s] oldpath newpath            Link remote file (-s for symlink)\nlpwd                               Print local working directory\nls [-1afhlnrSt] [path]             Display remote directory listing\nlumask umask                       Set local umask to 'umask'\nmkdir path                         Create remote directory\nprogress                           Toggle display of progress meter\nput [-afpR] local [remote]         Upload file\npwd                                Display remote working directory\nquit                               Quit sftp\nreget [-fpR] remote [local]        Resume download file\nrename oldpath newpath             Rename remote file\nreput [-fpR] local [remote]        Resume upload file\nrm path                            Delete remote file\nrmdir path                         Remove remote directory\nsymlink oldpath newpath            Symlink remote file\nversion                            Show SFTP version\n!command                           Execute 'command' in local shell\n!                                  Escape to local shell\n?                                  Synonym for help\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "Connected to server01.\nFetching /home/student/c.txt to c.txt\n\nc.txt                                           0%    0IGN   --:-- ETA\nc.txt                                         100%    2IGN   00:00\nConnected to server01.\nFile \"/home/student/nofile\" not found.\nIGN\n\nConnection closed.\nConnection closed\nunknown option -- Z\nusage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\nIGN\nRemote working directory: /home/student\nIGN\nFile \"/home/student/nofile\" not found.\n1\nConnected to server01.\nIGN\nRemote working directory: /home/student\nIGN\nFile \"/home/student/nofile\" not found.\nIGN\nRemote working directory: /home/student\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "sshd -t",
+  "user": "root",
+  "setup": "cp /etc/ssh/sshd_config /root/keep; printf 'Port 22\\nPermitRootLogin no\\nUsePAM yes\\n' > /etc/ssh/sshd_config",
+  "lines": [
+   "sshd -t; echo $?; sshd; echo 'Foo yes' >> /etc/ssh/sshd_config; sshd -t; echo $?",
+   "f=/etc/ssh/sshd_config; try() { sed -i '3,$d' $f; echo \"$1\" >> $f; sshd -t; echo $?; }; try 'PermitRootLogin maybe'; try 'Port abc'; try PasswordAuthentication; try 'PasswordAuthentication on'; try 'PasswordAuthentication no x'; try 'Port 70000'; try AllowUsers; try 'MaxAuthTries x'; try 'AllowUsers a b'",
+   "sshd -T | grep -E '^(port|permitrootlogin|passworda|pubkeyauthentication|allowusers|maxauthtries) '; sshd -h; sshd -t -f nofile; cp /root/keep $f; sshd -t; echo $?; rm /root/keep"
+  ],
+  "real": [
+   {
+    "out": "0\nsshd re-exec requires execution with an absolute path\n/etc/ssh/sshd_config: line 4: Bad configuration option: Foo\n/etc/ssh/sshd_config: terminating, 1 bad configuration options\n255\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/ssh/sshd_config line 3: unsupported option \"maybe\".\n255\n/etc/ssh/sshd_config line 3: Badly formatted port number.\n255\n/etc/ssh/sshd_config line 3: no argument after keyword \"PasswordAuthentication\"\n/etc/ssh/sshd_config: terminating, 1 bad configuration options\n255\n/etc/ssh/sshd_config line 3: unsupported option \"on\".\n255\n/etc/ssh/sshd_config line 3: keyword PasswordAuthentication extra arguments at end of line\n/etc/ssh/sshd_config: terminating, 1 bad configuration options\n255\n/etc/ssh/sshd_config line 3: Badly formatted port number.\n255\n/etc/ssh/sshd_config line 3: no argument after keyword \"AllowUsers\"\n/etc/ssh/sshd_config: terminating, 1 bad configuration options\n255\n/etc/ssh/sshd_config line 3: MaxAuthTries integer value invalid.\n255\n0\n",
+    "status": 0
+   },
+   {
+    "out": "port 22\nmaxauthtries 6\npermitrootlogin no\npubkeyauthentication yes\nallowusers a\nallowusers b\noption requires an argument -- h\nOpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024\nusage: sshd [-46DdeGiqTtV] [-C connection_spec] [-c host_cert_file]\n            [-E log_file] [-f config_file] [-g login_grace_time]\n            [-h host_key_file] [-o option] [-p port] [-u len]\nnofile: No such file or directory\n0\n",
+    "status": 0
+   }
+  ]
+ }
+]

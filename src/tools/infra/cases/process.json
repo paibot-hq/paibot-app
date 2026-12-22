@@ -1,0 +1,531 @@
+[
+ {
+  "name": "ps",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   {
+    "run": "sleep 300 & sleep 400 & true",
+    "skip": "番号の出る順番が、実行のたびに変わることがある"
+   },
+   "ps | awk '{print $2,$3,$4}'",
+   "ps -f | awk 'NR==1{print} $8==\"sleep\"{print $1,$4,$6,$7,$8,$9}'",
+   "ps -C sleep; ps -C sleep -o comm,args,stat,ni,tty,user; ps -C nope; echo $?; ps -o comm= -C sleep",
+   "ps aux | head -n 1; ps aux | awk '/[s]leep/{print $1,$3,$7,$8,$11,$12}'; ps u | head -n 1; ps u | awk '/[s]leep/{print $1,$3,$7,$8,$11,$12}'",
+   "ps aux | grep sleep | awk '{print $1,$7,$11,$12,$13}'",
+   "ps aux | grep '[s]leep' | wc -l; ps aux | grep sleep | grep -v grep | wc -l",
+   {
+    "run": "ps -ef | head -n 1; ps -ef | awk '$3==0 || $3==1{n++} END{print (n>3)}'; ps -ef | awk '/[s]leep/{print $1,$6,$7,$8,$9}'; ps -eF | head -n 1; ps -el | head -n 1; ps -ely | head -n 1; ps -l | head -n 1; ps l | head -n 1; ps -j | head -n 1; ps j | head -n 1; ps axjf | head -n 1; ps x | head -n 1; ps -fl | head -n 1",
+    "skip": "-fl の組み合わせの見出し"
+   },
+   "ps -l | awk '$NF==\"sleep\"{print $2,$3,$6,$7,$8,$9,$11,$12}'; ps l | awk '/[s]leep/{print $2,$5,$6,$10,$11}'",
+   "ps -p 1; ps -p 1 -o pid,ppid,user,ni,pri,stat,tty,comm; ps -p 1 -o pid=,comm=; ps -o pid=PIDX,comm=NAME -p 1; ps -p 99999; echo $?; ps -p abc; echo $?",
+   "ps -o foo; echo $?; ps -u nope; echo $?; ps -Q; echo $?; ps --foo; echo $?; ps zz; echo $?; ps -p; echo $?; ps -o; echo $?; ps aux --sort=foo; echo $?",
+   "ps -u student -o comm= | sort | uniq -c | awk '$2==\"sleep\"'; ps -U root -o user= | sort -u | tail -n 1; ps -t pts/0 -o comm= | grep -c sleep; ps --ppid $$ -o comm= | sort | uniq -c | awk '$2==\"sleep\"'; ps T | grep -c '[s]leep'; ps -a | grep -c sleep; ps r | awk '/[p]s r/{print $2,$3,$5,$6}'",
+   "ps -eo pid,cmd | head -n 2; ps -eo pid,comm --no-headers | head -n 1; ps axo pid,comm --sort=-pid | tail -n 1; ps axo pid,comm k pid | sed -n 2p; ps h -p 1 | awk '{print $1,$2,$3,$5}'; ps 1 | awk '{print $1,$2,$3,$5}'",
+   "ps -o pid,lstart,etime,etimes,start,stime,sz,cls,rtprio,nlwp,group,gid,uid,wchan -p 1 | head -n 1; ps -o user:12,pid,cmd:20,ni -p 1 | cat; ps -o %cpu,%mem,vsz,rss,tname,time,args -p 1 | head -n 1; ps -o state,s,sid,pgid,tpgid,ruser,euser,c,psr -p 1 | head -n 1",
+   {
+    "run": "ps f | awk 'NR>1{ $1=\"\";$4=\"\"; print}' | grep -v ' ps f'; ps -H -o comm | grep -v ps; ps -f --forest | sed 's/.*[0-9] //' | grep sleep",
+    "skip": "入れ子の見え方は同じだが、端末の親が違う"
+   },
+   "ps --help; ps -aux | head -n 1; ps -N -p 1 -o pid= | awk '$1==1'; ps -ww -p 1 -o args= | cut -c1-5",
+   "kill %1; sleep 0.2; kill %2; sleep 0.2"
+  ],
+  "ignore": [
+   "^ *\\d+(?= (pts|\\?)| [a-z(])",
+   "(?<=^student {1,6}) *\\d+( +\\d+)?(?= )",
+   "\\d\\d:\\d\\d(?=( |$))(?!:)"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n[2] PID\n",
+    "status": 0
+   },
+   {
+    "out": "TTY TIME CMD\npts/0 00:IGN bash\npts/0 00:IGN sleep\npts/0 00:IGN sleep\npts/0 00:IGN ps\npts/0 00:IGN awk\n",
+    "status": 0
+   },
+   {
+    "out": "UID          PID    PPID  C STIME TTY          TIME CMD\nstudent IGN pts/0 00:IGN sleep 300\nstudent IGN pts/0 00:IGN sleep 400\n",
+    "status": 0
+   },
+   {
+    "out": "    PID TTY          TIME CMD\nIGN pts/0    00:IGN sleep\nIGN pts/0    00:IGN sleep\nCOMMAND         COMMAND                     STAT  NI TT       USER\nsleep           sleep 300                   S      0 pts/0    student\nsleep           sleep 400                   S      0 pts/0    student\n    PID TTY          TIME CMD\n1\nsleep\nsleep\n",
+    "status": 0
+   },
+   {
+    "out": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nstudent 0.0 pts/0 S sleep 300\nstudent 0.0 pts/0 S sleep 400\nUSER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nstudent 0.0 pts/0 S sleep 300\nstudent 0.0 pts/0 S sleep 400\n",
+    "status": 0
+   },
+   {
+    "out": "student pts/0 sleep 300\nstudent pts/0 sleep 400\nstudent pts/0 grep --color=auto sleep\n",
+    "status": 0
+   },
+   {
+    "out": "2\n2\n",
+    "status": 0
+   },
+   {
+    "out": "UID          PID    PPID  C STIME TTY          TIME CMD\n1\nstudent pts/0 00:IGN sleep 300\nstudent pts/0 00:IGN sleep 400\nUID          PID    PPID  C    SZ   RSS PSR STIME TTY          TIME CMD\nF S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD\nS   UID     PID    PPID  C PRI  NI   RSS    SZ WCHAN  TTY          TIME CMD\nF S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD\nF   UID     PID    PPID PRI  NI    VSZ   RSS WCHAN  STAT TTY        TIME COMMAND\n    PID    PGID     SID TTY          TIME CMD\n   PPID     PID    PGID     SID TTY        TPGID STAT   UID   TIME COMMAND\n   PPID     PID    PGID     SID TTY        TPGID STAT   UID   TIME COMMAND\n    PID TTY      STAT   TIME COMMAND\nF S UID          PID    PPID  C PRI  NI ADDR SZ WCHAN  STIME TTY          TIME CMD\n",
+    "status": 0
+   },
+   {
+    "out": "S 1000 0 80 0 - hrtime pts/0\nS 1000 0 80 0 - hrtime pts/0\n1000 20 0 S pts/0\n1000 20 0 S pts/0\n",
+    "status": 0
+   },
+   {
+    "out": "    PID TTY          TIME CMD\nIGN ?        00:IGN systemd\n    PID    PPID USER      NI PRI STAT TT       COMMAND\n      1       0 root       0  19 Ss   ?        systemd\nIGN systemd\n   PIDX NAME\nIGN systemd\n    PID TTY          TIME CMD\n1\nerror: process ID list syntax error\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\n",
+    "status": 0
+   },
+   {
+    "out": "error: unknown user-defined format specifier \"foo\"\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\nerror: user name does not exist\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\nerror: unsupported SysV option\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\nerror: unknown gnu long option\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\nerror: unsupported option (BSD syntax)\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\nerror: list of process IDs must follow -p\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\nerror: format specification must follow -o\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\nerror: unknown sort specifier\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n1\n",
+    "status": 0
+   },
+   {
+    "out": "IGN sleep\nroot\n2\nIGN sleep\n2\n2\npts/0 R+ ps r\n",
+    "status": 0
+   },
+   {
+    "out": "    PID CMD\n      1 /sbin/init\nIGN systemd\nIGN systemd\nIGN systemd\nIGN ? Ss /sbin/init\nPID TTY STAT COMMAND\nIGN ? Ss /sbin/init\n",
+    "status": 0
+   },
+   {
+    "out": "    PID                  STARTED     ELAPSED ELAPSED  STARTED STIME    SZ CLS RTPRIO NLWP GROUP      GID   UID WCHAN\nUSER             PID CMD                   NI\nroot               1 /sbin/init             0\n%CPU %MEM    VSZ   RSS TTY          TIME COMMAND\nS S     SID    PGID   TPGID RUSER    EUSER     C PSR\n",
+    "status": 0
+   },
+   {
+    "out": " pts/0 Ss  bash --rcfile /tmp/.driverc -i\n pts/0 S  \\_ sleep 300\n pts/0 S  \\_ sleep 400\n pts/0 S+  \\_ awk NR>1{ $1=\"\";$4=\"\"; print}\nCOMMAND\nbash\n  sleep\n  sleep\n  grep\n \\_ sleep 300\n \\_ sleep 400\n \\_ grep --color=auto sleep\n",
+    "status": 0
+   },
+   {
+    "out": "\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\nUSER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\n/sbin\n",
+    "status": 0
+   },
+   {
+    "out": "[1]-  Terminated              sleep 300\n[2]+  Terminated              sleep 400\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "kill",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "sleep 300 & sleep 301 & sleep 0.1",
+   "kill -l | head -n 2; /usr/bin/kill -l; /usr/bin/kill -L; /usr/bin/kill -l 9; /usr/bin/kill -l KILL; /usr/bin/kill -l 15",
+   "/usr/bin/kill 99999; echo $?; /usr/bin/kill abc; echo $?; /usr/bin/kill 1; echo $?; /usr/bin/kill -0 $$; echo $?; env kill 99999; sudo kill 99999; echo $?",
+   "/usr/bin/kill; echo $?",
+   "kill 1; echo $?; kill 99999; echo $?; kill abc; echo $?; kill -9 99999; kill -NOPE 1; echo $?",
+   "/usr/bin/kill $!; sleep 0.2",
+   "pkill -f 'sleep 300'; sleep 0.2",
+   "sleep 300 & sleep 301 & sudo sleep 500 & sleep 0.3",
+   "pgrep sleep | wc -l; pgrep -l sleep; pgrep -a sleep; pgrep -f 'sleep 300' | wc -l; pgrep -u student sleep | wc -l; pgrep -x slee; echo $?; pgrep nope; echo $?; pgrep -c sleep; pgrep -d, sleep | tr -d 0-9; pgrep -n -a sleep; pgrep -o -a sleep; pgrep -P $$ -l | grep sleep",
+   "pgrep; echo $?; pgrep a b; echo $?; pgrep averyverylongnamexx; echo $?; pgrep -u nope; echo $?; pgrep -i SLEEP | wc -l; pgrep -lu root systemd | grep -c .| awk '{print ($1>0)}'; pgrep -x systemd | head -n 1; pgrep -Q 2>&1 | head -n 2",
+   "pkill nope; echo $?; pkill; echo $?; pkill -e -f 'sleep 300'; sleep 0.2; echo $?",
+   "pkill sleep; sleep 0.2",
+   "sudo pkill -e sleep; sleep 0.2; echo $?",
+   "sleep 300 & sleep 0.1",
+   "killall slee; echo $?; killall; echo $?; killall -v sleep; sleep 0.2",
+   {
+    "run": "killall sleep; echo $?; killall -NOPE sleep; echo $?; killall -l; killall -u nope; echo $?; killall -q nope; echo $?; killall -s HUP nope; killall -9 nope; killall systemd; echo $?",
+    "skip": "PID 1 の番号つきの文"
+   },
+   "sleep 100 & sleep 0.1",
+   "kill -STOP $!; sleep 0.1; ps -o stat= -p $!; kill -CONT $!; sleep 0.1; ps -o stat= -p $!; kill -9 $!; sleep 0.1",
+   "sleep 100 & sleep 0.1",
+   "killall -9 sleep; sleep 0.1"
+  ],
+  "ignore": [
+   "(?<=^\\[\\d\\] +)\\d+",
+   "\\(pid \\d+\\)",
+   "(?<=pid )\\d+",
+   "sleep\\(\\d+\\)",
+   "^\\d+(?= )",
+   "^\\d+$"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n[2] PID\n",
+    "status": 0
+   },
+   {
+    "out": " 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 4) SIGILL\t 5) SIGTRAP\n 6) SIGABRT\t 7) SIGBUS\t 8) SIGFPE\t 9) SIGKILL\t10) SIGUSR1\nHUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT\nCHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH POLL PWR SYS\n 1 HUP      2 INT      3 QUIT     4 ILL      5 TRAP     6 ABRT     7 BUS\n 8 FPE      9 KILL    10 USR1    11 SEGV    12 USR2    13 PIPE    14 ALRM\nIGN TERM    16 STKFLT  17 CHLD    18 CONT    19 STOP    20 TSTP    21 TTIN\nIGN TTOU    23 URG     24 XCPU    25 XFSZ    26 VTALRM  27 PROF    28 WINCH\nIGN POLL    30 PWR     31 SYS\nKILL\nIGN\nTERM\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/kill: (99999): No such process\nIGN\n/usr/bin/kill: failed to parse argument: 'abc'\nIGN\n/usr/bin/kill: (1): Operation not permitted\nIGN\nIGN\nkill: (99999): No such process\nkill: (99999): No such process\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "\nUsage:\n kill [options] <pid> [...]\n\nOptions:\n <pid> [...]            send signal to every <pid> listed\n -<signal>, -s, --signal <signal>\n                        specify the <signal> to be sent\n -q, --queue <value>    integer value to be sent with the signal\n -l, --list=[<signal>]  list all signal names, or convert one to a name\n -L, --table            list all signal names in a nice table\n\n -h, --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see kill(1).\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "bash: kill: (1) - Operation not permitted\nIGN\nbash: kill: (99999) - No such process\nIGN\nbash: kill: abc: arguments must be process or job IDs\nIGN\nbash: kill: (99999) - No such process\nbash: kill: NOPE: invalid signal specification\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "[2]+  Terminated              sleep 301\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[2] PID\n[3] PID\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\nIGN sleep\nIGN sleep\nIGN sleep\nIGN sleep 300\nIGN sleep 301\nIGN sleep 500\nIGN\nIGN\nIGN\nIGN\nIGN\n,,\nIGN sleep 500\nIGN sleep 300\nIGN sleep\nIGN sleep\n",
+    "status": 0
+   },
+   {
+    "out": "pgrep: no matching criteria specified\nTry `pgrep --help' for more information.\nIGN\npgrep: only one pattern can be provided\nTry `pgrep --help' for more information.\nIGN\npgrep: pattern that searches for process name longer than 15 characters will result in zero matches\nTry `pgrep -f' option to match against the complete command line.\nIGN\npgrep: invalid user name: nope\nIGN\nIGN\nIGN\nIGN\npgrep: invalid option -- 'Q'\n\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\npkill: no matching criteria specified\nTry `pkill --help' for more information.\nIGN\nsleep killed IGN\n[1]   Terminated              sleep 300\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "pkill: killing pid IGN failed: Operation not permitted\n[2]-  Terminated              sleep 301\n",
+    "status": 0
+   },
+   {
+    "out": "sleep killed IGN\n[3]+  Terminated              sudo sleep 500\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "slee: no process found\nIGN\nUsage: killall [OPTION]... [--] NAME...\n       killall -l, --list\n       killall -V, --version\n\n  -e,--exact          require exact match for very long names\n  -I,--ignore-case    case insensitive process name match\n  -g,--process-group  kill process group instead of process\n  -y,--younger-than   kill processes younger than TIME\n  -o,--older-than     kill processes older than TIME\n  -i,--interactive    ask for confirmation before killing\n  -l,--list           list all known signal names\n  -q,--quiet          don't print complaints\n  -r,--regexp         interpret NAME as an extended regular expression\n  -s,--signal SIGNAL  send this signal instead of SIGTERM\n  -u,--user USER      kill only process(es) running as USER\n  -v,--verbose        report if the signal was successfully sent\n  -V,--version        display version information\n  -w,--wait           wait for processes to die\n  -n,--ns PID         match processes that belong to the same namespaces\n                      as PID\n  -Z,--context REGEXP kill only process(es) having context\n                      (must precede other arguments)\n\nIGN\nKilled IGN with signal 15\n[1]+  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "sleep: no process found\nIGN\nNOPE: unknown signal; killall -l lists signals.\nIGN\nHUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT\nCHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH POLL PWR SYS\nCannot find user nope\nIGN\nIGN\nnope: no process found\nnope: no process found\nsystemd(1): Operation not permitted\nsystemd: no process found\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "\n[1]+  Stopped                 sleep 100\nT\nS\n[1]+  Killed                  sleep 100\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Killed                  sleep 100\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "renice",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "renice; echo $?; renice 5; echo $?; renice 5 abc; echo $?; renice abc 1; echo $?; renice 5 1; echo $?; renice -n 5 99999; echo $?; renice -n 1 -u nope; echo $?",
+   "sleep 300 & true",
+   "renice 5 $!; renice -n 10 -p $!; ps -o ni,stat,comm -p $!; renice 0 $!; echo $?; sudo renice -n -5 -p $!; ps -o ni,pri,stat -p $!",
+   "kill $!; sleep 0.1",
+   "nice -n 7 sleep 200 & sleep 0.2",
+   "ps -o ni=,comm= -p $!; nice; kill $!; sleep 0.1"
+  ],
+  "ignore": [
+   "(?<=(^|for ))\\d{3,7}(?= \\()"
+  ],
+  "real": [
+   {
+    "out": "renice: not enough arguments\nTry 'renice --help' for more information.\n1\nrenice: not enough arguments\nTry 'renice --help' for more information.\n1\nrenice: bad process ID value: abc\n1\nrenice: invalid priority 'abc'\nTry 'renice --help' for more information.\n1\nrenice: failed to set priority for 1 (process ID): Operation not permitted\n1\nrenice: failed to get priority for IGN (process ID): No such process\n1\nrenice: unknown user nope\n1\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "IGN (process ID) old priority 0, new priority 5\nIGN (process ID) old priority 5, new priority 10\n NI STAT COMMAND\n 10 SN   sleep\nrenice: failed to set priority for IGN (process ID): Permission denied\n1\nIGN (process ID) old priority 10, new priority -5\n NI PRI STAT\n -5  24 S<\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "  7 sleep\n0\n[1]+  Terminated              nice -n 7 sleep 200\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "uptime and free",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "uptime; uptime -p; uptime -s; uptime -x; echo $?; uptime foo; echo $?; uptime -h; echo $?",
+   "free | head -n 1; free | awk '{print $1, NF}'; free -h | awk '{print $1, NF}'; free -m | head -n 1; free -t | awk '{print $1, NF}'; free -w | head -n 1; free -Q; echo $?; free foo 2>&1 | head -n 3",
+   "free -m -s 1 -c 2 | awk '{print $1, NF}'; free | awk '/Mem/{print ($2 == $3+$7)}'; free -k | awk '/Mem/{a=$2} END{print (a>0)}'",
+   "vmstat | head -n 2; vmstat | awk '{print NF}'; vmstat 1 2 | wc -l; vmstat -w | head -n 2; vmstat -a | head -n 2; vmstat -Q; echo $?; vmstat abc; echo $?; vmstat -t | head -n 2; vmstat -s | head -n 4 | awk '{$1=\"\";print}'"
+  ],
+  "ignore": [
+   "load average: .*",
+   "\\d\\d:\\d\\d:\\d\\d up .*(user|users),",
+   "up \\d+ .*",
+   "(?<=[ :])\\d+(\\.\\d+)?([KMGT]i?|B)?(?= |$)"
+  ],
+  "real": [
+   {
+    "out": " IGN  IGN\nIGN\nDATE\nuptime: invalid option -- 'x'\n\nUsage:\n uptime [options]\n\nOptions:\n -p, --pretty   show uptime in pretty format\n -h, --help     display this help and exit\n -s, --since    system up since\n -V, --version  output version information and exit\n\nFor more details see uptime(1).\n1\n\nUsage:\n uptime [options]\n\nOptions:\n -p, --pretty   show uptime in pretty format\n -h, --help     display this help and exit\n -s, --since    system up since\n -V, --version  output version information and exit\n\nFor more details see uptime(1).\n1\n\nUsage:\n uptime [options]\n\nOptions:\n -p, --pretty   show uptime in pretty format\n -h, --help     display this help and exit\n -s, --since    system up since\n -V, --version  output version information and exit\n\nFor more details see uptime(1).\n0\n",
+    "status": 0
+   },
+   {
+    "out": "               total        used        free      shared  buff/cache   available\ntotal IGN\nMem: IGN\nSwap: IGN\ntotal IGN\nMem: IGN\nSwap: IGN\n               total        used        free      shared  buff/cache   available\ntotal IGN\nMem: IGN\nSwap: IGN\nTotal: IGN\n               total        used        free      shared     buffers       cache   available\nfree: invalid option -- 'Q'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of IGN not IGN\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n1\n\nUsage:\n free [options]\n",
+    "status": 0
+   },
+   {
+    "out": "total IGN\nMem: IGN\nSwap: IGN\n IGN\ntotal IGN\nMem: IGN\nSwap: IGN\n1\n1\n",
+    "status": 0
+   },
+   {
+    "out": "procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu\n6\n18\n18\n4\n--procs-- -----------------------memory---------------------- ---swap-- -----io---- -system-- ----------cpu----------\n   r    b         swpd         free         buff        cache   si   so    bi    bo   in   cs  us  sy  id  wa  st  gu\nprocs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------\n r  b   swpd   free  inact active   si   so    bi    bo   in   cs us sy id wa st gu\nvmstat: invalid option -- 'Q'\n\nUsage:\n vmstat [options] [delay [count]]\n\nOptions:\n -a, --active           active/inactive memory\n -f, --forks            number of forks since boot\n -m, --slabs            slabinfo\n -n, --one-header       do not redisplay header\n -s, --stats            event counter statistics\n -d, --disk             disk statistics\n -D, --disk-sum         summarize disk statistics\n -p, --partition <dev>  partition specific statistics\n -S, --unit <char>      define display unit\n -w, --wide             wide output\n -t, --timestamp        show timestamp\n -y, --no-first         skips first line of output\n\n -h, --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see vmstat(8).\n1\nvmstat: failed to parse argument: 'abc'\n1\nprocs -----------memory---------- ---swap-- -----io---- -system-- -------cpu------- -----timestamp-----\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu                 JST\n K total memory\n K used memory\n K active memory\n K inactive memory\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "pstree",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "sleep 300 & sleep 400 & sleep 0.1",
+   {
+    "run": "pstree $$; pstree -p $$",
+    "skip": "番号と、まとめ方の順番 "
+   },
+   "pstree $$ | cat; pstree -a $$ | sed 's/^bash .*/bash/;s/ [0-9]*$//'; pstree -A $$; pstree -c $$ | wc -l; pstree -T $$ | wc -l",
+   {
+    "run": "pstree 99999; echo $?; pstree nope; echo $?; pstree -Q 2>&1 | head -n 3; pstree -V; pstree -p | head -n 1 | cut -c1-10; pstree -s $$ | tail -n 1",
+    "skip": "最初のプロセスまでの道すじが、コンテナの中では違う"
+   },
+   "kill %1; sleep 0.1; kill %2; sleep 0.1"
+  ],
+  "ignore": [
+   "\\(\\d+(,[a-z]+)?\\)"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n[2] PID\n",
+    "status": 0
+   },
+   {
+    "out": "bash─┬─pstree\n     └─2*[sleep]\nbashIGN─┬─pstreeIGN\n            ├─sleepIGN\n            └─sleepIGN\n",
+    "status": 0
+   },
+   {
+    "out": "bash-+-cat\n     |-pstree\n     `-2*[sleep]\nbash\n  |-pstree -a\n  |-sed s/^bash .*/bash/;s/ [0-9]*$//\n  |-sleep\n  `-sleep\nbash-+-pstree\n     `-2*[sleep]\n4\n3\n",
+    "status": 0
+   },
+   {
+    "out": "0\nNo such user name: nope\n1\npstree: invalid option -- 'Q'\nUsage: pstree [-acglpsStTuZ] [ -h | -H PID ] [ -n | -N type ]\n              [ -A | -G | -U ] [ PID | USER ]\npstree (PSmisc) 23.7\nCopyright (C) 1993-2024 Werner Almesberger and Craig Small\n\nPSmisc comes with ABSOLUTELY NO WARRANTY.\nThis is free software, and you are welcome to redistribute it under\nthe terms of the GNU General Public License.\nFor more information about these matters, see the files named COPYING.\nsystemdIGN\n        `-wpa_supplicant\n",
+    "status": 0
+   },
+   {
+    "out": "[1]-  Terminated              sleep 300\n[2]+  Terminated              sleep 400\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "top",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "top -b -n 1 | head -n 7; top -bn1 | sed -n 8p | awk '{print $1,$2,$3,$4,$8,$NF}'; top -b -n 1 -p 1 | tail -n 1 | awk '{print $1,$2,$NF}'",
+   "top -Q; echo $?; top -u nope; echo $?; top -p abc; echo $?; top -b -n 1 -o FOO; echo $?; top foo; echo $?; top -b -n 1 -u student | tail -n 1 | awk '{print $2}'; top -bn2 -d 0.1 -p 1 | grep -c systemd; top -h | head -n 5"
+  ],
+  "ignore": [
+   "\\d\\d:\\d\\d:\\d\\d up .*",
+   "[\\d.]+(?= (us|sy|ni|id|wa|hi|si|st|total|free|used|buff|avail|running|sleeping|stopped|zombie))",
+   " +IGN(?=IGN|)",
+   " {2,}"
+  ],
+  "real": [
+   {
+    "out": "top -IGN\nTasks:IGN total,IGN running,IGN sleeping,IGN stopped,IGN zombie\n%Cpu(s):IGN us,IGN sy,IGN ni,IGN id,IGN wa,IGN hi,IGN si,IGN st\nMiB Mem :IGN total,IGN free,IGN used,IGN buff/cache\nMiB Swap:IGN total,IGN free,IGN used.IGN avail Mem\n\nIGNPID USERIGNPRIGNNIIGNVIRTIGNRESIGNSHR SIGN%CPUIGN%MEMIGNTIME+ COMMAND\n1 root 20 0 S systemd\n1 root systemd\n",
+    "status": 0
+   },
+   {
+    "out": "top: invalid option -- 'Q'\n1\ntop: Invalid user\n1\ntop: bad pid 'abc'\n1\ntop: unrecognized field name 'FOO'\n1\ntop: unknown option 'foo'\n1\nstudent\n2\n\nUsage:\n top [options]\n\nOptions:\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "lsof and fuser",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "cd /tmp; sleep 300 > /tmp/zz & sleep 0.1",
+   "lsof /tmp/zz; lsof -t /tmp/zz | wc -l; lsof /nofile; echo $?; lsof /etc/passwd; echo $?",
+   "lsof -p $! | awk 'NR==1 || $4==\"cwd\" || $4==\"1w\"{print $1,$3,$4,$5,$NF}'; lsof +D /tmp | awk '$4==\"1w\"{print $1,$3,$4,$NF}'; lsof -p 99999; echo $?; lsof -i :99; echo $?",
+   "fuser /tmp/zz; fuser -v /tmp/zz; fuser; echo $?; fuser /nofile; echo $?; fuser 99/tcp; echo $?; fuser -v 99/tcp; echo $?; fuser -Q; echo $?; fuser -l",
+   "fuser -k /tmp/zz; sleep 0.2",
+   "echo $?; cd"
+  ],
+  "ignore": [
+   "(?<=OFF) +(?=NODE)",
+   "(?<=^\\w+ +)\\d+(?= )",
+   "(?<=(REG|DIR|CHR) ).*(?= /)",
+   " +\\d+$",
+   "^ *\\d+$",
+   "(?<=student +)\\d+(?= )",
+   " {2,}"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "COMMANDIGNPIDIGNUSERIGNFDIGNTYPE DEVICE SIZE/OFFIGNNODE NAME\nsleepIGNIGN studentIGN1wIGNREG IGN /tmp/zz\nIGN\nlsof: status error on /nofile: No such file or directory\nIGN\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "COMMAND USER FD TYPE NAME\nsleep student cwd DIR /tmp\nsleep student 1w REG /tmp/zz\nsleep student 1w /tmp/zz\nIGN\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/zz:IGN\nIGNUSERIGNPID ACCESS COMMAND\n/tmp/zz:IGNstudentIGNIGN F.... sleep\nNo process specification given\nUsage: fuser [-fIMuvw] [-a|-s] [-4|-6] [-c|-m|-n SPACE]\nIGN[-k [-i] [-SIGNAL]] NAME...\nIGNfuser -l\nIGNfuser -V\nShow which processes use the named files, sockets, or filesystems.\n\nIGN-a,--allIGNdisplay unused files too\nIGN-i,--interactiveIGNask before killing (ignored without -k)\nIGN-I,--inodeIGNuse always inodes to compare files\nIGN-k,--killIGNkill processes accessing the named file\nIGN-l,--list-signalsIGNlist available signal names\nIGN-m,--mountIGNshow all processes using the named filesystems or\nIGNblock device\nIGN-M,--ismountpointIGNfulfill request only if NAME is a mount point\nIGN-n,--namespace SPACEIGNsearch in this name space (file, udp, or tcp)\nIGN-s,--silentIGNsilent operation\nIGN-SIGNALIGNsend this signal instead of SIGKILL\nIGN-u,--userIGNdisplay user IDs\nIGN-v,--verboseIGNverbose output\nIGN-w,--writeonlyIGNkill only processes with write access\nIGN-V,--versionIGNdisplay version information\nIGN-4,--ipv4IGNsearch IPv4 sockets only\nIGN-6,--ipv6IGNsearch IPv6 sockets only\nIGNudp/tcp names: [local_port][,[rmt_host][,[rmt_port]]]\n\nIGN\nSpecified filename /nofile does not exist.\nIGN\nIGN\nIGN\nQ: unknown signal; fuser -l lists signals.\nIGN\nHUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT\nCHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH POLL PWR SYS\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/zz:IGN\n[1]+IGNKilledIGNsleep 300 > /tmp/zz\n",
+    "status": 0
+   },
+   {
+    "out": "IGN\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "tmux",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "tmux ls; echo $?; tmux attach; echo $?; tmux new -d -s work; tmux ls; tmux new -d -s work; echo $?; tmux new-session -d -s two 'sleep 100'; tmux list-sessions; tmux kill-session -t work; tmux ls; tmux kill-session -t nope; echo $?; tmux attach -t nope; echo $?; tmux foo; echo $?; tmux has -t two; echo $?; tmux has-session -t zz; echo $?",
+   "tmux kill-server; sleep 0.3; tmux ls; echo $?; tmux -V; tmux -Q; echo $?; tmux new -d; tmux ls; tmux rename-session -t 0 abc; tmux ls; tmux new -s abc; echo $?",
+   "tmux send-keys -t abc 'echo hi' Enter; sleep 0.6; tmux capture-pane -p -t abc | grep -x hi; tmux send-keys -t abc 'exit' Enter; sleep 0.5; tmux ls; echo $?"
+  ],
+  "ignore": [
+   "created .*\\) ",
+   "created [^)]*"
+  ],
+  "real": [
+   {
+    "out": "error connecting to /tmp/tmux-1000/default (No such file or directory)\n1\nno sessions\n1\nwork: 1 windows (IGN)\nduplicate session: work\n1\ntwo: 1 windows (IGN)\nwork: 1 windows (IGN)\ntwo: 1 windows (IGN)\ncan't find session: nope\n1\ncan't find session: nope\n1\nunknown command: foo\n1\n0\ncan't find session: zz\n1\n",
+    "status": 0
+   },
+   {
+    "out": "no server running on /tmp/tmux-1000/default\n1\ntmux 3.4\ntmux: unknown option -- Q\nusage: tmux [-2CDlNuVv] [-c shell-command] [-f file] [-L socket-name]\n            [-S socket-path] [-T features] [command [flags]]\n1\n0: 1 windows (IGN)\nabc: 1 windows (IGN)\nduplicate session: abc\n1\n",
+    "status": 0
+   },
+   {
+    "out": "hi\nno server running on /tmp/tmux-1000/default\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "behind",
+  "user": "student",
+  "setup": "{ pkill -KILL sleep; pkill -KILL tmux; pkill -KILL -u taro; userdel -rf taro; rm -rf /tmp/tmux-1000; } >/dev/null 2>&1; umask 022",
+  "lines": [
+   "while :; do :; done &",
+   {
+    "run": "sleep 0.5; ps -o stat,comm --ppid $$ | sort; jobs | head -n 1 | cut -c1-30",
+    "skip": "jobs が打ったままの1行で見せる（本物は改行して整える）"
+   },
+   {
+    "run": "ps -o stat=,comm= --ppid $$ | grep bash; kill %1; sleep 0.2; jobs",
+    "skip": "同じ理由で、終わったときの知らせの見え方が違う"
+   },
+   {
+    "run": "nohup sleep 100 &",
+    "skip": "知らせの出る時が、実行のたびに変わる"
+   },
+   {
+    "run": "sleep 0.2; ps -C nohup -o comm=; ps -C sleep -o args=; ls -l nohup.out | cut -c1-10; pkill sleep; sleep 0.1; rm nohup.out",
+    "skip": "知らせの出る順番"
+   },
+   "nohup echo hi > o.txt; cat o.txt; nohup echo hi 2>&1 | cat; nohup nope; echo $?; nohup; echo $?; rm -f nohup.out",
+   "sleep 100 & sleep 0.1",
+   "kill -STOP $!; sleep 0.1; echo a; jobs; kill -CONT $!; sleep 0.1; jobs; kill %1; sleep 0.1; echo b; jobs",
+   "(sleep 0.1; echo done > f) & sleep 0.3; cat f; jobs",
+   "sleep 0.1 & sleep 0.3; echo x",
+   "sleep 0.1 & wait; echo $?; jobs"
+  ],
+  "ignore": [
+   "(?<=^\\[\\d\\] )\\d+",
+   "\\d+\\.\\d(?= (yes|bash))"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "R    bash\nR+   ps\nS+   sort\nSTAT COMMAND\n[1]+  Running\n",
+    "status": 0
+   },
+   {
+    "out": "R    bash\n[1]+  Terminated              while :; do\n    :;\ndone\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "nohup: ignoring input and appending output to 'nohup.out'\nsleep 100\n-rw-------\n[1]+  Terminated              nohup sleep 100\n",
+    "status": 0
+   },
+   {
+    "out": "nohup: ignoring input and redirecting stderr to stdout\nhi\nnohup: ignoring input\nhi\nnohup: ignoring input and appending output to 'nohup.out'\nnohup: failed to run command 'nope': No such file or directory\n127\nnohup: missing operand\nTry 'nohup --help' for more information.\n125\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "\n[1]+  Stopped                 sleep 100\na\n[1]+  Stopped                 sleep 100\n[1]+  Running                 sleep 100 &\n[1]+  Terminated              sleep 100\nb\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Done                    ( sleep 0.1; echo done > f )\ndone\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Done                    sleep 0.1\nx\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Done                    sleep 0.1\n0\n",
+    "status": 0
+   }
+  ]
+ }
+]

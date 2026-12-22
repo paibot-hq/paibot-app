@@ -1,0 +1,260 @@
+[
+ {
+  "name": "core",
+  "setup": "",
+  "lines": [
+   "echo hi $USER ~ {a,b}{1..3} {01..03} {a..e..2} a{b",
+   "x='a  b'; echo $x; echo \"$x\"; echo ${x/ /_} ${x//[ab]/X}",
+   "y=/usr/local/lib/x.tar.gz; echo ${y##*/} ${y%.*} ${y%%.*} ${y#*/} ${#y} ${y:5:3} ${y: -2}",
+   "echo ${zz:-def} ${zz-def} ${USER:+set} ${zz:=now} $zz",
+   "echo ${nope:?missing}",
+   "for i in 1 2 3; do [ $i = 2 ] && continue; echo $i; done | cat",
+   "nope",
+   "nope2 2>/dev/null; echo $?",
+   "f(){ local y=2; echo in $1 $y $#; return 3; }; f q w; echo $? ${y##*/}",
+   "type f; type cd; type ll; type if; type -t bash",
+   "echo \"$(echo a; echo b)\" $(echo a; echo b) `echo q`",
+   "echo a > f1; echo b >> f1; cat < f1; cat f1 nofile > out 2>&1; cat out",
+   "cat <<X\na $USER\n$((1+2))\nX",
+   "cat <<'X'\na $USER\nX",
+   "cat <<< hello",
+   "echo $((7/2)) $((7%3)) $((2**10)) $((x=5, x+1)) $((010)) $((0x1f)) $((1/0))",
+   "case abc in a*) echo A;; *) echo B;; esac",
+   "i=0; while [ $i -lt 3 ]; do echo $i; i=$((i+1)); done; until [ $i = 5 ]; do ((i++)); done; echo $i",
+   "arr=(a b 'c d'); echo ${arr[1]} ${#arr[@]}; for v in \"${arr[@]}\"; do echo \"<$v>\"; done; arr+=(e); echo ${arr[@]}",
+   "set -- a b c; echo $# $1 $@; shift; echo $*",
+   "echo a;echo b; false || echo c; true && echo d; ! true; echo $?",
+   "(cd /tmp; pwd); pwd; { echo x; echo y; } > g; cat g",
+   "echo *; echo .b*; echo '*' \"*\" \\*; echo /etc/host*",
+   "printf '%5d|%-5s|%05.1f|%x\\n' 42 ab 3.14159 255; printf '%s\\n' a b c",
+   "echo -e 'a\\tb\\n\\x41'; echo -n x; echo",
+   "test -f f1 -a -s f1; echo $?; [ 3 -gt 2 ]; echo $?; [ a -gt 2 ]; echo $?; [ -z \"\" ]; echo $?",
+   "if [[ foo == f* && 2 -lt 10 ]]; then echo yes; fi; [[ abc123 =~ ([a-z]+)([0-9]+) ]]; echo ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}",
+   "echo 'if'; fi",
+   "echo ) ",
+   "alias zz='echo ZZ'; zz 1",
+   "zz 1; alias zz; unalias zz; zz",
+   "history | tail -2 | cat > /dev/null; umask; umask 077; umask -S; umask 022",
+   "export A=1; bash -c 'echo $A $0 $1' p q; B=2 bash -c 'echo $B'; echo $B.",
+   "read a b <<< '1 2 3'; echo $a/$b",
+   "IFS=: read u p id rest < /etc/passwd; echo $u $id",
+   "cd /nonexist; cd /etc/passwd; cd /etc; cd - ; echo $OLDPWD",
+   "set -x; echo $x a; set +x",
+   "trap 'echo bye' EXIT; trap; trap - EXIT",
+   "kill -l 9; kill -l KILL; kill 99999; kill abc",
+   "sleep 0.1; echo $?; time true > /dev/null 2>&1",
+   "unset x; set -u; echo $x; set +u",
+   "readonly R=1; R=2; echo $R",
+   "echo $RANDOM | cat > /dev/null; echo ${PWD/#\\/home/~}",
+   "ls nofile; echo $?",
+   "echo a b c | { read x y; echo $y; }",
+   "source nofile; . /etc/os-release; echo $ID",
+   "getopts ab: o -b x; echo $o $OPTARG",
+   "declare -i n=5; n+=3; echo $n; declare -p n",
+   "echo {1..3}{a,b}; echo \"{a,b}\"; echo a{,.bak}",
+   "jobs; false; echo $?; exit_code=$?; echo $exit_code"
+  ],
+  "real": [
+   {
+    "out": "hi student /home/student a1 a2 a3 b1 b2 b3 01 02 03 a c e a{b\n",
+    "status": 0
+   },
+   {
+    "out": "a b\na  b\na_ b X X\n",
+    "status": 0
+   },
+   {
+    "out": "x.tar.gz /usr/local/lib/x.tar /usr/local/lib/x usr/local/lib/x.tar.gz 23 loc gz\n",
+    "status": 0
+   },
+   {
+    "out": "def def set now now\n",
+    "status": 0
+   },
+   {
+    "out": "bash: nope: missing\n",
+    "status": 1
+   },
+   {
+    "out": "1\n3\n",
+    "status": 0
+   },
+   {
+    "out": "bash: nope: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "127\n",
+    "status": 0
+   },
+   {
+    "out": "in q 2 2\n3 x.tar.gz\n",
+    "status": 0
+   },
+   {
+    "out": "f is a function\nf ()\n{\n    local y=2;\n    echo in $1 $y $#;\n    return 3\n}\ncd is a shell builtin\nll is aliased to `ls -alF'\nif is a shell keyword\nfile\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb a b q\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\na\nb\ncat: nofile: No such file or directory\n",
+    "status": 0
+   },
+   {
+    "out": "a student\n3\n",
+    "status": 0
+   },
+   {
+    "out": "a $USER\n",
+    "status": 0
+   },
+   {
+    "out": "hello\n",
+    "status": 0
+   },
+   {
+    "out": "bash: 1/0: division by 0 (error token is \"0\")\n",
+    "status": 1
+   },
+   {
+    "out": "A\n",
+    "status": 0
+   },
+   {
+    "out": "0\n1\n2\n5\n",
+    "status": 0
+   },
+   {
+    "out": "b 3\n<a>\n<b>\n<c d>\na b c d e\n",
+    "status": 0
+   },
+   {
+    "out": "3 a a b c\nb c\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\nc\nd\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp\n/home/student\nx\ny\n",
+    "status": 0
+   },
+   {
+    "out": "f1 g out\n.bash_logout .bashrc\n* * *\n/etc/host.conf /etc/hostname /etc/hosts /etc/hosts.allow /etc/hosts.deny\n",
+    "status": 0
+   },
+   {
+    "out": "   42|ab   |003.1|ff\na\nb\nc\n",
+    "status": 0
+   },
+   {
+    "out": "a\tb\nA\nx\n",
+    "status": 0
+   },
+   {
+    "out": "0\n0\nbash: [: a: integer expression expected\n2\n0\n",
+    "status": 0
+   },
+   {
+    "out": "yes\nabc 123\n",
+    "status": 0
+   },
+   {
+    "out": "bash: syntax error near unexpected token `fi'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `)'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: zz: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "ZZ 1\nalias zz='echo ZZ'\nZZ\n",
+    "status": 0
+   },
+   {
+    "out": "0022\nu=rwx,g=,o=\n",
+    "status": 0
+   },
+   {
+    "out": "1 p q\n2\n.\n",
+    "status": 0
+   },
+   {
+    "out": "1/2 3\n",
+    "status": 0
+   },
+   {
+    "out": "root 0\n",
+    "status": 0
+   },
+   {
+    "out": "bash: cd: /nonexist: No such file or directory\nbash: cd: /etc/passwd: Not a directory\n/home/student\n/etc\n",
+    "status": 0
+   },
+   {
+    "out": "+ echo 5 a\n5 a\n+ set +x\n",
+    "status": 0
+   },
+   {
+    "out": "trap -- 'echo bye' EXIT\n",
+    "status": 0
+   },
+   {
+    "out": "KILL\n9\nbash: kill: (99999) - No such process\nbash: kill: abc: arguments must be process or job IDs\n",
+    "status": 1
+   },
+   {
+    "out": "0\n\nreal\t0m0.000s\nuser\t0m0.000s\nsys\t0m0.000s\n",
+    "status": 0
+   },
+   {
+    "out": "bash: x: unbound variable\n",
+    "status": 1
+   },
+   {
+    "out": "bash: R: readonly variable\n",
+    "status": 1
+   },
+   {
+    "out": "/home/student/student\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access 'nofile': No such file or directory\n2\n",
+    "status": 0
+   },
+   {
+    "out": "b c\n",
+    "status": 0
+   },
+   {
+    "out": "bash: nofile: No such file or directory\nubuntu\n",
+    "status": 0
+   },
+   {
+    "out": "b x\n",
+    "status": 0
+   },
+   {
+    "out": "8\ndeclare -i n=\"8\"\n",
+    "status": 0
+   },
+   {
+    "out": "1a 1b 2a 2b 3a 3b\n{a,b}\na a.bak\n",
+    "status": 0
+   },
+   {
+    "out": "1\n0\n",
+    "status": 0
+   }
+  ]
+ }
+]
