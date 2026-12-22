@@ -19,7 +19,7 @@ const NET: NetFile = netFile;
 
 function Pixels({ values, size = 160, numbers = false, label }: { values: readonly number[]; size?: number; numbers?: boolean; label: string }) {
   const side = Math.sqrt(values.length);
-  return <svg viewBox={`0 0 ${side} ${side}`} width={size} height={size} role="img" aria-label={label} style={{ display: 'block', border: '1px solid var(--line)', borderRadius: 4 }}>
+  return <svg viewBox={`0 0 ${side} ${side}`} width={size} height={size} role="img" aria-label={label} style={{ display: 'block', maxWidth: '100%', height: 'auto', border: '1px solid var(--line)', borderRadius: 4 }}>
     {values.map((v, i) => <g key={i}>
       <rect x={i % side} y={Math.floor(i / side)} width={1.01} height={1.01} className={f.fText} fillOpacity={v / 16} />
       {numbers && <text x={i % side + 0.5} y={Math.floor(i / side) + 0.66} textAnchor="middle" fontSize={0.46} fill={v > 8 ? 'var(--bg)' : 'var(--text)'}>{v}</text>}
@@ -89,15 +89,15 @@ function PixelNumbers() {
   const [d, setD] = useState(3);
   return <DemoCard title="AIの目には、数の表に見えている">
     <Choices label="見る数字" options={DIGITS} isPicked={v => v === d} onPick={setD} />
-    <div style={{ display: 'grid', justifyItems: 'center' }}><Pixels values={NET.samples[d]} size={300} numbers label={`人が書いた「${d}」の、64個の濃さ`} /></div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', justifyItems: 'center' }}><Pixels values={NET.samples[d]} size={300} numbers label={`人が書いた「${d}」の、64個の濃さ`} /></div>
     <p className={f.readout} style={{ overflowWrap: 'anywhere' }}>1列に並べると：({NET.samples[d].slice(0, 24).join(', ')}, …)　全部で64個</p>
-    <p className={f.readout}>0 が白、16 がいちばん濃い黒。画像：UCI「Optical Recognition of Handwritten Digits」（Alpaydin・Kaynak、CC BY 4.0）</p>
+    <p className={f.readout}>0 は何も書かれていないマス、16 はいちばん濃く書かれたマス。画像：UCI「Optical Recognition of Handwritten Digits」（Alpaydin・Kaynak、CC BY 4.0）</p>
   </DemoCard>;
 }
 
 type Detector = keyof typeof DETECTORS;
 const PICTURES: readonly (readonly [string, readonly number[]])[] = [
-  ['縦棒の絵', [0, 1, 0, 0, 1, 0, 0, 1, 0]], ['横棒の絵', [0, 0, 0, 1, 1, 1, 0, 0, 0]], ['全部ぬる', Array<number>(9).fill(1)], ['まっ白', Array<number>(9).fill(0)],
+  ['縦棒の絵', [0, 1, 0, 0, 1, 0, 0, 1, 0]], ['横棒の絵', [0, 0, 0, 1, 1, 1, 0, 0, 0]], ['全部ぬる', Array<number>(9).fill(1)], ['全部けす', Array<number>(9).fill(0)],
 ];
 function Neuron() {
   const [kind, setKind] = useState<Detector>('縦棒');
@@ -156,7 +156,7 @@ function Layers() {
     <Choices label="見せる数字" options={DIGITS} isPicked={v => v === d} onPick={setD} />
     <p className={f.readout}>① 入力：64個の数</p>
     <div style={{ display: 'grid', justifyItems: 'center' }}><Pixels values={NET.samples[d]} size={120} label={`人が書いた「${d}」`} /></div>
-    <p className={f.readout}>② 1層目：24個のニューロンの出力（濃いほど強く反応、白は 0）</p>
+    <p className={f.readout}>② 1層目：24個のニューロンの出力（色がはっきりしているほど強く反応、色なしは 0）</p>
     <div role="img" aria-label={`24個のうち ${hidden.filter(h => h > 0).length}個が反応`} style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 3 }}>
       {hidden.map((h, i) => <span key={i} style={{ height: 24, borderRadius: 4, border: '1px solid var(--line)', overflow: 'hidden' }}>
         <span style={{ display: 'block', height: '100%', background: 'var(--accent)', opacity: h / top }} />
