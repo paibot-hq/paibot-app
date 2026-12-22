@@ -106,6 +106,7 @@ function MeaningMap({ picked, near, onPick }: { picked?: number; near?: number; 
     over={({ X, Y }) => <>
       {GROUP_NAMES.map(([name, x, y]) => <text key={name} x={X(x)} y={Y(y)} textAnchor="middle" className={f.tText}>{name}</text>)}
       {picked !== undefined && near !== undefined && <line x1={X(SENTENCES[picked].at[0])} y1={Y(SENTENCES[picked].at[1])} x2={X(SENTENCES[near].at[0])} y2={Y(SENTENCES[near].at[1])} className={f.sAccent} strokeWidth={2} />}
+      {SENTENCES.filter(s => s.group === '?').map(s => <text key={s.text} x={X(s.at[0])} y={Y(s.at[1]) + 24} textAnchor="middle" className={f.tText}>金魚</text>)}
       {SENTENCES.map((s, i) => <circle key={s.text} cx={X(s.at[0])} cy={Y(s.at[1])} r={i === picked ? 10 : 7} className={GROUP_TONE[s.group]} style={onPick && { cursor: 'pointer' }} onClick={onPick && (() => onPick(i))} />)}
     </>} />;
 }
@@ -114,7 +115,7 @@ function MapDemo() {
   const near = SIMILAR[picked].map((cos, i) => ({ cos, i })).filter(({ i }) => i !== picked).sort((a, b) => b.cos - a.cos).slice(0, 3);
   return <DemoCard title="意味の地図：近い意味は、近くにある">
     <MeaningMap picked={picked} near={near[0].i} onPick={setPicked} />
-    <p className={f.readout}>青は食べ物、緑は天気、灰色はお金、黒は「金魚」の文。点を押すか、下から選んでください。</p>
+    <p className={f.readout}>青は食べ物、緑は天気、灰色はお金。「金魚」の文だけ、色をつけていません。点を押すか、下から選んでください。</p>
     <Choices label="文を選ぶ" options={SENTENCES.map((s, i) => [s.text, i] as const)} isPicked={v => v === picked} onPick={setPicked} />
     <p className={f.status} aria-live="polite">「{SENTENCES[picked].text}」にいちばん近い文は「{SENTENCES[near[0].i].text}」</p>
     {near.map(({ cos, i }) => <Bar key={i} label={SENTENCES[i].text} labelWidth="10em" share={Math.max(0, cos)} value={fmt(cos)} />)}

@@ -98,7 +98,7 @@ function Writer() {
   const looks = reader === 'attention' ? ai.looks : [START, ...words].map((_, i) => (i === words.length ? 1 : 0));
   return <DemoCard title="文全体を見るAIと、1つ前だけを見るAI">
     <Choices label="書かせるAI" options={[['attention のあるAI', 'attention'], ['1つ前だけ数えるAI', 'counting']] as const} isPicked={v => v === reader} onPick={setReader} />
-    <p className={f.readout}>色の濃い言葉ほど、強く見ています。</p>
+    <p className={f.readout}>色がはっきりした言葉ほど、強く見ています。</p>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
       {[START, ...words].map((word, i) => <span key={i} style={{ position: 'relative', padding: '.3rem .6rem', borderRadius: 6, border: '1px solid var(--line)', overflow: 'hidden' }}>
         {!over && <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'var(--accent)', opacity: 0.45 * looks[i] }} />}

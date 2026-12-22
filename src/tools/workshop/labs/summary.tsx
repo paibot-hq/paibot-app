@@ -87,7 +87,7 @@ function Shadow() {
         {s.map((t, i) => <circle key={i} cx={X(t * ux)} cy={Y(t * uy)} r={4.5} className={f.fAccent} />)}
       </>}
     </Plot>
-    <p className={f.readout}>黒い点がお店、青い点が軸に落ちた影です。</p>
+    <p className={f.readout}>A〜H の点がお店、軸の上の青い点が影です。</p>
     <Bar label="影の分散" share={v / 9} value={fmt(v)} strong tone={v > 8.99 ? 'success' : 'accent'} />
     <p className={f.status} data-tone={v > 8.99 ? 'ok' : undefined} aria-live="polite">{degrees}度：影の分散 {fmt(v)}{v > 8.99 ? '。いちばん散らばる向きです' : v < 1.01 ? '。いちばん縮こまる向きです' : ''}</p>
     <DemoStepper label="軸の角度" valueText={`${degrees}度`} min={0} max={180} step={5} value={degrees} onChange={setDegrees} />
@@ -106,7 +106,7 @@ function Stretch() {
         <Arrow x1={scale.X(0)} y1={scale.Y(0)} x2={scale.X(2.5 * v[0])} y2={scale.Y(2.5 * v[1])} tone="text" width={4} />
       </>}
     </Plot>
-    <p className={f.readout}>太い黒がもとの矢印（見やすいように長く描いています）、細いほうが行列をかけたあとの矢印です。</p>
+    <p className={f.readout}>太いほうがもとの矢印（見やすいように長く描いています）、細いほうが行列をかけたあとの矢印です。</p>
     <p className={f.status} data-tone={same ? 'ok' : undefined} aria-live="polite">{degrees}度：{same ? `向きが変わらず、長さだけ ${fmt(times, 0)}倍になりました` : '向きが変わりました'}</p>
     <DemoStepper label="矢印の角度" valueText={`${degrees}度`} min={0} max={180} step={5} value={degrees} onChange={setDegrees} />
   </DemoCard>;
