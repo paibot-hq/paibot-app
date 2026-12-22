@@ -244,7 +244,7 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     const w = Math.max(2, Math.round(canvas.clientWidth * r)), h = Math.max(2, Math.round(canvas.clientHeight * r));
     const most = Math.min(1, Math.sqrt(2.3e6 / (w * h)));
     const W = Math.round(w * most * scale), H = Math.round(h * most * scale);
-    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; dirty = true; }
   }
   function advance(dt: number) {
     clock += dt;
@@ -252,7 +252,7 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     drift = [drift[0] - speed * dt, drift[1] - speed * 0.35 * dt];
   }
 
-  let last = 0, still = false, begun = false, slow = 0, seen = 0;
+  let last = 0, still = false, dirty = true, begun = false, slow = 0, seen = 0;
   // Everything but the land and the picture itself, once the shaders are ready.
   function begin() { makeNoise(); relight(); begun = true; }
   function first() { castShadows(); lightLand(); mips(lit); drawClouds(clouds[from]); drawClouds(clouds[to]); ready = true; stale = false; onReady(); }
@@ -274,13 +274,14 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
         // While the time is being changed the clouds catch up quickly; then a piece per frame is enough.
         for (let k = quick > 0 || !state.moving ? 4 : 1; k > 0 && fade >= 1; k--) {
           drawClouds(clouds[spare], pieceOf(part));
-          if (++part >= quality.parts) { part = 0; [from, to, spare] = [to, spare, from]; fade = 0; if (quick > 0) quick--; else if (!state.moving) still = true; }
+          if (++part >= quality.parts) { part = 0; [from, to, spare] = [to, spare, from]; fade = 0; if (quick > 0) quick--; else if (!state.moving) { still = true; dirty = true; } }
         }
         if (fade < 1) fade = Math.min(1, fade + (quick > 0 || !state.moving ? 0.34 : 0.045));
         const w = Math.floor(LW / 8);
         if (state.moving) { lightLand([strip * w, 0, w, LH]); strip = (strip + 1) % 8; if (strip === 0) mips(lit); }
       }
-      draw();
+      // Held still, the picture is drawn again only when something about it changes.
+      if (state.moving || dirty || !still || fade < 1) { dirty = false; draw(); }
     } catch (error) {
       cancelAnimationFrame(handle);
       console.error(error);
@@ -312,11 +313,13 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     for (const b of buffers) gl!.deleteFramebuffer(b);
     for (const { p } of programs.values()) gl!.deleteProgram(p);
     gl!.deleteVertexArray(vao);
+    gl!.getExtension("WEBGL_lose_context")?.loseContext(); // a browser allows only a few at once
   }
   return {
     set(next) {
       const relit = (["time", "weather", "cloud"] as const).some(key => next[key] !== undefined && next[key] !== state[key]);
       state = { ...state, ...next };
+      dirty = true;
       if (relit) { stale = true; quick = 2; }
     },
     get progress() { return built.step / buildSteps; },

@@ -400,7 +400,7 @@ vec3 above(vec3 d,bool sharp){
 // What the water mirrors: the same picture, softened.
 vec3 mirrored(vec3 d,float lod){vec2 lu=landUv(d);vec3 c=texture(tK,skyUv(d)).rgb;vec4 k=clouds(d);c=c*k.a+k.rgb;
   float F=exp(-fogTau(60.,vec3(d.x,max(d.y,.001),d.z)));c=c*F+fogLight(d,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-F);
-  if(lu.y<1.){vec4 l=textureLod(tL,vec2(lu.x,max(lu.y,.002)),lod);c=c*(1.-l.a)+l.rgb*k.a+k.rgb*l.a;}return c;}
+  if(lu.y<1.){vec4 l=textureLod(tL,vec2(lu.x,max(lu.y,.002)),lod);float Q=exp(-fogTau(12.,d));vec3 near=k.rgb*Q+fogLight(d,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-Q)*(1.-k.a);c=c*(1.-l.a)+l.rgb*k.a+near*l.a;}return c;}
 float ringSlope(vec2 p,float t,out vec2 s){s=vec2(0.);vec2 i=floor(p);for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){vec2 g=i+vec2(a,b);vec2 r=h2(g);float ph=t*1.3+r.x*7.+r.y*3.;float n=floor(ph);ph-=n;
     vec2 c=g+h2(g+n*17.);vec2 e=p-c;float l=length(e),w=ph*1.1;float v=sin((l-w)*34.)*exp(-pow((l-w)*9.,2.))*(1.-ph)*step(l,1.);s+=e/max(l,.01)*v;}return 0.;}
 vec3 water(vec3 d,vec2 fc){
@@ -414,7 +414,7 @@ vec3 water(vec3 d,vec2 fc){
   vec2 hd=normalize(d.xz);float g=-d.y;
   float sd=sqrt(var);vec3 R=vec3(0.);float W=0.;float j=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715)))+(1.-still)*time*3.7);
   float along=dot(s,hd);vec2 side=vec2(hd.y,-hd.x);float acr=dot(s,side);
-  for(int i=0;i<8;i++){float q=(float(i)+j)/8.;float x=q*2.-1.;float ge=sign(x)*sqrt(-log(max(1.-x*x,1e-3))*1.2)*.9; // about a normal distribution
+  int n8=g<.025?14:8;for(int i=0;i<n8;i++){float q=(float(i)+j)/float(n8);float x=q*2.-1.;float ge=sign(x)*sqrt(-log(max(1.-x*x,1e-3))*1.2)*.9; // about a normal distribution
     float sl=along+ge*sd;vec3 n=normalize(vec3(-(hd*sl+side*acr),1.).xzy);float nv=-dot(d,n);float w=max(nv,0.)/max(g,.002);w=min(w,5.);if(nv<=0.002)continue;
     vec3 r=reflect(d,n);r.y=abs(r.y)+.0004;r=normalize(r);float F=.02+.98*pow(1.-nv,5.);
     R+=w*F*mirrored(r,clamp(log2(sd*90.+1.)-.5,0.,4.));R+=w*(1.-F)*(ambMean()*vec3(.010,.028,.030)+(sunE*max(sunD.y,0.)*trans(.84,sunD.y)+moonE*max(moonD.y,0.))*vec3(.0009,.0032,.0034)*(1.-.8*cl.x));W+=w;}
@@ -434,11 +434,12 @@ void main(){vec2 fc=gl_FragCoord.xy;vec2 u=fc/size;
   if(d.y>=-.0002)col=above(d,true);
   else{col=l.a<.999?water(vec3(d.x,min(d.y,-.0012),d.z),fc):vec3(0.);col=col*(1.-l.a)+l.rgb;}
   // Rain and snow close to the eye.
-  if(wx.x>0.){float a=0.;for(int i=0;i<4;i++){float z=1.+float(i)*.9;vec2 q=vec2((u.x-.5)*size.x/size.y,u.y)*z*vec2(26.,1.9);q.x+=q.y*(.35+.5*wx.z);q.y+=time*(5.2+.4*float(i))+h1(vec2(floor(q.x),i))*17.;
-      vec2 g=floor(q);float r=h1(g+float(i)*71.);vec2 e=fract(q);a+=step(1.-.30*wx.x,r)*smoothstep(.5,.0,abs(e.x-.5)*4.)*smoothstep(0.,.5,e.y)*smoothstep(1.,.6,e.y)/z;}
-    vec3 k=ambMean()*1.1;col=mix(col,k,min(a*.20,.6));}
+  if(wx.x>0.){float a=0.;for(int i=0;i<5;i++){float z=1.+float(i)*.8;vec2 q=vec2((u.x-.5)*size.x/size.y,u.y);q.x+=q.y*(.05+.16*wx.z);q*=z*vec2(34.,2.6);q.y+=time*(9.+.7*float(i))+h1(vec2(floor(q.x),i))*17.;
+      vec2 g=floor(q);float r=h1(g+float(i)*71.),len=.35+.4*h1(g+9.);vec2 e=fract(q);float at=.2+.6*h1(g+33.);
+      a+=step(1.-.42*wx.x,r)*smoothstep(.055*z/2.2+.02,0.,abs(e.x-at))*smoothstep(0.,.3*len,e.y)*smoothstep(len,.7*len,e.y)*(1.-.13*float(i));}
+    vec3 k=grey(ambMean(),1.)*2.1+sunE*trans(.84,sunD.y)*.01;col=mix(col,k,min(a*.34,.55));}
   if(wx.y>0.){float a=0.;for(int i=0;i<7;i++){float z=2.2+float(i)*float(i)*.85;vec2 q=vec2((u.x-.5)*size.x/size.y,u.y)*z;q.y+=time*(.16+.02*float(i))*(1.+.12*z);q.x+=time*wx.z*.30+.35*sin(time*.35+float(i)*2.+q.y*.7);
       q+=float(i)*13.7;vec2 g=floor(q);vec2 r=h2(g);vec2 e=fract(q)-.2-.6*r;float w=.016+.022*h1(g+5.);a+=step(1.-.8*wx.y,h1(g+77.))*smoothstep(w+.012,w*.3,length(e))*mix(.85,.45,float(i)/6.);}
-    vec3 k=ambMean()*1.5+(sunE*trans(.84,sunD.y))*.03;col=mix(col,k,min(a,.9));}
+    vec3 k=grey(ambMean(),1.)*1.7+(sunE*trans(.84,sunD.y))*.03;col=mix(col,k,min(a,.9));}
   col=film(col);col=mix(col*12.92,1.055*pow(max(col,1e-5),vec3(1./2.4))-.055,step(.0031308,col));
   o=vec4(col+(h1(fc+floor(time*24.)*(1.-still)*31.)-.5)/200.,1.);}`;
