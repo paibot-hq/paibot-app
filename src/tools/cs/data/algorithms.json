@@ -1,3 +1,1406 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "algorithms-001",
+      "item": "complexity",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "処理回数が次の式で表される4つの方法がある。件数 $n$ を十分に大きくしたとき、処理回数が最も少なくなるものはどれか。",
+      "choices": [
+        "$0.01n^2$ 回",
+        "$2^n$ 回",
+        "$500n$ 回",
+        "$20n \\log_2 n$ 回"
+      ],
+      "answerIndex": 2,
+      "explanation": "$n$ が十分に大きいときの大小は、係数ではなく伸び方で決まります。伸び方は $n$、$n \\log n$、$n^2$、$2^n$ の順に急なので、係数が500と大きくても $500n$ がいちばん少なくなります。$0.01n^2$ は $n$ が小さいうちは少なく済みますが、$n$ が 50,000 を超えると $500n$ を追い越します。",
+      "check": {
+        "expr": "label_of_least([[\"0.01n^2\", 0.01 * (10 ** 9) ** 2], [\"2^n\", 2 ** 1000], [\"500n\", 500 * 10 ** 9], [\"20n \\\\log_2 n\", 20 * 10 ** 9 * log2(10 ** 9)]])",
+        "values": [
+          "0.01n^2",
+          "2^n",
+          "500n",
+          "20n \\log_2 n"
+        ]
+      }
+    },
+    {
+      "id": "algorithms-002",
+      "item": "complexity",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "処理回数が $n^3$ に比例するプログラムがあり、$n = 100$ のとき 0.4 秒かかった。実行時間は処理回数に比例するものとすると、$n = 300$ のときの実行時間は何秒か。",
+      "choices": [
+        "1.2",
+        "3.6",
+        "4.8",
+        "10.8"
+      ],
+      "answerIndex": 3,
+      "explanation": "$n$ が3倍になると、処理回数は $3^3 = 27$ 倍になるので、$0.4 \\times 27 = 10.8$ 秒です。1.2 秒は $n$ に比例する場合、3.6 秒は $n^2$ に比例する場合の値です。",
+      "check": {
+        "expr": "0.4 * (300 / 100) ** 3",
+        "values": [
+          1.2,
+          3.6,
+          4.8,
+          10.8
+        ]
+      }
+    },
+    {
+      "id": "algorithms-003",
+      "item": "complexity",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 countSteps を countSteps(16) として呼び出したときの戻り値はどれか。",
+      "blocks": [
+        {
+          "code": "○整数型: countSteps(整数型: n)\n  整数型: count, i, j\n  count ← 0\n  for (i を 1 から n まで 1 ずつ増やす)\n    j ← n\n    while (j ≧ 1)\n      count ← count ＋ 1\n      j ← j ÷ 2 の商\n    endwhile\n  endfor\n  return count",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "64",
+        "80",
+        "136",
+        "256"
+      ],
+      "answerIndex": 1,
+      "explanation": "内側のくり返しでは j が 16、8、4、2、1 と変わり、0 になって終わるので、7行目は5回実行されます。外側は16回なので、$16 \\times 5 = 80$ です。j が 1 のときの1回を数え忘れると 64 になります。256 は、内側も16回まわると考えた値です。件数 $n$ に対する伸び方は $O(n \\log n)$ です。",
+      "check": {
+        "kind": "run",
+        "main": "countSteps(16) を出力する"
+      }
+    },
+    {
+      "id": "algorithms-004",
+      "item": "complexity",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "問い合わせに自動で答えるプログラムが、4つの答えの候補を決まった順に1つずつ調べ、当てはまるものが見つかったら終わる。1番目が当てはまる割合は 50％、2番目は 25％、3番目は 15％、4番目は 10％ で、必ずどれか1つだけが当てはまる。調べる候補の数について、最悪の場合と平均の組合せとして正しいものはどれか。",
+      "choices": [
+        "最悪 4 回、平均 1.85 回",
+        "最悪 4 回、平均 2.5 回",
+        "最悪 1 回、平均 1.85 回",
+        "最悪 1 回、平均 2.5 回"
+      ],
+      "answerIndex": 0,
+      "explanation": "最悪は4番目が当てはまる場合で、4回です。平均は、回数に割合を掛けて足すので、$1 \\times 0.5 + 2 \\times 0.25 + 3 \\times 0.15 + 4 \\times 0.1 = 1.85$ 回です。2.5 回は、4つがどれも同じ割合で当てはまるとしたときの平均です。",
+      "check": {
+        "expr": "worst_and_average([[1, 50], [2, 25], [3, 15], [4, 10]])",
+        "values": [
+          "最悪 4 回、平均 1.85 回",
+          "最悪 4 回、平均 2.5 回",
+          "最悪 1 回、平均 1.85 回",
+          "最悪 1 回、平均 2.5 回"
+        ]
+      }
+    },
+    {
+      "id": "algorithms-005",
+      "item": "complexity",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "1 から $n$ までの番号が書かれた $n$ 件のデータに、同じ番号が2度現れないかを調べる。方法Aはすべての2件の組を見比べ、方法Bは写しを並べ替えて隣どうしを見る。方法Cは番号ごとに1バイトの印を、方法Dは番号ごとに1ビットの印を持つ。それぞれの処理回数と追加のメモリが表のとおりであるとき、$n = 2{,}000{,}000$ のデータを、1秒以内かつ追加のメモリ 1,000,000 バイト以内で調べられるものはどれか。ここで、1秒間に $10^8$ 回の処理ができ、1バイトは8ビットとする。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "処理回数",
+              "追加のメモリ"
+            ],
+            [
+              "方法A",
+              "$\\frac{n(n-1)}{2}$",
+              "12 バイト"
+            ],
+            [
+              "方法B",
+              "$n \\log_2 n + n$",
+              "$4n$ バイト"
+            ],
+            [
+              "方法C",
+              "$2n$",
+              "$n$ バイト"
+            ],
+            [
+              "方法D",
+              "$6n$",
+              "$n$ ビット"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "方法A",
+        "方法B",
+        "方法C",
+        "方法D"
+      ],
+      "answerIndex": 3,
+      "explanation": "1秒でできるのは $10^8$ 回です。方法Dは $6n = 1.2 \\times 10^7$ 回で、メモリは $2{,}000{,}000 \\div 8 = 250{,}000$ バイトなので、両方の条件に収まります。方法Aは約 $2 \\times 10^{12}$ 回で時間が足りません。方法Bは 8,000,000 バイト、方法Cは 2,000,000 バイトで、時間は足りてもメモリが足りません。",
+      "check": {
+        "expr": "method_that_fits([[\"方法A\", 2000000 * 1999999 / 2, 12], [\"方法B\", 2000000 * log2(2000000) + 2000000, 4 * 2000000], [\"方法C\", 2 * 2000000, 2000000], [\"方法D\", 6 * 2000000, 2000000 / 8]], 10 ** 8, 1000000)"
+      }
+    },
+    {
+      "id": "algorithms-006",
+      "item": "searching",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "2分探索を使う前提として、必ず満たされていなければならない条件はどれか。",
+      "choices": [
+        "要素の数が2のべき乗である",
+        "要素が決まった順に整列している",
+        "同じ値の要素が1つもない",
+        "探す値が必ず含まれている"
+      ],
+      "answerIndex": 1,
+      "explanation": "2分探索は、中央の要素との大小で「片側には無い」と判断して範囲を捨てます。この判断は、要素が整列しているときだけ正しくなります。要素の数はいくつでもよく、同じ値があっても、探す値が無くても動きます（無ければ範囲が空になって終わります）。"
+    },
+    {
+      "id": "algorithms-007",
+      "item": "searching",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "整列済みの 1,000 件のデータを2分探索で探す。中央の要素と比べることを1回と数えるとき、比較回数は最大で何回か。",
+      "choices": [
+        "9",
+        "10",
+        "500",
+        "1000"
+      ],
+      "answerIndex": 1,
+      "explanation": "最大の比較回数は $\\lfloor \\log_2 n \\rfloor + 1$ です。$2^9 = 512$、$2^{10} = 1024$ なので $\\lfloor \\log_2 1000 \\rfloor = 9$、1を足して10回です。$n/2$ の500回や $n$ の1000回は、候補を毎回半分に減らすことを使っていない数え方です。",
+      "check": {
+        "expr": "floor(log2(1000)) + 1",
+        "values": [
+          9,
+          10,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "algorithms-008",
+      "item": "searching",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 binarySearch を binarySearch({4, 9, 15, 22, 30, 41, 58, 63}, 41) として呼び出した。6行目で mid に代入される値を、順に並べたものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: binarySearch(整数型の配列: data, 整数型: target)\n  整数型: low, high, mid\n  low ← 1\n  high ← dataの要素数\n  while (low ≦ high)\n    mid ← (low ＋ high) ÷ 2 の商\n    if (data[mid] ＝ target)\n      return mid\n    elseif (data[mid] ＜ target)\n      low ← mid ＋ 1\n    else\n      high ← mid － 1\n    endif\n  endwhile\n  return －1  // 見つからない",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "4, 6",
+        "5, 7, 6",
+        "4, 7, 6",
+        "4, 5, 6"
+      ],
+      "answerIndex": 0,
+      "explanation": "最初は low = 1、high = 8 なので mid は $9 \\div 2$ の商で 4 です。4番目の 22 は 41 より小さいので low が 5 になり、mid は $(5 + 8) \\div 2$ の商で 6 です。6番目は 41 なので、ここで見つかります。切り上げで計算すると 5 から始まる並びになり、プログラムの動きと合いません。",
+      "check": {
+        "kind": "run",
+        "code": "○整数型: binarySearch(整数型の配列: data, 整数型: target)\n  整数型: low, high, mid\n  low ← 1\n  high ← dataの要素数\n  while (low ≦ high)\n    mid ← (low ＋ high) ÷ 2 の商\n    mid を出力する\n    if (data[mid] ＝ target)\n      return mid\n    elseif (data[mid] ＜ target)\n      low ← mid ＋ 1\n    else\n      high ← mid － 1\n    endif\n  endwhile\n  return －1  // 見つからない",
+        "main": "整数型: r ← binarySearch({4, 9, 15, 22, 30, 41, 58, 63}, 41)"
+      }
+    },
+    {
+      "id": "algorithms-009",
+      "item": "searching",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数は、昇順に整列された配列 data から target を2分探索で探し、見つかった要素番号を返す。見つからなければ －1 を返す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: binarySearch(整数型の配列: data, 整数型: target)\n  整数型: low, high, mid\n  low ← 1\n  high ← dataの要素数\n  while (low ≦ high)\n    mid ← (low ＋ high) ÷ 2 の商\n    if (data[mid] ＝ target)\n      return mid\n    elseif (data[mid] ＜ target)\n      ［ a ］\n    else\n      ［ b ］\n    endif\n  endwhile\n  return －1  // 見つからない",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：low ← mid、b：high ← mid",
+        "a：low ← mid ＋ 1、b：high ← mid － 1",
+        "a：high ← mid － 1、b：low ← mid ＋ 1",
+        "a：low ← mid ＋ 1、b：low ← mid － 1"
+      ],
+      "answerIndex": 1,
+      "explanation": "9行目の条件が成り立つのは、中央の値が目当てより小さいときです。目当ては右側にあるので low を mid の1つ右へ動かし、そうでなければ high を1つ左へ動かします。low ← mid では中央の要素が範囲に残り、くり返しが終わらなくなることがあります。a と b を逆にすると、目当てのある側を捨ててしまいます。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "low ← mid",
+            "b": "high ← mid"
+          },
+          {
+            "a": "low ← mid ＋ 1",
+            "b": "high ← mid － 1"
+          },
+          {
+            "a": "high ← mid － 1",
+            "b": "low ← mid ＋ 1"
+          },
+          {
+            "a": "low ← mid ＋ 1",
+            "b": "low ← mid － 1"
+          }
+        ],
+        "tests": [
+          {
+            "main": "binarySearch({1, 3, 5, 7, 9}, 9) を出力する",
+            "out": "5"
+          },
+          {
+            "main": "binarySearch({1, 3, 5, 7, 9}, 1) を出力する",
+            "out": "1"
+          },
+          {
+            "main": "binarySearch({1, 3, 5, 7}, 6) を出力する",
+            "out": "-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithms-010",
+      "item": "searching",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "整列していない 1,024 件のデータに対し、異なる値の探索を $m$ 回行う。方法Aは毎回線形探索をし、1回の探索で平均 512 回比べる。方法Bは最初に1度だけ整列し（比較 10,240 回）、その後は毎回2分探索をし、1回の探索で 10 回比べるとする。比較回数の合計で、方法Bが方法Aより少なくなる最小の $m$ はどれか。",
+      "choices": [
+        "11",
+        "20",
+        "21",
+        "512"
+      ],
+      "answerIndex": 2,
+      "explanation": "方法Aは $512m$ 回、方法Bは $10240 + 10m$ 回です。$512m > 10240 + 10m$ を解くと $502m > 10240$、$m > 20.39\\ldots$ なので、最小の $m$ は 21 です。20 では方法Aが 10,240 回、方法Bが 10,440 回で、まだ方法Aのほうが少なくなります。探す回数が多いほど、最初に整列する手間を取り返せます。",
+      "check": {
+        "expr": "floor(10240 / (512 - 10)) + 1",
+        "values": [
+          11,
+          20,
+          21,
+          512
+        ]
+      }
+    },
+    {
+      "id": "algorithms-011",
+      "item": "sorting",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "テストを受けた6人の表がある。表は受験番号の小さい順に並んでいる。これを、安定な整列で点数の高い順に並べ替えたときの氏名の並びはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "受験番号",
+              "氏名",
+              "点数"
+            ],
+            [
+              "101",
+              "原",
+              "70"
+            ],
+            [
+              "102",
+              "森",
+              "85"
+            ],
+            [
+              "103",
+              "林",
+              "70"
+            ],
+            [
+              "104",
+              "谷",
+              "90"
+            ],
+            [
+              "105",
+              "関",
+              "85"
+            ],
+            [
+              "106",
+              "堀",
+              "70"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "谷、関、森、堀、林、原",
+        "谷、森、関、林、原、堀",
+        "谷、森、関、原、林、堀",
+        "原、林、堀、森、関、谷"
+      ],
+      "answerIndex": 2,
+      "explanation": "安定な整列では、同じ点数の人どうしの前後がもとのまま保たれます。90点の谷、85点の森と関（受験番号順）、70点の原と林と堀（受験番号順）の順です。同じ点数の中の順番が1か所でも入れ替わった並びは、点数の順としては正しくても、安定な整列の結果ではありません。原から始まる並びは、点数の低い順です。",
+      "check": {
+        "expr": "names_by_score([[\"原\", 70], [\"森\", 85], [\"林\", 70], [\"谷\", 90], [\"関\", 85], [\"堀\", 70]])"
+      }
+    },
+    {
+      "id": "algorithms-012",
+      "item": "sorting",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の挿入ソートに、すでに昇順に並んでいる、値がすべて異なる15個の要素を渡した。6行目の「a[j] ＞ x」という比較は、全部で何回行われるか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○insertionSort(整数型の配列: a)\n  整数型: i, j, x\n  for (i を 2 から aの要素数 まで 1 ずつ増やす)\n    x ← a[i]\n    j ← i － 1\n    while ((j ≧ 1) and (a[j] ＞ x))\n      a[j ＋ 1] ← a[j]\n      j ← j － 1\n    endwhile\n    a[j ＋ 1] ← x\n  endfor",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "14",
+        "15",
+        "105",
+        "210"
+      ],
+      "answerIndex": 0,
+      "explanation": "外側のくり返しは i が 2 から 15 までの14回です。昇順に並んでいれば、どの回も左どなりの値が x 以下なので、1回比べただけで内側のくり返しが終わります。合計は14回です。105回は $\\frac{15 \\times 14}{2}$ で、逆順に並んでいたときの回数です。",
+      "check": {
+        "kind": "run",
+        "calls": "gt",
+        "code": "○insertionSort(整数型の配列: a)\n  整数型: i, j, x\n  for (i を 2 から aの要素数 まで 1 ずつ増やす)\n    x ← a[i]\n    j ← i － 1\n    while ((j ≧ 1) and gt(a[j], x))\n      a[j ＋ 1] ← a[j]\n      j ← j － 1\n    endwhile\n    a[j ＋ 1] ← x\n  endfor\n\n○論理型: gt(整数型: x, 整数型: y)\n  return x ＞ y",
+        "main": "insertionSort({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15})"
+      }
+    },
+    {
+      "id": "algorithms-013",
+      "item": "sorting",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "配列 a を {7, 2, 9, 4, 1, 5} として、次の bubbleSort(a) を呼び出した。i が 5 のときの内側のくり返しが終わった時点の、a の要素の並びはどれか。ここで、配列の要素番号は1から始まり、swap(a, x, y) は a[x] と a[y] の値を入れ替える。",
+      "blocks": [
+        {
+          "code": "○bubbleSort(整数型の配列: a)\n  整数型: i, j\n  for (i を aの要素数 から 2 まで 1 ずつ減らす)\n    for (j を 1 から i － 1 まで 1 ずつ増やす)\n      if (a[j] ＞ a[j ＋ 1])\n        swap(a, j, j ＋ 1)\n      endif\n    endfor\n  endfor",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "2, 7, 4, 1, 5, 9",
+        "2, 4, 1, 5, 7, 9",
+        "2, 1, 4, 5, 7, 9",
+        "1, 2, 9, 4, 7, 5"
+      ],
+      "answerIndex": 1,
+      "explanation": "i は 6 から始まるので、i が 5 の回は2回目です。1回目で 9 が右端に着いて 2, 7, 4, 1, 5, 9 になり、2回目で 7 が右から2番目に着いて 2, 4, 1, 5, 7, 9 になります。2, 1, 4, 5, 7, 9 は、もう1回進めて i が 4 の回まで終えた並びです。1, 2, 9, 4, 7, 5 は、最小の値を選んで前に置く選択ソートの途中の並びです。",
+      "check": {
+        "kind": "run",
+        "code": "○bubbleSort(整数型の配列: a)\n  整数型: i, j\n  for (i を aの要素数 から 2 まで 1 ずつ減らす)\n    for (j を 1 から i － 1 まで 1 ずつ増やす)\n      if (a[j] ＞ a[j ＋ 1])\n        swap(a, j, j ＋ 1)\n      endif\n    endfor\n    if (i ＝ 5)\n      a を出力する\n    endif\n  endfor\n\n○swap(整数型の配列: a, 整数型: x, 整数型: y)\n  整数型: tmp ← a[x]\n  a[x] ← a[y]\n  a[y] ← tmp",
+        "main": "bubbleSort({7, 2, 9, 4, 1, 5})"
+      }
+    },
+    {
+      "id": "algorithms-014",
+      "item": "sorting",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 mergeDown は、降順（大きい順）に整列された2つの配列 p、q を併合し、降順に整列された1つの配列を返す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型の配列: mergeDown(整数型の配列: p, 整数型の配列: q)\n  整数型の配列: c ← {}\n  整数型: i ← 1, j ← 1\n  while ((i ≦ pの要素数) ［ a ］ (j ≦ qの要素数))\n    if (p[i] ［ b ］ q[j])\n      cの末尾に p[i] を追加する\n      i ← i ＋ 1\n    else\n      cの末尾に q[j] を追加する\n      j ← j ＋ 1\n    endif\n  endwhile\n  while (i ≦ pの要素数)\n    cの末尾に p[i] を追加する\n    i ← i ＋ 1\n  endwhile\n  while (j ≦ qの要素数)\n    cの末尾に q[j] を追加する\n    j ← j ＋ 1\n  endwhile\n  return c",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：or、b：≧",
+        "a：and、b：≦",
+        "a：or、b：≦",
+        "a：and、b：≧"
+      ],
+      "answerIndex": 3,
+      "explanation": "5行目で両方の先頭を比べるには、p にも q にも要素が残っている必要があるので、4行目は and です。or にすると、片方を使い切ったあとに、要素数を超えた位置を読んでしまいます。降順にするには大きいほうを先に取るので、p の先頭が q の先頭以上のときに p から取る「≧」が正しく、「≦」では小さい値が先に出てしまいます。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "or",
+            "b": "≧"
+          },
+          {
+            "a": "and",
+            "b": "≦"
+          },
+          {
+            "a": "or",
+            "b": "≦"
+          },
+          {
+            "a": "and",
+            "b": "≧"
+          }
+        ],
+        "tests": [
+          {
+            "main": "mergeDown({9, 6, 2}, {8, 7, 3, 1}) を出力する",
+            "out": "{9, 8, 7, 6, 3, 2, 1}"
+          },
+          {
+            "main": "mergeDown({4}, {5, 5}) を出力する",
+            "out": "{5, 5, 4}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithms-015",
+      "item": "sorting",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のクイックソートを quickSort(a, 1, 7) として呼び出す。a の並びが次の4つのどれかであるとき、partition の4行目の比較「a[i] ＜ pivot」が行われる回数の合計が最も少なくなるものはどれか。ここで、配列の要素番号は1から始まり、swap(a, x, y) は a[x] と a[y] の値を入れ替える。",
+      "blocks": [
+        {
+          "code": "○整数型: partition(整数型の配列: a, 整数型: left, 整数型: right)\n  整数型: pivot ← a[left], m ← left, i\n  for (i を left ＋ 1 から right まで 1 ずつ増やす)\n    if (a[i] ＜ pivot)\n      m ← m ＋ 1\n      swap(a, m, i)\n    endif\n  endfor\n  swap(a, left, m)\n  return m  // 基準の位置",
+          "lang": "pseudo"
+        },
+        {
+          "code": "○quickSort(整数型の配列: a, 整数型: left, 整数型: right)\n  整数型: m\n  if (left ＜ right)\n    m ← partition(a, left, right)\n    quickSort(a, left, m － 1)\n    quickSort(a, m ＋ 1, right)\n  endif",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "4, 1, 3, 2, 6, 5, 7",
+        "1, 2, 3, 4, 5, 6, 7",
+        "4, 2, 1, 3, 6, 5, 7",
+        "7, 6, 5, 4, 3, 2, 1"
+      ],
+      "answerIndex": 0,
+      "explanation": "範囲に $k$ 個あると比較は $k-1$ 回なので、いつも左右が同じ数に分かれるときに最も少なくなります。4, 1, 3, 2, 6, 5, 7 は、最初の分割の終わりで 4 と 2 が入れ替わり 2, 1, 3, 4, 6, 5, 7 となります。左右の基準が 2 と 6 になり、合計は $6 + 2 + 2 = 10$ 回です。4, 2, 1, 3, 6, 5, 7 は、最初の分割のあとの左側が 3, 2, 1 となってかたより、11回かかります。整列済みと逆順は、どちらも 21 回です。",
+      "check": {
+        "expr": "quick_fewest([[4, 1, 3, 2, 6, 5, 7], [1, 2, 3, 4, 5, 6, 7], [4, 2, 1, 3, 6, 5, 7], [7, 6, 5, 4, 3, 2, 1]])"
+      }
+    },
+    {
+      "id": "algorithms-016",
+      "item": "recursion",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数 f を呼び出したとき、再帰呼出しがいつまでも基底条件にたどり着かないものはどれか。",
+      "blocks": [
+        {
+          "code": "○整数型: f(整数型: n)\n  if (n ＝ 0)\n    return 0\n  endif\n  return 1 ＋ f(n － 3)",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "f(6)",
+        "f(8)",
+        "f(9)",
+        "f(12)"
+      ],
+      "answerIndex": 1,
+      "explanation": "引数は1回の呼び出しごとに3ずつ減り、ちょうど 0 になったときだけ止まります。8 から始めると 5、2、－1 と 0 を飛び越えて、そのまま離れていきます。6、9、12 は3の倍数なので、必ず 0 にたどり着きます。基底条件が書いてあることと、そこに到達することは別の話です。",
+      "check": {
+        "expr": "the_endless_call([6, 8, 9, 12], 3)"
+      }
+    },
+    {
+      "id": "algorithms-017",
+      "item": "recursion",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数 g を g(7) として呼び出したときの戻り値はどれか。",
+      "blocks": [
+        {
+          "code": "○整数型: g(整数型: n)\n  if (n ≦ 1)\n    return 1\n  endif\n  return n × g(n － 2)",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "35",
+        "5040",
+        "16",
+        "105"
+      ],
+      "answerIndex": 3,
+      "explanation": "$g(7) = 7 \\times g(5) = 7 \\times 5 \\times g(3) = 7 \\times 5 \\times 3 \\times g(1)$ で、$g(1) = 1$ なので 105 です。5040 は1ずつ減らして掛けた $7!$ の値、16 は掛け算を足し算と取り違えた値、35 は $7 \\times 5$ で止めた値です。",
+      "check": {
+        "kind": "run",
+        "main": "g(7) を出力する"
+      }
+    },
+    {
+      "id": "algorithms-018",
+      "item": "recursion",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の手続 visit を visit(3) として呼び出したとき、出力される数の順番はどれか。",
+      "blocks": [
+        {
+          "code": "○visit(整数型: n)\n  if (n ≧ 1)\n    visit(n － 1)\n    n を出力する\n    visit(n － 2)\n  endif",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "1, 2, 3, 1",
+        "3, 2, 1, 1",
+        "1, 2, 1, 3",
+        "1, 3, 2, 1"
+      ],
+      "answerIndex": 0,
+      "explanation": "visit(3) は、まず visit(2) をすべて終わらせます。visit(2) は visit(1) が 1 を出力したあとに 2 を出力し、visit(0) は何も出力しません。続いて 3 を出力し、最後に visit(1) が 1 を出力するので、1, 2, 3, 1 です。3, 2, 1, 1 は出力を2つの呼び出しより前に、1, 2, 1, 3 は後に置いた場合の順番です。",
+      "check": {
+        "kind": "run",
+        "main": "visit(3)"
+      }
+    },
+    {
+      "id": "algorithms-019",
+      "item": "recursion",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "手続 carry は、ハノイの塔で、棒 x にある n 枚（n は1以上）の円盤を棒 y へ移す最短の手順を、1手ずつ「移す前の棒→移した後の棒」の形で出力する。z は残りの1本の棒である。空欄 a、b に入れる組合せとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "○carry(整数型: n, 文字列型: x, 文字列型: y, 文字列型: z)\n  if (n ＝ 1)\n    x ＋ \"→\" ＋ y を出力する\n  else\n    carry(n － 1, ［ a ］)\n    x ＋ \"→\" ＋ y を出力する\n    carry(n － 1, ［ b ］)\n  endif",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：x, y, z、b：y, z, x",
+        "a：x, z, y、b：y, z, x",
+        "a：x, z, y、b：z, y, x",
+        "a：z, y, x、b：x, z, y"
+      ],
+      "answerIndex": 2,
+      "explanation": "6行目で、いちばん大きい円盤を x から y へ動かします。そのためには、先に上の n － 1 枚を x から z へどけておく必要があるので、a は「x, z, y」です。動かしたあとは、z に置いた n － 1 枚を y へ載せるので、b は「z, y, x」です。どちらも、最初の2つが移す前の棒と移した後の棒、3つ目が残りの棒になります。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "x, y, z",
+            "b": "y, z, x"
+          },
+          {
+            "a": "x, z, y",
+            "b": "y, z, x"
+          },
+          {
+            "a": "x, z, y",
+            "b": "z, y, x"
+          },
+          {
+            "a": "z, y, x",
+            "b": "x, z, y"
+          }
+        ],
+        "tests": [
+          {
+            "main": "carry(2, \"P\", \"Q\", \"R\")",
+            "out": "P→R, P→Q, R→Q"
+          },
+          {
+            "main": "carry(3, \"P\", \"Q\", \"R\")",
+            "out": "P→Q, P→R, Q→R, P→Q, R→P, R→Q, P→Q"
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithms-020",
+      "item": "recursion",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数 ways を ways(8) として呼び出す。最初の1回を含めて、ways は全部で何回呼び出されるか。",
+      "blocks": [
+        {
+          "code": "○整数型: ways(整数型: n)\n  if (n ≦ 2)\n    return 1\n  endif\n  return ways(n － 1) ＋ ways(n － 3)",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "13",
+        "17",
+        "25",
+        "41"
+      ],
+      "answerIndex": 2,
+      "explanation": "ways(n) の呼び出しの総数を $C_n$ とすると、$n \\le 2$ では 1、それより大きければ $C_n = 1 + C_{n-1} + C_{n-3}$ です。$C_3 = 3$、$C_4 = 5$、$C_5 = 7$、$C_6 = 11$、$C_7 = 17$、$C_8 = 1 + 17 + 7 = 25$ となります。13 は ways(8) の戻り値で、呼び出しの回数ではありません。17 は、ways(7) までの回数です。",
+      "check": {
+        "kind": "run",
+        "calls": "ways",
+        "main": "ways(8)"
+      }
+    },
+    {
+      "id": "algorithms-021",
+      "item": "strings",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "テキストからパターンを探す BM 法の考え方を、素朴法と比べて説明したものとして、適切なものはどれか。",
+      "choices": [
+        "パターンの先頭の文字だけをテキストと比べ、残りの文字は比べずに一致とみなすので速い",
+        "テキストの文字を先に文字コードの順に整列しておき、2分探索でパターンの位置を絞り込む",
+        "パターンの右端から比べ、テキスト側の文字によっては2文字以上まとめて右へずらす",
+        "パターンの左端から比べ、一致しないときは1文字ずつ左へ戻りながらテキストを調べ直す"
+      ],
+      "answerIndex": 2,
+      "explanation": "BM 法は、パターンの右端の文字から左へ比べます。一致しないと分かったときは、テキスト側の文字を手がかりにします。たとえば右端に重なった文字がパターンのどこにも無ければ、パターンの長さ分をまとめてずらせます。テキストを整列すると文字の並び順が壊れ、もとの位置を探せなくなります。先頭だけの比較では、残りの文字が一致するとは言えません。"
+    },
+    {
+      "id": "algorithms-022",
+      "item": "strings",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "テキスト「XXYXXXYZ」からパターン「XXYZ」を素朴法で探す。パターンをテキストの左端から1文字ずつずらし、各位置では左から順に比べて、違う文字があればその位置での比較をやめる。最初に見つかるまでに、文字と文字を比べる回数は何回か。",
+      "choices": [
+        "5",
+        "8",
+        "14",
+        "20"
+      ],
+      "answerIndex": 2,
+      "explanation": "左端を1文字目に置くと X、X、Y が一致し、4文字目で違うので4回です。2文字目では2回、3文字目では1回、4文字目では3回比べ、5文字目で4文字すべてが一致するので4回です。合計は $4 + 2 + 1 + 3 + 4 = 14$ 回になります。5はパターンを置いた場所の数、20はどの場所でも4回比べた場合の数で、途中でやめることを数えていません。",
+      "check": {
+        "expr": "naive_compares(\"XXYXXXYZ\", \"XXYZ\")",
+        "values": [
+          5,
+          8,
+          14,
+          20
+        ]
+      }
+    },
+    {
+      "id": "algorithms-023",
+      "item": "strings",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "テキスト「MISSISSIPPIRIVER」の文字を1文字ずつ入れた配列を t、パターン「SIPPI」の文字を1文字ずつ入れた配列を p として、bmMatch(t, p) を呼び出す。16行目を実行するたびの i の値を、順に並べたものはどれか。ここで、配列の要素番号は1から始まる。and は、左の条件が成り立たないとき右の条件を調べない。",
+      "blocks": [
+        {
+          "code": "○整数型: shift(文字型の配列: p, 文字型: c)\n  整数型: m ← pの要素数\n  整数型: k\n  for (k を m － 1 から 1 まで 1 ずつ減らす)\n    if (p[k] ＝ c)\n      return m － k\n    endif\n  endfor\n  return m  // パターンの右端より前に c は無い\n\n○整数型: bmMatch(文字型の配列: t, 文字型の配列: p)\n  整数型: m ← pの要素数\n  整数型: i ← m  // パターンの右端の位置\n  整数型: j\n  while (i ≦ tの要素数)\n    j ← 0\n    while (j ＜ m and t[i － j] ＝ p[m － j])\n      j ← j ＋ 1\n    endwhile\n    if (j ＝ m)\n      return i － m ＋ 1  // パターンの左端の位置\n    endif\n    i ← i ＋ shift(p, t[i])\n  endwhile\n  return －1  // 見つからない",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "5, 8, 11",
+        "5, 10, 11",
+        "5, 8, 13",
+        "5, 6, 8, 11"
+      ],
+      "answerIndex": 0,
+      "explanation": "最初の右端は5文字目の I です。I どうしは一致しますが、その左が S と P で違います。右端を除いたパターンの中の I は2番目なので、幅は $5 - 2 = 3$ で、右端は8になります。8文字目も I で、その左が違うので、また3ずらして11です。ここで5文字すべてが一致します。右端の I も数に入れたり、I がパターンに無いとみなして5ずらしたりすると、ほかの並びになります。",
+      "check": {
+        "kind": "run",
+        "code": "○整数型: shift(文字型の配列: p, 文字型: c)\n  整数型: m ← pの要素数\n  整数型: k\n  for (k を m － 1 から 1 まで 1 ずつ減らす)\n    if (p[k] ＝ c)\n      return m － k\n    endif\n  endfor\n  return m  // パターンの右端より前に c は無い\n\n○整数型: bmMatch(文字型の配列: t, 文字型の配列: p)\n  整数型: m ← pの要素数\n  整数型: i ← m  // パターンの右端の位置\n  整数型: j\n  while (i ≦ tの要素数)\n    i を出力する\n    j ← 0\n    while (j ＜ m and t[i － j] ＝ p[m － j])\n      j ← j ＋ 1\n    endwhile\n    if (j ＝ m)\n      return i － m ＋ 1  // パターンの左端の位置\n    endif\n    i ← i ＋ shift(p, t[i])\n  endwhile\n  return －1  // 見つからない\n",
+        "main": "整数型: r ← bmMatch(\"MISSISSIPPIRIVER\", \"SIPPI\")"
+      }
+    },
+    {
+      "id": "algorithms-024",
+      "item": "strings",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "a から e までの5種類の文字だけを使う文字列を、a を1、b を2、…、e を5とした番号の配列で表す。関数 sameLetters は、文字列 s を並べ替えて文字列 t を作れるなら true、作れないなら false を返す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○論理型: sameLetters(整数型の配列: s, 整数型の配列: t)\n  整数型の配列: count ← {0, 0, 0, 0, 0}\n  整数型: i\n  if (sの要素数 ≠ tの要素数)\n    return false\n  endif\n  for (i を 1 から sの要素数 まで 1 ずつ増やす)\n    ［ a ］\n    ［ b ］\n  endfor\n  for (i を 1 から 5 まで 1 ずつ増やす)\n    if (count[i] ≠ 0)\n      return false\n    endif\n  endfor\n  return true",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：count[s[i]] ← count[s[i]] ＋ 1、b：count[t[i]] ← count[t[i]] ＋ 1",
+        "a：count[i] ← count[i] ＋ s[i]、b：count[i] ← count[i] － t[i]",
+        "a：count[s[i]] ← count[s[i]] ＋ 1、b：count[i] ← count[i] － 1",
+        "a：count[s[i]] ← count[s[i]] ＋ 1、b：count[t[i]] ← count[t[i]] － 1"
+      ],
+      "answerIndex": 3,
+      "explanation": "s に出てくる文字の箱を1増やし、t に出てくる文字の箱を1減らせば、同じ文字を同じ個数だけ使っているときに限り、すべての箱が0に戻ります。どちらも増やすと、同じ文字列どうしでも0になりません。count[i] を使うと「どの文字か」ではなく「何番目か」の箱を変えてしまい、並び順が違うだけで false になります。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "count[s[i]] ← count[s[i]] ＋ 1",
+            "b": "count[t[i]] ← count[t[i]] ＋ 1"
+          },
+          {
+            "a": "count[i] ← count[i] ＋ s[i]",
+            "b": "count[i] ← count[i] － t[i]"
+          },
+          {
+            "a": "count[s[i]] ← count[s[i]] ＋ 1",
+            "b": "count[i] ← count[i] － 1"
+          },
+          {
+            "a": "count[s[i]] ← count[s[i]] ＋ 1",
+            "b": "count[t[i]] ← count[t[i]] － 1"
+          }
+        ],
+        "tests": [
+          {
+            "main": "sameLetters({1, 2, 3}, {3, 1, 2}) を出力する",
+            "out": "true"
+          },
+          {
+            "main": "sameLetters({1, 1, 2}, {1, 2, 2}) を出力する",
+            "out": "false"
+          },
+          {
+            "main": "sameLetters({5, 4, 5, 1}, {1, 5, 4, 5}) を出力する",
+            "out": "true"
+          },
+          {
+            "main": "sameLetters({1, 4}, {2, 3}) を出力する",
+            "out": "false"
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithms-025",
+      "item": "strings",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "A だけが12文字続くテキストから、4文字のパターンを左から順に探し、1つ見つかったらそこで終える。パターンを右端から左へ比べ、一致しないと分かったら、右端に重なったテキストの文字だけでずらす幅を決める。幅は、右端を除いたパターンの中にその文字があれば、そのうち最も右のものが重なるまで、無ければ4とする。文字と文字を比べる回数が最も多くなるパターンはどれか。",
+      "choices": [
+        "「AAAA」",
+        "「AAAB」",
+        "「CDEF」",
+        "「BAAA」"
+      ],
+      "answerIndex": 3,
+      "explanation": "「BAAA」は、毎回 A、A、A と3文字一致したあと左端で違うと分かり、しかも幅は1なので、9か所で4回ずつの36回です。「AAAB」は幅が1でも、右端の B で1回目に違うと分かるので9回で済みます。「CDEF」は1回比べるごとに4文字進むので3回、「AAAA」は最初の場所で一致して終わるので4回です。",
+      "check": {
+        "expr": "bm_most_compares(\"AAAAAAAAAAAA\", [\"AAAA\", \"AAAB\", \"CDEF\", \"BAAA\"])",
+        "values": [
+          "AAAA",
+          "AAAB",
+          "CDEF",
+          "BAAA"
+        ]
+      }
+    },
+    {
+      "id": "algorithms-026",
+      "item": "design",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "1円、9円、12円の3種類の硬貨が十分な枚数ずつある。18円を払うとき、金額の大きい硬貨からできるだけ多く出していく貪欲法で払う枚数は、最も少ない枚数より何枚多いか。",
+      "choices": [
+        "2",
+        "5",
+        "6",
+        "7"
+      ],
+      "answerIndex": 1,
+      "explanation": "貪欲法では、12円を1枚出したあと残りの6円に9円は使えず、1円が6枚要るので、合わせて7枚です。9円を2枚使えば2枚で払えるので、差は $7 - 2 = 5$ 枚です。7は貪欲法の枚数、2は最少の枚数そのものです。",
+      "check": {
+        "expr": "greedy_coins([1, 9, 12], 18) - min_coins([1, 9, 12], 18)",
+        "values": [
+          2,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "id": "algorithms-027",
+      "item": "design",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の手順のうち、バックトラックの考え方を使っているものはどれか。",
+      "choices": [
+        "宝石を重さあたりの値段が高い順に並べ、袋に入る限り上から順に入れていき、一度入れたものは出さない",
+        "整列済みの名簿の中央を見て、探す名前がある側の半分だけを残し、同じことをくり返して1人に絞る",
+        "1段目、2段目と階段の上り方の数を表に書き、上の段の数を、すぐ下の2段の数を足して順に求める",
+        "数独の空きマスに小さい数から順に入れていき、入る数が無くなったら、直前のマスに戻って次の数を試す"
+      ],
+      "answerIndex": 3,
+      "explanation": "バックトラックは、選択を1つずつ進め、条件に合わなくなったら直前の選択に戻って別の候補を試す方法です。宝石の手順は、その場の最善を選んで取り消さない貪欲法です。名簿の手順は、範囲を半分に分けて小さい問題にする分割統治の考え方、階段の手順は、小さい問題の答えを表に記録して使う動的計画法です。"
+    },
+    {
+      "id": "algorithms-028",
+      "item": "design",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数 power を power(3, 22) として呼び出したとき、演算子「×」による掛け算は全部で何回行われるか。",
+      "blocks": [
+        {
+          "code": "○整数型: power(整数型: x, 整数型: n)  // n は1以上\n  整数型: half\n  if (n ＝ 1)\n    return x\n  endif\n  half ← power(x, n ÷ 2 の商)\n  if (n mod 2 ＝ 0)\n    return half × half\n  else\n    return half × half × x\n  endif",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "21"
+      ],
+      "answerIndex": 2,
+      "explanation": "n は 22、11、5、2、1 と変わります。22 と 2 では偶数なので1回ずつ、11 と 5 では奇数なので2回ずつ掛け、n が1のときは掛けません。合計は $1 + 2 + 2 + 1 = 6$ 回です。4は半分にする回数、5は power が呼び出される回数、21は3を1つずつ掛けていく場合の回数です。",
+      "check": {
+        "kind": "run",
+        "code": "大域: 整数型: count ← 0\n\n○整数型: power(整数型: x, 整数型: n)\n  整数型: half\n  if (n ＝ 1)\n    return x\n  endif\n  half ← power(x, n ÷ 2 の商)\n  if (n mod 2 ＝ 0)\n    count ← count ＋ 1\n    return half × half\n  else\n    count ← count ＋ 2\n    return half × half × x\n  endif\n",
+        "main": "整数型: r ← power(3, 22)\ncount を出力する"
+      }
+    },
+    {
+      "id": "algorithms-029",
+      "item": "design",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "1つの会議室に、互いに重ならないように、できるだけ多くの予定を入れたい。配列 s と e には、i 番目の予定の開始時刻と終了時刻（どちらも1以上の整数）が、終了時刻の早い順に入っている。ある予定の終了時刻と次の予定の開始時刻は、同じでもよい。入れられる予定の最大の件数を返す関数 maxMeetings の空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: maxMeetings(整数型の配列: s, 整数型の配列: e)\n  整数型: count ← 0\n  整数型: last ← 0  // 最後に選んだ予定の終了時刻\n  整数型: i\n  for (i を 1 から sの要素数 まで 1 ずつ増やす)\n    if (［ a ］)\n      count ← count ＋ 1\n      ［ b ］\n    endif\n  endfor\n  return count",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：s[i] ≧ last、b：last ← e[i]",
+        "a：s[i] ≧ last、b：last ← s[i]",
+        "a：e[i] ≧ last、b：last ← e[i]",
+        "a：s[i] ＞ last、b：last ← e[i]"
+      ],
+      "answerIndex": 0,
+      "explanation": "早く終わる順に見て、開始時刻が、最後に選んだ予定の終了時刻以後なら選びます。選んだら、last をその予定の終了時刻に変えます。「＞」では、終了と同時に始まる予定を入れられません。last に開始時刻を入れたり、終了時刻 e[i] を last と比べたりすると、重なっている予定まで数えてしまいます。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "s[i] ≧ last",
+            "b": "last ← e[i]"
+          },
+          {
+            "a": "s[i] ≧ last",
+            "b": "last ← s[i]"
+          },
+          {
+            "a": "e[i] ≧ last",
+            "b": "last ← e[i]"
+          },
+          {
+            "a": "s[i] ＞ last",
+            "b": "last ← e[i]"
+          }
+        ],
+        "tests": [
+          {
+            "main": "maxMeetings({1, 2, 3, 4}, {3, 4, 5, 8}) を出力する",
+            "out": "2"
+          },
+          {
+            "main": "maxMeetings({2, 1, 5, 6, 8}, {4, 5, 8, 9, 10}) を出力する",
+            "out": "3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithms-030",
+      "item": "design",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "0-1ナップサック問題（どの品物も1個しか入れられない）を解くつもりで次の関数 pack を書いたが、8行目のくり返しの向きが正しくない。重さが 2、3、4、価値が 5、6、9 の3個の品物と、重さの上限 6 を渡して pack({2, 3, 4}, {5, 6, 9}, 6) を呼び出したとき、この関数の戻り値はどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: pack(整数型の配列: weight, 整数型の配列: value, 整数型: cap)\n  整数型の配列: best ← {}  // best[w ＋ 1] は上限 w での最大の価値\n  整数型: i, w\n  for (w を 0 から cap まで 1 ずつ増やす)\n    bestの末尾に 0 を追加する\n  endfor\n  for (i を 1 から weightの要素数 まで 1 ずつ増やす)\n    for (w を weight[i] から cap まで 1 ずつ増やす)\n      if (best[w － weight[i] ＋ 1] ＋ value[i] ＞ best[w ＋ 1])\n        best[w ＋ 1] ← best[w － weight[i] ＋ 1] ＋ value[i]\n      endif\n    endfor\n  endfor\n  return best[cap ＋ 1]",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "11",
+        "14",
+        "15",
+        "20"
+      ],
+      "answerIndex": 2,
+      "explanation": "正しくは、重さ2と4の品物を入れて価値14が最大です。8行目で w を小さいほうから増やすと、best[3] に入れた「重さ2の品物1個」の価値を、同じ品物を見ている間に best[5]、best[7] の計算で使ってしまいます。その結果、重さ2の品物を3個入れた $5 \\times 3 = 15$ が返ります。w を大きいほうから減らせば、その品物をまだ入れていない値だけを使うので、正しい14になります。",
+      "check": {
+        "kind": "run",
+        "main": "pack({2, 3, 4}, {5, 6, 9}, 6) を出力する"
+      }
+    },
+    {
+      "id": "algorithms-031",
+      "item": "graph-algorithms",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "表は、頂点1から7までの無向グラフについて、各頂点の隣の頂点を示したものである。頂点1から幅優先探索を行うとき、頂点を訪れる順はどれか。ここで、ある頂点の隣に未発見の頂点が複数あれば、番号の小さいものから順にキューに入れる。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "頂点",
+              "隣",
+              "頂点",
+              "隣"
+            ],
+            [
+              "1",
+              "3, 5",
+              "5",
+              "1, 4, 7"
+            ],
+            [
+              "2",
+              "3, 6",
+              "6",
+              "2, 7"
+            ],
+            [
+              "3",
+              "1, 2, 4",
+              "7",
+              "5, 6"
+            ],
+            [
+              "4",
+              "3, 5",
+              "",
+              ""
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "1, 3, 2, 6, 7, 5, 4",
+        "1, 3, 5, 4, 7, 2, 6",
+        "1, 3, 5, 2, 4, 7, 6",
+        "1, 2, 3, 4, 5, 6, 7"
+      ],
+      "answerIndex": 2,
+      "explanation": "1 の隣の 3 と 5 をキューに入れ、3 を取り出して 2 と 4、5 を取り出して 7 を入れます。次に 2 を取り出したとき 6 を入れるので、6 が最後です。1, 3, 2, 6, … と奥へ進む並びは、深さ優先探索の順です。",
+      "check": {
+        "expr": "graph_bfs_order([[1, 3], [1, 5], [2, 3], [3, 4], [4, 5], [5, 7], [2, 6], [6, 7]], 1)"
+      }
+    },
+    {
+      "id": "algorithms-032",
+      "item": "graph-algorithms",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "12棟の建物を通信ケーブルでつなぐ。どの2棟の間でも、ほかの建物を経由して通信できればよい。引くことのできる区間と、それぞれの工事費が分かっているとき、工事費の合計が最小になる区間の選び方を求める方法として、適切なものはどれか。",
+      "choices": [
+        "区間の数が最少になる経路を、1棟から幅優先探索で求める",
+        "工事費を重みとして、最小全域木をクラスカル法で求める",
+        "工事費を重みとして、2棟間の最短経路をダイクストラ法で求める",
+        "すべての棟を1回ずつ訪れる順を、深さ優先探索で求める"
+      ],
+      "answerIndex": 1,
+      "explanation": "すべての頂点を最小の重みでつなぐ辺の選び方は、最小全域木です。クラスカル法では、工事費の小さい区間から順に、輪ができないものだけを採用します。ダイクストラ法が求めるのは1つの始点から各頂点への最短経路で、その経路を合わせても、全体の工事費が最小とは限りません。幅優先探索と深さ優先探索は、工事費を考えに入れません。"
+    },
+    {
+      "id": "algorithms-033",
+      "item": "graph-algorithms",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "表は、無向グラフの辺と、その区間の所要時間（分）を示したものである。S から T まで行くとき、最短の所要時間は何分か。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "区間",
+              "時間",
+              "区間",
+              "時間"
+            ],
+            [
+              "S–A",
+              "6",
+              "B–D",
+              "5"
+            ],
+            [
+              "S–B",
+              "2",
+              "C–D",
+              "3"
+            ],
+            [
+              "A–B",
+              "3",
+              "C–T",
+              "5"
+            ],
+            [
+              "A–C",
+              "4",
+              "D–T",
+              "10"
+            ],
+            [
+              "B–C",
+              "9",
+              "",
+              ""
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "14",
+        "15",
+        "17",
+        "22"
+      ],
+      "answerIndex": 0,
+      "explanation": "ダイクストラ法では、S（0）、B（2）、A（5）、D（7）、C（9）、T（14）の順に確定し、経路は S→B→A→C→T です。S→A→C→T は15分、通る区間が同じ3つの S→B→D→T は17分で、区間が少ない経路が最短とは限りません。いまいる頂点から最も近い未訪問の隣へ進み続けると、S→B→A→C→D→T で22分かかります。",
+      "check": {
+        "expr": "graph_shortest([[\"S\", \"A\", 6], [\"S\", \"B\", 2], [\"A\", \"B\", 3], [\"A\", \"C\", 4], [\"B\", \"C\", 9], [\"B\", \"D\", 5], [\"C\", \"D\", 3], [\"C\", \"T\", 5], [\"D\", \"T\", 10]], \"S\", \"T\")"
+      }
+    },
+    {
+      "id": "algorithms-034",
+      "item": "graph-algorithms",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "配列 adj を {{2, 3}, {1, 4}, {1, 4, 5}, {2, 3}, {3}}、配列 seen を5個の false とし、次の手続を walk(adj, seen, 1) として呼び出した。出力される数の順番はどれか。ここで、配列の要素番号は1から始まり、手続の中での配列 seen の変更は、呼び出した側にも反映される。",
+      "blocks": [
+        {
+          "code": "○walk(整数型配列の配列: adj, 論理型の配列: seen, 整数型: v)\n  整数型: k, u\n  seen[v] ← true\n  for (k を 1 から adj[v]の要素数 まで 1 ずつ増やす)\n    u ← adj[v][k]\n    if (not seen[u])\n      walk(adj, seen, u)\n    endif\n  endfor\n  v を出力する",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "1, 2, 4, 3, 5",
+        "1, 2, 3, 4, 5",
+        "4, 2, 5, 3, 1",
+        "5, 3, 4, 2, 1"
+      ],
+      "answerIndex": 3,
+      "explanation": "1 から 2、4、3、5 の順に奥へ進みますが、10行目の出力は、その頂点から行ける所をすべて調べ終わったあとに行われます。行き止まりの 5 が最初に出力され、3、4、2、1 と戻る順に続きます。1, 2, 4, 3, 5 は訪れた順、1, 2, 3, 4, 5 は幅優先探索で訪れる順です。4 を先に出力する並びは、4 から 3 へ進めることを見落としています。",
+      "check": {
+        "kind": "run",
+        "main": "論理型の配列: seen ← {false, false, false, false, false}\nwalk({{2, 3}, {1, 4}, {1, 4, 5}, {2, 3}, {3}}, seen, 1)"
+      }
+    },
+    {
+      "id": "algorithms-035",
+      "item": "graph-algorithms",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "6つの拠点 A から F までを、すべて互いに行き来できるように専用線でつなぐ（ほかの拠点を経由してもよい）。A–D と C–E の2区間には、すでに専用線がある。表は、新しく引ける区間とその費用（万円）である。追加で必要な費用の最小値は何万円か。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "区間",
+              "費用",
+              "区間",
+              "費用"
+            ],
+            [
+              "A–B",
+              "4",
+              "C–D",
+              "5"
+            ],
+            [
+              "A–C",
+              "9",
+              "D–E",
+              "6"
+            ],
+            [
+              "B–C",
+              "7",
+              "D–F",
+              "6"
+            ],
+            [
+              "B–F",
+              "8",
+              "E–F",
+              "3"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "12",
+        "14",
+        "18",
+        "24"
+      ],
+      "answerIndex": 0,
+      "explanation": "はじめから {A, D} と {C, E} がつながっているので、かたまりは {A, D}、{B}、{C, E}、{F} の4つで、あと3本で足ります。安い順に E–F（3）、A–B（4）、C–D（5）を採用すると、全部がつながって $3 + 4 + 5 = 12$ 万円です。18は D–E（6）まで引いた4本分、24は既設の2区間を忘れて安い5本を引いた場合で、どちらも余分な線を含みます。",
+      "check": {
+        "expr": "graph_join_cost([[\"A\", \"B\", 4], [\"A\", \"C\", 9], [\"B\", \"C\", 7], [\"B\", \"F\", 8], [\"C\", \"D\", 5], [\"D\", \"E\", 6], [\"D\", \"F\", 6], [\"E\", \"F\", 3]], [[\"A\", \"D\"], [\"C\", \"E\"]])"
+      }
+    },
+    {
+      "id": "algorithms-036",
+      "item": "numeric",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "ユークリッドの互除法を使って、391 と 299 の最大公約数を求めた値はどれか。",
+      "choices": [
+        "1",
+        "13",
+        "17",
+        "23"
+      ],
+      "answerIndex": 3,
+      "explanation": "$391 \\div 299$ の余りは 92、$299 \\div 92$ の余りは 23、$92 \\div 23$ の余りは 0 です。余りが0になったときに割った 23 が最大公約数です。$391 = 17 \\times 23$、$299 = 13 \\times 23$ なので、17 と 13 はそれぞれ片方だけの約数です。",
+      "check": {
+        "expr": "common_largest(391, 299)"
+      }
+    },
+    {
+      "id": "algorithms-037",
+      "item": "numeric",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "方程式 $f(x) = 0$ の解をニュートン法で求めるプログラムを作る。$x_n$ から次の近似値 $x_{n+1}$ を計算することをくり返すとき、くり返しを終える条件として最も適切なものはどれか。ここで、$\\varepsilon$ はあらかじめ決めた小さな正の数である。",
+      "choices": [
+        "$x_{n+1}$ と $x_n$ が、浮動小数点数として完全に等しくなった",
+        "$x_{n+1}$ と $x_n$ の差の絶対値が、$\\varepsilon$ より小さくなった",
+        "$x_{n+1}$ と $x_n$ の差の絶対値が、$\\varepsilon$ より大きくなった",
+        "接線の傾き $f'(x_n)$ が0になり、次の値を計算できなくなった"
+      ],
+      "answerIndex": 1,
+      "explanation": "解に近づくほど、1回で動く幅は小さくなるので、動く幅が許容誤差より小さくなったら終えます。丸め誤差のために2つの値の間を行き来することがあり、完全に等しくなるのを待つと終わらないおそれがあります。差が大きくなるのは解から離れているときです。接線の傾きが0になるのは計算を続けられない失敗で、解が求まったしるしではありません。"
+    },
+    {
+      "id": "algorithms-038",
+      "item": "numeric",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "$f(x) = x^3 - 10$ として、方程式 $f(x) = 0$ の解をニュートン法で求める。最初の値を $x_0 = 2$ とするとき、次の値 $x_1$ に最も近いものはどれか。ここで、$f'(x) = 3x^2$ である。",
+      "choices": [
+        "1.833",
+        "2.167",
+        "2.333",
+        "2.500"
+      ],
+      "answerIndex": 1,
+      "explanation": "$f(2) = 8 - 10 = -2$、$f'(2) = 3 \\times 2^2 = 12$ なので、$x_1 = 2 - \\frac{-2}{12} = 2.1666\\cdots$ です。引き算の符号をまちがえると 1.833 に、$f'(2)$ を $3 \\times 2 = 6$ とすると 2.333 に、$2^2 = 4$ とすると 2.500 になります。真の値は $2.1544\\cdots$ で、1回でかなり近づいています。",
+      "check": {
+        "expr": "2 - (2 ** 3 - 10) / (3 * 2 ** 2)",
+        "values": [
+          1.833,
+          2.167,
+          2.333,
+          2.5
+        ],
+        "tol": 0.0005
+      }
+    },
+    {
+      "id": "algorithms-039",
+      "item": "numeric",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 smallestFactor は、2以上の整数 n の、1より大きい約数のうち最小のものを返す。n が素数のときは n 自身を返す。空欄 a、b に入れる組合せとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "○整数型: smallestFactor(整数型: n)\n  整数型: i ← 2\n  while (［ a ］)\n    if (［ b ］)\n      return i\n    endif\n    i ← i ＋ 1\n  endwhile\n  return n",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：i × i ＜ n、b：n mod i ＝ 0",
+        "a：i × i ≦ n、b：n ÷ i の商 ＝ 0",
+        "a：i × i ≦ n、b：n mod i ＝ 0",
+        "a：i × i ＞ n、b：n mod i ＝ 0"
+      ],
+      "answerIndex": 2,
+      "explanation": "1と自分自身以外の約数があれば、その最小のものは2乗しても n 以下です。そこで i × i ≦ n の間だけ、割り切れるか（余りが0か）を調べます。「＜」にすると、49 のような素数の2乗で、7 を調べる前にくり返しが終わり、49 を返してしまいます。商が0かどうかでは、割り切れるかは分かりません。「＞」では、はじめから条件が成り立たないことが多く、ほとんどの n をそのまま返します。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "i × i ＜ n",
+            "b": "n mod i ＝ 0"
+          },
+          {
+            "a": "i × i ≦ n",
+            "b": "n ÷ i の商 ＝ 0"
+          },
+          {
+            "a": "i × i ≦ n",
+            "b": "n mod i ＝ 0"
+          },
+          {
+            "a": "i × i ＞ n",
+            "b": "n mod i ＝ 0"
+          }
+        ],
+        "tests": [
+          {
+            "main": "smallestFactor(49) を出力する",
+            "out": "7"
+          },
+          {
+            "main": "smallestFactor(35) を出力する",
+            "out": "5"
+          },
+          {
+            "main": "smallestFactor(31) を出力する",
+            "out": "31"
+          },
+          {
+            "main": "smallestFactor(2) を出力する",
+            "out": "2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithms-040",
+      "item": "numeric",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数 gcd に2つの整数を渡したとき、4行目の「a mod b」が行われる回数が最も多くなる組はどれか。",
+      "blocks": [
+        {
+          "code": "○整数型: gcd(整数型: a, 整数型: b)  // 最大公約数\n  整数型: r\n  while (b ≠ 0)\n    r ← a mod b\n    a ← b\n    b ← r\n  endwhile\n  return a",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "gcd(99, 70)",
+        "gcd(96, 84)",
+        "gcd(90, 72)",
+        "gcd(89, 55)"
+      ],
+      "answerIndex": 3,
+      "explanation": "89 と 55 は隣り合うフィボナッチ数で、余りは 34、21、13、8、5、3、2、1、0 と、少しずつしか小さくならず9回かかります。99 と 70 は公約数が1だけですが、余りは 29、12、5、2、1、0 で6回です。96 と 84、90 と 72 はどちらも2回で終わります。数の大きさや、公約数の大小だけでは回数は決まりません。",
+      "check": {
+        "expr": "euclid_longest([[99, 70], [96, 84], [90, 72], [89, 55]])",
+        "values": [
+          "99, 70",
+          "96, 84",
+          "90, 72",
+          "89, 55"
+        ]
+      }
+    }
+  ]
 }

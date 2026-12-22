@@ -17,7 +17,7 @@
 .hook > p:not(.layer) { font-size: 1.02rem; }
 
 /* つかむ: numbered steps, each a short block that ends with its quick check. */
-.steps { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 1.6rem; }
+.steps { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 .step { border-top: 1px solid var(--line); padding-top: 1rem; scroll-margin-top: 1.5rem; }
 .stepHeading { display: flex; align-items: baseline; gap: .55rem; }
 .stepNumber { flex: 0 0 auto; min-width: 1.6rem; height: 1.6rem; display: inline-grid; place-items: center; border-radius: 999px;

@@ -11,7 +11,7 @@
     "preview": "vite preview --port 3003",
     "start": "vite preview --port 3003",
     "test": "node --test \"tests/unit/*.test.mjs\" \"src/tools/*/*.test.mjs\"",
-    "test:sympy": "uv run --locked python scripts/verify_math.py && uv run --locked python tests/unit/test_verify_math.py && uv run --locked python scripts/verify_lessons.py && uv run --locked python tests/unit/test_verify_lessons.py && uv run --locked python scripts/verify_ds.py && uv run --locked python tests/unit/test_verify_ds.py",
+    "test:sympy": "uv run --locked python scripts/verify_math.py && uv run --locked python tests/unit/test_verify_math.py && uv run --locked python scripts/verify_lessons.py && uv run --locked python tests/unit/test_verify_lessons.py && uv run --locked python scripts/verify_ds.py && uv run --locked python tests/unit/test_verify_ds.py && uv run --locked python scripts/verify_cs.py && uv run --locked python tests/unit/test_verify_cs.py",
     "e2e": "node tests/e2e/run.mjs",
     "deploy": "node scripts/deploy.mjs",
     "db:generate": "drizzle-kit generate",
