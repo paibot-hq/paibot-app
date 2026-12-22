@@ -5,7 +5,7 @@ import styles from './mock.module.css';
 // the problems' short pieces use.
 const TOKEN = /(【あ】)|(#[^\n]*)|("[^"\n]*")|\b(import|from|as|class|def|return|if|else|for|in|with|not|yield|lambda|None|True|False)\b/g;
 
-export default function CodeText({ text }: { text: string }) {
+function Tokens({ text }: { text: string }) {
   const out = [];
   let from = 0;
   for (const match of text.matchAll(TOKEN)) {
@@ -17,4 +17,12 @@ export default function CodeText({ text }: { text: string }) {
   }
   out.push(<Fragment key="rest">{text.slice(from)}</Fragment>);
   return <>{out}</>;
+}
+
+// One line of code per block: a line too long for the screen goes on under itself, a little further in than it began.
+export default function CodeText({ text }: { text: string }) {
+  return <>{text.split('\n').map((line, at) => {
+    const indent = line.length - line.trimStart().length + 2;
+    return <span key={at} className={styles.line} style={{ paddingLeft: `${indent}ch`, textIndent: `-${indent}ch` }}>{line ? <Tokens text={line} /> : '\u200b'}</span>;
+  })}</>;
 }

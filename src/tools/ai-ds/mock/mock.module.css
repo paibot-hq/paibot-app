@@ -1,7 +1,7 @@
 /* The mocks of calculation and code (./mock.tsx, ./home.tsx). Phone first (360px). */
 .page { width: min(100%, 720px); margin: .6rem auto 0; line-height: 1.8; text-align: left; overflow-wrap: anywhere; scroll-margin-top: 4.5rem; }
 .page p { margin: .6rem 0 0; }
-.page :global(.katex) { font-size: 1.05em; }
+.page :global(.katex) { font-size: 1em; }
 .page > ul { margin-top: 1rem; }
 .heading { margin: 2rem 0 0; font-size: 1.15rem; }
 .facts { margin: .4rem 0 0; padding-left: 1.3rem; }
@@ -13,7 +13,7 @@
 .secondary { border-color: var(--line); background: var(--surface); color: var(--text); }
 .secondary:hover:not(:disabled), .mode:hover { border-color: var(--accent); }
 .secondary:disabled { opacity: .45; cursor: default; }
-.page button:focus-visible, .page a:focus-visible, .page summary:focus-visible, .code:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.page button:focus-visible, .page a:focus-visible, .page summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .page > .secondary { margin-top: 1rem; }
 .resume { margin: 1rem 0 0; padding: .9rem 1rem; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
 .resume p { margin: 0 0 .7rem; }
@@ -34,13 +34,14 @@
 
 .question { margin: .5rem 0 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .body > :first-child { margin-top: 0; }
-.code { margin: .7rem 0 0; padding: .8rem .9rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--text) 5%, var(--bg));
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; line-height: 1.7; white-space: pre; tab-size: 4; }
+.code { margin: .7rem 0 0; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--text) 5%, var(--bg));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; line-height: 1.7; white-space: pre-wrap; }
 .code code { font: inherit; }
+.line { display: block; }
 .comment { color: var(--muted); }
 .keyword { color: var(--accent); font-weight: 600; }
 .string { color: var(--success); }
-.blank { display: inline-block; min-width: 3.2em; padding: 0 .5em; border: 1.5px solid var(--accent); border-radius: 5px; background: color-mix(in srgb, var(--accent) 16%, transparent);
+.blank { display: inline-block; min-width: 3.2em; padding: 0 .5em; text-indent: 0; border: 1.5px solid var(--accent); border-radius: 5px; background: color-mix(in srgb, var(--accent) 16%, transparent);
   font-weight: 700; line-height: 1.45; text-align: center; }
 .tableWrap { margin: .8rem 0 0; overflow-x: auto; }
 .table { border-collapse: collapse; font-size: .92rem; line-height: 1.5; }

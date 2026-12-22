@@ -85,6 +85,8 @@ function Start({ problems, state: { run, result }, onStart, onResume, onResult }
   </>;
 }
 
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
 function Run({ problems, run, setRun, onFinish, onLeave }: {
   problems: MockProblem[]; run: MockRun; setRun: (change: (run: MockRun) => MockRun) => void; onFinish: () => void; onLeave: () => void;
 }) {
@@ -129,7 +131,7 @@ function Run({ problems, run, setRun, onFinish, onLeave }: {
     <div className={styles.bar}>
       <h2 ref={number} tabIndex={-1} className={styles.number} data-mock-number={run.at + 1}>{run.at + 1}<small> / {run.order.length}</small></h2>
       <span className={styles.kind}>{MOCK_KINDS[problem.kind]}</span>
-      {!study && <span className={styles.clock} data-over={over || undefined}>{over ? `目安の${MOCK_MINUTES}分を過ぎました` : `残り ${formatTime(MOCK_MINUTES * 60 - run.seconds)}`}</span>}
+      {!study && <span className={styles.clock} data-over={over || undefined}>{over ? `${MOCK_MINUTES}分を過ぎました` : `残り ${clock(MOCK_MINUTES * 60 - run.seconds)}`}</span>}
       <button type="button" className={styles.leave} onClick={onLeave}>中断する</button>
     </div>
     <article className={styles.question} data-mock-problem={problem.id}>

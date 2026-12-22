@@ -9,7 +9,7 @@ import styles from './mock.module.css';
 
 function Block({ block }: { block: MockBlock }) {
   if (block.kind === 'text') return <p><MathText text={block.text} /></p>;
-  if (block.kind === 'code') return <pre className={styles.code} tabIndex={0}><code><CodeText text={block.text} /></code></pre>;
+  if (block.kind === 'code') return <pre className={styles.code}><code><CodeText text={block.text} /></code></pre>;
   return <div className={styles.tableWrap}>
     <table className={styles.table}>
       {block.caption && <caption>{block.caption}</caption>}

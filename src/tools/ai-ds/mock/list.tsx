@@ -7,10 +7,11 @@ import styles from '../../../routes/math-tests.module.css';
 export default function MockList({ states = {} }: { states?: Record<string, MockState> }) {
   return <ul className={styles.cards}>{MOCK_IDS.map(id => {
     const state = states[id];
-    const answered = state?.run?.answers.filter(answer => answer !== null).length ?? 0;
+    const run = state?.run;
+    const answered = run?.answers.filter(answer => answer !== null).length ?? 0;
     return <li key={id}><Link href={mockPath(id)} className={styles.card} data-mock={id}>
       <span className={styles.cardName}>{mockTitle(id)}</span>
-      <span className={styles.cardNote}>{state?.run ? `${answered}問まで解いた` : state?.result ? '終わった' : `${MOCK_SIZE}問・${MOCK_MINUTES}分`}</span>
+      <span className={styles.cardNote}>{run ? run.order.length < MOCK_SIZE ? '解き直しの途中' : `途中（${answered}問に回答）` : state?.result ? '終わった' : `${MOCK_SIZE}問・${MOCK_MINUTES}分`}</span>
     </Link></li>;
   })}</ul>;
 }
