@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "図面の管理ソフトが、1回に 64KiB ずつ、1秒に 4,000回ディスクを読む。このとき必要なスループットはどれか。1MiB は 1,024KiB とする。",
       "choices": [
         "毎秒 62.5MiB",
@@ -33,7 +34,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "工場の機械の記録 10TiB を、毎晩1回、頭から順に毎秒 400MiB で読んで集計する。小さな読み書きも、OS の起動にも使わない。大きさあたりの費用がいちばん低く、速さも足りる EBS のボリュームはどれか。",
       "choices": [
         "st1（スループット最適化 HDD）",
@@ -50,7 +52,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "会計ソフトのデータベースは、1回 16KiB の読み書きを1秒に 12,000回する。いまは 500GiB の gp3 を、はじめの 3,000 IOPS・125MiB/秒のまま使っていて遅い。必要な速さを、むだなく満たす直し方はどれか。",
       "choices": [
         "大きさを 2,000GiB に広げ、ほかはそのままにする",
@@ -77,7 +80,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "地図アプリが、S3 の小さな画像を1秒に 40,000回読む。キーが全部同じプレフィックスで始まり、`503 Slow Down` が続いている。1つのプレフィックスで1秒に 11,000回まで読めるとし、読み取りは均等に散るとする。プレフィックスを少なくともいくつに分ければよいか。",
       "choices": [
         "2つ",
@@ -104,7 +108,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "映像の会社が、S3 にある素材 100TB を、300台の Linux で同時に読んで計算する。全体で毎秒 150GB の読み取りが要る。動かすのは週に2日だけで、結果は S3 に戻す。計算の間は、AZ が1つ止まったらやり直せばよい。共有の置き場所として合うものはどれか。",
       "choices": [
         "EFS をエラスティックスループットで使い続ける",
@@ -121,7 +126,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "橋の強さを調べる計算を、64台の EC2 で行う。64台は途中結果を絶えず送り合うので、台どうしの通信の遅れをできるだけ短くしたい。計算はやり直せるので、AZ が1つ止まったときの備えは要らない。置き方として合うものはどれか。",
       "choices": [
         "3つの AZ に、同じ台数ずつ分けて置く",
@@ -138,7 +144,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "請求書を読み取る Lambda の関数を、4つのメモリの設定で動かして時間を測った。1回が2秒以内に終わり、GB秒がいちばん小さい設定はどれか。1,024MB を 1GB とする。",
       "blocks": [
         {
@@ -191,7 +198,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "チケットの抽選サイトが6台で動いていて、平均の CPU 使用率が 80% になった。ターゲット追跡で平均 50% をねらい、最小は2台、最大は 12台にしてある。混み具合がこのまま続き、台数を増やした分だけ1台あたりの使用率が下がるとすると、何台で落ち着くか。",
       "choices": [
         "8台",
@@ -212,7 +220,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Auto Scaling グループに2つの動的なポリシーが付いていて、いま 10台ある。夜になってすき、同じときに、ポリシーAは「4台減らす」、ポリシーBは「20% 減らす」と判断した。最小は2台とする。何台になるか。",
       "choices": [
         "8台",
@@ -233,7 +242,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "通信教育のサイトは、平日の夕方に毎日ふくらむ。ふくらむ時刻はほぼ同じだが、高さは季節で変わり、担当者は予定表を手で直したくない。サーバーは起動に 10分かかり、波の始まりで毎日遅くなっている。ときどき、予定外の宣伝で急に混む日もある。どの組み合わせが合うか。",
       "choices": [
         "ターゲット追跡だけを使い、ねらう CPU 使用率を少し上げる",
@@ -250,7 +260,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "運送会社の点検の仕組みは、Oracle Database 専用の処理を多く使っている。プログラムは変えられない。OS の更新とバックアップは任せたい。移し先として合うのはどれか。",
       "choices": [
         "Amazon Aurora（PostgreSQL 互換）",
@@ -267,7 +278,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "工場の機械の記録を、Apache Cassandra 用に書いたアプリがためている。いまは自分たちで何台ものサーバーを世話している。アプリの書きかえをいちばん少なくして、サーバーの世話をなくしたい。どれに移すか。",
       "choices": [
         "Amazon Keyspaces",
@@ -284,7 +296,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "学習塾の成績の仕組みは、RDS（マルチAZ、待機1台）で動いている。講師50人が、毎朝、5年分の答案およそ20億行を SQL で集計し、そのたびに受け付けの画面が重くなる。受け付けに影響を与えず、集計も速くしたい。どうするか。",
       "choices": [
         "マルチAZの待機のほうに、集計を向ける",
@@ -301,7 +314,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "社内の SQL Server を、Aurora（PostgreSQL 互換）へ移す。止めてよいのは最後の1時間だけで、それまでは注文を受け続ける。進め方として合うのはどれか。",
       "choices": [
         "DMS でデータを写す。中の処理は、写すときに全部作り直される",
@@ -318,7 +332,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "研修の申し込みの仕組みは、表を4つつなぐ PostgreSQL 用のアプリで、使うのは平日の昼だけ。夜と週末は接続がすべて閉じる。条件は3つ。アプリは書き直さない。使わない間、計算の料金を0にする。朝の1人目が1分ほど待つのはよい。どれを選ぶか。",
       "choices": [
         "Aurora Serverless。下を 0.5 ACU、上を 16 ACU にする",
@@ -335,7 +350,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "スポーツジムの会員証は、1件10KBある。入り口の機械が、強力な整合性の読み取りで、毎秒120件を読む。プロビジョンドの表に、読み取りは何ユニット要るか。",
       "choices": [
         "120",
@@ -356,7 +372,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "タクシー5万台が、10秒ごとに位置を DynamoDB に書く。アプリは、車両番号を指定して、その車の最新の位置を読む。書き込みが1か所に集まらず、この読み方もできるパーティションキーはどれか。",
       "choices": [
         "記録した日付",
@@ -373,7 +390,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "動画の配信中、1つの番組の「いいね」が毎秒2,400件来る。1件は1.5KBで、番組の番号がパーティションキー。1つのキーは、毎秒1,000ユニットの書き込みまで受けられるとする。番組の番号の後ろに数字を付けて均等に分けるなら、キーは最低いくつ要るか。",
       "choices": [
         "2つ",
@@ -394,7 +412,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "注文の表は、注文番号がパーティションキーで、もう何千万件も入っている。「この店の注文を新しい順に20件」を、全部の行を読まずに出したい。数秒の遅れはよい。どうするか。",
       "choices": [
         "店の番号と注文の時刻をキーにした、グローバルセカンダリインデックスを足す",
@@ -411,7 +430,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "人気の商品1件（14KB）を、結果整合性で毎秒2,000回読んでいる。表は読み取り1万ユニットのプロビジョンドで、余りがあるのに、この1件だけが断られる。条件は、数秒古くてもよいこと、アプリをあまり変えないこと。どうするか。DAX では読み取りの9割が済むとする。",
       "choices": [
         "表の読み取りを2万ユニットに上げる",
@@ -438,7 +458,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "図書館の蔵書検索で、控えにある答えは2ミリ秒、控えになくデータベースまで行くと合わせて 52ミリ秒かかる。ヒット率が 90% のとき、平均の待ち時間はどれか。",
       "choices": [
         "7ミリ秒",
@@ -465,7 +486,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "美術館のサイトで、見た目を決める CSS を差しかえた。古い CSS は、CloudFront にもお客さんのブラウザーにも、あと1日残る設定になっている。どのお客さんにも、次に開いたときから新しい見た目を出したい。確実な方法はどれか。ページの HTML は控えていない。",
       "choices": [
         "CloudFront の控えを、無効化で全部消す",
@@ -474,7 +496,7 @@
         "CSS のファイル名を変え、HTML からの呼び出しも直す"
       ],
       "answerIndex": 3,
-      "explanation": "名前が変われば、ブラウザーも CloudFront も持っていない物として取りに行きます。無効化は CloudFront の控えだけに効き、ブラウザーの中には届きません。TTL の設定を変えても、すでに控えた物の期限は変わりません。"
+      "explanation": "名前が変われば、ブラウザーも CloudFront も持っていない物として取りに行きます。無効化は CloudFront の控えだけに効き、ブラウザーの中には届きません。CloudFront の最大 TTL を変えても、ブラウザーに残った古い CSS は、あと1日使われます。"
     },
     {
       "id": "performance-023",
@@ -482,7 +504,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "チケットの販売サイトでは、公演の情報が1秒に 6,000回読まれる。データベースが無理なく受けられるのは、1秒に 900回まで。手前に控えを置くとき、ヒット率は少なくともどれだけ要るか。",
       "choices": [
         "15%",
@@ -509,7 +532,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "家電の比較サイトは、30万点のうち 500点ほどがくり返し読まれる。値段は1つのプログラムだけが直し、直した値段は数秒のうちに出したい。控えのノードが入れかわって空になっても、サイトは動き続けてほしい。控えの場所は小さく済ませたい。ElastiCache の使い方として合うものはどれか。",
       "choices": [
         "値段を直すたびに両方へ書き、読むときは控えだけを見る",
@@ -526,7 +550,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "写真の販売サイトに、1秒に 10,000回の要求が来る。このうち 8,000回は全員に同じ公開ページで、CloudFront でのヒット率は 90%。残りの 2,000回は会員ごとのページで、CloudFront には控えず、全部アプリへ送る。アプリは、届いた要求1回につき ElastiCache を1回見て、そのヒット率は 75%。データベースへ行くのは1秒に何回か。",
       "choices": [
         "250回",
@@ -547,7 +572,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "海外の支社 30か所が、毎晩 8GB の設計データを、東京リージョンの S3 バケット1つに送っている。遠い支社ほど時間がかかり、朝までに終わらない。バケットは1つのまま、送る側の変更を少なくして速くしたい。合うものはどれか。",
       "choices": [
         "Route 53 のレイテンシーに基づく振り分け",
@@ -564,7 +590,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "有料の動画講座を CloudFront で配る。動画1本は、数百の小さなファイルに分かれている。払っている会員だけに見せ、いまのアドレスは変えたくない。会員はブラウザーで見る。どの方法が合うか。",
       "choices": [
         "CloudFront の署名付きCookie を渡す",
@@ -581,7 +608,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "音声通話のサービスが、UDP の通信を東京とシドニーの Network Load Balancer で受けている。どちらかのリージョンが止まったら、利用者のアプリの設定を変えずに、1分ほどで移したい。入口の IPアドレスも変えたくない。どれを前に置くか。",
       "choices": [
         "CloudFront",
@@ -598,7 +626,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "通販のサイトで、届いた要求のヘッダーを見て、スマートフォンならアドレスの先頭に `/m` を足したい。1秒に何十万回も来るので、できるだけ軽く安く済ませたい。外のサービスには聞かず、本文も読まない。どこで処理するか。",
       "choices": [
         "Lambda@Edge で、オリジンに送る直前に処理する",
@@ -615,7 +644,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "学習サイトを東京とフランクフルトに置いた。全部 HTTPS で、同じ教材が何度も読まれる。法律の都合で、EU の国の利用者は必ずフランクフルトのサーバーにつなぐ。教材の画像と動画は、世界のどこからでも速く返したい。固定の IPアドレスは要らない。どの組み合わせが合うか。",
       "choices": [
         "アプリは Route 53 のレイテンシーで案内し、教材は CloudFront で配る",

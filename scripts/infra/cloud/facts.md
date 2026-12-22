@@ -69,3 +69,19 @@
 **費用**
 - Compute Savings Plans は最大66%、EC2 Instance Savings Plans は最大72%。Database Savings Plans は最大35%。Fargate Spot は最大70%引き。
 - 128KB より小さい物は、はじめの設定ではライフサイクルで移らない。EBS のスナップショットのアーカイブは最低90日。RDS の手動停止は7日まで。
+
+## 設計編の見直しで分かったこと（2026-12-23。公式ページの要約で確認）
+
+- Control Tower のランディングゾーン 4.0 からは、必須のコントロールがはじめからは付かない。アカウントの名前は CloudTrail administrator（旧 Log archive）と Config aggregator（旧 Audit）で、AWS Config の記録は後者に集まる。
+- ACM は2026年7月から ACME に対応（公開証明書、45日）。書き出した証明書も更新の対象。
+- Shield Advanced の専門チーム（SRT）に頼むには、対象の有料サポートプランも要る。Direct Connect の SLA も Enterprise のサポートプランが条件に入る。
+- Secrets Manager には、提携先の外部サービス向けの、関数のいらないローテーションがある。S3 オブジェクトロックには「可変の保持」（event hold）が加わった。
+- Transit Gateway に 1:1 NAT（2026年10月）。番号が重なる VPC をつなげる。リージョナルの NATゲートウェイには自動と手動がある。仮想プライベートゲートウェイは合わせて 1.25Gbps まで。VPC Resolver のエンドポイントは番号が2つ以上必須。
+- EventBridge の新しいカスタムイベントバスは、出来事を1〜365日ためて順番に読み返せる。「残らない」と言えるのはルールで振り分ける形だけ。
+- S3 Files を使うと S3 もフォルダーとして開ける。「フォルダーとして開けるのは EFS だけ」とは書かない。
+- ECS のマネージドインスタンスは OS の更新を AWS が行い、最長14日で入れかわる。OS に自分でソフトは入れられない。
+- S3 Transfer Acceleration は大阪では使えない（東京は使える）。
+- Snowball Edge は 2025-11-07 から新規不可。製品ページは「商用リージョンで 2026-12-31 にサポート終了」と案内。2027年になったら `data-pipelines/transfer` の文を直す。
+- Data Firehose の Parquet 変換は、届け先が S3 で、JSON の記録のときだけ。
+- Lake Formation の許可は、互換用の `IAMAllowedPrincipals` を外し、S3 の場所を登録してはじめて効く。S3 を直接読める人には効かない。
+- Kinesis の上限の表には、1シャードの読み取りに「毎秒2,000件」も並ぶ（1回の読み取りは1万件・毎秒5回とも書かれている）。授業は量で数える。

@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "スマートフォンのアプリから、毎秒2,500件、1件2KBの記録が届く。Kinesis Data Streams のプロビジョンドのストリームに書き込むために、シャードは最低いくつ要るか。1シャードの書き込みは毎秒1,000件、かつ毎秒1MBまで。1MBは1,000KBとする。",
       "choices": [
         "3",
@@ -27,7 +28,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "広告の会社が、表示の記録を Amazon S3 に集めたい。使うのは翌日の集計だけで、5分ほど遅れてもよい。受け取るためのプログラムは書かず、シャードの数も考えたくない。どれを選ぶか。",
       "choices": [
         "Kinesis Data Streams のプロビジョンド",
@@ -44,7 +46,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "毎秒3,000件、毎秒4MBの流れを、5つのプログラムが全部読む。いまは読み取りを分け合い、シャードを10個用意している。5つとも拡張ファンアウトに変えると、シャードは最低いくつで足りるか。1シャードの上限は、書き込みが毎秒1,000件かつ1MB、読み取りが毎秒2MBとする。",
       "choices": [
         "4",
@@ -65,7 +68,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "通販の「注文・入金・取り消し」の記録を、Kinesis Data Streams に毎秒8,000件送る。1つの注文の中では、起きた順に処理しなければならない。注文どうしの順番は問わない。パーティションキーを何にするか。",
       "choices": [
         "どの記録も同じ、決まった1つの値",
@@ -82,7 +86,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "料金所の記録が毎秒2,200件、1件0.5KBで届く。2つのチームのプログラムが、道を分け合って、それぞれ全部を読む。条件は、書き込みが断られないこと、計算の誤りに3日後に気づいても流れを読み直せること、費用をいちばん低くすること。どれを選ぶか。1シャードの上限は、書き込みが毎秒1,000件かつ1MB、読み取りが毎秒2MBとする。",
       "choices": [
         "Kinesis Data Streams。シャード3個、保存期間24時間",
@@ -109,7 +114,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "駐車場の会社が、出入りの記録を CSV で1日40GBずつ S3 に置き、日付ごとのパーティションに分けている。いまは2年分ある。Athena で、日付の条件を付けて直近30日の売上を集計すると、読む量はどれだけか。ファイルは圧縮していない。",
       "choices": [
         "40GB",
@@ -130,7 +136,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "60店が、列の名前も日付の書き方も違う CSV を、毎晩 S3 に置く。朝までに形をそろえて Parquet にし、Athena で聞けるように表の目録も作りたい。サーバーの世話はしたくない。中心に使うのはどれか。",
       "choices": [
         "AWS Glue",
@@ -147,7 +154,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "通信の記録の表は、CSV で6,000GB、12か月分ある。20列がどれも同じ大きさで、よくある質問は「ある3か月の、2列だけ」。月ごとのパーティションに分け、Parquet に変えると、1回に読む量はどれだけになるか。圧縮で縮む分は考えない。",
       "choices": [
         "75GB",
@@ -168,7 +176,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "通販の注文の表を、2つの部が Athena で調べる。販売部には電話番号の列を見せず、地域の担当者には自分の地域の行だけを見せる。条件は、写しのファイルを作らないことと、Athena で直接聞かれても守られること。どうするか。",
       "choices": [
         "バケットポリシーで、電話番号の列と、ほかの地域の行を拒む",
@@ -185,7 +194,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "日付で分けた CSV に、Athena で月に何度も同じ質問をしている。CSV のままだと1回に50GB、Parquet にすると1回に2GBを読む。Parquet を作るジョブに月900円、両方を残すための保管に月300円が増える。練習用の値段で、読む量1GBあたり1円とすると、ひと月の質問が何回を超えると、変換したほうが安くなるか。",
       "choices": [
         "19回",
@@ -206,7 +216,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "建設会社が、図面と写真の40TBを Amazon S3 へ送る。回線は1Gbps で、そのうち8割を使ってよい。およそ何日かかるか。1TBは1,000GB、1バイトは8ビットとする。",
       "choices": [
         "約半日",
@@ -233,7 +244,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "旅行の会社に、ホテル80軒が毎晩、SFTP で空き室のファイルを送ってくる。ホテルの側のソフトと送り方は変えられない。受け取ったファイルは Amazon S3 に置き、受け取り用のサーバーの世話はしたくない。どれを使うか。",
       "choices": [
         "AWS DataSync",
@@ -250,7 +262,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "新しく AWS を使い始める研究所に、500TBの観測データがある。回線は100Mbps で、増やす予定はない。30日以内に Amazon S3 に入れたい。エンタープライズのサポートを契約し、東京まで物を運ぶ人手もある。どうするか。",
       "choices": [
         "ディスクに写し、AWS Data Transfer Terminal に持ち込んで送る",
@@ -277,7 +290,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "病院が、画像200TBを30日で Amazon S3 へ送りたい。回線は1Gbps。毎日同じ割合で使い続けるとして、回線の少なくとも何%を使えればよいか。1TBは1,000GB、1バイトは8ビットとする。",
       "choices": [
         "8%",
@@ -298,7 +312,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "設計事務所の共有フォルダーに80TBがある。これを Amazon S3 へ移す。条件は3つ。移している間も、社員は書き続ける。その間に書かれた物も失わない。移したあとも、社内のソフトから共有フォルダーとして開ける。回線では15日ほどで送れる。どう進めるか。",
       "choices": [
         "DataSync で1回写し、終わったらすぐに S3 File Gateway へ切りかえる",

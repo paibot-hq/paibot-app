@@ -136,10 +136,11 @@ change a problem through `scripts/infra/bank.py --book network`, and have it rev
 ## Cloud practice
 
 `/infra/cloud` (`src/tools/infra/cloud/`; plan: `docs/plans/cloud-practice.md`) teaches the cloud with AWS as the example, over the
-published exam guide of AWS's entry-level certification. AWS's marks may not be part of a product's name: keep them, and any exam's name,
+published exam guides of AWS's entry-level certification (the first ten units) and its associate-level one for architects (the design units:
+read the conditions, choose a design). AWS's marks may not be part of a product's name: keep them, and any exam's name,
 out of the title and address, and exam names out of lessons, labs and problems. Its labs (`lab/types.ts`, drawn by `lab/view.tsx`) are data: a
 sorting game, or a small model with controls (`policy.ts` who may do what, `vpc.ts` what connects, `cost.ts` a bill, `capacity.ts` servers
-against demand). Nothing reaches a real cloud, and prices are made up. Guides: `scripts/infra/cloud/write.md`, `review.md` and `facts.md`
+against demand, `queue.ts` a queue between two services). Nothing reaches a real cloud, and prices are made up. Guides: `scripts/infra/cloud/write.md`, `review.md` and `facts.md`
 (what changes often: support plans, free tier, renamed and closed services; look there first when a fact seems old). After a change run
 `scripts/verify_infra.py --book cloud` and `node scripts/infra/cloud/verify.mjs`; change a problem through `scripts/infra/bank.py --book cloud`,
 and have it reviewed blind before it is published.

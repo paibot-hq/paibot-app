@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "検査会社のカスタマー管理キーのキーポリシーには、大野さんと西村さんに `kms:Decrypt` を許す文だけがある。IAM に任せる文はない。キーは検査会社のアカウントにある。グラントは使っていない。このキーで開ける操作ができるのはだれか。",
       "blocks": [
         {
@@ -176,7 +177,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "保険の代理店が、申込書を S3 に置く。条件は3つある。ファイルを読む許可とは別に、鍵を使える人を自分で決めること、鍵を使った記録を見られること、鍵そのものを自分で保管したり送ったりしないことである。どの暗号化を選ぶか。",
       "choices": [
         "SSE-S3",
@@ -193,8 +195,9 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
-      "question": "予約サイトのプログラムが、東京リージョンで、カルテを KMS のデータキーで暗号化してからデータベースに書いている。暗号文は、そのまま大阪リージョンにも写している。東京リージョンの全体が止まっても、大阪だけでカルテを開きたい。暗号化のやり直しはしない。はじめから作るなら、どのキーを使うか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "予約サイトのプログラムが、東京リージョンで、カルテをデータキーで暗号化し、そのデータキーを KMS のキー1つだけで暗号化して、一緒にデータベースに書いている。どちらの暗号文も、そのまま大阪リージョンに写している。東京リージョンの全体が止まっても、大阪だけでカルテを開きたい。暗号化のやり直しはしない。はじめから作るなら、どのキーを使うか。",
       "choices": [
         "東京に作った、ふつうのカスタマー管理キー1つ",
         "東京と大阪に1つずつ作った、別々のカスタマー管理キー",
@@ -210,7 +213,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "市役所が、アンケートのファイルを S3 の `survey` に置いている。SSE-KMS で、カスタマー管理キーを使っている。別のアカウントの分析会社は、バケットポリシーと自分の側の IAM の両方で `s3:GetObject` を許されているのに、ファイルを開けない。キーポリシーには、市役所の人だけが書かれている。開けるようにするには、何をすればよいか。",
       "choices": [
         "キーポリシーと、分析会社の側の IAM の両方で、`kms:Decrypt` を許す",
@@ -328,7 +332,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "人事部の評価のファイルを、カスタマー管理キーで SSE-KMS にして置く。IAM では、人事の担当者に `s3:GetObject` と `kms:Decrypt` を、運用の管理者に全部の操作を許している。条件は、担当者は開けること、運用の管理者はそのキーポリシーのままでは開けないこと、担当者が辞めてもキーポリシーを直せる人がいることである。グラントは使わない。キーポリシーには何を書くか。",
       "choices": [
         "このアカウントの IAM に任せる文だけを書く",
@@ -464,7 +469,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "東京の出版社が、CloudFront に `books.example` という独自の名前で HTTPS を付ける。証明書は ACM で申し込む。どのリージョンの ACM で申し込むか。",
       "choices": [
         "本社に近い、東京リージョン",
@@ -481,7 +487,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ワイン店のサイトは、2つの証明書を ACM で管理し、それぞれ別の ALB に付けている。期限の日、片方だけが切れた。切れた理由として正しいものはどれか。",
       "blocks": [
         {
@@ -524,7 +531,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "健康診断の会社が、端末から仮想サーバーまでの通信について「途中の設備で復号しないこと」と求められた。サーバーは2つの AZ にあり、通信は両方に振り分けたい。URL による送り分けは要らない。どうするか。",
       "choices": [
         "ALB の HTTPS リスナーで受け、サーバーへも HTTPS で送る",
@@ -541,7 +549,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "印刷会社の本社は、1Gbps の Direct Connect で VPC とつながっている。社内の古いアプリは暗号化に対応しておらず、直せない。監査で、本社から VPC までの通信を暗号化するよう求められた。回線は替えずに満たすには、どうするか。",
       "choices": [
         "専用の線は公衆のインターネットを通らないので、そのままにする",
@@ -558,7 +567,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "イベントの申し込みサイトを、次の4つの条件をすべて満たすように作り直す。どれを選ぶか。",
       "blocks": [
         {
@@ -596,7 +606,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "電力の会社が、点検の記録を S3 に置く。社内の決まりは「10年の間は、アカウントのルートユーザーを含めて、だれも消せないこと」である。どうするか。",
       "choices": [
         "バージョニングだけを有効にし、消しても戻せるようにする",
@@ -613,7 +624,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "写真コンテストの会社が、落選した作品を「結果の発表から60日で消します」と約束している。作品は S3 の `rakusen/` に、発表の日に移している。バージョニングは使っていない。人の作業をなくすには、どうするか。",
       "choices": [
         "S3 レプリケーションで、60日ごとに別のバケットへ写す",
@@ -630,7 +642,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "旅行の会社は、RDS と Amazon EFS の控えを AWS Backup で毎日取り、90日残している。監査で、次の2つを求められた。どうするか。",
       "blocks": [
         {
@@ -662,7 +675,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "路線図の会社が、20GBの地図のファイルを毎日1回、S3 にまるごと上書きしている。バージョニングが有効で、「非現行バージョンは14日で消す」というライフサイクルの決まりがある。何か月か続けたころ、保存している量はおよそどれだけか。期限になった版は、すぐ消えるものとする。",
       "choices": [
         "20GB",
@@ -683,7 +697,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "研究所が、東京リージョンの S3 のバケットに、3年前から観測の記録をためている。これからも毎日増える。次の3つを、すべて満たす作りはどれか。どのバケットもバージョニングは有効にする。",
       "blocks": [
         {
@@ -718,7 +733,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "スーパーの会社は、40のアカウントを AWS Organizations でまとめている。どのアカウントの操作の記録も残し、各アカウントの管理者にも記録を止めさせたくない。来月増える5つのアカウントにも、作業なしで広げたい。どうするか。",
       "choices": [
         "各アカウントの管理者に、証跡を1つずつ作ってもらう",
@@ -735,7 +751,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ある会社のサーバーに、午前2時ごろ、外から何度も接続が試された形跡がある。送信元の IPアドレスと、その通信が許可されたか拒否されたかを調べたい。次の4つは、どれも先月から有効にしてある。どれを見るか。",
       "choices": [
         "VPC フローログ",
@@ -752,7 +769,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "設計事務所の会社は、「S3 のバケットは公開しない」と決めている。次の3つを満たす作りはどれか。",
       "blocks": [
         {
@@ -787,7 +805,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "動画の会社が GuardDuty を有効にしている。サーバーが怪しい相手と通信しているという、重大度の高い検出結果が出たときだけ、数分のうちに、そのサーバーを通信できないセキュリティグループに替えたい。どう作るか。",
       "choices": [
         "GuardDuty の設定で、検出したサーバーを自動で隔離する機能を選ぶ",
@@ -804,7 +823,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "通販の会社は、組織の証跡で管理イベントだけを記録用のアカウントに集めている。顧客の名簿は `kokyaku-meibo` というバケットにあり、ほかに写真のバケットが300個、1日に何億回も読まれている。次の条件をすべて満たす変更はどれか。",
       "blocks": [
         {
