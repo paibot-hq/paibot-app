@@ -197,8 +197,8 @@ export function lldp(net: Net, dev: Device, detail: boolean): string {
 const CODES = ['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP', '       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area ', '       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2', '       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP', '       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA', '       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2', '       ia - IS-IS inter area, * - candidate default, U - per-user static route', '       H - NHRP, G - NHRP registered, g - NHRP registration summary', '       o - ODR, P - periodic downloaded static route, l - LISP', '       a - application route', '       + - replicated route, % - next hop override, p - overrides from PfR', '       & - replicated local route overrides by connected', ''];
 export function routes(net: Net, dev: Device, only?: string): string {
   if (!net.routing(dev)) { const gateway = value(globals(dev), 'ip default-gateway'); return lines(`Default gateway is ${gateway ?? 'not set'}`, '', 'Host               Gateway           Last Use    Total Uses  Interface', 'ICMP redirect cache is empty'); }
-  const list = net.view.routes.get(dev.name)!.filter(r => !only || (only === 'static' ? r.code === 'S' : only === 'ospf' ? r.code.startsWith('O') : only === 'connected' ? r.code === 'C' : r.code === 'L'));
-  const nets = new Map<string, Route[]>();
+  const list = net.view.routes.get(dev.name)!.filter(r => !only || (only === 'static' ? r.code === 'S' : only === 'ospf' ? r.code.startsWith('O') : only === 'connected' ? r.code === 'C' || r.code === 'L' : r.code === 'L'));
+  const nets = new Map<string, Route[]>(), known = [...new Map(net.view.routes.get(dev.name)!.map(r => [`${r.net}/${r.length}`, r])).values()];
   for (const r of list) { const at = `${r.net}/${r.length}`; nets.set(at, [...(nets.get(at) ?? []), r]); }
   const entry = (group: Route[], indent: string, bare: boolean): string[] => {
     const [r] = group, star = r.length === 0, code = r.code === 'O*E2' ? 'O*E2' : r.code + (star ? '*' : ''), name = `${ipText(r.net)}${bare && !star ? '' : `/${r.length}`}`;
@@ -214,9 +214,10 @@ export function routes(net: Net, dev: Device, only?: string): string {
     const [r] = group;
     if (r.length === 0) { out.push(...entry(group, '  ', false)); continue; }
     const size = classful(r.net), major = networkOf(r.net, size), inside = all.filter(g => g[0].length > size && networkOf(g[0].net, size) === major || (g[0].net === major && g[0].length === size));
-    if (r.length < size || (inside.length === 1 && r.length === size)) { out.push(...entry(group, '  ', false)); done.add(group); continue; }
-    const masks = new Set(inside.map(g => g[0].length));
-    out.push(`      ${ipText(major)}/${masks.size > 1 ? size : [...masks][0]} is ${masks.size > 1 ? 'variably subnetted' : 'subnetted'}, ${inside.length} subnets${masks.size > 1 ? `, ${masks.size} masks` : ''}`);
+    if (r.length < size || (known.filter(k => k.length >= size && networkOf(k.net, size) === major).length === 1 && r.length === size)) { out.push(...entry(group, '  ', false)); done.add(group); continue; }
+    // The heading counts every route of the classful network, also when only some kinds are listed.
+    const count = known.filter(k => k.length >= size && networkOf(k.net, size) === major), masks = new Set(count.map(k => k.length));
+    out.push(`      ${ipText(major)}/${masks.size > 1 ? size : [...masks][0]} is ${masks.size > 1 ? 'variably subnetted' : 'subnetted'}, ${count.length} subnets${masks.size > 1 ? `, ${masks.size} masks` : ''}`);
     for (const g of inside) { out.push(...entry(g, '     ', masks.size === 1)); done.add(g); }
   }
   return lines(CODES, `Gateway of last resort is ${gate ? `${gate.via === null ? '0.0.0.0' : ipText(gate.via)} to network 0.0.0.0` : 'not set'}`, '', out);

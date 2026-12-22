@@ -1,3 +1,210 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "routing-006",
+      "item": "static",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "ルーターの経路の表に、`172.20.8.0/24` への静的ルートを足したい。次に渡すルーターのアドレスは `10.1.1.2`。設定モードで打つのは？",
+      "choices": [
+        "`ip route 10.1.1.2 255.255.255.0 172.20.8.0`",
+        "`ip route 172.20.8.0 255.255.255.0 10.1.1.2`",
+        "`ip route 172.20.8.0 0.0.0.255 10.1.1.2`",
+        "`ip address 172.20.8.0 255.255.255.0 10.1.1.2`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`ip route` は、宛先、サブネットマスク、次に渡す相手の順です。1つめは宛先と相手が逆です。`0.0.0.255` はワイルドカードマスクで、`ip route` では使えません。`ip address` は自分の口に付けるアドレスの設定です。",
+      "check": {
+        "kind": "try",
+        "topology": {
+          "devices": {
+            "R1": {
+              "kind": "router",
+              "at": [
+                0,
+                0
+              ],
+              "config": "interface g0/0/0\nip address 10.1.1.1 255.255.255.252\nno shutdown"
+            },
+            "R2": {
+              "kind": "router",
+              "at": [
+                1,
+                0
+              ],
+              "config": "interface g0/0/0\nip address 10.1.1.2 255.255.255.252\nno shutdown"
+            }
+          },
+          "links": [
+            "R1 g0/0/0 - R2 g0/0/0"
+          ]
+        },
+        "on": "R1",
+        "check": {
+          "on": "R1",
+          "show": "ip route static",
+          "has": "172\\.20\\.8\\.0 \\[1/0\\] via 10\\.1\\.1\\.2|172\\.20\\.8\\.0/24 \\[1/0\\] via 10\\.1\\.1\\.2"
+        }
+      }
+    },
+    {
+      "id": "routing-007",
+      "item": "static",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`ip route 0.0.0.0 0.0.0.0 203.0.113.1` を設定した。この行が使われるのは、どんな宛先の荷物？",
+      "choices": [
+        "経路の表のほかのどの行にも合わない宛先",
+        "アドレスが `0.0.0.0` の宛先だけ",
+        "`203.0.113.0/24` の中の宛先だけ",
+        "表のほかの行に合うかどうかに関係なく、すべての宛先"
+      ],
+      "answerIndex": 0,
+      "explanation": "これはデフォルトルートです。長さが0なのでどんな宛先にも合いますが、ほかに合う行があれば、長く一致するそちらが選ばれます。だから、ほかに合う行がないときだけ使われます。`203.0.113.1` は宛先ではなく、次に渡す相手です。"
+    },
+    {
+      "id": "routing-008",
+      "item": "static",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "次の `R1` で、`192.168.7.0/24` への静的ルートが `show ip route` に出てこない。原因は？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | include ip route\nip route 192.168.7.0 255.255.255.0 10.0.0.6\nR1#show ip interface brief | exclude down\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   10.0.0.1        YES manual up                    up\nGigabitEthernet0/0/1   192.168.5.1     YES manual up                    up\nR1#show ip route connected | include 10.0.0\n      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks\nC        10.0.0.0/30 is directly connected, GigabitEthernet0/0/0\nL        10.0.0.1/32 is directly connected, GigabitEthernet0/0/0",
+          "lang": "shell",
+          "run": {
+            "topology": "wrong-hop"
+          }
+        }
+      ],
+      "choices": [
+        "`R1` に `192.168.7.0/24` の口がないから",
+        "静的ルートの距離が `1` で大きすぎるから",
+        "`10.0.0.6` が、`R1` の知っているどのネットワークにも入っていないから",
+        "`ip routing` を設定していないから"
+      ],
+      "answerIndex": 2,
+      "explanation": "`10.0.0.0/30` に入るのは `10.0.0.0` から `10.0.0.3` までです。`10.0.0.6` へ行く道が表にないので、この静的ルートは載りません。宛先の口を自分が持っている必要はなく、距離 `1` は直接つながった道の次に強い値です。直接つながった道は出ているので、経路制御は動いています。",
+      "check": {
+        "kind": "which",
+        "topology": "wrong-hop",
+        "before": [
+          [
+            "R1",
+            "configure terminal",
+            "no ip route 192.168.7.0 255.255.255.0 10.0.0.6",
+            "ip route 192.168.7.0 255.255.255.0 10.0.0.2"
+          ]
+        ],
+        "checks": [
+          {
+            "on": "R1",
+            "show": "ip interface brief",
+            "has": "192\\.168\\.7\\."
+          },
+          {
+            "on": "R1",
+            "show": "ip route static",
+            "has": "192\\.168\\.7\\.0/24 \\[(?!1/)"
+          },
+          {
+            "on": "R1",
+            "show": "ip route static",
+            "has": "192\\.168\\.7\\.0/24 \\[1/0\\] via 10\\.0\\.0\\.2"
+          },
+          {
+            "config": "R1",
+            "has": "^ip routing$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-009",
+      "item": "static",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`PC1`（`192.168.1.10`）と `PC2`（`192.168.2.10`）の間に `R1` と `R2` がある。`R1` には `192.168.2.0/24` への道が正しく書いてあり、`PC1` のゲートウェイは `R1`、`PC2` のゲートウェイは `R2`。`PC1` から `PC2` への `ping` に返事がなく、`R2` の表は次のとおり。`R2` に足す行は？",
+      "blocks": [
+        {
+          "code": "R2#show ip route | include directly\nC        10.0.12.0/30 is directly connected, GigabitEthernet0/0/0\nL        10.0.12.2/32 is directly connected, GigabitEthernet0/0/0\nC        192.168.2.0/24 is directly connected, GigabitEthernet0/0/1\nL        192.168.2.1/32 is directly connected, GigabitEthernet0/0/1",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip route 192.168.2.0 255.255.255.0 10.0.12.2"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`ip route 192.168.2.0 255.255.255.0 10.0.12.1`",
+        "`ip route 192.168.1.0 255.255.255.0 10.0.12.2`",
+        "`ip route 192.168.1.0 255.255.255.0 192.168.1.10`",
+        "`ip route 192.168.1.0 255.255.255.0 10.0.12.1`"
+      ],
+      "answerIndex": 3,
+      "explanation": "足りないのは、返事が通る `192.168.1.0/24` への帰り道です。`R2` から見た次の相手は、線の向こうの `R1`（`10.0.12.1`）です。`10.0.12.2` は `R2` 自身のアドレスです。`192.168.1.10` へ行く道は表にないので、それを次の相手にした行は載りません。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R1": "ip route 192.168.2.0 255.255.255.0 10.0.12.2"
+        },
+        "on": "R2",
+        "check": {
+          "ping": [
+            "PC1",
+            "192.168.2.10"
+          ]
+        }
+      }
+    },
+    {
+      "id": "routing-010",
+      "item": "static",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` は `192.168.2.0/24` への道を、ふだんは OSPF で知っている（表では `O` と `[110/2]`）。別の線 `10.0.21.2` 行きの静的ルートを、OSPF の道が消えたときだけ使う予備にしたい。`R1` に打つのは？",
+      "choices": [
+        "`ip route 192.168.2.0 255.255.255.0 10.0.21.2`",
+        "`ip route 192.168.2.0 255.255.255.0 10.0.21.2 120`",
+        "`ip route 192.168.2.0 255.255.255.0 10.0.21.2 100`",
+        "`ip route 192.168.2.0 255.255.255.255 10.0.21.2 120`"
+      ],
+      "answerIndex": 1,
+      "explanation": "予備にするには、距離を OSPF の `110` より大きくします。何も書かないと `1`、`100` でも `110` より小さいので、どちらもふだんから静的ルートが勝ってしまいます。マスクを `255.255.255.255` にすると、`192.168.2.0` という1つのアドレスだけの道になり、ネットワーク全体の予備になりません。",
+      "check": {
+        "kind": "try",
+        "topology": "branch",
+        "setup": {
+          "R1": "router ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.1.0 0.0.0.255 area 0",
+          "R2": "router ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.2.0 0.0.0.255 area 0"
+        },
+        "on": "R1",
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip route",
+            "has": "^O +192\\.168\\.2\\.0/24 \\[110/2\\]"
+          },
+          {
+            "on": "R1",
+            "show": "running-config | include ip route",
+            "has": "192\\.168\\.2\\.0 255\\.255\\.255\\.0 10\\.0\\.21\\.2"
+          }
+        ]
+      }
+    }
+  ]
 }

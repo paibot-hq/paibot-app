@@ -1,0 +1,312 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "branch": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.21.1 255.255.255.252\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.21.2 255.255.255.252\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/2 - R2 g0/0/2",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "wrong-hop": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.5.1 255.255.255.0\nno shutdown\nip route 192.168.7.0 255.255.255.0 10.0.0.6"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.2 255.255.255.252\nno shutdown"
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "ip": "192.168.5.10/24",
+          "gateway": "192.168.5.1"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/1 - PC1"
+      ]
+    }
+  },
+  "demos": {
+    "both-ways": {
+      "title": "行きと帰りの道を教える",
+      "topology": "office",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` に、`192.168.2.0/24` への道を教えましょう。次に渡す相手は `R2` の `10.0.12.2` です。",
+          "hint": "`enable`、`configure terminal` のあと、`ip route 宛先 マスク 次の相手` の順に書きます。`/24` のマスクは `255.255.255.0` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "ip route 192.168.2.0 255.255.255.0 10.0.12.2"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip route static",
+            "has": "192\\.168\\.2\\.0/24 \\[1/0\\] via 10\\.0\\.12\\.2"
+          },
+          "done": "`R1` の表に、`S` で始まる行が増えました。"
+        },
+        {
+          "ask": "`PC1` から `192.168.2.10` へ `ping` を送って、どうなるか見ましょう。",
+          "hint": "上の「PC1」を押して画面を切り替え、`ping 192.168.2.10` と打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.2.10"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ping 192\\.168\\.2\\.10"
+          },
+          "done": "まだ返事が来ません。荷物は `PC2` に着いていますが、`R2` が帰り道を知らないのです。"
+        },
+        {
+          "ask": "`R2` に、`192.168.1.0/24` への帰り道を教えましょう。次に渡す相手は `R1` の `10.0.12.1` です。",
+          "hint": "`R1` で打ったのと同じ形で、宛先と次の相手を入れ替えます。",
+          "answer": [
+            [
+              "R2",
+              "enable",
+              "configure terminal",
+              "ip route 192.168.1.0 255.255.255.0 10.0.12.1"
+            ]
+          ],
+          "check": {
+            "ping": [
+              "PC1",
+              "192.168.2.10"
+            ]
+          },
+          "done": "行きと帰りがそろいました。`PC1` でもう一度 `ping` を打つと、今度は返事が来ます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "予備の線を引いた支店をつなぐ",
+    "intro": "本社の `R1` と支店の `R2` の間に、ふだん使う線（`g0/0/0` どうし）と、予備の線（`g0/0/2` どうし）があります。`R2` の設定は前の担当者が済ませたと聞いていますが、どうも様子がおかしいようです。",
+    "topology": "branch",
+    "start": "R1",
+    "setup": {
+      "R2": "ip route 192.168.1.0 255.255.255.0 10.0.12.10\nip route 192.168.1.0 255.255.255.0 10.0.21.1 200"
+    },
+    "tasks": [
+      {
+        "ask": "`R1` に、支店のパソコンがいる `192.168.2.0/24` への道を、ふだんの線（`10.0.12.2` 行き）で書きましょう。",
+        "hint": "`ip route` の後ろに、宛先、マスク、次の相手を並べます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "ip route 192.168.2.0 255.255.255.0 10.0.12.2"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip route static",
+          "has": "192\\.168\\.2\\.0/24 \\[1/0\\] via 10\\.0\\.12\\.2"
+        },
+        "done": "`R1` はふだんの線を使うようになりました。"
+      },
+      {
+        "ask": "同じ宛先へ、予備の線（`10.0.21.2` 行き）の道も書きましょう。ふだんは使われないよう、アドミニストレーティブディスタンスを `200` にします。",
+        "hint": "同じ `ip route` の行の、いちばん後ろに `200` を足します。",
+        "answer": [
+          [
+            "R1",
+            "ip route 192.168.2.0 255.255.255.0 10.0.21.2 200"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "has": "^ip route 192\\.168\\.2\\.0 255\\.255\\.255\\.0 10\\.0\\.21\\.2 200$"
+          },
+          {
+            "on": "R1",
+            "show": "ip route static",
+            "has": "via 10\\.0\\.12\\.2",
+            "not": "via 10\\.0\\.21\\.2"
+          }
+        ],
+        "done": "設定には2行ありますが、表に出ているのは値の小さいほうだけです。"
+      },
+      {
+        "ask": "`R2` の設定から、静的ルートの行だけを見てみましょう。`show running-config` に `| include` を付けて絞ります。",
+        "hint": "`R2` に切り替えて `enable` のあと、`show running-config | include ip route` と打ちます。",
+        "answer": [
+          [
+            "R2",
+            "enable",
+            "show running-config | include ip route"
+          ]
+        ],
+        "check": {
+          "on": "R2",
+          "ran": "^show running-config$"
+        },
+        "done": "1行目の次の相手が `10.0.12.10` になっています。この線の上に、そんなルーターはいません。"
+      },
+      {
+        "ask": "`R2` のまちがった1行を消して、正しい相手 `10.0.12.1` で書き直しましょう。",
+        "hint": "消すときは、同じ行の頭に `no` を付けます。",
+        "answer": [
+          [
+            "R2",
+            "configure terminal",
+            "no ip route 192.168.1.0 255.255.255.0 10.0.12.10",
+            "ip route 192.168.1.0 255.255.255.0 10.0.12.1"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R2",
+            "show": "ip route static",
+            "has": "192\\.168\\.1\\.0/24 \\[1/0\\] via 10\\.0\\.12\\.1"
+          },
+          {
+            "config": "R2",
+            "not": "10\\.0\\.12\\.10"
+          }
+        ],
+        "done": "帰り道も、ふだんの線を通るようになりました。"
+      },
+      {
+        "ask": "ふだんの線が切れたときを試します。`R1` の `g0/0/0` を止めてから、`R1` の経路の表をもう一度見ましょう。",
+        "hint": "`interface g0/0/0` で `shutdown` を打ち、`end` のあとに `show ip route` です。",
+        "answer": [
+          [
+            "R1",
+            "interface g0/0/0",
+            "shutdown",
+            "end",
+            "show ip route"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip route static",
+            "has": "192\\.168\\.2\\.0/24 \\[200/0\\] via 10\\.0\\.21\\.2"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.2.10"
+            ]
+          },
+          {
+            "on": "R1",
+            "ran": "^show ip route"
+          }
+        ],
+        "done": "隠れていた `[200/0]` の行が表に出てきました。`PC1` から支店へも、予備の線を通って届きます。"
+      }
+    ]
+  }
+}
