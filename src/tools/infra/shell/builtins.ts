@@ -1,20 +1,23 @@
 // The commands bash runs itself: directories, variables, jobs, history, control flow.
 import { escapes, parse } from './parse.ts';
+import { signalText } from './life.ts';
 import { SIGNALS } from './machine.ts';
-import { builtins, BUILTINS, Buffer, ExitShell, Fault, LoopJump, quoted, ReturnFrom, type Ctx, type Job, type Shell } from './shell.ts';
-import { FsError, normalize } from './vfs.ts';
+import { builtins, BUILTINS, Buffer, ExitShell, Fault, hasBuiltin, LoopJump, quoted, ReturnFrom, type Ctx, type Job, type Shell, type Variable } from './shell.ts';
+import { FsError, normalize, rejoin } from './vfs.ts';
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const OPTIONS: Record<string, string> = { a: 'allexport', e: 'errexit', f: 'noglob', n: 'noexec', u: 'nounset', v: 'verbose', x: 'xtrace', C: 'noclobber', m: 'monitor', b: 'notify', h: 'hashall', B: 'braceexpand', H: 'histexpand' };
 const RESERVED = ['if', 'then', 'elif', 'else', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'in', 'function', '{', '}', '!', '[[', ']]', 'time', 'select', 'coproc'];
 // bash's own errors start with "bash: name:".
 const complain = (ctx: Ctx, message: string, status = 1) => { ctx.err(`${ctx.sh.prefix()}${ctx.name}: ${message}\n`); return status; };
+// dash says it in its own words, and an error of a special builtin (`end`) ends a script.
+const dashly = (ctx: Ctx, message: string, { status = 2, end = false } = {}) => { if (end) throw new Fault(`${ctx.name}: ${message}`, status); return complain(ctx, message, status); };
 
 function cd(ctx: Ctx, args: string[]) {
   const { sh, m } = ctx;
   const physical = args[0] === '-P';
   if (args[0] === '-P' || args[0] === '-L' || args[0] === '--') args = args.slice(1);
-  if (args.length > 1) return complain(ctx, 'too many arguments');
+  if (args.length > 1 && !sh.dash) return complain(ctx, 'too many arguments');
   let target = args[0] ?? sh.get('HOME') ?? '/';
   if (target === '-') { const old = sh.get('OLDPWD'); if (!old) return complain(ctx, 'OLDPWD not set'); target = old; ctx.out(`${old}\n`); }
   let path = normalize(target, sh.cwd);
@@ -23,13 +26,13 @@ function cd(ctx: Ctx, args: string[]) {
     if (found.node.type !== 'd') throw new FsError('ENOTDIR');
     if (!m.fs.can(found.node, 1, sh.cred)) throw new FsError('EACCES');
     if (physical || !m.fs.has(path)) path = found.path;
-  } catch (error) { if (error instanceof FsError) return complain(ctx, `${args[0] ?? target}: ${error.message}`); throw error; }
+  } catch (error) { if (error instanceof FsError) return sh.dash ? dashly(ctx, `can't cd to ${target}`) : complain(ctx, `${/[\r\n]/.test(target) ? quoted(target) : args[0] ?? target}: ${error.message}`); throw error; }
   sh.set('OLDPWD', sh.cwd, true);
   sh.cwd = path;
   sh.set('PWD', path, true);
 }
 
-export function printf(ctx: { err(text: string): void }, format: string, args: string[]): { text: string; status: number } {
+export function printf(ctx: { err(text: string): void }, format: string, args: string[], dash = false): { text: string; status: number } {
   let out = '', status = 0, at = 0;
   const once = () => {
     for (let i = 0; i < format.length; i++) {
@@ -46,7 +49,7 @@ export function printf(ctx: { err(text: string): void }, format: string, args: s
         const raw = arg ?? '0';
         if (/^["']/.test(raw)) return raw.codePointAt(1) ?? 0;
         const n = raw.trim() === '' ? 0 : Number(/^0\d+$/.test(raw) && 'dioxXu'.includes(m[4]) ? parseInt(raw, 8) : raw);
-        if (Number.isNaN(n)) { ctx.err(`printf: ${raw}: invalid number\n`); status = 1; return parseFloat(raw) || 0; }
+        if (Number.isNaN(n)) { ctx.err(`printf: ${raw}: ${dash ? 'expected numeric value' : 'invalid number'}\n`); status = 1; return parseFloat(raw) || 0; }
         return n;
       };
       let body: string;
@@ -60,7 +63,7 @@ export function printf(ctx: { err(text: string): void }, format: string, args: s
         case 'g': body = String(Number(number().toPrecision(precision || 6))); break;
         case 'c': body = (arg ?? '').slice(0, 1); break;
         case 'b': body = escapes(arg ?? '', true); if (body.endsWith('\u0000')) { out += body.slice(0, -1); return false; } break;
-        case 'q': body = quoted(arg ?? ''); break;
+        case 'q': if (dash) throw new Fault('printf: %q: invalid directive'); body = !arg || /[\u0000-\u001f\u007f]/.test(arg) ? quoted(arg ?? '') : arg.replace(/[\s'"\\|&;()<>!{}*[\]?^$`,]|^[~#]/g, '\\$&'); break;
         default: body = precision === undefined ? arg ?? '' : (arg ?? '').slice(0, precision);
       }
       out += flags.includes('-') ? body.padEnd(width) : flags.includes('0') && 'dixXofFeu'.includes(m[4]) ? body.replace(/^([-+]?)(.*)$/, (_, sign: string, rest: string) => sign + rest.padStart(width - sign.length, '0')) : body.padStart(width);
@@ -68,19 +71,21 @@ export function printf(ctx: { err(text: string): void }, format: string, args: s
     return true;
   };
   do { const before = at; if (!once() || at === before) break; } while (at < args.length);
-  return { text: out, status };
+  return { text: rejoin(out), status };
 }
 
 function echo(ctx: Ctx, args: string[]) {
-  let newline = true, escaped = false;
-  while (args.length && /^-[neE]+$/.test(args[0])) { for (const c of args[0].slice(1)) { if (c === 'n') newline = false; if (c === 'e') escaped = true; if (c === 'E') escaped = false; } args = args.slice(1); }
+  let newline = true, escaped = ctx.sh.dash;
+  if (ctx.sh.dash) { if (args[0] === '-n') { newline = false; args = args.slice(1); } }
+  else while (args.length && /^-[neE]+$/.test(args[0])) { for (const c of args[0].slice(1)) { if (c === 'n') newline = false; if (c === 'e') escaped = true; if (c === 'E') escaped = false; } args = args.slice(1); }
   let text = args.join(' ');
-  if (escaped) { text = escapes(text, true); if (text.endsWith('\u0000')) { text = text.slice(0, -1); newline = false; } }
+  if (escaped) { text = escapes(ctx.sh.dash ? text.replace(/\\(x|u|0?[0-7]{1,3}|.)/g, (whole, c: string) => c === 'x' || c === 'u' ? `\\${whole}` : whole) : text, true); if (text.endsWith('\u0000')) { text = text.slice(0, -1); newline = false; } }
   ctx.out(text + (newline ? '\n' : ''));
 }
 
 async function read(ctx: Ctx, args: string[]) {
   const { sh } = ctx;
+  if (sh.dash) for (const arg of args) { if (!/^-./.test(arg)) break; const bad = /[^-rp]/.exec(arg); if (bad) return dashly(ctx, `Illegal option -${bad[0]}`); if (arg.endsWith('p')) break; }
   let raw = false, prompt = '', secret = false, count = 0, array = '', timeout = false;
   let delimiter: string | null = null;
   while (args[0]?.startsWith('-') && args[0].length > 1) {
@@ -136,12 +141,15 @@ export function splitFields(text: string, ifs: string, most = Infinity): string[
   return out;
 }
 
-function findJob(sh: Shell, spec: string | undefined): Job | undefined {
-  if (spec === undefined || spec === '%%' || spec === '%+' || spec === '%' || spec === '+') return sh.jobs.findLast(job => job.state === 'Stopped') ?? sh.jobs.at(-1);
-  if (spec === '%-') return sh.jobs.at(-2);
+function findJob(sh: Shell, spec: string | undefined, jobs = sh.jobs): Job | undefined {
+  sh.look();
+  if (spec === undefined || ['%%', '%+', '%', '+'].includes(spec)) return jobs.find(job => job === sh.current);
+  if (spec === '%-') return jobs.find(job => job === sh.previous);
   const key = spec.replace(/^%/, '');
-  return sh.jobs.find(job => /^\d+$/.test(key) ? spec.startsWith('%') ? job.id === Number(key) : job.id === Number(key) || job.process.pid === Number(key) : job.src.startsWith(key));
+  return jobs.find(job => /^\d+$/.test(key) ? spec.startsWith('%') ? job.id === Number(key) : job.id === Number(key) || job.process.pid === Number(key) : key.startsWith('?') ? job.src.includes(key.slice(1)) : job.src.startsWith(key));
 }
+// Those of the shell it came from, for one in a pipe or $( ).
+const jobsOf = (sh: Shell) => sh.jobs.length ? sh.jobs : sh.inherited;
 export const resolveJob = findJob;
 
 async function fg(ctx: Ctx, args: string[]) {
@@ -149,22 +157,17 @@ async function fg(ctx: Ctx, args: string[]) {
   const job = findJob(sh, args[0]);
   if (!job) return complain(ctx, `${args[0] ?? 'current'}: no such job`);
   ctx.out(`${job.src}\n`);
-  let stop: () => void = () => {};
-  const stopped = new Promise<'stopped'>(resolve => { stop = () => resolve('stopped'); });
-  job.behind = false; job.stop = () => stop();
+  if (job.copied) { sh.m.procs.delete(job.process.pid); sh.dropJob(job); sh.host.write('^C\n'); return 130; }
+  const stopped = new Promise<'stopped'>(resolve => { job.stop = () => resolve('stopped'); });
   const outer = sh.frontJob;
-  sh.frontJob = job;
-  const { resume } = job;
-  job.resume = undefined; job.state = 'Running';
-  if (resume) resume(18);
-  // While it is in front, the keys reach it.
-  sh.signalFront ??= signal => job.process.signal?.(signal);
-  if (sh.host.instant) for (let i = 0; i < 50 && job.state === 'Running'; i++) { const next = Math.min(...ctx.m.world.timers.map(timer => timer.at)); if (Number.isFinite(next)) await ctx.m.world.advance(next - ctx.m.now()); await Promise.resolve(); }
+  job.behind = false; sh.frontJob = job; sh.setCurrent(job);
+  // Waking makes what already runs look again: in front it hears the keys.
+  for (const life of [...job.lives ?? []]) if (life.stopped) life.receive(18); else { if (life.p) life.p.stat += '+'; life.wake(); }
   const result = await Promise.race([job.done, stopped]);
-  sh.frontJob = outer; sh.signalFront = null;
-  if (result === 'stopped') { job.behind = true; job.told = true; sh.host.write(`^Z\n${sh.jobLine(job)}`); return 148; }
-  sh.jobs = sh.jobs.filter(other => other !== job);
-  if (job.killed === 2) sh.host.write('^C\n');
+  sh.frontJob = outer;
+  if (result === 'stopped') { job.behind = true; job.told = true; sh.host.write(`\n${sh.jobLine(job)}`); return 148; }
+  sh.dropJob(job);
+  if (job.killed && job.killed !== 13) sh.host.write(`${job.killed === 2 ? sh.caret : signalText(job.killed)}\n`);
   return result;
 }
 
@@ -183,48 +186,60 @@ builtins({
     let into = '';
     if (args[0] === '-v') { into = args[1]; args = args.slice(2); }
     if (!args.length) { ctx.err(`${ctx.sh.prefix()}printf: usage: printf [-v var] format [arguments]\n`); return 2; }
-    const { text, status } = printf({ err: message => ctx.err(ctx.sh.prefix() + message) }, args[0], args.slice(1));
+    const { text, status } = printf({ err: message => ctx.err(ctx.sh.prefix() + message) }, args[0], args.slice(1), ctx.sh.dash);
     if (into) ctx.sh.set(into, text); else ctx.out(text);
     return status;
   },
   test: (ctx, args) => ctx.sh.test(args),
   '['(ctx, args) {
-    if (args.at(-1) !== ']') return complain(ctx, "missing `]'", 2);
+    if (args.at(-1) !== ']') return complain(ctx, ctx.sh.dash ? 'missing ]' : "missing `]'", 2);
     return ctx.sh.test(args.slice(0, -1), '[');
   },
-  exit(ctx, args) {
+  async exit(ctx, args) {
+    if (ctx.sh.dash && args[0] !== undefined && !/^\d+$/.test(args[0])) return dashly(ctx, `Illegal number: ${args[0]}`, { end: true });
     if (args[0] !== undefined && !/^-?\d+$/.test(args[0])) { complain(ctx, `${args[0]}: numeric argument required`); throw new ExitShell(2); }
     if (ctx.sh.interactive) {
-      if (ctx.sh.jobs.some(job => job.state === 'Stopped') && !ctx.sh.warned) { ctx.sh.warned = true; ctx.err('exit\nThere are stopped jobs.\n'); return 1; }
-      ctx.err(ctx.sh.login ? 'logout\n' : 'exit\n');
+      ctx.sh.look();
+      if (ctx.sh.jobs.some(job => job.state === 'Stopped') && !ctx.sh.warned) { ctx.sh.warned = true; ctx.err(`${ctx.sh.login ? 'logout' : 'exit'}\nThere are stopped jobs.\n`); return 1; }
+      for (const job of ctx.sh.jobs) if (job.state === 'Stopped') ctx.sh.signalJob(job, 15);
+      if (!ctx.sh.dash) ctx.err(ctx.sh.login ? 'logout\n' : 'exit\n');
     }
+    const { status } = ctx.sh;
+    if (ctx.sh.login) { ctx.sh.status = status; await ctx.sh.goodbye(); }
     throw new ExitShell(args[0] === undefined ? ctx.sh.status : Number(args[0]) & 255);
   },
-  logout(ctx) {
+  async logout(ctx) {
     if (!ctx.sh.login) return complain(ctx, "not login shell: use `exit'");
+    await ctx.sh.goodbye();
     throw new ExitShell(ctx.sh.status);
   },
   return(ctx, args) {
+    if (ctx.sh.dash && !ctx.sh.scopes.length && !ctx.sh.sourcing) throw new ExitShell(args[0] === undefined ? ctx.sh.status : Number(args[0]) & 255);
     if (!ctx.sh.scopes.length && !ctx.sh.sourcing) return complain(ctx, "can only `return' from a function or sourced script");
     throw new ReturnFrom(args[0] === undefined ? ctx.sh.status : Number(args[0]) & 255);
   },
-  break: (_, args) => { throw new LoopJump('break', Number(args[0] ?? 1)); },
-  continue: (_, args) => { throw new LoopJump('continue', Number(args[0] ?? 1)); },
+  break: (ctx, args) => outside(ctx) ?? jump('break', args),
+  continue: (ctx, args) => outside(ctx) ?? jump('continue', args),
   shift(ctx, args) {
     const n = Number(args[0] ?? 1);
-    if (n > ctx.sh.args.length) return 1;
+    if (n > ctx.sh.args.length) return ctx.sh.dash ? dashly(ctx, "can't shift that many", { end: true }) : 1;
     ctx.sh.args = ctx.sh.args.slice(n);
   },
   export(ctx, args) {
-    if (!args.length || args[0] === '-p') { for (const [name, value] of ctx.sh.environment().sort(([a], [b]) => a < b ? -1 : 1)) ctx.out(`declare -x ${name}="${value.replace(/(["\\$`])/g, '\\$1')}"\n`); return; }
+    if (!args.length || args[0] === '-p') {
+      const marked = [...ctx.sh.vars].filter(([, v]) => v.exported).sort(([a], [b]) => a < b ? -1 : 1);
+      for (const [name, v] of marked) ctx.out(ctx.sh.dash ? `export ${name}${v.unset ? '' : `='${v.value.replace(/'/g, "'\"'\"'")}'`}\n` : `declare -${letters(v)} ${name}${v.unset ? '' : `=${inQuotes(v.value)}`}\n`);
+      return;
+    }
     let status = 0;
+    if (args[0] === '-f') { for (const name of args.slice(1)) { const fn = ctx.sh.functions.get(name); if (fn) fn.exported = true; else status = complain(ctx, `${name}: not a function`); } return status; }
     const drop = args[0] === '-n';
     if (drop) args = args.slice(1);
     for (const arg of args) {
       const at = arg.indexOf('='), name = at < 0 ? arg : arg.slice(0, at);
-      if (!NAME.test(name)) { status = complain(ctx, `\`${arg}': not a valid identifier`); continue; }
+      if (!NAME.test(name)) { if (ctx.sh.dash) return dashly(ctx, `${name}: bad variable name`, { end: true }); status = complain(ctx, `\`${arg}': not a valid identifier`); continue; }
       if (at >= 0) { ctx.sh.set(name, arg.slice(at + 1), !drop); ctx.sh.checkLocale(name); }
-      else { const v = ctx.sh.vars.get(name); if (v) v.exported = !drop; }
+      else { const v = ctx.sh.vars.get(name); if (v) v.exported = !drop; else if (!drop) ctx.sh.vars.set(name, { value: '', exported: true, unset: true }); }
     }
     return status;
   },
@@ -232,20 +247,24 @@ builtins({
     const functions = args[0] === '-f';
     if (args[0] === '-f' || args[0] === '-v') args = args.slice(1);
     for (const name of args) {
+      if (ctx.sh.dash && !NAME.test(name)) return dashly(ctx, `${name}: bad variable name`, { end: true });
+      const element = /^(\w+)\[(.*)\]$/.exec(name), list = element && ctx.sh.vars.get(element[1])?.list;
+      if (element && list) { const at = ctx.sh.compute(element[2]); delete list[at < 0 ? list.length + at : at]; while (list.length && list.at(-1) === undefined) list.pop(); continue; }
       if (ctx.sh.vars.get(name)?.readonly) return complain(ctx, `${name}: cannot unset: readonly variable`);
       if (functions || (!ctx.sh.vars.has(name) && ctx.sh.functions.has(name))) ctx.sh.functions.delete(name); else ctx.sh.vars.delete(name);
+      if (name === 'PATH') ctx.sh.hashed.clear();
     }
   },
   readonly(ctx, args) {
-    if (!args.length || args[0] === '-p') { for (const [name, v] of ctx.sh.vars) if (v.readonly) ctx.out(`declare -r ${name}="${v.value}"\n`); return; }
+    if (!args.length || args[0] === '-p') { for (const [name, v] of ctx.sh.vars) if (v.readonly) ctx.out(ctx.sh.dash ? `readonly ${name}${v.unset ? '' : `='${v.value}'`}\n` : `${declared(name, v)}\n`); return; }
     for (const arg of args) {
       const at = arg.indexOf('='), name = at < 0 ? arg : arg.slice(0, at);
       if (at >= 0) ctx.sh.set(name, arg.slice(at + 1));
-      ctx.sh.vars.set(name, { ...ctx.sh.vars.get(name) ?? { value: '' }, readonly: true });
+      ctx.sh.vars.set(name, { ...ctx.sh.vars.get(name) ?? { value: '', unset: true }, readonly: true });
     }
   },
   local(ctx, args) {
-    if (!ctx.sh.scopes.length) return complain(ctx, 'can only be used in a function');
+    if (!ctx.sh.scopes.length) return ctx.sh.dash ? dashly(ctx, 'not in a function', { end: true }) : complain(ctx, 'can only be used in a function');
     return declare(ctx, args, true);
   },
   declare: (ctx, args) => declare(ctx, args, ctx.sh.scopes.length > 0 && !args.includes('-g')),
@@ -254,8 +273,8 @@ builtins({
   set(ctx, args) {
     const { sh } = ctx;
     if (!args.length) {
-      const names = [...sh.vars].filter(([, v]) => !v.list || v.list.length).sort(([a], [b]) => a < b ? -1 : 1);
-      for (const [name, v] of names) ctx.out(`${name}=${v.list ? `(${v.list.map((item, i) => `[${i}]="${item}"`).join(' ')})` : v.value === '' ? '' : /[\n\t]/.test(v.value) ? `$'${v.value.replace(/\n/g, '\\n').replace(/\t/g, '\\t')}'` : quoted(v.value)}\n`);
+      const names = [...sh.vars].filter(([, v]) => !v.unset && (!v.list || v.list.length)).sort(([a], [b]) => a < b ? -1 : 1);
+      for (const [name, v] of names) ctx.out(`${name}=${v.list ? inList(v.list) : v.value && quoted(v.value)}\n`);
       return;
     }
     while (args.length) {
@@ -266,21 +285,33 @@ builtins({
       const on = arg[0] === '-';
       if (arg[1] === 'o') {
         const name = args[0];
-        if (!name) { for (const option of [...new Set([...Object.values(OPTIONS), 'pipefail', 'emacs', 'vi', 'ignoreeof', 'history'])].sort()) ctx.out(on ? `${option.padEnd(15)}\t${sh.options.has(option) || ['braceexpand', 'hashall', 'histexpand', 'monitor', 'emacs', 'history'].includes(option) ? 'on' : 'off'}\n` : `set ${sh.options.has(option) ? '-' : '+'}o ${option}\n`); return; }
+        if (!name) { for (const option of [...new Set([...Object.values(OPTIONS), 'pipefail', 'emacs', 'vi', 'ignoreeof', 'history'])].sort()) ctx.out(on ? `${option.padEnd(15)}\t${sh.options.has(option) || ['braceexpand', 'hashall', ...sh.interactive || sh.talks ? ['monitor', 'emacs', 'history'] : []].includes(option) || (option === 'histexpand' && (sh.interactive || sh.talks) && !sh.noBang) ? 'on' : 'off'}\n` : `set ${sh.options.has(option) ? '-' : '+'}o ${option}\n`); return; }
+        if (sh.dash && !Object.values(OPTIONS).includes(name)) return dashly(ctx, `Illegal option ${arg} ${name}`, { end: true });
         args = args.slice(1);
+        if (name === 'histexpand') sh.noBang = !on;
         if (on) sh.options.add(name); else sh.options.delete(name);
         continue;
       }
       for (const c of arg.slice(1)) {
-        if (!OPTIONS[c]) return complain(ctx, `${arg[0]}${c}: invalid option`, 2);
+        if (!OPTIONS[c]) return sh.dash ? dashly(ctx, `Illegal option ${arg[0]}${c}`, { end: true }) : complain(ctx, `${arg[0]}${c}: invalid option`, 2);
+        if (c === 'H') sh.noBang = !on;
         if (on) sh.options.add(OPTIONS[c]); else sh.options.delete(OPTIONS[c]);
       }
     }
   },
   shopt(ctx, args) {
     const on = args[0] === '-s', off = args[0] === '-u';
-    if (on || off) { for (const name of args.slice(1)) { if (!(name in shopts)) return complain(ctx, `${name}: invalid shell option name`); if (on) ctx.sh.shopt.add(name); else ctx.sh.shopt.delete(name); } return; }
-    for (const name of args.length ? args : Object.keys(shopts).sort()) ctx.out(`${name.padEnd(15)}\t${ctx.sh.shopt.has(name) || (shopts[name] && !(name in { expand_aliases: 1 })) ? 'on' : 'off'}\n`);
+    if (on || off) { for (const name of args.slice(1)) { if (name === 'login_shell') continue; if (!(name in shopts)) return complain(ctx, `${name}: invalid shell option name`); if (on) ctx.sh.shopt.add(name); else ctx.sh.shopt.delete(name); } return; }
+    const quiet = args[0] === '-q', plain = args[0] === '-p';
+    if (quiet || plain) args = args.slice(1);
+    let status = 0;
+    for (const name of args.length ? args : Object.keys(shopts).sort()) {
+      if (!(name in shopts)) { status = complain(ctx, `${name}: invalid shell option name`); continue; }
+      const set = name === 'login_shell' ? ctx.sh.login : ctx.sh.shopt.has(name) || (shopts[name] && name !== 'expand_aliases');
+      if (args.length && !set) status = 1;
+      if (!quiet) ctx.out(plain ? `shopt -${set ? 's' : 'u'} ${name}\n` : `${name.padEnd(15)}\t${set ? 'on' : 'off'}\n`);
+    }
+    return status;
   },
   alias(ctx, args) {
     const show = (name: string, text: string) => ctx.out(`alias ${name}='${text.replace(/'/g, "'\\''")}'\n`);
@@ -301,15 +332,20 @@ builtins({
     return status;
   },
   source: (ctx, args) => source(ctx, args), '.': (ctx, args) => source(ctx, args),
-  async eval(ctx, args) { return ctx.sh.runText(args.join(' ')); },
+  async eval(ctx, args) { ctx.sh.nest++; try { return await ctx.sh.runText(args.join(' '), 'eval'); } finally { ctx.sh.nest--; } },
   async exec(ctx, args) {
     if (!args.length) return;
+    const found = ctx.sh.find(args[0]);
+    if (typeof found === 'string' && args[0].includes('/') && !ctx.sh.dash) { ctx.err(`${ctx.sh.prefix()}${normalize(args[0], ctx.sh.cwd)}${found.slice(args[0].length)}\n`); const status = found.endsWith('No such file or directory') || found.endsWith('not found') ? 127 : 126; if (ctx.sh.interactive) return status; throw new ExitShell(status); }
+    if (typeof found === 'string') { const status = complain(ctx, ctx.sh.dash ? found.replace(/(command not found|No such file or directory)$/, 'not found') : found.replace(/command not found$/, 'not found'), found.endsWith('denied') || found.endsWith('directory') && !found.includes('No such') ? 126 : 127); if (ctx.sh.interactive) return status; throw new ExitShell(status); }
+    // The program takes the shell's place, as the same process.
+    if (ctx.sh.life.owner === ctx.sh) ctx.sh.only = ctx.sh.life.p;
     throw new ExitShell(await ctx.sh.invoke(args, { functions: false, builtin: false }));
   },
   async command(ctx, args) {
     if (args[0] === '-v' || args[0] === '-V') {
-      let status = 1;
-      for (const name of args.slice(1)) {
+      let status = ctx.sh.dash ? 127 : 1;
+      for (const name of ctx.sh.dash ? args.slice(1, 2) : args.slice(1)) {
         const text = args[0] === '-v' ? describe(ctx.sh, name, 'v') : describe(ctx.sh, name, 'long');
         if (text) { ctx.out(`${text}\n`); status = 0; } else if (args[0] === '-V') complain(ctx, `${name}: not found`);
       }
@@ -320,43 +356,72 @@ builtins({
   },
   async builtin(ctx, args) {
     if (!args.length) return 0;
-    if (!BUILTINS.has(args[0])) return complain(ctx, `${args[0]}: not a shell builtin`);
+    if (!hasBuiltin(ctx.sh, args[0])) return complain(ctx, `${args[0]}: not a shell builtin`);
     return ctx.sh.invoke(args, { functions: false });
   },
   type(ctx, args) {
-    let form: 'long' | 't' | 'p' = 'long', all = false;
-    while (args[0]?.startsWith('-')) { const f = args.shift()!; if (f.includes('t')) form = 't'; if (f.includes('p') || f.includes('P')) form = 'p'; if (f.includes('a')) all = true; }
+    let form: 'long' | 't' | 'p' = 'long', all = false, forced = false;
+    while (args[0]?.startsWith('-')) { const f = args.shift()!; if (f.includes('t')) form = 't'; if (/p/i.test(f)) form = 'p'; if (f.includes('P')) forced = true; if (f.includes('a')) all = true; }
     let status = 0;
     for (const name of args) {
-      const lines = all ? describeAll(ctx.sh, name) : [describe(ctx.sh, name, form)].filter(text => text !== null);
-      if (!lines.length) { status = 1; if (form === 'long') complain(ctx, `${name}: not found`); } else for (const line of lines) if (line) ctx.out(`${line}\n`);
+      const lines = all ? describeAll(ctx.sh, name) : [forced ? pathOf(ctx.sh, name) : describe(ctx.sh, name, form)].filter(text => text !== null);
+      if (!lines.length && ctx.sh.dash) { status = 127; ctx.out(`${name}: not found\n`); }
+      else if (!lines.length) { status = 1; if (form === 'long') complain(ctx, `${name}: not found`); } else for (const line of lines) if (line) ctx.out(`${line}\n`);
     }
     return status;
   },
   hash(ctx, args) {
-    if (args[0] === '-r') { ctx.sh.hashed.clear(); return; }
-    if (!ctx.sh.hashed.size) { ctx.out('hash: hash table empty\n'); return; }
-    ctx.out('hits\tcommand\n');
-    for (const [path, hits] of ctx.sh.hashed) ctx.out(`${String(hits).padStart(4)}\t${path}\n`);
+    const { hashed } = ctx.sh, flags = args.filter(arg => /^-./.test(arg)).join('').replace(/-/g, ''), names = args.filter(arg => !/^-./.test(arg)), bad = /[^dlrt]/.exec(flags);
+    if (bad && ctx.sh.dash) return dashly(ctx, `Illegal option -${bad[0]}`);
+    if (bad) { complain(ctx, `-${bad[0]}: invalid option`); ctx.err('hash: usage: hash [-lr] [-p pathname] [-dt] [name ...]\n'); return 2; }
+    if (flags.includes('r')) hashed.clear();
+    let status = 0;
+    for (const name of names) {
+      const entry = hashed.get(name);
+      if (flags.includes('d')) { if (!hashed.delete(name)) status = complain(ctx, `${name}: not found`); }
+      else if (flags.includes('t')) { if (entry) ctx.out(names.length > 1 ? `${name}\t${entry.path}\n` : `${entry.path}\n`); else status = complain(ctx, `${name}: not found`); }
+      else if (!hasBuiltin(ctx.sh, name) && !name.includes('/')) { const found = ctx.sh.find(name, false); if (typeof found === 'string') status = complain(ctx, `${name}: not found`); else hashed.set(name, { path: found.path, hits: 0 }); }
+    }
+    if (names.length || flags.includes('r')) return status;
+    if (!hashed.size) { ctx.out('hash: hash table empty\n'); return; }
+    if (!flags.includes('l')) ctx.out('hits\tcommand\n');
+    for (const [name, { path, hits }] of hashed) ctx.out(flags.includes('l') ? `builtin hash -p ${path} ${name}\n` : `${String(hits).padStart(4)}\t${path}\n`);
   },
   history(ctx, args) {
     const { sh } = ctx;
-    if (args[0] === '-c') { sh.history.length = 0; return; }
-    if (args[0] === '-w' || args[0] === '-a') { sh.m.fs.write(args[1] ?? `${sh.get('HOME')}/.bash_history`, sh.history.map(line => `${line}\n`).join(''), sh.cred, sh.cwd, { mode: 0o600 }); return; }
-    if (args[0] === '-d') { sh.history.splice(Number(args[1]) - 1, 1); return; }
-    if (args[0] !== undefined && !/^\d+$/.test(args[0])) return complain(ctx, args[0].startsWith('-') ? `${args[0]}: invalid option` : `${args[0]}: numeric argument required`, args[0].startsWith('-') ? 2 : 1);
-    const from = args[0] === undefined ? 0 : Math.max(0, sh.history.length - Number(args[0]));
-    sh.history.forEach((line, i) => { if (i >= from) ctx.out(`${String(i + 1).padStart(5)}  ${line}\n`); });
-  },
-  jobs(ctx, args) {
-    const { sh } = ctx;
-    for (const job of [...sh.jobs]) {
-      if (args[0] === '-p') { ctx.out(`${job.process.pid}\n`); continue; }
-      if (args[0] === '-r' && job.state !== 'Running') continue;
-      if (args[0] === '-s' && job.state !== 'Stopped') continue;
-      ctx.out(sh.jobLine(job, { long: args[0] === '-l' }));
-      if (job.state === 'Done') sh.jobs = sh.jobs.filter(other => other !== job);
+    if (args[0] === '-c') { sh.history.length = 0; sh.historyBase = sh.historySaved = 0; return; }
+    if (/^-[wanr]$/.test(args[0] ?? '')) {
+      const file = args[1] ?? sh.get('HISTFILE') ?? `${sh.get('HOME')}/.bash_history`, add = args[0] === '-a';
+      if (args[0] === '-n' || args[0] === '-r') { sh.history.push(...sh.m.fs.read(file, sh.cred, sh.cwd).split('\n').filter(Boolean).slice(args[0] === '-n' ? sh.historySaved : 0)); sh.historySaved = sh.history.length; return; }
+      sh.m.fs.write(file, sh.history.slice(add ? sh.historySaved : 0).map(line => `${line}\n`).join(''), sh.cred, sh.cwd, { mode: 0o600, append: add });
+      sh.historySaved = sh.history.length;
+      return;
     }
+    if (args[0] === '-d') {
+      const n = Number(args[1]), at = n < 0 ? sh.history.length + n : n - 1 - sh.historyBase;
+      if (!/^-?\d+$/.test(args[1] ?? '') || at < 0 || at >= sh.history.length) return complain(ctx, args[1] === undefined ? '-d: option requires an argument' : `${args[1]}: history position out of range`, args[1] === undefined ? 2 : 1);
+      sh.history.splice(at, 1);
+      return;
+    }
+    if (args[0] !== undefined && !/^\d+$/.test(args[0])) { complain(ctx, args[0].startsWith('-') ? `${args[0]}: invalid option` : `${args[0]}: numeric argument required`); if (args[0].startsWith('-')) ctx.err('history: usage: history [-c] [-d offset] [n] or history -anrw [filename] or history -ps arg [arg...]\n'); return args[0].startsWith('-') ? 2 : 1; }
+    const from = args[0] === undefined ? 0 : Math.max(0, sh.history.length - Number(args[0]));
+    sh.history.forEach((line, i) => { if (i >= from) ctx.out(`${String(sh.historyBase + i + 1).padStart(5)}  ${line}\n`); });
+  },
+  fc,
+  jobs(ctx, args) {
+    const { sh } = ctx, flags = args.filter(arg => /^-./.test(arg)).join(''), specs = args.filter(arg => !/^-./.test(arg));
+    const wrong = /[^-lprsn]/.exec(flags);
+    if (wrong) { ctx.err(`${sh.prefix()}jobs: -${wrong[0]}: invalid option\njobs: usage: jobs [-lnprs] [jobspec ...] or jobs -x command [args]\n`); return 2; }
+    sh.look();
+    let status = 0;
+    for (const job of specs.length ? specs.map(spec => findJob(sh, spec, jobsOf(sh)) ?? spec) : [...jobsOf(sh)]) {
+      if (typeof job === 'string') { status = complain(ctx, `${job}: no such job`); continue; }
+      if ((flags.includes('r') && job.state !== 'Running') || (flags.includes('s') && job.state !== 'Stopped')) continue;
+      ctx.out(flags.includes('p') ? `${job.process.pid}\n` : sh.jobLine(job, { long: flags.includes('l') }));
+      job.told = true;
+      if (job.state === 'Done') sh.dropJob(job);
+    }
+    return status;
   },
   fg,
   async bg(ctx, args) {
@@ -364,27 +429,30 @@ builtins({
     const job = findJob(sh, args[0]);
     if (!job) return complain(ctx, `${args[0] ?? 'current'}: no such job`);
     if (job.state === 'Running') { ctx.err(`${sh.prefix()}bg: job ${job.id} already in background\n`); return 0; }
-    const mark = job === sh.jobs.at(-1) ? '+' : job === sh.jobs.at(-2) ? '-' : ' ';
-    ctx.out(`[${job.id}]${mark} ${job.src} &\n`);
-    job.behind = true; job.state = 'Running';
-    const { resume } = job;
-    job.resume = undefined;
-    resume?.(18);
+    ctx.out(`[${job.id}]${job === sh.current ? '+' : job === sh.previous ? '-' : ' '} ${job.src} &\n`);
+    job.behind = true;
+    sh.signalJob(job, 18);
+    sh.resetCurrent();
     for (let i = 0; i < 20; i++) await Promise.resolve();
     return 0;
   },
   async wait(ctx, args) {
-    const { sh } = ctx;
-    const jobs = args.length ? args.map(arg => sh.jobs.find(job => arg.startsWith('%') ? job === findJob(sh, arg) : job.process.pid === Number(arg))) : [...sh.jobs];
+    const { sh } = ctx, any = args[0] === '-n', specs = any ? args.slice(1) : args;
+    const jobs = specs.length ? specs.map(arg => sh.jobs.find(job => arg.startsWith('%') ? job === findJob(sh, arg) : job.process.pid === Number(arg))) : [...sh.jobs];
     let status = 0;
-    for (const [k, job] of jobs.entries()) {
-      if (!job) { if (args[k]) status = complain(ctx, `pid ${args[k]} is not a child of this shell`, 127); continue; }
-      while (job.state === 'Running') {
-        const { world } = ctx.m;
-        if (sh.host.instant) { const next = Math.min(...world.timers.map(timer => timer.at)); if (!Number.isFinite(next)) break; await world.advance(next - world.now()); } else await sh.wait(0.05);
+    for (const [k, job] of (any ? [undefined] : jobs).entries()) {
+      if (any) {
+        const some = jobs.filter(entry => entry !== undefined);
+        if (!some.length) return 127;
+        if (!some.find(entry => entry.state === 'Done') && !await sh.until(Promise.race(some.map(entry => entry.done)))) return 128 + sh.life.pending[0];
+        const first = some.find(entry => entry.state === 'Done');
+        if (first) { status = first.status; if (!sh.interactive) sh.dropJob(first); }
+        continue;
       }
-      if (args.length) status = job.status;
-      if (!sh.interactive) sh.jobs = sh.jobs.filter(other => other !== job);
+      if (!job) { const arg = specs[k]; status = /^\d+$/.test(arg) ? complain(ctx, `pid ${arg} is not a child of this shell`, 127) : arg.startsWith('%') ? complain(ctx, `${arg}: no such job`, 127) : complain(ctx, `\`${arg}': not a pid or valid job spec`); continue; }
+      if (job.state !== 'Done' && !await sh.until(job.done)) return 128 + sh.life.pending[0];
+      if (specs.length) status = job.status;
+      if (!sh.interactive) sh.dropJob(job);
     }
     if (sh.interactive) sh.reportJobs();
     return status;
@@ -393,7 +461,7 @@ builtins({
     const noHup = args[0] === '-h';
     const job = findJob(ctx.sh, noHup ? args[1] : args[0]);
     if (!job) return complain(ctx, `${args.at(-1) ?? 'current'}: no such job`);
-    if (!noHup) ctx.sh.jobs = ctx.sh.jobs.filter(other => other !== job);
+    if (!noHup) ctx.sh.dropJob(job);
   },
   kill(ctx, args) {
     const { sh, m } = ctx;
@@ -406,37 +474,49 @@ builtins({
     }
     let signal = 15;
     const first = args[0] ?? '';
+    const named = first === '-s' || first === '-n' ? args[1] ?? '' : first.slice(1);
     if (first === '-s' || first === '-n') { signal = signalNumber(args[1] ?? ''); args = args.slice(2); } else if (/^-./.test(first) && first !== '--') { signal = signalNumber(first.slice(1)); args = args.slice(1); } else if (first === '--') args = args.slice(1);
-    if (signal < 0) return complain(ctx, `${first === '-s' ? '' : first.slice(1)}: invalid signal specification`);
+    if (signal < 0) return complain(ctx, `${named}: invalid signal specification`);
+    if (args[0] === '--') args = args.slice(1);
     if (!args.length) { ctx.err('kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\n'); return 2; }
     let status = 0;
     for (const arg of args) {
-      const job = arg.startsWith('%') ? findJob(sh, arg) : sh.jobs.find(entry => entry.process.pid === Number(arg));
+      const job = arg.startsWith('%') ? findJob(sh, arg, jobsOf(sh)) : undefined;
       if (arg.startsWith('%') && !job) { status = complain(ctx, `${arg}: no such job`); continue; }
       if (!job && !/^-?\d+$/.test(arg)) { status = complain(ctx, `${arg}: arguments must be process or job IDs`); continue; }
       const pid = job?.process.pid ?? Number(arg);
-      const target = m.procs.get(pid);
-      if (!target) { status = complain(ctx, `(${pid}) - No such process`); continue; }
-      if (sh.cred.uid !== 0 && target.uid !== sh.cred.uid) { status = complain(ctx, `(${pid}) - Operation not permitted`); continue; }
-      signalProcess(sh, pid, signal, job);
+      // -123: all of the process group 123.
+      const targets = pid < 0 ? [...m.procs.values()].filter(p => p.pgid === -pid).reverse() : [m.procs.get(pid)].filter(p => p !== undefined);
+      if (!targets.length) { status = complain(ctx, `(${pid}) - No such process`); continue; }
+      const mine = targets.filter(p => sh.cred.uid === 0 || p.uid === sh.cred.uid);
+      if (!mine.length) { status = complain(ctx, `(${pid}) - Operation not permitted`); continue; }
+      if (signal === 0) continue;
+      if (job) { job.told = false; (job.table ?? sh).signalJob(job, signal); } else for (const p of mine) m.kill(p.pid, signal);
     }
     return status;
   },
   umask(ctx, args) {
     const { sh } = ctx;
-    const symbolic = args[0] === '-S';
-    if (symbolic) args = args.slice(1);
-    if (!args.length) {
-      const part = (shift: number) => ['r', 'w', 'x'].filter((_, i) => !((sh.umask >> shift) & (4 >> i))).join('');
-      ctx.out(symbolic ? `u=${part(6)},g=${part(3)},o=${part(0)}\n` : `${sh.umask.toString(8).padStart(4, '0')}\n`);
-      return;
+    let symbolic = false, reusable = false;
+    while (/^-./.test(args[0] ?? '')) {
+      const flags = args[0].slice(1), bad = (sh.dash ? /[^S]/ : /[^Sp]/).exec(flags);
+      if (bad && sh.dash) return dashly(ctx, `Illegal option -${bad[0]}`);
+      if (bad) { complain(ctx, `-${bad[0]}: invalid option`); ctx.err('umask: usage: umask [-p] [-S] [mode]\n'); return 2; }
+      symbolic ||= flags.includes('S'); reusable ||= flags.includes('p');
+      args = args.slice(1);
     }
-    if (/^[0-7]{1,4}$/.test(args[0])) { sh.umask = parseInt(args[0], 8) & 0o777; return; }
+    const show = () => {
+      const part = (shift: number) => ['r', 'w', 'x'].filter((_, i) => !((sh.umask >> shift) & (4 >> i))).join('');
+      ctx.out(`${reusable ? `umask ${symbolic ? '-S ' : ''}` : ''}${symbolic ? `u=${part(6)},g=${part(3)},o=${part(0)}` : sh.umask.toString(8).padStart(4, '0')}\n`);
+    };
+    if (!args.length) { show(); return; }
+    if (/^[0-7]{1,4}$/.test(args[0])) { sh.umask = parseInt(args[0], 8) & 0o777; if (symbolic) show(); return; }
     if (/^\d+$/.test(args[0])) return complain(ctx, `${args[0]}: octal number out of range`);
     let mode = 0o777 & ~sh.umask;
     for (const clause of args[0].split(',')) {
       const m2 = /^([ugoa]*)([-+=])([rwx]*)$/.exec(clause);
-      if (!m2) return complain(ctx, `\`${args[0][0]}': invalid symbolic mode character`);
+      if (!m2 && sh.dash) return dashly(ctx, `Illegal mode: ${args[0]}`);
+      if (!m2) { const [, op, rest] = /^[ugoa]*([-+=]?)(.*)$/.exec(clause)!; return complain(ctx, `\`${(op ? rest.replace(/^[rwx]*/, '') : rest)[0] ?? ''}': invalid symbolic mode ${op ? 'character' : 'operator'}`); }
       const bits = [...m2[3]].reduce((n, c) => n | { r: 4, w: 2, x: 1 }[c]!, 0);
       for (const who of m2[1].replace('a', 'ugo') || 'ugo') { const shift = { u: 6, g: 3, o: 0 }[who]!; if (m2[2] === '=') mode &= ~(7 << shift); mode = m2[2] === '-' ? mode & ~(bits << shift) : mode | (bits << shift); }
     }
@@ -451,24 +531,27 @@ builtins({
     ];
     const flags = args.filter(arg => arg.startsWith('-')).join('').replace(/-/g, ''), value = args.find(arg => !arg.startsWith('-'));
     const hard = flags.includes('H');
-    const get = (key: string, fallback: string) => ctx.sh.limits.get((hard ? 'H' : 'S') + key) ?? ctx.sh.limits.get(`S${key}`) ?? (hard && key === 'n' ? '1048576' : hard && key === 's' ? 'unlimited' : fallback);
+    const most = (key: string, fallback: string) => ctx.sh.limits.get(`H${key}`) ?? (key === 'n' ? '1048576' : key === 's' || key === 'c' ? 'unlimited' : fallback);
+    const get = (key: string, fallback: string) => hard ? most(key, fallback) : ctx.sh.limits.get(`S${key}`) ?? fallback;
     if (flags.includes('a')) { for (const [key, label, fallback] of LIMITS) ctx.out(`${label}${get(key, fallback)}\n`); return; }
     const key = flags.replace(/[SH]/g, '') || 'f';
     const row = LIMITS.find(entry => entry[0] === key);
-    if (!row) return complain(ctx, `-${key}: invalid option`, 2);
+    if (!row) { complain(ctx, `-${key}: invalid option`); ctx.err('ulimit: usage: ulimit [-SHabcdefiklmnpqrstuvxPRT] [limit]\n'); return 2; }
     if (value === undefined) { ctx.out(`${get(key, row[2])}\n`); return; }
-    if (value !== 'unlimited' && !/^\d+$/.test(value)) return complain(ctx, `${value}: invalid number`);
-    const max = ctx.sh.limits.get(`H${key}`) ?? (key === 'n' ? '1048576' : 'unlimited');
-    const n = (text: string) => text === 'unlimited' ? Infinity : Number(text);
-    if (ctx.sh.cred.uid !== 0 && n(value) > n(max)) return complain(ctx, `${row[1].split(/\s{2,}|\(/)[0].trim()}: cannot modify limit: Operation not permitted`);
-    if (!flags.includes('H')) ctx.sh.limits.set(`S${key}`, value);
-    else { ctx.sh.limits.set(`H${key}`, value); if (flags.includes('S')) ctx.sh.limits.set(`S${key}`, value); }
-    if (!flags.includes('S') && !hard) { ctx.sh.limits.set(`H${key}`, value); ctx.sh.limits.set(`S${key}`, value); }
+    const now = ctx.sh.limits.get(`S${key}`) ?? row[2], max = most(key, row[2]), wanted = value === 'hard' ? max : value === 'soft' ? now : value;
+    if (wanted !== 'unlimited' && !/^\d+$/.test(wanted)) return complain(ctx, `${value}: invalid number`);
+    const n = (text: string) => text === 'unlimited' ? Infinity : Number(text), soft = flags.includes('S') || !hard, both = !hard && !flags.includes('S');
+    const refuse = (why: string) => complain(ctx, `${row[1].split(/\s{2,}|\(/)[0].trim()}: cannot modify limit: ${why}`);
+    if ((hard || both) && ctx.sh.cred.uid !== 0 && n(wanted) > n(max)) return refuse('Operation not permitted');
+    if (soft && !both && n(wanted) > n(max)) return refuse('Invalid argument');
+    if (!soft && n(wanted) < n(now)) return refuse('Invalid argument');
+    if (hard || both) ctx.sh.limits.set(`H${key}`, wanted);
+    if (soft) ctx.sh.limits.set(`S${key}`, wanted);
   },
   trap(ctx, args) {
     const { sh } = ctx;
     if (args[0] === '-l') return BUILTINS.get('kill')!(ctx, ['-l']);
-    if (!args.length || args[0] === '-p') { for (const [name, body] of sh.traps) ctx.out(`trap -- '${body.replace(/'/g, "'\\''")}' ${name === 'EXIT' || name === 'ERR' ? name : `SIG${name}`}\n`); return; }
+    if (!args.length || args[0] === '-p') { for (const [name, body] of [...sh.traps].sort((a, b) => SIGNALS.indexOf(a[0]) - SIGNALS.indexOf(b[0]))) ctx.out(`trap -- '${body.replace(/'/g, "'\\''")}' ${name === 'EXIT' || name === 'ERR' ? name : `SIG${name}`}\n`); return; }
     const reset = args[0] === '-' || args.length === 1;
     for (const spec of args.length === 1 ? args : args.slice(1)) {
       const name = /^\d+$/.test(spec) ? SIGNALS[Number(spec)] : spec.toUpperCase().replace(/^SIG/, '');
@@ -530,43 +613,102 @@ export function signalNumber(spec: string): number {
   if (/^\d+$/.test(spec)) return Number(spec) < 65 ? Number(spec) : -1;
   return SIGNALS.indexOf(spec.toUpperCase().replace(/^SIG/, ''));
 }
-// A signal to a process that may be one of this shell's jobs, stopped or running.
-export function signalProcess(sh: Shell, pid: number, signal: number, job = sh.root().jobs.find(entry => entry.process.pid === pid)) {
-  if (job && job.state === 'Stopped') {
-    if (signal === 18) { job.state = 'Running'; const { resume } = job; job.resume = undefined; resume?.(18); return; }
-    // A stopped process gets TERM only once it goes on; KILL works at once.
-    if (signal === 9 || signal === 15 || signal === 1) { job.killed = signal; job.resume?.(signal); return; }
-    return;
+// A signal to a process, wherever it runs.
+export const signalProcess = (sh: Shell, pid: number, signal: number) => { sh.m.kill(pid, signal); };
+
+const outside = (ctx: Ctx) => { if (ctx.sh.loops) return null; if (!ctx.sh.dash) complain(ctx, "only meaningful in a `for', `while', or `until' loop"); return 0; };
+const jump = (kind: 'break' | 'continue', args: string[]): never => { throw new LoopJump(kind, Number(args[0] ?? 1)); };
+const inQuotes = (text: string) => /[\u0000-\u001f\u007f]/.test(text) ? quoted(text) : `"${text.replace(/(["\\$`])/g, '\\$1')}"`;
+const inList = (list: string[]) => `(${list.flatMap((item, i) => item === undefined ? [] : [`[${i}]=${inQuotes(item)}`]).join(' ')})`;
+const letters = (v: Variable) => `${v.list ? 'a' : ''}${v.integer ? 'i' : ''}${v.readonly ? 'r' : ''}${v.exported ? 'x' : ''}` || '-';
+const declared = (name: string, v: Variable) => `declare -${letters(v)} ${name}${v.unset ? '' : `=${v.list ? inList(v.list) : inQuotes(v.value)}`}`;
+
+// fc: the history as a list (-l), a line of it run again (-s), or some of it changed in an editor and run.
+async function fc(ctx: Ctx, args: string[]): Promise<number> {
+  const { sh, m } = ctx;
+  let list = false, plain = false, back = false, again = false, editor = '';
+  while (/^-[^\d]/.test(args[0] ?? '')) {
+    const flags = args.shift()!.slice(1);
+    for (let i = 0; i < flags.length; i++) {
+      const c = flags[i];
+      if (c === 'l') list = true; else if (c === 'n') plain = true; else if (c === 'r') back = true; else if (c === 's') again = true;
+      else if (c === 'e') { editor = flags.slice(i + 1) || (args.shift() ?? ''); if (editor === '-') again = true; break; }
+      else { complain(ctx, `-${c}: invalid option`); ctx.err('fc: usage: fc [-e ename] [-lnr] [first] [last] or fc -s [pat=rep] [command]\n'); return 2; }
+    }
   }
-  sh.m.kill(pid, signal);
+  // The fc itself, just typed, does not count.
+  const own = sh.interactive && /(^|[\s;&|(])fc\b/.test(sh.history.at(-1) ?? ''), lines = own && sh.history.length > 1 ? sh.history.slice(0, -1) : sh.history;
+  const at = (text: string) => { if (/^-?\d+$/.test(text)) { const n = Number(text); return Math.max(0, n < 0 ? lines.length + n : n - 1 - sh.historyBase); } return lines.findLastIndex(line => line.startsWith(text)); };
+  if (again) {
+    const change = args[0]?.includes('=') ? args.shift()! : '', cut = change.indexOf('='), found = lines[args[0] === undefined ? lines.length - 1 : at(args[0])];
+    if (found === undefined) return complain(ctx, 'no command found');
+    const line = change ? found.split(change.slice(0, cut)).join(change.slice(cut + 1)) : found;
+    if (own) sh.history.pop();
+    sh.remember(line);
+    ctx.err(`${line}\n`);
+    return sh.runText(line, 'fc');
+  }
+  if (!lines.length) return 0;
+  let first = args[0] === undefined ? list ? Math.max(0, lines.length - 16) : lines.length - 1 : at(args[0]), last = args[1] !== undefined ? at(args[1]) : list || args[0] === undefined ? lines.length - 1 : first;
+  if (first < 0 || last < 0) return complain(ctx, 'no command found');
+  if (first >= lines.length) first = 0;
+  last = Math.min(last, lines.length - 1);
+  if (first > last) { [first, last] = [last, first]; back = !back; }
+  const chosen = lines.slice(first, last + 1).map((line, k) => list ? `${plain ? '' : sh.historyBase + first + k + 1}\t ${line}` : line);
+  if (back) chosen.reverse();
+  if (list) { ctx.out(chosen.map(line => `${line}\n`).join('')); return 0; }
+  const file = `/tmp/bash-fc.${Math.floor(m.world.random() * 0x7fffffff).toString(36).slice(0, 6).padEnd(6, 'x')}`;
+  m.fs.write(file, chosen.map(line => `${line}\n`).join(''), sh.cred, '/', { mode: 0o600 });
+  try {
+    const status = await sh.invoke([...(editor || sh.get('FCEDIT') || sh.get('EDITOR') || 'vi').split(/\s+/), file]);
+    if (status) return 1;
+    const text = m.fs.read(file, sh.cred);
+    if (own) sh.history.pop();
+    for (const line of text.split('\n')) sh.remember(line);
+    ctx.err(text);
+    return await sh.runText(text, 'fc');
+  } finally { if (m.fs.has(file)) m.fs.unlink(file, sh.cred); }
 }
 
 function declare(ctx: Ctx, args: string[], local: boolean): number {
   const { sh } = ctx;
-  const flags = new Set<string>();
-  while (args[0] && /^[-+][a-zA-Z]+$/.test(args[0])) { for (const c of args.shift()!.slice(1)) flags.add(c); }
+  const flags = new Set<string>(), off = new Set<string>();
+  while (args[0] && /^[-+][a-zA-Z]+$/.test(args[0])) {
+    const arg = args.shift()!, bad = /[^aAfFgiIlnprtux]/.exec(arg.slice(1));
+    if (bad) { complain(ctx, `${arg[0]}${bad[0]}: invalid option`); ctx.err(`${ctx.name}: usage: ${ctx.name} [-aAfFgiIlnrtux] [name[=value] ...] or ${ctx.name} -p [-aAfFilnrtux] [name ...]\n`); return 2; }
+    for (const c of arg.slice(1)) (arg[0] === '-' ? flags : off).add(c);
+  }
+  if (flags.has('A') || flags.has('n')) { ctx.err(`${ctx.name}: このオプション（-${flags.has('A') ? 'A。名前で引く配列' : 'n'}）は練習用の環境では使えません\n`); return 2; }
   const show = (name: string) => {
     const v = sh.vars.get(name);
     if (!v) return complain(ctx, `${name}: not found`);
-    ctx.out(`declare -${`${v.list ? 'a' : ''}${v.integer ? 'i' : ''}${v.readonly ? 'r' : ''}${v.exported ? 'x' : ''}` || '-'} ${name}=${v.list ? `(${v.list.map((item, i) => `[${i}]="${item}"`).join(' ')})` : `"${v.value}"`}\n`);
+    ctx.out(`${declared(name, v)}\n`);
     return 0;
   };
   if (flags.has('f') || flags.has('F')) {
     for (const [name, fn] of sh.functions) if (!args.length || args.includes(name)) ctx.out(flags.has('F') ? (args.length ? `${name}\n` : `declare -f ${name}\n`) : `${name} () \n${pretty(fn.src)}\n`);
     return args.some(name => !sh.functions.has(name)) ? 1 : 0;
   }
-  if (flags.has('p') || !args.length) { let status = 0; for (const name of args.length ? args : [...sh.vars.keys()].sort()) status = show(name) || status; return status; }
+  if (!args.length && !flags.size && !off.size && !local) return BUILTINS.get('set')!(ctx, []) as number;
+  if (flags.has('p') || !args.length) {
+    // Only those with every mark that is asked for.
+    const marks = [...flags].filter(c => 'airx'.includes(c));
+    let status = 0;
+    for (const name of args.length ? args : [...sh.vars.keys()].filter(key => marks.every(c => letters(sh.vars.get(key)!).includes(c))).sort()) status = show(name) || status;
+    return status;
+  }
   for (const arg of args) {
     const at = arg.indexOf('='), name = at < 0 ? arg : arg.slice(0, at);
-    if (!NAME.test(name)) return complain(ctx, `\`${arg}': not a valid identifier`);
+    if (!NAME.test(name)) return sh.dash ? dashly(ctx, `${name}: bad variable name`, { end: true }) : complain(ctx, `\`${arg}': not a valid identifier`);
     if (local) sh.local(name);
     const old = local && at < 0 ? undefined : sh.vars.get(name);
-    if (old?.readonly && at >= 0) throw new Fault(`${name}: readonly variable`);
+    if (old?.readonly && (at >= 0 || off.has('r'))) return complain(ctx, `${name}: readonly variable`);
     let value = at < 0 ? old?.value ?? '' : arg.slice(at + 1);
     if (flags.has('i') && value) value = String(sh.compute(value));
     if (flags.has('u')) value = value.toUpperCase();
     if (flags.has('l')) value = value.toLowerCase();
-    sh.vars.set(name, { value, ...(flags.has('a') && { list: old?.list ?? [] }), exported: flags.has('x') || old?.exported, readonly: flags.has('r') || old?.readonly, integer: flags.has('i') || old?.integer });
+    const mark = (c: string, was: boolean | undefined) => !off.has(c) && (flags.has(c) || was);
+    sh.vars.set(name, { value, ...(at < 0 && (!old || old.unset) && { unset: true }), ...((flags.has('a') || (at < 0 && old?.list)) && { list: old?.list ?? [] }), exported: mark('x', old?.exported), readonly: mark('r', old?.readonly), integer: mark('i', old?.integer) });
   }
   return 0;
 }
@@ -576,30 +718,36 @@ async function source(ctx: Ctx, args: string[]) {
   const { sh, m } = ctx;
   if (!args.length) { ctx.err(`${sh.prefix()}${ctx.name}: filename argument required\n`); return 2; }
   let path = args[0];
-  if (!path.includes('/')) path = (sh.get('PATH') ?? '').split(':').map(dir => `${dir}/${path}`).find(p => m.fs.has(p, sh.cred)?.type === 'f') ?? path;
+  if (!path.includes('/')) path = (sh.get('PATH') ?? '').split(':').map(dir => `${dir}/${path}`).find(p => m.fs.has(p, sh.cred)?.type === 'f') ?? (sh.dash ? '' : path);
   let text: string;
-  try { text = m.fs.read(path, sh.cred, sh.cwd); } catch (error) { ctx.err(`${sh.prefix()}${error instanceof FsError && error.code === 'EISDIR' ? `${ctx.name}: ` : ''}${args[0]}: ${(error as Error).message.toLowerCase().replace(/^./, c => error instanceof FsError && error.code === 'EISDIR' ? c : c.toUpperCase())}\n`); return 1; }
+  if (path === '/dev/stdin') text = await ctx.in.all();
+  else try { text = m.fs.read(path, sh.cred, sh.cwd); } catch (error) {
+    if (sh.dash) throw new Fault(`${ctx.name}: ${args[0].includes('/') ? `cannot open ${args[0]}: ${error instanceof FsError && error.code === 'ENOENT' ? 'No such file' : (error as Error).message}` : `${args[0]}: not found`}`);
+    ctx.err(`${sh.prefix()}${error instanceof FsError && error.code === 'EISDIR' ? `${ctx.name}: ` : ''}${args[0]}: ${(error as Error).message.toLowerCase().replace(/^./, c => error instanceof FsError && error.code === 'EISDIR' ? c : c.toUpperCase())}\n`); if (sh.options.has('posix') && !sh.interactive) throw new ExitShell(1); return 1; }
   const saved = { args: sh.args, script: sh.script, line: sh.line };
   if (args.length > 1) sh.args = args.slice(1);
-  sh.script = args[0]; sh.sourcing++;
-  try { return await sh.runText(text); } catch (error) { if (error instanceof ReturnFrom) return error.status; throw error; } finally { if (args.length > 1) sh.args = saved.args; sh.script = saved.script; sh.line = saved.line; sh.sourcing--; }
+  sh.script = args[0]; sh.sourcing++; sh.nest++;
+  try { return await sh.runText(text); } catch (error) { if (error instanceof ReturnFrom) return error.status; throw error; } finally { if (args.length > 1) sh.args = saved.args; sh.script = saved.script; sh.line = saved.line; sh.sourcing--; sh.nest--; }
 }
 
+const pathOf = (sh: Shell, name: string) => { const found = sh.hashed.get(name) ?? sh.find(name, false); return typeof found === 'string' ? null : found.path; };
 export function describe(sh: Shell, name: string, form: 'long' | 'v' | 't' | 'p'): string | null {
   const alias = sh.interactive || sh.root().interactive ? sh.aliases.get(name) : undefined;
-  if (alias !== undefined && form !== 'p') return form === 'v' ? `alias ${name}='${alias}'` : form === 't' ? 'alias' : `${name} is aliased to \`${alias}'`;
-  if (RESERVED.includes(name)) return form === 'p' ? '' : form === 'v' ? name : form === 't' ? 'keyword' : `${name} is a shell keyword`;
+  if (alias !== undefined) return form === 'p' ? '' : form === 'v' ? `alias ${name}='${alias}'` : form === 't' ? 'alias' : `${name} is aliased to \`${alias}'`;
+  if (RESERVED.includes(name) && !(sh.dash && ['function', '[[', ']]', 'time', 'select', 'coproc', 'in'].includes(name))) return form === 'p' ? '' : form === 'v' ? name : form === 't' ? 'keyword' : `${name} is a shell keyword`;
   const fn = sh.functions.get(name);
   if (fn) return form === 'p' ? '' : form === 'v' ? name : form === 't' ? 'function' : `${name} is a function\n${name} () \n${pretty(fn.src)}`;
-  if (BUILTINS.has(name)) return form === 'p' ? '' : form === 'v' ? name : form === 't' ? 'builtin' : `${name} is a shell builtin`;
-  const found = sh.find(name);
+  if (hasBuiltin(sh, name)) return form === 'p' ? '' : form === 'v' ? name : form === 't' ? 'builtin' : `${name} is a shell builtin`;
+  const known = sh.hashed.get(name);
+  if (known) return form === 'v' || form === 'p' ? known.path : form === 't' ? 'file' : `${name} is hashed (${known.path})`;
+  const found = sh.find(name, false);
   if (typeof found === 'string') return null;
   return form === 'v' || form === 'p' ? found.path : form === 't' ? 'file' : `${name} is ${found.path}`;
 }
 function describeAll(sh: Shell, name: string): string[] {
   const out: string[] = [];
   const first = describe(sh, name, 'long');
-  if (first && !first.includes(' is /')) out.push(first);
+  if (first && !/ is (\/|hashed \()/.test(first)) out.push(first);
   if (first?.includes('aliased') && BUILTINS.has(name)) out.push(`${name} is a shell builtin`);
   for (const dir of (sh.get('PATH') ?? '').split(':')) { const node = sh.m.fs.has(`${dir}/${name}`, sh.cred); if (node?.type === 'f' && sh.m.fs.can(node, 1, sh.cred)) out.push(`${name} is ${dir}/${name}`); }
   return out;

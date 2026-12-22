@@ -13,7 +13,9 @@ import { parseSpan } from './systemd-lib.ts';
 import { KERNEL_LOG, SEEDS, type Seed } from './units.ts';
 
 export const ETC = '/etc/systemd/system', LIB = '/usr/lib/systemd/system', RUN = '/run/systemd/system';
-const DIRS = [ETC, RUN, LIB];
+// Units that systemd-run makes (./systemd-run.ts).
+export const TRANSIENT = '/run/systemd/transient';
+const DIRS = [TRANSIENT, ETC, RUN, LIB];
 export interface Entry { section: string; key: string; value: string; line: number; path: string }
 export interface Config { name: string; path: string; dropins: string[]; stamp: string; entries: Entry[]; warnings: string[]; pinned: boolean }
 export interface Exit { pid: number; command: string; status: number; signal?: number;
@@ -25,7 +27,7 @@ export interface Run { serial: number;
   invocation: number; again?: boolean;
   main?: Exit; pre: (Exit & { key: string })[]; startedAt?: number; endedAt?: number; result: string; restarts: number; starts: number[]; restartAt?: number; stopping?: boolean }
 interface Clock { last?: number; since: number }
-export interface Shutdown { at: number; mode: 'reboot' | 'poweroff' | 'halt'; message: string; uid: number; dry?: boolean }
+export interface Shutdown { at: number; mode: 'reboot' | 'poweroff' | 'halt'; message: string; uid: number; dry?: boolean; closed?: boolean }
 interface Systemd { configs: Record<string, Config>; runs: Record<string, Run>; timers: Record<string, Clock>; programs: Record<string, string>; shutdown?: Shutdown; runlevel: [string, string]; bootTook: Record<string, number>; booting: boolean }
 export const systemd = (m: Machine): Systemd => m.part('systemd', () => ({ configs: {}, runs: {}, timers: {}, programs: {}, runlevel: ['N', m.distro === 'ubuntu' ? '5' : '3'], bootTook: {}, booting: false }));
 export const runOf = (m: Machine, name: string): Run => (systemd(m).runs[name] ??= { serial: 0, invocation: 0, pre: [], result: 'success', restarts: 0, starts: [] });
@@ -194,6 +196,7 @@ const linksTo = (m: Machine, name: string, dir: string): string[] => {
   return out;
 };
 function stateNow(m: Machine, config: Config): Unit['enabled'] {
+  if (config.path.startsWith(`${TRANSIENT}/`)) return 'transient';
   const links = linksTo(m, config.name, ETC).filter(path => /\.(wants|requires)\//.test(path) || words(config, 'Install', 'Alias').includes(base(path)));
   if (links.length) return 'enabled';
   if (config.name.includes('@.') && linksTo(m, config.name.replace('@.', `@${value(config, 'Install', 'DefaultInstance') ?? ''}.`), ETC).length) return 'enabled';
@@ -273,15 +276,11 @@ export async function runAs(sh: Shell, main: Process, command: string[] | string
   const { m } = sh, { world } = m;
   const work: Work = { waits: 0 };
   world.working.add(work);
-  sh.work = work; sh.pid = main.pid; sh.process = main;
-  let inner: Shell | null = null;
+  sh.work = work; sh.pid = main.pid; sh.adopt(main, null);
   const script = (text: string, name: string, args: string[], bash = false) => {
     const child = sh.child();
     if (m.distro === 'ubuntu' && !bash) child.options.add('dash');
-    child.pid = main.pid; child.process = main; child.name = name; child.script = name; child.args = args;
-    inner = child;
-    // A signal for the script reaches what it is waiting for.
-    main.signal = signal => { const at = descendants(m, main.pid).find(p => p.signal); if (at) at.signal!(signal); };
+    child.pid = main.pid; child.adopt(main); child.name = name; child.script = name; child.args = args;
     return child.isolated(() => child.runText(text));
   };
   const program = async (): Promise<number> => {
@@ -306,15 +305,10 @@ export async function runAs(sh: Shell, main: Process, command: string[] | string
   };
   try { return { status: await program() }; } catch (error) {
     if (!(error instanceof Killed)) throw error;
-    const trap = (inner as Shell | null)?.traps.get(SIGNALS[error.signal]);
-    if (trap && error.signal !== 9) {
-      const child = inner as unknown as Shell;
-      try { await child.runScript(parse(trap)); return { status: child.status }; } catch (end) { if (end instanceof ExitShell) return { status: end.status }; if (!(end instanceof Killed)) throw end; }
-    }
     return { status: 128 + error.signal, signal: error.signal };
   } finally {
     world.working.delete(work);
-    main.signal = undefined;
+    sh.life.end();
     for (const p of descendants(m, main.pid)) m.procs.delete(p.pid);
     m.procs.delete(main.pid);
   }
@@ -563,7 +557,23 @@ function ended(m: Machine, unit: Unit, config: Config, run: Run, exit: Exit, mai
   unit.active = clean ? 'inactive' : 'failed'; unit.sub = clean ? 'dead' : 'failed';
   const then = clean ? words(config, 'Unit', 'OnSuccess') : words(config, 'Unit', 'OnFailure');
   if (then.length) { if (!clean) say(m, unit, `${name}: Triggering OnFailure= dependencies.`, 6); for (const other of then) void start(m, other); }
+  tidy(m, name);
   arm(m);
+}
+// Forgets a unit that systemd-run made.
+export function drop(m: Machine, name: string) {
+  const s = systemd(m);
+  if (m.fs.has(`${TRANSIENT}/${name}`)) m.fs.unlink(`${TRANSIENT}/${name}`, ROOT);
+  delete s.configs[name]; delete s.timers[name];
+  services(m).units = services(m).units.filter(unit => unit.name !== name);
+}
+// Such units go by themselves once they have nothing more to do; one that failed stays to be looked at.
+function tidy(m: Machine, name: string) {
+  const mine = (unit: Unit | undefined) => unit?.path.startsWith(`${TRANSIENT}/`), unit = unitOf(m, name);
+  if (kindOf(name) === 'timer') { const target = systemd(m).configs[name] && targetOf(systemd(m).configs[name]); if (mine(unit)) drop(m, name); if (target) tidy(m, target); return; }
+  const timers = services(m).units.filter(one => one.type === 'timer' && one.active === 'active' && mine(one) && targetOf(systemd(m).configs[one.name]) === name);
+  for (const timer of timers) if (nextTrigger(m, timer.name) === null) drop(m, timer.name);
+  if (mine(unit) && unit!.active === 'inactive' && !timers.some(timer => unitOf(m, timer.name))) drop(m, name);
 }
 export async function stop(m: Machine, asked: string): Promise<Outcome> {
   const name = locatedName(m, asked), unit = unitOf(m, name) ?? unitOf(m, asked);
@@ -580,7 +590,9 @@ export async function stop(m: Machine, asked: string): Promise<Outcome> {
     const pid = unit.pid, main = pid === undefined ? undefined : m.procs.get(pid);
     if (main?.signal) {
       const signal = Math.max(1, SIGNALS.indexOf((value(config, 'Service', 'KillSignal') ?? 'TERM').replace(/^SIG/, '')));
-      main.signal(signal);
+      // To all of its processes, as systemd does.
+      for (const p of descendants(m, pid!).reverse()) m.kill(p.pid, signal);
+      m.kill(pid!, signal);
       for (let i = 0; i < 400 && m.procs.has(pid!); i++) await Promise.resolve();
       if (m.procs.has(pid!)) main.signal?.(9);
     }
@@ -600,6 +612,7 @@ export async function stop(m: Machine, asked: string): Promise<Outcome> {
   }
   // What cannot be without it stops too.
   for (const [other, needs] of Object.entries(systemd(m).configs)) if (unitOf(m, other)?.active === 'active' && other !== unit.name && [...words(needs, 'Unit', 'Requires'), ...words(needs, 'Unit', 'BindsTo'), ...words(needs, 'Unit', 'PartOf')].includes(unit.name) && !systemd(m).programs[other]) await stop(m, other);
+  tidy(m, unit.name);
   arm(m);
   return { ok: true };
 }
@@ -668,12 +681,14 @@ CLOCKS.push({
     const s = systemd(m), times: number[] = [];
     for (const unit of services(m).units) if (unit.type === 'timer' && unit.active === 'active') { const at = nextTrigger(m, unit.name); if (at !== null) times.push(at); }
     for (const run of Object.values(s.runs)) if (run.restartAt !== undefined) times.push(run.restartAt);
-    if (s.shutdown) times.push(s.shutdown.at);
+    if (s.shutdown) times.push(s.shutdown.closed ? s.shutdown.at : Math.max(m.now(), s.shutdown.at - 300_000));
     return times.length ? Math.min(...times) : null;
   },
   fire(m) {
     const s = systemd(m), now = m.now();
-    if (s.shutdown && s.shutdown.at <= now) { const { mode, dry } = s.shutdown; s.shutdown = undefined; m.fs.has('/run/systemd/shutdown/scheduled') && m.fs.unlink('/run/systemd/shutdown/scheduled', ROOT); if (!dry) { restart(m, mode); return; } }
+    // In the last five minutes nobody but root logs in.
+    if (s.shutdown && !s.shutdown.closed && s.shutdown.at - 300_000 <= now) { s.shutdown.closed = true; m.put('/run/nologin', 'System is going down. Unprivileged users are not permitted to log in anymore. For technical details, see pam_nologin(8).\n'); }
+    if (s.shutdown && s.shutdown.at <= now) { if (m.fs.has('/run/nologin')) m.fs.unlink('/run/nologin', ROOT); const { mode, dry } = s.shutdown; s.shutdown = undefined; m.fs.has('/run/systemd/shutdown/scheduled') && m.fs.unlink('/run/systemd/shutdown/scheduled', ROOT); if (!dry) { restart(m, mode); return; } }
     for (const [name, run] of Object.entries(s.runs)) if (run.restartAt !== undefined && run.restartAt <= now) {
       const unit = unitOf(m, name);
       run.restartAt = undefined;

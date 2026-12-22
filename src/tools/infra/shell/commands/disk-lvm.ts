@@ -26,6 +26,15 @@ const groupOf = (ctx: Ctx, key: string) => disks(ctx.m).groups.find(group => gro
 const pathOf = (ctx: Ctx, key: string) => blockOf(ctx.m, key)?.path ?? '[unknown]';
 const usage = (name: string, syntax: string) => new Usage(`  No command with matching syntax recognised.  Run '${name} --help' for more information.\n${syntax ? `  Correct command syntax is:\n  ${name} ${syntax}\n\n` : ''}`, 3);
 class Fail extends Error { status: number; constructor(message: string, status = 5) { super(message); this.status = status; } }
+// -q says less than usual, which is no less here; -qq nothing at all, and answers no to every question.
+const SILENT = new WeakSet<Ctx>();
+function quietly(ctx: Ctx, args: string[], fn: (ctx: Ctx, args: string[]) => number | Promise<number>): number | Promise<number> {
+  const n = args.reduce((sum, arg) => sum + (arg === '--quiet' ? 1 : /^-q+$/.test(arg) ? arg.length - 1 : 0), 0), rest = args.filter(arg => arg !== '--quiet' && !/^-q+$/.test(arg));
+  if (n < 2 || /s$|display$/.test(ctx.name)) return fn(ctx, rest);
+  const silent = Object.assign(Object.create(ctx) as Ctx, { out() { /* not shown */ } });
+  SILENT.add(silent);
+  return fn(silent, rest);
+}
 // Everything here needs root.
 function guard(fn: (ctx: Ctx, args: string[]) => number | Promise<number>) {
   return async (ctx: Ctx, args: string[]): Promise<number> => {
@@ -34,7 +43,7 @@ function guard(fn: (ctx: Ctx, args: string[]) => number | Promise<number>) {
       ctx.err(`  WARNING: Running as a non-root user. Functionality may be unavailable.\n  /run/lock/lvm/${name ? `V_${name}` : 'P_global'}:aux: open failed: Permission denied\n${name ? `  Can't get lock for ${name}.\n  Cannot process volume group ${name}\n` : ''}`);
       return 5;
     }
-    try { return await fn(ctx, args); } catch (error) { if (error instanceof Fail) { ctx.err(error.message); return error.status; } throw error; }
+    try { return await quietly(ctx, args, fn); } catch (error) { if (error instanceof Fail) { ctx.err(error.message); return error.status; } throw error; }
   };
 }
 const missing = (name: string) => new Fail(`  Volume group "${name}" not found\n  Cannot process volume group ${name}\n`);
@@ -54,6 +63,7 @@ function device(ctx: Ctx, path: string): Block {
 }
 async function confirm(ctx: Ctx, question: string, yes: boolean): Promise<boolean> {
   if (yes) return true;
+  if (SILENT.has(ctx)) return false;
   for (;;) {
     const reply = await ask(ctx, `${question} [y/n]: `);
     if (reply === null) { ctx.err(`  ${ctx.in.tty ? '' : '[n]\n'}`); return false; }

@@ -4,7 +4,7 @@
 import { FsError } from '../vfs.ts';
 import { programs, type Ctx } from '../shell.ts';
 import { formatDate } from '../zone.ts';
-import { agent, agents, askPhrase, check, checkTrust, day, digestOf, dropSecret, find, hasSecret, hasSubSecret, idOf, LEVELS, open, openRing, Pinentry, plainLines, saveKeys, saveSecret, saveTrust, secretText, spaced, trustOf, unlockKey, VALID, validity, wrap, type Ask, type Key, type Message, type Ring, type Signature } from './gpg-lib.ts';
+import { agent, agents, askPhrase, check, checkTrust, day, digestOf, dropSecret, find, hasSecret, hasSubSecret, idOf, LEVELS, open, openRing, Pinentry, plainLines, saveKeys, saveSecret, saveTrust, secretText, spaced, trustOf, unlockKey, VALID, validity, wrap, type Ask, type Key, type Message, type Revocation, type Ring, type Signature } from './gpg-lib.ts';
 import './openssl.ts';
 import { randomBytes, scramble } from './ssh-lib.ts';
 import { bin, unbin } from './text-lib.ts';
@@ -75,10 +75,10 @@ Examples:
 Please report bugs to <https://bugs.gnupg.org>.
 `;
 // Long names: commands (what they do), options that take a value, options that do not, and real ones this imitation lacks.
-const COMMANDS: Record<string, string> = { sign: 's', 'clear-sign': 'clear', clearsign: 'clear', 'detach-sign': 'b', encrypt: 'e', symmetric: 'c', decrypt: 'd', verify: 'verify', 'list-keys': 'k', 'list-public-keys': 'k', 'list-signatures': 'sigs', 'list-sigs': 'sigs', 'check-signatures': 'checksigs', 'check-sigs': 'checksigs', fingerprint: 'fpr', 'list-secret-keys': 'K', 'generate-key': 'gen', 'gen-key': 'gen', 'quick-generate-key': 'quick', 'quick-gen-key': 'quick', 'full-generate-key': 'full', 'full-gen-key': 'full', 'delete-keys': 'delete', 'delete-key': 'delete', 'delete-secret-keys': 'deletesecret', 'delete-secret-key': 'deletesecret', 'delete-secret-and-public-key': 'deleteboth', 'sign-key': 'signkey', 'quick-sign-key': 'quicksign', 'edit-key': 'edit', export: 'export', 'export-secret-keys': 'exportsecret', import: 'import', 'fast-import': 'import', 'show-keys': 'show', 'receive-keys': 'recv', 'recv-keys': 'recv', 'send-keys': 'send', 'search-keys': 'search', 'export-ownertrust': 'ownertrust', 'check-trustdb': 'trustdb', 'update-trustdb': 'trustdb', version: 'version', help: 'help' };
+const COMMANDS: Record<string, string> = { sign: 's', 'clear-sign': 'clear', clearsign: 'clear', 'detach-sign': 'b', encrypt: 'e', symmetric: 'c', decrypt: 'd', verify: 'verify', 'list-keys': 'k', 'list-public-keys': 'k', 'list-signatures': 'sigs', 'list-sigs': 'sigs', 'check-signatures': 'checksigs', 'check-sigs': 'checksigs', fingerprint: 'fpr', 'list-secret-keys': 'K', 'generate-key': 'gen', 'gen-key': 'gen', 'quick-generate-key': 'quick', 'quick-gen-key': 'quick', 'full-generate-key': 'full', 'full-gen-key': 'full', 'delete-keys': 'delete', 'delete-key': 'delete', 'delete-secret-keys': 'deletesecret', 'delete-secret-key': 'deletesecret', 'delete-secret-and-public-key': 'deleteboth', 'sign-key': 'signkey', 'quick-sign-key': 'quicksign', 'edit-key': 'edit', export: 'export', 'export-secret-keys': 'exportsecret', 'lsign-key': 'lsignkey', 'quick-lsign-key': 'quicklsign', 'generate-revocation': 'revoke', 'gen-revoke': 'revoke', import: 'import', 'fast-import': 'import', 'show-keys': 'show', 'receive-keys': 'recv', 'recv-keys': 'recv', 'send-keys': 'send', 'search-keys': 'search', 'export-ownertrust': 'ownertrust', 'check-trustdb': 'trustdb', 'update-trustdb': 'trustdb', version: 'version', help: 'help' };
 const VALUES: Record<string, string> = { recipient: 'r', 'local-user': 'u', output: 'o', passphrase: 'phrase', 'passphrase-file': 'phrasefile', 'passphrase-fd': 'phrasefd', 'pinentry-mode': 'mode', homedir: 'home', 'keyid-format': 'format', 'default-key': 'u', keyserver: 'server', 'trust-model': 'model', 'digest-algo': '', 'cipher-algo': '', 'personal-digest-preferences': '', 'compress-algo': '', 's2k-digest-algo': '', 's2k-cipher-algo': '' };
-const FLAGS: Record<string, string> = { armor: 'a', armour: 'a', batch: 'batch', yes: 'yes', no: 'no', quiet: 'q', verbose: 'v', 'no-tty': '', expert: '', textmode: '', 'with-fingerprint': 'withfpr', 'always-trust': 'always', 'no-options': '', 'no-greeting': 'nogreeting' };
-const MISSING = ['lsign-key', 'quick-lsign-key', 'quick-add-uid', 'quick-revoke-uid', 'quick-set-expire', 'quick-revoke-sig', 'generate-revocation', 'gen-revoke', 'change-passphrase', 'passwd', 'refresh-keys', 'import-ownertrust', 'with-colons', 'list-packets', 'print-md', 'edit-card', 'card-status', 'status-fd', 'export-options', 'import-options', 'export-secret-subkeys', 'locate-keys', 'default-recipient', 'default-recipient-self', 'hidden-recipient', 'encrypt-to', 'multifile', 'encrypt-files', 'decrypt-files', 'verify-files', 'store', 'options', 'dry-run', 'interactive', 'output-dir', 'list-options', 'verify-options', 'keyring', 'no-default-keyring', 'server', 'log-file'];
+const FLAGS: Record<string, string> = { armor: 'a', armour: 'a', batch: 'batch', yes: 'yes', no: 'no', quiet: 'q', verbose: 'v', 'no-tty': '', expert: '', textmode: '', 'with-fingerprint': 'withfpr', 'always-trust': 'always', 'no-options': '', 'no-greeting': 'nogreeting', 'with-colons': 'colons' };
+const MISSING = ['quick-add-uid', 'quick-revoke-uid', 'quick-set-expire', 'quick-revoke-sig', 'change-passphrase', 'passwd', 'refresh-keys', 'import-ownertrust', 'list-packets', 'print-md', 'edit-card', 'card-status', 'status-fd', 'export-options', 'import-options', 'export-secret-subkeys', 'locate-keys', 'default-recipient', 'default-recipient-self', 'hidden-recipient', 'encrypt-to', 'multifile', 'encrypt-files', 'decrypt-files', 'verify-files', 'store', 'options', 'dry-run', 'interactive', 'output-dir', 'list-options', 'verify-options', 'keyring', 'no-default-keyring', 'server', 'log-file'];
 interface Asked { on: Set<string>; values: [string, string][]; rest: string[] }
 function parse(ctx: Ctx, args: string[]): Asked | number {
   const on = new Set<string>(), values: [string, string][] = [], rest: string[] = [], letters = 'sbecdkKaqv', takes = 'ruo';
@@ -151,6 +151,7 @@ async function gpg(ctx: Ctx, args: string[]): Promise<number> {
   if (has('s')) return signWhole(job, rest[0]);
   if (has('d')) return rest.length > 1 ? usage('--decrypt [filename]') : decrypt(job, rest[0]);
   if (has('verify')) return verify(job, rest);
+  if ((has('k') || has('K') || has('fpr')) && on.has('colons')) return colons(job, rest, has('K'));
   if (has('k') || has('K') || has('fpr')) return list(job, rest, { secret: has('K'), prints: has('fpr') || on.has('withfpr') });
   if (has('sigs') || has('checksigs')) return list(job, rest, { sigs: has('checksigs') ? 'check' : 'list' });
   if (has('gen') || has('full')) return batch ? (ctx.err('gpg: 設定をファイルから読む --batch --gen-key は練習用の環境では使えません。--quick-gen-key を使ってください\n'), 2) : generate(job, has('full'));
@@ -160,7 +161,9 @@ async function gpg(ctx: Ctx, args: string[]): Promise<number> {
   if (has('import')) return importKeys(job, rest);
   if (has('show')) return showFile(job, rest[0]);
   if (has('signkey')) return rest.length ? edit(job, rest[0], ['sign', 'save']) : usage('--sign-key user-id');
-  if (has('quicksign')) return quickSign(job, rest);
+  if (has('lsignkey')) return rest.length ? edit(job, rest[0], ['lsign', 'save']) : usage('--lsign-key user-id');
+  if (has('quicksign') || has('quicklsign')) return quickSign(job, rest, has('quicklsign'));
+  if (has('revoke')) return rest.length === 1 ? revoke(job, rest[0]) : usage('--generate-revocation user-id');
   if (has('edit')) return rest.length ? edit(job, rest[0], rest.slice(1)) : usage('--edit-key user-id [commands]');
   if (has('trustdb')) { trustOf(ring).stale = true; checkTrust(ring); return 0; }
   if (has('ownertrust')) {
@@ -202,10 +205,11 @@ function put(job: Job, name: string, data: string): string | null {
 const FAILED = 'File exists';
 
 // Signing
-function signer(job: Job): Key | null {
+function signer(job: Job): Key | 'revoked' | null {
   const { ring } = job, wanted = job.values.filter(([key]) => key === 'u').map(([, value]) => value);
-  if (!wanted.length) { const own = ring.keys.find(key => hasSecret(ring, key) && validity(ring, key) !== 'expired'); if (!own) say(job, 'no default secret key: No secret key'); return own ?? null; }
+  if (!wanted.length) { const own = ring.keys.find(key => hasSecret(ring, key) && !['expired', 'revoked'].includes(validity(ring, key))); if (!own) say(job, 'no default secret key: No secret key'); return own ?? null; }
   const own = find(ring, wanted.at(-1)!).find(key => hasSecret(ring, key));
+  if (own?.revoked) { say(job, `skipped "${wanted.at(-1)}": Unusable secret key`); return 'revoked'; }
   if (!own) say(job, `skipped "${wanted.at(-1)}": No secret key`);
   return own ?? null;
 }
@@ -213,6 +217,7 @@ const hasOwn = (job: Job) => job.ring.keys.some(key => hasSecret(job.ring, key))
 async function sign(job: Job, text: string): Promise<Signature | string> {
   const key = signer(job);
   if (!key) return 'No secret key';
+  if (key === 'revoked') return 'Unusable secret key';
   const free = await unlockKey(job.ring, key, job.ask);
   if (free !== true) { say(job, `signing failed: ${free}`); return free; }
   // A key chosen by its name or address puts that address into the signature.
@@ -244,10 +249,11 @@ function judge(job: Job, sig: Signature, text: string): number {
   if (sig.issuer) say(job, `               issuer "${sig.issuer}"`);
   if (!key) { say(job, "Can't check signature: No public key"); return 2; }
   checkTrust(ring);
-  const value = validity(ring, key), mark = `[${value}]`;
+  const value = validity(ring, key), mark = `[${key.revoked ? trustOf(ring).owner[key.fpr] === 5 ? 'ultimate' : 'unknown' : value}]`;
   if (digestOf(text) !== sig.digest) { say(job, `BAD signature from "${key.uid}" ${mark}`); return 1; }
   say(job, `Good signature from "${key.uid}" ${mark}`);
   if (job.always) say(job, 'WARNING: Using untrusted key!');
+  else if (key.revoked) { say(job, 'WARNING: This key has been revoked by its owner!'); say(job, '         This could mean that the signature is forged.'); for (const line of reasons(key.revoked)) say(job, line.trim()); }
   else if (value === 'expired') { say(job, 'Note: This key has expired!'); ctx.err(`Primary key fingerprint: ${spaced(key.fpr)}\n`); }
   else if (value === 'unknown') { say(job, 'WARNING: This key is not certified with a trusted signature!'); say(job, '         There is no indication that the signature belongs to the owner.'); ctx.err(`Primary key fingerprint: ${spaced(key.fpr)}\n`); }
   return 0;
@@ -299,8 +305,8 @@ async function encrypt(job: Job, name: string | undefined, { sign: signed, symme
       return yes;
     };
     for (const what of wanted) {
-      const hits = find(ring, what), key = hits.find(one => one.sub && validity(ring, one) !== 'expired');
-      if (!key) { const reason = hits.length ? 'Unusable public key' : 'No public key'; say(job, `${what}: skipped: ${reason}`); return failed(reason); }
+      const hits = find(ring, what), key = hits.find(one => one.sub && !['expired', 'revoked'].includes(validity(ring, one)));
+      if (!key) { const reason = hits.some(one => !one.revoked) ? 'Unusable public key' : 'No public key'; say(job, `${what}: skipped: ${reason}`); return failed(reason); }
       if (!await usable(key)) return failed('Unusable public key');
       if (!to.includes(key)) to.push(key);
     }
@@ -360,7 +366,7 @@ async function decrypt(job: Job, name: string | undefined, usual: ((message: Mes
     const owners = value.to.map(({ id, algo }) => ({ id, algo, key: ring.keys.find(key => key.sub && idOf(key.sub.fpr) === id) })), own = owners.find(({ key }) => key && hasSubSecret(ring, key));
     agent(ring);
     const free = own ? await unlockKey(ring, own.key!, job.ask, true) : 'No secret key';
-    for (const { id, algo, key } of owners) say(job, key ? `encrypted with ${algo} key, ID ${id}, created ${day(ctx, key.at)}\n      "${key.uid}"` : `encrypted with ${algo === 'cv25519' ? 'ECDH' : 'RSA'} key, ID ${id}`);
+    for (const { id, algo, key } of [...owners].reverse()) say(job, key ? `encrypted with ${algo} key, ID ${id}, created ${day(ctx, key.at)}\n      "${key.uid}"` : `encrypted with ${algo === 'cv25519' ? 'ECDH' : 'RSA'} key, ID ${id}`);
     if (free !== true) { say(job, `public key decryption failed: ${free}`); return failed(`decryption failed: ${own ? free : 'No secret key'}`); }
     text = unbin(scramble(atob(value.data), ring.keys.find(key => key.sub && idOf(key.sub.fpr) === value.to[0].id)?.sub?.fpr ?? ''));
   }
@@ -393,11 +399,32 @@ const ends = (ctx: Ctx, at?: number) => at === undefined ? '' : at <= ctx.m.now(
 function block(job: Job, key: Key, kind: 'pub' | 'sec', mark: string | null, { prints = false, sigs }: { prints?: boolean; sigs?: 'list' | 'check' } = {}): string {
   const { ctx, ring } = job, format = job.get('format')?.toLowerCase(), hexed = (algo: string, fpr: string) => `${algo}${format?.includes('long') ? `/${format.startsWith('0x') ? '0x' : ''}${idOf(fpr)}` : format?.includes('short') ? `/${format.startsWith('0x') ? '0x' : ''}${fpr.slice(-8)}` : ''}`;
   const wide = ' '.repeat(!format || format === 'none' ? 11 : (format.includes('long') ? 17 : 9) + (format.startsWith('0x') ? 2 : 0)), made = day(ctx, key.at);
-  let out = `${kind}   ${hexed(key.algo, key.fpr)} ${made} [SC]${ends(ctx, key.expires)}\n      ${prints ? spaced(key.fpr) : key.fpr}\nuid${mark === null ? '                      ' : mark === '' ? wide : `${wide}${mark}`} ${key.uid}\n`.replace(`uid${wide} `, `uid${wide}`);
-  const by = (sig: Key['sigs'][number], self: boolean, sub: boolean) => { const other = ring.keys.find(one => one.fpr === sig.by); return `sig${sigs === 'check' ? '!' : ' '}${self && !sub ? '3' : ' '}        ${idOf(sig.by)} ${day(ctx, sig.at)}  ${self ? '[self-signature]' : other ? other.uid : '[User ID not found]'}\n`; };
+  let out = `${kind}   ${hexed(key.algo, key.fpr)} ${made} [SC]${key.revoked ? ` [revoked: ${day(ctx, key.revoked.at)}]` : ends(ctx, key.expires)}\n      ${prints ? spaced(key.fpr) : key.fpr}\nuid${mark === null ? '                      ' : mark === '' ? wide : `${wide}${mark}`} ${key.uid}\n`.replace(`uid${wide} `, `uid${wide}`);
+  const by = (sig: Key['sigs'][number], self: boolean, sub: boolean) => { const other = ring.keys.find(one => one.fpr === sig.by); return `sig${sigs === 'check' ? '!' : ' '}${self && !sub ? '3' : ' '} ${sig.local ? 'L' : ' '}      ${idOf(sig.by)} ${day(ctx, sig.at)}  ${self ? '[self-signature]' : other ? other.uid : '[User ID not found]'}\n`; };
+  if (sigs && key.revoked) out = out.replace(/uid(?=\s)/, () => `rev${sigs === 'check' ? '!' : ' '}         ${idOf(key.fpr)} ${day(ctx, key.revoked!.at)}  [self-signature]\n${reasons(key.revoked!).map(line => `${line}\n`).join('')}uid`);
   if (sigs) { out += by({ by: key.fpr, at: key.at }, true, false); for (const sig of key.sigs) if (sigs === 'list' || ring.keys.some(one => one.fpr === sig.by)) out += by(sig, false, false); }
-  if (key.sub) { out += `${kind === 'sec' ? 'ssb' : 'sub'}   ${hexed(key.sub.algo, key.sub.fpr)} ${made} [E]${ends(ctx, key.sub.expires)}\n`; if (sigs) out += by({ by: key.fpr, at: key.at }, true, true); }
+  if (key.sub && !key.revoked) { out += `${kind === 'sec' ? 'ssb' : 'sub'}   ${hexed(key.sub.algo, key.sub.fpr)} ${made} [E]${ends(ctx, key.sub.expires)}\n`; if (sigs) out += by({ by: key.fpr, at: key.at }, true, true); }
   return out;
+}
+// The same for programs: --with-colons.
+function colons(job: Job, names: string[], secret: boolean): number {
+  const { ctx, ring } = job, all = ring.keys.filter(key => !secret || hasSecret(ring, key)), stamp = (at?: number) => at === undefined ? '' : String(Math.floor(at / 1000));
+  trustOf(ring); checkTrust(ring);
+  const next = ring.keys.flatMap(key => key.expires ?? []);
+  if (!secret) ctx.out(`tru::1:${stamp(ctx.m.now())}:${next.length ? stamp(Math.min(...next)) : '0'}:3:1:5\n`);
+  const kind = (algo: string) => algo.startsWith('rsa') ? { bits: algo.slice(3), no: 1, curve: '', end: ':23:' } : { bits: '255', no: algo === 'cv25519' ? 18 : 22, curve: algo, end: ':::' };
+  let status = 0;
+  const show = (key: Key) => {
+    const value = validity(ring, key), letter = { ultimate: 'u', full: 'f', unknown: '-', expired: 'e', revoked: 'r' }[value], owner = key.revoked ? '-' : '-qnmfu'[trustOf(ring).owner[key.fpr] ?? 0], main = kind(key.algo), usable = !['expired', 'revoked'].includes(value), plus = secret ? '+' : '';
+    ctx.out(`${secret ? 'sec' : 'pub'}:${letter}:${main.bits}:${main.no}:${idOf(key.fpr)}:${stamp(key.at)}:${stamp(key.expires)}::${owner}:::sc${usable ? `${key.sub ? 'E' : ''}SC` : ''}:::${plus}::${main.curve}${main.end}0:\nfpr:::::::::${key.fpr}:\n${secret ? `grp:::::::::${key.grip}:\n` : ''}`);
+    ctx.out(`uid:${letter}::::${stamp(key.at)}::${digestOf(key.uid).slice(0, 40).toUpperCase()}::${key.uid.replace(/:/g, '\\x3a')}::::::::::0:\n`);
+    if (key.sub) { const sub = kind(key.sub.algo); ctx.out(`${secret ? 'ssb' : 'sub'}:${letter}:${sub.bits}:${sub.no}:${idOf(key.sub.fpr)}:${stamp(key.at)}:${stamp(key.sub.expires)}:::::e:::${plus}::${sub.curve}${sub.end.slice(0, -1)}\nfpr:::::::::${key.sub.fpr}:\n${secret ? `grp:::::::::${key.sub.grip}:\n` : ''}`); }
+  };
+  if (!names.length) { all.forEach(show); return 0; }
+  let some = false;
+  for (const name of names) { const found = find(ring, name).filter(key => all.includes(key)); if (found.length) some = true; else status = 2; found.forEach(show); }
+  if (!some) say(job, `error reading key: ${secret ? 'No secret key' : 'No public key'}`);
+  return status;
 }
 function list(job: Job, names: string[], { secret = false, prints = false, sigs }: { secret?: boolean; prints?: boolean; sigs?: 'list' | 'check' }): number {
   const { ctx, ring } = job, all = ring.keys.filter(key => !secret || hasSecret(ring, key)), show = (key: Key) => `${block(job, key, secret ? 'sec' : 'pub', VALID[validity(ring, key)], { prints, sigs })}\n`;
@@ -463,7 +490,7 @@ function make(job: Job, { algo, sub, uid, expires, subExpires, phrase }: { algo:
   if (old(ctx) && !ring.quiet) say(job, `key ${idOf(key.fpr)} marked as ultimately trusted`);
   const dir = `${ring.dir}/openpgp-revocs.d`, path = `${dir}/${key.fpr}.rev`;
   if (!ctx.m.fs.has(dir, ctx.sh.cred)) { ctx.m.fs.mkdir(dir, 0o700, ctx.sh.cred); if (!ring.quiet) say(job, `directory '${dir}' created`); }
-  ctx.m.fs.write(path, `This is a revocation certificate for the OpenPGP key:\n\npub   ${algo} ${day(ctx, key.at)} [SC]${ends(ctx, key.expires)}\n      ${key.fpr}\nuid          ${uid}\n\nA revocation certificate is a kind of "kill switch" to publicly\ndeclare that a key shall not anymore be used.\n\n（練習用の環境で作ったもので、本物の失効証明書ではありません）\n`, ctx.sh.cred, '/', { mode: 0o600 });
+  ctx.m.fs.write(path, `This is a revocation certificate for the OpenPGP key:\n\npub   ${algo} ${day(ctx, key.at)} [SC]${ends(ctx, key.expires)}\n      ${key.fpr}\nuid          ${uid}\n\nA revocation certificate is a kind of "kill switch" to publicly\ndeclare that a key shall not anymore be used.  It is not possible\nto retract such a revocation certificate once it has been published.\n\nUse it to revoke this key in case of a compromise or loss of\nthe secret key.  However, if the secret key is still accessible,\nit is better to generate a new revocation certificate and give\na reason for the revocation.  For details see the description of\nof the gpg command "--generate-revocation" in the GnuPG manual.\n\nTo avoid an accidental use of this file, a colon has been inserted\nbefore the 5 dashes below.  Remove this colon with a text editor\nbefore importing and publishing this revocation certificate.\n\n:${wrap('revocation', { fpr: key.fpr, at: key.at, reason: 0, text: '' } satisfies Revocation, true)}`, ctx.sh.cred, '/', { mode: 0o600 });
   if (!ring.quiet) say(job, `revocation certificate stored as '${path}'`);
   return key;
 }
@@ -591,26 +618,37 @@ async function exportKeys(job: Job, names: string[], secret: boolean): Promise<n
   if (secret) for (const key of keys) { const free = await unlockKey(ring, key, job.ask); if (free !== true) { say(job, `key ${idOf(key.fpr)}: error receiving key from agent: ${free} - skipped`); say(job, 'WARNING: nothing exported'); return 2; } }
   const into = await target(job, null);
   if (into === null) { say(job, 'key export failed: File exists'); return 2; }
-  const value = secret ? keys.map(key => ({ ...key, secrets: [key.grip, ...(key.sub ? [key.sub.grip] : [])].map(grip => [grip, secretText(ring, grip)]) })) : keys;
+  const value = secret ? keys.map(key => ({ ...key, secrets: [key.grip, ...(key.sub ? [key.sub.grip] : [])].map(grip => [grip, secretText(ring, grip)]) })) : keys.map(key => ({ ...key, sigs: key.sigs.filter(sig => !sig.local) }));
   if (into === '-' && ctx.outTty && !job.armor) say(job, 'WARNING: 端末に文字でないデータを出します。-a を付けると文字になります');
   return put(job, into, wrap(secret ? 'secret' : 'public', value, job.armor)) ? 2 : 0;
 }
 async function importKeys(job: Job, names: string[]): Promise<number> {
-  const { ctx, ring } = job, { m, sh } = ctx, n = { processed: 0, imported: 0, unchanged: 0, signatures: 0, read: 0, secret: 0, same: 0 };
+  const { ctx, ring } = job, { m, sh } = ctx, n = { processed: 0, imported: 0, unchanged: 0, signatures: 0, read: 0, secret: 0, same: 0, revoked: 0 };
   let status = 0;
+  const tell = (text: string) => { if (!job.quiet) say(job, text); };
   for (const name of names.length ? names : [undefined]) {
     const data = await read(job, name);
     if (data === null) { status = 2; continue; }
     const packet = open(data);
     if (packet === 'broken') { say(job, 'CRC error; the armored data has been changed'); say(job, `import from '${name ?? '[stdin]'}' failed: Invalid keyring`); status = 2; continue; }
+    if (packet?.tag === 'revocation') {
+      const key = ring.keys.find(one => one.fpr === packet.value.fpr);
+      n.processed++;
+      if (!key) { say(job, `key ${idOf(packet.value.fpr)}: no public key - can't apply revocation certificate`); status = 2; continue; }
+      if (key.revoked) continue;
+      key.revoked = packet.value; n.revoked++;
+      tell(`key ${idOf(key.fpr)}: "${key.uid}" revocation certificate imported`);
+      saveKeys(ring); trustOf(ring).stale = true; saveTrust(ring);
+      continue;
+    }
     if (!packet || (packet.tag !== 'public' && packet.tag !== 'secret')) { say(job, 'no valid OpenPGP data found.'); status = 2; continue; }
     trustOf(ring);
     for (const { secrets, ...key } of packet.value as (Key & { secrets?: [string, string][] })[]) {
       n.processed++;
       const old = ring.keys.find(one => one.fpr === key.fpr), fresh = old ? key.sigs.filter(sig => !old.sigs.some(one => one.by === sig.by)) : [];
-      if (!old) { ring.keys.push(key); n.imported++; say(job, `key ${idOf(key.fpr)}: public key "${key.uid}" imported`); }
-      else if (fresh.length) { old.sigs.push(...fresh); n.signatures += fresh.length; say(job, `key ${idOf(key.fpr)}: "${key.uid}" ${fresh.length} new signature${fresh.length > 1 ? 's' : ''}`); }
-      else { n.unchanged++; say(job, `key ${idOf(key.fpr)}: "${key.uid}" not changed`); }
+      if (!old) { ring.keys.push(key); n.imported++; tell(`key ${idOf(key.fpr)}: public key "${key.uid}" imported`); }
+      else if (fresh.length) { old.sigs.push(...fresh); n.signatures += fresh.length; tell(`key ${idOf(key.fpr)}: "${key.uid}" ${fresh.length} new signature${fresh.length > 1 ? 's' : ''}`); }
+      else { n.unchanged++; tell(`key ${idOf(key.fpr)}: "${key.uid}" not changed`); }
       if (!old || fresh.length) { trustOf(ring).stale = Object.values(trustOf(ring).owner).includes(5); saveTrust(ring); }
       if (secrets) {
         agent(ring);
@@ -619,13 +657,14 @@ async function importKeys(job: Job, names: string[]): Promise<number> {
         const had = hasSecret(ring, key);
         for (const [grip, text] of secrets) m.fs.write(`${ring.dir}/private-keys-v1.d/${grip}.key`, text, sh.cred, '/', { mode: 0o600 });
         n.read++; if (had) n.same++; else n.secret++;
-        say(job, `key ${idOf(key.fpr)}: secret key imported`);
+        tell(`key ${idOf(key.fpr)}: secret key imported`);
       }
     }
     saveKeys(ring);
   }
-  say(job, `Total number processed: ${n.processed}`);
-  for (const [label, count] of [['              imported', n.imported], ['             unchanged', n.unchanged], ['        new signatures', n.signatures], ['      secret keys read', n.read], ['  secret keys imported', n.secret], [' secret keys unchanged', n.same]] as const) if (count) say(job, `${label}: ${count}`);
+  tell(`Total number processed: ${n.processed}`);
+  for (const [label, count] of [['              imported', n.imported], ['             unchanged', n.unchanged], ['   new key revocations', n.revoked], ['        new signatures', n.signatures], ['      secret keys read', n.read], ['  secret keys imported', n.secret], [' secret keys unchanged', n.same]] as const) if (count) tell(`${label}: ${count}`);
+  if (n.revoked) checkTrust(ring, true);
   return status;
 }
 async function remove(job: Job, names: string[], what: 'public' | 'secret' | 'both'): Promise<number> {
@@ -665,22 +704,33 @@ sign        sign selected user IDs
 trust       change the ownertrust
 （練習用の環境で使えるものだけを並べています）
 `;
-const status = (ring: Ring, key: Key) => `\npub  ${key.algo}/${idOf(key.fpr)}\n     created: ${day(ring.ctx, key.at)}  expires: ${key.expires === undefined ? 'never     ' : day(ring.ctx, key.expires)}  usage: SC  \n     trust: ${(LEVELS[trustOf(ring).owner[key.fpr] ?? 0] || 'unknown').padEnd(13)} validity: ${validity(ring, key)}\n`;
-const overview = (ring: Ring, key: Key) => `${status(ring, key)}${key.sub ? `sub  ${key.sub.algo}/${idOf(key.sub.fpr)}\n     created: ${day(ring.ctx, key.at)}  expires: ${key.sub.expires === undefined ? 'never     ' : day(ring.ctx, key.sub.expires)}  usage: E   \n` : ''}${VALID[validity(ring, key)]} (1). ${key.uid}\n`;
-async function certify(job: Job, key: Key): Promise<'signed' | 'same' | 'no'> {
+const REVOKED = (ring: Ring, key: Key) => key.revoked ? `The following key was revoked on ${day(ring.ctx, key.revoked.at)} by ? key ${idOf(key.fpr)} ${key.uid}\n` : '';
+const lapse = (ring: Ring, key: Key, at?: number) => key.revoked ? `revoked: ${day(ring.ctx, key.revoked.at)}` : `expires: ${at === undefined ? 'never     ' : day(ring.ctx, at)}`;
+const status = (ring: Ring, key: Key) => `\n${REVOKED(ring, key)}${hasSecret(ring, key) ? 'sec' : 'pub'}  ${key.algo}/${idOf(key.fpr)}\n     created: ${day(ring.ctx, key.at)}  ${lapse(ring, key, key.expires)}  usage: SC  \n     trust: ${(LEVELS[key.revoked ? 0 : trustOf(ring).owner[key.fpr] ?? 0] || 'unknown').padEnd(13)} validity: ${validity(ring, key)}\n`;
+const REASONS = ['No reason specified', 'Key has been compromised', 'Key is superseded', 'Key is no longer used'];
+const reasons = ({ reason, text }: Revocation) => [`      reason for revocation: ${REASONS[reason]}`, ...text ? text.split('\n').map(line => `         revocation comment: ${line}`) : []];
+const overview = (ring: Ring, key: Key) => `${status(ring, key)}${key.sub ? `${REVOKED(ring, key)}${hasSecret(ring, key) ? 'ssb' : 'sub'}  ${key.sub.algo}/${idOf(key.sub.fpr)}\n     created: ${day(ring.ctx, key.at)}  ${lapse(ring, key, key.sub.expires)}  usage: E   \n` : ''}${VALID[validity(ring, key)]} (1). ${key.uid}\n`;
+// Signed by this key already, so that there is nothing to do. A local signature may still be made one for all.
+const signedBy = (own: Key, key: Key, local: boolean) => { const sig = key.sigs.find(one => one.by === own.fpr); return key === own ? '' : sig && (local || !sig.local) ? sig.local ? 'locally ' : '' : null; };
+const already = (own: Key, key: Key, how: string) => `"${key.uid}" was already ${how}signed by key ${idOf(own.fpr)}\nNothing to sign with key ${idOf(own.fpr)}\n`;
+function addSignature(job: Job, own: Key, key: Key, local: boolean) { key.sigs = key.sigs.filter(sig => sig.by !== own.fpr); key.sigs.push({ by: own.fpr, at: job.ctx.m.now(), ...(local && { local }) }); }
+const PROMOTE = (key: Key) => `Your current signature on "${key.uid}"\nis a local signature.\n`;
+async function certify(job: Job, key: Key, local = false): Promise<'signed' | 'same' | 'no'> {
   const { ctx, ring } = job, own = signer(job);
-  if (!own) return 'same';
-  if (key === own || key.sigs.some(sig => sig.by === own.fpr)) { ctx.out(`"${key.uid}" was already signed by key ${idOf(own.fpr)}\nNothing to sign with key ${idOf(own.fpr)}\n`); return 'same'; }
-  ctx.out(`${status(ring, key)} Primary key fingerprint: ${spaced(key.fpr)}\n\n     ${key.uid}\n\n${key.expires === undefined ? '' : `This key is due to expire on ${day(ctx, key.expires)}.\n`}Are you sure that you want to sign this key with your\nkey "${own.uid}" (${idOf(own.fpr)})\n\n`);
+  if (!own || own === 'revoked') return 'same';
+  const how = signedBy(own, key, local);
+  if (how !== null) { ctx.out(already(own, key, how)); return 'same'; }
+  if (key.sigs.some(sig => sig.by === own.fpr)) { ctx.out(PROMOTE(key)); if (!await agreed(job, 'Do you want to promote it to a full exportable signature? (y/N) ')) return 'same'; }
+  ctx.out(`${status(ring, key)} Primary key fingerprint: ${spaced(key.fpr)}\n\n     ${key.uid}\n\n${key.expires === undefined ? '' : `This key is due to expire on ${day(ctx, key.expires)}.\n`}Are you sure that you want to sign this key with your\nkey "${own.uid}" (${idOf(own.fpr)})\n\n${local ? 'The signature will be marked as non-exportable.\n\n' : ''}`);
   if (!await agreed(job, 'Really sign? (y/N) ')) return 'no';
   const free = await unlockKey(ring, own, job.ask);
   if (free !== true) { say(job, `signing failed: ${free}`); say(job, `signing failed: ${free}`); return 'no'; }
-  key.sigs.push({ by: own.fpr, at: ctx.m.now() });
+  addSignature(job, own, key, local);
   return 'signed';
 }
 function store(ring: Ring) { saveKeys(ring); trustOf(ring).stale = Object.values(trustOf(ring).owner).includes(5); saveTrust(ring); }
 async function edit(job: Job, name: string, first: string[]): Promise<number> {
-  const { ctx, ring } = job, only = first[0] === 'sign' && first[1] === 'save', key = find(ring, name)[0];
+  const { ctx, ring } = job, only = /^l?sign$/.test(first[0]) && first[1] === 'save', key = find(ring, name)[0];
   if (!key) { say(job, `key "${name}" not found: No public key`); return 2; }
   if (!only && hasSecret(ring, key)) ctx.out('Secret key is available.\n');
   // What it knew before the change is what it shows until it starts again.
@@ -697,7 +747,7 @@ async function edit(job: Job, name: string, first: string[]): Promise<number> {
     if (word === 'list' || word === 'l') { ctx.out(`${overview(ring, key)}\n`); continue; }
     if (word === 'fpr') { ctx.out(`pub   ${key.algo}/${idOf(key.fpr)} ${day(ctx, key.at)} ${key.uid}\n Primary key fingerprint: ${spaced(key.fpr)}\n\n`); continue; }
     if (word === 'check') { ctx.out(`uid  ${key.uid}\nsig!3        ${idOf(key.fpr)} ${day(ctx, key.at)}  [self-signature]\n${key.sigs.map(sig => `sig!         ${idOf(sig.by)} ${day(ctx, sig.at)}  ${ring.keys.find(one => one.fpr === sig.by)?.uid ?? '[User ID not found]'}\n`).join('')}\n`); continue; }
-    if (word === 'sign') { const done = await certify(job, key); changed ||= done === 'signed'; ctx.out('\n'); if (only && done !== 'signed') queue = ['save']; continue; }
+    if (word === 'sign' || word === 'lsign') { const done = await certify(job, key, word === 'lsign'); changed ||= done === 'signed'; ctx.out('\n'); if (only && done !== 'signed') queue = ['save']; continue; }
     if (word === 'trust') {
       ctx.out(`${overview(ring, key).replace(/^\n/, '')}\nPlease decide how far you trust this user to correctly verify other users' keys\n(by looking at passports, checking fingerprints from different sources, etc.)\n\n  1 = I don't know or won't say\n  2 = I do NOT trust\n  3 = I trust marginally\n  4 = I trust fully\n  5 = I trust ultimately\n  m = back to the main menu\n\n`);
       const value = overview(ring, key);
@@ -721,20 +771,53 @@ async function edit(job: Job, name: string, first: string[]): Promise<number> {
     ctx.out('\nInvalid command  (try "help")\n\n');
   }
 }
-async function quickSign(job: Job, [fpr, ...names]: string[]): Promise<number> {
+// --generate-revocation: the note that a key is not to be used any more. It counts once it is imported.
+async function revoke(job: Job, name: string): Promise<number> {
+  const { ctx, ring } = job, key = find(ring, name).find(one => hasSecret(ring, one));
+  if (job.batch) { say(job, "can't do this in batch mode"); return 2; }
+  if (!key) { say(job, `secret key "${name}" not found`); return 2; }
+  ctx.out(`\nsec  ${key.algo}/${idOf(key.fpr)} ${day(ctx, key.at)} ${key.uid}\n\n`);
+  if (!await agreed(job, 'Create a revocation certificate for this key? (y/N) ')) return 0;
+  let reason = 0, text = '';
+  do {
+    ctx.out(`Please select the reason for the revocation:\n${REASONS.map((line, i) => `  ${i} = ${line}\n`).join('')}  Q = Cancel\n(Probably you want to select 1 here)\n`);
+    for (;;) {
+      const typed = (await question(job, 'Your decision? '))?.trim().toLowerCase() ?? 'q';
+      if (typed === 'q') return 0;
+      if (/^[0-3]$/.test(typed)) { reason = Number(typed); break; }
+      if (typed) ctx.out('Invalid selection.\n');
+    }
+    ctx.out('Enter an optional description; end it with an empty line:\n');
+    const lines: string[] = [];
+    for (;;) { const typed = await question(job, '> '); if (!typed?.trim()) break; lines.push(typed); }
+    text = lines.join('\n');
+    ctx.out(`Reason for revocation: ${REASONS[reason]}\n${text || '(No description given)'}\n`);
+  } while (!await agreed(job, 'Is this okay? (y/N) '));
+  const free = await unlockKey(ring, key, job.ask);
+  if (free !== true) { say(job, `make_keysig_packet failed: ${free}`); return 2; }
+  ctx.err('ASCII armored output forced.\n');
+  const into = await target(job, null);
+  if (into === null || put(job, into, wrap('revocation', { fpr: key.fpr, at: ctx.m.now(), reason, text } satisfies Revocation, true))) return 2;
+  ctx.err('Revocation certificate created.\n\nPlease move it to a medium which you can hide away; if Mallory gets\naccess to this certificate he can use it to make your key unusable.\nIt is smart to print this certificate and store it away, just in case\nyour media become unreadable.  But have some caution:  The print system of\nyour machine might store the data and make it available to others!\n');
+  return 0;
+}
+async function quickSign(job: Job, [fpr, ...names]: string[], local: boolean): Promise<number> {
   const { ctx, ring } = job, hex = (fpr ?? '').replace(/\s/g, '').toUpperCase();
-  if (!fpr) { ctx.err('usage: gpg [options] --quick-sign-key fingerprint [userids]\n'); return 2; }
+  if (!fpr) { ctx.err(`usage: gpg [options] --quick-${local ? 'l' : ''}sign-key fingerprint [userids]\n`); return 2; }
   if (!/^[0-9A-F]{40}$/.test(hex)) { say(job, `"${fpr}" is not a fingerprint`); return 2; }
   const key = ring.keys.find(one => one.fpr === hex);
   if (!key) { say(job, `key "${fpr}" not found: No public key`); return 2; }
   void names;
   const own = signer(job);
-  if (!own) return 2;
-  ctx.out(overview(ring, key)); ctx.out('\n');
-  if (key.sigs.some(sig => sig.by === own.fpr)) { ctx.out(`"${key.uid}" was already signed by key ${idOf(own.fpr)}\nNothing to sign with key ${idOf(own.fpr)}\n\nKey not changed so no update needed.\n`); return 0; }
+  if (!own || own === 'revoked') return 2;
+  const how = signedBy(own, key, local);
+  if (how !== null) { ctx.out(already(own, key, how)); say(job, 'Key not changed so no update needed.'); return 0; }
+  checkTrust(ring);
+  if (key.sigs.some(sig => sig.by === own.fpr)) ctx.out(PROMOTE(key));
+  ctx.out(`${status(ring, key)} Primary key fingerprint: ${spaced(key.fpr)}\n\n     ${key.uid}\n\n${key.expires === undefined ? '' : `This key is due to expire on ${day(ctx, key.expires)}.\n`}${local ? '\nThe signature will be marked as non-exportable.\n' : ''}\n`);
   const free = await unlockKey(ring, own, job.ask);
   if (free !== true) { say(job, `signing failed: ${free}`); return 2; }
-  key.sigs.push({ by: own.fpr, at: ctx.m.now() });
+  addSignature(job, own, key, local);
   store(ring);
   return 0;
 }

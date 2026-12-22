@@ -383,6 +383,18 @@ function history(ctx: Ctx, command: string, plan: Plan) {
 }
 
 const VIRTUAL: Record<string, string[]> = { httpd: ['nginx', 'apache2'], 'mail-transport-agent': [], docker: [] };
+// Packages unpacked without what they need keep apt from doing anything else. `more`: something else was asked for.
+function unmet(ctx: Ctx, more = false): boolean {
+  const { m } = ctx, w = work(m), lines: string[] = [];
+  for (const name of w.half) {
+    const spec = specOf(m, name);
+    if (spec) for (const group of needs(spec)) if (!group.some(one => isInstalled(m, one)) && group.some(one => catalog(m).has(one) || w.own[spec.n])) lines.push(` ${spec.n} : Depends: ${group[0]}${/\(([^)]*)\)/.exec(spec.d?.split(/,\s*/).find(text => text.startsWith(group[0])) ?? '')?.[0].replace(/^/, ' ') ?? ''} but it is not ${more ? 'going to be ' : ''}installed\n`);
+  }
+  if (!lines.length) return false;
+  ctx.out(`You might want to run 'apt --fix-broken install' to correct these.\nThe following packages have unmet dependencies:\n${lines.join('')}`);
+  ctx.err("E: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).\n");
+  return true;
+}
 // install, remove, purge: words are names, name=version, name/suite, name- , globs, or .deb files.
 async function change(ctx: Ctx, o: Options, words: string[], action: 'install' | 'remove' | 'purge'): Promise<number> {
   const { m } = ctx, w = work(m), from = known(m), plan: Plan = { changes: [], remove: [], purge: new Set(), kept: [], asked: 0 };
@@ -399,12 +411,12 @@ async function change(ctx: Ctx, o: Options, words: string[], action: 'install' |
   }
   opening(ctx, o);
   if (o.fix) step(ctx, o, 'Correcting dependencies');
-  const asked = new Set<string>(), errors: string[] = [], picked: { name: string; version?: string; suite?: string; off?: boolean; file?: { path: string; own?: Archive; spec: Spec } }[] = [];
+  const asked = new Set<string>(), errors: string[] = [], notes: string[] = [], picked: { name: string; version?: string; suite?: string; off?: boolean; file?: { path: string; own?: Archive; spec: Spec } }[] = [];
   for (const word of words) {
     const file = files.get(word);
     if (file) {
       const { deb, path } = file, name = deb.control.Package, listed = catalog(m).get(name);
-      ctx.out(`Note, selecting '${name}' instead of '${word}'\n`);
+      notes.push(`Note, selecting '${name}' instead of '${word}'\n`);
       picked.push({ name, file: { path, spec: deb.catalog && listed ? atVersion(listed, deb.control.Version) : specFrom(deb), own: deb.catalog ? undefined : deb } });
       continue;
     }
@@ -439,6 +451,8 @@ async function change(ctx: Ctx, o: Options, words: string[], action: 'install' |
     }
     return carryOut(ctx, o, plan);
   }
+  if (!o.fix && !errors.length && unmet(ctx, picked.some(one => !w.half.includes(one.name)))) return 100;
+  for (const text of notes) ctx.out(text);
   for (const { name, version, suite, off, file } of picked) {
     if (off) { if (isInstalled(m, name)) plan.remove.push(name); continue; }
     const spec = catalog(m).get(name), entry = findPackage(m, name), here = entry?.installed;
@@ -468,12 +482,6 @@ async function change(ctx: Ctx, o: Options, words: string[], action: 'install' |
   // What is unpacked but lacks something is mended too.
   const mend: Plan = { changes: w.half.map(name => specOf(m, name)).filter(spec => spec !== undefined).map(spec => ({ spec, auto: false, kind: 'new' as const })), remove: [], purge: new Set(), kept: [], asked: 0 };
   if (mend.changes.length) {
-    if (!o.fix && plan.changes.length) {
-      ctx.out("You might want to run 'apt --fix-broken install' to correct these.\nThe following packages have unmet dependencies:\n");
-      for (const { spec } of mend.changes) for (const group of needs(spec)) if (!group.some(name => isInstalled(m, name)) && group.some(name => catalog(m).has(name) || w.own[spec.n])) ctx.out(` ${spec.n} : Depends: ${group[0]}${/\(([^)]*)\)/.exec(spec.d?.split(/,\s*/).find(text => text.startsWith(group[0])) ?? '')?.[0].replace(/^/, ' ') ?? ''} but it is not going to be installed\n`);
-      ctx.err("E: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).\n");
-      return 100;
-    }
     const before = mend.changes.length;
     gather(m, mend, from, false);
     plan.changes.push(...mend.changes.slice(before));
@@ -488,7 +496,9 @@ async function upgrade(ctx: Ctx, o: Options): Promise<number> {
   const { m } = ctx, w = work(m);
   if (!isRoot(ctx) && !o.simulate) return frontend(ctx);
   if (!readable(ctx)) return 100;
-  opening(ctx, o); step(ctx, o, 'Calculating upgrade');
+  opening(ctx, o);
+  if (unmet(ctx)) return 100;
+  step(ctx, o, 'Calculating upgrade');
   const plan: Plan = { changes: [], remove: [], purge: new Set(), kept: [], asked: 0 }, from = known(m);
   for (const spec of upgrades(m)) if (w.held.includes(spec.n)) plan.kept.push(spec.n); else plan.changes.push({ spec, auto: findPackage(m, spec.n)!.auto ?? false, kind: 'upgrade', from: findPackage(m, spec.n)!.version });
   // A held package holds back those that must move with it.
@@ -497,11 +507,13 @@ async function upgrade(ctx: Ctx, o: Options): Promise<number> {
   gather(m, plan, from, o.recommends);
   return carryOut(ctx, o, plan);
 }
-async function autoremove(ctx: Ctx, o: Options): Promise<number> {
+async function autoremove(ctx: Ctx, o: Options, words: string[]): Promise<number> {
   const { m } = ctx;
+  if (words.length) return change(ctx, { ...o, auto: true }, words, o.purge ? 'purge' : 'remove');
   if (!isRoot(ctx) && !o.simulate) return frontend(ctx);
   if (!readable(ctx)) return 100;
   opening(ctx, o);
+  if (unmet(ctx)) return 100;
   const remove = leftovers(m);
   return carryOut(ctx, o, { changes: [], remove, purge: new Set(o.purge ? remove : []), kept: [], asked: 0 }, { before: 'auto' });
 }
@@ -761,8 +773,8 @@ async function apt(ctx: Ctx, args: string[]): Promise<number> {
     case 'purge': return change(ctx, o, words, 'purge');
     case 'upgrade': return upgrade(ctx, o);
     case 'full-upgrade': case 'dist-upgrade': return upgrade(ctx, o);
-    case 'autoremove': case 'auto-remove': return autoremove(ctx, o);
-    case 'autopurge': o.purge = true; return autoremove(ctx, o);
+    case 'autoremove': case 'auto-remove': return autoremove(ctx, o, words);
+    case 'autopurge': o.purge = true; return autoremove(ctx, o, words);
     case 'clean': case 'autoclean': case 'auto-clean': {
       if (!isRoot(ctx)) return locked(ctx, '/var/cache/apt/archives/lock', 'E: Unable to lock directory /var/cache/apt/archives/');
       if (verb !== 'clean') { step(ctx, o, 'Reading package lists'); step(ctx, o, 'Building dependency tree'); step(ctx, o, 'Reading state information'); return 0; }
@@ -770,6 +782,7 @@ async function apt(ctx: Ctx, args: string[]): Promise<number> {
       if (dir) for (const name of ctx.m.fs.list(dir)) if (name.endsWith('.deb')) ctx.m.fs.unlink(`/var/cache/apt/archives/${name}`, ROOT);
       return 0;
     }
+    case 'check': if (isApt) break; if (!isRoot(ctx)) return frontend(ctx); opening(ctx, o); return unmet(ctx) ? 100 : 0;
     case 'moo': ctx.out(COW); return 0;
   }
   if (!isApt) switch (verb) {
@@ -803,10 +816,45 @@ function aptCache(ctx: Ctx, args: string[]): number {
     case 'depends': return depends(ctx, words);
     case 'rdepends': return depends(ctx, words, true);
     case 'pkgnames': for (const spec of everything(ctx.m, known(ctx.m))) if (!words[0] || spec.n.startsWith(words[0])) ctx.out(`${spec.n}\n`); return 0;
-    case 'showpkg': case 'stats': case 'showsrc': case 'dump': case 'madison': ctx.err(`apt-cache ${verb}: このサブコマンドは練習用の環境では使えません\n`); return 2;
+    case 'showpkg': return showpkg(ctx, words);
+    case 'stats': case 'showsrc': case 'dump': case 'madison': ctx.err(`apt-cache ${verb}: このサブコマンドは練習用の環境では使えません\n`); return 2;
   }
   ctx.err(`E: Invalid operation ${verb}\n`);
   return 100;
+}
+
+// Each version with the lists it is in, and who needs it.
+function showpkg(ctx: Ctx, words: string[]): number {
+  const { m } = ctx, from = known(m), all = everything(m, from);
+  for (const word of words) {
+    const spec = specOf(m, word), entry = findPackage(m, word), here = entry?.installed ? entry.version : undefined, given = spec ? offers(m, spec, from) : [];
+    if (!spec || (!given.length && !here)) { notice(ctx, `N: Unable to locate package ${word}\n`); continue; }
+    const versions = [...new Set([...given.map(offer => offer.version), ...here ? [here] : []])].sort((a, b) => Number(a === spec.o) - Number(b === spec.o));
+    const lists = (version: string) => given.filter(offer => offer.version === version).map(offer => `${listName(offer.source, offer.comp)}.lz4`), md5 = [...spec.n].reduce((text, c, i) => text + ((c.charCodeAt(0) * 7919 + i * 104729) % 65536).toString(16).padStart(4, '0'), '').repeat(32).slice(0, 32);
+    ctx.out(`Package: ${spec.n}\nVersions: \n${versions.map(version => `${version}${lists(version).map(path => ` (${path})`).join('')}${version === here ? ' (/var/lib/dpkg/status)' : ''}\n${versions.flatMap(lists).map(path => ` Description Language: \n                 File: ${path}\n                  MD5: ${md5}\n`).join('')}\n`).join('')}\n`);
+    const users = all.flatMap(one => needs(one).some(group => group.includes(spec.n)) ? [`  ${one.n},${spec.n}${/\([<>=]* ?([^)]*)\)/.exec(`${one.pd ?? ''}, ${one.d ?? ''}`.split(/,\s*/).find(text => text.startsWith(`${spec.n} `)) ?? '')?.[1].replace(/^/, ' ') ?? ''}\n`] : []);
+    const needed = [spec.pd, spec.d].flatMap(text => text?.split(/,\s*/) ?? []).map(text => { const found = /^(\S+?)(?::any)?(?: \((>=|<=|<<|>>|=) ([^)]*)\))?(?: \|.*)?$/.exec(text); return found ? `${found[1]} (${found[2] ? { '>=': 2, '<=': 1, '<<': 5, '>>': 4, '=': 3 }[found[2]] : 0} ${found[3] ?? '(null)'}) ` : ''; }).join('');
+    ctx.out(`Reverse Depends: \n${users.join('')}Dependencies: \n${versions.map(version => `${version} - ${needed}\n`).join('')}Provides: \n${versions.map(version => `${version} - \n`).join('')}Reverse Provides: \n`);
+  }
+  return 0;
+}
+
+// The answers debconf keeps to what packages asked at their set-up. Not on the computer: a package that asked nothing.
+function debconfShow(ctx: Ctx, args: string[]): number {
+  const { m } = ctx, zone = m.text('/etc/timezone').trim(), [area, city] = [zone.split('/')[0], zone.slice(zone.indexOf('/') + 1)], names = args.filter(arg => !arg.startsWith('-')), odd = args.find(arg => /^-/.test(arg) && !['--listowners', '--listdbs'].includes(arg) && !arg.startsWith('--db='));
+  const ASKED: Record<string, [string, string][]> = {
+    debconf: [['debconf/frontend', 'Dialog'], ['debconf/priority', 'high']], libc6: [['glibc/upgrade', 'true'], ['libraries/restart-without-asking', 'false']], locales: [['locales/default_environment_locale', /^LANG=(\S+)/m.exec(m.text('/etc/default/locale'))?.[1] ?? 'None'], ['locales/locales_to_be_generated', '']],
+    'man-db': [['man-db/auto-update', 'true'], ['man-db/install-setuid', 'false']], 'openssh-server': [['openssh-server/password-authentication', 'false'], ['openssh-server/permit-root-login', 'true']], ufw: [['ufw/allow_custom_ports', ''], ['ufw/allow_known_ports', ''], ['ufw/enable', 'false'], ['ufw/existing_configuration', '']],
+    tzdata: [['tzdata/Areas', area], ...['Africa', 'America', 'Antarctica', 'Arctic', 'Asia', 'Atlantic', 'Australia', 'Etc', 'Europe', 'Indian', 'Legacy', 'Pacific'].map((name): [string, string] => [`tzdata/Zones/${name}`, name === area ? city : ''])],
+  };
+  if (odd) return unsupported(ctx, odd);
+  const owners = Object.keys(ASKED).filter(name => isInstalled(m, name));
+  if (args.includes('--listdbs')) { ctx.out('configdb\nconfigdb/config\nconfigdb/passwords\n'); return 0; }
+  if (!names.length && !args.includes('--listowners')) { ctx.err('Usage:\n    debconf-show packagename [...] [--db=dbname]\n    debconf-show --listowners [--db=dbname]\n    debconf-show --listdbs\n'); return 1; }
+  if (!isRoot(ctx)) ctx.err('debconf: DbDriver "passwords" warning: could not open /var/cache/debconf/passwords.dat: Permission denied\n');
+  if (!names.length) ctx.out(owners.map(name => `${name}\n`).join(''));
+  for (const name of names) if (owners.includes(name)) ctx.out(ASKED[name].map(([question, answer]) => `${name === 'tzdata' && answer ? '*' : ' '} ${question}:${answer ? ` ${answer}` : ''}\n`).join(''));
+  return 0;
 }
 
 function aptMark(ctx: Ctx, args: string[]): number {
@@ -883,5 +931,5 @@ async function addRepository(ctx: Ctx, args: string[]): Promise<number> {
   return ctx.sh.invoke(['apt-get', 'update'], { functions: false, builtin: false });
 }
 
-programs({ apt, 'apt-get': apt, 'apt-cache': aptCache, 'apt-mark': aptMark, 'apt-file': aptFile, 'add-apt-repository': addRepository });
+programs({ 'debconf-show': debconfShow, apt, 'apt-get': apt, 'apt-cache': aptCache, 'apt-mark': aptMark, 'apt-file': aptFile, 'add-apt-repository': addRepository });
 export { debOf, writeFiles, type Change };

@@ -24,7 +24,14 @@ class Reader {
   end() { this.space(); return this.at >= this.text.length; }
   peek() { this.space(); return this.text[this.at]; }
   token(): string { this.space(); return /^(?:(?:\\.|"[^"]*"|[^\s,=:()!\\])+:?|.)/.exec(this.text.slice(this.at))?.[0] ?? ''; }
-  wrong(): Wrong { const token = this.token(); return new Wrong(this.at, Math.max(1, token.length)); }
+  wrong(): Wrong {
+    const token = this.token();
+    // A path takes all that follows as its arguments, so the fault shows after them.
+    if (token.startsWith('/')) return new Wrong(this.at + /^(?:\\.|[^,:=\\])*/.exec(this.text.slice(this.at))![0].length);
+    if (/^"[^"]*$/.test(this.text.slice(this.at))) return this.unclosed();
+    return new Wrong(this.at, Math.max(1, token.length));
+  }
+  unclosed() { return new Wrong(this.text.length, 1, 'unexpected line break in string'); }
   want(char: string) { if (this.peek() !== char) throw this.wrong(); this.at++; }
   word(): string {
     this.space();
@@ -54,8 +61,9 @@ class Reader {
       this.space();
       const rest = this.text.slice(this.at);
       let text: string;
-      if (/^(\/|sudoedit\b|list\b)/.test(rest)) { text = /^(?:\\.|[^,\\])*/.exec(rest)![0]; this.at += text.length; text = text.trim().replace(/\\([,:=\\ ])/g, '$1'); }
+      if (/^(\/|sudoedit\b|list\b)/.test(rest)) { text = /^(?:\\.|[^,:=\\])*/.exec(rest)![0]; this.at += text.length; text = text.trim().replace(/\\([,:=\\ ])/g, '$1'); }
       else {
+        if (/^"[^"]*$/.test(rest)) throw this.unclosed();
         const from = this.at;
         text = this.word();
         if (text !== 'ALL' && !/^[A-Z][A-Z0-9_]*$/.test(text)) throw new Wrong(from, text.length, 'expected a fully-qualified path name');
@@ -94,7 +102,7 @@ export function readSudoers(m: Machine, path = '/etc/sudoers', { text, any = fal
         if (dir?.type === 'd') for (const entry of m.fs.list(dir)) if (!entry.includes('.') && !entry.endsWith('~') && m.fs.has(`${target}/${entry}`)?.type === 'f') file(`${target}/${entry}`, null, depth + 1);
         continue;
       }
-      const source = line.replace(/(^|\s)#(?!\d).*$/, '$1').trimEnd();
+      const source = line.replace(/(^|\s)#(?!\d).*$/, '$1');
       if (!source.trim()) continue;
       try { statement(new Reader(source), `${name}:${first}`); } catch (error) {
         if (!(error instanceof Wrong)) throw error;
@@ -127,6 +135,7 @@ export function readSudoers(m: Machine, path = '/etc/sudoers', { text, any = fal
         if (!found) throw new Wrong(at);
         if (!KNOWN.has(found[2])) throw new Wrong(at + /^\s*/.exec(item)![0].length + found[2].length, 1, `unknown defaults entry "${found[2]}"`, false);
         const value = found[4]?.replace(/^"(.*)"$/, '$1') ?? null;
+        if (/^(timestamp_timeout|passwd_tries|passwd_timeout|loglinelen|umask)$/.test(found[2]) && value !== null && !/^-?\d+(\.\d+)?$/.test(value)) throw new Wrong(r.text.indexOf(found[4], at), 1, `value "${value}" is invalid for option "${found[2]}"`, false);
         out.defaults.push({ name: found[2], value, not: found[1] === '!', text: `${found[1]}${found[2]}${value === null ? '' : `${found[3]}${/\s/.test(value) ? `"${value}"` : value.replace(/([:=,\\])/g, '\\$1')}`}` });
         at += item.length + 1;
       }
@@ -134,21 +143,25 @@ export function readSudoers(m: Machine, path = '/etc/sudoers', { text, any = fal
     }
     const users = r.list();
     if (r.end()) throw new Wrong(r.text.length);
-    const col = (item: string) => `${where}:${Math.max(1, r.text.indexOf(item) + item.length + 1)}`;
+    const col = `${where}:${r.text.length + 1}`;
     // "who host = commands : host = commands"
+    const named: string[] = [];
     do {
       const hosts = r.list();
+      named.push(...hosts);
       if (r.end()) throw new Wrong(r.text.length);
       r.want('=');
       if (r.end()) throw new Wrong(r.text.length);
       const commands = r.commands();
       out.rules.push({ users, hosts, commands });
-      for (const c of commands) { mention('Cmnd', [c.text], col(c.text)); mention('Runas', c.runas ?? [], where); }
+      for (const c of commands) { mention('Runas', c.runas ?? [], col); mention('Cmnd', [c.text], col); }
+      if (r.peek() === ':' && !r.text.slice(r.at + 1).trim()) throw new Wrong(r.text.length);
     } while (r.peek() === ':' && ++r.at);
-    for (const user of users) mention('User', [user], col(user));
+    mention('User', users, col);
+    mention('Host', named, col);
   };
   file(path, text ?? null);
-  for (const { name, kind, where } of used) if (!out.aliases[`${kind}:${name}`]) out.warnings.push(`${where}: ${kind}_Alias "${name}" referenced but not defined`);
+  for (const text of new Set(used.filter(one => !out.aliases[`${one.kind}:${one.name}`]).map(({ name, kind, where }) => `${where}: ${kind}_Alias "${name}" referenced but not defined`))) out.warnings.push(text);
   for (const { name, kind, where } of places) if (!used.some(u => u.name === name && u.kind === kind)) out.warnings.push(`Warning: ${where}: unused ${kind}_Alias "${name}"`);
   return out;
 }

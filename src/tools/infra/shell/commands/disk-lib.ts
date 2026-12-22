@@ -5,7 +5,7 @@ import { swap } from '../hardware.ts';
 import type { Machine } from '../machine.ts';
 import { ON_BOOT } from '../state.ts';
 import { Usage, type Ctx, type Shell } from '../shell.ts';
-import { joinPath, normalize, ROOT, type Inode } from '../vfs.ts';
+import { FsError, joinPath, normalize, ROOT, type Inode } from '../vfs.ts';
 import { prepare } from '../world.ts';
 import { getopt } from './getopt.ts';
 
@@ -29,6 +29,9 @@ export const TYPES: readonly PartType[] = [
   { key: 'fat32', name: 'W95 FAT32', hex: 'b', dos: 'W95 FAT32' }, { key: 'fat32lba', name: 'W95 FAT32 (LBA)', hex: 'c', dos: 'W95 FAT32 (LBA)' }, { key: 'fat16lba', name: 'W95 FAT16 (LBA)', hex: 'e', dos: 'W95 FAT16 (LBA)' },
   { key: 'empty', name: 'Empty', hex: '0', dos: 'Empty' }, { key: 'extlba', name: 'W95 Ext\'d (LBA)', hex: 'f', dos: 'W95 Ext\'d (LBA)' }, { key: 'linuxex', name: 'Linux extended', hex: '85', dos: 'Linux extended', alias: 'linuxex' },
 ];
+// The type as the table holds it.
+export const typeCode = (table: Table, part: Part) => table.kind === 'gpt' ? typeOf(part.type).guid?.toLowerCase() ?? '' : `0x${typeOf(part.type).hex ?? '83'}`;
+export const typeName = (table: Table, part: Part) => table.kind === 'gpt' ? typeOf(part.type).name : typeOf(part.type).dos ?? typeOf(part.type).name;
 export const isExtended = (part: Part) => ['extended', 'extlba', 'linuxex'].includes(part.type);
 export const typeOf = (key: string) => TYPES.find(type => type.key === key) ?? TYPES[0];
 
@@ -46,7 +49,7 @@ export interface Content {
   // Of a file system: its number (Inode.dev) and its root directory's inode; what the system's own files take, beyond those here.
   dev: number; root: number; base?: number; files?: number;
   // ext2/3/4: percent kept for root, the journal's blocks, when it was last mounted, written and checked.
-  reserved?: number; journal?: number; mountedAt?: number; mountedOn?: string; writtenAt?: number; checkedAt?: number; mounts?: number; maxMounts?: number; interval?: number;
+  reserved?: number; journal?: number; inodes?: number; mountedAt?: number; mountedOn?: string; writtenAt?: number; checkedAt?: number; mounts?: number; maxMounts?: number; interval?: number;
 }
 export interface Mount {
   id: number; source: string; target: string; type: string; options: string[];
@@ -54,11 +57,13 @@ export interface Mount {
   key?: string; dev: number; root: number; point?: number; size?: number; base?: number;
   // What `mount` names as the source when it is not what the kernel says (a file behind a loop device), and a bind's directory.
   shown?: string; bind?: string;
+  // FAT keeps no owners: all on it are this user's.
+  owner?: { uid: number; gid: number; fmask: number; dmask: number };
 }
 export interface Segment { pv: string; start: number; count: number }
 export interface Volume { name: string; uuid: string; extents: number; segments: Segment[]; minor: number; made: number; active: boolean }
 export interface Group { name: string; uuid: string; extent: number; seq: number; pvs: { key: string; uuid: string; extents: number }[]; lvs: Volume[] }
-export interface Loop { n: number; ino: number; path: string; auto?: boolean }
+export interface Loop { n: number; ino: number; path: string; auto?: boolean; ro?: boolean }
 export interface Disks {
   list: Disk[]; contents: Record<string, Content>; mounts: Mount[]; groups: Group[]; loops: Loop[]; next: number; booted: number;
 }
@@ -165,7 +170,7 @@ export function drop(m: Machine, node: Inode | undefined) {
   for (const ino of node.entries?.values() ?? []) { const child = m.fs.nodes.get(ino); if (child?.type === 'd' || (child && --child.nlink <= 0)) drop(m, child); }
   m.fs.nodes.delete(node.ino);
 }
-export function format(m: Machine, key: string, type: FsType, bytes: number, { label = '', uuid: id = '', reserved = 5 }: { label?: string; uuid?: string; reserved?: number } = {}): Content {
+export function format(m: Machine, key: string, type: FsType, bytes: number, { label = '', uuid: id = '', reserved = 5, inodes }: { label?: string; uuid?: string; reserved?: number; inodes?: number } = {}): Content {
   wipe(m, key);
   const d = disks(m), fat = type === 'vfat' || type === 'exfat';
   const content: Content = { type, uuid: id || (fat ? serial(m) : uuid(m)), label, bytes, made: m.now(), dev: 0, root: 0 };
@@ -177,7 +182,7 @@ export function format(m: Machine, key: string, type: FsType, bytes: number, { l
       const lost = m.fs.create('d', 0o700, ROOT);
       lost.size = 16384;
       m.fs.link(root, 'lost+found', lost); root.nlink++;
-      Object.assign(content, { reserved, journal: type === 'ext2' ? 0 : journalBlocks(Math.floor(bytes / 4096)), writtenAt: m.now(), checkedAt: m.now(), mounts: 0, maxMounts: -1, interval: 0 });
+      Object.assign(content, { reserved, journal: type === 'ext2' ? 0 : journalBlocks(Math.floor(bytes / 4096)), writtenAt: m.now(), checkedAt: m.now(), mounts: 0, maxMounts: -1, interval: 0, ...inodes && { inodes } });
     }
   }
   d.contents[key] = content;
@@ -186,9 +191,9 @@ export function format(m: Machine, key: string, type: FsType, bytes: number, { l
 const journalBlocks = (n: number) => n < 2048 ? 0 : n < 32768 ? 1024 : n < 262144 ? 4096 : n < 524288 ? 8192 : n < 4194304 ? 16384 : n < 8388608 ? 32768 : n < 16777216 ? 65536 : n < 33554432 ? 131072 : 262144;
 export interface Geometry { blocks: number; groups: number; perGroup: number; inodes: number; gdt: number; reservedGdt: number; overhead: number; journal: number; backups: number[] }
 // How mke2fs lays out a file system with 4 KiB blocks: small ones get an inode for every 4 KiB, others for every 16.
-export function geometry(bytes: number, journal?: number, type = 'ext4'): Geometry {
+export function geometry(bytes: number, journal?: number, type = 'ext4', inodes?: number): Geometry {
   const n = Math.floor(bytes / 4096), groups = Math.max(1, Math.ceil(n / 32768));
-  const perGroup = Math.ceil(n * 4096 / (bytes < 512 * MiB ? 4096 : 16384) / groups / 16) * 16;
+  const perGroup = Math.ceil((inodes ?? n * 4096 / (bytes < 512 * MiB ? 4096 : 16384)) / groups / 16) * 16;
   const size = type === 'ext4' ? 64 : 32, gdt = Math.ceil(groups * size / 4096), reservedGdt = Math.min(1024, Math.ceil(Math.ceil(n * 1024 / 32768) * size / 4096) - gdt);
   const powers = new Set([0, 1]);
   for (const base of [3, 5, 7]) for (let p = base; p < groups; p *= base) powers.add(p);
@@ -209,7 +214,7 @@ export function space(m: Machine, dev: number, content?: Content, mount?: Mount)
   const { base = 0, files = 0 } = content;
   const make = (total: number, used: number, kept: number, inodes: number, iused: number): Space => { used = Math.min(used, total); return { total, used, free: total - used, avail: Math.max(0, total - used - kept), inodes, iused }; };
   if (content.type.startsWith('ext')) {
-    const g = geometry(content.bytes, content.journal, content.type);
+    const g = geometry(content.bytes, content.journal, content.type, content.inodes);
     return make((g.blocks - g.overhead) * 4, own + base + 4, (Math.floor(g.blocks * (content.reserved ?? 5) / 100) + Math.min(4096, Math.floor(g.blocks / 50))) * 4, g.inodes, count + files + 9);
   }
   if (content.type === 'xfs') {
@@ -267,7 +272,7 @@ export function shownOptions(m: Machine, type: string, given: readonly string[])
   else if (type === 'vfat') {
     const value = (name: string, or: string) => own.findLast(option => option.startsWith(`${name}=`))?.split('=')[1] ?? or;
     const umask = value('umask', '0022').padStart(4, '0');
-    out.push(...own.filter(option => /^[ug]id=/.test(option)), `fmask=${value('fmask', umask).padStart(4, '0')}`, `dmask=${value('dmask', umask).padStart(4, '0')}`, 'codepage=437', `iocharset=${m.distro === 'ubuntu' ? 'iso8859-1' : 'ascii'}`, `shortname=${value('shortname', 'mixed')}`, 'errors=remount-ro');
+    out.push(...own.filter(option => /^[ug]id=/.test(option)).map(option => `${option.slice(0, 4)}${idOf(m, option.slice(0, 3) as 'uid' | 'gid', option.slice(4))}`), `fmask=${value('fmask', umask).padStart(4, '0')}`, `dmask=${value('dmask', umask).padStart(4, '0')}`, 'codepage=437', `iocharset=${m.distro === 'ubuntu' ? 'iso8859-1' : 'ascii'}`, `shortname=${value('shortname', 'mixed')}`, 'errors=remount-ro');
   } else if (type === 'exfat') out.push('fmask=0022', 'dmask=0022', 'iocharset=utf8', 'errors=remount-ro');
   else if (type === 'btrfs') out.push(...own.filter(option => /^compress/.test(option)), 'space_cache=v2', 'subvolid=5', 'subvol=/');
   else if (type === 'tmpfs') out.push(...own.map(option => { const size = /^size=(\d+)([kKmMgG%]?)$/.exec(option); return size ? `size=${tmpfsSize(option)}k` : option; }), 'inode64');
@@ -289,14 +294,30 @@ export function attach(m: Machine, mount: Omit<Mount, 'id'>, given: readonly str
   const content = entry.key ? d.contents[entry.key] : undefined;
   if (content) { content.mountedAt = m.now(); content.mountedOn = entry.target; content.mounts = (content.mounts ?? 0) + 1; }
   const root = m.fs.nodes.get(entry.root);
-  if (root && ['vfat', 'exfat', 'tmpfs'].includes(entry.type)) for (const option of given) {
+  if (root && ['vfat', 'exfat'].includes(entry.type)) {
+    const value = (name: string) => given.findLast(option => option.startsWith(`${name}=`))?.split('=')[1], mask = (name: string) => parseInt(value(name) ?? value('umask') ?? '0022', 8);
+    entry.owner = { uid: idOf(m, 'uid', value('uid') ?? '0'), gid: idOf(m, 'gid', value('gid') ?? '0'), fmask: mask('fmask'), dmask: mask('dmask') };
+    const all = (node: Inode) => { belong(node, entry.owner!); for (const ino of node.entries?.values() ?? []) all(m.fs.nodes.get(ino)!); };
+    all(root);
+  } else if (root && entry.type === 'tmpfs') for (const option of given) {
     const [name, value] = option.split('=');
-    if (name === 'uid' || name === 'gid') root[name] = /^\d+$/.test(value) ? Number(value) : (name === 'uid' ? m.user(value)?.uid : m.group(value)?.gid) ?? 0;
-    if (name === 'umask' || name === 'dmask') root.mode = 0o777 & ~parseInt(value, 8);
+    if (name === 'uid' || name === 'gid') root[name] = idOf(m, name, value);
     if (name === 'mode') root.mode = parseInt(value, 8);
   }
   return entry;
 }
+const idOf = (m: Machine, kind: 'uid' | 'gid', value: string) => /^\d+$/.test(value) ? Number(value) : (kind === 'uid' ? m.user(value)?.uid : m.group(value)?.gid) ?? 0;
+const belong = (node: Inode, { uid, gid, fmask, dmask }: NonNullable<Mount['owner']>) => { node.uid = uid; node.gid = gid; node.mode = 0o777 & ~(node.type === 'd' ? dmask : fmask); };
+// Where a file lies on such a file system, whose it is: chown and chmod cannot change it.
+export const ownerOn = (m: Machine, node: Inode) => node.dev === undefined ? undefined : disks(m).mounts.find(mount => mount.dev === node.dev && mount.owner)?.owner;
+const KEEPER: NonNullable<Machine['keeper']> = {
+  admit(m, dir, type) {
+    const mount = disks(m).mounts.find(entry => entry.dev === dir.dev), content = mount?.key ? contentOf(m, mount.key) : undefined;
+    if (type === 'l' && mount?.owner) throw new FsError('EPERM');
+    if (content?.type.startsWith('ext')) { const s = space(m, content.dev, content); if (s.iused >= s.inodes) throw new FsError('ENOSPC'); }
+  },
+  settled(m, node) { const owner = ownerOn(m, node); if (owner) belong(node, owner); },
+};
 export function applyFlags(m: Machine, mount: Mount) {
   const set = (list: Set<number>, on: boolean) => { if (on) list.add(mount.root); else list.delete(mount.root); };
   set(m.fs.readOnly, mount.options.includes('ro')); set(m.fs.noExec, mount.options.includes('noexec'));
@@ -344,14 +365,18 @@ export function tagged(m: Machine, spec: string): string | null {
 }
 
 // The files under /dev, /sys/block and /dev/disk follow the devices.
+// The name udev makes of what a disk says of itself.
+export const idSerial = (disk: Disk) => disk.rom ? 'QEMU_DVD-ROM_QM00003' : disk.usb ? `${disk.vendor}_${disk.model.replace(/ /g, '_')}_${disk.serial}-0:0` : `0QEMU_QEMU_HARDDISK_${disk.serial}`;
 export function syncDevices(m: Machine) {
-  const { fs } = m, all = blocks(m), dev = fs.has('/dev');
+  const { fs } = m, d = disks(m), all = blocks(m), dev = fs.has('/dev');
   if (!dev) return;
   const wanted = new Map(all.map(block => [block.name, block]));
   const mode = 0o660, gid = m.group('disk')?.gid ?? 6;
   for (const name of fs.list(dev)) { const node = fs.nodes.get(dev.entries!.get(name)!)!; if (node.type === 'b' && !wanted.has(name)) { dev.entries!.delete(name); fs.nodes.delete(node.ino); } }
   for (const block of all) {
     const at = dev.entries!.get(block.name), old = at === undefined ? undefined : fs.nodes.get(at);
+    // What was written on it by hand is gone once it holds a file system or a table.
+    if (old?.type === 'b' && old.data && (d.contents[block.key] || (block.kind === 'disk' && block.disk?.table))) old.data = '';
     if (old?.type === 'b' && old.rdev?.[0] === block.major && old.rdev[1] === block.minor) continue;
     if (old) fs.nodes.delete(old.ino);
     const node = fs.create('b', mode, ROOT);
@@ -370,7 +395,7 @@ export function syncDevices(m: Machine) {
   fresh('/dev/disk/by-label', by(block => contentOf(m, block)?.label || undefined));
   fresh('/dev/disk/by-partuuid', by(block => block.part && block.disk?.table ? partUuid(block.disk.table, block.part) : undefined));
   fresh('/dev/disk/by-partlabel', by(block => block.part?.name));
-  fresh('/dev/disk/by-id', by(block => block.disk ? `${block.disk.usb ? 'usb' : block.disk.rom ? 'ata' : 'scsi-0'}${block.disk.rom ? '-QEMU_DVD-ROM_QM00003' : `QEMU_QEMU_HARDDISK_${block.disk.serial}`}${block.part ? `-part${block.part.n}` : ''}` : undefined));
+  fresh('/dev/disk/by-id', by(block => block.disk ? `${block.disk.usb ? 'usb' : block.disk.rom ? 'ata' : 'scsi'}-${idSerial(block.disk)}${block.part ? `-part${block.part.n}` : ''}` : undefined));
   const names = [...new Set(disks(m).groups.map(group => group.name))];
   fresh('/dev/mapper', all.filter(block => block.kind === 'lvm').map(block => [mapperName(block.group!.name, block.volume!.name), `../${block.name}`]));
   if (fs.has('/dev/mapper') && !fs.has('/dev/mapper/control')) { const node = fs.create('c', 0o600, ROOT); node.rdev = [10, 236]; fs.link(fs.has('/dev/mapper')!, 'control', node); }
@@ -541,4 +566,4 @@ ON_BOOT.push(m => {
   for (const boot of BOOTERS) boot(m);
   const loaded = m.put(LOADED, ''); loaded.mtime = m.now();
 });
-prepare(m => { install(m); disks(m).booted = m.bootedAt; });
+prepare(m => { m.keeper = KEEPER; install(m); disks(m).booted = m.bootedAt; });

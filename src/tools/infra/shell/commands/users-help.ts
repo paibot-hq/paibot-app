@@ -259,6 +259,26 @@ usage: sudo -e [-ABkNnS] [-r role] [-t type] [-C num] [-D directory]
             [-g group] [-h host] [-p prompt] [-R directory] [-T timeout]
             [-u user] file ...
 `,
+  runuser: `
+Usage:
+ runuser [options] -u <user> [[--] <command>]
+ runuser [options] [-] [<user> [<argument>...]]
+
+Run <command> with the effective user ID and group ID of <user>.  If -u is
+not given, fall back to su(1)-compatible semantics and execute standard shell.
+The options -c, -f, -l, and -s are mutually exclusive with -u.
+
+Options:
+ -u, --user <user>               username
+ -m, -p, --preserve-environment      do not reset environment variables
+ -, -l, --login                  make the shell a login shell
+ -c, --command <command>         pass a single command to the shell with -c
+ -s, --shell <shell>             run <shell> if /etc/shells allows it
+ -h, --help                      display this help
+ -V, --version                   display version
+
+For more details see runuser(1).
+`,
   su: `
 Usage:
  su [options] [-] [<user> [<argument>...]]

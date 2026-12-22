@@ -7,7 +7,7 @@ import { ROOT } from '../vfs.ts';
 import { formatIn } from '../zone.ts';
 import { DOCKER_REPO } from './packages-docker.ts';
 import { catalog, choices, compare, dependents, filesOf, installed, isInstalled, isRoot, leftovers, needs, programsOf, rank, specOf, unsupported, work, type Deed, type Spec } from './packages-model.ts';
-import { archOf, atVersion, current, fetchRpm, hostIn, keyFor, keysOf, nevra, noEpoch, nvra, offline, ownersOf, repositories, runTransaction, saveRpm, shelfOf, short, type Repo } from './packages-rpm.ts';
+import { archOf, atVersion, current, fetchRpm, hostIn, keyFor, keysOf, libraries, nevra, noEpoch, nvra, offline, ownersOf, repositories, runTransaction, saveRpm, shelfOf, short, type Repo } from './packages-rpm.ts';
 
 const COLUMNS = 80;
 class Stop extends Error { status: number; constructor(message: string, status = 1) { super(message); this.status = status; } }
@@ -214,7 +214,7 @@ async function carryOut(ctx: Ctx, o: Options, plan: Plan): Promise<number> {
   while (drops.length) { const at = drops.findIndex(name => seat(AWAY, name) < 1000 || !drops.some(other => other !== name && needs(specOf(m, other)!).flat().includes(name))); going.push(...drops.splice(Math.max(0, at), 1)); }
   const again = new Set(plan.again.map(spec => spec.n));
   await runTransaction(m, adds, going, {
-    auto: new Set([...plan.deps, ...plan.weak]), repo: { ...plan.repo, ...Object.fromEntries([...plan.local].map(name => [name, '@commandline'])) },
+    auto: new Set([...plan.deps, ...plan.weak]), repo: { ...plan.repo, ...Object.fromEntries([...plan.local].map(name => [name, '@commandline'])) }, warn: text => ctx.out(`${text}\n`),
     step: async (kind, spec, at, before) => { row(kind === 'script' ? 'Running scriptlet' : kind === 'drop' ? 'Erasing' : before ? again.has(spec.n) ? 'Reinstalling' : 'Upgrading' : 'Installing', nevra(spec), at); await ctx.sh.wait(0.08); },
   });
   let at = adds.length + going.length;
@@ -404,6 +404,7 @@ async function provides(ctx: Ctx, o: Options, words: string[]): Promise<number> 
     const rows = [...offers.values()].map(({ spec, repo }) => ({ spec, repo, files: filesOf(m, spec) }));
     rows.push(...installed(m).map(entry => ({ spec: current(m, entry.name)!, repo: '@System', files: entry.files })));
     for (const { spec, repo, files } of rows.sort((a, b) => compare(a.spec.n, b.spec.n) || compare(a.repo, b.repo))) {
+      if (libraries(spec).includes(word)) { row(spec, repo, `Provide    : ${word}`); continue; }
       if (re.test(spec.n)) { row(spec, repo, `Provide    : ${spec.n} = ${spec.v}`); continue; }
       const path = own.length && !/[*?[]/.test(word) ? own.includes(spec.n) ? both.at(-1)! : undefined : files.find(matches);
       if (path) row(spec, repo, `Filename    : ${path}`);

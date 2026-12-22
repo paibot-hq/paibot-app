@@ -29,11 +29,12 @@ function id(ctx: Ctx, args: string[]): number {
     const uid = user ? user.uid : callerId(ctx), gid = user ? user.gid : sh.cred.gid, groups = user ? [...m.cred(user).groups] : groupCred(sh.cred);
     const u = (n: number) => { const known = m.user(n)?.name; return known === undefined ? String(n) : `${n}(${known})`; }, g = (n: number) => { const known = m.group(n)?.name; return known === undefined ? String(n) : `${n}(${known})`; };
     const word = (n: number, of: { name: string } | undefined) => { if (!has('n')) return String(n); if (!of) { ctx.err(`id: cannot find name for ${what[0] === 'u' ? 'user' : 'group'} ID ${n}\n`); status = 1; } return of?.name ?? String(n); };
-    if (has('u')) ctx.out(word(uid, m.user(uid)) + end);
+    const shown = user || has('r') ? uid : sh.cred.uid;
+    if (has('u')) ctx.out(word(shown, m.user(shown)) + end);
     else if (has('g')) ctx.out(word(gid, m.group(gid)) + end);
     else if (has('G')) ctx.out(groups.map(n => word(n, m.group(n))).join(has('z') ? '\0' : ' ') + end);
     else if (has('Z')) ctx.out(context + end);
-    else ctx.out(`uid=${u(uid)} gid=${g(gid)} groups=${groups.map(g).join(',')}${m.distro === 'rhel' && !user ? ` context=${context}` : ''}\n`);
+    else ctx.out(`uid=${u(uid)} gid=${g(gid)}${!user && sh.cred.uid !== uid ? ` euid=${u(sh.cred.uid)}` : ''} groups=${groups.map(g).join(',')}${m.distro === 'rhel' && !user ? ` context=${context}` : ''}\n`);
   }
   return status;
 }

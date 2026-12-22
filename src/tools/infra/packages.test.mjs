@@ -19,7 +19,7 @@ for (const [machine, ask] of [['pc01', 'dpkg -S'], ['server01', 'rpm -qf']]) {
     for (const dir of ['/usr/bin', '/usr/sbin', '/usr/games']) { const node = m.fs.has(dir); if (node) for (const name of m.fs.list(node)) { const file = m.fs.has(`${dir}/${name}`); if (file?.bin && PROGRAMS.has(file.bin)) paths.push(`${dir}/${name}`); } }
     assert.ok(paths.length > 200);
     // Links that update-alternatives made belong to none, as in a real one; and two names of the practice computer's own.
-    const free = new Set('awk nc vi view vim which traceroute locate updatedb iptables emacs practice-usb'.split(' '));
+    const free = new Set('awk nc vi view vim editor pager which traceroute locate updatedb iptables practice-usb'.split(' '));
     const { out } = await run(`${ask} ${paths.filter(path => !free.has(path.split('/').pop())).join(' ')} 2>&1 | grep -E 'no path found|not owned'`);
     assert.equal(out, '');
   });

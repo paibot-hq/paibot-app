@@ -76,7 +76,7 @@ const ubuntu: Record<string, Effect> = {
     files: {
       '/etc/nginx/nginx.conf': nginxConf('www-data', '\n    include /etc/nginx/conf.d/*.conf;\n    include /etc/nginx/sites-enabled/*;\n'),
       '/etc/nginx/mime.types': MIME, '/etc/logrotate.d/nginx': rotate('/var/log/nginx/*.log', 'www-data adm'),
-      '/etc/nginx/sites-available/default': `${SHORT}server {\n\tlisten 80 default_server;\n\n\troot /var/www/html;\n\n\tindex index.html index.htm index.nginx-debian.html;\n\n\tserver_name _;\n\n\tlocation / {\n\t\ttry_files $uri $uri/ =404;\n\t}\n}\n`,
+      '/etc/nginx/sites-available/default': `${SHORT}server {\n\tlisten 80 default_server;\n\tlisten [::]:80 default_server;\n\n\troot /var/www/html;\n\n\tindex index.html index.htm index.nginx-debian.html;\n\n\tserver_name _;\n\n\tlocation / {\n\t\ttry_files $uri $uri/ =404;\n\t}\n}\n`,
       '/usr/share/nginx/html/index.html': NGINX_PAGE, '/var/www/html/index.nginx-debian.html': NGINX_PAGE, '/var/log/nginx/access.log': '', '/var/log/nginx/error.log': '',
     },
     made: ['/var/www/html/index.nginx-debian.html', '/var/log/nginx/access.log', '/var/log/nginx/error.log'],
@@ -141,7 +141,7 @@ const ubuntu: Record<string, Effect> = {
 const rhel: Record<string, Effect> = {
   'nginx-filesystem': { users: [{ name: 'nginx', gecos: 'Nginx web server', home: '/var/lib/nginx' }], dirs: [['/etc/nginx/conf.d', 'root'], ['/etc/nginx/default.d', 'root'], ['/usr/share/nginx/html', 'root']] },
   'nginx-core': {
-    files: { '/etc/nginx/nginx.conf': nginxConf('nginx', '\n    include /etc/nginx/conf.d/*.conf;\n\n    server {\n        listen       80;\n        server_name  _;\n        root         /usr/share/nginx/html;\n\n        include /etc/nginx/default.d/*.conf;\n\n        error_page 404 /404.html;\n        location = /404.html {\n        }\n    }\n'), '/etc/nginx/mime.types': MIME, '/etc/logrotate.d/nginx': rotate('/var/log/nginx/*.log', 'nginx root'), '/usr/share/nginx/html/index.html': HTTPD_PAGE, '/usr/share/nginx/html/404.html': page('The page is not found', '<h1>nginx error!</h1>') },
+    files: { '/etc/nginx/nginx.conf': nginxConf('nginx', '\n    include /etc/nginx/conf.d/*.conf;\n\n    server {\n        listen       80;\n        listen       [::]:80;\n        server_name  _;\n        root         /usr/share/nginx/html;\n\n        include /etc/nginx/default.d/*.conf;\n\n        error_page 404 /404.html;\n        location = /404.html {\n        }\n    }\n'), '/etc/nginx/mime.types': MIME, '/etc/logrotate.d/nginx': rotate('/var/log/nginx/*.log', 'nginx root'), '/usr/share/nginx/html/index.html': HTTPD_PAGE, '/usr/share/nginx/html/404.html': page('The page is not found', '<h1>nginx error!</h1>') },
     dirs: [['/var/log/nginx', 'root', 0o711], ['/var/lib/nginx', 'nginx', 0o770]],
   },
   nginx: { unit: [NGINX_UNIT('rhel')] },

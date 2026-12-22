@@ -1,5 +1,6 @@
 // POSIX regular expressions (basic, as grep and sed read them, and extended, as grep -E) as JS ones, with the words GNU grep and
 // GNU sed use for a wrong one. JS takes the first alternative that fits where POSIX takes the longest; `PosixRegExp` looks further.
+import { byteChar } from './vfs.ts';
 
 export class RegexError extends Error {}
 export interface RegexOptions {
@@ -86,7 +87,7 @@ const SED_ESCAPES: Record<string, string> = { n: '\n', t: '\t', f: '\f', v: '\v'
 // \d065, \o101, \x41 of sed: the character and how long it is written.
 export function numbered(text: string): [string, number] | null {
   const m = /^\\(?:d(\d{3})|o([0-7]{3})|x([0-9A-Fa-f]{1,2}))/.exec(text);
-  return m ? [String.fromCharCode(m[1] ? Number(m[1]) & 255 : parseInt(m[2] ?? m[3], m[2] ? 8 : 16)), m[0].length] : null;
+  return m ? [byteChar(m[1] ? Number(m[1]) & 255 : parseInt(m[2] ?? m[3], m[2] ? 8 : 16)), m[0].length] : null;
 }
 
 interface Tables { classes: Record<string, string>; asciiRanges: boolean }
@@ -186,7 +187,8 @@ function translate(source: string, extended: boolean, sed: boolean, base: number
         continue;
       }
       case '|': out += '|'; atom = -1; repeated = false; longest = true; continue;
-      case '.': add('.'); continue;
+      // Not a byte that is no part of a letter.
+      case '.': add('[^\\udc80-\\udcff]'); continue;
       case '^': if (extended || out === '' || /(^|[^\\])[(|]$/.test(out)) { out += '^'; atom = -1; repeated = false; } else add('\\^'); continue;
       case '$': {
         const rest = source.slice(i + 1);

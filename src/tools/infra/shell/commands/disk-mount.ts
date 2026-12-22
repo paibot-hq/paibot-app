@@ -5,7 +5,7 @@ import { log } from '../state.ts';
 import { programs, type Ctx, type Shell } from '../shell.ts';
 import { FsError, normalize, ROOT } from '../vfs.ts';
 import { sbin } from '../world.ts';
-import { absent, applyFlags, attach, blockAt, blocks, BOOTERS, contentOf, detach, disks, fstab, human, isFs, isRoot, knownOption, LOADED, mountAt, mountOf, options, partUuid, shownOptions, space, swapKey, syncDevices, table, tagged, tmpfsSize, use, type Block, type Entry, type Mount, type Space } from './disk-lib.ts';
+import { absent, applyFlags, attach, blockAt, blocks, BOOTERS, contentOf, detach, disks, fstab, human, isFs, isRoot, knownOption, LOADED, mountAt, mountOf, options, partUuid, shownOptions, space, swapKey, syncDevices, table, tagged, tmpfsSize, use, type Block, type Entry, type Loop, type Mount, type Space, typeCode, typeName } from './disk-lib.ts';
 import { fsVersion } from './disk-mkfs.ts';
 
 const DMESG = (ctx: Ctx) => ctx.m.distro === 'ubuntu' ? '       dmesg(1) may have more information after failed mount system call.\n' : '';
@@ -60,7 +60,9 @@ function mountOne(ctx: Ctx, given: { source: string; target: string; type?: stri
   // The same file system seen twice is one: its options too.
   const twin = d.mounts.find(mount => mount.key === block!.key && !mount.bind);
   if (content.type === 'xfs' && !twin && d.mounts.some(mount => mount.key && d.contents[mount.key]?.uuid === content.uuid)) return wrong();
-  const image = block.key.startsWith('file:') && !block.loop ? newLoop(m, Number(block.key.slice(5)), real(ctx, path), true) : null;
+  const image = block.key.startsWith('file:') && !block.loop ? newLoop(m, Number(block.key.slice(5)), real(ctx, path), true) : null, readOnly = wanted.includes('ro') && !wanted.includes('rw');
+  if (image && readOnly) image.ro = true;
+  if (block.loop?.ro && !readOnly) { ctx.err(`mount: ${given.target}: WARNING: source write-protected, mounted read-only.\n`); wanted.push('ro'); }
   attach(m, { source: image ? `/dev/loop${image.n}` : block.kind === 'lvm' ? block.path : block.kind === 'part' || block.kind === 'disk' ? block.path : path, target, type, options: twin ? twin.options : shownOptions(m, type, wanted), key: block.key, dev: content.dev, root: content.root, point: point.ino, ...image && { shown: image.path } }, wanted);
   if (image) syncDevices(m);
   if (type.startsWith('ext')) log(m, 'kernel', `EXT4-fs (${block.loop || image ? `loop${image?.n ?? block.loop!.n}` : block.name}): mounted filesystem ${content.uuid} ${wanted.includes('ro') ? 'ro' : 'r/w'} with ordered data mode. Quota mode: none.`, { facility: 'kern', priority: 6 });
@@ -70,12 +72,14 @@ function mountOne(ctx: Ctx, given: { source: string; target: string; type?: stri
 }
 const loopName = (m: Machine, block: Block) => { const loop = disks(m).loops.find(entry => `file:${entry.ino}` === block.key); return block.key.startsWith('file:') ? `/dev/loop${loop?.n ?? freeLoop(m)}` : undefined; };
 const freeLoop = (m: Machine) => { let n = 0; while (disks(m).loops.some(loop => loop.n === n)) n++; return n; };
-function newLoop(m: Machine, ino: number, path: string, auto = false) { const loop = { n: freeLoop(m), ino, path, ...auto && { auto } }; disks(m).loops.push(loop); return loop; }
+function newLoop(m: Machine, ino: number, path: string, auto = false): Loop { const loop: Loop = { n: freeLoop(m), ino, path, ...auto && { auto } }; disks(m).loops.push(loop); return loop; }
 function remount(ctx: Ctx, given: { target: string; verbose?: boolean }, target: string, wanted: string[]): number {
   const { m } = ctx, mount = mountAt(m, target) ?? disks(m).mounts.find(entry => entry.source === given.target);
   if (!mount) { ctx.err(`mount: ${given.target}: mount point not mounted or bad option.\n${DMESG(ctx)}`); return 32; }
   if (wanted.some(option => !knownOption(mount.type, option))) { ctx.err(`mount: ${given.target}: mount point not mounted or bad option.\n${DMESG(ctx)}`); return 32; }
   if (wanted.includes('ro') && disks(m).mounts.some(entry => entry.root === mount.root) && swap(m).areas.some(area => area.type === 'file' && mountOf(m, area.path).root === mount.root)) { ctx.err(`mount: ${given.target}: mount point is busy.\n${DMESG(ctx)}`); return 32; }
+  const loop = disks(m).loops.find(entry => mount.source === `/dev/loop${entry.n}`);
+  if (loop?.ro && wanted.includes('rw')) { ctx.err(`mount: ${given.target}: cannot remount ${mount.source} read-write, is write-protected.\n${DMESG(ctx)}`); return 32; }
   const said = wanted.filter(option => option !== 'remount'), has = (...names: string[]) => said.some(option => names.includes(option));
   // What is not said stays; exec, suid and dev come back only when said.
   const keep = mount.options.filter(option => !(option === 'ro' && has('rw')) && !(option === 'rw' && has('ro')) && !(option === 'noexec' && has('exec')) && !(option === 'nosuid' && has('suid')) && !(option === 'nodev' && has('dev')) && !(/atime$/.test(option) && has('noatime', 'relatime', 'strictatime')) && !(/^size=/.test(option) && said.some(entry => /^size=/.test(entry))));
@@ -307,12 +311,12 @@ function df(ctx: Ctx, args: string[]): number {
 // lsblk
 const LS: Record<string, { right?: boolean; text: (m: Machine, block: Block, bytes: boolean) => string }> = {
   NAME: { text: (_m, block) => block.name }, KNAME: { text: (_m, block) => block.name }, PATH: { text: (_m, block) => block.path }, 'MAJ:MIN': { text: (_m, block) => `${String(block.major).padStart(3)}:${String(block.minor).padEnd(3)}` }, RM: { right: true, text: (_m, block) => block.disk?.rom || block.disk?.usb ? '1' : '0' },
-  SIZE: { right: true, text: (_m, block, bytes) => bytes ? String(block.bytes) : human(block.bytes) }, RO: { right: true, text: () => '0' }, TYPE: { text: (_m, block) => block.kind },
+  SIZE: { right: true, text: (_m, block, bytes) => bytes ? String(block.bytes) : human(block.bytes) }, RO: { right: true, text: (_m, block) => block.loop?.ro ? '1' : '0' }, TYPE: { text: (_m, block) => block.kind },
   MOUNTPOINTS: { text: (m, block) => points(m, block).join('\n') }, MOUNTPOINT: { text: (m, block) => points(m, block).at(-1) ?? '' },
   FSTYPE: { text: (m, block) => contentOf(m, block)?.type ?? '' }, FSVER: { text: (m, block) => { const content = contentOf(m, block); return content ? fsVersion(content) : ''; } }, LABEL: { text: (m, block) => contentOf(m, block)?.label ?? '' }, UUID: { text: (m, block) => contentOf(m, block)?.uuid ?? '' },
   FSAVAIL: { right: true, text: (m, block) => { const mount = disks(m).mounts.find(entry => entry.key === block.key); return mount ? human(spaceOf(m, mount).avail * 1024) : ''; } }, 'FSUSE%': { right: true, text: (m, block) => { const mount = disks(m).mounts.find(entry => entry.key === block.key); if (!mount) return ''; const s = spaceOf(m, mount); return `${s.total ? Math.floor(s.used * 100 / s.total) : 0}%`; } },
   FSSIZE: { right: true, text: (m, block) => { const mount = disks(m).mounts.find(entry => entry.key === block.key); return mount ? human(spaceOf(m, mount).total * 1024) : ''; } }, FSUSED: { right: true, text: (m, block) => { const mount = disks(m).mounts.find(entry => entry.key === block.key); return mount ? human(spaceOf(m, mount).used * 1024) : ''; } },
-  PARTUUID: { text: (_m, block) => block.part && block.disk?.table ? partUuid(block.disk.table, block.part) : '' }, PARTLABEL: { text: (_m, block) => block.part?.name ?? '' }, PTTYPE: { text: (_m, block) => block.disk?.table?.kind ?? '' },
+  PARTUUID: { text: (_m, block) => block.part && block.disk?.table ? partUuid(block.disk.table, block.part) : '' }, PARTLABEL: { text: (_m, block) => block.part?.name ?? '' }, PARTTYPE: { text: (_m, block) => block.part && block.disk?.table ? typeCode(block.disk.table, block.part) : '' }, PARTTYPENAME: { text: (_m, block) => block.part && block.disk?.table ? typeName(block.disk.table, block.part) : '' }, PARTN: { right: true, text: (_m, block) => block.part ? String(block.part.n) : '' }, PTTYPE: { text: (_m, block) => block.disk?.table?.kind ?? '' },
   MODEL: { text: (_m, block) => block.kind === 'part' ? '' : block.disk?.model ?? '' }, SERIAL: { text: (_m, block) => block.kind === 'part' ? '' : block.disk?.serial ?? '' }, VENDOR: { text: (_m, block) => block.kind === 'part' ? '' : (block.disk?.vendor ?? '').padEnd(block.disk ? 8 : 0) }, TRAN: { text: (_m, block) => block.kind === 'part' ? '' : block.disk?.usb ? 'usb' : block.disk?.rom ? 'ata' : '' }, ROTA: { right: true, text: () => '1' }, OWNER: { text: () => 'root' }, GROUP: { text: (_m, block) => block.kind === 'rom' ? 'cdrom' : 'disk' }, MODE: { text: () => 'brw-rw----' }, PKNAME: { text: (_m, block) => block.kind === 'part' ? block.disk!.name : '' },
 };
 function points(m: Machine, block: Block): string[] {
@@ -370,13 +374,14 @@ function losetup(ctx: Ctx, args: string[]): number {
     if (opts.has('d') && !/^\/dev\/loop\d+$/.test(opts.get('d')!)) { ctx.err(`losetup: ${opts.get('d')}: detach failed: No such device or address\n`); return 1; }
     return 0;
   }
-  if (!opts.list.length && !opts.rest.length || opts.has('l')) { if (d.loops.length) ctx.out(table(['NAME', '>SIZELIMIT', '>OFFSET', '>AUTOCLEAR', '>RO', 'BACK-FILE', '>DIO', '>LOG-SEC'], d.loops.map(loop => [`/dev/loop${loop.n}`, '0', '0', loop.auto ? '1' : '0', '0', loop.path, '0', '512']))); return 0; }
+  if (!opts.list.length && !opts.rest.length || opts.has('l')) { if (d.loops.length) ctx.out(table(['NAME', '>SIZELIMIT', '>OFFSET', '>AUTOCLEAR', '>RO', 'BACK-FILE', '>DIO', '>LOG-SEC'], d.loops.map(loop => [`/dev/loop${loop.n}`, '0', '0', loop.auto ? '1' : '0', loop.ro ? '1' : '0', loop.path, '0', '512']))); return 0; }
   const file = opts.has('f') ? opts.rest[0] : opts.rest[1];
   if (!file) { ctx.out(opts.has('f') ? `/dev/loop${freeLoop(m)}\n` : ''); return 0; }
   if (!isRoot(ctx)) { ctx.err(`losetup: ${file}: failed to set up loop device: Permission denied\n`); return 1; }
   const node = m.fs.has(file, ctx.sh.cred, ctx.sh.cwd);
   if (!node || node.type !== 'f') { ctx.err(`losetup: ${file}: failed to set up loop device: No such file or directory\n`); return 1; }
   const loop = newLoop(m, node.ino, real(ctx, file));
+  if (opts.has('r')) loop.ro = true;
   if (!opts.has('f')) loop.n = Number(/(\d+)$/.exec(opts.rest[0])?.[1] ?? loop.n);
   syncDevices(m);
   if (opts.has('s')) ctx.out(`/dev/loop${loop.n}\n`);

@@ -27,7 +27,7 @@ paibot.app の「Linux 問題集」（/infra/linux）の学習項目を、頼ま
 - server01: AlmaLinux 9、192.168.1.20（enp1s0、NetworkManager、firewalld）。同じく sdb・sdc。
 - どちらも利用者は student（パスワードも student、sudo はパスワードなし）。rootで始める実技は `"user": "root"`。
 - 名前が引ける相手は example.com / example.net / example.lan の数個だけ（`files.example.net` にファイル置き場。`/mirror/words.txt` はわざとチェックサムが合わない）。時計は 2027-01-18 09:00 JST から進む。
-- 知っておくこと: tree・nmap・jq・nginx などは、先に入れないと無い。pc01 の docker は `apt install docker.io`。`yes` は1万行で止まる。長い一覧は本物と同じく less が開くので、授業に見せる出力には `--no-pager` を付けるか `| head` にする。server01 の chronyd は `server` 行を足すまで相手がいない。`pr` `cpio` `zip` `strings` は無い。SELinux は無い。
+- 知っておくこと: tree・nmap・jq・nginx などは、先に入れないと無い。pc01 の docker は `apt install docker.io`。`yes` は、ファイルやパイプへは1万行で止まる（`> /dev/null` なら回り続ける）。長い一覧は本物と同じく less が開くので、授業に見せる出力には `--no-pager` を付けるか `| head` にする。server01 の chronyd は、始めから `ntp.example.lan` に合わせている。`pr` `cpio` `zip` `strings` は無い。SELinux は無い。
 - 足りないコマンドやオプション、本物との違いを見つけたら、**まね側は直さず** `.infra-work/issues.md` に1行足し（打った行、本物の出力、練習用の出力）、その項目では別の書き方にする。どうしても要るものは報告に「必要」と書く。
 
 ## 授業（JSON）
@@ -56,8 +56,8 @@ paibot.app の「Linux 問題集」（/infra/linux）の学習項目を、頼ま
 
 `{"demos": {"名前": Lab}, "drill": Lab}`。Lab は `{"title", "intro"?, "machine"?, "user"?, "cwd"?, "setup"?, "clock"?, "tasks": [...], "unreal"?, "ignore"?}`。
 - demos は授業の途中で打つ小さな端末（作業1〜3個）。drill は授業のあとの「実技」で、授業で学んだことを使う4〜6個。1つの場面（引き継いだサーバー、散らかったフォルダー、つながらない朝…）でつなげる。前の作業の結果を次で使ってもよい。
-- 作業は `{"ask", "hint", "answer", "check", "done"}`。ask は「何をどうしたいか」（使うコマンド名を言うかは難しさで決める。drill では授業で出た範囲で、名前を言わないものを混ぜる）。答えが1つに決まるよう、ファイル名・場所・権限の値まで書く。hint は答えの1歩手前。answer は打つ行（複数なら配列、聞かれて入力するなら `{"run", "type": [...]}`）。done は「何が起きたか」を1〜2文で。
-- `check` は**やり方ではなく結果**で判定する。`state`（root が別の場所で動かすテスト。複製の上で動くので何をしても壊れない。`~` は root のホームなので `/home/student/...` と書く）、`shell`（打つ人のシェルの中のテスト。変数・エイリアス・今いる場所・ジョブ）、`out: true`（出力が模範解答と同じ。`ls` の色などは無視される）、`ran`（打った行の正規表現。man・history など跡が残らないものだけ。広めに書く）、`fails: true`（失敗してよい）。別のコマンドや書き方（`chmod 640` と `chmod u=rw,g=r,o=`）でもできた人が進めること。
+- 作業は `{"ask", "hint", "answer", "check", "done"}`。ask は「何をどうしたいか」（使うコマンド名を言うかは難しさで決める。drill では授業で出た範囲で、名前を言わないものを混ぜる）。答えが1つに決まるよう、ファイル名・場所・権限の値まで書く。hint は答えの1歩手前。answer は打つ行（複数なら配列、聞かれて入力するなら `{"run", "type": [...]}`。前で動いているコマンドへの Ctrl+C・Ctrl+Z は `{"run": "sleep 300", "type": ["<C-z>"]}`）。done は「何が起きたか」を1〜2文で。
+- `check` は**やり方ではなく結果**で判定する。`state`（root が別の場所で動かすテスト。複製の上で動くので何をしても壊れない。`~` は root のホームなので `/home/student/...` と書く）、`shell`（打つ人のシェルの中のテスト。変数・エイリアス・今いる場所・ジョブ。ジョブは `jobs | grep -q 'Stopped.*sleep 300'` のように。`( )` の中の `jobs` には、本物と同じく何も出ない）、`out: true`（出力が模範解答と同じ。`ls` の色などは無視される）、`ran`（打った行の正規表現。man・history など跡が残らないものだけ。広めに書く）、`fails: true`（失敗してよい）。別のコマンドや書き方（`chmod 640` と `chmod u=rw,g=r,o=`）でもできた人が進めること。
 - 判定は1行打つたびに行われる。打つ前から満たしている check、答えの途中の行で満たす check は不可（verify.mjs が見る）。
 - `"clock": true` で「時計を進める」ボタンが出る（cron・タイマー・ログ）。模範解答の中で時間を進めるには `sleep 60` と打つ（練習用の時計だけが進む）。
 - setup は root で動く。学ぶ人のファイルは `chown student:` を忘れない。

@@ -5,7 +5,7 @@ import { formatDate } from '../zone.ts';
 import { findUnit, isIp, listening, lookup, nameServer, net, OUTSIDE, reach, startUnit } from '../state.ts';
 import type { Machine } from '../machine.ts';
 import { only } from '../world.ts';
-import { arp, cannot, dnsName, dnsOf, linkOf, say } from './net-lib.ts';
+import { arp, cannot, dnsName, dnsOf, linkOf, revertDns, say, setDns } from './net-lib.ts';
 import { DIG_USAGE, HOST_USAGE } from './net-text.ts';
 
 export interface Record_ { name: string; ttl: number; type: string; data: string }
@@ -218,9 +218,30 @@ programs({
       ctx.out(`Global\n         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\n  resolv.conf mode: ${mode}\n${links.map(link => `\n${block(link.name)}`).join('')}`);
       return 0;
     }
+    if ((verb === 'dns' || verb === 'domain') && args.length > 2) {
+      const [, name, ...values] = args, given = values.filter(Boolean), { servers, search } = dnsOf(m, name) ?? {};
+      if (!linkOf(m, name)) throw say(`Failed to resolve interface "${name}": No such device\n`);
+      if (verb === 'dns') { const bad = given.find(ip => !isIp(ip) && !/^[\da-f:]*:[\da-f:.]*$/i.test(ip)); if (bad !== undefined) throw say(`Failed to parse DNS server address: ${bad}\nFailed to set DNS configuration: Invalid argument\n`); }
+      if (ctx.sh.cred.uid !== 0) throw say(`Failed to set ${verb === 'dns' ? 'DNS' : 'domain'} configuration: Interactive authentication required.\n`);
+      if (verb === 'dns') setDns(m, name, given, search, true); else setDns(m, name, servers, given, true);
+      return 0;
+    }
+    if (verb === 'revert') {
+      if (!args[1]) throw say('Too few arguments.\n');
+      if (!linkOf(m, args[1])) throw say(`Failed to resolve interface "${args[1]}": No such device\n`);
+      if (ctx.sh.cred.uid !== 0) throw say('Failed to revert interface configuration: Interactive authentication required.\n');
+      revertDns(m, args[1]);
+      return 0;
+    }
+    if (args[1] && (verb === 'dns' || verb === 'domain')) {
+      if (!linkOf(m, args[1])) throw say(`Failed to resolve interface "${args[1]}": No such device\n`);
+      const { servers, search } = dnsOf(m, args[1]), list = verb === 'dns' ? servers : search;
+      ctx.out(`Link ${index(args[1])} (${args[1]}):${list.length ? ` ${list.join(' ')}` : ''}\n`);
+      return 0;
+    }
     if (verb === 'dns' || verb === 'domain') { ctx.out(`Global:\n${links.map(link => { const { servers, search } = dnsOf(m, link.name), list = verb === 'dns' ? servers : search; return `Link ${index(link.name)} (${link.name}):${list.length ? ` ${list.join(' ')}` : ''}\n`; }).join('')}`); return 0; }
     if (verb === 'flush-caches' || verb === 'reset-statistics') return 0;
-    if (verb === 'statistics' || verb === 'log-level' || verb === 'service') throw cannot(ctx, verb);
+    if (['statistics', 'log-level', 'service', 'default-route', 'llmnr', 'mdns', 'dnsovertls', 'dnssec', 'nta', 'monitor', 'show-cache', 'show-server-state', 'openpgp', 'tlsa', 'reset-server-features'].includes(verb)) throw cannot(ctx, verb);
     if (verb !== 'query') throw say(`Unknown command verb '${verb}'.\n`);
     let status = 0;
     if (!args[1]) throw say('Too few arguments.\n');

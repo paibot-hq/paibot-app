@@ -137,7 +137,7 @@ async function at(ctx: Ctx, args: string[]): Promise<number> {
   const { m, sh } = ctx, as = ctx.name, me = m.user(sh.cred.uid)?.name ?? '', root = sh.cred.uid === 0;
   if (as === 'batch' && args.length) { ctx.err('batch accepts no parameters\n'); return 1; }
   // The times may hold a minus of their own: options end at the first word.
-  const o = getopt(args, as === 'atrm' ? 'V' : as === 'atq' ? 'hq:Vo:' : 'hVq:f:Mmu:bvlrdt:co:', {}, { first: true });
+  const o = getopt(args, as === 'atrm' ? 'V' : as === 'atq' ? 'hq:Vo:' : 'hVq:f:Mmu:bvlrdt:co:');
   if (o.error) { ctx.err(`${as}: ${o.error}\n${USAGE}`); return 1; }
   const has = (key: string) => o.list.some(([k]) => k === key), get = (key: string) => o.list.findLast(([k]) => k === key)?.[1];
   if (has('V')) ctx.err(`at version ${m.distro === 'ubuntu' ? '3.2.5' : '3.1.23'}\n${m.distro === 'ubuntu' ? 'Please report bugs to the Debian bug tracking system (http://bugs.debian.org/)\nor contact the maintainers (at@packages.debian.org).\n' : ''}`);

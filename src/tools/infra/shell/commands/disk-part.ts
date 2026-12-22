@@ -785,5 +785,4 @@ function sfdisk(ctx: Ctx, args: string[]): Promise<number> | number {
 }
 
 sbin('fdisk', 'gdisk', 'parted', 'partprobe', 'sfdisk');
-only('ubuntu', 'gdisk');
 programs({ fdisk, gdisk, parted, partprobe, sfdisk });

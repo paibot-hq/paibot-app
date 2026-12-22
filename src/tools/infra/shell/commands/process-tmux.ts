@@ -41,6 +41,7 @@ class Pane implements Host {
   }
   async screen(app: Screen): Promise<void> { while (!this.real) await this.changed(); return this.real.screen(app); }
   clear() { this.text = ''; this.real?.clear(); }
+  press(within: number) { return this.real?.press?.(within) ?? null; }
   before(line: string, shell: Shell) { return this.real?.before?.(line, shell); }
   after(line: string, shell: Shell) { return this.real?.after?.(line, shell); }
 }
@@ -75,7 +76,7 @@ async function open(ctx: Ctx, name: string, command: string, cwd: string): Promi
   for (const [key, value] of sh.environment()) if (key !== 'SHLVL') shell.set(key, value, true);
   shell.set('PWD', cwd, true); shell.set('TERM', 'tmux-256color', true); shell.set('TMUX', `${socket(user.uid)},${server},${tmux(m).sessions.length}`, true); shell.set('TMUX_PANE', '%0', true);
   shell.process = m.spawn({ pid: shell.pid, ppid: server, args: command || '-bash', comm: command ? command.split(/\s/)[0].split('/').pop()! : 'bash', uid: user.uid, tty: shell.tty, stat: 'Ss+', rss: 5300, vsz: 8700 });
-  shell.process.look = () => shell.holding();
+  shell.adopt(shell.process);
   const session: Session = { name, uid: user.uid, at: m.now(), attached: false, pid: shell.pid, title: command ? command.split(/\s/)[0] : 'bash' };
   tmux(m).sessions.push(session);
   logins(m).push({ kind: 'user', user: user.name, tty: shell.tty, from: `tmux(${server}).%0`, at: m.now(), pid: shell.pid });
@@ -97,9 +98,11 @@ async function attach(ctx: Ctx, session: Session): Promise<number> {
   sh.host.write(`\x1b[30;42m${left}${' '.repeat(Math.max(1, sh.host.columns - left.length - right.length))}${right}\x1b[0m\n`);
   if (before) sh.host.write(before.split('\n').slice(-20).join('\n'));
   const detached = new Promise<'detached'>(resolve => { shell.detach = () => resolve('detached'); });
+  const outer = sh.root();
+  outer.relay = signal => shell.key(signal);
   host.change(sh.host);
   const how = await Promise.race([ended.then(() => 'exited' as const), detached]);
-  shell.detach = undefined; session.attached = false;
+  outer.relay = null; shell.detach = undefined; session.attached = false;
   host.change(null);
   sh.host.write(how === 'detached' ? `[detached (from session ${session.name})]\n` : '[exited]\n');
   return 0;

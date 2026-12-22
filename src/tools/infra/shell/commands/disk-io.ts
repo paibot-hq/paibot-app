@@ -1,15 +1,14 @@
 // Files of a given size and copying by blocks: dd, truncate, fallocate, sync. A big file keeps only its size, not its bytes.
-import { programs, Usage, type Ctx } from '../shell.ts';
-import { dirname, FsError, ROOT, type Inode } from '../vfs.ts';
+import { LARGE, programs, randomText, Usage, type Ctx, type Output } from '../shell.ts';
+import { bin, byteLength as bytesOf, dirname, FsError, ROOT, unbin, type Inode } from '../vfs.ts';
+import { log } from '../state.ts';
 import { sbin } from '../world.ts';
-import { blockAt, contentOf, disks, format, mountOf, options, sizeOf, syncDevices, use, wipe, type Block } from './disk-lib.ts';
+import { blockAt, blocks, contentOf, disks, format, mountOf, options, sizeOf, syncDevices, use, wipe, type Block } from './disk-lib.ts';
 import { spaceOf } from './disk-mount.ts';
 
 const MANY = 256 * 1024;
-const encoder = new TextEncoder(), decoder = new TextDecoder();
-const bytesOf = (text: string) => /^[\0-\x7f]*$/.test(text) ? text.length : encoder.encode(text).length;
 // Part of a text, counted in bytes.
-const cut = (text: string, from: number, to?: number) => /^[\0-\x7f]*$/.test(text) ? text.slice(from, to) : decoder.decode(encoder.encode(text).slice(from, to));
+const cut = (text: string, from: number, to?: number) => from === 0 && to === undefined ? text : unbin(bin(text).slice(from, to));
 // Free room, in bytes, where a path lies.
 function roomAt(ctx: Ctx, path: string): number {
   const { m } = ctx;
@@ -35,6 +34,11 @@ function si(bytes: number, base: 1000 | 1024): string {
   return `${text} ${base === 1000 ? 'kMGTPE'[power - 1] ?? '' : `${'KMGTPE'[power - 1]}i`}B`;
 }
 const general = (n: number) => { const text = n.toPrecision(6); return /e/.test(text) || n < 1e-4 ? Number(n.toPrecision(6)).toExponential().replace(/e([+-])(\d)$/, 'e$10$2') : String(Number(text)); };
+// Many zeros into a file opened by the shell: its size is enough. Into a pipe they go, up to what can be made.
+function holes(ctx: Ctx, n: number) {
+  const { ino } = ctx.io.get(1) as Output, node = ino === undefined ? undefined : ctx.m.fs.nodes.get(ino);
+  if (node?.data === '') { node.size = (node.size ?? 0) + n; node.mtime = node.ctime = ctx.m.now(); } else ctx.out('\0'.repeat(Math.min(n, LARGE)));
+}
 async function dd(ctx: Ctx, args: string[]): Promise<number> {
   const { m, sh } = ctx, o: Record<string, string> = {}, sizes: Record<string, number> = {};
   for (const arg of args) {
@@ -49,14 +53,14 @@ async function dd(ctx: Ctx, args: string[]): Promise<number> {
   const ibs = sizes.bs ?? sizes.ibs ?? 512, obs = sizes.bs ?? sizes.obs ?? 512, most = sizes.count === undefined ? Infinity : sizes.count * (o.iflag?.includes('count_bytes') ? 1 : ibs), skip = (sizes.skip ?? 0) * ibs, seek = (sizes.seek ?? 0) * obs;
   // What is read: its bytes when they are few, else only how many.
   let have: number, text: string | null = null, zero = false, from: Block | null = null;
-  if (o.if === undefined) { text = cut(await ctx.in.all(), skip); have = Math.min(most, bytesOf(text)); } else {
+  if (o.if === undefined) { if (skip) await ctx.in.bytes(skip); if (ctx.in.endless && (most > LARGE)) { have = most; zero = true; } else { text = Number.isFinite(most) ? await ctx.in.bytes(most) : await ctx.in.all(); have = bytesOf(text); } } else {
     let node: Inode;
     try { node = m.fs.resolve(o.if, sh.cred, sh.cwd).node; if (!m.fs.can(node, 4, sh.cred)) throw new FsError('EACCES'); } catch (error) { if (!(error instanceof FsError)) throw error; ctx.err(`dd: failed to open '${o.if}': ${error.message}\n`); return 1; }
     if (node.type === 'd') { ctx.err(`dd: error reading '${o.if}': Is a directory\n0+0 records in\n0+0 records out\n0 bytes copied, 0.000112 s, 0.0 kB/s\n`); return 1; }
-    if (node.type === 'c') { const kind = node.rdev?.join(':'); have = kind === '1:5' || kind === '1:7' || kind === '1:8' || kind === '1:9' ? most : 0; zero = kind === '1:5' || kind === '1:7'; if (!zero && have && have <= MANY) text = Array.from({ length: have }, () => String.fromCharCode(Math.floor(m.world.random() * 128))).join(''); } else if (node.type === 'b') { from = blockAt(m, o.if, sh); have = Math.max(0, Math.min(most, (from?.bytes ?? 0) - skip)); } else {
+    if (node.type === 'c') { const kind = node.rdev?.join(':'); have = kind === '1:5' || kind === '1:7' || kind === '1:8' || kind === '1:9' ? most : 0; zero = kind === '1:5' || kind === '1:7'; if (!zero && have && have <= 1 << 23) text = randomText(() => m.world.random(), have); } else if (node.type === 'b') { from = blockAt(m, o.if, sh); have = Math.max(0, Math.min(most, (from?.bytes ?? 0) - skip)); if (have <= MANY) { text = cut(node.data, skip, skip + have); text += '\0'.repeat(have - bytesOf(text)); } } else {
       const all = m.fs.text(node), size = m.fs.sizeOf(node);
       have = Math.max(0, Math.min(most, (node.gen ? bytesOf(all) : size) - skip));
-      if (bytesOf(all) >= skip + have) text = cut(all, skip, skip + have);
+      if (all !== '' && node.data === '' && !node.gen) zero = true; else if (bytesOf(all) >= skip + have) text = cut(all, skip, skip + have);
       else zero = all === '';
     }
   }
@@ -70,7 +74,7 @@ async function dd(ctx: Ctx, args: string[]): Promise<number> {
     ctx.err(`${Math.floor(full / ibs)}+${partial} records in\n${Math.floor(full / obs)}+${out} records out\n`);
     if (o.status !== 'noxfer') ctx.err(`${full} byte${full === 1 ? '' : 's'}${full >= 1000 ? ` (${si(full, 1000)}${full >= 1024 ? `, ${si(full, 1024)}` : ''})` : ''} copied, ${general(seconds)} s, ${si(full / seconds, 1000)}/s\n`);
   };
-  if (o.of === undefined) { if (!Number.isFinite(have)) { ctx.err('dd: 終わりのない入力です。count= で量を決めてください（練習用の環境では止めます）\n'); return 1; } ctx.out(text ?? '\0'.repeat(Math.min(have, MANY))); report(have); return 0; }
+  if (o.of === undefined) { if (!Number.isFinite(have)) { ctx.err('dd: 終わりのない入力です。count= で量を決めてください（練習用の環境では止めます）\n'); return 1; } if (text === null && have > LARGE / 4) holes(ctx, have); else ctx.out(text ?? '\0'.repeat(have)); report(have); return 0; }
   let to: Inode | null = null, block: Block | null = null;
   try {
     to = m.fs.has(o.of, sh.cred, sh.cwd);
@@ -90,13 +94,14 @@ async function dd(ctx: Ctx, args: string[]): Promise<number> {
       if (seek < 65536 && have > 0) { wipe(m, block.key); if (block.kind === 'disk' && block.disk && (have > 446 || !zero)) block.disk.table = null; }
       if (have > MANY && block.kind === 'disk' && block.disk) for (const part of block.disk.kernel) if (part.start * 512 < seek + have && !disks(m).mounts.some(mount => mount.key === `${block!.disk!.name}@${part.start}`)) wipe(m, `${block.disk.name}@${part.start}`);
       const image = o.if && !from ? m.fs.has(o.if, sh.cred, sh.cwd) : null, inside = image?.type === 'f' ? contentOf(m, `file:${image.ino}`) : from ? contentOf(m, from) : undefined;
+      if (seek + have <= MANY && text !== null) { const before = cut(to.data, 0, seek); to.data = before + '\0'.repeat(Math.max(0, seek - bytesOf(before))) + text + cut(to.data, seek + have); } else if (seek < MANY) to.data = cut(to.data, 0, seek);
       if (inside && seek === 0 && !skip && inside.type !== 'LVM2_member') format(m, block.key, inside.type, Math.min(inside.bytes, block.bytes), { label: inside.label, uuid: inside.uuid });
       if (block.kind === 'disk' && block.disk && !block.disk.table && !block.disk.kernel.some(part => { const at = `${block!.disk!.name}@${part.start}`; return disks(m).mounts.some(mount => mount.key === at); })) block.disk.kernel = [];
       syncDevices(m);
     }
   } else {
     const node = to;
-    if (text !== null && have <= MANY && seek <= MANY) {
+    if (text !== null && (have <= MANY || !zero) && seek <= MANY) {
       const old = node.size !== undefined && node.size > bytesOf(node.data) && node.size <= MANY ? node.data + '\0'.repeat(node.size - bytesOf(node.data)) : node.data, before = cut(old, 0, seek);
       const after = conv.includes('notrunc') ? cut(old, seek + have) : '', big = node.size;
       node.data = before + '\0'.repeat(Math.max(0, seek - bytesOf(before))) + text + after;
@@ -128,7 +133,8 @@ function truncate(ctx: Ctx, args: string[]): number {
       if (!old && opts.has('c')) continue;
       if (old && old.type === 'f' && !m.fs.can(old, 2, sh.cred)) throw new FsError('EACCES');
       const node = old?.type === 'f' ? old : m.fs.write(path, '', sh.cred, sh.cwd, { append: true, mode: 0o666 & ~sh.umask });
-      m.fs.checkRo(m.fs.resolve(path, sh.cred, sh.cwd).path);
+      const full = m.fs.resolve(path, sh.cred, sh.cwd).path;
+      m.fs.checkRo(full); m.fs.checkGuard(full, node, sh.cred);
       const have = base ?? m.fs.sizeOf(node), size = !opts.has('s') ? base! : given[1] === '+' ? have + n : given[1] === '-' ? Math.max(0, have - n) : given[1] === '<' ? Math.min(have, n) : given[1] === '>' ? Math.max(have, n) : given[1] === '/' ? Math.floor(have / n) * n : given[1] === '%' ? Math.ceil(have / n) * n : n;
       if (node.bin) delete node.bin;
       if (m.fs.sizeOf(node) !== size) resize(node, size, false);
@@ -170,6 +176,19 @@ function usb(ctx: Ctx, args: string[]): number {
       for (const [name, text] of [['README.TXT', 'USB メモリの練習用ファイルです。\n'], ['memo.txt', '買い物: 牛乳、パン\n']]) { const node = m.fs.create('f', 0o755, ROOT); node.data = text; m.fs.link(root, name, node); }
     }
     syncDevices(m);
+    const kernel = (line: string) => log(m, 'kernel', line, { facility: 'kern' }), says = (key: string, value: string) => kernel(`usb 1-2: ${key}: ${value}`), sd = (line: string) => kernel(`sd 3:0:0:0: ${line}`);
+    kernel('usb 1-2: new high-speed USB device number 3 using xhci_hcd');
+    kernel('usb 1-2: New USB device found, idVendor=46f4, idProduct=0001, bcdDevice= 0.00');
+    kernel('usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3');
+    says('Product', 'QEMU USB HARDDRIVE'); says('Manufacturer', 'QEMU'); says('SerialNumber', disk.serial);
+    kernel('usb-storage 1-2:1.0: USB Mass Storage device detected');
+    kernel('scsi host3: usb-storage 1-2:1.0');
+    kernel('scsi 3:0:0:0: Direct-Access     QEMU     QEMU HARDDISK    2.5+ PQ: 0 ANSI: 5');
+    sd('Attached scsi generic sg4 type 0');
+    sd(`[sdd] ${sectors} 512-byte logical blocks: (${(disk.bytes / 1e9).toFixed(2)} GB/${(disk.bytes / 1024 ** 3).toFixed(2)} GiB)`);
+    sd('[sdd] Write Protect is off'); sd("[sdd] Write cache: enabled, read cache: enabled, doesn't support DPO or FUA");
+    kernel(` sdd:${blocks(m).filter(block => block.kind === 'part' && block.disk?.name === 'sdd').map(block => ` ${block.name}`).join('')}`);
+    sd('[sdd] Attached SCSI disk');
     ctx.out('USB メモリを挿しました（/dev/sdd）\n');
     return 0;
   }
@@ -179,6 +198,7 @@ function usb(ctx: Ctx, args: string[]): number {
     if (d.mounts.some(mount => mount.key?.startsWith('sdd@'))) return 1;
     d.list = d.list.filter(disk => !disk.usb);
     syncDevices(m);
+    log(m, 'kernel', 'usb 1-2: USB disconnect, device number 3', { facility: 'kern' });
     ctx.out('USB メモリを抜きました\n');
     return 0;
   }

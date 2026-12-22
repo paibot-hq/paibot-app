@@ -3,6 +3,8 @@
 // small files grow, and compressed data does not shrink again.
 import { classBody } from '../expand.ts';
 import { programs, type Ctx } from '../shell.ts';
+import { lzmaSize } from './archive-lzma.ts';
+import { toBytes } from './text-lib.ts';
 import { basename, dataSize, dirname, FsError, joinPath, normalize, pack, type Inode, type Packed } from '../vfs.ts';
 
 export type Format = 'gzip' | 'bzip2' | 'xz';
@@ -11,8 +13,8 @@ interface Squeezed extends Packed { raw: number; bin?: string; mtime?: number }
 interface Entry { path: string; type: Inode['type']; mode: number; uid: number; gid: number; user: string; group: string; mtime: number; data?: string; target?: string; link?: string; rdev?: [number, number]; bin?: string; size?: number }
 
 // Splits what may be several compressed files one after another (cat a.gz b.gz). Null when it is no such thing.
-const HEAD = /(?:\u001f\u008b|BZh9|\u00fd7zXZ|)\u0000packed:/g;
-const MAGIC: Record<string, Packed['format']> = { '\u001f\u008b': 'gzip', BZh9: 'bzip2', '\u00fd7zXZ': 'xz', '': 'tar' };
+const HEAD = /(?:\u001f\udc8b|BZh9|\udcfd7zXZ|)\u0000packed:/g;
+const MAGIC: Record<string, Packed['format']> = { '\u001f\udc8b': 'gzip', BZh9: 'bzip2', '\udcfd7zXZ': 'xz', '': 'tar' };
 type Read = { format: Packed['format']; parts: Squeezed[]; broken: boolean };
 function readPacked(data: string): Read | null {
   const heads = [...data.matchAll(HEAD)];
@@ -39,7 +41,7 @@ function noise(size: number, mask = 255): Uint8Array {
 function bytesOf(data: string, bin?: string, size = 0): Uint8Array {
   if (bin) return noise(Math.min(size, LIMIT), 15);
   const packed = readPacked(data);
-  if (!packed) return encoder.encode(data.slice(0, LIMIT));
+  if (!packed) return toBytes(data.slice(0, LIMIT));
   if (packed.format !== 'tar') return noise(Math.min(LIMIT, dataSize(data)));
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -114,13 +116,13 @@ function deflated(bytes: Uint8Array, level = 6): number {
 // Compresses, in name: the packed string, with a size like the real one's.
 export function squeeze(format: Format, data: string, { name = '', level = 6, bin, raw = dataSize(data), mtime }: { name?: string; level?: number; bin?: string; raw?: number; mtime?: number } = {}): string {
   const bytes = bytesOf(data, bin, raw);
-  let body = deflated(bytes, format === 'gzip' ? level : 9);
+  let body = format === 'xz' ? 0 : deflated(bytes, format === 'gzip' ? level : 9);
   if (raw > bytes.length) body = Math.ceil(body * raw / bytes.length);
-  // A longer reach and better coding help bzip2 and xz the more there is to read, unless it is noise.
+  // A longer reach and better coding help bzip2 the more there is to read, unless it is noise.
   const large = Math.max(0, Math.log2(Math.max(raw, 1) / 20000)), dense = body > raw * 0.97;
   const size = format === 'gzip' ? 18 + (name ? encoder.encode(name).length + 1 : 0) + body
     : format === 'bzip2' ? (raw ? 37 + Math.ceil(dense ? raw * 1.004 : body * Math.max(0.55, 0.95 - 0.08 * large)) : 14)
-      : raw ? Math.ceil((52 + (dense ? raw + 4 : body * Math.max(0.45, 0.94 - 0.1 * large))) / 4) * 4 : 32;
+      : lzmaSize(bytes, raw);
   const packed: Squeezed = { format, size, data, raw, ...(name && { name }), ...(bin && { bin }), ...(mtime !== undefined && { mtime }) };
   return pack(packed);
 }
@@ -537,12 +539,12 @@ const TAR_LONG: Record<string, string> = {
   create: 'c', extract: 'x', get: 'x', list: 't', append: 'r', update: 'u', catenate: 'A', concatenate: 'A', diff: 'd', compare: 'd', delete: 'delete', file: 'f', verbose: 'v', gzip: 'z', gunzip: 'z', ungzip: 'z', bzip2: 'j', xz: 'J', 'auto-compress': 'a',
   directory: 'C', 'absolute-names': 'P', 'preserve-permissions': 'p', 'same-permissions': 'p', 'keep-old-files': 'k', dereference: 'h', 'to-stdout': 'O', 'files-from': 'T', 'exclude-from': 'X', exclude: 'exclude', 'strip-components': 'strip',
   wildcards: 'wildcards', 'no-wildcards': 'no-wildcards', 'numeric-owner': 'numeric', owner: 'owner', group: 'group', 'same-owner': 'same', 'no-same-owner': 'o', 'no-same-permissions': 'nop', touch: 'm', 'remove-files': 'remove', sort: 'sort', totals: 'totals', 'one-top-level': 'top',
-  overwrite: 'overwrite', 'skip-old-files': 'skip', 'no-recursion': 'flat', version: 'version', help: 'help', usage: 'usage',
+  overwrite: 'overwrite', 'skip-old-files': 'skip', 'keep-newer-files': 'newer', 'no-recursion': 'flat', version: 'version', help: 'help', usage: 'usage',
 };
 const TAR_VALUES = new Set(['f', 'C', 'T', 'X', 'exclude', 'strip', 'owner', 'group', 'sort']);
 // Options of the real one that are not here.
 const TAR_OTHERS = 'BFGHIKLMNRSUVWZbgilnsw';
-const TAR_OTHER_LONG = ['listed-incremental', 'incremental', 'interactive', 'confirmation', 'verify', 'multi-volume', 'newer', 'after-date', 'newer-mtime', 'transform', 'xform', 'use-compress-program', 'zstd', 'lzma', 'lzip', 'lzop', 'compress', 'one-file-system', 'exclude-vcs', 'exclude-caches', 'exclude-tag', 'sparse', 'mode', 'mtime', 'acls', 'xattrs', 'selinux', 'format', 'label', 'checkpoint', 'backup', 'suffix', 'ignore-failed-read', 'test-label', 'null', 'record-size', 'blocking-factor', 'full-time', 'show-transformed-names', 'ignore-case', 'anchored', 'no-anchored', 'unlink-first', 'recursive-unlink', 'overwrite-dir', 'no-overwrite-dir', 'keep-directory-symlink', 'keep-newer-files', 'preserve-order', 'to-command', 'warning', 'occurrence', 'starting-file', 'hard-dereference', 'atime-preserve', 'seek', 'add-file'];
+const TAR_OTHER_LONG = ['listed-incremental', 'incremental', 'interactive', 'confirmation', 'verify', 'multi-volume', 'newer', 'after-date', 'newer-mtime', 'transform', 'xform', 'use-compress-program', 'zstd', 'lzma', 'lzip', 'lzop', 'compress', 'one-file-system', 'exclude-vcs', 'exclude-caches', 'exclude-tag', 'sparse', 'mode', 'mtime', 'acls', 'xattrs', 'selinux', 'format', 'label', 'checkpoint', 'backup', 'suffix', 'ignore-failed-read', 'test-label', 'null', 'record-size', 'blocking-factor', 'full-time', 'show-transformed-names', 'ignore-case', 'anchored', 'no-anchored', 'unlink-first', 'recursive-unlink', 'overwrite-dir', 'no-overwrite-dir', 'keep-directory-symlink', 'preserve-order', 'to-command', 'warning', 'occurrence', 'starting-file', 'hard-dereference', 'atime-preserve', 'seek', 'add-file'];
 const SEE = "Try 'tar --help' or 'tar --usage' for more information.\n";
 const TAR_HELP = `Usage: tar [OPTION...] [FILE]...
 GNU 'tar' saves many files together into a single tape or disk archive, and can
@@ -558,15 +560,19 @@ const fatal = (message: string) => new TarStop(`tar: ${message}\ntar: Error is n
 const misuse = (message: string, status = 2) => new TarStop(`tar: ${message}\n${SEE}`, status);
 
 // Names on the command line, each with the directory it is read in.
-interface Named { name: string; dir: string }
-interface TarOptions { modes: string[]; file?: string; format?: Format; names: Named[]; dir: string; verbose: number; exclude: string[]; strip: number; on: Set<string>; owner?: string; group?: string }
+// `after`: how many of the patterns to leave out stood before it, which are those that count for it when an archive is made.
+interface Named { name: string; dir: string; after?: number }
+interface TarOptions { modes: string[]; file?: string; format?: Format; names: Named[]; dir: string; verbose: number; exclude: (string | { file: string })[]; strip: number; on: Set<string>; owner?: string; group?: string;
+  // Those that stand after the last name, as they are told of.
+  late: string[] }
 
 function tarOptions(args: string[], cwd: string): TarOptions {
-  const o: TarOptions = { modes: [], names: [], dir: cwd, verbose: 0, exclude: [], strip: 0, on: new Set() };
+  const o: TarOptions = { modes: [], names: [], dir: cwd, verbose: 0, exclude: [], strip: 0, on: new Set(), late: [] };
+  const name = (text: string) => { o.names.push({ name: text, dir: o.dir, after: o.exclude.length }); o.late = []; };
   const apply = (key: string, value = '') => {
     if (MODES[key] || key === 'delete') { if (o.modes.length && !o.modes.includes(key)) throw misuse("You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option"); o.modes.push(key); } else if (key === 'f') o.file = value; else if (key === 'v') o.verbose++; else if (key === 'z') o.format = 'gzip'; else if (key === 'j') o.format = 'bzip2'; else if (key === 'J') o.format = 'xz';
-    else if (key === 'C') { o.dir = normalize(value, o.dir); o.names.push({ name: '', dir: `${value}\0${o.dir}` }); } else if (key === 'exclude') o.exclude.push(value); else if (key === 'strip') o.strip = Number(value) || 0; else if (key === 'owner') o.owner = value.split(':')[0]; else if (key === 'group') o.group = value;
-    else if (key === 'T' || key === 'X') o.names.push({ name: `\0${key}${value}`, dir: o.dir }); else if (key === 'sort') { if (!['name', 'none', 'inode'].includes(value)) throw misuse(`invalid argument ‘${value}’ for ‘--sort’\nValid arguments are:\n  - ‘none’\n  - ‘name’\n  - ‘inode’`); } else o.on.add(key === 'top' && value ? `top=${value}` : key);
+    else if (key === 'C') { o.dir = normalize(value, o.dir); o.names.push({ name: '', dir: `${value}\0${o.dir}` }); o.late.push(`-C ‘${value}’`); } else if (key === 'exclude') { o.exclude.push(value); o.late.push(`--exclude ‘${value}’`); } else if (key === 'X') { o.exclude.push({ file: value }); o.late.push(`--exclude-from ‘${value}’`); } else if (key === 'strip') o.strip = Number(value) || 0; else if (key === 'owner') o.owner = value.split(':')[0]; else if (key === 'group') o.group = value;
+    else if (key === 'T') name(`\0${value}`); else if (key === 'sort') { if (!['name', 'none', 'inode'].includes(value)) throw misuse(`invalid argument ‘${value}’ for ‘--sort’\nValid arguments are:\n  - ‘none’\n  - ‘name’\n  - ‘inode’`); } else o.on.add(key === 'top' && value ? `top=${value}` : key);
   };
   const letter = (c: string) => {
     if (MODES[c] || 'fvzjJaCPpkhOTXom'.includes(c)) return;
@@ -587,7 +593,7 @@ function tarOptions(args: string[], cwd: string): TarOptions {
   }
   while (rest.length) {
     const arg = rest.shift()!;
-    if (arg === '--') { o.names.push(...rest.map(name => ({ name, dir: o.dir }))); rest = []; } else if (arg.startsWith('--')) {
+    if (arg === '--') { rest.forEach(name); rest = []; } else if (arg.startsWith('--')) {
       const [name, given] = arg.slice(2).split(/=(.*)/s);
       const names = [...Object.keys(TAR_LONG), ...TAR_OTHER_LONG].filter(key => key.startsWith(name));
       const key = TAR_LONG[name] ?? (new Set(names.map(n => TAR_LONG[n] ?? n)).size === 1 ? TAR_LONG[names[0]] : undefined);
@@ -612,7 +618,7 @@ function tarOptions(args: string[], cwd: string): TarOptions {
         apply(c, value);
         break;
       }
-    } else o.names.push({ name: arg, dir: o.dir });
+    } else name(arg);
   }
   return o;
 }
@@ -651,21 +657,23 @@ async function runTar(ctx: Ctx, o: TarOptions): Promise<number> {
 
   // Names: -C and -T take effect in the order they were given.
   const names: Named[] = [];
-  for (const { name, dir } of o.names) {
+  for (const { name, dir, after } of o.names) {
     if (name === '') {
       const [shown, full] = dir.split('\0');
       try { if (fs.resolve(full, cred, '/').node.type !== 'd') throw new FsError('ENOTDIR'); } catch (error) { throw fatal(`${shown}: Cannot open: ${errno(error)}`); }
     } else if (name.startsWith('\0')) {
-      const path = name.slice(2);
+      const path = name.slice(1);
       let text: string;
       try { text = path === '-' ? await ctx.in.all() : fs.read(path, cred, cwd); } catch (error) { throw fatal(`${path}: Cannot open: ${errno(error)}`); }
-      const lines = text.split('\n').filter(Boolean);
-      if (name[1] === 'X') o.exclude.push(...lines); else names.push(...lines.map(line => ({ name: line, dir })));
-    } else names.push({ name, dir });
+      names.push(...text.split('\n').filter(Boolean).map(line => ({ name: line, dir, after })));
+    } else names.push({ name, dir, after });
   }
-  const excluded = o.exclude.map(pattern);
+  const excluded = o.exclude.map(one => {
+    if (typeof one === 'string') return [pattern(one)];
+    try { return fs.read(one.file, cred, cwd).split('\n').filter(Boolean).map(pattern); } catch (error) { throw new TarStop(`tar: ${one.file}: ${errno(error)}\ntar: Error is not recoverable: exiting now\n`); }
+  });
   // A pattern fits the whole name, or any part of it that starts after a slash.
-  const skip = (path: string) => { const clean = path.replace(/\/$/, ''); return excluded.some(re => re.test(clean) || clean.split('/').some((_, i, parts) => re.test(parts.slice(i).join('/')))); };
+  const skip = (path: string, after = excluded.length) => { const clean = path.replace(/\/$/, ''); return excluded.slice(0, after).flat().some(re => re.test(clean) || clean.split('/').some((_, i, parts) => re.test(parts.slice(i).join('/')))); };
 
   let width = 19;
   const show = (e: Entry, name = e.path) => {
@@ -758,8 +766,8 @@ async function runTar(ctx: Ctx, o: TarOptions): Promise<number> {
     const links = new Map<number, string>(), done: { path: string; dir: string; type: string }[] = [];
     const owner = o.owner === undefined ? undefined : ctx.m.user(/^\d+$/.test(o.owner) ? Number(o.owner) : o.owner) ?? { name: o.owner, uid: Number(o.owner) || 0 };
     const group = o.group === undefined ? undefined : ctx.m.group(/^\d+$/.test(o.group) ? Number(o.group) : o.group) ?? { name: o.group, gid: Number(o.group) || 0 };
-    const add = (path: string, dir: string, top: boolean) => {
-      if (skip(path)) return;
+    const add = (path: string, dir: string, top: boolean, after?: number) => {
+      if (skip(path, after)) return;
       let node: Inode;
       try { node = fs.resolve(path, cred, dir, o.on.has('h')).node; } catch (error) { complain(`${path}: Cannot stat: ${errno(error)}`); return; }
       if (node.ino === self) { ctx.err(`tar: ${path}: ${top ? 'file is the archive; not dumped' : 'archive cannot contain itself; not dumped'}\n`); return; }
@@ -783,10 +791,14 @@ async function runTar(ctx: Ctx, o: TarOptions): Promise<number> {
         entries.push(e);
         if (o.verbose) say(show(e, shown));
       }
-      if (node.type === 'd' && !o.on.has('flat')) for (const name of fs.list(node)) add(joinPath(path, name), dir, false);
+      if (node.type === 'd' && !o.on.has('flat')) for (const name of fs.list(node)) add(joinPath(path, name), dir, false, after);
       done.push({ path, dir, type: node.type });
     };
-    names.forEach(({ name, dir }, i) => { if (i && told.size && name.startsWith('/')) strip(name, 'hard link targets'); add(name, dir, true); });
+    names.forEach(({ name, dir, after }, i) => { if (i && told.size && name.startsWith('/')) strip(name, 'hard link targets'); add(name, dir, true, after); });
+    if (names.length && o.late.length) {
+      ctx.err(`tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\n${o.late.map(text => `tar: ${text} has no effect\n`).join('')}`);
+      failed = true;
+    }
     const packed = packTar(entries);
     const out = o.format ? squeeze(o.format, packed) : packed;
     if (standard) ctx.out(out); else fs.write(file, out, cred, cwd);
@@ -815,7 +827,7 @@ async function runTar(ctx: Ctx, o: TarOptions): Promise<number> {
       if (!picks(e.path) || skip(e.path)) continue;
       if (o.verbose) ctx.out(show(e));
       let node: Inode;
-      try { node = fs.resolve(e.path, cred, o.dir, false).node; } catch (error) { differs = true; ctx.err(`tar: ${e.path}: Warning: Cannot stat: ${errno(error)}\n`); continue; }
+      try { node = fs.resolve(e.path, cred, o.dir, false).node; } catch (error) { differs = true; ctx.err(`tar: ${e.path.replace(/\/$/, '')}: Warning: Cannot ${e.type === 'l' ? 'readlink' : 'stat'}: ${errno(error)}\n`); continue; }
       if (e.link) continue;
       if (node.type !== e.type) { report(e.path, 'File type differs'); continue; }
       if (e.type === 'l') { if (node.target !== e.target) report(e.path, 'Symlink differs'); continue; }
@@ -852,12 +864,13 @@ async function runTar(ctx: Ctx, o: TarOptions): Promise<number> {
     const above = () => { let part = ''; for (const name of dirname(at).split('/')) { part += part || at.startsWith('/') ? `/${name}` : name; if (part && part !== '/' && part !== '.' && !fs.has(part, cred, into)) fs.mkdir(part, 0o777 & ~ctx.sh.umask, cred, into); } };
     const existing = fs.has(at, cred, into, false);
     if (e.type === 'd') {
-      if (existing?.type === 'd') { if (existing.uid === cred.uid || root) directories.push({ node: existing, e }); continue; }
+      if (existing?.type === 'd') { if (o.on.has('newer') && fs.list(existing).length) complain(`${at}: Unexpected inconsistency when making directory`); if (existing.uid === cred.uid || root) directories.push({ node: existing, e }); continue; }
       try { if (existing) fs.unlink(at, cred, into); above(); directories.push({ node: fs.mkdir(at, 0o700, cred, into), e }); } catch (error) { complain(`${at}: Cannot mkdir: ${errno(error)}`); }
       continue;
     }
     const doing = e.link ? `Cannot hard link to ‘${e.link}’` : e.type === 'l' ? `Cannot create symlink to ‘${e.target}’` : e.type === 'f' ? 'Cannot open' : 'Cannot mknod';
     if (existing && o.on.has('skip')) continue;
+    if (existing && o.on.has('newer') && Math.floor(existing.mtime / 1000) >= Math.floor(e.mtime / 1000)) { complain(`Current ‘${at}’ is newer or same age`); continue; }
     if (existing && o.on.has('k')) { if (!e.link || fs.has(e.link, cred, into)?.ino !== existing.ino) complain(`${at}: ${doing}: File exists`); continue; }
     try { above(); } catch (error) { complain(`${dirname(at)}: Cannot mkdir: ${errno(error)}`); }
     try {

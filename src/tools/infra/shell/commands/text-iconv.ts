@@ -115,3 +115,20 @@ const NAMES: [string[], () => Charset][] = [
 ];
 export const charsetNames = NAMES.map(([names]) => names);
 export const charset = (name: string): Charset | null => NAMES.find(([names]) => names.includes(name.toUpperCase()))?.[1]() ?? null;
+
+// //TRANSLIT: a letter the code does not have, in ones it has: é as e, ① as (1), ㈱ as (株). ? when there is no way.
+const LIKE: Record<string, string> = {
+  '©': '(C)', '®': '(R)', '™': '(TM)', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '¢': 'c', '—': '--', '–': '-', '―': '-', '‐': '-', '‑': '-', '−': '-', '“': '"', '”': '"', '„': ',,', '‟': '"', '‘': "'", '’': "'", '‚': ',', '‛': "'",
+  '«': '<<', '»': '>>', '‹': '<', '›': '>', '×': 'x', '÷': '/', '±': '+-', '→': '->', '←': '<-', '⇒': '=>', '⇔': '<=>', '•': 'o', '·': '.', '≠': '!=', '≤': '<=', '≥': '>=', 'ß': 'ss', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE',
+  'ø': 'o', 'Ø': 'O', 'đ': 'd', 'Ð': 'D', 'þ': 'th', 'Þ': 'TH', 'ł': 'l', 'Ł': 'L', 'ı': 'i', '†': '+', '¦': '|', '¬': '!', '─': '-', '│': '|', '┌': '+', '┐': '+', '└': '+', '┘': '+', '㎡': 'm^2', '\u200b': '',
+};
+export function transliterate(char: string, encode: (char: string) => string | null, depth = 0): string | null {
+  const whole = encode(char);
+  if (whole !== null) return whole;
+  const flat = char.normalize('NFKD').replace(/\p{Mn}/gu, '');
+  const like = LIKE[char] ?? (/[\u2460-\u2473\u3251-\u325f\u3280-\u32bf]/.test(char) ? `(${flat})` : /[¼½¾\u2150-\u215e]/.test(char) ? ` ${flat.replace('\u2044', '/')} ` : flat);
+  if (like === char || depth > 3) return null;
+  let out = '';
+  for (const c of like) { const bytes = transliterate(c, encode, depth + 1); if (bytes === null) return null; out += bytes; }
+  return out;
+}

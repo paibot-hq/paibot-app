@@ -247,7 +247,9 @@ async function attach(ctx: Ctx, c: Container, way: Way): Promise<number> {
   const terminal: Output = { write: text => { ctx.sh.host.write(text); if (way.first) keep(text); }, tty: true };
   let rest = '';
   const keep = (text: string) => { const lines = (rest + text).split('\n'); rest = lines.pop()!; for (const line of lines) c.log.push({ at: m.now(), text: line }); };
-  const pipe = (fd: number): Output => way.tty ? terminal : { write: text => { (ctx.io.get(fd) as Output | undefined)?.write(text); if (way.first) keep(text); }, tty: false };
+  // With -t both outputs are the terminal the container was given; docker sends what came there on to its own output, lines ending as a terminal's.
+  const own = ctx.io.get(1) as Output | undefined, given: Output = own && !own.tty ? { write: text => { own.write(text.replace(/\n/g, '\r\n')); if (way.first) keep(text); }, tty: true } : terminal;
+  const pipe = (fd: number): Output => way.tty ? given : { write: text => { (ctx.io.get(fd) as Output | undefined)?.write(text); if (way.first) keep(text); }, tty: false };
   const open = async () => { let turns = () => 1; const shell = await openShell(box, word === 'bash' ? ctx.sh.host : plainer(ctx.sh.host, c.key === imageFor('alpine', 'latest')!.id ? 'ash' : 'sh', () => turns()), box.user(way.user)?.name ?? 'root'); turns = () => shell.history.length; return shell; };
   let status = 0;
   try {
@@ -262,7 +264,7 @@ async function attach(ctx: Ctx, c: Container, way: Way): Promise<number> {
     } else {
       sh.base = ctx.sh.root(); if (ctx.sh.job) sh.job = ctx.sh.job;
       const main = way.first ? box.procs.get(1)! : box.spawn({ args: way.words.join(' '), ppid: 0, uid: sh.cred.uid, tty: way.tty ? 'pts/0' : '?' });
-      sh.pid = main.pid; sh.process = main; sh.only = main; sh.tty = way.tty ? 'pts/0' : '?';
+      sh.pid = main.pid; sh.adopt(main, ctx.sh.life); sh.only = main; sh.tty = way.tty ? 'pts/0' : '?';
       sh.io = new Map<number, Output | Input>([[0, way.stdin ? ctx.in : new Input()], [1, pipe(1)], [2, pipe(2)]]);
       try { status = await sh.isolated(() => sh.invoke(way.words, { functions: false, builtin: false })); } finally { if (!way.first) box.procs.delete(main.pid); }
     }
@@ -275,18 +277,18 @@ async function attach(ctx: Ctx, c: Container, way: Way): Promise<number> {
 // What dash and busybox's shell call themselves in an error.
 function plainer(host: Host, name: string, turn: () => number): Host {
   const fix = (text: string) => text.replace(/^bash: (?:line \d+: )?(.*?): (?:command )?not found$/gm, (_, word: string) => name === 'sh' ? `sh: ${turn()}: ${word}: not found` : `/bin/sh: ${word}: not found`);
-  return { write: text => host.write(fix(text)), ask: (prompt, options) => host.ask(prompt, options), screen: app => host.screen(app), clear: () => host.clear(), columns: host.columns, instant: host.instant, before: host.before && ((line, shell) => host.before!(line, shell)), after: host.after && ((line, shell) => host.after!(line, shell)) };
+  return { write: text => host.write(fix(text)), ask: (prompt, options) => host.ask(prompt, options), screen: app => host.screen(app), clear: () => host.clear(), columns: host.columns, instant: host.instant, press: within => host.press?.(within) ?? null, before: host.before && ((line, shell) => host.before!(line, shell)), after: host.after && ((line, shell) => host.after!(line, shell)) };
 }
 async function converse(ctx: Ctx, box: Machine, c: Container, way: Way, shell: Shell, word: string, pid: number): Promise<number> {
   box.procs.delete(shell.pid);
   shell.pid = pid;
   shell.process = box.spawn({ pid, ppid: 0, args: way.words.join(' '), comm: word, uid: shell.cred.uid, tty: 'pts/0', stat: 'Ss' });
-  shell.process.look = () => shell.holding();
+  shell.adopt(shell.process, null);
   shell.origin = ctx.sh; shell.cwd = way.dir; shell.set('PWD', way.dir, true);
   for (const name of ['USER', 'LOGNAME', 'SHELL', 'LANG']) shell.vars.delete(name);
   for (const [name, text] of Object.entries(environment(box, c, way))) shell.set(name, text, true);
   if (word !== 'bash') { shell.set('PS1', c.key === imageFor('alpine', 'latest')!.id ? '\\w \\$ ' : '\\$ '); shell.name = word; shell.aliases.clear(); }
-  try { return await shell.interact(); } finally { box.procs.delete(pid); }
+  try { return await shell.interact(ctx.sh); } finally { shell.life.end(); box.procs.delete(pid); }
 }
 const finish = (m: Machine, c: Container, exit: number) => { if (docker(m).containers.includes(c) && c.state === 'running') halt(m, c, exit); };
 // Behind, with its output kept for `docker logs`.

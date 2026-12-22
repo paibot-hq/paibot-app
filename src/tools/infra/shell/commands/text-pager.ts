@@ -1,8 +1,8 @@
 // less and more. `pageText` is for other commands that show their output through less (man, journalctl, systemctl).
 import type { Ctx, Screen } from '../shell.ts';
-import { FsError } from '../vfs.ts';
+import { FsError, shown as decoded } from '../vfs.ts';
 import { posixRegex } from '../regex.ts';
-import { byteLength, charWidth, isRaw, isStdin, options, readFile, textPrograms, textWidth, toBytes, unsupported } from './text-lib.ts';
+import { byteLength, charWidth, isStdin, options, readFile, textPrograms, textWidth, unsupported } from './text-lib.ts';
 
 // A line as less shows it: control characters as ^X, struck-over letters bold or underlined, tabs as spaces.
 function dress(line: string, raw: boolean): string {
@@ -184,7 +184,7 @@ export class Less implements Screen {
   finish(lines: string[], prompt: string) { return { lines: [...lines, prompt], cursor: [lines.length, textWidth(bare(prompt))] as [number, number] }; }
 }
 
-const decoded = (text: string) => isRaw(text) ? new TextDecoder().decode(toBytes(text)) : text;
+
 // Shows text through less, as man does (`prompt: 'long'` says which lines are on the screen); just prints it when standard output is not the terminal.
 export async function pageText(ctx: Ctx, text: string, { name = '', numbers = false, quitIfOne = false, prompt = '' as Look['prompt'], chop = false } = {}): Promise<void> {
   if (!ctx.outTty) { ctx.out(text); return; }

@@ -12,7 +12,7 @@ export interface Unit {
   alias?: string;
   type: 'simple' | 'notify' | 'forking' | 'oneshot' | 'timer' | 'target' | 'socket' | 'mount' | 'dbus' | 'slice' | 'scope' | 'path';
   active: 'active' | 'inactive' | 'failed' | 'activating'; sub: string;
-  enabled: 'enabled' | 'disabled' | 'static' | 'masked' | 'indirect' | 'alias'; preset: 'enabled' | 'disabled';
+  enabled: 'enabled' | 'disabled' | 'static' | 'masked' | 'indirect' | 'alias' | 'transient'; preset: 'enabled' | 'disabled';
   exec: string; comm: string; user?: string;
   ports?: Port[];
   docs?: string[];
@@ -127,7 +127,7 @@ export function log(m: Machine, ident: string, message: string, { pid, priority 
 export const LOG_LISTENERS: ((m: Machine, entry: LogEntry) => void)[] = [];
 
 // The network. Everything a lesson reaches is here: the two computers, the router, and a few made-up outside hosts.
-export interface Link { name: string; mac: string; type: 'loopback' | 'ethernet' | 'wifi' | 'bridge'; up: boolean; addresses: Address[]; mtu: number;
+export interface Link { name: string; mac: string; type: 'loopback' | 'ethernet' | 'wifi' | 'bridge' | 'dummy'; up: boolean; addresses: Address[]; mtu: number;
   // Its own IPv6 address (fe80::) was taken away with the others (ip addr flush).
   bare?: boolean;
   // Something is plugged into this bridge (a running container).
@@ -226,14 +226,14 @@ function lookupFull(m: Machine, name: string, hosts: boolean): string | null {
   if (machine && name.endsWith('.example.lan')) return address(machine);
   return OUTSIDE.find(host => host.names.includes(name))?.ip ?? null;
 }
-export const address = (m: Machine) => net(m).links.find(link => link.type !== 'loopback' && link.up && link.addresses.length)?.addresses[0].ip ?? '127.0.0.1';
+export const address = (m: Machine) => net(m).links.find(link => link.type !== 'loopback' && link.type !== 'dummy' && link.up && link.addresses.length)?.addresses[0].ip ?? '127.0.0.1';
 export function route(m: Machine, ip: string): Route | null {
   const { routes, links } = net(m);
   if (inNetwork(ip, '127.0.0.0/8')) return { to: 'local', dev: 'lo' };
   const usable = routes.filter(entry => links.find(link => link.name === entry.dev)?.up);
-  const near = usable.filter(entry => entry.to !== 'default' && inNetwork(ip, entry.to)).sort((a, b) => Number(b.to.split('/')[1]) - Number(a.to.split('/')[1]))[0];
+  const near = usable.filter(entry => entry.to !== 'default' && inNetwork(ip, entry.to)).sort((a, b) => Number(b.to.split('/')[1] ?? 32) - Number(a.to.split('/')[1] ?? 32) || (a.metric ?? 0) - (b.metric ?? 0))[0];
   if (near) return near;
-  const gateway = usable.find(entry => entry.to === 'default');
+  const gateway = usable.filter(entry => entry.to === 'default').sort((a, b) => (a.metric ?? 0) - (b.metric ?? 0))[0];
   // A container goes out through the computer it runs on (./commands/container.ts).
   const docker = gateway?.via === '172.17.0.1' ? m.world.machines.find(other => other !== m && other.parts.has('docker') && (m.parts.get('container') as { host?: string } | undefined)?.host === other.hostname) : undefined;
   if (gateway && docker) { const way = route(docker, ip); return way && way.proto !== 'dead' ? gateway : { ...gateway, proto: 'dead' }; }
@@ -253,7 +253,7 @@ export function reach(m: Machine, name: string, port?: number, proto: 'tcp' | 'u
     if (port === undefined) return { ok: true, machine, ip };
     const word = here ? 'allow' : verdict(machine, port, proto, route(m, ip)?.src ?? address(m));
     if (word !== 'allow') return { ok: false, why: word === 'drop' ? 'timeout' : machine.distro === 'rhel' ? 'route' : 'refused', ip };
-    const open = listening(machine).some(entry => entry.port === port && entry.proto === proto && (!entry.addr || /^(0\.0\.0\.0|\*|\[?::\]?)$/.test(entry.addr) || entry.addr.replace(/%.*/, '') === ip || (entry.addr === 'localhost' && ip === '127.0.0.1')));
+    const open = listening(machine).some(entry => entry.port === port && entry.proto === proto && (!entry.addr || /^(0\.0\.0\.0|\*|::)$/.test(entry.addr) || (entry.addr === '[::]' && here) || entry.addr.replace(/%.*/, '') === ip || (entry.addr === 'localhost' && ip === '127.0.0.1')));
     const via = open ? listeners(machine).find(one => one.via && one.port === port && one.proto === proto && machine.procs.has(one.pid))?.via : undefined, far = via && m.world.find(via.machine);
     if (via && far) { const end = reach(far, via.host, via.port); return end.ok ? { ...end, ip, port: end.port ?? via.port } : { ok: false, why: 'refused', ip }; }
     return open ? { ok: true, machine, ip } : { ok: false, why: 'refused', ip };

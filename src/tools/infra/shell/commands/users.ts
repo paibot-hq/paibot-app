@@ -10,6 +10,7 @@ import {
   add, addDefault, auth, busyWith, caller, callerId, checkPassword, DAY, edit, GROUP, GSHADOW, hashPassword, isoDay, loginDef, members, nextId, parseDay, PASSWD,
   question, rename, row, rows, save, secret, setPassword, SHADOW, today, validName,
 } from './users-db.ts';
+import './users-check.ts';
 import './users-files.ts';
 import './users-switch.ts';
 import './users-who.ts';

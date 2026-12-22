@@ -5,7 +5,7 @@ import { Killed, programs, type Ctx } from '../shell.ts';
 import { IP_ADDR_USAGE, IP_LINK_USAGE, IP_ROUTE_USAGE, IP_USAGE, PING_USAGE, PROTOCOLS, SERVICES, SS_USAGE, TRACEPATH_USAGE, TRACEROUTE_USAGE } from './net-text.ts';
 import { inNetwork, isIp, listening, lookup, net, reach, route, verdict, type Link, type Route } from '../state.ts';
 import { prepare } from '../world.ts';
-import { addAddress, arp, broadcastOf, cannot, canonical, delay, flush, hopsTo, isHere, isPrefix, linkLocal, linkOf, managerOf, nameTrouble, neighbours, networkOf, removeAddress, reverse, root, routeOrder, say, secondary, serviceName, servicePort, setLink, sourceFor } from './net-lib.ts';
+import { addAddress, arp, broadcastOf, cannot, canonical, delay, dummyLink, flush, hopsTo, isHere, isPrefix, linkLocal, linkOf, managerOf, nameTrouble, neighbours, networkOf, removeAddress, reverse, root, routeOrder, say, secondary, serviceName, servicePort, setLink, sourceFor } from './net-lib.ts';
 import './net-dns.ts';
 import './net-config.ts';
 import './net-web.ts';
@@ -19,10 +19,10 @@ const need = (ctx: Ctx, name: string): Link => { const link = linkOf(ctx.m, name
 const operator = (ctx: Ctx) => { if (!root(ctx)) throw say(DENIED, 2); };
 
 function flags(link: Link) {
-  const kind = link.type === 'loopback' ? 'LOOPBACK' : 'BROADCAST,MULTICAST';
+  const kind = link.type === 'loopback' ? 'LOOPBACK' : link.type === 'dummy' ? 'BROADCAST,NOARP' : 'BROADCAST,MULTICAST';
   return `<${link.type !== 'loopback' && link.up && link.type === 'bridge' && !link.carrier ? 'NO-CARRIER,' : ''}${kind}${link.up ? link.type === 'bridge' && !link.carrier ? ',UP' : ',UP,LOWER_UP' : ''}>`;
 }
-const state = (link: Link) => link.type === 'loopback' ? link.up ? 'UNKNOWN' : 'DOWN' : link.up && (link.type !== 'bridge' || link.carrier) ? 'UP' : 'DOWN';
+const state = (link: Link) => link.type === 'loopback' || link.type === 'dummy' ? link.up ? 'UNKNOWN' : 'DOWN' : link.up && (link.type !== 'bridge' || link.carrier) ? 'UP' : 'DOWN';
 const paint = (view: View, code: number, text: string) => view.color ? `\x1b[${code}m${text}\x1b[0m` : text;
 const left = (ctx: Ctx, since: number) => { const life = 86400 - Math.floor((ctx.m.now() - since) / 1000) % 43200; return `valid_lft ${life}sec preferred_lft ${life}sec`; };
 
@@ -48,8 +48,8 @@ function showLinks(ctx: Ctx, view: View, args: string[], addresses: boolean): nu
       continue;
     }
     const lines: string[] = [];
-    const qdisc = link.type === 'loopback' || link.type === 'bridge' ? 'noqueue' : link.type === 'wifi' ? 'noqueue' : ctx.m.distro === 'ubuntu' ? 'fq_codel' : 'fq_codel';
-    const head = `${indexOf(ctx, link)}: ${paint(view, 36, `${link.name}: `)}${flags(link)} mtu ${link.mtu} qdisc ${link.up || link.type !== 'bridge' ? qdisc : 'noop'} state ${link.type === 'loopback' ? state(link) : paint(view, state(link) === 'DOWN' ? 31 : 32, `${state(link)} `).replace(/ (\x1b\[0m)?$/, '$1')} ${addresses ? '' : 'mode DEFAULT '}group default qlen 1000`;
+    const qdisc = link.type === 'loopback' || link.type === 'bridge' || link.type === 'dummy' ? 'noqueue' : link.type === 'wifi' ? 'noqueue' : ctx.m.distro === 'ubuntu' ? 'fq_codel' : 'fq_codel';
+    const head = `${indexOf(ctx, link)}: ${paint(view, 36, `${link.name}: `)}${flags(link)} mtu ${link.mtu} qdisc ${link.up || (link.type !== 'bridge' && link.type !== 'dummy') ? qdisc : 'noop'} state ${link.type === 'loopback' ? state(link) : paint(view, state(link) === 'DOWN' ? 31 : 32, `${state(link)} `).replace(/ (\x1b\[0m)?$/, '$1')} ${addresses ? '' : 'mode DEFAULT '}group default qlen 1000`;
     if (!addresses || !view.one) lines.push(head);
     if (!addresses || (!view.four && !view.six && !view.one)) lines.push(`    link/${link.type === 'loopback' ? 'loopback' : 'ether'} ${paint(view, 33, link.mac)} brd ${paint(view, 33, link.type === 'loopback' ? '00:00:00:00:00:00' : 'ff:ff:ff:ff:ff:ff')}`);
     if (addresses) {
@@ -105,6 +105,7 @@ function changeLink(ctx: Ctx, verb: string, args: string[]): number {
     if (!args.includes('type') || !name) throw say('Not enough information: "type" argument is required\n', 255);
     operator(ctx);
     if (linkOf(ctx.m, name)) throw say('RTNETLINK answers: File exists\n', 2);
+    if (kind === 'dummy') { net(ctx.m).links.push(dummyLink(ctx.m, name)); return 0; }
     if (kind !== 'bridge') throw cannot(ctx, `type ${kind}`);
     net(ctx.m).links.push({ name, mac: `52:54:00:${[1, 2, 3].map(() => Math.floor(ctx.m.world.random() * 256).toString(16).padStart(2, '0')).join(':')}`, type: 'bridge', up: false, addresses: [], mtu: 1500 });
     return 0;
@@ -113,7 +114,7 @@ function changeLink(ctx: Ctx, verb: string, args: string[]): number {
   if (verb === 'del') {
     const link = need(ctx, words[0] ?? '');
     operator(ctx);
-    if (link.type !== 'bridge') throw say('RTNETLINK answers: Operation not supported\n', 2);
+    if (link.type !== 'bridge' && link.type !== 'dummy') throw say('RTNETLINK answers: Operation not supported\n', 2);
     flush(ctx.m, link); net(ctx.m).links = net(ctx.m).links.filter(other => other !== link);
     return 0;
   }
@@ -360,7 +361,7 @@ async function ping(ctx: Ctx, args: string[]): Promise<number> {
       await pause(last + interval * 1000 - m.now());
     }
     if (times.length < sent && most !== Infinity) await pause(Math.min(Number(option.W ?? 10) * 1000, waiting.length ? Math.max(0, giveUp - m.now()) + 1 : Infinity, limit - m.now()));
-  } catch (error) { if (!(error instanceof Killed) || error.signal !== 2) throw error; ctx.out('^C'); }
+  } catch (error) { if (!(error instanceof Killed) || error.signal !== 2) throw error; ctx.out(ctx.sh.caret); }
   const lost = sent - times.length;
   ctx.out(`\n--- ${name} ping statistics ---\n${sent} packets transmitted, ${times.length} received, ${errors ? `+${errors} errors, ` : ''}${Number((lost / sent * 100).toFixed(4))}% packet loss, time ${Math.round(last - began)}ms\n`);
   if (times.length) {
@@ -457,8 +458,8 @@ function sockets(ctx: Ctx): Socket[] {
   for (const { proto, port, addr, unit } of listening(m)) {
     const resolved = unit.comm.startsWith('systemd-resolve');
     const by = users(holders(unit, resolved ? fd++ : unit.comm === 'nginx' ? 6 : unit.comm.startsWith('apache') || unit.comm === 'httpd' ? 4 : 3));
-    const one = (ip: string, six: boolean) => list.push({ netid: proto, state: proto === 'tcp' ? 'LISTEN' : 'UNCONN', recv: 0, send: proto === 'tcp' ? BACKLOG[unit.comm] ?? 128 : 0, ip, port, peer: ip === '*' ? '*' : six ? '[::]' : '0.0.0.0', peerPort: null, six, ...by });
-    if (addr === '*' || unit.comm === 'apache2' || unit.comm === 'httpd') { one('*', true); continue; }
+    const one = (ip: string, six: boolean) => list.push({ netid: proto, state: proto === 'tcp' ? 'LISTEN' : 'UNCONN', recv: 0, send: proto === 'tcp' ? (resolved || (unit.comm === 'sshd' && unit.name !== '' && m.distro === 'ubuntu') ? 4096 : BACKLOG[unit.comm] ?? 128) : 0, ip, port, peer: ip === '*' ? '*' : six ? '[::]' : '0.0.0.0', peerPort: null, six, ...by });
+    if (addr === '*' || (!addr && (unit.comm === 'apache2' || unit.comm === 'httpd'))) { one('*', true); continue; }
     if (!addr) { one('0.0.0.0', false); if (unit.comm !== 'nc') one('[::]', true); } else one(addr === 'localhost' ? '127.0.0.1' : addr === '::' ? '[::]' : addr.includes('::') && !addr.startsWith('[') ? `[${addr}]` : addr, addr.includes('::'));
   }
   // The DHCP client's.

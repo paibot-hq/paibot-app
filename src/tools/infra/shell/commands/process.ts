@@ -157,6 +157,21 @@ async function kill(ctx: Ctx, args: string[]): Promise<number> {
   return status;
 }
 
+function pwdx(ctx: Ctx, args: string[]): number {
+  const usage = '\nUsage:\n pwdx [options] pid...\n\nOptions:\n -h, --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see pwdx(1).\n';
+  if (args[0] === '-h' || args[0] === '--help') { ctx.out(usage); return 0; }
+  if (!args.length) { ctx.err(usage); return 1; }
+  let status = 0;
+  for (const arg of args) {
+    const id = arg.replace(/^\/proc\//, '');
+    if (!/^\d+$/.test(id)) { ctx.err(`pwdx: invalid process id: ${arg}\n`); return 1; }
+    const p = ctx.m.procs.get(Number(id)), uid = ctx.sh.cred.uid;
+    if (!p || (uid !== 0 && p.uid !== uid)) { ctx.err(`${arg}: ${p ? 'Permission denied' : 'No such process'}\n`); status = 1; continue; }
+    ctx.out(`${arg}: ${p.look?.().cwd ?? '/'}\n`);
+  }
+  return status;
+}
+
 function renice(ctx: Ctx, args: string[]): number {
   const { m } = ctx, hint = "Try 'renice --help' for more information.\n";
   if (args[0] === '-h' || args[0] === '--help') { ctx.out('\nUsage:\n renice [-n] <priority> [-p|--pid] <pid>...\n renice [-n] <priority>  -g|--pgrp <pgid>...\n renice [-n] <priority>  -u|--user <user>...\n\nAlter the priority of running processes.\n'); return 0; }
@@ -460,7 +475,7 @@ async function fuser(ctx: Ctx, args: string[]): Promise<number> {
   return any ? 0 : 1;
 }
 
-programs({ pgrep, pkill: pgrep, pidof, killall, kill, renice, uptime, free, vmstat, pstree, lsof, fuser });
+programs({ pgrep, pkill: pgrep, pidof, pwdx, killall, kill, renice, uptime, free, vmstat, pstree, lsof, fuser });
 function pidof(ctx: Ctx, args: string[]): number {
   const names = args.filter(arg => !arg.startsWith('-')), flags = args.filter(arg => arg.startsWith('-')).join('');
   let found = all(ctx.m).filter(p => p.pid !== ctx.sh.running?.pid && !isKernel(p) && names.some(name => p.comm === name.split('/').pop()!.slice(0, 15) || p.args.split(' ')[0] === name || p.args.split(' ')[0].split('/').pop() === name)).reverse();

@@ -287,4 +287,6 @@ leapsectz right/UTC
 # Specify directory for log files.
 logdir /var/log/chrony
 `);
+  // The time service was started before its settings were here: it goes by them all the same.
+  clocks(m).servers = undefined;
 });

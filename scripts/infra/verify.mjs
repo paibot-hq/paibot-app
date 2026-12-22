@@ -34,6 +34,8 @@ const errors = [];
 const count = { labs: 0, tasks: 0, blocks: 0, checks: 0, real: 0 };
 const bad = (where, message) => errors.push(`${where}: ${message}`);
 const same = (a, b, ignore) => normal(a, ignore).trimEnd() === normal(b, ignore).trimEnd();
+// A test in the learner's shell, in a $(...) of it: that one still sees its jobs, as a ( ... ) would not.
+const inShell = test => `_t=$({ ${test}\n} >/dev/null 2>&1)`;
 const quote = text => `'${text.replace(/'/g, "'\\''")}'`;
 
 // Containers are started ahead of their use, as systemd needs a few seconds.
@@ -113,7 +115,7 @@ async function lab(where, l, most) {
   for (const task of l.tasks) {
     lines.push(...linesOf(task));
     if (task.check.state) lines.push({ run: `${l.user === 'root' ? '' : 'sudo '}bash -c ${quote(task.check.state)} >/dev/null 2>&1`, test: 'state' });
-    if (task.check.shell) lines.push({ run: `( ${task.check.shell}\n) >/dev/null 2>&1`, test: 'shell' });
+    if (task.check.shell) lines.push({ run: inShell(task.check.shell), test: 'shell' });
   }
   let k = 0;
   later.push(onReal(where, { ...l, lines }).then(results => results.forEach((r, i) => {
@@ -194,7 +196,7 @@ async function check(where, c, choices, answer) {
       if (c.out !== undefined) ok &&= flat(results.at(-1).out) === flat(c.out);
       if (ok) hits.push(i);
       if (!realOf(c)) continue;
-      const tests = [...(c.test ? [{ run: `${c.user === 'root' ? '' : 'sudo '}bash -c ${quote(c.test)} >/dev/null 2>&1` }] : []), ...(c.shell ? [{ run: `( ${c.shell}\n) >/dev/null 2>&1` }] : [])];
+      const tests = [...(c.test ? [{ run: `${c.user === 'root' ? '' : 'sudo '}bash -c ${quote(c.test)} >/dev/null 2>&1` }] : []), ...(c.shell ? [{ run: inShell(c.shell) }] : [])];
       beside.push(onReal(where, { ...c, lines: [...lines, ...tests] }).then(r => { if (r.length !== lines.length + tests.length) bad(where, `the real Linux ran only ${r.length} lines of ${run}`); else if (r.slice(lines.length).every(t => t.status === 0) && (c.out === undefined || flat(r[lines.length - 1]?.out ?? '') === flat(c.out))) there.push(i); }));
     }
     if (hits.length !== 1 || hits[0] !== answer) bad(where, `on the practice shell choices ${hits.map(i => i + 1).join(',') || 'none'} pass, not only ${answer + 1}`);

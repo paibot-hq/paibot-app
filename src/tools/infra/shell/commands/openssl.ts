@@ -4,7 +4,7 @@ import { FsError } from '../vfs.ts';
 import { programs, type Ctx } from '../shell.ts';
 import { randomBytes } from './ssh-lib.ts';
 import { md5, sha1, sha224, sha256, sha384, sha512 } from './text-digest.ts';
-import { bin } from './text-lib.ts';
+import { bin, unbin } from './text-lib.ts';
 import { digest } from './users-db.ts';
 
 const DIGESTS: Record<string, { label: string; run: (data: string) => string }> = { md5: { label: 'MD5', run: md5 }, sha1: { label: 'SHA1', run: sha1 }, sha224: { label: 'SHA2-224', run: sha224 }, sha256: { label: 'SHA2-256', run: sha256 }, sha384: { label: 'SHA2-384', run: sha384 }, sha512: { label: 'SHA2-512', run: sha512 } };
@@ -69,7 +69,7 @@ function rand(ctx: Ctx, args: string[]): number {
   if (count === '0') { ctx.err('rand: Use -help for summary.\n'); return 1; }
   if (!/^\d+$/.test(count)) { ctx.err(`rand: Can't parse "${count}" as a number\nrand: Use -help for summary.\n`); return 1; }
   const data = randomBytes(ctx.m.world.random.bind(ctx.m.world), Math.min(Number(count), 1_000_000));
-  ctx.out(form === 'base64' ? `${btoa(data).replace(/.{64}(?=.)/g, '$&\n')}\n` : form === 'hex' ? `${[...data].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')}\n` : data);
+  ctx.out(form === 'base64' ? `${btoa(data).replace(/.{64}(?=.)/g, '$&\n')}\n` : form === 'hex' ? `${[...data].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')}\n` : unbin(data));
   return 0;
 }
 programs({

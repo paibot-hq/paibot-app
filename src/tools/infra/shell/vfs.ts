@@ -1,7 +1,7 @@
 // The practice shell's file system: inodes in memory, with owners, modes, hard and symbolic links and times, as ext4 shows them.
-// File contents are JS strings; a size is the length in UTF-8 bytes. A compressed file or an archive is a string too: a magic
-// number, then what it holds as JSON (see `packed`), so that it can be copied and piped like any other data. Nothing here touches
-// a real file system.
+// File contents are JS strings; a size is the length in UTF-8 bytes. A byte that is not UTF-8 is one character U+DC80–U+DCFF (see
+// `bin`). A compressed file or an archive is a string too: a magic number, then what it holds as JSON (see `packed`), so that it
+// can be copied and piped like any other data. Nothing here touches a real file system.
 
 export type NodeType = 'f' | 'd' | 'l' | 'c' | 'b' | 's' | 'p';
 export interface Inode {
@@ -41,7 +41,7 @@ export class FsError extends Error {
 }
 
 const PACKED = '\u0000packed:';
-const MAGIC: Record<string, string> = { gzip: '\u001f\u008b', bzip2: 'BZh9', xz: '\u00fd7zXZ', tar: '' };
+const MAGIC: Record<string, string> = { gzip: '\u001f\udc8b', bzip2: 'BZh9', xz: '\udcfd7zXZ', tar: '' };
 export interface Packed { format: 'gzip' | 'bzip2' | 'xz' | 'tar'; size: number; data: string; name?: string }
 export const pack = (p: Packed) => `${MAGIC[p.format]}${PACKED}${JSON.stringify(p)}`;
 export function unpack(data: string): Packed | null {
@@ -50,14 +50,35 @@ export function unpack(data: string): Packed | null {
   try { return JSON.parse(data.slice(at + PACKED.length)) as Packed; } catch { return null; }
 }
 
-// Text that is not UTF-8 (what iconv writes, bytes from /dev/urandom) is kept with each byte as one character U+0080–U+00FF. It is
-// told from ordinary text by having no other characters above U+00FF, and one of: a character no text has (U+0080–U+009F); a NUL;
-// high characters side by side that are not all small letters (a word may have éé); the first byte of a cut-off Japanese letter
-// (`cut -c1`), which stands beside no letter, unlike the è of a word.
-export function isRaw(text: string): boolean {
-  if (!/[\u0080-\u00ff]/.test(text) || /[^\u0000-\u00ff]/.test(text)) return false;
-  return /[\u0000\u0080-\u009f]|[\u00a0-\u00df][\u00a0-\u00ff]|[\u00a0-\u00ff][\u00a0-\u00df]|(?<![A-Za-z\u00a0-\u00ff])[\u00e2-\u00e8\u00ea-\u00ef](?![A-Za-z\u00a0-\u00ff])/.test(text);
+// Bytes. A file's text is its UTF-8 read as characters; a byte that is no part of UTF-8 (Shift_JIS, a picture, /dev/urandom) stands
+// as U+DC80–U+DCFF, which no text has, so that nothing is lost and é is never taken for the byte E9. `bin` gives a text as bytes, one
+// character U+0000–U+00FF each, and `unbin` makes text of them again.
+export const isRaw = (text: string) => /[\udc80-\udcff]/u.test(text);
+export const byteChar = (n: number) => String.fromCharCode(n < 0x80 ? n : 0xdc00 + n);
+const encoder = new TextEncoder();
+export function bin(text: string): string {
+  if (!/[^\u0000-\u007f]/.test(text)) return text;
+  if (isRaw(text)) return text.replace(/[\udc80-\udcff]|[^\u0000-\u007f\udc80-\udcff]+/gu, part => part >= '\udc80' && part <= '\udcff' && part.length === 1 ? String.fromCharCode(part.charCodeAt(0) - 0xdc00) : bin(part));
+  const bytes = encoder.encode(text);
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return out;
 }
+const UTF8 = /[\u00c2-\u00df][\u0080-\u00bf]|\u00e0[\u00a0-\u00bf][\u0080-\u00bf]|[\u00e1-\u00ec\u00ee\u00ef][\u0080-\u00bf]{2}|\u00ed[\u0080-\u009f][\u0080-\u00bf]|\u00f0[\u0090-\u00bf][\u0080-\u00bf]{2}|[\u00f1-\u00f3][\u0080-\u00bf]{3}|\u00f4[\u0080-\u008f][\u0080-\u00bf]{2}|[\u0080-\u00ff]/g;
+export function unbin(data: string): string {
+  if (!/[\u0080-\u00ff]/.test(data)) return data;
+  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(data, c => c.charCodeAt(0))); } catch { /* some of it is not UTF-8 */ }
+  return data.replace(UTF8, part => {
+    if (part.length === 1) return byteChar(part.charCodeAt(0));
+    let n = part.charCodeAt(0) & (0x7f >> part.length);
+    for (let i = 1; i < part.length; i++) n = n * 64 + (part.charCodeAt(i) & 63);
+    return String.fromCodePoint(n);
+  });
+}
+// Pieces put together may make a whole letter of bytes that were none (printf '\xe3' >> f; printf '\x81\x82' >> f).
+export const rejoin = (text: string) => /[\udcc2-\udcf4][\udc80-\udcbf]/.test(text) && isRaw(text) ? unbin(bin(text)) : text;
+// As a terminal shows it: � for what is not UTF-8.
+export const shown = (text: string) => isRaw(text) ? new TextDecoder().decode(Uint8Array.from(bin(text), c => c.charCodeAt(0))) : text;
 // The size a compressed file or an archive says it has; several in a row (cat a.gz b.gz) add up.
 function packedSize(text: string): number | null {
   if (!text.slice(0, 16).includes(PACKED)) return null;
@@ -67,13 +88,13 @@ function packedSize(text: string): number | null {
 export function byteLength(text: string): number {
   const packed = packedSize(text);
   if (packed !== null) return packed;
-  if (isRaw(text)) return text.length;
   let n = 0;
   for (let i = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
     if (c < 0x80) n++;
     else if (c < 0x800) n += 2;
     else if (c >= 0xd800 && c < 0xdc00) { n += 4; i++; }
+    else if (c >= 0xdc80 && c <= 0xdcff) n++;
     else n += 3;
   }
   return n;
@@ -111,9 +132,17 @@ export class Vfs {
   readOnly = new Set<number>();
   // Mount roots from which no program runs.
   noExec = new Set<number>();
+  // The pipes of <(...) and >(...), as /dev/fd/63 and down, while a command line uses them (./shell.ts).
+  fds = new Map<number, Inode>();
+  // fs.protected_regular: in a sticky directory others may write to (/tmp), whoever makes a file must not find another's there.
+  guard = 2;
   // Makes the text of a file with `gen`, and fills a directory with one (/proc) just before it is looked at.
   make: (gen: string) => string = () => '';
   fill?: (dir: Inode) => void;
+  // The file system something new is made on may refuse it (no inode left), and sets the owner and mode itself where it keeps none
+  // (FAT): ./commands/disk-lib.ts.
+  admit?: (dir: Inode, type: NodeType) => void;
+  settled?: (node: Inode, dev: number) => void;
 
   constructor(now: () => number) {
     this.now = now;
@@ -126,8 +155,8 @@ export class Vfs {
     const copy = Object.create(Vfs.prototype) as Vfs;
     copy.nodes = new Map();
     for (const [ino, node] of this.nodes) copy.nodes.set(ino, { ...node, ...(node.entries && { entries: new Map(node.entries) }) });
-    copy.make = this.make; copy.root = this.root; copy.next = this.next; copy.now = now;
-    copy.mounts = new Map(this.mounts); copy.readOnly = new Set(this.readOnly); copy.noExec = new Set(this.noExec);
+    copy.make = this.make; copy.root = this.root; copy.next = this.next; copy.now = now; copy.guard = this.guard;
+    copy.mounts = new Map(this.mounts); copy.readOnly = new Set(this.readOnly); copy.noExec = new Set(this.noExec); copy.fds = new Map();
     return copy;
   }
 
@@ -163,6 +192,7 @@ export class Vfs {
   resolve(path: string, cred: Cred, cwd: string, follow = true, depth = 0): Found {
     if (path === '') throw new FsError('ENOENT');
     if (depth > 20) throw new FsError('ELOOP');
+    if (this.fds.size && path.startsWith('/dev/fd/')) { const pipe = this.fds.get(Number(path.slice(8))); if (pipe) return { node: pipe, path }; }
     const absolute = path.startsWith('/') ? path : `${cwd}/${path}`;
     const parts = absolute.split('/').filter(part => part !== '' && part !== '.');
     const wantDir = /\/\.?$/.test(absolute) && parts.length > 0;
@@ -237,7 +267,7 @@ export class Vfs {
   // What is put into a directory goes to its file system, with all it holds.
   private settle(node: Inode, dev: number | undefined) {
     if (node.dev === dev) return;
-    if (dev === undefined) delete node.dev; else node.dev = dev;
+    if (dev === undefined) delete node.dev; else { node.dev = dev; this.settled?.(node, dev); }
     for (const ino of node.entries?.values() ?? []) this.settle(this.nodes.get(ino)!, dev);
   }
 
@@ -245,6 +275,7 @@ export class Vfs {
     const { dir, name, path: full } = this.parent(path, cred, cwd);
     if (dir.entries!.has(name) || name === '.' || name === '..') throw new FsError('EEXIST');
     this.writable(dir, full, cred);
+    if (dir.dev !== undefined) this.admit?.(dir, 'd');
     const node = this.create('d', mode, cred);
     if (dir.mode & 0o2000) { node.gid = dir.gid; node.mode |= 0o2000; }
     dir.nlink++;
@@ -263,9 +294,11 @@ export class Vfs {
     if (node.type === 'd') throw new FsError('EISDIR');
     return this.text(node);
   }
-  text(node: Inode): string { return node.gen ? this.make(node.gen) : node.bin ? `\u007fELF\u0002\u0001\u0001${'\u0000'.repeat(9)}` : node.data; }
-  // Opens a file for writing: creates it (with `mode`), empties it, or adds to its end.
-  write(path: string, data: string, cred: Cred, cwd = '/', { append = false, mode = 0o644 } = {}): Inode {
+  // A big file is only its size, and reads as zeros.
+  text(node: Inode): string { return node.gen ? this.make(node.gen) : node.bin ? `\u007fELF\u0002\u0001\u0001${'\u0000'.repeat(9)}` : node.data === '' && node.type === 'f' && node.size && node.size <= 1 << 26 ? '\0'.repeat(node.size) : rejoin(node.data); }
+  // Opens a file for writing: creates it (with `mode`), empties it, or adds to its end. `careless`: as what does not ask for a new
+  // file does (cp), which `guard` lets through.
+  write(path: string, data: string, cred: Cred, cwd = '/', { append = false, mode = 0o644, careless = false } = {}): Inode {
     let node: Inode;
     let where: string;
     try {
@@ -273,7 +306,10 @@ export class Vfs {
       node = found.node; where = found.path;
       if (node.type === 'd') throw new FsError('EISDIR');
       if (!this.can(node, 2, cred) || node.gen) throw new FsError('EACCES');
-      if (node.type === 'f') this.checkRo(where);
+      if (node.type === 'f') {
+        this.checkRo(where);
+        if (!careless) this.checkGuard(where, node, cred);
+      }
     } catch (error) {
       if (!(error instanceof FsError) || error.code !== 'ENOENT') throw error;
       if (path.endsWith('/')) throw new FsError('EISDIR');
@@ -282,21 +318,41 @@ export class Vfs {
       if (dangling?.type === 'l') return this.write(normalize(dangling.target!, dirname(normalize(path, cwd))), data, cred, '/', { append, mode });
       const { dir, name, path: full } = this.parent(path, cred, cwd);
       this.writable(dir, full, cred);
+      if (dir.dev !== undefined) this.admit?.(dir, 'f');
       node = this.create('f', mode, cred);
       if (dir.mode & 0o2000) node.gid = dir.gid;
       this.link(dir, name, node);
     }
     if (node.type === 'c' || node.type === 'b') return node;
-    node.data = append ? node.data + data : data;
-    delete node.bin; delete node.size; delete node.gen; delete node.alloc;
+    // A file of which only the size is kept (dd, a package's file) grows by what is added.
+    const grown = append && !node.bin && node.size !== undefined && node.size > dataSize(node.data) ? node.size + dataSize(data) : undefined;
+    if (append) { this.append(node, data); return node; }
+    node.data = data;
+    delete node.bin; if (grown === undefined) delete node.size; else node.size = grown;
+    delete node.gen; delete node.alloc;
     node.mtime = node.ctime = this.now();
     return node;
+  }
+
+  append(node: Inode, data: string) {
+    node.mtime = node.ctime = this.now();
+    if (!data) return;
+    // A big file is mostly its size, and grows by that.
+    if (node.size && !node.bin && !node.gen && node.size > (node.data ? byteLength(node.data) : 1 << 26)) { node.size += byteLength(data); return; }
+    node.data = this.text(node) + data;
+    delete node.bin; delete node.size; delete node.gen; delete node.alloc;
+  }
+  checkGuard(path: string, node: Inode, cred: Cred) {
+    if (!this.guard || node.uid === cred.uid) return;
+    const dir = this.resolve(dirname(path), ROOT, '/').node;
+    if ((dir.mode & 0o1000) && dir.uid !== node.uid && ((dir.mode & 0o002) || (this.guard > 1 && (dir.mode & 0o020)))) throw new FsError('EACCES');
   }
 
   symlink(target: string, path: string, cred: Cred, cwd = '/'): Inode {
     const { dir, name, path: full } = this.parent(path, cred, cwd);
     if (dir.entries!.has(name)) throw new FsError('EEXIST');
     this.writable(dir, full, cred);
+    if (dir.dev !== undefined) this.admit?.(dir, 'l');
     const node = this.create('l', 0o777, cred);
     node.target = target;
     this.link(dir, name, node);

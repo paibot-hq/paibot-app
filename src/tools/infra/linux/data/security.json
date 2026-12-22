@@ -10,7 +10,7 @@
       "question": "pc01（Ubuntu）で `ss -tln` を実行したところ、次のように表示された。ファイアウォールは動いていない。別のコンピューターから pc01 へ接続できる TCP ポートの組み合わせはどれか。",
       "blocks": [
         {
-          "code": "$ ss -tln\nState    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port  Process\nLISTEN   0        128        127.0.0.53%lo:53            0.0.0.0:*\nLISTEN   0        128           127.0.0.54:53            0.0.0.0:*\nLISTEN   0        128              0.0.0.0:22            0.0.0.0:*\nLISTEN   0        511              0.0.0.0:80            0.0.0.0:*\nLISTEN   0        128                 [::]:22               [::]:*\nLISTEN   0        511                 [::]:80               [::]:*",
+          "code": "$ ss -tln\nState    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port  Process\nLISTEN   0        4096       127.0.0.53%lo:53            0.0.0.0:*\nLISTEN   0        4096          127.0.0.54:53            0.0.0.0:*\nLISTEN   0        4096             0.0.0.0:22            0.0.0.0:*\nLISTEN   0        511              0.0.0.0:80            0.0.0.0:*\nLISTEN   0        4096                [::]:22               [::]:*\nLISTEN   0        511                 [::]:80               [::]:*",
           "lang": "shell",
           "run": {
             "setup": "apt-get -y install nginx >/dev/null 2>&1",

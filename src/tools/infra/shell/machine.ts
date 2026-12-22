@@ -1,7 +1,7 @@
 // A practice computer: its file system, clock, users (read from /etc/passwd and /etc/group, so that editing those files counts),
 // processes, and what each family of commands keeps (`part`). A World holds the computers a lesson uses, which reach each other
 // by name. Plain data and closures only for running processes, so a World can be copied to try a command out beforehand.
-import { ROOT, Vfs, type Cred, type Inode } from './vfs.ts';
+import { ROOT, Vfs, type Cred, type Inode, type NodeType } from './vfs.ts';
 
 export interface User { name: string; uid: number; gid: number; gecos: string; home: string; shell: string }
 export interface Group { name: string; gid: number; members: string[] }
@@ -13,6 +13,8 @@ export interface Process {
   comm: string; args: string; vsz: number; rss: number; nice: number;
   // Set while the practice shell runs it: how a signal reaches it. Processes of the system have none and just end.
   signal?: (signal: number) => void;
+  // Signals that came while it stood stopped.
+  held?: number[];
   // The service it belongs to.
   unit?: string;
   look?: () => Held;
@@ -20,6 +22,8 @@ export interface Process {
 export const SIGNALS: readonly string[] = ['EXIT', 'HUP', 'INT', 'QUIT', 'ILL', 'TRAP', 'ABRT', 'BUS', 'FPE', 'KILL', 'USR1', 'SEGV', 'USR2', 'PIPE', 'ALRM', 'TERM', 'STKFLT', 'CHLD', 'CONT', 'STOP', 'TSTP', 'TTIN', 'TTOU', 'URG', 'XCPU', 'XFSZ', 'VTALRM', 'PROF', 'WINCH', 'IO', 'PWR', 'SYS'];
 
 export class Machine {
+  // What a lesson calls it (pc01), whatever its hostname has become.
+  id: string;
   hostname: string;
   distro: 'ubuntu' | 'rhel';
   fs: Vfs;
@@ -38,20 +42,23 @@ export class Machine {
   // Makes what /proc holds when it is read (./commands/hardware.ts).
   proc?: { text(m: Machine, gen: string): string; fill(m: Machine, dir: Inode): void };
 
+  // What a mounted file system has to say of what is made on it (./commands/disk-lib.ts).
+  keeper?: { admit(m: Machine, dir: Inode, type: NodeType): void; settled(m: Machine, node: Inode, dev: number): void };
+
   constructor(world: World, hostname: string, distro: 'ubuntu' | 'rhel') {
-    this.world = world; this.hostname = hostname; this.distro = distro;
+    this.world = world; this.id = hostname; this.hostname = hostname; this.distro = distro;
     this.fs = new Vfs(() => this.now());
     this.wire();
     this.bootedAt = world.now() - 93 * 60_000;
   }
-  private wire() { this.fs.make = gen => this.proc?.text(this, gen) ?? ''; this.fs.fill = dir => this.proc?.fill(this, dir); }
+  private wire() { this.fs.make = gen => this.proc?.text(this, gen) ?? ''; this.fs.fill = dir => this.proc?.fill(this, dir); this.fs.admit = (dir, type) => this.keeper?.admit(this, dir, type); this.fs.settled = (node, dev) => this.keeper?.settled(this, node, dev); }
   clone(world: World): Machine {
     const copy = Object.create(Machine.prototype) as Machine;
     Object.assign(copy, this);
     copy.world = world;
     copy.fs = this.fs.clone(() => copy.now());
     copy.wire();
-    copy.procs = new Map([...this.procs].map(([pid, process]) => [pid, { ...process, signal: undefined, look: undefined }]));
+    copy.procs = new Map([...this.procs].map(([pid, process]) => [pid, { ...process, held: process.held && [...process.held], signal: undefined, look: undefined }]));
     copy.parts = new Map([...this.parts].map(([key, value]) => [key, structuredClone(value)]));
     return copy;
   }
@@ -66,11 +73,11 @@ export class Machine {
   text(path: string): string { const node = this.fs.has(path); return node && node.type === 'f' ? this.fs.text(node) : ''; }
   put(path: string, data: string, { mode = 0o644, uid = 0, gid = 0 } = {}): Inode {
     this.fs.mkdirp(path.slice(0, path.lastIndexOf('/')) || '/');
-    const node = this.fs.write(path, data, ROOT, '/', { mode });
+    const node = this.fs.write(path, data, ROOT, '/', { mode, careless: true });
     node.mode = mode; node.uid = uid; node.gid = gid;
     return node;
   }
-  append(path: string, data: string, mode = 0o644) { const had = this.fs.has(path); const node = this.fs.write(path, data, ROOT, '/', { append: true, mode }); if (!had) node.mode = mode; }
+  append(path: string, data: string, mode = 0o644) { const had = this.fs.has(path); const node = this.fs.write(path, data, ROOT, '/', { append: true, mode, careless: true }); if (!had) node.mode = mode; }
 
   users(): User[] {
     return this.text('/etc/passwd').split('\n').map(line => line.split(':')).filter(f => f.length >= 7)
@@ -112,7 +119,15 @@ export class Machine {
     if (signal === 0) return true;
     if (process.signal) { process.signal(signal); return true; }
     if (signal === 19 || signal === 20) { process.stat = 'T'; return true; }
-    if (signal === 18) { process.stat = 'S'; return true; }
+    if (signal === 18) {
+      if (process.stat[0] !== 'T') return true;
+      process.stat = process.cpu > 0 ? 'R' : 'S';
+      const { held = [] } = process;
+      process.held = undefined;
+      for (const one of held) this.kill(pid, one);
+      return true;
+    }
+    if (process.stat[0] === 'T' && signal !== 9) { (process.held ??= []).push(signal); return true; }
     // Daemons reload on HUP; CHLD, URG and WINCH are ignored.
     if ([1, 17, 23, 28].includes(signal) && (process.unit || signal !== 1)) { if (signal === 1) this.onHup?.(process); return true; }
     if (pid === 1) return true;
@@ -122,7 +137,8 @@ export class Machine {
   }
 }
 
-interface Timer { at: number; fire: () => void }
+// `rouses`: something the practice shell runs waits for it.
+export interface Timer { at: number; fire: () => void; rouses?: boolean }
 // Called before time passes: what a computer does by itself (cron, timers, at) sets its next alarm from its plain data here, so
 // that a copied World needs nothing carried over (./commands/systemd.ts).
 export const BEFORE_TIME: ((m: Machine) => void)[] = [];
@@ -134,6 +150,8 @@ export class World {
   clock: number;
   timers: Timer[] = [];
   working = new Set<Work>();
+  // Jobs running behind some shell: one of whose processes none waits (0) is busy.
+  going = new Set<{ state: string; lives?: Set<{ waits: number }> }>();
   // Numbers that look random but repeat: the same steps always give the same output.
   seed = 20270118;
   constructor(clock = Date.UTC(2027, 0, 18, 0, 0, 0)) { this.clock = clock; }
@@ -172,5 +190,7 @@ export class World {
       if (i % 2000 === 0) await new Promise(resolve => { setTimeout(resolve); }); else await Promise.resolve();
     }
   }
+  // By its first name, and by the name it has now.
+  machine(id: string): Machine | undefined { return this.machines.find(machine => machine.id === id); }
   find(name: string): Machine | undefined { return this.machines.find(machine => machine.hostname === name); }
 }

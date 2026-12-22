@@ -16,12 +16,13 @@ export const now = (ctx: Ctx) => ctx.m.now();
 export const curly = (name: string) => `‘${name}’`;
 const SIMPLE = /^(?!~|#)[-+%,./:@\w~#{}\u0080-\u{10ffff}\]]+$/u;
 export function shellQuote(name: string, always = false): string {
-  const wild = /[\u0000-\u001f\u007f]/.test(name);
+  // Control characters, and bytes that are not UTF-8.
+  const wild = /[\u0000-\u001f\u007f\udc80-\udcff]/u.test(name);
   if (!always && SIMPLE.test(name) && name !== '{' && name !== '}') return name;
   if (wild) {
     // 'a'$'\n''b'
-    const parts = name.split(/([\u0000-\u001f\u007f]+)/);
-    return parts.map((part, i) => i % 2 ? `$'${[...part].map(c => ({ '\n': '\\n', '\t': '\\t', '\r': '\\r', '\u0007': '\\a', '\b': '\\b', '\f': '\\f', '\v': '\\v' } as Record<string, string>)[c] ?? `\\${c.charCodeAt(0).toString(8).padStart(3, '0')}`).join('')}'` : part === '' && i > 0 && i === parts.length - 1 ? '' : `'${part.replace(/'/g, "'\\''")}'`).join('');
+    const parts = name.split(/([\u0000-\u001f\u007f\udc80-\udcff]+)/u);
+    return parts.map((part, i) => i % 2 ? `$'${[...part].map(c => ({ '\n': '\\n', '\t': '\\t', '\r': '\\r', '\u0007': '\\a', '\b': '\\b', '\f': '\\f', '\v': '\\v' } as Record<string, string>)[c] ?? `\\${(c.charCodeAt(0) & 255).toString(8).padStart(3, '0')}`).join('')}'` : part === '' && i > 0 && i === parts.length - 1 ? '' : `'${part.replace(/'/g, "'\\''")}'`).join('');
   }
   if (name.includes("'") && !/[!"$&()*;<=>?[^`|\\]/.test(name)) return `"${name}"`;
   return `'${name.replace(/'/g, "'\\''")}'`;

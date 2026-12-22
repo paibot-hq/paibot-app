@@ -1,4 +1,5 @@
 // ls: names in columns, or a line each with -l.
+import { collation } from './text-collate.ts';
 import { options } from './text-lib.ts';
 import { below, blockSize, canEnter, canList, child, curly, filePrograms, find, FsError, human, message, modeString, names, now, palette, q, shellQuote, textWidth, type Inode } from './files-lib.ts';
 import { WORDS } from './files-help.ts';
@@ -71,7 +72,7 @@ function ls(ctx: Ctx, args: string[]): number {
 
   const quote = (name: string) => {
     if (quoting === 'shell') return shellQuote(name);
-    if (quoting === 'c') return `"${name.replace(/["\\]/g, '\\$&').replace(/\n/g, '\\n').replace(/\t/g, '\\t')}"`;
+    if (quoting === 'c') return `"${name.replace(/["\\]/g, '\\$&').replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/[\udc80-\udcff]/gu, c => `\\${(c.charCodeAt(0) & 255).toString(8)}`)}"`;
     if (quoting === 'escape') return name.replace(/[\\ ]/g, '\\$&').replace(/\n/g, '\\n').replace(/\t/g, '\\t');
     return ctx.outTty ? name.replace(/[\u0000-\u001f\u007f]/g, '?') : name;
   };
@@ -90,7 +91,7 @@ function ls(ctx: Ctx, args: string[]): number {
 
   const sorted = (list: Entry[]): Entry[] => {
     if (sort === 'none') return list;
-    const byName = (a: Entry, b: Entry) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    const order = collation(ctx.m, ctx.sh), byName = (a: Entry, b: Entry) => order(a.name, b.name);
     const ext = (name: string) => { const at = name.lastIndexOf('.'); return at < 0 ? '' : name.slice(at); };
     const by = (a: Entry, b: Entry): number => {
       if (sort === 'time') return (b.node?.[time] ?? 0) - (a.node?.[time] ?? 0) || byName(a, b);
@@ -133,7 +134,8 @@ function ls(ctx: Ctx, args: string[]): number {
       } : { links: '?', owner: '?', group: '?', major: '', minor: '', size: '?', time: '?' });
       const w = { links: wide(cells.map(c => c.links)), owner: wide(cells.map(c => c.owner)), group: wide(cells.map(c => c.group)), major: wide(cells.map(c => c.major)), minor: wide(cells.map(c => c.minor)), time: Math.max(wide(cells.map(c => c.time)), list.every(e => e.node) ? 0 : 12) };
       const size = Math.max(wide(cells.map(c => c.size)), w.major ? w.major + 2 + w.minor : 0);
-      const id = (text: string, n: number) => numeric ? text.padStart(n) : text + ' '.repeat(n - textWidth(text));
+      // A number, for want of a name too, stands to the right.
+      const id = (text: string, n: number) => /^\d+$/.test(text) ? text.padStart(n) : text + ' '.repeat(n - textWidth(text));
       // SELinux's label shows as a dot after the mode on AlmaLinux.
       const label = m.distro === 'rhel' ? '.' : '';
       list.forEach((e, i) => {

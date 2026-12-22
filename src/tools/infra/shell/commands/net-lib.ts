@@ -46,6 +46,7 @@ export function removeAddress(m: Machine, link: Link, a: Address) {
   const next = first && link.addresses.find(other => other.prefix === a.prefix && inNetwork(other.ip, `${a.ip}/${a.prefix}`));
   if (next && link.up) connected(m, link, next);
 }
+export const dummyLink = (m: Machine, name: string): Link => ({ name, mac: `${[0, 1, 2, 3, 4, 5].map(i => (i ? Math.floor(m.world.random() * 256) : Math.floor(m.world.random() * 64) * 4 + 2).toString(16).padStart(2, '0')).join(':')}`, type: 'dummy', up: false, addresses: [], mtu: 1500 });
 export function flush(m: Machine, link: Link) { link.addresses = []; net(m).routes = net(m).routes.filter(entry => entry.dev !== link.name); }
 export function setLink(m: Machine, link: Link, up: boolean) {
   if (link.up === up) return;
@@ -75,15 +76,19 @@ export const routeOrder = (a: Route, b: Route) => {
 };
 
 // The name servers of each link, and the resolv.conf made from them.
-interface Settings { plan: Netplan; dns: Record<string, { servers: string[]; search: string[] }>; seen: number }
+interface Settings { plan: Netplan; dns: Record<string, { servers: string[]; search: string[] }>; seen: number;
+  // What a card's name servers were before resolvectl changed them.
+  before?: Record<string, { servers: string[]; search: string[] }> }
 const settings = (m: Machine): Settings => m.part('settings', () => ({ plan: { ethernets: {}, others: [], notes: [] }, dns: {}, seen: 0 }));
 export const dnsOf = (m: Machine, dev: string) => settings(m).dns[dev] ?? { servers: [], search: [] };
-export function setDns(m: Machine, dev: string, servers: string[], search: string[]) {
-  const all = settings(m).dns;
+export function setDns(m: Machine, dev: string, servers: string[], search: string[], typed = false) {
+  const all = settings(m).dns, before = settings(m).before ??= {};
+  if (!typed) delete before[dev]; else before[dev] ??= dnsOf(m, dev);
   if (servers.length || search.length) all[dev] = { servers, search }; else delete all[dev];
-  net(m).dns = Object.values(all).flatMap(entry => entry.servers); net(m).search = Object.values(all).flatMap(entry => entry.search);
+  net(m).dns = Object.values(all).flatMap(entry => entry.servers); net(m).search = Object.values(all).flatMap(entry => entry.search).filter(name => !name.startsWith('~'));
   resolvConf(m);
 }
+export function revertDns(m: Machine, dev: string) { const was = settings(m).before?.[dev]; if (was) setDns(m, dev, was.servers, was.search); }
 const stub = (mode: 'stub' | 'full') => `# This is /run/systemd/resolve/${mode === 'stub' ? 'stub-' : ''}resolv.conf managed by man:systemd-resolved(8).
 # Do not edit.
 #
@@ -218,7 +223,7 @@ export function managerOf(m: Machine, dev: string): 'networkd' | 'NetworkManager
 }
 // What the router's DHCP server gives this card, when it can be reached.
 export function lease(m: Machine, link: Link): Address | null {
-  if (!link.up || link.type === 'bridge') return null;
+  if (!link.up || link.type === 'bridge' || link.type === 'dummy') return null;
   const last = parseInt(link.mac.slice(-2), 10);
   return { ip: `192.168.1.${last === 10 || last === 20 ? last : 100 + parseInt(link.mac.slice(-2), 16) % 50}`, prefix: 24, dynamic: true, since: m.now() };
 }
@@ -230,9 +235,10 @@ function applyPlan(m: Machine, link: Link, def: Plan) {
   const dns = [...def.dns], got = def.dhcp4 ? lease(m, link) : null;
   for (const text of def.addresses) { const [ip, bits] = text.split('/'); if (isIp(ip)) addAddress(m, link, { ip, prefix: Number(bits), brd: true }); }
   if (got) {
-    addAddress(m, link, { ...got, metric: 100, brd: true });
-    net(m).routes.push({ to: 'default', via: GATEWAY, dev, proto: 'dhcp', src: got.ip, metric: 100 }, { to: GATEWAY, dev, proto: 'dhcp', src: got.ip, metric: 100 });
-    dns.push(...[GATEWAY].filter(ip => !dns.includes(ip)));
+    const { over = {} } = def, metric = Number(over['route-metric'] ?? 100);
+    addAddress(m, link, { ...got, metric, brd: true });
+    if (over['use-routes'] !== 'false') net(m).routes.push({ to: 'default', via: GATEWAY, dev, proto: 'dhcp', src: got.ip, metric }, { to: GATEWAY, dev, proto: 'dhcp', src: got.ip, metric });
+    if (over['use-dns'] !== 'false') dns.push(...[GATEWAY].filter(ip => !dns.includes(ip)));
     log(m, 'systemd-networkd', `${dev}: DHCPv4 address ${got.ip}/24, gateway ${GATEWAY} acquired from ${GATEWAY}`, { unit: 'systemd-networkd.service', pid: findUnit(m, 'systemd-networkd')?.pid });
   }
   for (const entry of [...def.routes, ...(def.gateway4 ? [{ to: 'default', via: def.gateway4 }] : [])]) {
@@ -465,7 +471,7 @@ export function raise(m: Machine, iface: Iface): string | null {
 // Everything as it stands after a start: from the files alone.
 export function configureNetwork(m: Machine) {
   const state = net(m), first = !m.parts.has('settings');
-  state.links = state.links.filter(link => link.type !== 'bridge');
+  state.links = state.links.filter(link => link.type !== 'bridge' && link.type !== 'dummy');
   for (const link of state.links) { link.mtu = link.type === 'loopback' ? 65536 : 1500; link.up = link.type === 'loopback'; link.addresses = link.type === 'loopback' ? [{ ip: '127.0.0.1', prefix: 8 }] : []; }
   state.routes = []; state.dns = []; state.search = [];
   settings(m).dns = {}; settings(m).plan = { ethernets: {}, others: [], notes: [] };

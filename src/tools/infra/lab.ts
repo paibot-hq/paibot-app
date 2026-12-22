@@ -2,6 +2,7 @@
 // file tells the page what to ask, a script what to try on a real Linux (scripts/infra/verify.mjs), and this module when a task
 // is done. The shell itself (./shell) is loaded only when a learner opens the terminal.
 import './shell/commands/index.ts';
+import { Life } from './shell/life.ts';
 import type { World } from './shell/machine.ts';
 import { ExitShell, type Fd, type Host, type Shell } from './shell/shell.ts';
 import { lineOf, makeWorld, openScript, runLines, ScriptHost, type Line } from './shell/driver.ts';
@@ -17,7 +18,7 @@ export async function openLab(lab: Lab, host: Host): Promise<LabRun> {
   const world = newWorld();
   if (lab.setup) for (const [machine, script] of Object.entries(typeof lab.setup === 'string' ? { [lab.machine ?? 'pc01']: lab.setup } : lab.setup)) await asRoot(world, script, machine);
   const { openShell } = await import('./shell/world.ts');
-  const sh = await openShell(world.find(lab.machine ?? 'pc01')!, host, lab.user ?? 'student', { cwd: lab.cwd ?? '', login: lab.login });
+  const sh = await openShell(world.machine(lab.machine ?? 'pc01')!, host, lab.user ?? 'student', { cwd: lab.cwd ?? '', login: lab.login });
   return new LabRun(lab, world, sh);
 }
 // A script run by root on a machine, its output and status.
@@ -25,7 +26,9 @@ export async function asRoot(world: World, script: string, machine = 'pc01'): Pr
   const { sh, host } = await openScript(world, { machine, user: 'root' });
   sh.interactive = false; host.out = '';
   const status = await sh.isolated(() => sh.runText(script));
-  sh.m.procs.delete(sh.pid);
+  // What it left behind gets as far as it goes without time passing.
+  await sh.calm();
+  sh.life.end(); sh.m.procs.delete(sh.pid);
   return { out: host.out, status };
 }
 // The learner's shell as it stands, on a copy of the world, with nobody at the keyboard.
@@ -35,8 +38,14 @@ export function twin(sh: Shell, columns = 80): { sh: Shell; host: ScriptHost } {
   const host = new ScriptHost();
   host.columns = columns;
   const copy = sh.fork();
-  copy.m = m; copy.host = host; copy.base = undefined; copy.interactive = true; copy.job = null; copy.frontJob = null; copy.signalFront = null; copy.running = null;
+  copy.m = m; copy.host = host; copy.base = undefined; copy.interactive = true; copy.job = null; copy.frontJob = null; copy.running = null; copy.inner = null; copy.relay = null;
+  copy.life = new Life(null, null, null); copy.life.owner = copy;
   copy.process = sh.process && (m.procs.get(sh.process.pid) ?? null);
+  if (copy.process) copy.adopt(copy.process);
+  copy.traps = new Map(sh.traps);
+  // Its jobs are pictures of the learner's: the processes are there, but nothing goes on in them.
+  copy.jobs = sh.jobs.map(job => ({ ...job, process: m.procs.get(job.process.pid) ?? { ...job.process }, lives: undefined, table: copy, stop: undefined, ended: undefined, done: new Promise<number>(() => {}), copied: true }));
+  copy.current = copy.jobs[sh.jobs.indexOf(sh.current!)] ?? null; copy.previous = copy.jobs[sh.jobs.indexOf(sh.previous!)] ?? null;
   copy.io = new Map<number, Fd>([[0, copy.keyboard()], [1, { write: (text: string) => host.write(text), tty: true }], [2, { write: (text: string) => host.write(text), tty: true }]]);
   copy.history = [...sh.history];
   return { sh: copy, host };

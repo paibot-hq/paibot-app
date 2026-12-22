@@ -16,13 +16,15 @@ export const nevra = (spec: Spec, version = spec.v) => `${spec.n}-${version}.${a
 export const atVersion = (spec: Spec, version: string): Spec => version === spec.v ? spec : { ...spec, v: version };
 export const current = (m: Machine, name: string): Spec | undefined => { const spec = specOf(m, name), entry = findPackage(m, name); return spec && entry ? atVersion(spec, entry.version) : undefined; };
 
-const MAGIC = '\u00ed\u00ab\u00ee\u00db', INNER = '\u0000rpm:';
+const MAGIC = '\udced\udcab\udcee\udcdb', INNER = '\u0000rpm:';
 export const rpmData = (spec: Spec) => `${MAGIC}${INNER}${JSON.stringify({ name: spec.n, version: spec.v })}`;
 export function readRpm(m: Machine, text: string): Spec | null {
   if (!text.startsWith(MAGIC + INNER)) return null;
-  const { name, version } = JSON.parse(text.slice(MAGIC.length + INNER.length)) as { name: string; version: string }, spec = catalog(m).get(name);
-  return spec ? atVersion(spec, version) : null;
+  const head = /^\{"name":"([^"]*)","version":"([^"]*)"\}/.exec(text.slice(MAGIC.length + INNER.length)), spec = head && catalog(m).get(head[1]);
+  return spec ? atVersion(spec, head[2]) : null;
 }
+// Whether anything but the package itself is in the file: its header still reads, but the digest of the rest is wrong.
+const spoiled = (ctx: Ctx, word: string) => { const node = ctx.m.fs.has(word, ROOT, ctx.sh.cwd); return node?.type === 'f' && node.data.startsWith(MAGIC + INNER) && !node.data.endsWith('"}'); };
 export function saveRpm(m: Machine, dir: string, spec: Spec, cred: Cred = ROOT) { m.fs.write(`${dir}/${nvra(spec)}.rpm`, rpmData(spec), cred).size = spec.b; }
 
 export interface Repo { id: string; name: string; enabled: boolean; gpgcheck: boolean; key?: string; url: string; list: boolean; file: string }
@@ -64,7 +66,7 @@ export function short(bytes: number, step = 1024): string {
 export const when = (ms: number, format = '%a %b %e %H:%M:%S %Y') => formatIn('Asia/Tokyo', ms, format);
 
 // Installing without asking: the transaction rpm and dnf both run. `say` tells of each step.
-export async function runTransaction(m: Machine, add: Spec[], remove: string[], { auto = new Set<string>(), repo = {} as Record<string, string>, step }: { auto?: ReadonlySet<string>; repo?: Record<string, string>; step?: (kind: 'add' | 'drop' | 'script', spec: Spec, index: number, before?: string) => void | Promise<void> }) {
+export async function runTransaction(m: Machine, add: Spec[], remove: string[], { auto = new Set<string>(), repo = {} as Record<string, string>, step, warn }: { warn?: (text: string) => void; auto?: ReadonlySet<string>; repo?: Record<string, string>; step?: (kind: 'add' | 'drop' | 'script', spec: Spec, index: number, before?: string) => void | Promise<void> }) {
   let at = 0;
   for (const spec of add) {
     const old = findPackage(m, spec.n), before = old?.installed ? old.version : undefined;
@@ -79,8 +81,9 @@ export async function runTransaction(m: Machine, add: Spec[], remove: string[], 
     const spec = current(m, name)!;
     at++;
     if (spec.scr) await step?.('script', spec, at);
-    await removePackage(m, name);
+    const saved = await removePackage(m, name);
     await step?.('drop', spec, at);
+    for (const path of saved) warn?.(`warning: ${path} saved as ${path}.rpmsave\n`);
   }
 }
 const effectUsers = (spec: Spec) => /filesystem|selinux$/.test(spec.n);
@@ -92,7 +95,13 @@ const summary = (ctx: Ctx, spec: Spec, entry?: Package): string => {
   const built = Date.UTC(2025, 3, 8, 3, 21, 40), third = spec.p === 'epel' ? { key: '8a3872bf3228467c', by: 'Fedora Project', host: 'buildvm-x86-01.example.org', vendor: 'Fedora Project' } : spec.p.startsWith('docker') ? { key: 'c52feb6b621e9f35', by: 'Docker <support@docker.com>', host: '1d62db3d8d5f', vendor: 'Docker' } : { key: 'd36cb86cb86b3716', by: 'AlmaLinux Packaging Team <packager@example.com>', host: 'builder01.example.org', vendor: 'AlmaLinux' };
   return `Name        : ${spec.n}\n${epoch ? `Epoch       : ${epoch}\n` : ''}Version     : ${version}\nRelease     : ${release}\nArchitecture: ${archOf(spec)}\nInstall Date: ${entry ? when(entry.installedAt ?? ctx.m.bootedAt) : '(not installed)'}\nGroup       : Unspecified\nSize        : ${spec.k}\nLicense     : ${spec.l ?? ''}\nSignature   : RSA/SHA256, ${when(built + 3 * 3600_000)}, Key ID ${third.key}\nSource RPM  : ${spec.src ?? spec.n}-${noEpoch(spec.v)}.src.rpm\nBuild Date  : ${when(built)}\nBuild Host  : ${third.host}\nPackager    : ${third.by}\nVendor      : ${third.vendor}\n${spec.h ? `URL         : ${spec.h}\n` : ''}Summary     : ${spec.t}\nDescription :\n${spec.desc ?? `${spec.t}.`}\n`;
 };
-const provides = (spec: Spec) => [...programsOf(spec).filter(path => /^\/usr\/s?bin\/(sh|bash|gzip|gunzip|zcat|sed|grep|awk|cat|cp|mount)$/.test(path)).map(path => path.replace('/usr', '')), ...settingsNames(spec), `${spec.n} = ${spec.v}`, ...(spec.a === 'noarch' ? [] : [`${spec.n}(x86-64) = ${spec.v}`])];
+// The libraries a package brings, as others ask for them.
+const LIBRARIES: Record<string, string> = {
+  glibc: 'libanl.so.1 libc.so.6 libdl.so.2 libm.so.6 libpthread.so.0 libresolv.so.2 librt.so.1 libutil.so.1', 'openssl-libs': 'libcrypto.so.3 libssl.so.3', zlib: 'libz.so.1', 'ncurses-libs': 'libform.so.6 libmenu.so.6 libncurses.so.6 libncursesw.so.6 libpanel.so.6 libtinfo.so.6',
+  libselinux: 'libselinux.so.1', 'systemd-libs': 'libsystemd.so.0 libudev.so.1', 'bzip2-libs': 'libbz2.so.1', 'audit-libs': 'libaudit.so.1 libauparse.so.0', 'file-libs': 'libmagic.so.1', oniguruma: 'libonig.so.5', jq: 'libjq.so.1',
+};
+export const libraries = (spec?: Spec) => (LIBRARIES[spec?.n ?? '']?.split(' ') ?? []).map(name => `${name}()(64bit)`);
+const provides = (spec: Spec) => [...libraries(spec), ...programsOf(spec).filter(path => /^\/usr\/s?bin\/(sh|bash|gzip|gunzip|zcat|sed|grep|awk|cat|cp|mount)$/.test(path)).map(path => path.replace('/usr', '')), ...settingsNames(spec), `${spec.n} = ${spec.v}`, ...(spec.a === 'noarch' ? [] : [`${spec.n}(x86-64) = ${spec.v}`])];
 const settingsNames = (spec: Spec) => spec.c ? [`config(${spec.n}) = ${spec.v}`] : [];
 const requires = (spec: Spec) => [...(spec.scr ? ['/bin/sh'] : []), ...settingsNames(spec), ...needs(spec).map(group => group[0]), ...(spec.a === 'noarch' ? [] : ['libc.so.6()(64bit)', 'libc.so.6(GLIBC_2.34)(64bit)']), 'rpmlib(CompressedFileNames) <= 3.0.4-1', 'rpmlib(FileDigests) <= 4.6.0-1', 'rpmlib(PayloadFilesHavePrefix) <= 4.0-1', 'rpmlib(PayloadIsZstd) <= 5.4.18-1', ...(spec.a === 'noarch' ? [] : ['rtld(GNU_HASH)'])];
 // The packages that own a path; the shared directories are filesystem's.
@@ -204,7 +213,7 @@ function query(ctx: Ctx, words: string[], on: Set<string>, format: string): numb
     let status = 0;
     if (!words.length) { ctx.err('rpm: no arguments given for query\n'); return 1; }
     for (const word of words) {
-      const names = on.has('--whatprovides') ? word.startsWith('/') ? ownersOf(m, word.replace(/^\/(s?bin)\//, '/usr/$1/')) : isInstalled(m, word) ? [word] : [] : installed(m).filter(entry => choices(specOf(m, entry.name)?.d).flat().includes(word)).map(entry => entry.name);
+      const names = on.has('--whatprovides') ? word.startsWith('/') ? ownersOf(m, word.replace(/^\/(s?bin)\//, '/usr/$1/')) : isInstalled(m, word) ? [word] : installed(m).filter(entry => libraries(specOf(m, entry.name)).includes(word)).map(entry => entry.name) : installed(m).filter(entry => choices(specOf(m, entry.name)?.d).flat().includes(word)).map(entry => entry.name);
       if (!names.length) { ctx.out(on.has('--whatprovides') ? word.startsWith('/') && !m.fs.has(word) ? `error: file ${word}: No such file or directory\n` : `no package provides ${word}\n` : `no package requires ${word}\n`); status = 1; }
       for (const name of names) ctx.out(`${nvra(current(m, name)!)}\n`);
     }
@@ -257,6 +266,8 @@ function checksig(ctx: Ctx, words: string[]): number {
     const got = fetchRpm(ctx, word);
     if (typeof got === 'string') { ctx.err(got); status = 1; continue; }
     const known = keysOf(ctx.m).includes(keyFor(got.p === 'epel' ? 'epel' : got.p.startsWith('docker') ? 'docker' : 'almalinux'));
+    const bad = spoiled(ctx, word);
+    if (bad) { ctx.out(`${word}: DIGESTS ${known ? 'signatures' : 'SIGNATURES'} NOT OK\n`); status = 1; continue; }
     ctx.out(`${word}: digests ${known ? 'signatures OK' : 'SIGNATURES NOT OK'}\n`);
     if (!known) status = 1;
   }
@@ -280,7 +291,7 @@ async function erase(ctx: Ctx, words: string[], on: Set<string>): Promise<number
   if (on.has('--test')) return 0;
   if (on.has('h')) ctx.out(`${bar('Preparing...')}Cleaning up / removing...\n`);
   let n = 0;
-  await runTransaction(m, [], names, { step: (kind, spec) => { if (kind === 'drop' && on.has('h')) ctx.out(bar(`   ${++n}:${spec.n}-${noEpoch(spec.v)}`)); else if (kind === 'drop' && on.has('v')) { ctx.out(`${n++ ? '' : 'Preparing packages...\n'}${nvra(spec)}\n`); } } });
+  await runTransaction(m, [], names, { warn: text => ctx.err(text), step: (kind, spec) => { if (kind === 'drop' && on.has('h')) ctx.out(bar(`   ${++n}:${spec.n}-${noEpoch(spec.v)}`)); else if (kind === 'drop' && on.has('v')) { ctx.out(`${n++ ? '' : 'Preparing packages...\n'}${nvra(spec)}\n`); } } });
   return 0;
 }
 async function install(ctx: Ctx, words: string[], on: Set<string>): Promise<number> {
@@ -303,6 +314,8 @@ async function install(ctx: Ctx, words: string[], on: Set<string>): Promise<numb
     if (lacking.length) { ctx.err(`error: Failed dependencies:\n${lacking.join('')}`); return lacking.length; }
   }
   if (hash) ctx.out(`${bar('Verifying...')}${bar('Preparing...')}`); else if (on.has('v')) ctx.out('Verifying packages...\nPreparing packages...\n');
+  const broken = words.filter((word, i) => spoiled(ctx, word) && wanted.includes(specs[i]));
+  if (broken.length) { const hex = () => Array.from({ length: 64 }, () => Math.floor(m.world.random() * 16).toString(16)).join(''); for (const word of broken) ctx.err(`\tpackage ${nvra(specs[words.indexOf(word)])} does not verify: Payload SHA256 digest: BAD (Expected ${hex()} != ${hex()})\n`); return broken.length; }
   const there = force ? [] : wanted.filter(spec => { const entry = findPackage(m, spec.n); return entry?.installed && (entry.version === spec.v || (!upgrade && catalog(m).get(spec.n)?.o === spec.v)); });
   if (there.length) { for (const spec of there) ctx.err(`\tpackage ${nvra(spec)} is already installed\n`); return there.length + (upgrade ? 1 : 0); }
   if (on.has('--test')) return 0;

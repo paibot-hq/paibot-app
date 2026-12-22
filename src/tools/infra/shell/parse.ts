@@ -1,26 +1,28 @@
 // The practice shell's grammar: the part of bash the lessons use, as a tree that ./shell.ts runs. Words keep their quoting, so
 // that expansion, field splitting and globbing work as in bash.
+import { byteChar, rejoin } from './vfs.ts';
 
 export type Seg =
   | { t: 'lit'; v: string; q: boolean }
-  // ${name}, ${#name}, ${name<op>arg}
-  | { t: 'var'; name: string; q: boolean; length?: boolean; op?: string; arg?: Word; arg2?: Word }
-  | { t: 'cmd'; body: Script; q: boolean }
+  // ${name}, ${#name}, ${name<op>arg}; ${!name} and ${!name[@]}
+  | { t: 'var'; name: string; q: boolean; length?: boolean; indirect?: boolean; op?: string; arg?: Word; arg2?: Word }
+  // $(...) and `...`; with `proc`, <(...) or >(...)
+  | { t: 'cmd'; body: Script; q: boolean; proc?: '<' | '>' }
   | { t: 'arith'; expr: Word; q: boolean };
 export type Word = Seg[];
 export interface Redirect { fd: number; op: '<' | '>' | '>>' | '>|' | '<<' | '<<<' | '>&' | '<&' | '&>' | '&>>'; target: Word }
-export interface Simple { t: 'simple'; assigns: { name: string; value: Word; append?: boolean; list?: Word[] }[]; words: Word[]; redirects: Redirect[]; line: number }
+export interface Simple { t: 'simple'; assigns: { name: string; value: Word; append?: boolean; list?: Word[]; src?: string }[]; words: Word[]; redirects: Redirect[]; line: number }
 export type Command =
   | Simple
   | { t: 'if'; arms: { cond: Script; body: Script }[]; otherwise?: Script; redirects: Redirect[] }
-  | { t: 'for'; name: string; words: Word[] | null; body: Script; redirects: Redirect[] }
-  | { t: 'cfor'; init: string; cond: string; step: string; body: Script; redirects: Redirect[] }
+  | { t: 'for' | 'select'; name: string; words: Word[] | null; body: Script; redirects: Redirect[]; src: string; line: number }
+  | { t: 'cfor'; init: string; cond: string; step: string; body: Script; redirects: Redirect[]; line: number }
   | { t: 'while'; until: boolean; cond: Script; body: Script; redirects: Redirect[] }
-  | { t: 'case'; word: Word; arms: { patterns: Word[]; body: Script; end: ';;' | ';&' | ';;&' }[]; redirects: Redirect[] }
+  | { t: 'case'; word: Word; arms: { patterns: Word[]; body: Script; end: ';;' | ';&' | ';;&' }[]; redirects: Redirect[]; src: string; line: number }
   | { t: 'group'; sub: boolean; body: Script; redirects: Redirect[] }
   | { t: 'function'; name: string; body: Command; src: string }
-  | { t: 'cond'; words: Word[]; redirects: Redirect[] }
-  | { t: 'arith'; expr: string; redirects: Redirect[] };
+  | { t: 'cond'; words: Word[]; redirects: Redirect[]; line: number }
+  | { t: 'arith'; expr: string; redirects: Redirect[]; line: number };
 export interface Pipeline { not: boolean; time?: boolean; commands: Command[]; both: boolean[] }
 export interface AndOr { first: Pipeline; rest: { op: '&&' | '||'; pipeline: Pipeline }[]; background: boolean; src: string; line: number }
 export type Script = AndOr[];
@@ -32,12 +34,18 @@ export class SyntaxFault extends Error {
   constructor(message: string, line: number, incomplete = false) { super(message); this.incomplete = incomplete; this.line = line; }
 }
 
-const RESERVED = new Set(['if', 'then', 'elif', 'else', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'in', 'function', '{', '}', '!', '[[', ']]', 'time']);
+const RESERVED = new Set(['if', 'then', 'elif', 'else', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'in', 'function', '{', '}', '!', '[[', ']]', 'time', 'select']);
+// Words of bash's own that Ubuntu's sh (dash) takes for command names.
+const BASH_ONLY = new Set(['[[', ']]', 'function', 'select', 'time']);
+const CLOSERS = new Set(['then', 'do', 'done', 'fi', 'elif', 'else', 'esac', '}', ')', ';;']);
 const META = ' \t\n;&|<>()';
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*/;
 
-export function parse(text: string, aliases?: Map<string, string>): Script {
-  return new Parser(text, aliases).all();
+// `dash`: as Ubuntu's sh reads it. `file`: text with nothing more to come, so that a here-document may end with it (`warn` hears
+// of it). `line`: what its first line counts as.
+export interface Reading { dash?: boolean; file?: boolean; line?: number; warn?: (line: number, message: string) => void }
+export function parse(text: string, aliases?: Map<string, string>, reading: Reading = {}): Script {
+  return new Parser(text, aliases, reading).all();
 }
 
 class Parser {
@@ -45,8 +53,12 @@ class Parser {
   i = 0;
   line = 1;
   aliases?: Map<string, string>;
-  pending: { redirect: Redirect; delimiter: string; quoted: boolean; tabs: boolean }[] = [];
-  constructor(s: string, aliases?: Map<string, string>) { this.s = s; this.aliases = aliases; }
+  reading: Reading;
+  // The word dash wants to see next, for its errors.
+  want = '';
+  pending: { redirect: Redirect; delimiter: string; quoted: boolean; tabs: boolean; line: number }[] = [];
+  constructor(s: string, aliases?: Map<string, string>, reading: Reading = {}) { this.s = s; this.aliases = aliases; this.reading = reading; this.line = reading.line ?? 1; }
+  get dash() { return this.reading.dash === true; }
 
   all(): Script {
     const script = this.script(() => false);
@@ -55,11 +67,23 @@ class Parser {
     if (this.pending.length) this.heredocs();
     return script;
   }
-  fail(message: string, incomplete = false): never { throw new SyntaxFault(message, this.line, incomplete); }
-  unexpected(): never {
-    if (this.i >= this.s.length) this.fail('syntax error: unexpected end of file', true);
-    const token = /^(;;&|;;|;&|&&|\|\||\|&|&>>|&>|[;&|()<>]|\n|[^\s;&|()<>]+)/.exec(this.s.slice(this.i))?.[0] ?? this.s[this.i];
-    this.fail(`syntax error near unexpected token \`${token === '\n' ? 'newline' : token}'`);
+  fail(message: string, incomplete = false, line = this.line): never { throw new SyntaxFault(message, line, incomplete); }
+  // A quote or a bracket that nothing closes.
+  open(mark: string, line = this.line): never {
+    if (this.dash) this.fail(`Syntax error: ${mark === '`' ? 'EOF in backquote substitution' : mark === '}' ? "Missing '}'" : mark === ')' ? 'end of file unexpected (expecting ")")' : 'Unterminated quoted string'}`, true);
+    this.fail(`unexpected EOF while looking for matching \`${mark}'`, true, line);
+  }
+  unexpected(want = ''): never {
+    if (this.dash) {
+      const rest = this.s.slice(this.i), word = this.peek();
+      const token = rest === '' ? 'end of file' : rest[0] === '\n' ? 'newline' : /^\d*[<>]/.test(rest) ? 'redirection' : `"${/^(;;|&&|\|\||[;&|()])/.exec(rest)?.[0] ?? word}"`;
+      const shown = token.startsWith('"') && !/^"[;&|()]/.test(token) && !CLOSERS.has(word) ? 'word' : token;
+      const wanted = want || (rest === '' || CLOSERS.has(token.slice(1, -1)) ? this.want : '');
+      this.fail(`Syntax error: ${shown} unexpected${wanted ? ` (expecting "${wanted}")` : ''}`, rest === '');
+    }
+    if (this.i >= this.s.length) this.fail('syntax error: unexpected end of file', true, this.line + (/[^\n]$/.test(this.s) ? 1 : 0));
+    const token = /^(;;&|;;|;&|&&|\|\||\|&|&>>|&>|[;&|()<>]|\n|[^ \t\n;&|()<>]+)/.exec(this.s.slice(this.i))?.[0] ?? this.s[this.i];
+    this.fail(`syntax error near unexpected token \`${token === '\n' ? 'newline' : token.includes('\r') ? `$'${token.replace(/\r/g, '\\r')}'` : token}'`);
   }
 
   space() {
@@ -74,10 +98,14 @@ class Parser {
   newline() { this.i++; this.line++; if (this.pending.length) this.heredocs(); }
   blank() { for (;;) { this.space(); if (this.s[this.i] === '\n') this.newline(); else break; } }
   heredocs() {
-    for (const { redirect, delimiter, quoted, tabs } of this.pending.splice(0)) {
+    for (const { redirect, delimiter, quoted, tabs, line: from } of this.pending.splice(0)) {
       const lines: string[] = [];
       for (;;) {
-        if (this.i >= this.s.length) this.fail(`here-document delimited by end-of-file (wanted \`${delimiter}')`, true);
+        if (this.i >= this.s.length) {
+          if (!this.reading.file) this.fail(`here-document delimited by end-of-file (wanted \`${delimiter}')`, true);
+          this.reading.warn?.(Math.max(from, this.line - 1), `warning: here-document at line ${from} delimited by end-of-file (wanted \`${delimiter}')`);
+          break;
+        }
         let end = this.s.indexOf('\n', this.i);
         if (end < 0) end = this.s.length;
         let line = this.s.slice(this.i, end);
@@ -87,7 +115,7 @@ class Parser {
         lines.push(line);
       }
       const body = lines.length ? `${lines.join('\n')}\n` : '';
-      redirect.target = quoted ? [{ t: 'lit', v: body, q: true }] : new Parser(body).quotedText(null);
+      redirect.target = quoted ? [{ t: 'lit', v: body, q: true }] : new Parser(body, this.aliases, { dash: this.dash }).quotedText(null);
     }
   }
   // The next bare word, without taking it.
@@ -98,7 +126,7 @@ class Parser {
     return this.s.slice(this.i, j);
   }
   take(word: string) {
-    if (this.peek() !== word) this.unexpected();
+    if (this.peek() !== word) this.unexpected(word);
     this.i += word.length;
   }
 
@@ -135,17 +163,20 @@ class Parser {
   // A list that must hold something and end at one of these words (or a closing bracket).
   until(...ends: string[]): Script {
     const atEnd = () => ends.some(end => end === ')' || end === ';;' ? this.s.startsWith(end, this.i) || (end === ';;' && this.s.startsWith(';&', this.i)) : this.peek() === end);
+    const { want } = this;
+    this.want = ends.at(-1) === 'esac' ? ';;' : ends.at(-1)!;
     const body = this.script(atEnd);
     this.space();
-    if (this.i >= this.s.length) this.fail('syntax error: unexpected end of file', true);
+    if (this.i >= this.s.length) this.unexpected();
     if (!body.length && !ends.includes(';;')) this.unexpected();
+    this.want = want;
     return body;
   }
 
   pipeline(): Pipeline {
     this.space();
     const out: Pipeline = { not: false, commands: [], both: [] };
-    if (this.peek() === 'time') { this.i += 4; out.time = true; }
+    if (this.peek() === 'time' && !this.dash) { this.i += 4; out.time = true; }
     while (this.peek() === '!') { this.i++; out.not = !out.not; }
     for (;;) {
       this.blank();
@@ -170,34 +201,38 @@ class Parser {
     }
   }
   redirect(): Redirect | null {
-    const m = /^(\d*)(&>>|&>|<<<|<<-|<<|>>|>\||>&|<&|<|>)/.exec(this.s.slice(this.i));
-    if (!m || (m[1] && m[2].startsWith('&'))) return null;
+    const m = (this.dash ? /^(\d*)(<<-|<<|>>|>\||>&|<&|<|>)/ : /^(\d*)(&>>|&>|<<<|<<-|<<|>>|>\||>&|<&|<|>)/).exec(this.s.slice(this.i));
+    if (!m || (m[1] && m[2].startsWith('&')) || this.process(this.i)) return null;
     this.i += m[0].length;
     this.space();
     const op = (m[2] === '<<-' ? '<<' : m[2]) as Redirect['op'];
     const fd = m[1] ? Number(m[1]) : m[2].startsWith('<') ? 0 : 1;
-    if (this.i >= this.s.length || '\n;&|<>()'.includes(this.s[this.i])) this.i >= this.s.length ? this.fail("syntax error near unexpected token `newline'") : this.unexpected();
+    if (!this.process(this.i) && (this.i >= this.s.length || '\n;&|<>()'.includes(this.s[this.i]))) this.i >= this.s.length && !this.dash ? this.fail("syntax error near unexpected token `newline'") : this.unexpected();
+    if (this.dash && /&$/.test(m[2]) && !/^(\d+|-)(?=[\s;&|()<>]|$)|^\$/.test(this.s.slice(this.i))) this.fail('Syntax error: Bad fd number');
     if (op === '<<') {
       const from = this.i;
       const word = this.word();
       const raw = this.s.slice(from, this.i);
       const redirect: Redirect = { fd, op, target: [] };
-      this.pending.push({ redirect, delimiter: word.map(seg => seg.t === 'lit' ? seg.v : '').join('') || raw, quoted: /['"\\]/.test(raw), tabs: m[2] === '<<-' });
+      this.pending.push({ redirect, delimiter: word.map(seg => seg.t === 'lit' ? seg.v : '').join('') || raw, quoted: /['"\\]/.test(raw), tabs: m[2] === '<<-', line: this.line });
       return redirect;
     }
     return { fd, op, target: this.word() };
   }
 
+  // Whether <( or >( stands here.
+  process(at: number) { return !this.dash && (this.s[at] === '<' || this.s[at] === '>') && this.s[at + 1] === '('; }
+
   command(): Command {
     this.space();
-    const word = this.peek();
-    const line = this.line;
+    const next = this.peek(), word = this.dash && BASH_ONLY.has(next) ? '' : next;
+    const line = this.line, start = this.i;
     if (this.s[this.i] === '(') {
-      if (this.s[this.i + 1] === '(') {
+      if (this.s[this.i + 1] === '(' && !this.dash) {
         const end = this.closing(this.i + 2);
         const expr = this.s.slice(this.i + 2, end);
         this.i = end + 2;
-        return { t: 'arith', expr, redirects: this.redirects() };
+        return { t: 'arith', expr, redirects: this.redirects(), line };
       }
       this.i++;
       const body = this.until(')');
@@ -232,31 +267,34 @@ class Parser {
         const cond = this.until('do');
         return { t: 'while', until: word === 'until', cond, body: this.loop(), redirects: this.redirects() };
       }
-      case 'for': {
-        this.i += 3;
+      case 'for': case 'select': {
+        this.i += word.length;
         this.space();
-        if (this.s.startsWith('((', this.i)) {
+        if (word === 'for' && this.s.startsWith('((', this.i)) {
+          if (this.dash) this.fail('Syntax error: Bad for loop variable');
           const end = this.closing(this.i + 2);
           const [init = '', cond = '', step = ''] = this.s.slice(this.i + 2, end).split(';');
           this.i = end + 2;
           this.space();
           if (this.s[this.i] === ';') this.i++;
           this.blank();
-          return { t: 'cfor', init, cond, step, body: this.loop(), redirects: this.redirects() };
+          return { t: 'cfor', init, cond, step, body: this.loop(), redirects: this.redirects(), line };
         }
-        const name = NAME.exec(this.s.slice(this.i))?.[0] ?? this.unexpected();
+        const name = this.peek() || this.unexpected();
+        if (this.dash && name.replace(NAME, '')) this.fail('Syntax error: Bad for loop variable');
         this.i += name.length;
         this.blank();
         let words: Word[] | null = null;
         if (this.peek() === 'in') {
           this.i += 2;
           words = [];
-          for (;;) { this.space(); if (this.i >= this.s.length || '\n;'.includes(this.s[this.i])) break; if ('&|()<>'.includes(this.s[this.i])) this.unexpected(); words.push(this.word()); }
+          for (;;) { this.space(); if (this.i >= this.s.length || '\n;'.includes(this.s[this.i])) break; if ('&|()<>'.includes(this.s[this.i]) && !this.process(this.i)) this.unexpected(); words.push(this.word()); }
         }
+        const src = this.s.slice(start, this.i).trim();
         this.space();
         if (this.s[this.i] === ';') this.i++;
         this.blank();
-        return { t: 'for', name, words, body: this.loop(), redirects: this.redirects() };
+        return { t: word, name, words, body: this.loop(), redirects: this.redirects(), src, line };
       }
       case 'case': {
         this.i += 4;
@@ -264,10 +302,11 @@ class Parser {
         const subject = this.word();
         this.blank();
         this.take('in');
+        const src = this.s.slice(start, this.i).trim();
         const arms: { patterns: Word[]; body: Script; end: ';;' | ';&' | ';;&' }[] = [];
         for (;;) {
           this.blank();
-          if (this.i >= this.s.length) this.unexpected();
+          if (this.i >= this.s.length) this.unexpected(')');
           if (this.peek() === 'esac') break;
           if (this.s[this.i] === '(') this.i++;
           const patterns: Word[] = [];
@@ -276,7 +315,7 @@ class Parser {
             patterns.push(this.word());
             this.space();
             if (this.s[this.i] === '|') { this.i++; continue; }
-            if (this.s[this.i] !== ')') this.unexpected();
+            if (this.s[this.i] !== ')') this.unexpected(')');
             this.i++;
             break;
           }
@@ -288,7 +327,7 @@ class Parser {
           arms.push({ patterns, body, end });
         }
         this.take('esac');
-        return { t: 'case', word: subject, arms, redirects: this.redirects() };
+        return { t: 'case', word: subject, arms, redirects: this.redirects(), src, line };
       }
       case '[[': {
         this.i += 2;
@@ -296,13 +335,18 @@ class Parser {
         for (;;) {
           this.blank();
           if (this.i >= this.s.length) this.unexpected();
-          if (this.peek() === ']]') { this.i += 2; break; }
-          const last = words.at(-1)?.[0], regex = last?.t === 'lit' && !last.q && last.v === '=~';
+          const last = words.at(-1)?.[0];
+          if (this.peek() === ']]') {
+            if (words.length > 1 && last?.t === 'lit' && !last.q && /^(=|==|!=|=~|<|>|-(eq|ne|lt|le|gt|ge|nt|ot|ef))$/.test(last.v)) this.fail("unexpected argument `]]' to conditional binary operator\nsyntax error near `]]'");
+            this.i += 2;
+            break;
+          }
+          const regex = last?.t === 'lit' && !last.q && last.v === '=~';
           const op = /^(&&|\|\||[()<>])/.exec(this.s.slice(this.i));
           if (op && !regex) { this.i += op[0].length; words.push([{ t: 'lit', v: op[0], q: false }]); continue; }
           words.push(this.word(regex));
         }
-        return { t: 'cond', words, redirects: this.redirects() };
+        return { t: 'cond', words, redirects: this.redirects(), line };
       }
       case 'function': {
         this.i += 8;
@@ -314,8 +358,9 @@ class Parser {
         return this.definition(name);
       }
     }
-    if (word === '' ? false : RESERVED.has(word) && word !== 'in' && word !== 'time') this.unexpected();
-    const def = /^([A-Za-z_][A-Za-z0-9_-]*)[ \t]*\([ \t]*\)/.exec(this.s.slice(this.i));
+    if (word !== '' && RESERVED.has(word) && word !== 'in' && word !== 'time') this.unexpected();
+    const def = /^([A-Za-z_][A-Za-z0-9_-]*)[ \t]*\([ \t]*\)/.exec(this.s.slice(this.i)), torn = def ? null : /^[A-Za-z_][A-Za-z0-9_-]*[ \t]*\([ \t]*(?=[^\s)])/.exec(this.s.slice(this.i));
+    if (torn) { this.i += torn[0].length; this.unexpected(')'); }
     if (def) { this.i += def[0].length; return this.definition(def[1]); }
     return this.simple(line);
   }
@@ -323,7 +368,7 @@ class Parser {
     this.blank();
     const from = this.i;
     const body = this.command();
-    if (body.t === 'simple') this.fail(`syntax error near unexpected token \`${name}'`);
+    if (body.t === 'simple' && !this.dash) this.fail(`syntax error near unexpected token \`${name}'`);
     return { t: 'function', name, body, src: this.s.slice(from, this.i).trim() };
   }
   loop(): Script {
@@ -339,7 +384,7 @@ class Parser {
       if (this.s[j] === '(') depth++;
       else if (this.s[j] === ')') { if (depth === 0 && this.s[j + 1] === ')') return j; depth--; }
     }
-    return this.fail('syntax error: unexpected end of file', true);
+    return this.dash ? this.open(')') : this.fail('syntax error: unexpected end of file', true);
   }
 
   simple(line: number): Simple {
@@ -348,19 +393,19 @@ class Parser {
     for (;;) {
       this.space();
       const c = this.s[this.i];
-      if (c === undefined || '\n;|)'.includes(c) || (c === '&' && this.s[this.i + 1] !== '>')) break;
+      if (c === undefined || '\n;|)'.includes(c) || (c === '&' && (this.dash || this.s[this.i + 1] !== '>'))) break;
       const redirect = this.redirect();
       if (redirect) { out.redirects.push(redirect); continue; }
-      if (c === '(') this.unexpected();
+      if (c === '(') this.unexpected(this.dash && out.words.length === 1 ? ')' : '');
       if (!out.words.length) {
-        const assign = /^([A-Za-z_][A-Za-z0-9_]*)(\+?)=/.exec(this.s.slice(this.i));
+        const assign = (this.dash ? /^([A-Za-z_][A-Za-z0-9_]*)()=/ : /^([A-Za-z_][A-Za-z0-9_]*(?:\[[^\]\s]+\])?)(\+?)=/).exec(this.s.slice(this.i));
         if (assign) {
           this.i += assign[0].length;
-          if (this.s[this.i] === '(') {
-            this.i++;
+          if (this.s[this.i] === '(' && !this.dash) {
+            const from = this.i++;
             const list: Word[] = [];
             for (;;) { this.blank(); if (this.i >= this.s.length) this.unexpected(); if (this.s[this.i] === ')') { this.i++; break; } list.push(this.word()); }
-            out.assigns.push({ name: assign[1], value: [], list, append: assign[2] === '+' });
+            out.assigns.push({ name: assign[1], value: [], list, append: assign[2] === '+', src: this.s.slice(from, this.i) });
           } else out.assigns.push({ name: assign[1], value: this.atWordEnd() ? [] : this.word(), append: assign[2] === '+' });
           continue;
         }
@@ -378,7 +423,7 @@ class Parser {
     if (!out.words.length && !out.assigns.length && !out.redirects.length) this.unexpected();
     return out;
   }
-  atWordEnd() { const c = this.s[this.i]; return c === undefined || META.includes(c); }
+  atWordEnd() { const c = this.s[this.i]; return c === undefined || (META.includes(c) && !this.process(this.i)); }
 
   // One word, up to an unquoted space or operator. In a regular expression after =~, ( | ) belong to the word.
   word(regex = false): Word {
@@ -391,6 +436,7 @@ class Parser {
       if (c === undefined) break;
       if (regex && c === '(') { depth++; lit += c; this.i++; continue; }
       if (regex && c === ')' && depth > 0) { depth--; lit += c; this.i++; continue; }
+      if (!regex && this.process(this.i)) { flush(); this.i++; const body = this.inner(); out.push({ t: 'cmd', body, q: false, proc: c as '<' | '>' }); continue; }
       if (META.includes(c) && !(regex && (c === '|' || (depth > 0 && c === ' ')))) break;
       if (c === '\\') {
         if (this.i + 1 >= this.s.length) this.fail('syntax error: unexpected end of file', true);
@@ -401,7 +447,7 @@ class Parser {
         out.push({ t: 'lit', v: next, q: true });
       } else if (c === "'") {
         const end = this.s.indexOf("'", this.i + 1);
-        if (end < 0) this.fail("unexpected EOF while looking for matching `''", true);
+        if (end < 0) this.openAtEnd("'");
         flush();
         const v = this.s.slice(this.i + 1, end);
         out.push({ t: 'lit', v, q: true });
@@ -412,11 +458,12 @@ class Parser {
         this.i++;
         out.push(...this.quotedText('"'));
         this.i++;
-      } else if (c === '$' && this.s[this.i + 1] === "'") {
+      } else if (c === '$' && this.s[this.i + 1] === '"' && !this.dash) this.i++;
+      else if (c === '$' && this.s[this.i + 1] === "'" && !this.dash) {
         flush();
         let j = this.i + 2, v = '';
         while (this.s[j] !== "'") {
-          if (j >= this.s.length) this.fail("unexpected EOF while looking for matching `''", true);
+          if (j >= this.s.length) this.openAtEnd("'");
           if (this.s[j] === '\\') { v += this.s[j] + this.s[j + 1]; j += 2; } else v += this.s[j++];
         }
         out.push({ t: 'lit', v: escapes(v), q: true });
@@ -433,12 +480,12 @@ class Parser {
 
   // Text inside double quotes (up to `end`, not taken), or a here-document (end = null).
   quotedText(end: '"' | null): Word {
-    const out: Word = [];
+    const out: Word = [], from = this.line;
     let lit = '';
     const flush = () => { if (lit) out.push({ t: 'lit', v: lit, q: true }); lit = ''; };
     for (;;) {
       const c = this.s[this.i];
-      if (c === undefined) { if (end) this.fail('unexpected EOF while looking for matching `"\'', true); break; }
+      if (c === undefined) { if (end) this.open('"', from); break; }
       if (c === end) break;
       if (c === '\\') {
         const next = this.s[this.i + 1];
@@ -459,27 +506,23 @@ class Parser {
     if (this.s[this.i] === '`') {
       let j = this.i + 1, body = '';
       while (this.s[j] !== '`') {
-        if (j >= this.s.length) this.fail('unexpected EOF while looking for matching ``\'', true);
+        if (j >= this.s.length) this.openAtEnd('`');
         if (this.s[j] === '\\' && '`$\\'.includes(this.s[j + 1])) j++;
         body += this.s[j++];
       }
       this.i = j + 1;
-      return { t: 'cmd', body: parse(body, this.aliases), q };
+      return { t: 'cmd', body: parse(body, this.aliases, { dash: this.dash, line: this.line, file: true }), q };
     }
     const next = this.s[this.i + 1];
     if (next === '(') {
       if (this.s[this.i + 2] === '(') {
         const end = this.closing(this.i + 3);
-        const expr = new Parser(this.s.slice(this.i + 3, end)).quotedText(null);
+        const expr = new Parser(this.s.slice(this.i + 3, end), this.aliases, { dash: this.dash }).quotedText(null);
         this.i = end + 2;
         return { t: 'arith', expr, q };
       }
-      this.i += 2;
-      const body = this.script(() => this.s[this.i] === ')');
-      this.space();
-      if (this.s[this.i] !== ')') this.unexpected();
       this.i++;
-      return { t: 'cmd', body, q };
+      return { t: 'cmd', body: this.inner(), q };
     }
     if (next === '{') return this.brace(q);
     const name = NAME.exec(this.s.slice(this.i + 1))?.[0] ?? (next !== undefined && '?#@*$!-0123456789'.includes(next) ? next : '');
@@ -487,11 +530,31 @@ class Parser {
     this.i += 1 + name.length;
     return { t: 'var', name, q };
   }
+  // What stands in ( ), from its opening bracket on.
+  inner(): Script {
+    const { want } = this;
+    this.want = ')';
+    this.i++;
+    let body: Script;
+    // Whatever is still open in it, bash misses this bracket first.
+    try { body = this.script(() => this.s[this.i] === ')'); } catch (error) { if (error instanceof SyntaxFault && error.message === 'syntax error: unexpected end of file') this.open(')', this.line); throw error; }
+    this.space();
+    if (this.i >= this.s.length && !this.dash) this.open(')');
+    if (this.s[this.i] !== ')') this.unexpected();
+    this.i++;
+    this.want = want;
+    return body;
+  }
+  // The quote stands here and is not closed: dash names the last line, bash this one.
+  openAtEnd(mark: string): never { const from = this.line; if (this.dash) this.line += this.s.slice(this.i).split('\n').length - 1; return this.open(mark, from); }
   brace(q: boolean): Seg {
     this.i += 2;
     let length = false;
+    const indirect = this.dash ? null : /^!([A-Za-z_][A-Za-z0-9_]*(?:\[[@*]\])?)\}/.exec(this.s.slice(this.i));
+    if (indirect) { this.i += indirect[0].length; return { t: 'var', name: indirect[1], q, indirect: true }; }
     if (this.s[this.i] === '#' && this.s[this.i + 1] !== '}') { length = true; this.i++; }
     const m = /^([A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?|[0-9]+|[?#@*$!-])/.exec(this.s.slice(this.i));
+    if (this.dash && this.s.indexOf('}', this.i) < 0) this.open('}');
     if (!m) { const end = this.s.indexOf('}', this.i); this.fail(`\${${this.s.slice(this.i, end < 0 ? undefined : end)}}: bad substitution`, end < 0); }
     this.i += m[0].length;
     const seg: Seg = { t: 'var', name: m[0], q, ...(length && { length }) };
@@ -506,7 +569,7 @@ class Parser {
       const flush = () => { if (lit) out.push({ t: 'lit', v: lit, q: false }); lit = ''; };
       for (;;) {
         const c = this.s[this.i];
-        if (c === undefined) this.fail("unexpected EOF while looking for matching `}'", true);
+        if (c === undefined) this.open('}');
         if (stops.includes(c)) break;
         if (c === "'" && !q) { const end = this.s.indexOf("'", this.i + 1); flush(); out.push({ t: 'lit', v: this.s.slice(this.i + 1, end), q: true }); this.i = end + 1; }
         else if (c === '"') { flush(); this.i++; out.push(...this.quotedText('"')); this.i++; }
@@ -536,10 +599,13 @@ export function escapes(text: string, stopAtC = false): string {
     const simple: Record<string, string> = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', f: '\f', v: '\v', e: '\x1b', E: '\x1b', '\\': '\\', "'": "'", '"': '"' };
     if (c in simple) out += simple[c];
     else if (c === 'c' && stopAtC) return `${out}\u0000`;
-    else if (c === 'x') { const m = /^[0-9a-fA-F]{1,2}/.exec(text.slice(i + 1)); if (m) { out += String.fromCharCode(parseInt(m[0], 16)); i += m[0].length; } else out += '\\x'; }
+    else if (c === 'x') { const m = /^[0-9a-fA-F]{1,2}/.exec(text.slice(i + 1)); if (m) { out += byteChar(parseInt(m[0], 16)); i += m[0].length; } else out += '\\x'; }
     else if (c === 'u') { const m = /^[0-9a-fA-F]{1,4}/.exec(text.slice(i + 1)); if (m) { out += String.fromCharCode(parseInt(m[0], 16)); i += m[0].length; } else out += '\\u'; }
-    else if (/[0-7]/.test(c)) { const m = /^[0-7]{1,4}/.exec(text.slice(i))!; out += String.fromCharCode(parseInt(m[0], 8) & 255); i += m[0].length - 1; }
+    else if (/[0-7]/.test(c)) { const m = /^[0-7]{1,4}/.exec(text.slice(i))!; out += byteChar(parseInt(m[0], 8) & 255); i += m[0].length - 1; }
     else out += `\\${c}`;
   }
-  return out;
+  return rejoin(out);
 }
+
+// Text with $ in it, read as if between double quotes (PS4, the sums in (( ))).
+export const quotedWord = (text: string): Word => new Parser(text).quotedText(null);

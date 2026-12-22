@@ -1,6 +1,6 @@
 // The two firewalls: ufw on Ubuntu and firewalld's firewall-cmd on AlmaLinux. What they keep is state.ts's `firewall`, whose
 // `verdict` decides whether curl, ssh, nc and nmap from the other computer get through.
-import { programs, type Ctx } from '../shell.ts';
+import { programs, Usage, type Ctx } from '../shell.ts';
 import { firewall, isIp, net, ON_BOOT, SERVICE_PORTS, startUnit, UNIT_CHECKS, findUnit, type Firewall, type FirewallRule, type Zone } from '../state.ts';
 import type { Machine } from '../machine.ts';
 import { formatDate } from '../zone.ts';
@@ -252,6 +252,12 @@ const ZONES: Record<string, Zone> = {
   public: { services: ['cockpit', 'dhcpv6-client', 'ssh'], ports: [] }, trusted: { services: [], ports: [], target: 'ACCEPT' }, work: { services: ['cockpit', 'dhcpv6-client', 'ssh'], ports: [] },
 };
 const red = (ctx: Ctx, text: string) => ctx.outTty ? `\x1b[91m${text}\x1b[00m` : text;
+// -q: only the exit status tells, but for what is wrong with the command line itself.
+function quietly(ctx: Ctx, args: string[]): number {
+  if (!args.some(arg => arg === '-q' || arg === '--quiet')) return firewallCmd(ctx, args);
+  const silent = Object.assign(Object.create(ctx) as Ctx, { out() { /* not shown */ }, err() { /* not shown */ } });
+  try { return firewallCmd(silent, args); } catch (error) { if (error instanceof Usage && !/unrecognized arguments|expected one argument|練習用/.test(error.message)) return error.status; throw error; }
+}
 const comparePorts = (a: string, b: string) => parseInt(a, 10) - parseInt(b, 10) || (a < b ? -1 : 1);
 const usage = "usage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page\n";
 const SINGLE = ['zone', 'timeout', 'set-default-zone', 'get-zone-of-interface', 'get-zone-of-source', 'info-service', 'info-zone', 'new-zone', 'delete-zone', 'set-target', 'add-service', 'remove-service', 'query-service', 'add-port', 'remove-port', 'query-port', 'add-rich-rule', 'remove-rich-rule', 'query-rich-rule', 'add-source', 'remove-source', 'query-source', 'add-interface', 'remove-interface', 'query-interface', 'change-interface'];
@@ -375,7 +381,7 @@ function saveZones(m: Machine) {
 const CHAINS = ['INPUT', 'FORWARD', 'OUTPUT'];
 const NOTE = (ctx: Ctx) => ctx.err(`${ctx.name}: ${firewall(ctx.m).kind === 'ufw' ? 'ufw' : 'firewalld'} が作る規則はとても長いので、この練習用の環境では表示しません。規則は ${firewall(ctx.m).kind === 'ufw' ? 'ufw status verbose' : 'firewall-cmd --list-all'} で見られます。\n`);
 programs({
-  ufw, 'firewall-cmd': firewallCmd,
+  ufw, 'firewall-cmd': quietly,
   iptables(ctx, args) {
     const flags = args.filter(arg => arg.startsWith('-')).join(' '), chain = args.find(arg => !arg.startsWith('-'));
     if (/^(-V|--version)$/.test(flags)) { ctx.out('iptables v1.8.10 (nf_tables)\n'); return 0; }

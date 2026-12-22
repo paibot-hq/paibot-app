@@ -296,7 +296,7 @@
           ]
         },
         {
-          "code": "$ modinfo -F depends bonding\ntls\n$ sudo modprobe -v bonding | cut -d/ -f5-\nkernel/net/tls/tls.ko.zst\nkernel/drivers/net/bonding/bonding.ko.zst",
+          "code": "$ modinfo -F depends bonding\ntls\n$ sudo modprobe -v bonding | cut -d' ' -f2 | cut -d/ -f5-\nkernel/net/tls/tls.ko.zst\nkernel/drivers/net/bonding/bonding.ko.zst",
           "lang": "shell",
           "caption": "`-v` を付けると、読み込んだ順にファイルが出る",
           "run": {

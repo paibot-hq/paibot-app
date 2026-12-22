@@ -528,11 +528,11 @@ function editable(ctx: Ctx, name: string, follow: boolean): { message: string; s
 // A new file takes the old one's place (so hard links part, and a symbolic link becomes a file).
 function replace(ctx: Ctx, name: string, text: string, suffix: string, follow: boolean) {
   const { fs } = ctx.m, { cred, cwd } = ctx.sh, found = fs.resolve(name, cred, cwd), target = follow ? found.path : name;
-  const old = found.node, made = joinPath(dirname(target), `sed.${old.ino}.tmp`);
+  const old = found.node, made = `${dirname(target)}/sed${Array.from({ length: 6 }, () => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(ctx.m.world.random() * 52)]).join('')}`;
   const node = fs.write(made, text, cred, cwd);
   node.mode = old.mode;
   if (cred.uid === 0) { node.uid = old.uid; node.gid = old.gid; }
   if (suffix) fs.rename(target, suffix.includes('/') ? suffix.replace(/\*/g, basename(name)) : joinPath(dirname(target), suffix.includes('*') ? suffix.replace(/\*/g, basename(name)) : basename(target) + suffix), cred, cwd);
-  fs.rename(made, target, cred, cwd);
+  try { fs.rename(made, target, cred, cwd); } catch (error) { if (!(error instanceof FsError)) throw error; fs.unlink(made, cred, cwd); throw new SedError(`cannot rename ${made}: ${error.message}`, 4); }
 }
 textPrograms({ sed });

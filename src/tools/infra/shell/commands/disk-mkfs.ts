@@ -35,7 +35,7 @@ const EXT_USAGE = (name: string) => `Usage: ${name} [-c|-l filename] [-b block-s
 	[-jnqvDFSV] device [blocks-count]
 `;
 async function mke2fs(ctx: Ctx, args: string[], named?: FsType): Promise<number> {
-  const { m } = ctx, opts = options(ctx, args, 't:L:m:b:U:jnqvF', {});
+  const { m } = ctx, opts = options(ctx, args, 't:L:m:b:U:N:jnqvF', {});
   const type = (opts.get('t') ?? named ?? (opts.has('j') ? 'ext3' : 'ext2')) as FsType, quiet = opts.has('q');
   if (!opts.rest.length) { ctx.err(EXT_USAGE(ctx.name)); return 1; }
   if (!ext(type)) { ctx.err(`\nYour mke2fs.conf file does not define the ${type} filesystem type.\nAborting...\n`); return 1; }
@@ -56,8 +56,11 @@ async function mke2fs(ctx: Ctx, args: string[], named?: FsType): Promise<number>
   if (busy) { ctx.err(busy === 'mount' ? `${path} is mounted; will not make a filesystem here!\n` : `${path} is apparently in use by the system; will not make a filesystem here!\n`); return 1; }
   let bytes = Math.floor(block.bytes / 4096) * 4096;
   if (count) { const n = sizeOf(count, 1024); if (n === null) { ctx.err(`${ctx.name}: invalid blocks '${count}' on device '${path}'\n`); return 1; } bytes = Math.floor(n / 4096) * 4096; }
-  const content = opts.has('n') ? null : (block.disk?.table && block.kind === 'disk' && (block.disk.table = null, block.disk.kernel = []), format(m, block.key, type, bytes, { label: label.slice(0, 16), uuid: opts.get('U'), reserved: Number(opts.get('m') ?? 5) }));
-  const g = geometry(bytes, type === 'ext2' ? 0 : undefined, type);
+  if (opts.has('N') && !/^\d+$/.test(opts.get('N')!)) { ctx.err(`${ctx.name}: bad num inodes - ${opts.get('N')}\n`); return 1; }
+  const inodes = Number(opts.get('N') ?? 0) || undefined;
+  if (inodes && inodes * 256 > bytes) { ctx.err(`${ctx.name}: inode_size (256) * inodes_count (${inodes}) too big for a\n\tfilesystem with ${bytes / 4096} blocks, specify higher inode_ratio (-i)\n\tor lower inode count (-N).\n\n`); return 1; }
+  const content = opts.has('n') ? null : (block.disk?.table && block.kind === 'disk' && (block.disk.table = null, block.disk.kernel = []), format(m, block.key, type, bytes, { label: label.slice(0, 16), uuid: opts.get('U'), reserved: Number(opts.get('m') ?? 5), inodes }));
+  const g = geometry(bytes, type === 'ext2' ? 0 : undefined, type, inodes);
   if (type !== 'ext2' && !g.journal) ctx.err('\nFilesystem too small for a journal\n');
   syncDevices(m);
   if (quiet) return 0;
@@ -212,7 +215,7 @@ function tune2fs(ctx: Ctx, args: string[]): number {
   ctx.out(`tune2fs ${E2(ctx)}\n`);
   const at = extAt(ctx, path);
   if (!at) return 1;
-  const { content } = at, g = geometry(content.bytes, content.journal, content.type);
+  const { content } = at, g = geometry(content.bytes, content.journal, content.type, content.inodes);
   for (const [key, value] of opts.list) {
     if (key !== 'l' && !isRoot(ctx)) { ctx.err(`tune2fs: Permission denied while trying to open ${path}\nCouldn't find valid filesystem superblock.\n`); return 1; }
     if (key === 'L') relabel(ctx, content, value);
@@ -261,7 +264,7 @@ async function e2fsck(ctx: Ctx, args: string[], type?: string): Promise<number> 
     if (content) ctx.out(`${path} contains a ${labelled(content)}\n`); else if (typeof found !== 'string' && found.block.disk?.table && found.block.kind === 'disk') ctx.out(`Found a ${found.block.disk.table.kind} partition table in ${path}\n`);
     return 8;
   }
-  const g = geometry(content.bytes, content.journal, content.type), s = space(m, content.dev, content), shown = content.label || path, used = g.blocks - Math.floor(s.free / 4);
+  const g = geometry(content.bytes, content.journal, content.type, content.inodes), s = space(m, content.dev, content), shown = content.label || path, used = g.blocks - Math.floor(s.free / 4);
   if (!opts.has('n')) content.checkedAt = m.now();
   if (!opts.has('f')) { ctx.out(`${shown}: clean, ${s.iused}/${g.inodes} files, ${used}/${g.blocks} blocks\n`); return 0; }
   content.mounts = 0;
@@ -340,6 +343,8 @@ export function growExt(ctx: Ctx, path: string, wanted?: number): number {
     if (to < least) { ctx.err(`resize2fs: New size smaller than minimum (${least})\n\n`); return 1; }
     ctx.out(`Resizing the filesystem on ${path} to ${to} (4k) blocks.\n`);
   }
+  // Each new group brings as many inodes as the others have.
+  if (content.inodes) { const g = geometry(have * 4096, content.journal, content.type, content.inodes); content.inodes = g.perGroup * Math.max(1, Math.ceil(to / 32768)); }
   content.bytes = to * 4096;
   ctx.out(`The filesystem on ${path} is now ${to} (4k) blocks long.\n\n`);
   return 0;

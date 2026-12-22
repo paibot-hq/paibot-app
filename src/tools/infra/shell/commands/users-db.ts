@@ -83,8 +83,8 @@ export function standing(m: Machine, user: string): Standing {
   }
   return { state: 'ok' };
 }
-// While /etc/nologin is there only root may log in (ssh, the console); what it says is shown.
-export const loginRefused = (m: Machine, user: string): string | null => m.fs.has('/etc/nologin') && m.user(user)?.uid !== 0 ? m.text('/etc/nologin') : null;
+// While /etc/nologin (or /run/nologin, before a shutdown) is there only root may log in (ssh, the console); what it says is shown.
+export const loginRefused = (m: Machine, user: string): string | null => { const path = ['/run/nologin', '/etc/nologin'].find(one => m.fs.has(one)); return path && m.user(user)?.uid !== 0 ? m.text(path) : null; };
 
 // Numbers for a new account: people get one more than the highest in use, system accounts the highest that is free.
 export function nextId(m: Machine, kind: 'UID' | 'GID', system: boolean, defs: Record<string, string> = {}): number {

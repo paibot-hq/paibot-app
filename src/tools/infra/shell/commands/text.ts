@@ -3,16 +3,18 @@
 import './text-awk.ts';
 import './text-bc.ts';
 import './text-bytes.ts';
+import './text-col.ts';
 import './text-diff.ts';
 import './text-grep.ts';
 import './text-pager.ts';
 import './text-sed.ts';
 import './text-sort.ts';
-import { Killed, type Ctx, type Output } from '../shell.ts';
+import { Killed, LARGE, type Ctx, type Output } from '../shell.ts';
 import { classBody } from '../expand.ts';
 import { FsError } from '../vfs.ts';
 import { posixRegex } from '../regex.ts';
-import { bad, bin, byteLength, cannotOpen, charWidth, count, isStdin, linesOf, load, loadAll, options, plain, shownName, textPrograms, textWidth, unbin, unsupported, write } from './text-lib.ts';
+import { collation } from './text-collate.ts';
+import { bad, bin, byteLength, cannotOpen, charWidth, count, isRaw, isStdin, linesOf, load, loadAll, options, plain, shownName, textPrograms, textWidth, unbin, unsupported, write } from './text-lib.ts';
 
 // Control and high characters as cat -v shows them.
 const caret = (data: string, tabs: boolean) => data.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u00ff\t]/g, c => {
@@ -89,7 +91,7 @@ async function head(ctx: Ctx, args: string[]) {
       for (let k = 0; k < n; k++) { const at = ctx.in.pos, line = await ctx.in.readLine(); if (line === null) break; ctx.out(line + (ctx.in.tty || ctx.in.pos <= ctx.in.text.length && ctx.in.text[ctx.in.pos - 1] === '\n' && ctx.in.pos > at ? '\n' : '')); }
       continue;
     }
-    const text = await load(ctx, name, cannotOpen);
+    const text = await load(ctx, name, cannotOpen, kind?.[0] === 'c' && !minus ? n : undefined);
     if (text === null) { status = 1; continue; }
     title(name);
     if (kind?.[0] === 'c') { const data = bin(text); ctx.out(unbin(minus ? data.slice(0, Math.max(0, data.length - n)) : data.slice(0, n))); continue; }
@@ -188,7 +190,7 @@ async function wc(ctx: Ctx, args: string[]) {
       switch (key) {
         case 'l': return text.split('\n').length - 1;
         case 'w': return text.match(/[^\s\u0085\u00a0]+/g)?.length ?? 0;
-        case 'm': return [...text].length;
+        case 'm': return [...text].filter(c => !isRaw(c)).length;
         case 'c': return byteLength(text);
       }
       return Math.max(0, ...text.split(/[\n\r\f]/).map(one => { let at = 0; for (const c of one) at = c === '\t' ? (Math.floor(at / 8) + 1) * 8 : at + charWidth(c); return at; }));
@@ -431,7 +433,7 @@ async function join(ctx: Ctx, args: string[]) {
     files.push(linesOf(text).map(line => ({ line, fields: t === undefined ? line.split(/[ \t]+/).filter((part, i) => i > 0 || part !== '') : line.split(t) })));
   }
   const fold = (text: string) => o.has('i') ? text.toUpperCase() : text, key = (side: number, at: number) => fold(files[side][at].fields[on[side]] ?? '');
-  const glue = t ?? ' ';
+  const glue = t ?? ' ', order = collation(ctx.m, ctx.sh);
   const print = (a: string[] | null, b: string[] | null) => {
     const common = (a ? a[on[0]] : b![on[1]]) ?? '';
     const row = layout ? layout.map(spec => spec ? (spec[0] ? b : a)?.[spec[1]] || empty : common || empty)
@@ -442,7 +444,7 @@ async function join(ctx: Ctx, args: string[]) {
   const told = [false, false];
   // Complains once a line comes before the one above it, but only when some line had no partner.
   const check = (side: number, at: number) => {
-    if (told[side] || at < 1 || at >= files[side].length || o.has('nocheck-order') || !(unpaired || o.has('check-order')) || (o.has('header') && at === 1) || key(side, at - 1) <= key(side, at)) return;
+    if (told[side] || at < 1 || at >= files[side].length || o.has('nocheck-order') || !(unpaired || o.has('check-order')) || (o.has('header') && at === 1) || order(key(side, at - 1), key(side, at)) <= 0) return;
     told[side] = unordered = true;
     ctx.fail(`${o.rest[side]}:${at + 1}: is not sorted: ${files[side][at].line}`);
   };
@@ -458,7 +460,7 @@ async function join(ctx: Ctx, args: string[]) {
       check(0, i); check(1, j);
       continue;
     }
-    if (x < y) { if (show[0]) print(files[0][i].fields, null); check(0, ++i); } else { if (show[1]) print(null, files[1][j].fields); check(1, ++j); }
+    if (order(x, y) < 0) { if (show[0]) print(files[0][i].fields, null); check(0, ++i); } else { if (show[1]) print(null, files[1][j].fields); check(1, ++j); }
     unpaired = true;
   }
   if (i < files[0].length || j < files[1].length) unpaired = true;
@@ -474,16 +476,16 @@ async function comm(ctx: Ctx, args: string[]) {
   if (o.rest.length > 2) throw bad(ctx, `extra operand ‘${o.rest[2]}’`);
   const files: string[][] = [];
   for (const name of o.rest) { const text = await load(ctx, name); if (text === null) return 1; files.push(linesOf(text)); }
-  const [a, b] = files, tab = o.get('output-delimiter') ?? '\t', counts = [0, 0, 0], told = [false, false];
+  const order = collation(ctx.m, ctx.sh), [a, b] = files, tab = o.get('output-delimiter') ?? '\t', counts = [0, 0, 0], told = [false, false];
   const print = (column: number, line: string) => { counts[column - 1]++; if (!o.has(String(column))) ctx.out(`${tab.repeat([1, 2].filter(other => other < column && !o.has(String(other))).length)}${line}\n`); };
   let i = 0, j = 0, unpaired = false, last = '';
   const check = (side: number, at: number) => {
     const lines = files[side];
-    if (told[side] || at < 1 || at >= lines.length || o.has('nocheck-order') || !(unpaired || o.has('check-order')) || lines[at - 1] <= lines[at]) return;
+    if (told[side] || at < 1 || at >= lines.length || o.has('nocheck-order') || !(unpaired || o.has('check-order')) || order(lines[at - 1], lines[at]) <= 0) return;
     told[side] = true; ctx.fail(`file ${side + 1} is not in sorted order`);
   };
   while (i < a.length || j < b.length) {
-    last = j >= b.length || (i < a.length && a[i] < b[j]) ? '1' : i >= a.length || b[j] < a[i] ? '2' : '3';
+    last = j >= b.length || (i < a.length && order(a[i], b[j]) < 0) ? '1' : i >= a.length || order(b[j], a[i]) < 0 ? '2' : '3';
     if (last === '3') { print(3, a[i]); i++; j++; check(0, i); check(1, j); continue; }
     unpaired = true;
     if (last === '1') { print(1, a[i++]); check(0, i); } else { print(2, b[j++]); check(1, j); }
@@ -741,7 +743,8 @@ async function yes(ctx: Ctx, args: string[]) {
   const o = options(ctx, args, [], { usage: '[STRING]...', does: '止められるまで、同じ行（ふつうは y）を出し続けます。Ctrl+C で止まります。' });
   const line = `${o.rest.length ? o.rest.join(' ') : 'y'}\n`;
   // Whatever reads it takes what it needs; nothing here can run for ever.
-  if (!ctx.outTty) { ctx.out(line.repeat(10000)); return ctx.sh.piped ? 141 : 0; }
+  if ((ctx.io.get(1) as Output | undefined)?.nul) { await ctx.sh.spin(); return 0; }
+  if (!ctx.outTty) { ctx.out(line.repeat(Math.max(10000, Math.min(LARGE / line.length, Math.max(ctx.sh.wanted('n'), Math.ceil(ctx.sh.wanted('c') / line.length)))))); return ctx.sh.piped ? 141 : 0; }
   for (let shown = 0; ; shown += 100) {
     ctx.out(line.repeat(100));
     if (ctx.sh.host.instant && shown >= 10000) throw new Killed(2);

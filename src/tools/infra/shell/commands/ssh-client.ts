@@ -13,9 +13,9 @@ import { acceptedKey, accepts, arrive, banner, begin, finish, greet, leave, meth
 
 // Settings
 // As given on the command line. `options` are -o's "Name=value".
-export interface Wish { host: string; user?: string; port?: string; identities?: string[]; options?: string[]; forwards?: string[]; config?: string; quiet?: boolean; verbose?: boolean; batch?: boolean }
+export interface Wish { host: string; user?: string; port?: string; identities?: string[]; options?: string[]; forwards?: string[]; remotes?: string[]; config?: string; quiet?: boolean; verbose?: boolean; batch?: boolean }
 export interface Settings {
-  given: string; host: string; user: string; port: number; identities: { path: string; missing?: boolean }[]; forwards: string[];
+  given: string; host: string; user: string; port: number; identities: { path: string; missing?: boolean }[]; forwards: string[]; remotes: string[];
   strict: 'ask' | 'yes' | 'no' | 'accept-new'; files: string[]; hash: boolean; alias?: string; timeout?: number; quiet: boolean; verbose: boolean; batch: boolean;
   password: boolean; pubkey: boolean; tries: number; only: boolean; update: boolean; addKeys: boolean; failForward: boolean; command?: string; tty?: string; art: boolean; all: Map<string, string[]>;
 }
@@ -23,8 +23,8 @@ const YESNO = ['batchmode', 'checkhostip', 'compression', 'exitonforwardfailure'
 const REST = ['host', 'match', 'include', 'hostname', 'user', 'port', 'identityfile', 'localforward', 'remoteforward', 'dynamicforward', 'stricthostkeychecking', 'userknownhostsfile', 'globalknownhostsfile', 'hostkeyalias', 'connecttimeout', 'connectionattempts', 'loglevel', 'numberofpasswordprompts', 'addkeystoagent', 'updatehostkeys', 'preferredauthentications', 'proxyjump', 'proxycommand', 'controlmaster', 'controlpath', 'controlpersist', 'serveraliveinterval', 'serveralivecountmax', 'sendenv', 'setenv', 'ciphers', 'macs', 'kexalgorithms', 'hostkeyalgorithms', 'pubkeyacceptedalgorithms', 'casignaturealgorithms', 'addressfamily', 'bindaddress', 'escapechar', 'identityagent', 'ipqos', 'localcommand', 'remotecommand', 'requesttty', 'rekeylimit', 'streamlocalbindunlink', 'syslogfacility', 'tunnel', 'tunneldevice', 'xauthlocation', 'canonicalizehostname', 'fingerprinthash', 'sessiontype', 'forkafterauthentication', 'stdinnull', 'ignoreunknown', 'tag', 'requiredrsasize'];
 const KNOWN = new Set([...YESNO, ...REST]);
 // Real settings the practice computers cannot act on.
-const ABSENT = ['proxyjump', 'proxycommand', 'controlmaster', 'remoteforward', 'dynamicforward', 'preferredauthentications', 'forwardagent'];
-const MANY = ['identityfile', 'localforward', 'sendenv', 'setenv'];
+const ABSENT = ['proxyjump', 'proxycommand', 'controlmaster', 'dynamicforward', 'preferredauthentications', 'forwardagent'];
+const MANY = ['identityfile', 'localforward', 'remoteforward', 'sendenv', 'setenv'];
 const nl = '\r\n';
 export const homeOf = (ctx: Ctx) => ctx.m.user(ctx.sh.cred.uid)?.home ?? '/';
 
@@ -97,7 +97,7 @@ export function settings(ctx: Ctx, wish: Wish): Settings {
   for (const path of all.get('identityfile') ?? []) identities.push({ path: expand(path), missing: !m.fs.has(expand(path), sh.cred, sh.cwd) });
   const strict = (get('stricthostkeychecking') ?? 'ask').toLowerCase(), log = get('loglevel')?.toLowerCase() ?? '';
   return {
-    given: wish.host, host, user, port, identities, forwards: [...wish.forwards ?? [], ...(all.get('localforward') ?? []).map(value => value.trim().replace(/\s+/, ':'))],
+    given: wish.host, host, user, port, identities, forwards: [...wish.forwards ?? [], ...(all.get('localforward') ?? []).map(value => value.trim().replace(/\s+/, ':'))], remotes: [...wish.remotes ?? [], ...(all.get('remoteforward') ?? []).map(value => value.trim().replace(/\s+/, ':'))],
     strict: /^(no|false|off)$/.test(strict) ? 'no' : strict === 'true' ? 'yes' : strict as Settings['strict'],
     files: (get('userknownhostsfile') ?? `${home}/.ssh/known_hosts`).split(/\s+/).map(expand), hash: on('hashknownhosts', false), alias: get('hostkeyalias'),
     timeout: Number(get('connecttimeout')) || undefined, quiet: wish.quiet || /^(quiet|fatal|error)$/.test(log), verbose: wish.verbose || /^(verbose|debug\d?)$/.test(log), batch: wish.batch || on('batchmode', false),
@@ -297,6 +297,11 @@ function setUp(sh: Shell, ctx: Ctx, link: Link, tty: string | null, session: { i
   if (tty) sh.set('TERM', ctx.sh.env('TERM') ?? 'xterm-256color', true); else sh.vars.delete('TERM');
 }
 const MOTD = (kernel: string) => `Welcome to Ubuntu 24.04.5 LTS (GNU/Linux ${kernel} x86_64)\n\n * Documentation:  https://help.ubuntu.com\n * Management:     https://landscape.canonical.com\n * Support:        https://ubuntu.com/pro\n`;
+// What a login is greeted with.
+export async function greeting(m: Machine): Promise<string> {
+  const { KERNEL } = await import('../world.ts');
+  return `${m.distro === 'ubuntu' ? MOTD(KERNEL.ubuntu) : ''}${m.text('/etc/motd')}`;
+}
 export interface Run { command: string | null; tty: boolean; stdin: Input; quiet?: boolean; behind?: Ctx['sh']['job'] }
 // Runs a command, or a login shell, for the user who came by `link`, and tells its exit status. The session ends with it.
 export async function runThere(ctx: Ctx, link: Link, { command, tty: wantTty, stdin, behind }: Run): Promise<number> {
@@ -307,10 +312,9 @@ export async function runThere(ctx: Ctx, link: Link, { command, tty: wantTty, st
   const plain = (fd: number): Output => tty ? out : { write: text => (ctx.io.get(fd) as Output | undefined)?.write(text), tty: false };
   const program = (user.shell || '/bin/sh').split('/').pop()!, login = command === null, isShell = /^(ba|da|)sh$/.test(program);
   if (tty) { const node = m.fs.create('c', 0o620, ROOT); node.rdev = [136, Number(tty.slice(4))]; node.uid = user.uid; node.gid = m.group('tty')?.gid ?? 5; const dir = m.fs.has('/dev/pts'); if (dir) m.fs.link(dir, tty.slice(4), node); }
-  // What a login is greeted with, unless ~/.hushlogin says to keep quiet.
+  // The greeting, unless ~/.hushlogin says to keep quiet.
   if (login && !m.fs.has(`${user.home}/.hushlogin`)) {
-    if (m.distro === 'ubuntu') { const { KERNEL } = await import('../world.ts'); plain(1).write(MOTD(KERNEL.ubuntu)); }
-    plain(1).write(m.text('/etc/motd'));
+    plain(1).write(await greeting(m));
     const zone = zoneName(m, { env: () => undefined }), wrong = tty && m.distro === 'rhel' ? logins(m).filter(entry => entry.kind === 'failed' && entry.user === user.name && entry.at >= (before?.at ?? 0) && (!before || logins(m).indexOf(entry) > logins(m).indexOf(before))) : [];
     if (wrong.length) out.write(`Last failed login: ${formatIn(zone, wrong.at(-1)!.at, '%a %b %e %H:%M:%S %Z %Y')}${wrong.at(-1)!.from ? ` from ${wrong.at(-1)!.from}` : ''} on ${wrong.at(-1)!.tty}\nThere ${wrong.length === 1 ? 'was 1 failed login attempt' : `were ${wrong.length} failed login attempts`} since the last successful login.\n`);
     if (tty && before && setting(m, 'printlastlog') !== 'no') out.write(`Last login: ${formatIn(zone, before.at, '%a %b %e %H:%M:%S %Y')}${before.from && before.from !== ':0' ? ` from ${before.from}` : ''}${m.distro === 'ubuntu' ? nl : '\n'}`);
@@ -325,7 +329,7 @@ export async function runThere(ctx: Ctx, link: Link, { command, tty: wantTty, st
       setUp(shell, ctx, link, tty, session);
       Object.assign(shell.process!, { tty, ppid: session.child });
       enter(shell.pid);
-      status = await shell.interact();
+      status = await shell.interact(ctx.sh);
     } else {
       shell = new Shell(m, host, user);
       if (!behind) shell.base = ctx.sh.root(); else shell.job = behind;
@@ -335,6 +339,7 @@ export async function runThere(ctx: Ctx, link: Link, { command, tty: wantTty, st
       if (tty) enter(shell.pid);
       const here = shell;
       shell.process = m.spawn({ pid: shell.pid, args: login ? '-bash' : `bash -c ${command}`, comm: 'bash', ppid: session.child, uid: user.uid, tty: tty ?? '?', stat: 'Ss' });
+      shell.adopt(shell.process, ctx.sh.life);
       const cwd = m.fs.has(user.home)?.type === 'd';
       if (!cwd) plain(2).write(`Could not chdir to home directory ${user.home}: No such file or directory\n`);
       status = await shell.isolated(async () => {

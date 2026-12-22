@@ -1,13 +1,13 @@
-// Becoming someone else: su, sudo (and its rules, ./users-sudoers.ts), visudo, newgrp. The command, or a shell of its own, runs in
+// Becoming someone else: su, sudo (and its rules, ./users-sudoers.ts), visudo, login, newgrp. The command, or a shell of its own, runs in
 // a child Shell with the other user's numbers and the environment the real programs leave.
 import type { User } from '../machine.ts';
 import { programs, quoted, type Ctx, type Shell } from '../shell.ts';
-import { log, lookup } from '../state.ts';
+import { log, logins, lookup, type Login } from '../state.ts';
 import { ROOT, type Cred } from '../vfs.ts';
 import { prepare, sbin, startup } from '../world.ts';
 import { absent, getopt } from './getopt.ts';
 import { HELP } from './users-help.ts';
-import { auth, caller, checkHash, checkPassword, groupCred, GSHADOW, loginDef, row, secret, standing } from './users-db.ts';
+import { auth, caller, checkHash, checkPassword, groupCred, GSHADOW, loginDef, loginRefused, question, row, secret, standing } from './users-db.ts';
 import { Policy, readSudoers, showFault, type Sudoers } from './users-sudoers.ts';
 
 // A child of the shell that is someone else, in this environment.
@@ -25,15 +25,16 @@ function become(ctx: Ctx, cred: Cred, env: Map<string, string>, cwd: string, uma
 // The user's shell with a prompt, until exit. `arg0`: what it is called (-bash for a login shell).
 async function openPrompt(ctx: Ctx, from: Shell, arg0: string, login: boolean): Promise<number> {
   const { m } = ctx, sh = from.child(), plain = /(^-?|\/)(da)?sh$/.test(arg0) && m.distro === 'ubuntu';
-  sh.interactive = true; sh.login = login; sh.base = sh; sh.name = arg0; sh.job = null; sh.frontJob = null; sh.signalFront = null; sh.history = [];
+  sh.interactive = true; sh.login = login; sh.base = sh; sh.name = arg0; sh.job = null; sh.frontJob = null; sh.history = [];
   const p = m.spawn({ pid: sh.pid, args: arg0, comm: arg0.replace(/^-|.*\//g, ''), ppid: from.pid, uid: sh.cred.uid, tty: sh.tty, stat: 'S+', rss: 5300, vsz: 8700 });
-  sh.process = p; p.look = () => sh.holding();
+  sh.adopt(p);
   try {
     return await sh.isolated(async () => {
+      if (plain) sh.options.add('dash');
       if (plain) sh.set('PS1', sh.cred.uid === 0 ? '# ' : '$ '); else { sh.shopt.add('expand_aliases'); await startup(sh); }
-      return sh.interact();
+      return sh.interact(ctx.sh);
     });
-  } finally { m.procs.delete(p.pid); }
+  } finally { sh.life.end(); m.procs.delete(p.pid); }
 }
 // Runs a program as `child`; what the shell cannot run is told in `ctx`'s command's words.
 async function launch(ctx: Ctx, child: Shell, words: string[]): Promise<number> {
@@ -46,7 +47,7 @@ async function shellOf(ctx: Ctx, child: Shell, shell: string, { login, command, 
   const name = shell.split('/').pop()!;
   if (command !== undefined) {
     if (login && isShell(shell) && name === 'bash') { const reader = child.child(); reader.login = true; reader.interactive = false; await loginFiles(reader); child.vars = new Map([...reader.vars].filter(([key, v]) => v.exported && key !== 'SHLVL')); child.vars.set('SHLVL', { value: '0' }); }
-    return launch(ctx, child, [shell, '-c', command, ...login && !args.length ? [`-${name}`] : args]);
+    return launch(ctx, child, [shell, '-c', command, ...args.length ? args : [login ? `-${name}` : name]]);
   }
   if (!isShell(shell) || !child.m.fs.has(shell) || args.length || !ctx.in.tty) return launch(ctx, child, [shell, ...args]);
   return openPrompt(ctx, child, arg0 ?? (login ? `-${name}` : name), login);
@@ -114,6 +115,64 @@ async function su(ctx: Ctx, args: string[]): Promise<number> {
   if (login && !homeOf(ctx, user)) { ctx.err(`su: warning: cannot change directory to ${user.home}: No such file or directory\n`); cwd = sh.cwd; }
   const child = become(ctx, m.cred(user), env, cwd, maskFor(ctx, user));
   try { return await shellOf(ctx, child, shell || '/bin/sh', { login, command: get('c'), args: rest.slice(1) }); } finally { auth(ctx, `pam_unix(su${login ? '-l' : ''}:session): session closed for user ${user.name}`); }
+}
+
+// login: asks who it is, and opens a login shell where it was called.
+async function login(ctx: Ctx, args: string[]): Promise<number> {
+  const { m, sh } = ctx, { list, rest, error } = getopt(args, 'fh:p', {});
+  if (caller(ctx).uid !== 0 && sh.cred.uid !== 0) { ctx.err('login: Cannot possibly work without effective root\n'); return 1; }
+  if (error) { ctx.err(m.distro === 'ubuntu' ? `login: ${error}\nUsage: login [-p] [name]\n       login [-p] [-h host] [-f name]\n` : `login: ${error}\nTry 'login --help' for more information.\n`); return 1; }
+  const known = list.some(([key]) => key === 'f') && rest.length > 0;
+  let name: string | undefined = rest[0];
+  for (let tries = 0; !known; name = undefined) {
+    while (!name) { const typed = await question(ctx, `${m.distro === 'ubuntu' ? '' : '\n'}${m.hostname.split('.')[0]} login: `); if (typed === null) return 1; name = typed.trim(); }
+    // /run/nologin is looked at before the password on Ubuntu, after it on AlmaLinux.
+    const closed = loginRefused(m, name);
+    if (closed !== null && m.distro === 'ubuntu') ctx.out(`${closed}\n`);
+    else {
+      const given = await secret(ctx, 'Password: ');
+      if (given === null) return 1;
+      if (m.user(name) && checkPassword(m, name, given)) { if (closed === null) break; ctx.out(`${closed}\n`); return 1; }
+    }
+    auth(ctx, `pam_unix(login:auth): authentication failure; logname=${name} uid=0 euid=0 tty=/dev/${sh.tty} ruser= rhost=${m.user(name) ? `  user=${name}` : ''}`, { priority: 5 });
+    auth(ctx, `FAILED LOGIN (${++tries}) on '/dev/${sh.tty}' FOR '${m.user(name) ? name : 'UNKNOWN'}', Authentication failure`, { priority: 5 });
+    logins(m).push({ kind: 'failed', user: name, tty: sh.tty, from: '', at: m.now(), end: m.now() });
+    await sh.wait(3);
+    ctx.out('\nLogin incorrect\n');
+    if (tries >= 5) { ctx.out('Maximum number of tries exceeded (5)\n'); return 1; }
+  }
+  const user = m.user(name!);
+  if (!user) { ctx.err('\nLogin incorrect\n'); return 1; }
+  const { greeting } = await import('./ssh-client.ts'), hushed = m.fs.has(`${user.home}/.hushlogin`), home = homeOf(ctx, user);
+  if (!hushed) ctx.out(await greeting(m));
+  if (!home) ctx.out('No directory, logging in with HOME=/\n');
+  const entry: Login = { kind: 'user', user: user.name, tty: sh.tty, from: '', at: m.now(), pid: sh.running?.pid };
+  logins(m).push(entry);
+  auth(ctx, `pam_unix(login:session): session opened for user ${user.name}(uid=${user.uid}) by ${user.name}(uid=0)`);
+  const env = loginEnv(ctx, user);
+  if (!home) env.set('HOME', '/');
+  try { await shellOf(ctx, become(ctx, m.cred(user), env, home ? user.home : '/', maskFor(ctx, user)), user.shell || '/bin/sh', { login: true }); return 0; }
+  finally { entry.end = m.now(); auth(ctx, `pam_unix(login:session): session closed for user ${user.name}`); }
+}
+
+// su for root's scripts: no password, and with -u a command in place of a shell.
+async function runuser(ctx: Ctx, args: string[]): Promise<number> {
+  const { m, sh } = ctx, { list, rest, error } = getopt(args, 'c:fg:G:hlmpPs:u:T:w:V', { user: 'u', command: 'c', 'session-command=': 'C', login: 'l', shell: 's', group: 'g', 'supp-group': 'G', 'preserve-environment': 'p', pty: 'P', help: 'h', version: 'V' }, { first: true });
+  if (error) { ctx.err(`runuser: ${error}\nTry 'runuser --help' for more information.\n`); return 1; }
+  const has = (key: string) => list.some(([k]) => k === key), name = list.findLast(([k]) => k === 'u')?.[1];
+  if (has('h')) { ctx.out(HELP.runuser); return 0; }
+  if (sh.cred.uid !== 0) { ctx.err('runuser: may not be used by non-root users\n'); return 1; }
+  const asked = name ?? args.find((arg, k) => !arg.startsWith('-') && !/^-[csgGwT]$/.test(args[k - 1] ?? '')) ?? 'root', user = m.user(asked);
+  if (name !== undefined && !rest.length) { ctx.err('runuser: no command was specified\n'); return 1; }
+  if (!user) { ctx.err(`runuser: user ${asked} does not exist or the user entry does not contain all the required fields\n`); return 1; }
+  if (name === undefined) return su(ctx, args);
+  for (const key of ['g', 'G', 'P', 'w', 'T']) if (has(key)) return absent(ctx, key);
+  const env = new Map(sh.environment()), found = sh.find(rest[0]);
+  if (!has('m') && !has('p')) { env.set('HOME', user.home); env.set('SHELL', user.shell || '/bin/sh'); if (user.uid !== 0) { env.set('USER', user.name); env.set('LOGNAME', user.name); } }
+  env.set('SHLVL', sh.get('SHLVL') ?? '1');
+  if (typeof found === 'string') { ctx.err(`runuser: failed to execute ${rest[0]}: ${found.endsWith('denied') ? 'Permission denied' : 'No such file or directory'}\n`); return 1; }
+  auth(ctx, `pam_unix(runuser:session): session opened for user ${user.name}(uid=${user.uid}) by (uid=0)`, { ident: 'runuser' });
+  try { return await launch(ctx, become(ctx, m.cred(user), env, sh.cwd, sh.umask), rest); } finally { auth(ctx, `pam_unix(runuser:session): session closed for user ${user.name}`, { ident: 'runuser' }); }
 }
 
 async function newgrp(ctx: Ctx, args: string[]): Promise<number> {
@@ -251,6 +310,7 @@ async function sudo(ctx: Ctx, args: string[]): Promise<number> {
   if (!allowed && !mineRules.length) return stranger(command);
   if (!allowed?.nopasswd && !await authenticate(command)) return 1;
   if (typeof found === 'string') {
+    if (found.endsWith('required file not found')) { ctx.err(`sudo: unable to execute ${words[0]}: No such file or directory\n`); return 1; }
     ctx.err(`sudo: ${words[0]}: command not found\n`);
     if (words[0] === 'cd' && !rhel) ctx.err('sudo: "cd" is a shell built-in command, it cannot be run directly.\nsudo: the -s option may be used to run a privileged shell.\nsudo: the -D option may be used to run a command in a specific directory.\n');
     audit('command not found ; ', command);
@@ -321,12 +381,12 @@ async function visudo(ctx: Ctx, args: string[]): Promise<number> {
   if (has('c')) {
     if (!node || !m.fs.can(node, 4, sh.cred)) { ctx.err(`visudo: unable to open ${given ?? path}: ${node || sh.cred.uid !== 0 && m.fs.has(path) ? 'Permission denied' : 'No such file or directory'}\n`); return 1; }
     const s = readSudoers(m, path, main ? { any: true } : { text: m.fs.text(node), any: true });
-    if (s.faults.length) { for (const fault of s.faults) if (has('q')) break; else ctx.err(showFault(fault)); return 1; }
-    if (!has('q')) for (const line of s.warnings) ctx.err(`${line}\n`);
+    if (s.faults.length) { for (const fault of s.faults) if (has('q')) break; else ctx.err(showFault(fault.path === path ? { ...fault, path: given ?? path } : fault)); return 1; }
+    if (!has('q')) for (const line of s.warnings) ctx.err(`${line.replace(`${path}:`, `${given ?? path}:`)}\n`);
     let bad = 0;
     for (const file of s.files) {
       const at = m.fs.has(file)!, wrong = !(main || !given) ? [] : [at.uid !== 0 || at.gid !== 0 ? 'wrong owner (uid, gid) should be (0, 0)' : '', (at.mode & 0o777) !== 0o440 ? 'bad permissions, should be mode 0440' : ''].filter(Boolean);
-      if (wrong.length) { ctx.err(wrong.map(text => `${file}: ${text}\n`).join('')); bad = 1; } else if (!has('q')) ctx.out(`${file}: parsed OK\n`);
+      if (wrong.length) { ctx.err(wrong.map(text => `${file === path ? given ?? path : file}: ${text}\n`).join('')); bad = 1; } else if (!has('q')) ctx.out(`${file === path ? given ?? path : file}: parsed OK\n`);
     }
     return bad;
   }
@@ -356,10 +416,10 @@ async function visudo(ctx: Ctx, args: string[]): Promise<number> {
 }
 
 programs({
-  su, newgrp, sudo, sudoedit: sudo, visudo,
+  su, runuser, login, newgrp, sudo, sudoedit: sudo, visudo,
   nologin(ctx) { ctx.out('This account is currently not available.\n'); return 1; },
 });
-sbin('visudo', 'nologin');
+sbin('runuser', 'visudo', 'nologin');
 prepare(m => {
   for (const name of ['su', 'sudo', 'newgrp']) { const node = m.fs.has(`/usr/bin/${name}`); if (node) node.mode = 0o4755; }
   if (m.fs.has('/usr/bin/sudoedit')) { m.fs.unlink('/usr/bin/sudoedit', ROOT); const node = m.put('/usr/bin/sudoedit', '', { mode: 0o4755 }); node.bin = 'sudoedit'; node.size = 277936; }

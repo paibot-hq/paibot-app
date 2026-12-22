@@ -1,5 +1,5 @@
 // What a file is, how large it is and what lies under it: stat, file, du, tree.
-import { bad, options, plain, type Options } from './text-lib.ts';
+import { bad, options, plain, toBytes, type Options } from './text-lib.ts';
 import { below, blockSize, canEnter, canList, child, curly, filePrograms, find, FsError, human, lookup, message, modeString, mounted, names, octal, palette, q, TYPE_BITS, TYPE_NAMES, type Inode } from './files-lib.ts';
 import { disks, space } from './disk-lib.ts';
 import { WORDS } from './files-help.ts';
@@ -8,7 +8,7 @@ import type { Ctx } from '../shell.ts';
 import { globRegex } from '../expand.ts';
 import { escapes } from '../parse.ts';
 import { formatDate, nanoseconds } from '../zone.ts';
-import { byteLength, isRaw, unpack } from '../vfs.ts';
+import { bin, byteLength, isRaw, unpack } from '../vfs.ts';
 
 function stat(ctx: Ctx, args: string[]): number {
   const { m, sh } = ctx, { fs } = m;
@@ -35,8 +35,8 @@ function stat(ctx: Ctx, args: string[]): number {
         const seconds = (ms: number) => precision === undefined ? String(Math.floor(ms / 1000)) : `${Math.floor(ms / 1000)}.${String(nanoseconds(ms)).padStart(9, '0').slice(0, Number(precision) || 9)}`;
         const values: Record<string, () => string | number> = {
           a: () => node.mode.toString(8), A: () => modeString(node), b: () => blocks, B: () => 512, C: () => '?', d: () => device, D: () => hex(device), f: () => hex(TYPE_BITS[node.type] | node.mode), F: () => type,
-          g: () => node.gid, G: () => m.groupName(node.gid), h: () => node.nlink, i: () => node.ino, m: () => dev.point, n: () => path, N: () => `${q(path)}${node.type === 'l' ? ` -> ${q(node.target!)}` : ''}`, o: () => 4096, s: () => size,
-          t: () => hex(node.rdev?.[0] ?? 0), T: () => hex(node.rdev?.[1] ?? 0), u: () => node.uid, U: () => m.userName(node.uid), Hd: () => dev.major, Ld: () => dev.minor, Hr: () => node.rdev?.[0] ?? 0, Lr: () => node.rdev?.[1] ?? 0,
+          g: () => node.gid, G: () => m.group(node.gid)?.name ?? 'UNKNOWN', h: () => node.nlink, i: () => node.ino, m: () => dev.point, n: () => path, N: () => `${q(path)}${node.type === 'l' ? ` -> ${q(node.target!)}` : ''}`, o: () => 4096, s: () => size,
+          t: () => hex(node.rdev?.[0] ?? 0), T: () => hex(node.rdev?.[1] ?? 0), u: () => node.uid, U: () => m.user(node.uid)?.name ?? 'UNKNOWN', Hd: () => dev.major, Ld: () => dev.minor, Hr: () => node.rdev?.[0] ?? 0, Lr: () => node.rdev?.[1] ?? 0,
           w: () => time(born), W: () => seconds(born), x: () => time(node.atime), X: () => seconds(node.atime), y: () => time(node.mtime), Y: () => seconds(node.mtime), z: () => time(node.ctime), Z: () => seconds(node.ctime), '%': () => '%',
         };
         const make = values[c];
@@ -52,7 +52,7 @@ function stat(ctx: Ctx, args: string[]): number {
     const where = m.distro === 'ubuntu' ? `Device: ${dev.major},${dev.minor}` : `Device: ${hex(device)}h/${device}d`;
     const id = (n: number, name: string) => `(${String(n).padStart(5)}/${name.padStart(8)})`;
     ctx.out(`  File: ${path}${node.type === 'l' ? ` -> ${node.target}` : ''}\n  Size: ${pad(size, 10)}\tBlocks: ${pad(blocks, 10)} IO Block: ${pad(4096, 6)} ${type}\n${where}\tInode: ${pad(node.ino, 11)} Links: ${node.rdev ? `${pad(node.nlink, 5)} Device type: ${node.rdev.map(hex).join(',')}` : node.nlink}\n`
-      + `Access: (${octal(node.mode)}/${modeString(node)})  Uid: ${id(node.uid, m.userName(node.uid))}   Gid: ${id(node.gid, m.groupName(node.gid))}\n${m.distro === 'rhel' ? 'Context: unconfined_u:object_r:user_home_t:s0\n' : ''}`
+      + `Access: (${octal(node.mode)}/${modeString(node)})  Uid: ${id(node.uid, m.user(node.uid)?.name ?? 'UNKNOWN')}   Gid: ${id(node.gid, m.group(node.gid)?.name ?? 'UNKNOWN')}\n${m.distro === 'rhel' ? 'Context: unconfined_u:object_r:user_home_t:s0\n' : ''}`
       + `Access: ${time(node.atime)}\nModify: ${time(node.mtime)}\nChange: ${time(node.ctime)}\n Birth: ${time(born)}\n`);
   }
   return status;
@@ -82,8 +82,18 @@ function buildId(name: string): string {
   while (out.length < 40) { seed = (seed * 48271) % 2147483647; out += (seed % 65536).toString(16).padStart(4, '0'); }
   return out;
 }
+// What is not UTF-8: a picture, UTF-16, or text in an older code, which is only told by the bytes it has.
+function undecoded(text: string, binary: (text: string, mime: string) => Kind): Kind | { encoding: string; charset: string; data: string } {
+  const data = bin(text), at = (i: number) => data.charCodeAt(i), big = (i: number, n: number) => { let v = 0; for (let k = 0; k < n; k++) v = v * 256 + (at(i + k) || 0); return v; };
+  if (data.startsWith('\u0089PNG\r\n\u001a\n')) return binary(data.slice(12, 16) !== 'IHDR' ? 'PNG image data' : `PNG image data, ${big(16, 4)} x ${big(20, 4)}, ${at(24)}-bit${{ 0: ' grayscale', 2: '/color RGB', 3: ' colormap', 4: ' gray+alpha', 6: '/color RGBA' }[at(25)] ?? ''}, ${at(28) ? 'interlaced' : 'non-interlaced'}`, 'image/png');
+  if (data.startsWith('\u00ff\u00d8\u00ff')) return binary(`JPEG image data${data.slice(6, 10) === 'JFIF' ? `, JFIF standard ${at(11)}.${String(at(12)).padStart(2, '0')}` : ''}`, 'image/jpeg');
+  const wide = data.startsWith('\u00ff\u00fe') ? 'le' : data.startsWith('\u00fe\u00ff') ? 'be' : '';
+  if (wide && data.length % 2 === 0) return { encoding: `Unicode text, UTF-16, ${wide === 'le' ? 'little' : 'big'}-endian text`, charset: `utf-16${wide}`, data: new TextDecoder(`utf-16${wide}`).decode(toBytes(text)) };
+  return /[\u0080-\u0084\u0086-\u009f]/.test(data) ? { encoding: 'Non-ISO extended-ASCII text', charset: 'unknown-8bit', data } : { encoding: 'ISO-8859 text', charset: 'iso-8859-1', data };
+}
 export function identify(ctx: Ctx, data: string, node: Inode | null, name: string, inside = false): Kind {
   const binary = (text: string, mime: string): Kind => ({ text, mime, charset: 'binary' });
+  if (/^GIF8[79]a/.test(data)) { const head = bin(data.slice(0, 16)), at = (i: number) => head.charCodeAt(i); return binary(`GIF image data, version ${data.slice(3, 6)}, ${at(6) + 256 * at(7)} x ${at(8) + 256 * at(9)}`, 'image/gif'); }
   if (node?.bin || data.startsWith('\u007fELF')) return binary(ELF(buildId(node?.bin ?? name)), 'application/x-pie-executable');
   if (data === '') return binary('empty', 'inode/x-empty');
   const packed = unpack(data);
@@ -99,12 +109,11 @@ export function identify(ctx: Ctx, data: string, node: Inode | null, name: strin
     return binary(`${packed.format} archive data`, 'application/octet-stream');
   }
   if (data.startsWith('TZif')) return binary('timezone data (fat), version 2', 'application/tzif');
-  if (isRaw(data) || /[\u0000-\u0006\u000e-\u001a\u001c-\u001f\u007f]/.test(data)) {
-    if (isRaw(data) && !/[\u0000-\u0006\u000e-\u001a\u001c-\u001f\u007f-\u009f]/.test(data)) return { text: 'ISO-8859 text', mime: 'text/plain', charset: 'iso-8859-1' };
-    if (data.startsWith('\u0089PNG')) return binary('PNG image data', 'image/png');
-    return binary('data', 'application/octet-stream');
-  }
-  const ascii = !/[^\u0000-\u007f]/.test(data), encoding = ascii ? 'ASCII text' : 'Unicode text, UTF-8 text', charset = ascii ? 'us-ascii' : 'utf-8';
+  const read = isRaw(data) ? undecoded(data, binary) : { encoding: !/[^\u0000-\u007f]/.test(data) ? 'ASCII text' : data.startsWith('\ufeff') ? 'Unicode text, UTF-8 (with BOM) text' : 'Unicode text, UTF-8 text', charset: /[^\u0000-\u007f]/.test(data) ? 'utf-8' : 'us-ascii', data };
+  if ('mime' in read) return read;
+  const { encoding, charset } = read;
+  data = read.data;
+  if (/[\u0000-\u0006\u000e-\u001a\u001c-\u001f\u007f]/.test(data)) return binary('data', 'application/octet-stream');
   const lines = data.split('\n'), longest = lines.reduce((n, line) => Math.max(n, line.length), 0);
   const crlf = (data.match(/\r\n/g) ?? []).length, lf = (data.match(/\n/g) ?? []).length - crlf;
   let tail = '';

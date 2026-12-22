@@ -3,7 +3,7 @@
 // family (./commands/*, `prepare`), so that this file holds only the common ground.
 import { Machine, World } from './machine.ts';
 import { PROGRAMS, Shell, type Host } from './shell.ts';
-import { ROOT } from './vfs.ts';
+import { normalize, ROOT } from './vfs.ts';
 
 export type Distro = 'ubuntu' | 'rhel';
 // Each family's files and state for a new machine, in the order the families are loaded.
@@ -78,6 +78,8 @@ case $- in
       *) return;;
 esac
 
+HISTCONTROL=ignoreboth
+shopt -s histappend
 HISTSIZE=1000
 HISTFILESIZE=2000
 
@@ -168,9 +170,10 @@ fi
   // A program's file: what runs it, and a size that only looks right.
   let size = 14000;
   const install = (name: string, path: string, mode = 0o755) => { const node = m.put(path, '', { mode }); node.bin = name; node.size = (size = (size * 7919 + 104729) % 180000) + 14472; };
-  for (const name of [...PROGRAMS.keys()].sort()) if (!ONLY.has(name) || ONLY.get(name) === distro) install(name, `/usr/${SBIN.has(name) ? 'sbin' : 'bin'}/${name}`);
+  for (const name of [...PROGRAMS.keys()].sort()) if (name !== 'sh' && (!ONLY.has(name) || ONLY.get(name) === distro)) install(name, `/usr/${SBIN.has(name) ? 'sbin' : 'bin'}/${name}`);
   if (fs.has('/usr/bin/bash')) fs.has('/usr/bin/bash')!.size = 1446024;
-  if (distro === 'rhel' && fs.has('/usr/bin/bash') && !fs.has('/usr/bin/sh')) fs.symlink('bash', '/usr/bin/sh', ROOT);
+  // sh is a link: to dash on Ubuntu, to bash on AlmaLinux.
+  if (!fs.has('/usr/bin/sh')) fs.symlink(distro === 'ubuntu' ? 'dash' : 'bash', '/usr/bin/sh', ROOT);
   for (const fn of [...PREPARE, ...LAST]) fn(m);
   world.clock = real;
   world.machines.push(m);
@@ -190,21 +193,31 @@ export async function openShell(m: Machine, host: Host, userName: string, { logi
   if (!user) throw new Error(`no user ${userName}`);
   const sh = new Shell(m, host, user);
   sh.process = m.spawn({ pid: sh.pid, args: login ? '-bash' : 'bash', comm: 'bash', uid: user.uid, tty: sh.tty, stat: 'Ss', rss: 5300, vsz: 8700 });
-  sh.process.look = () => sh.holding();
+  sh.adopt(sh.process);
   if (cwd) { sh.cwd = cwd; sh.set('PWD', cwd, true); }
   sh.interactive = true; sh.login = login;
+  if (login) sh.name = '-bash';
+  // A login at a terminal or over ssh, not in a window.
+  sh.set('XDG_SESSION_TYPE', 'tty', true);
   await startup(sh);
   return sh;
 }
 // A login shell reads /etc/profile and the first of three files at home; another interactive one reads the system's bashrc and ~/.bashrc.
-export async function startup(sh: Shell) {
+// `rcfile`: what is read in place of ~/.bashrc and the system's.
+export async function startup(sh: Shell, rcfile = '') {
   const { m } = sh;
   const home = sh.get('HOME') ?? '/';
-  if (!sh.get('PS1')) sh.set('PS1', '\\s-\\v\\$ ');
+  if (sh.interactive) {
+    if (!sh.get('PS1')) sh.set('PS1', '\\s-\\v\\$ ');
+    if (sh.get('HISTFILE') === undefined) { sh.set('HISTFILE', `${home}/.bash_history`); sh.set('HISTFILESIZE', '500'); sh.set('HISTSIZE', '500'); }
+  }
   const read = async (path: string) => { const node = m.fs.has(path, sh.cred); if (node?.type === 'f' && m.fs.can(node, 4, sh.cred)) await sh.invoke(['source', path]); };
   if (sh.login) {
     await read('/etc/profile');
     for (const name of ['.bash_profile', '.bash_login', '.profile']) if (m.fs.has(`${home}/${name}`, sh.cred)) { await read(`${home}/${name}`); break; }
-  } else { await read(m.distro === 'ubuntu' ? '/etc/bash.bashrc' : '/etc/bashrc'); await read(`${home}/.bashrc`); }
+  } else if (rcfile) await read(normalize(rcfile, sh.cwd));
+  else { await read(m.distro === 'ubuntu' ? '/etc/bash.bashrc' : '/etc/bashrc'); await read(`${home}/.bashrc`); }
   sh.status = 0; sh.line = 0;
+  const file = sh.interactive && !sh.history.length ? sh.get('HISTFILE') : undefined, node = file ? m.fs.has(file, sh.cred) : null;
+  if (node?.type === 'f' && m.fs.can(node, 4, sh.cred)) { sh.history = m.fs.text(node).split('\n').filter(Boolean); sh.trimHistory(); sh.historySaved = sh.history.length; }
 }

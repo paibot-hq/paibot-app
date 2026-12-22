@@ -30,6 +30,8 @@ test('hwclock copies the two clocks onto each other', async () => {
 
 test('chronyd follows the server it is given', async () => {
   const { run } = await open({ machine: 'server01' });
+  assert.match(await run('chronyc sources'), /^\^\* ntp\.example\.lan /m);
+  await run("sed -i '/^server/d' /etc/chrony.conf; systemctl restart chronyd; sleep 20");
   assert.equal((await run('chronyc -n sources')).split('\n').length, 3);
   await run("echo 'server 192.168.1.1 iburst' >> /etc/chrony.conf; systemctl restart chronyd; sleep 20");
   assert.match(await run('chronyc -n sources'), /^\^\* 192\.168\.1\.1 /m);

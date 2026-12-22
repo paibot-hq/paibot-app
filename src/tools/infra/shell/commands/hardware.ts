@@ -2,11 +2,12 @@
 // /sys that say the same. The numbers are in ../hardware.ts.
 import { CPU, cpuSeconds, load, MEM_INSTALLED, meminfo, uptimeSeconds } from '../hardware.ts';
 import type { Machine, Process } from '../machine.ts';
-import { log, net, ON_BOOT } from '../state.ts';
+import { log, net, ON_BOOT, type Link } from '../state.ts';
 import { programs, Usage, type Ctx } from '../shell.ts';
 import { FsError, ROOT, type Inode } from '../vfs.ts';
 import { KERNEL, prepare, sbin } from '../world.ts';
-import { blockAt, blocks, contentOf, disks, isRoot, options, partUuid, table, type Block } from './disk-lib.ts';
+import { blockAt, blocks, contentOf, idSerial, disks, isRoot, options, partUuid, table, type Block } from './disk-lib.ts';
+import { dummyLink, setLink } from './net-lib.ts';
 import { fsVersion } from './disk-mkfs.ts';
 import { swapTable } from './disk-mount.ts';
 import { ask } from './disk-part.ts';
@@ -175,7 +176,8 @@ const known = (m: Machine, name: string) => MODULES(!ubuntu(m)).find(entry => en
 const FIRST = (m: Machine) => ubuntu(m) ? ['qemu_fw_cfg', 'binfmt_misc', 'nls_iso8859_1', 'bochs', 'drm_vram_helper', 'drm_ttm_helper', 'ttm', 'i2c_piix4', 'input_leds', 'joydev', 'mac_hid', 'serio_raw', 'dm_multipath', 'efi_pstore', 'nfnetlink', 'ip_tables', 'x_tables', 'autofs4', 'btrfs', 'raid6_pq', 'xor', 'libcrc32c', 'hid_generic', 'usbhid', 'hid', 'xhci_pci', 'xhci_pci_renesas', 'psmouse', 'e1000', 'virtio_scsi', 'pata_acpi']
   : ['nf_tables', 'nfnetlink', 'vfat', 'fat', 'qemu_fw_cfg', 'joydev', 'pcspkr', 'i2c_i801', 'i2c_smbus', 'lpc_ich', 'xfs', 'libcrc32c', 'sr_mod', 'cdrom', 'virtio_gpu', 'ahci', 'libahci', 'e1000', 'serio_raw', 'virtio_scsi', 'dm_mod', 'fuse'];
 // The modules now loaded, the newest first. Kept as names; a file system's module comes in when one is mounted.
-const loaded = (m: Machine) => m.part('modules', () => ({ names: FIRST(m) }));
+// `cards`: network cards whose driver was taken out.
+const loaded = (m: Machine): { names: string[]; cards?: Link[] } => m.part('modules', () => ({ names: FIRST(m) }));
 // Users other than modules.
 const HELD: Record<string, number> = { binfmt_misc: 1, nls_iso8859_1: 1, autofs4: 2, nfnetlink: 2, fuse: 1, dm_mod: 9, nf_tables: 189 };
 export interface Loaded { name: string; size: number; used: number; by: string[] }
@@ -197,7 +199,7 @@ function insert(m: Machine, name: string): string[] {
   m.fs.mkdirp(`/sys/module/${module.name}`);
   return [...before, module.name];
 }
-function drop(m: Machine, name: string) { const part = loaded(m); part.names = part.names.filter(other => other !== name); try { m.fs.rmdir(`/sys/module/${name}`, ROOT); } catch { /* it was not listed */ } }
+function drop(m: Machine, name: string) { const part = loaded(m); without(m, name); part.names = part.names.filter(other => other !== name); try { m.fs.rmdir(`/sys/module/${name}`, ROOT); } catch { /* it was not listed */ } }
 const koPath = (m: Machine, module: Kmod) => `/lib/modules/${KERNEL[m.distro]}/kernel/${module.path}.ko.${ubuntu(m) ? 'zst' : 'xz'}`;
 const lsmod = (ctx: Ctx, args: string[]) => {
   if (args.length) { ctx.err(`Usage: ${ctx.name}\n`); return 1; }
@@ -219,10 +221,11 @@ function modinfo(ctx: Ctx, args: string[]): number {
   }
   return status;
 }
+const kept = (m: Machine, name: string) => blacklisted(m, name) || /false$/.test(setting(m, 'install', name).at(-1)?.join(' ') ?? '');
 const IN_USE = (entry: Loaded) => entry.used > 0;
-function modprobe(ctx: Ctx, args: string[]): number {
-  const { m } = ctx, opts = options(ctx, args, 'rvnqacDf', { remove: 'r', verbose: 'v', 'dry-run': 'n', show: 'n', quiet: 'q', all: 'a', showconfig: 'c', 'show-depends': 'D', force: 'f' }), [name] = opts.rest;
-  if (opts.has('c')) { ctx.out(configLines(m).map(line => `${line}\n`).join('')); return 0; }
+async function modprobe(ctx: Ctx, args: string[]): Promise<number> {
+  const { m } = ctx, opts = options(ctx, args, 'rvnqacDfib', { 'ignore-install': 'i', 'ignore-remove': 'i', 'use-blacklist': 'b', remove: 'r', verbose: 'v', 'dry-run': 'n', show: 'n', quiet: 'q', all: 'a', showconfig: 'c', 'show-depends': 'D', force: 'f' }), [name] = opts.rest;
+  if (opts.has('c')) { ctx.out(`${['blacklist', 'install', 'remove', 'alias', 'options', 'softdep'].flatMap(kind => setting(m, kind)).map(line => `${line.join(' ')}\n`).join('')}\n# End of configuration files. Dumping indexes now:\n\n`); return 0; }
   if (!name) { ctx.err('modprobe: ERROR: missing parameters. See -h.\n'); return 1; }
   let status = 0;
   for (const word of opts.has('a') || opts.has('r') ? opts.rest : [name]) {
@@ -234,26 +237,56 @@ function modprobe(ctx: Ctx, args: string[]): number {
       const entry = modules(m).find(other => other.name === module.name);
       if (!entry) continue;
       if (IN_USE(entry)) { ctx.err(`modprobe: FATAL: Module ${module.name} is in use.\n`); status = 1; continue; }
-      if (!isRoot(ctx)) { ctx.err(`modprobe: ERROR: ../libkmod/libkmod-module.c:856 kmod_module_remove_module() could not remove '${module.name}': Operation not permitted\nmodprobe: ERROR: could not remove '${module.name}': Operation not permitted\n`); status = 1; continue; }
+      if (!isRoot(ctx)) { ctx.err(`modprobe: ERROR: ${ubuntu(m) ? '../libkmod/libkmod-module.c:856' : 'libkmod/libkmod-module.c:799'} kmod_module_remove_module() could not remove '${module.name}': Operation not permitted\nmodprobe: ERROR: could not remove '${module.name}': Operation not permitted\n`); status = 1; continue; }
       // With it go those it needed that nothing else uses.
       const remove = (entry_: string) => { if (opts.has('v')) ctx.out(`rmmod ${entry_}\n`); if (dry) return; drop(m, entry_); for (const dep of known(m, entry_)!.deps) { const other = modules(m).find(one => one.name === dep); if (other && !IN_USE(other)) remove(dep); } };
       remove(module.name);
       continue;
     }
+    if (opts.has('b') && blacklisted(m, module.name)) continue;
+    const command = opts.has('i') ? undefined : setting(m, 'install', module.name).at(-1)?.slice(2).join(' ');
+    if (command && !module.builtin && !loaded(m).names.includes(module.name)) {
+      if (opts.has('v')) ctx.out(`install ${command} \n`);
+      const code = dry ? 0 : /^\S*\bfalse$/.test(command) ? 1 : /^\S*\btrue$/.test(command) ? 0 : await ctx.sh.invoke(['sh', '-c', command], { functions: false, builtin: false });
+      if (code) { ctx.err(`modprobe: ERROR: ${ubuntu(m) ? '../libkmod/libkmod-module.c:1084' : 'libkmod/libkmod-module.c:990'} command_do() Error running install command '${command}' for module ${module.name}: retcode ${code}\nmodprobe: ERROR: could not insert '${module.name}': Invalid argument\n`); status = 1; }
+      continue;
+    }
     if (module.builtin || loaded(m).names.includes(module.name)) continue;
-    const order = (mod: Kmod): Kmod[] => [...mod.deps.map(dep => known(m, dep)!).filter(dep => !loaded(m).names.includes(dep.name)).flatMap(order), mod], extra = opts.has('a') ? '' : opts.rest.slice(1).join(' ');
-    if (opts.has('v')) ctx.out([...new Set(order(module))].map(entry => `insmod ${koPath(m, entry)} ${entry === module ? extra : ''}\n`).join(''));
+    const order = (mod: Kmod): Kmod[] => [...mod.deps.map(dep => known(m, dep)!).filter(dep => !loaded(m).names.includes(dep.name)).flatMap(order), mod], extra = [...setting(m, 'options', module.name).map(line => line.slice(2).join(' ')), ...opts.has('a') ? [] : opts.rest.slice(1)].join(' ');
+    if (opts.has('v')) ctx.out([...new Set(order(module))].map(entry => `insmod ${koPath(m, entry)} ${entry === module ? extra : setting(m, 'options', entry.name).map(line => line.slice(2).join(' ')).join(' ')}\n`).join(''));
     if (dry) continue;
     if (!isRoot(ctx)) { ctx.err(`modprobe: ERROR: could not insert '${module.name}': Operation not permitted\n`); status = 1; continue; }
     if (module.name === 'kvm_intel') { ctx.err(`modprobe: ERROR: could not insert '${module.name}': Operation not supported\n`); status = 1; continue; }
     insert(m, module.name);
-    effects(m, module.name);
+    effects(m, module.name, extra);
   }
   return status;
 }
 // What loading some modules changes elsewhere.
-function effects(m: Machine, name: string) { if (name === 'dummy' && !net(m).links.some(link => link.name === 'dummy0') ) log(m, 'kernel', 'dummy: module loaded', { facility: 'kern' }); }
-const configLines = (m: Machine) => { const dir = m.fs.has('/etc/modprobe.d'); return dir ? m.fs.list(dir).filter(name => name.endsWith('.conf')).flatMap(name => m.text(`/etc/modprobe.d/${name}`).split('\n')).filter(line => line.trim() && !line.trim().startsWith('#')) : []; };
+function effects(m: Machine, name: string, extra: string) {
+  // How many cards it makes of itself: one, unless told (systemd's own settings say none).
+  if (name === 'dummy') for (let n = 0, count = Number([...extra.matchAll(/\bnumdummies=(\d+)/g)].at(-1)?.[1] ?? 1); n < count; n++) if (!net(m).links.some(link => link.name === `dummy${n}`)) net(m).links.push(dummyLink(m, `dummy${n}`));
+  const part = loaded(m);
+  if (name === 'e1000') for (const link of part.cards?.splice(0) ?? []) {
+    net(m).links.push(link);
+    log(m, 'kernel', `e1000 0000:${pci(m).find(device => device.driver === 'e1000')!.at} ${link.name}: renamed from eth0`, { facility: 'kern' });
+    setLink(m, link, true);
+  }
+}
+// And what goes with one that is taken out.
+function without(m: Machine, name: string) {
+  const state = net(m), mine = state.links.filter(link => name === 'dummy' ? link.type === 'dummy' : name === 'e1000' && link.type === 'ethernet');
+  for (const link of mine) { setLink(m, link, false); link.addresses = []; }
+  state.links = state.links.filter(link => !mine.includes(link));
+  if (name === 'e1000') (loaded(m).cards ??= []).push(...mine);
+}
+// The lines of modprobe's settings that begin with a word, for a module or for all: of /usr/lib and /etc together, by the files' names.
+function setting(m: Machine, kind: string, name?: string): string[][] {
+  const same = (text: string) => text.replace(/-/g, '_');
+  return configLines(m).map(line => line.trim().split(/\s+/)).filter(([word, of]) => word === kind && of && (name === undefined || same(of) === name)).map(([word, of, ...rest]) => [word, same(of), ...rest]);
+}
+const blacklisted = (m: Machine, name: string) => setting(m, 'blacklist', name).length > 0;
+const configLines = (m: Machine) => { const files = new Map<string, string>(); for (const at of ['/usr/lib/modprobe.d', '/run/modprobe.d', '/etc/modprobe.d']) { const dir = m.fs.has(at); if (dir?.type === 'd') for (const name of m.fs.list(dir)) if (name.endsWith('.conf')) files.set(name, `${at}/${name}`); } return [...files].sort(([a], [b]) => a < b ? -1 : 1).flatMap(([, path]) => m.text(path).replace(/\\\n/g, '').split('\n')).filter(line => line.trim() && !line.trim().startsWith('#')); };
 function insmod(ctx: Ctx, args: string[]): number {
   const { m, sh } = ctx, [path] = args;
   if (!path) { ctx.err('insmod: ERROR: missing filename.\n'); return 1; }
@@ -264,7 +297,7 @@ function insmod(ctx: Ctx, args: string[]): number {
   if (!isRoot(ctx)) { ctx.err(`insmod: ERROR: could not insert module ${path}: Operation not permitted\n`); return 1; }
   if (loaded(m).names.includes(module.name)) { ctx.err(`insmod: ERROR: could not insert module ${path}: File exists\n`); return 1; }
   if (module.deps.some(dep => !loaded(m).names.includes(dep) && !known(m, dep)?.builtin)) { ctx.err(`insmod: ERROR: could not insert module ${path}: Unknown symbol in module\n`); return 1; }
-  insert(m, module.name); effects(m, module.name);
+  insert(m, module.name); effects(m, module.name, args.slice(1).join(' '));
   return 0;
 }
 function rmmod(ctx: Ctx, args: string[]): number {
@@ -277,7 +310,7 @@ function rmmod(ctx: Ctx, args: string[]): number {
     if (!entry) { ctx.err(`rmmod: ERROR: Module ${name} is not currently loaded\n`); status = 1; continue; }
     if (entry.by.length) { ctx.err(`rmmod: ERROR: Module ${name} is in use by: ${entry.by.join(' ')}\n`); status = 1; continue; }
     if (IN_USE(entry)) { ctx.err(`rmmod: ERROR: Module ${name} is in use\n`); status = 1; continue; }
-    if (!isRoot(ctx)) { ctx.err(`rmmod: ERROR: ../libkmod/libkmod-module.c:856 kmod_module_remove_module() could not remove '${name}': Operation not permitted\nrmmod: ERROR: could not remove module ${name}: Operation not permitted\n`); status = 1; continue; }
+    if (!isRoot(ctx)) { ctx.err(`rmmod: ERROR: ${ubuntu(m) ? '../libkmod/libkmod-module.c:856' : 'libkmod/libkmod-module.c:799'} kmod_module_remove_module() could not remove '${name}': Operation not permitted\nrmmod: ERROR: could not remove module ${name}: Operation not permitted\n`); status = 1; continue; }
     if (opts.has('v')) ctx.out(`rmmod ${name}\n`);
     drop(m, name);
   }
@@ -322,6 +355,7 @@ export function setKey(m: Machine, path: string, value: string): 'ok' | 'none' |
   if (numeric(old) && !numeric(value)) return 'invalid';
   node.data = `${value.replace(/\s+/g, old.includes('\t') ? '\t' : ' ')}\n`; node.mtime = m.now();
   // The two names of one setting.
+  if (path === 'fs/protected_regular') m.fs.guard = Number(value) || 0;
   for (const [a, b] of [['net/ipv4/ip_forward', 'net/ipv4/conf/all/forwarding'], ['net/ipv4/conf/all/forwarding', 'net/ipv4/ip_forward']]) if (path === a) { const twin = m.fs.has(`${SYS}/${b}`); if (twin) twin.data = node.data; }
   return 'ok';
 }
@@ -442,7 +476,7 @@ function dmidecode(ctx: Ctx, args: string[]): number {
 
 // udevadm
 function properties(m: Machine, block: Block): [string, string][] {
-  const content = contentOf(m, block), t = block.disk?.table, id = block.disk ? `0QEMU_QEMU_HARDDISK_${block.disk.serial}` : '', links = linksOf(m, block);
+  const content = contentOf(m, block), t = block.disk?.table, id = block.disk ? idSerial(block.disk) : '', links = linksOf(m, block);
   return [['DEVPATH', sysPath(m, block)], ['DEVNAME', `/dev/${block.name}`], ['DEVTYPE', block.kind === 'part' ? 'partition' : 'disk'], ...block.part ? [['PARTN', String(block.part.n)]] as [string, string][] : [], ['MAJOR', String(block.major)], ['MINOR', String(block.minor)], ['SUBSYSTEM', 'block'], ['USEC_INITIALIZED', '1498273'],
     ...block.disk ? [['ID_SERIAL', id], ['ID_VENDOR', block.disk.vendor], ['ID_MODEL', block.disk.model.replace(/ /g, '_')], ['ID_BUS', block.disk.usb ? 'usb' : block.disk.rom ? 'ata' : 'scsi']] as [string, string][] : [], ...t ? [['ID_PART_TABLE_TYPE', t.kind]] as [string, string][] : [],
     ...content ? [...content.label ? [['ID_FS_LABEL', content.label]] : [], ['ID_FS_UUID', content.uuid], ['ID_FS_VERSION', fsVersion(content)], ['ID_FS_TYPE', content.type], ['ID_FS_USAGE', content.type === 'swap' ? 'other' : content.type === 'LVM2_member' ? 'raid' : 'filesystem']] as [string, string][] : [],
@@ -455,18 +489,45 @@ function linksOf(m: Machine, block: Block): string[] {
   if (block.volume) out.push(`mapper/${block.path.slice(12)}`, `${block.group!.name}/${block.volume.name}`);
   return out;
 }
+// `udevadm info -a`: what rules can match, of the device and then of each it hangs on. Only the attributes most used.
+function walk(m: Machine, block: Block): string {
+  const path = sysPath(m, block), { disk } = block, entry = (at: string, s: string, names: [string, string, string], attributes: [string, string][]) => `  looking at ${s ? 'parent ' : ''}device '${at}':\n    KERNEL${s}=="${names[0]}"\n    SUBSYSTEM${s}=="${names[1]}"\n    DRIVER${s}=="${names[2]}"\n${attributes.map(([key, value]) => `    ATTR${s}{${key}}=="${value}"\n`).join('')}\n`;
+  const whole = (bytes: number): [string, string][] => [['alignment_offset', '0'], ['capability', '0'], ['discard_alignment', '0'], ['diskseq', String((block.minor >> 4) + 1)], ['hidden', '0'], ['queue/logical_block_size', '512'], ['queue/rotational', disk && !disk.rom ? '1' : '0'], ['queue/scheduler', disk ? '[none] mq-deadline' : 'none'], ['range', '16'], ['removable', disk?.usb || disk?.rom ? '1' : '0'], ['ro', disk?.rom ? '1' : '0'], ['size', String(bytes / 512)]];
+  const list = [entry(path, '', [block.name, 'block', ''], !block.part ? whole(block.bytes) : [['alignment_offset', '0'], ['discard_alignment', '0'], ['partition', String(block.part.n)], ['ro', '0'], ['size', String(block.bytes / 512)], ['start', String(block.part.start)]])];
+  if (disk) {
+    let at = path;
+    const up = () => { at = at.slice(0, at.lastIndexOf('/')); return at.slice(at.lastIndexOf('/') + 1); };
+    const parent = (subsystem: string, driver: string, attributes: [string, string][] = []) => { const name = up(); list.push(entry(at, 'S', [name, subsystem, driver], attributes)); };
+    if (block.part) parent('block', '', whole(disk.bytes));
+    up();
+    parent('scsi', disk.rom ? 'sr' : 'sd', [['device_blocked', '0'], ['model', (disk.rom ? disk.model : 'QEMU HARDDISK').padEnd(16)], ['queue_depth', disk.usb || disk.rom ? '1' : '128'], ['rev', '2.5+'], ['scsi_level', '6'], ['state', 'running'], ['timeout', '30'], ['type', disk.rom ? '5' : '0'], ['vendor', disk.vendor.padEnd(8)]]);
+    parent('scsi', ''); parent('scsi', '');
+    if (disk.usb) {
+      parent('usb', 'usb-storage', [['authorized', '1'], ['bInterfaceClass', '08'], ['bInterfaceNumber', '00'], ['bInterfaceProtocol', '50'], ['bInterfaceSubClass', '06'], ['bNumEndpoints', '02']]);
+      parent('usb', 'usb', [['authorized', '1'], ['bDeviceClass', '00'], ['bcdDevice', '0000'], ['busnum', '1'], ['devnum', '3'], ['idProduct', '0001'], ['idVendor', '46f4'], ['manufacturer', 'QEMU'], ['maxchild', '0'], ['product', 'QEMU USB HARDDRIVE'], ['serial', disk.serial], ['speed', '480'], ['version', ' 2.00']]);
+      parent('usb', 'usb', [['idProduct', '0002'], ['idVendor', '1d6b'], ['manufacturer', `Linux ${KERNEL[m.distro]} xhci-hcd`], ['product', 'xHCI Host Controller'], ['speed', '480']]);
+    } else if (disk.rom) parent('', ''); else parent('virtio', 'virtio_scsi', [['device', '0x0008'], ['status', '0x0000000f'], ['vendor', '0x1af4']]);
+    for (let slot = up(); slot; slot = up()) {
+      const device = pci(m).find(one => slot === `0000:${one.at}`);
+      if (!device && !slot.startsWith('pci')) break;
+      list.push(entry(at, 'S', [slot, device ? 'pci' : '', device?.driver ?? ''], device ? [['class', `0x${device.code}00`], ['device', `0x${device.id.slice(5)}`], ['enable', '1'], ['vendor', `0x${device.id.slice(0, 4)}`]] : []));
+    }
+  }
+  return `\nUdevadm info starts with the device specified by the devpath and then\nwalks up the chain of parent devices. It prints for every device\nfound, all possible attributes in the udev rules key format.\nA rule to match, can be composed by the attributes of the device\nand the attributes from one single parent device.\n\n${list.join('')}`;
+}
 async function udevadm(ctx: Ctx, args: string[]): Promise<number> {
   const { m } = ctx, [verb, ...rest] = args;
   if (!verb) { ctx.err('udevadm: missing or unknown command\n'); return 1; }
   if (verb === '--version' || verb === 'version') { ctx.out(ubuntu(m) ? '255\n' : '252\n'); return 0; }
   if (verb === 'info') {
     const opts = options(ctx, rest, 'q:n:p:axe', { query: 'q', name: 'n', path: 'p', 'attribute-walk': 'a', 'export-db': 'e' }), given = opts.get('n') ?? opts.get('p') ?? opts.rest[0];
-    if (opts.has('a') || opts.has('e')) throw new Usage(`udevadm: ${opts.has('a') ? '-a' : '-e'}: このオプションは練習用の環境では使えません\n`, 2);
+    if (opts.has('e')) throw new Usage(`udevadm: -e: このオプションは練習用の環境では使えません\n`, 2);
     if (!given) { ctx.err('A device name or path is required\n'); return 22; }
     const path = given.startsWith('/') ? given : `/dev/${given}`;
     let block: Block | null = null;
     try { block = path.startsWith('/sys/') ? blocks(m).find(entry => entry.name === path.replace(/\/+$/, '').split('/').pop()) ?? null : blockAt(m, path, ctx.sh); } catch (error) { if (!(error instanceof FsError)) throw error; }
     if (!block) { ctx.err(m.fs.has(path) ? `${path}: この環境で調べられるのは、ディスクとその区画だけです\n` : `Unknown device "${given}": No such device\n`); return m.fs.has(path) ? 2 : 1; }
+    if (opts.has('a')) { ctx.out(walk(m, block)); return 0; }
     const all = properties(m, block), links = linksOf(m, block), query = opts.get('q') ?? 'all';
     if (query === 'path') ctx.out(`${sysPath(m, block)}\n`); else if (query === 'name') ctx.out(`${block.name}\n`); else if (query === 'symlink') ctx.out(`${links.join(' ')}\n`); else if (query === 'property') ctx.out(all.map(([k, v]) => `${k}=${v}\n`).join(''));
     else if (query === 'all') ctx.out(`P: ${sysPath(m, block)}\n${ubuntu(m) ? `M: ${block.name}\nR: ${/\d*$/.exec(block.name)![0] || '0'}\nU: block\nT: ${block.kind === 'part' ? 'partition' : 'disk'}\nD: b ${block.major}:${block.minor}\n` : ''}N: ${block.name}\nL: 0\n${links.map(link => `S: ${link}\n`).join('')}${all.map(([k, v]) => `E: ${k}=${v}\n`).join('')}\n`);
@@ -575,7 +636,11 @@ prepare(m => {
   m.put(`/lib/modules/${version}/modules.dep`, depends(m));
   m.put(`/lib/modules/${version}/modules.builtin`, MODULES(!ubuntu(m)).filter(module => module.builtin).map(module => `kernel/${module.path}.ko\n`).join(''));
   fs.mkdirp('/etc/modules-load.d'); fs.mkdirp('/etc/sysctl.d'); fs.mkdirp('/usr/lib/sysctl.d'); fs.mkdirp('/etc/udev/rules.d');
-  m.put('/etc/modprobe.d/blacklist.conf', '# This file lists those modules which we don\'t want to be loaded by\n# alias expansion, usually so some other driver will be loaded for the\n# device instead.\n# （練習用に短くしてあります）\n\n# ugly and loud noise, getting on everyone\'s nerves; this should be done by a\n# nice pulseaudio bing (Ubuntu: #77010)\nblacklist pcspkr\n');
+  m.put('/usr/lib/udev/rules.d/60-persistent-storage.rules', '# （練習用に短くしてあります）\n# persistent storage links: /dev/disk/{by-id,by-uuid,by-label,by-path}\n# scheme based on "Linux persistent device names", 2004, Hannes Reinecke <hare@suse.de>\n\nENV{ID_FS_USAGE}=="filesystem|other|crypto", ENV{ID_FS_UUID_ENC}=="?*", SYMLINK+="disk/by-uuid/$env{ID_FS_UUID_ENC}"\nENV{ID_FS_USAGE}=="filesystem|other", ENV{ID_FS_LABEL_ENC}=="?*", SYMLINK+="disk/by-label/$env{ID_FS_LABEL_ENC}"\n');
+  m.put('/usr/lib/udev/rules.d/99-systemd.rules', '# （練習用に短くしてあります）\nSUBSYSTEM=="block", TAG+="systemd"\nSUBSYSTEM=="net", KERNEL!="lo", TAG+="systemd", ENV{SYSTEMD_ALIAS}+="/sys/subsystem/net/devices/$name"\n');
+  fs.mkdirp('/etc/modprobe.d');
+  m.put('/usr/lib/modprobe.d/systemd.conf', '# （練習用に短くしてあります）\n# When bonding module is loaded, it creates bond0 by default due to max_bonds\n# option default value 1. This interferes with the network configuration\n# management / networkd. Therefore disable bond0 creation.\n\noptions bonding max_bonds=0\n\n# Do the same for dummy0.\n\noptions dummy numdummies=0\n');
+  if (ubuntu(m)) m.put('/etc/modprobe.d/blacklist.conf', '# This file lists those modules which we don\'t want to be loaded by\n# alias expansion, usually so some other driver will be loaded for the\n# device instead.\n# （練習用に短くしてあります）\n\n# ugly and loud noise, getting on everyone\'s nerves; this should be done by a\n# nice pulseaudio bing (Ubuntu: #77010)\nblacklist pcspkr\n');
   if (ubuntu(m)) {
     m.put('/etc/modules', '# /etc/modules is obsolete and has been replaced by /etc/modules-load.d/.\n# Please see modules-load.d(5) and modprobe.d(5) for details.\n');
     m.put('/etc/sysctl.conf', '#\n# /etc/sysctl.conf - Configuration file for setting system variables\n# See /etc/sysctl.d/ for additional system variables.\n# See sysctl.conf (5) for information.\n# （練習用に短くしてあります）\n\n#kernel.domainname = example.com\n\n# Uncomment the following to stop low-level messages on console\n#kernel.printk = 3 4 1 3\n\n# Uncomment the next line to enable packet forwarding for IPv4\n#net.ipv4.ip_forward=1\n\n# Uncomment the next line to enable packet forwarding for IPv6\n#net.ipv6.conf.all.forwarding=1\n');
@@ -599,10 +664,12 @@ ON_BOOT.push(m => {
   defaults(m);
   for (const file of sysctlFiles(m)) for (const line of m.text(file).split('\n')) { const pair = /^\s*-?([^#;=\s][^=]*?)\s*=\s*(.*?)\s*$/.exec(line); if (pair && pair[1] !== 'kernel.hostname') setKey(m, keyPath(pair[1]), pair[2]); }
   const part = loaded(m);
-  for (const name of part.names) if (!FIRST(m).includes(name)) drop(m, name);
-  part.names = FIRST(m);
+  // Those the hardware asks for come by themselves, but for the ones a file keeps out; what the system stands on is in before that is read.
+  const first = FIRST(m).filter(name => HELD[name] || !kept(m, name)), need = (name: string): string[] => [name, ...known(m, name)!.deps.flatMap(need)], names = FIRST(m).filter(name => first.some(other => need(other).includes(name)));
+  for (const name of part.names) if (!names.includes(name)) drop(m, name);
+  part.names = names;
   const dir = m.fs.has('/etc/modules-load.d'), files = [...dir ? m.fs.list(dir).filter(name => name.endsWith('.conf')).map(name => `/etc/modules-load.d/${name}`) : [], '/etc/modules'];
-  for (const file of files) for (const line of m.text(file).split('\n')) { const name = line.trim(); if (name && !/^[#;]/.test(name)) insert(m, name); }
+  for (const file of files) for (const line of m.text(file).split('\n')) { const name = line.trim(); if (name && !/^[#;]/.test(name) && !kept(m, name.replace(/-/g, '_')) && insert(m, name).length) effects(m, name.replace(/-/g, '_'), setting(m, 'options', name.replace(/-/g, '_')).map(one => one.slice(2).join(' ')).join(' ')); }
 });
 
 sbin('modprobe', 'insmod', 'rmmod', 'depmod', 'modinfo', 'lsmod', 'sysctl', 'dmidecode');

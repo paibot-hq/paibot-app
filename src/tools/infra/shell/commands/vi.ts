@@ -2,11 +2,13 @@
 // and files are reached through `Files`, so that it can be tested alone. It follows vim 9.1 as Ubuntu sets it up (defaults.vim).
 import { toRegex } from '../regex.ts';
 import { programs, type Ctx, type Screen } from '../shell.ts';
-import { byteLength, FsError } from '../vfs.ts';
+import { bin, byteLength, FsError, isRaw, unbin } from '../vfs.ts';
 
 export type Loaded = { kind: 'file'; text: string; readonly: boolean } | { kind: 'new' | 'dir' | 'denied'; lost?: boolean };
 // `lost`: the directory it would go in is not there. What an editor reads and writes. `save` returns an error's text, or '' when it went well.
-export interface Files { load(name: string): Loaded; save(name: string, text: string, options: { append: boolean; force: boolean }): string; now(): number }
+export interface Files { load(name: string): Loaded; save(name: string, text: string, options: { append: boolean; force: boolean }): string; now(): number;
+  // Where a file was left (~/.viminfo), counted from 0.
+  recall?(name: string): At | null; remember?(name: string, at: At): void }
 
 interface At { row: number; col: number }
 // Where a motion ends. `line`: whole lines; `on`: the last character is part of it.
@@ -103,6 +105,7 @@ export class Vim implements Screen {
   constructor(files: Files, args: string[] = [], { readonly = false, commands = [] as string[], rc = null as string | null } = {}) {
     this.files = files; this.args = args;
     // A ~/.vimrc of one's own takes the place of the usual settings (defaults.vim). Its :set and other simple lines count.
+    this.returns = rc === null;
     if (rc !== null) { Object.assign(this.options, { scrolloff: 0, showcmd: false, incsearch: false, wildmenu: false, mouse: '' }); for (const line of rc.split('\n')) if (!/^\s*("|$)/.test(line)) this.ex(line.replace(/\s+".*$/, '')); }
     if (args.length) this.load(args[0]); else { this.splash = true; this.message = ''; }
     if (args.length > 1 && !this.message.startsWith('E')) this.message = `${args.length} files to edit`;
@@ -112,6 +115,7 @@ export class Vim implements Screen {
 
   // Files
   private load(name: string) {
+    this.keepPlace();
     const got = this.files.load(name);
     this.name = name; this.undos = []; this.redos = []; this.open = null; this.changed = false; this.row = this.col = this.want = this.top = 0; this.warned = false;
     this.options.readonly = false; this.missing = got.kind === 'new'; this.splash = false;
@@ -121,14 +125,28 @@ export class Vim implements Screen {
       if (got.kind === 'dir') this.options.readonly = true;
       return;
     }
+    // What is not UTF-8 is read as Latin-1, byte for byte, and written back so.
+    this.latin = isRaw(got.text);
+    const size = byteLength(got.text);
+    if (this.latin) got.text = bin(got.text);
     const noeol = got.text !== '' && !got.text.endsWith('\n');
     this.lines = got.text === '' ? [''] : (noeol ? got.text : got.text.slice(0, -1)).split('\n');
     this.empty = got.text === '';
     this.options.readonly = got.readonly;
-    this.message = `"${name}"${got.readonly ? ' [readonly]' : ''}${noeol ? ' [noeol]' : ''} ${got.text === '' ? 0 : this.lines.length}L, ${byteLength(got.text)}B`;
+    this.message = `"${name}"${got.readonly ? ' [readonly]' : ''}${noeol ? ' [noeol]' : ''}${this.latin ? ' [converted]' : ''} ${got.text === '' ? 0 : this.lines.length}L, ${size}B`;
+    this.back(name);
   }
+  // A file opens where it was left, which the settings vim has by itself ask for and a ~/.vimrc of one's own does not.
+  private back(name: string) {
+    const at = this.returns ? this.files.recall?.(name) : null;
+    if (!at || at.row >= this.lines.length) return;
+    this.row = at.row; this.col = this.want = Math.max(0, Math.min(at.col, this.lines[at.row].length - 1));
+  }
+  private returns = true;
+  keepPlace() { if (this.name && !this.missing && !this.splash) this.files.remember?.(this.name, { row: this.row, col: this.col }); }
   // A buffer with no line at all, which is not the same as one empty line.
   empty = true;
+  private latin = false;
   text() { return this.empty && this.lines.length === 1 && this.lines[0] === '' ? '' : `${this.lines.join('\n')}\n`; }
   private write(name: string, { force = false, append = false, from = 0, to = this.lines.length - 1 } = {}): boolean {
     const target = name || this.name;
@@ -141,7 +159,7 @@ export class Vim implements Screen {
     if (!own && there.kind !== 'new' && !force && !append) return this.fail('E13: File exists (add ! to override)');
     if (append && there.kind === 'new' && !force) return this.fail(`E212: Can't open file for writing`);
     const text = whole ? this.text() : `${this.lines.slice(from, to + 1).join('\n')}\n`;
-    const error = this.files.save(target, text, { append, force });
+    const error = this.files.save(target, this.latin && !/[^\u0000-\u00ff]/.test(text) ? unbin(text) : text, { append, force });
     if (error) return this.fail(`"${target}" ${error}`);
     if (!this.name) this.name = target;
     const count = text === '' ? 0 : text.split('\n').length - 1;
@@ -1345,7 +1363,15 @@ export class Nano implements Screen {
 const filesOf = (ctx: Ctx): Files => {
   const { m, sh } = ctx, { fs } = m, { cred, cwd } = sh;
   const home = (name: string) => name.replace(/^~(?=\/|$)/, sh.get('HOME') ?? '~');
+  // ~/.viminfo: only the part about where each file was left, the newest first.
+  const info = `${sh.get('HOME') ?? ''}/.viminfo`, named = (name: string) => { const path = sh.path(home(name)), at = `${sh.get('HOME')}/`; return path.startsWith(at) ? `~/${path.slice(at.length)}` : path; };
+  const left = (): [string, At, number][] => { try { return [...fs.read(info, cred, '/').matchAll(/^> (.*)\n\t\*\t(\d+)\t0\n\t"\t(\d+)\t(\d+)/gm)].map(m => [m[1], { row: Number(m[3]) - 1, col: Number(m[4]) }, Number(m[2])]); } catch (error) { if (error instanceof FsError) return []; throw error; } };
   return {
+    recall: name => left().find(([path]) => path === named(name))?.[1] ?? null,
+    remember(name, at) {
+      const path = named(name), text = [[path, at, Math.floor(m.now() / 1000)] as [string, At, number], ...left().filter(([other]) => other !== path)].slice(0, 100).map(([one, { row, col }, time]) => `\n> ${one}\n\t*\t${time}\t0\n\t"\t${row + 1}\t${col}\n`).join('');
+      try { fs.write(info, `# This viminfo file was generated by Vim 9.1.\n# You may edit it if you're careful!\n\n# Viminfo version\n|1,4\n\n# Value of 'encoding' when this file was written\n*encoding=utf-8\n\n\n# History of marks within files (newest to oldest):\n${text}`, cred, '/', { mode: 0o600 }); } catch (error) { if (!(error instanceof FsError)) throw error; }
+    },
     now: () => m.now(),
     load(name) {
       try {
@@ -1386,6 +1412,7 @@ async function vim(ctx: Ctx, args: string[]): Promise<number> {
   const files = filesOf(ctx), own = files.load('~/.vimrc');
   const app = new Vim(files, names, { readonly, commands, rc: own.kind === 'file' ? own.text : null });
   if (!app.done) await ctx.sh.host.screen(app);
+  if (own.kind !== 'file' || !/viminfo=\s/.test(`${own.text} `)) app.keepPlace();
   return app.status;
 }
 async function nano(ctx: Ctx, args: string[]): Promise<number> {
@@ -1406,6 +1433,7 @@ export async function edit(ctx: Ctx, path: string): Promise<'saved' | 'quit'> {
   const files = filesOf(ctx);
   const app = /^(nano|pico|rnano)$/.test(editor) ? new Nano(files, path, { version: ctx.m.distro === 'ubuntu' ? '7.2' : '5.6.1' }) : new Vim(files, [path]);
   await ctx.sh.host.screen(app);
+  if (app instanceof Vim) app.keepPlace();
   return app.saved ? 'saved' : 'quit';
 }
 // The same for text that is not in a file yet: opens a copy in `dir`, and gives what was saved, or null when nothing was.
@@ -1420,5 +1448,4 @@ export async function editText(ctx: Ctx, text: string, name: string, dir = '/tmp
 
 programs({
   vi: vim, vim, view: vim, nano,
-  emacs(ctx) { ctx.err('emacs: 練習用の環境には入っていません。vi か nano を使ってください。\n'); return 127; },
 });

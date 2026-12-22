@@ -202,10 +202,10 @@ async function launch(m: Machine, name: string): Promise<string[]> {
 // Services start and stop a few turns of the event loop later.
 export async function settle() { for (let i = 0; i < 60; i++) await Promise.resolve(); }
 
-// Takes a package away. Its settings stay unless `purge`.
-export async function removePackage(m: Machine, name: string, purge = false): Promise<void> {
-  const entry = findPackage(m, name);
-  if (!entry) return;
+// Takes a package away. Its settings stay unless `purge`. Returns those that rpm kept under another name.
+export async function removePackage(m: Machine, name: string, purge = false): Promise<string[]> {
+  const entry = findPackage(m, name), saved: string[] = [];
+  if (!entry) return saved;
   const spec = specOf(m, name), effect = effectOf(m, name), settings = new Set(spec ? settingsOf(m, spec) : []);
   if (entry.installed) {
     if (effect?.starts) { stopUnit(m, effect.starts); await settle(); }
@@ -217,7 +217,7 @@ export async function removePackage(m: Machine, name: string, purge = false): Pr
   }
   if (purge || m.distro === 'rhel') {
     // rpm keeps only settings that were changed, under another name.
-    for (const path of settings) { const node = m.fs.has(path); if (m.distro === 'rhel' && node && changes(m, path)) { m.fs.rename(path, `${path}.rpmsave`, ROOT); continue; } drop(m, path); }
+    for (const path of settings) { const node = m.fs.has(path); if (m.distro === 'rhel' && node && changes(m, path)) { m.fs.rename(path, `${path}.rpmsave`, ROOT); saved.push(path); continue; } drop(m, path); }
     if (purge) for (const path of effect?.purge ?? []) dropTree(m, path);
     for (const path of Object.keys(effect?.links ?? {})) drop(m, path);
     entry.config = false;
@@ -225,6 +225,7 @@ export async function removePackage(m: Machine, name: string, purge = false): Pr
   entry.auto = false;
   if (!entry.installed && !entry.config) packages(m).list = packages(m).list.filter(other => other !== entry);
   if (!isInstalled(m, name)) work(m).half = work(m).half.filter(other => other !== name);
+  return saved;
 }
 const BASE = new Set(['', '/etc', '/usr', '/usr/bin', '/usr/sbin', '/usr/games', '/usr/lib', '/usr/share', '/usr/share/doc', '/usr/share/man', '/usr/share/man/man1', '/usr/share/man/man5', '/usr/share/man/man8', '/usr/lib/systemd/system', '/usr/lib/systemd', '/var', '/var/www', '/var/lib', '/var/log', '/opt', '/srv', '/usr/local', '/usr/local/bin', '/etc/default', '/etc/init.d', '/etc/cron.d', '/etc/cron.daily', '/etc/logrotate.d', '/etc/yum.repos.d', '/usr/share/licenses']);
 // Removes a file, then the directories it leaves empty.

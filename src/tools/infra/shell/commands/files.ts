@@ -3,12 +3,15 @@
 import './files-ls.ts';
 import './files-show.ts';
 import './files-find.ts';
+import './files-more.ts';
+import './files-licenses.ts';
 import { bad, options, plain, type Options } from './text-lib.ts';
 import { basename, below, canEnter, canList, canonical, child, confirm, curly, dirname, filePrograms, find, FsError, isDir, isRoot, lookup, message, names, normalize, now, octal, owns, parseMode, q, rwx, TYPE_NAMES, type Inode, type ModeChange } from './files-lib.ts';
 import { WORDS } from './files-help.ts';
 import { Usage, type Ctx } from '../shell.ts';
 import { prepare } from '../world.ts';
 import { parseDate, fromLocal, localParts, ZONE_NAMES, zoneFile } from '../zone.ts';
+import { ownerOn } from './disk-lib.ts';
 
 const operand = (ctx: Ctx, rest: string[], what = 'file operand') => { if (!rest.length) throw bad(ctx, `missing ${what}`); };
 const ubuntu = (ctx: Ctx) => ctx.m.distro === 'ubuntu';
@@ -145,7 +148,7 @@ async function cp(ctx: Ctx, args: string[]): Promise<number> {
     if (!old && to.endsWith('/')) return failed(`cannot create regular file ${q(to)}: Not a directory`);
     const data = node.type === 'f' ? node.bin ? '' : fs.text(node) : '';
     let file: Inode;
-    const write = () => fs.write(to, data, cred, cwd, { mode: node.mode & 0o777 & ~sh.umask });
+    const write = () => fs.write(to, data, cred, cwd, { mode: node.mode & 0o777 & ~sh.umask, careless: true });
     try {
       if (old && opts.has('remove-destination')) { fs.unlink(to, cred, cwd); old = null; }
       try { file = write(); } catch (error) { if (!old || !opts.has('f')) throw error; fs.unlink(to, cred, cwd); old = null; file = write(); }
@@ -222,9 +225,17 @@ async function mv(ctx: Ctx, args: string[]): Promise<number> {
   return status;
 }
 
+// rm's options; after a wrong one it points out a file whose name looks like an option.
+function rmOptions(ctx: Ctx, args: string[], specs: string[], about: Parameters<typeof options>[3]): Options {
+  try { return options(ctx, args, specs, about); } catch (error) {
+    const file = args.find(arg => /^-./.test(arg) && lookup(ctx, arg, false));
+    if (!(error instanceof Usage) || !file || !/ option /.test(error.message)) throw error;
+    throw new Usage(error.message.replace("\nTry '", `\nTry 'rm ./${file}' to remove the file ${q(file)}.\nTry '`), error.status);
+  }
+}
 async function rm(ctx: Ctx, args: string[]): Promise<number> {
   const { m: { fs }, sh: { cred, cwd } } = ctx;
-  const opts = options(ctx, args, ['d|dir', 'f|force', 'i', 'I', 'interactive=?', 'r|R|recursive', 'v|verbose', 'no-preserve-root', 'preserve-root=?', '!one-file-system'], { words: WORDS[ctx.name], usage: '[OPTION]... [FILE]...', does: 'Remove (unlink) the FILE(s).' });
+  const opts = rmOptions(ctx, args, ['d|dir', 'f|force', 'i', 'I', 'interactive=?', 'r|R|recursive', 'v|verbose', 'no-preserve-root', 'preserve-root=?', '!one-file-system'], { words: WORDS[ctx.name], usage: '[OPTION]... [FILE]...', does: 'Remove (unlink) the FILE(s).' });
   const last = lastOf(opts, ['f', 'i', 'I', 'interactive']), when = opts.get('interactive');
   const force = opts.has('f') && last === 'f', always = last === 'i' || (last === 'interactive' && ['', 'always', 'yes'].includes(when!)), once = last === 'I' || (last === 'interactive' && when === 'once');
   const recursive = opts.has('r');
@@ -482,6 +493,7 @@ async function chmod(ctx: Ctx, args: string[]): Promise<number> {
     const old = node.mode, next = change!(old, node.type === 'd', sh.umask);
     if (!owns(ctx, node)) { failed(`changing permissions of ${q(path)}: Operation not permitted`); if (verbose) ctx.out(`failed to change mode of ${q(path)} from ${say(old)} to ${say(next)}\n`); return; }
     try { fs.checkRo(normalize(path, sh.cwd)); } catch (error) { failed(`changing permissions of ${q(path)}: ${message(error)}`); return; }
+    if (ownerOn(ctx.m, node)) return;
     node.mode = isRoot(ctx) || node.gid === sh.cred.gid || sh.cred.groups.includes(node.gid) ? next : next & ~0o2000;
     if (next !== old) { node.ctime = now(ctx); if (changes) ctx.out(`mode of ${q(path)} changed from ${say(old)} to ${say(next)}\n`); } else if (verbose) ctx.out(`mode of ${q(path)} retained as ${say(next)}\n`);
     if (dashed !== null) {
@@ -554,6 +566,7 @@ async function changeOwner(ctx: Ctx, args: string[]): Promise<number> {
     const allowed = !asked || cred.uid === 0 || (node.uid === cred.uid && uid === node.uid && (gid === node.gid || cred.groups.includes(gid)));
     if (!allowed) { failed(`changing ${what} of ${q(path)}: Operation not permitted`); if (verbose) ctx.out(`failed to change ${what} of ${q(path)} from ${old} to ${next}\n`); return; }
     const same = uid === node.uid && gid === node.gid;
+    if (!same && ownerOn(m, node)) { failed(`changing ${what} of ${q(path)}: Operation not permitted`); return; }
     if (asked) {
       node.uid = uid; node.gid = gid; node.ctime = now(ctx);
       // A change of owner takes the set-user-ID bit away.

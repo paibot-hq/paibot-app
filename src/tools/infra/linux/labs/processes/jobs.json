@@ -6,12 +6,14 @@
         {
           "ask": "`sleep 300` を、わざと `&` を付けずに始めましょう。端末がだまったら、Ctrl+Z を押して一時停止させます。",
           "hint": "画面の下の Ctrl+Z ボタンも使えます。キーが使えないときは、`sleep 300 &` と打ってから `kill -STOP %1` と打っても、同じ「停止中」になります。",
-          "answer": [
-            "sleep 300 &",
-            "kill -STOP %1"
-          ],
+          "answer": {
+            "run": "sleep 300",
+            "type": [
+              "<C-z>"
+            ]
+          },
           "check": {
-            "state": "ps -o stat= -p $(pgrep -f '^sleep 300') | grep -q '^[T]'"
+            "shell": "jobs | grep -q 'Stopped.*sleep 300'"
           },
           "done": "`Stopped` になりました。終わったのではなく、続きを待っています。"
         },
@@ -20,7 +22,7 @@
           "hint": "background の略の、2文字のコマンドです。",
           "answer": "bg",
           "check": {
-            "state": "ps -o stat= -p $(pgrep -f '^sleep 300') | grep -q '^[SR]'"
+            "shell": "jobs | grep -q 'Running.*sleep 300'"
           },
           "done": "行の終わりに `&` が付きました。はじめから `&` を付けて始めたのと同じ状態です。`jobs` でも確かめられます。"
         },
@@ -103,9 +105,14 @@
       {
         "ask": "この `sleep 1000` を、終わらせずに一時停止させてください。",
         "hint": "`fg` で前に出してから Ctrl+Z を押します。シグナルを直接送るなら `STOP` です。",
-        "answer": "kill -STOP %1",
+        "answer": {
+          "run": "fg",
+          "type": [
+            "<C-z>"
+          ]
+        },
         "check": {
-          "state": "ps -o stat= -p $(pgrep -f '^sleep 1000') | grep -q '^[T]'"
+          "shell": "jobs | grep -q 'Stopped.*sleep 1000'"
         },
         "done": "`Stopped` です。CPU を使わずに、続きを待っています。"
       },
@@ -114,7 +121,7 @@
         "hint": "`fg` ではなく、裏のほうです。",
         "answer": "bg %1",
         "check": {
-          "state": "ps -o stat= -p $(pgrep -f '^sleep 1000') | grep -q '^[SR]'"
+          "shell": "jobs | grep -q 'Running.*sleep 1000'"
         },
         "done": "また動き出しました。"
       },

@@ -58,11 +58,12 @@ function status(ctx: Ctx, name: string, o: Options, room: number): { text: strin
   const bad = c?.warnings.length || c ? problem(c) : '';
   const enabled = masked ? 'masked' : enabledState(m, id) ?? 'disabled';
   line('Loaded', masked ? `${p.red('masked')} (Reason: Unit ${id} is masked.)` : bad ? `${p.yellow('bad-setting')} (Reason: Unit ${id} has a bad unit file setting.)`
-    : `loaded (${unit!.path}${c!.entries.some(entry => entry.section === 'Install') || /^(service|timer|target|socket|path|mount)$/.test(kind) && enabled !== 'static' ? `; ${stateColor(ctx, enabled)}; preset: ${stateColor(ctx, unit!.preset)}` : `; ${enabled}`})`);
+    : `loaded (${unit!.path}${c!.entries.some(entry => entry.section === 'Install') || /^(service|timer|target|socket|path|mount)$/.test(kind) && enabled !== 'static' && enabled !== 'transient' ? `; ${stateColor(ctx, enabled)}; preset: ${stateColor(ctx, unit!.preset)}` : `; ${enabled}`})`);
   if (c?.dropins.length) for (const [i, dir] of [...new Set(c.dropins.map(path => path.slice(0, path.lastIndexOf('/'))))].entries()) {
     if (i === 0) out.push(`    Drop-In: ${dir}`); else out.push(`             ${dir}`);
     out.push(`             └─${c.dropins.filter(path => path.startsWith(`${dir}/`)).map(path => path.slice(dir.length + 1)).join(', ')}`);
   }
+  if (enabled === 'transient') line('Transient', 'yes');
   const kept = Boolean(c?.pinned) || triggeredBy(m, id).length > 0;
   const since = unit?.since !== undefined && (state !== 'inactive' || kept) ? ` since ${stamp(m, sh, unit.since)}; ${ago(m.now() - unit.since)}` : '';
   const word = state === 'inactive' ? `inactive (${unit?.sub ?? 'dead'})` : `${state} (${unit!.sub})`, result = run && ['failed', 'activating'].includes(state) && run.result !== 'success' ? ` (Result: ${run.result})` : '';
@@ -143,7 +144,7 @@ function listUnits(ctx: Ctx, patterns: string[], o: Options, room: number): stri
   const plain = o.has('plain');
   const rows = found.map(unit => {
     const failed = unit.active === 'failed', color = failed ? p.red : unit.active === 'activating' ? p.yellow : (t: string) => t, state = load(unit);
-    const cells = [failed || state !== 'loaded' ? failed ? p.red('●') : '○' : ' ', color(unit.name), state === 'loaded' ? state : p.red(state), color(unit.active), color(unit.sub), unit.description];
+    const cells = [failed ? p.red('●') : state !== 'loaded' ? '●' : ' ', color(unit.name), state === 'loaded' ? state : p.red(state), color(unit.active), color(unit.sub), state === 'masked' ? unit.name : unit.description];
     return plain ? cells.slice(1) : cells;
   });
   const columns: Column[] = [' ', 'UNIT', 'LOAD', 'ACTIVE', 'SUB', 'DESCRIPTION'].slice(plain ? 1 : 0).map(name => ({ name }));
@@ -404,7 +405,7 @@ async function editUnits(ctx: Ctx, names: string[], o: Options): Promise<number>
   reload(m);
   return 0;
 }
-function setDefault(ctx: Ctx, asked: string): number {
+function setDefault(ctx: Ctx, asked: string, quiet: boolean): number {
   const { m } = ctx, name = fullName(asked, 'target');
   if (!isRoot(ctx)) { complain(ctx, `Failed to set default target: ${NEEDS_AUTH}`); return 1; }
   const found = locate(m, name);
@@ -412,9 +413,9 @@ function setDefault(ctx: Ctx, asked: string): number {
   if (found === 'masked') { complain(ctx, `Failed to set default target: Unit file ${ETC}/${name} is masked.`); return 1; }
   const link = `${ETC}/default.target`, target = `${found.path.slice(0, found.path.lastIndexOf('/'))}/${found.name}`;
   const old = m.fs.has(link, ROOT, '/', false);
-  if (old) { m.fs.unlink(link, ROOT); ctx.err(`Removed "${link}".\n`); }
+  if (old) { m.fs.unlink(link, ROOT); if (!quiet) ctx.err(`Removed "${link}".\n`); }
   m.fs.symlink(target, link, ROOT);
-  ctx.err(`Created symlink ${link} → ${target}.\n`);
+  if (!quiet) ctx.err(`Created symlink ${link} → ${target}.\n`);
   services(m).defaultTarget = found.name;
   return 0;
 }
@@ -539,7 +540,7 @@ async function systemctl(ctx: Ctx, args: string[]): Promise<number> {
       return code;
     }
     case 'get-default': ctx.out(`${defaultTarget(m)}\n`); return 0;
-    case 'set-default': return setDefault(ctx, names[0]);
+    case 'set-default': return setDefault(ctx, names[0], o.has('quiet'));
     case 'isolate': return isolate(ctx, names[0]);
     case 'rescue': case 'emergency': case 'default': return isolate(ctx, verb === 'default' ? defaultTarget(m) : `${verb}.target`);
     case 'reboot': case 'poweroff': case 'halt':
@@ -589,7 +590,7 @@ async function shutdown(ctx: Ctx, args: string[]): Promise<number> {
   if (o.has('show')) { if (s.shutdown) ctx.out(told(ctx, s.shutdown)); else complain(ctx, 'No scheduled shutdown.'); return s.shutdown ? 0 : 1; }
   if (o.has('c')) {
     if (!isRoot(ctx)) { complain(ctx, `Failed to cancel scheduled shutdown: ${NEEDS_AUTH}`); return 1; }
-    if (s.shutdown) { s.shutdown = undefined; if (m.fs.has(file)) m.fs.unlink(file, ROOT); arm(m); }
+    if (s.shutdown) { s.shutdown = undefined; for (const path of [file, '/run/nologin']) if (m.fs.has(path)) m.fs.unlink(path, ROOT); arm(m); }
     return 0;
   }
   const mode = o.has('halt') ? 'halt' : o.has('reboot') ? 'reboot' : 'poweroff', [when = '+1', ...message] = o.rest;

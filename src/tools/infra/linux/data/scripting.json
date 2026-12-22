@@ -435,7 +435,18 @@
         "`$1` がクォートで囲まれていないので、`\"$1\"` に直す"
       ],
       "answerIndex": 2,
-      "explanation": "Ubuntu の `/bin/sh` は `dash` で、`bash` の文法である `[[ ]]` を知りません。AlmaLinux の `/bin/sh` は `bash` なので動いていました。実行権が無ければ、`Permission denied` になります。`[[` はファイルではなく `bash` の文法なので、`PATH` を変えても見つかりません。"
+      "explanation": "Ubuntu の `/bin/sh` は `dash` で、`bash` の文法である `[[ ]]` を知りません。AlmaLinux の `/bin/sh` は `bash` なので動いていました。実行権が無ければ、`Permission denied` になります。`[[` はファイルではなく `bash` の文法なので、`PATH` を変えても見つかりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; printf '%s\\n' '#!/bin/sh' 'if [[ $1 == prod ]]; then' '  echo \"production\"' 'fi' > run.sh; chmod 755 run.sh; chown student: run.sh",
+        "commands": [
+          "chmod u+x run.sh; ./run.sh prod",
+          "PATH=$PATH:/usr/bin; ./run.sh prod",
+          "sed -i '1s,.*,#!/bin/bash,' run.sh; ./run.sh prod",
+          "sed -i 's/ $1 / \"$1\" /' run.sh; ./run.sh prod"
+        ],
+        "out": "production"
+      }
     }
   ]
 }

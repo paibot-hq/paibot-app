@@ -1,8 +1,8 @@
 // What the text commands share: GNU-style options, reading files with each command's own error words, and text as bytes.
-// A file that is not UTF-8 (iconv makes them) is kept with each byte as one character U+0080–U+00FF; see `isRaw`.
+// Bytes that are not UTF-8 (iconv makes them) are characters U+DC80–U+DCFF in a text; see `bin` in ../vfs.ts.
 import { Input, programs, Usage, type CommandFn, type Ctx } from '../shell.ts';
-import { byteLength, FsError, isRaw } from '../vfs.ts';
-export { byteLength, isRaw };
+import { bin, byteLength, FsError, isRaw, unbin } from '../vfs.ts';
+export { bin, byteLength, isRaw, unbin };
 
 // Options
 // Each is written 'n|number' (a flag), 'n|lines=' (takes a value) or 'color=?' (may take one, after =); its key is the first
@@ -82,11 +82,10 @@ function help(ctx: Ctx, specs: readonly string[], about: About): string {
 export const bad = (ctx: Ctx, message: string, status = 1) => new Usage(`${ctx.name}: ${message}\nTry '${ctx.name} --help' for more information.\n`, status);
 export const plain = (ctx: Ctx, message: string, status = 1) => new Usage(`${ctx.name}: ${message}\n`, status);
 
-// Registers text commands: what is not UTF-8 shows on the terminal as � signs, and --help ends a command.
+// Registers text commands: --help ends a command.
 export function textPrograms(table: Record<string, CommandFn>) {
   programs(Object.fromEntries(Object.entries(table).map(([name, fn]): [string, CommandFn] => [name, async (ctx, args) => {
-    const shown: Ctx = ctx.outTty ? { ...ctx, out: text => ctx.out(isRaw(text) ? new TextDecoder().decode(toBytes(text)) : text) } : ctx;
-    try { return await fn(shown, [...args]); } catch (error) { if (error instanceof Shown) { ctx.out(error.message); return 0; } throw error; }
+    try { return await fn(ctx, [...args]); } catch (error) { if (error instanceof Shown) { ctx.out(error.message); return 0; } throw error; }
   }])));
 }
 
@@ -94,7 +93,8 @@ export function textPrograms(table: Record<string, CommandFn>) {
 // A file name in an error, in quotes when it holds what the shell would not leave alone.
 export const shownName = (name: string) => name !== '' && !/[\s!"$&'()*;<=>?[\\\]^`{|}]|^[~#]/.test(name) ? name : name.includes("'") && !/["$`\\!]/.test(name) ? `"${name}"` : `'${name.replace(/'/g, "'\\''")}'`;
 export const isStdin = (name: string) => name === '-' || name === '/dev/stdin';
-export function readFile(ctx: Ctx, name: string): string {
+// `most`: how many bytes are wanted, for a device that never ends.
+export function readFile(ctx: Ctx, name: string, most?: number): string {
   const { node } = ctx.m.fs.resolve(name, ctx.sh.cred, ctx.sh.cwd);
   if (node.type !== 'c') {
     const text = ctx.m.fs.read(name, ctx.sh.cred, ctx.sh.cwd);
@@ -102,12 +102,12 @@ export function readFile(ctx: Ctx, name: string): string {
     return node.bin ? `${text}${node.bin}\u0000`.padEnd(ctx.m.fs.sizeOf(node), '\u0000') : text;
   }
   const device = ctx.sh.device(node, name);
-  return device instanceof Input && !device.tty ? device.text : '';
+  return device instanceof Input && !device.tty ? device.endless?.(most ?? device.want) ?? '' : '';
 }
 // A file's text (or standard input's, for -), or null after saying why it cannot be read.
-export async function load(ctx: Ctx, name: string, say: (name: string, why: string) => string = (n, why) => `${shownName(n)}: ${why}`): Promise<string | null> {
-  if (isStdin(name)) return ctx.in.all();
-  try { return readFile(ctx, name); } catch (error) {
+export async function load(ctx: Ctx, name: string, say: (name: string, why: string) => string = (n, why) => `${shownName(n)}: ${why}`, most?: number): Promise<string | null> {
+  if (isStdin(name)) return most === undefined ? ctx.in.all() : ctx.in.bytes(most);
+  try { return readFile(ctx, name, most); } catch (error) {
     if (!(error instanceof FsError)) throw error;
     ctx.fail(say(name, error.message));
     return null;
@@ -131,23 +131,8 @@ export function linesOf(text: string, end = '\n'): string[] {
   return lines;
 }
 
-// Bytes: a string whose characters are bytes (0–255), and back. Bytes that are not UTF-8 stay as they are.
-const encoder = new TextEncoder();
-export function toBytes(text: string): Uint8Array {
-  if (!isRaw(text)) return encoder.encode(text);
-  return Uint8Array.from(text, c => c.charCodeAt(0));
-}
-export function bin(text: string): string {
-  if (!/[^\u0000-\u007f]/.test(text) || isRaw(text)) return text;
-  const bytes = encoder.encode(text);
-  let out = '';
-  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  return out;
-}
-export function unbin(data: string): string {
-  if (!/[^\u0000-\u007f]/.test(data)) return data;
-  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(data, c => c.charCodeAt(0))); } catch { return data; }
-}
+// Bytes: `bin` and `unbin` are in ../vfs.ts.
+export const toBytes = (text: string): Uint8Array => Uint8Array.from(bin(text), c => c.charCodeAt(0));
 
 // Columns a character takes on a terminal.
 export const charWidth = (c: string) => /[\u0000-\u001f\u007f-\u009f\p{Mn}\u200b]/u.test(c) ? 0 : /[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u.test(c) ? 2 : 1;

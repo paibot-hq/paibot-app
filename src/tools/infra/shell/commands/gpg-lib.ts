@@ -12,14 +12,17 @@ export interface Key {
   // ed25519, rsa3072, ...; `fpr` is its fingerprint, and `sub` the second key, the one for encryption.
   algo: string; fpr: string; grip: string; sub?: { algo: string; fpr: string; grip: string; expires?: number };
   uid: string; at: number; expires?: number;
-  sigs: { by: string; at: number }[];
+  // `local`: made with --lsign-key, and never exported.
+  sigs: { by: string; at: number; local?: boolean }[];
+  revoked?: Revocation;
 }
+export interface Revocation { fpr: string; at: number; reason: number; text: string }
 export const idOf = (fpr: string) => fpr.slice(-16);
 export const spaced = (fpr: string) => fpr.match(/.{4}/g)!.map((part, i) => part + (i === 4 ? '  ' : i === 9 ? '' : ' ')).join('');
 export const day = (ctx: Ctx, at: number) => formatDate(ctx.m, ctx.sh, at, '%Y-%m-%d');
 
 // Text as what looks like binary data, and back. `tag` is the first byte a real file of its kind would have.
-const TAGS = { public: '\u0098', secret: '\u0094', message: '\u0084', symmetric: '\u008c', signature: '\u0088', signed: '\u0090', ring: '\u0000\u0000\u0000 \u0001\u0001\u0000\u0002KBXf', trust: '\u0001gpg\u0003\u0003\u0001\u0005\u0001' } as const;
+const TAGS = { public: '\u0098', secret: '\u0094', message: '\u0084', symmetric: '\u008c', signature: '\u0088', signed: '\u0090', revocation: '\u0089', ring: '\u0000\u0000\u0000 \u0001\u0001\u0000\u0002KBXf', trust: '\u0001gpg\u0003\u0003\u0001\u0005\u0001' } as const;
 export type Tag = keyof typeof TAGS;
 const MARK = 'practice';
 const encode = (tag: Tag, value: unknown) => { const body = scramble(MARK + bin(JSON.stringify(value)), 'encoded, not encrypted'); return TAGS[tag] + body; };
@@ -36,14 +39,14 @@ function crc24(data: string): string {
   for (let i = 0; i < data.length; i++) { n ^= data.charCodeAt(i) << 16; for (let k = 0; k < 8; k++) { n <<= 1; if (n & 0x1000000) n ^= 0x1864cfb; } }
   return b64(String.fromCharCode((n >> 16) & 255, (n >> 8) & 255, n & 255));
 }
-const LABELS: Partial<Record<Tag, string>> = { public: 'PUBLIC KEY BLOCK', secret: 'PRIVATE KEY BLOCK', message: 'MESSAGE', symmetric: 'MESSAGE', signed: 'MESSAGE', signature: 'SIGNATURE' };
+const LABELS: Partial<Record<Tag, string>> = { public: 'PUBLIC KEY BLOCK', secret: 'PRIVATE KEY BLOCK', message: 'MESSAGE', symmetric: 'MESSAGE', signed: 'MESSAGE', signature: 'SIGNATURE', revocation: 'PUBLIC KEY BLOCK' };
 export function wrap(tag: Tag, value: unknown, armor: boolean): string {
   const data = encode(tag, value);
-  return armor ? `-----BEGIN PGP ${LABELS[tag]}-----\n\n${b64(data).replace(/.{64}(?=.)/g, '$&\n')}\n=${crc24(data)}\n-----END PGP ${LABELS[tag]}-----\n` : data;
+  return armor ? `-----BEGIN PGP ${LABELS[tag]}-----\n${tag === 'revocation' ? 'Comment: This is a revocation certificate\n' : ''}\n${b64(data).replace(/.{64}(?=.)/g, '$&\n')}\n=${crc24(data)}\n-----END PGP ${LABELS[tag]}-----\n` : unbin(data);
 }
 export interface Signature { fpr: string; algo: string; uid: string; at: number; digest: string; issuer?: string }
 export interface Message { to: { id: string; algo: string }[]; lock?: { salt: string; check: string }; data: string; name: string; sig?: Signature }
-export type Packet = { tag: 'public' | 'secret'; value: Key[] } | { tag: 'message' | 'symmetric' | 'signed'; value: Message } | { tag: 'signature'; value: Signature; text?: string };
+export type Packet = { tag: 'public' | 'secret'; value: Key[] } | { tag: 'message' | 'symmetric' | 'signed'; value: Message } | { tag: 'revocation'; value: Revocation } | { tag: 'signature'; value: Signature; text?: string };
 export const digestOf = (text: string) => sha256(bin(text));
 // What a clear-signed text's lines count as: the space at their ends does not.
 export const plainLines = (text: string) => text.replace(/\n$/, '').split('\n').map(line => line.replace(/[ \t\r]+$/, '')).join('\n');
@@ -51,8 +54,8 @@ export const plainLines = (text: string) => text.replace(/\n$/, '').split('\n').
 export function open(data: string): Packet | 'broken' | null {
   const clear = /^-----BEGIN PGP SIGNED MESSAGE-----\n(?:\w+: .*\n)*\n([\s\S]*?)\n(-----BEGIN PGP SIGNATURE-----[\s\S]*)/m.exec(data);
   if (clear) { const sig = open(clear[2]); return sig && sig !== 'broken' && sig.tag === 'signature' ? { ...sig, text: `${clear[1].replace(/^- /gm, '')}\n` } : sig === 'broken' ? sig : null; }
-  const armored = /-----BEGIN PGP [A-Z ]+-----\n(?:\w+: .*\n)*\n([A-Za-z0-9+/=\s]*?)\n=([A-Za-z0-9+/]{4})\s*\n-----END PGP/.exec(data);
-  const raw = armored ? unb64(armored[1]) : data;
+  const armored = /(?<!:)-----BEGIN PGP [A-Z ]+-----\n(?:\w+: .*\n)*\n([A-Za-z0-9+/=\s]*?)\n=([A-Za-z0-9+/]{4})\s*\n-----END PGP/.exec(data);
+  const raw = armored ? unb64(armored[1]) : bin(data);
   if (raw === null) return 'broken';
   if (armored && crc24(raw) !== armored[2]) return 'broken';
   return decode(raw) as Packet | null;
@@ -72,25 +75,26 @@ export function openRing(ctx: Ctx, dir: string, quiet = false): Ring | null {
   if (node.uid !== uidOf(ctx)) ctx.err(`gpg: WARNING: unsafe ownership on homedir '${dir}'\n`); else if (node.mode & 0o077) ctx.err(`gpg: WARNING: unsafe permissions on homedir '${dir}'\n`);
   const path = `${dir}/pubring.kbx`;
   try {
-    if (!m.fs.has(path, cred)) { m.fs.write(path, encode('ring', []), cred, '/', { mode: 0o600 }); if (!quiet) ctx.err(`gpg: keybox '${path}' created\n`); }
-    const trust = m.fs.has(`${dir}/trustdb.gpg`, cred) ? decode(m.fs.read(`${dir}/trustdb.gpg`, cred))?.value as Trust | undefined ?? null : null;
-    return { ctx, dir, keys: (decode(m.fs.read(path, cred))?.value as Key[] | undefined) ?? [], trust, quiet };
+    if (!m.fs.has(path, cred)) { m.fs.write(path, unbin(encode('ring', [])), cred, '/', { mode: 0o600 }); if (!quiet) ctx.err(`gpg: keybox '${path}' created\n`); }
+    const trust = m.fs.has(`${dir}/trustdb.gpg`, cred) ? decode(bin(m.fs.read(`${dir}/trustdb.gpg`, cred)))?.value as Trust | undefined ?? null : null;
+    return { ctx, dir, keys: (decode(bin(m.fs.read(path, cred)))?.value as Key[] | undefined) ?? [], trust, quiet };
   } catch (error) { ctx.err(`gpg: keyblock resource '${path}': ${(error as Error).message}\n`); return null; }
 }
 export function saveKeys(ring: Ring) {
   const { ctx, dir } = ring, { m, sh } = ctx, path = `${dir}/pubring.kbx`;
   m.fs.write(`${path}~`, m.fs.read(path, sh.cred), sh.cred, '/', { mode: 0o600 });
-  m.fs.write(path, encode('ring', ring.keys), sh.cred, '/', { mode: 0o600 });
+  m.fs.write(path, unbin(encode('ring', ring.keys)), sh.cred, '/', { mode: 0o600 });
 }
 // Who is trusted, made when it is first asked for.
 export function trustOf(ring: Ring): Trust {
   if (!ring.trust) { ring.trust = { owner: {}, stale: false }; saveTrust(ring); if (!ring.quiet) ring.ctx.err(`gpg: ${ring.dir}/trustdb.gpg: trustdb created\n`); }
   return ring.trust;
 }
-export const saveTrust = (ring: Ring) => { if (ring.trust) ring.ctx.m.fs.write(`${ring.dir}/trustdb.gpg`, encode('trust', ring.trust), ring.ctx.sh.cred, '/', { mode: 0o600 }); };
+export const saveTrust = (ring: Ring) => { if (ring.trust) ring.ctx.m.fs.write(`${ring.dir}/trustdb.gpg`, unbin(encode('trust', ring.trust)), ring.ctx.sh.cred, '/', { mode: 0o600 }); };
 export const LEVELS = ['', 'undefined', 'never', 'marginal', 'full', 'ultimate'];
-export type Validity = 'ultimate' | 'full' | 'unknown' | 'expired';
+export type Validity = 'ultimate' | 'full' | 'unknown' | 'expired' | 'revoked';
 export function validity(ring: Ring, key: Key): Validity {
+  if (key.revoked) return 'revoked';
   if (key.expires !== undefined && key.expires <= ring.ctx.m.now()) return 'expired';
   const owner = trustOf(ring).owner, sure = ring.keys.filter(other => owner[other.fpr] === 5);
   if (sure.includes(key)) return 'ultimate';
@@ -99,9 +103,9 @@ export function validity(ring: Ring, key: Key): Validity {
   const second = ring.keys.filter(other => owner[other.fpr] === 4 && signed(other, sure));
   return signed(key, [...sure, ...second]) ? 'full' : 'unknown';
 }
-export const VALID: Record<Validity, string> = { ultimate: '[ultimate]', full: '[  full  ]', unknown: '[ unknown]', expired: '[ expired]' };
+export const VALID: Record<Validity, string> = { ultimate: '[ultimate]', full: '[  full  ]', unknown: '[ unknown]', expired: '[ expired]', revoked: '[ revoked]' };
 // After a change of keys or trust the next command that needs them looks through all again, and says so.
-export function checkTrust(ring: Ring) {
+export function checkTrust(ring: Ring, plain = false) {
   const trust = trustOf(ring), { ctx } = ring;
   if (!trust.stale) return;
   trust.stale = false; saveTrust(ring);
@@ -110,7 +114,7 @@ export function checkTrust(ring: Ring) {
   if (!sure.length) { ctx.err('gpg: no ultimately trusted keys found\n'); return; }
   const count = (list: Key[], ...levels: (number | undefined)[]) => list.filter(key => levels.includes(trust.owner[key.fpr])).length;
   const line = (depth: number, list: Key[], signed: number) => ctx.err(`gpg: depth: ${depth}  valid: ${String(list.length).padStart(3)}  signed: ${String(signed).padStart(3)}  trust: ${count(list, undefined, 0)}-, ${count(list, 1)}q, ${count(list, 2)}n, ${count(list, 3)}m, ${count(list, 4)}f, ${count(list, 5)}u\n`);
-  ctx.err('gpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\n');
+  ctx.err(`${plain ? '' : 'gpg: checking the trustdb\n'}gpg: marginals needed: 3  completes needed: 1  trust model: pgp\n`);
   line(0, sure, next.length);
   if (next.length) line(1, next, 0);
   const ends = [...sure, ...next].flatMap(key => key.expires ?? []);

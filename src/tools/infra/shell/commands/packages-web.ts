@@ -2,13 +2,14 @@
 // site and a mistyped line do what they would; the pages come from the site's directory (`webPage` in ../state.ts).
 import type { Machine } from '../machine.ts';
 import { programs, type Ctx } from '../shell.ts';
-import { findUnit, listening, UNIT_CHECKS, UNIT_STARTED, type Unit } from '../state.ts';
+import { findUnit, listening, lookup, net, UNIT_CHECKS, UNIT_STARTED, type Unit } from '../state.ts';
 import { globRegex } from '../expand.ts';
 import { ROOT } from '../vfs.ts';
 import { compare, unsupported } from './packages-model.ts';
 
 interface Site { port: number; names: string[]; root: string; file: string; line: number }
-interface Read { sites: Site[]; ports: number[]; error?: string; user?: string; warnings: string[] }
+interface Listen { port: number; addr: string }
+interface Read { sites: Site[]; ports: Listen[]; error?: string; user?: string; warnings: string[] }
 
 // The files an include names, which may hold * in its last part.
 function matching(m: Machine, pattern: string): string[] {
@@ -86,7 +87,7 @@ function parseNginx(m: Machine, file: string, context: string, depth = 0): Direc
   return block(context, false);
 }
 export function readNginx(m: Machine): Read {
-  const sites: Site[] = [], ports = new Set<number>(), warnings: string[] = [];
+  const sites: Site[] = [], ports: Listen[] = [], warnings: string[] = [];
   let user = '';
   try {
     const top = parseNginx(m, '/etc/nginx/nginx.conf', '');
@@ -102,24 +103,35 @@ export function readNginx(m: Machine): Read {
       for (const one of listens.length ? listens : [{ args: ['80'], file: server.file, line: server.line }]) {
         const text = one.args[0], port = Number(/^\d+$/.test(text) ? text : /:(\d+)$/.exec(text)?.[1] ?? (/^[\d.*[\]:a-z]+$/i.test(text) ? 80 : NaN));
         if (!(port > 0 && port < 65536)) throw new Wrong(`invalid port in "${text}" of the "listen" directive in ${one.file}:${one.line}`);
-        if (one.args.includes('default_server')) { if (defaults.has(text)) throw new Wrong(`a duplicate default server for 0.0.0.0:${port} in ${one.file}:${one.line}`); defaults.set(text, server); }
-        ports.add(port);
+        if (one.args.includes('default_server')) { if (defaults.has(text)) throw new Wrong(`a duplicate default server for ${/^\d+$/.test(text) ? `0.0.0.0:${port}` : text} in ${one.file}:${one.line}`); defaults.set(text, server); }
+        const host = /^\d+$/.test(text) ? '' : text.replace(/:\d+$/, ''), addr = host === '' || host === '*' ? '0.0.0.0' : host.startsWith('[') || host.includes(':') ? host : lookup(m, host);
+        if (!addr) throw new Wrong(`host not found in "${text}" of the "listen" directive in ${one.file}:${one.line}`);
+        if (!ports.some(other => other.port === port && other.addr === addr)) ports.push({ port, addr });
         const site = { port, names, root: root.replace(/\/$/, ''), file: server.file, line: server.line };
         if (one.args.includes('default_server')) sites.unshift(site); else sites.push(site);
       }
     }
   } catch (error) { if (!(error instanceof Wrong)) throw error; return { sites, ports: [], error: error.message, warnings }; }
-  return { sites, ports: [...ports], warnings, user };
+  // An address of its own needs no socket when the same port is open on all of them.
+  return { sites, ports: ports.filter(one => /^(0\.0\.0\.0|\[)/.test(one.addr) || !ports.some(other => other.port === one.port && other.addr === '0.0.0.0')), warnings, user };
 }
-const use = (unit: Unit, read: Read) => { unit.ports = read.ports.sort((a, b) => a - b).map(port => ({ proto: 'tcp' as const, port })); unit.sites = read.sites.map(({ port, names, root }) => ({ port, names, root })); };
-const taken = (m: Machine, unit: Unit, ports: number[]) => ports.find(port => listening(m).some(other => other.port === port && other.proto === 'tcp' && other.unit.name !== unit.name));
+const use = (unit: Unit, read: Read) => { unit.ports = read.ports.sort((a, b) => a.port - b.port).map(({ port, addr }) => ({ proto: 'tcp' as const, port, ...(addr && { addr }) })); unit.sites = read.sites.map(({ port, names, root }) => ({ port, names, root })); };
+const all = (addr = '') => /^(0\.0\.0\.0|\*|\[?::\]?|)$/.test(addr);
+// What keeps the server from opening a port: another program that has it, or an address this computer has not got.
+function blocked(m: Machine, unit: Unit, ports: Listen[]): { port: number; addr: string; why: string } | undefined {
+  for (const { port, addr } of ports) {
+    const at = addr || '0.0.0.0', own = all(addr) || addr.startsWith('[') || addr.startsWith('127.') || net(m).links.some(link => link.addresses.some(a => a.ip === addr));
+    if (!own) return { port, addr: at, why: '(99: Cannot assign requested address)' };
+    if (listening(m).some(other => other.port === port && other.proto === 'tcp' && other.unit.name !== unit.name && (all(addr) || all(other.addr) || other.addr === addr))) return { port, addr: at, why: '(98: Address already in use)' };
+  }
+}
 const clock = (ctx: Ctx) => { const d = new Date(ctx.m.now() + 9 * 3600_000).toISOString(); return `${d.slice(0, 10).replace(/-/g, '/')} ${d.slice(11, 19)}`; };
 
 UNIT_CHECKS['nginx.service'] = (m, unit, action) => {
   const read = readNginx(m);
   if (read.error) return [`nginx: [emerg] ${read.error}`, 'nginx: configuration file /etc/nginx/nginx.conf test failed'];
-  const port = taken(m, unit, read.ports);
-  if (port) return action === 'reload' ? null : [`nginx: [emerg] bind() to 0.0.0.0:${port} failed (98: Address already in use)`, 'nginx: [emerg] still could not bind()'];
+  const bad = blocked(m, unit, read.ports);
+  if (bad) return action === 'reload' ? null : [`nginx: [emerg] bind() to ${bad.addr}:${bad.port} failed ${bad.why}`, ...(bad.why.startsWith('(98') ? ['nginx: [emerg] still could not bind()'] : [])];
   use(unit, read);
   return null;
 };
@@ -129,7 +141,7 @@ const APACHE_KNOWN = new Set(('ServerRoot Listen Include IncludeOptional User Gr
 const SECTIONS = new Set(['virtualhost', 'directory', 'directorymatch', 'files', 'filesmatch', 'location', 'locationmatch', 'ifmodule', 'ifdefine', 'ifversion', 'limit', 'limitexcept', 'if', 'elseif', 'else', 'requireall', 'requireany', 'requirenone', 'proxy', 'proxymatch']);
 export function readApache(m: Machine): Read {
   const ubuntu = m.distro === 'ubuntu', main = ubuntu ? '/etc/apache2/apache2.conf' : '/etc/httpd/conf/httpd.conf', root = ubuntu ? '/etc/apache2' : '/etc/httpd';
-  const sites: Site[] = [], ports: number[] = [], warnings: string[] = [];
+  const sites: Site[] = [], ports: Listen[] = [], warnings: string[] = [];
   let common = ubuntu ? '/var/www/html' : '/var/www/html', named = false, user = 'www-data';
   const modules = new Set<string>();
   const env: Record<string, string> = {};
@@ -170,7 +182,7 @@ export function readApache(m: Machine): Read {
       if (ubuntu && module && !modules.has(module)) wrong(`Invalid command '${words[0]}', perhaps misspelled or defined by a module not included in the server configuration`);
       const here = open.findLast(one => one.site)?.site;
       if (key === 'loadmodule') modules.add(value.replace(/_module$/, ''));
-      else if (key === 'include' || key === 'includeoptional') { const full = value.startsWith('/') ? value : `${root}/${value}`; for (const one of matching(m, full)) if (key === 'include' || m.fs.has(one)) file(one, depth + 1); } else if (key === 'listen') { const port = Number(/(\d+)$/.exec(value)?.[1]); if (!(port > 0 && port < 65536)) wrong('Port must be specified'); if (!ports.includes(port)) ports.push(port); } else if (key === 'documentroot') { const at = value.replace(/\/$/, ''); if (here) for (const site of here) site.root = at; else common = at; if (!m.fs.has(at)) warnings.push(`AH00112: Warning: DocumentRoot [${at}] does not exist`); } else if (key === 'servername') { if (here) for (const site of here) site.names.unshift(value); else named = true; } else if (key === 'serveralias') { if (here) for (const site of here) site.names.push(...words.slice(1)); } else if (key === 'user') user = value;
+      else if (key === 'include' || key === 'includeoptional') { const full = value.startsWith('/') ? value : `${root}/${value}`; for (const one of matching(m, full)) if (key === 'include' || m.fs.has(one)) file(one, depth + 1); } else if (key === 'listen') { const port = Number(/(\d+)$/.exec(value)?.[1]); if (!(port > 0 && port < 65536)) wrong('Port must be specified'); const host = value.replace(/:?\d+$/, ''), addr = host === '0.0.0.0' || !host ? host : host === '*' ? '' : lookup(m, host) ?? host; if (!ports.some(one => one.port === port && one.addr === addr)) ports.push({ port, addr }); } else if (key === 'documentroot') { const at = value.replace(/\/$/, ''); if (here) for (const site of here) site.root = at; else common = at; if (!m.fs.has(at)) warnings.push(`AH00112: Warning: DocumentRoot [${at}] does not exist`); } else if (key === 'servername') { if (here) for (const site of here) site.names.unshift(value); else named = true; } else if (key === 'serveralias') { if (here) for (const site of here) site.names.push(...words.slice(1)); } else if (key === 'user') user = value;
     }
     const left = open.at(-1);
     if (left) throw new Wrong(depth ? `AH00526: Syntax error on line ${left.line} of ${path}:\n<${left.shown}> was not closed.` : `AH00526: Syntax error on line ${left.line} of ${path}:\n<${left.shown}> was not closed.`);
@@ -180,15 +192,15 @@ export function readApache(m: Machine): Read {
     if (!ports.length) throw new Wrong('no listening sockets available, shutting down');
   } catch (error) { if (!(error instanceof Wrong)) throw error; return { sites: [], ports: [], error: error.message, warnings }; }
   for (const site of sites) site.root ||= common;
-  for (const port of ports) if (!sites.some(site => site.port === port)) sites.push({ port, names: [], root: common, file: main, line: 0 });
+  for (const { port } of ports) if (!sites.some(site => site.port === port)) sites.push({ port, names: [], root: common, file: main, line: 0 });
   if (!named) warnings.push(`AH00558: ${ubuntu ? 'apache2' : 'httpd'}: Could not reliably determine the server's fully qualified domain name, using ${ubuntu ? '127.0.1.1' : 'fe80::5054:ff:fe12:3420'}. Set the 'ServerName' directive globally to suppress this message`);
   return { sites, ports, warnings, user };
 }
 for (const name of ['apache2.service', 'httpd.service']) UNIT_CHECKS[name] = (m, unit, action) => {
   const read = readApache(m);
   if (read.error) return read.error.split('\n');
-  const port = taken(m, unit, read.ports);
-  if (port) return action === 'reload' ? null : [...read.warnings.filter(text => text.startsWith('AH00558')), `(98)Address already in use: AH00072: make_sock: could not bind to address 0.0.0.0:${port}`, 'no listening sockets available, shutting down', 'AH00015: Unable to open logs'];
+  const bad = blocked(m, unit, read.ports);
+  if (bad) return action === 'reload' ? null : [...read.warnings.filter(text => text.startsWith('AH00558')), `${bad.why.replace(/^\((\d+): (.*)\)$/, '($1)$2')}: AH00072: make_sock: could not bind to address ${bad.addr}:${bad.port}`, 'no listening sockets available, shutting down', 'AH00015: Unable to open logs'];
   use(unit, read);
   return null;
 };
@@ -258,6 +270,8 @@ async function nginx(ctx: Ctx, args: string[]): Promise<number> {
     if (read.error) { ctx.err(`${stamp} [emerg] ${pid}#${pid}: ${read.error}\nnginx: configuration file ${main} test failed\n`); return 1; }
     if (!quiet) ctx.err(`nginx: the configuration file ${main} syntax is ok\n`);
     if (ctx.sh.cred.uid !== 0) { ctx.err(`${stamp} [emerg] ${pid}#${pid}: open() "/run/nginx.pid" failed (13: Permission denied)\nnginx: configuration file ${main} test failed\n`); return 1; }
+    const unit = findUnit(m, 'nginx.service'), bad = unit && blocked(m, unit, read.ports);
+    if (bad?.why.startsWith('(99')) { ctx.err(`nginx: [emerg] bind() to ${bad.addr}:${bad.port} failed ${bad.why}\nnginx: configuration file ${main} test failed\n`); return 1; }
     if (!quiet) ctx.err(`nginx: configuration file ${main} test is successful\n`);
     if (flag === '-T') ctx.out(`# configuration file ${main}:\n${m.text(main)}\n`);
     return 0;
@@ -270,7 +284,7 @@ async function nginx(ctx: Ctx, args: string[]): Promise<number> {
     return value === 'reopen' ? 0 : control(ctx, value === 'reload' ? 'reload' : 'stop', 'nginx');
   }
   if (flag === undefined) {
-    if (running) { for (let i = 0; i < 5; i++) ctx.err('nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n'); ctx.err('nginx: [emerg] still could not bind()\n'); return 1; }
+    if (running) { const first = readNginx(m).ports[0] ?? { addr: '0.0.0.0', port: 80 }; for (let i = 0; i < 5; i++) ctx.err(`nginx: [emerg] bind() to ${first.addr}:${first.port} failed (98: Address already in use)\n`); ctx.err('nginx: [emerg] still could not bind()\n'); return 1; }
     return control(ctx, 'start', 'nginx');
   }
   ctx.err(/^-[?hcgpqe]/.test(flag) ? `nginx: ${flag}: このオプションは練習用の環境では使えません\n` : `nginx: invalid option: "${flag}"\n`);

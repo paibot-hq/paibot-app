@@ -197,7 +197,7 @@
           "lang": "shell",
           "caption": "Ubuntu での結果",
           "run": {
-            "skip": "練習用の sh は bash の書き方も受けつけるので、本物の Ubuntu 24.04 の出力を写した"
+            "setup": "cd /home/student; printf '%s\\n' '#!/bin/sh' '[[ $1 == a* ]] && echo ok' > judge.sh; chmod 755 judge.sh; chown student: judge.sh"
           }
         }
       ],

@@ -1,7 +1,7 @@
 // Files as bytes: hexdump, od, xxd, checksums, base64, iconv.
 import type { Ctx } from '../shell.ts';
 import { FsError } from '../vfs.ts';
-import { charset, charsetNames } from './text-iconv.ts';
+import { charset, charsetNames, transliterate } from './text-iconv.ts';
 import { bsdSum, crc, md5, sha1, sha224, sha256, sha384, sha512 } from './text-digest.ts';
 import { bad, bin, count, isStdin, load, options, plain, readFile, shownName, textPrograms, unbin, unsupported, write } from './text-lib.ts';
 
@@ -293,8 +293,8 @@ async function iconv(ctx: Ctx, args: string[]) {
       const unit = decoder.decode(data, at);
       if (!unit) { if (mode === 'ignore') { skipped = at; at++; continue; } stuck = at; break; }
       if (unit.char) {
-        const bytes = writer.encode(unit.char);
-        if (bytes === null) { if (mode === 'translit') out += '?'; else if (mode === 'ignore') skipped = at; else { stuck = at; break; } } else out += bytes;
+        const bytes = mode === 'translit' ? transliterate(unit.char, writer.encode) ?? '?' : writer.encode(unit.char);
+        if (bytes === null) { if (mode === 'ignore') skipped = at; else { stuck = at; break; } } else out += bytes;
       }
       at += unit.length;
     }

@@ -106,12 +106,15 @@ export interface Plan {
   id: string; renderer?: string; dhcp4?: boolean; dhcp6?: boolean; addresses: string[]; gateway4?: string; dns: string[]; search: string[]; routes: PlanRoute[]; name?: string; mac?: string; mtu?: number; optional?: boolean;
   // Kept for NetworkManager, in the files it writes.
   nm?: { uuid?: string; name?: string; pass: Record<string, string> };
+  // What of the DHCP server's answer is used (dhcp4-overrides).
+  over?: Record<string, string>;
   // Written only so that `netplan get` shows them again.
   extra: [string, string][];
 }
 export interface Netplan { version?: number; renderer?: string; ethernets: Record<string, Plan>; others: string[]; notes: string[] }
 const KINDS = ['ethernets', 'wifis', 'bridges', 'bonds', 'vlans', 'tunnels', 'vrfs', 'modems', 'dummy-devices', 'virtual-ethernets', 'nm-devices', 'openvswitch'];
-const PLAIN = ['optional', 'critical', 'wakeonlan', 'accept-ra', 'ignore-carrier', 'dhcp-identifier', 'macaddress', 'link-local', 'ipv6-privacy', 'ipv6-address-generation', 'dhcp4-overrides', 'dhcp6-overrides', 'gateway6', 'optional-addresses', 'activation-mode', 'routing-policy', 'auth', 'set-name'];
+const PLAIN = ['optional', 'critical', 'wakeonlan', 'accept-ra', 'ignore-carrier', 'dhcp-identifier', 'macaddress', 'link-local', 'ipv6-privacy', 'ipv6-address-generation', 'dhcp6-overrides', 'gateway6', 'optional-addresses', 'activation-mode', 'routing-policy', 'auth', 'set-name'];
+const OVERRIDES = ['use-dns', 'use-domains', 'use-hostname', 'use-mtu', 'use-ntp', 'use-routes', 'send-hostname'];
 const bool = (text: string) => /^(true|on|yes|y)$/i.test(text) ? true : /^(false|off|no|n)$/i.test(text) ? false : null;
 
 // Adds one file to what the files before it said.
@@ -139,6 +142,9 @@ export function readNetplan(plan: Netplan, file: string, text: string): Netplan 
             case 'renderer': def.renderer = renderer(value); break;
             case 'dhcp4': def.dhcp4 = flag(value); break;
             case 'dhcp6': def.dhcp6 = flag(value); break;
+            case 'dhcp4-overrides': for (const part of map(value)) {
+              if (OVERRIDES.includes(part.key)) (def.over ??= {})[part.key] = String(flag(part.value)); else if (part.key === 'route-metric') (def.over ??= {})[part.key] = String(count(part.value)); else if (part.key === 'hostname') (def.over ??= {})[part.key] = scalar(part.value); else throw reader.bad(`unknown key '${part.key}'`, part);
+            } break;
             case 'optional': def.optional = flag(value); break;
             case 'mtu': def.mtu = count(value); break;
             case 'addresses': for (const item of list(value)) {
@@ -198,6 +204,7 @@ export function planLines(def: Plan): string[] {
   if (def.dns.length || def.search.length) out.push('nameservers:', ...(def.dns.length ? ['  addresses:', ...def.dns.map(ip => `  - ${ip}`)] : []), ...(def.search.length ? ['  search:', ...def.search.map(name => `  - ${name}`)] : []));
   if (def.gateway4) out.push(`gateway4: ${def.gateway4}`);
   if (def.dhcp4 !== undefined) out.push(`dhcp4: ${def.dhcp4}`);
+  if (def.over) out.push('dhcp4-overrides:', ...Object.entries(def.over).map(([key, value]) => `  ${key}: ${value}`));
   if (def.dhcp6 !== undefined) out.push(`dhcp6: ${def.dhcp6}`);
   if (def.mtu) out.push(`mtu: ${def.mtu}`);
   for (const [key, value] of def.extra) out.push(`${key}: ${value}`);

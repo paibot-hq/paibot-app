@@ -459,7 +459,7 @@ function updatedb(ctx: Ctx, args: string[]): number {
 }
 prepareLast(m => {
   const ubuntu = m.distro === 'ubuntu', group = ubuntu ? 'plocate' : 'slocate', gid = ubuntu ? 104 : 21;
-  if (!m.group(group)) m.append('/etc/group', `${group}:x:${gid}:\n`);
+  if (!m.group(group)) { m.append('/etc/group', `${group}:x:${gid}:\n`); m.append('/etc/gshadow', `${group}:!::\n`, 0o640); }
   m.put('/etc/updatedb.conf', ubuntu ? `PRUNE_BIND_MOUNTS="yes"
 # PRUNENAMES=".git .bzr .hg .svn"
 PRUNEPATHS="/tmp /var/spool /media /var/lib/os-prober /var/lib/ceph /home/.ecryptfs /var/lib/schroot"

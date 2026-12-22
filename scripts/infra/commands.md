@@ -8,6 +8,7 @@ paibot.app の Linux の授業（/infra/linux）には、ブラウザの中だ�
 - コマンドは `src/tools/infra/shell/commands/<家族>.ts` に `programs({ 名前(ctx, args) {...} })` で登録する。`commands/shell.ts` が見本。`ctx.out` `ctx.err` `ctx.fail` `ctx.in.all()` `ctx.in.readLine()` `ctx.outTty`、`ctx.m`（機械）、`ctx.sh`（シェル。`cred` `cwd` `env()` `wait()` `host.ask()` `host.screen()`）。戻り値が終了ステータス。
 - `world.ts` の `sbin('useradd', ...)`（/usr/sbin に置く）、`only('ubuntu', 'apt', ...)`（片方だけにある）、`prepare(m => {...})`（起動時のファイルや状態を置く）を使う。`prepare` で置く設定ファイルは、本物の内容をもとに、学習に要る行が見えるように短くしてよい（短くしたファイルの先頭にそう書く）。
 - 状態は `m.part('名前', ...)` に、ただのデータで持つ（関数・クラス・Map は不可。複製できなければならない）。サービス・ポート・ログ・パッケージ・ネットワークは必ず `state.ts` の関数を通す。足りない項目は `state.ts` に足してよい（ほかの家族も同時に触るので、小さく足し、既存の形を変えない）。
+- ファイルやパイプの中身は JS の文字列で、UTF-8 でないバイトは1つが1文字 U+DC80〜U+DCFF になる。バイトで扱うときは `vfs.ts` の `bin`（1バイト1文字 U+0000〜U+00FF にする）と `unbin`（元に戻す）を通し、バイト列をそのまま `ctx.out` やファイルに渡さない。終わりのない入力（/dev/zero など）は `Input.bytes(n)` で必要な分だけ取る。
 - 時刻は `m.now()`、乱数は `m.world.random()`。`Date.now()` `Math.random()` は使わない。待つのは `ctx.sh.wait(秒)`。
 - 画面全体を使うもの（less、vi、top）は `Screen` を作って `ctx.sh.host.screen(app)`。キーは 'a' 'Enter' 'Esc' 'Up' 'PageDown' 'C-c' などの文字列。
 - 本物の動きを全部はまねできない。学ぶ人が打ちそうなオプション（下の出題範囲と、よく使うもの）は正しく動かし、対応していないオプションは、本物と同じ「invalid option」ではなく `このオプションは練習用の環境では使えません` と日本語で標準エラーに出して終了ステータス 2 にする（黙って無視しない）。

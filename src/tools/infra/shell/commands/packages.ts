@@ -15,7 +15,7 @@ import './packages-web.ts';
 import { ALTERNATIVES, baseName, catalog, drop, effectOf, entryOf, filesOf, needs, programsOf, remember, settingsOf, setUp, specOf, unpackPackage, work, writeFiles, type Spec } from './packages-model.ts';
 import { listName, sources } from './packages-source.ts';
 
-only('ubuntu', 'apt', 'apt-get', 'apt-cache', 'apt-mark', 'apt-file', 'add-apt-repository', 'dpkg', 'dpkg-query', 'dpkg-deb', 'dpkg-reconfigure', 'apache2', 'apache2ctl', 'a2ensite', 'a2dissite', 'a2enmod', 'a2dismod', 'a2enconf', 'a2disconf');
+only('ubuntu', 'debconf-show', 'apt', 'apt-get', 'apt-cache', 'apt-mark', 'apt-file', 'add-apt-repository', 'dpkg', 'dpkg-query', 'dpkg-deb', 'dpkg-reconfigure', 'apache2', 'apache2ctl', 'a2ensite', 'a2dissite', 'a2enmod', 'a2dismod', 'a2enconf', 'a2disconf');
 only('rhel', 'httpd', 'dnf', 'rpm');
 sbin('dpkg-reconfigure', 'nginx', 'apache2', 'apache2ctl', 'apachectl', 'httpd', 'a2ensite', 'a2dissite', 'a2enmod', 'a2dismod', 'a2enconf', 'a2disconf');
 offerDocker();
@@ -82,7 +82,7 @@ function ubuntu(m: Machine) {
   m.put('/etc/apt/apt.conf.d/01autoremove', 'APT\n{\n  NeverAutoRemove\n  {\n\t"^firmware-linux.*";\n\t"^linux-firmware$";\n\t"^linux-image-[a-z0-9]*$";\n\t"^linux-image-[a-z0-9]*-[a-z0-9]*$";\n  };\n};\n');
   m.put('/etc/apt/apt.conf.d/20auto-upgrades', 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n');
   m.put('/etc/apt/apt.conf.d/70debconf', '// Pre-configure all packages with debconf before they are installed.\nDPkg::Pre-Install-Pkgs {"/usr/sbin/dpkg-preconfigure --apt || true";};\n');
-  for (const [path, size] of [['/usr/share/keyrings/ubuntu-archive-keyring.gpg', 3607], ['/usr/share/keyrings/ubuntu-archive-removed-keys.gpg', 1227], ['/usr/share/keyrings/ubuntu-master-keyring.gpg', 1191], ['/etc/apt/trusted.gpg.d/ubuntu-keyring-2012-cdimage.gpg', 1165], ['/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg', 1167]] as const) m.put(path, '\u0099\u0001（練習用の鍵）').size = size;
+  for (const [path, size] of [['/usr/share/keyrings/ubuntu-archive-keyring.gpg', 3607], ['/usr/share/keyrings/ubuntu-archive-removed-keys.gpg', 1227], ['/usr/share/keyrings/ubuntu-master-keyring.gpg', 1191], ['/etc/apt/trusted.gpg.d/ubuntu-keyring-2012-cdimage.gpg', 1165], ['/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg', 1167]] as const) m.put(path, '\udc99\u0001（練習用の鍵）').size = size;
   for (const path of ['/var/lib/dpkg/lock', '/var/lib/dpkg/lock-frontend', '/var/lib/apt/lists/lock', '/var/cache/apt/archives/lock']) m.put(path, '', { mode: 0o640 });
   for (const path of ['/var/log/apt/history.log', '/var/log/dpkg.log', '/var/log/apt/term.log']) m.put(path, '');
   for (const source of sources(m).list) { m.put(listName(source, ''), `Origin: Ubuntu\nSuite: ${source.suite}\nCodename: noble\n`); for (const comp of source.comps) m.put(listName(source, comp), `# ${source.suite}/${comp} の一覧（練習用に中身は省いてあります）\n`); }

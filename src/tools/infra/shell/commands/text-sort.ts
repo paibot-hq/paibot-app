@@ -1,5 +1,6 @@
-// sort: GNU sort's keys and ways of comparing. Letters go by their code, as in the C.UTF-8 locale.
+// sort: GNU sort's keys and ways of comparing.
 import type { Ctx } from '../shell.ts';
+import { collation } from './text-collate.ts';
 import { FsError } from '../vfs.ts';
 import { bad, isStdin, linesOf, options, plain, readFile, shownName, textPrograms, write } from './text-lib.ts';
 
@@ -81,7 +82,7 @@ function part(line: string, key: Key, tab: string | null): string {
   }
   return line.slice(from, Math.max(from, to));
 }
-function compareKey(a: string, b: string, key: Key, salt: number): number {
+function compareKey(a: string, b: string, key: Key, salt: number, order: (a: string, b: string) => number): number {
   switch (key.way) {
     case 'n': return by(number(a), number(b));
     case 'g': return by(general(a), general(b));
@@ -91,7 +92,7 @@ function compareKey(a: string, b: string, key: Key, salt: number): number {
     case 'R': return by(scatter(a, salt), scatter(b, salt)) || by(a, b);
   }
   const clean = (text: string) => { let t = text; if (key.dictionary) t = t.replace(/[^\p{L}\p{N} \t]/gu, ''); else if (key.printable) t = t.replace(/[^ -~]/g, ''); return key.fold ? t.toUpperCase() : t; };
-  return key.dictionary || key.printable || key.fold ? by(clean(a), clean(b)) : by(a, b);
+  return key.dictionary || key.printable || key.fold ? order(clean(a), clean(b)) : order(a, b);
 }
 const scatter = (text: string, salt: number) => { let h = salt; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0; return h; };
 
@@ -130,6 +131,7 @@ async function sort(ctx: Ctx, args: string[]) {
   if (check && o.has('o')) throw plain(ctx, "options '-co' are incompatible", 2);
   if (check && o.rest.length > 1) throw plain(ctx, `extra operand '${o.rest[1]}' not allowed with -c`, 2);
 
+  const order = collation(ctx.m, ctx.sh);
   interface Row { line: string; keys: string[] }
   const rows: Row[] = [], starts: number[] = [];
   for (const name of o.rest.length ? o.rest : ['-']) {
@@ -142,10 +144,10 @@ async function sort(ctx: Ctx, args: string[]) {
     for (const line of linesOf(text, end)) rows.push({ line, keys: plainKeys ? [line] : keys.map(key => part(line, key, tab)) });
   }
   const compare = (a: Row, b: Row): number => {
-    for (let k = 0; k < keys.length; k++) { const d = compareKey(a.keys[k], b.keys[k], keys[k], salt); if (d) return keys[k].reverse ? -d : d; }
+    for (let k = 0; k < keys.length; k++) { const d = compareKey(a.keys[k], b.keys[k], keys[k], salt, order); if (d) return keys[k].reverse ? -d : d; }
     // The whole line settles a tie, unless -s or -u.
     if (unique || o.has('s')) return 0;
-    const d = by(a.line, b.line);
+    const d = order(a.line, b.line);
     return main.reverse ? -d : d;
   };
   if (check) {

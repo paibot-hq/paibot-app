@@ -1,11 +1,11 @@
 // Runs command lines on the practice shell without a page: for the tests, for checking a lab's model answer, and for finding what
 // a learner's command should have printed. Waiting takes no time here.
 import type { World } from './machine.ts';
-import type { Host, Screen, Shell } from './shell.ts';
+import { Killed, type Host, type Screen, type Shell } from './shell.ts';
 import { makeWorld, openShell } from './world.ts';
 
 // `keys` in a script line: text for a prompt that asks (read, passwd), or keys for a program on the whole screen, as
-// "ihello<Esc>:wq<Enter>".
+// "ihello<Esc>:wq<Enter>", or a key for a command that runs: '<C-c>', '<C-z>'.
 export class ScriptHost implements Host {
   out = '';
   columns = 80;
@@ -19,10 +19,21 @@ export class ScriptHost implements Host {
     if (command) { if (command.depth > 0 || command.origin) this.out += `${prompt}\n`; const more = this.answers.shift(); if (more === '<C-b>d' && command.root().detach) { command.root().detach!(); return new Promise(() => {}); } return more ?? null; }
     this.out += prompt;
     const answer = this.answers.shift();
+    if (answer === '<C-c>') { this.out += '^C\n'; throw Object.assign(new Killed(2), { told: true }); }
     // Ctrl+D: the end of what is typed.
     if (answer === undefined || answer === '<C-d>') return null;
     this.out += '\n';
     return answer;
+  }
+  // Keys for a command that runs, as '<C-c>' or '<C-z>': each a moment after the last, as a person (./real/drive.py) would.
+  idle = 0; gap = 350;
+  press(within: number): { signal: 2 | 3 | 20; after: number } | null {
+    const signal = ({ '<C-c>': 2, '<C-z>': 20, '<C-\\>': 3 } as const)[this.answers[0]];
+    if (!signal) return null;
+    if (this.idle + within < this.gap) { this.idle += within; return null; }
+    const after = this.gap - this.idle;
+    this.idle = 0; this.answers.shift();
+    return { signal, after };
   }
   async screen(app: Screen): Promise<void> {
     const text = this.answers.shift() ?? 'q';
@@ -33,22 +44,22 @@ export class ScriptHost implements Host {
 }
 export const splitKeys = (text: string) => text.match(/<[A-Z][A-Za-z0-9-]*>|[\s\S]/gu)?.map(key => /^<[A-Z][A-Za-z0-9-]*>$/.test(key) ? key.slice(1, -1) : key === '\n' ? 'Enter' : key) ?? [];
 
-// One typed line, and what its prompts are answered with.
-export interface Line { run: string; type?: string[] }
+// One typed line, what its prompts are answered with, and the seconds before each key for a command that runs.
+export interface Line { run: string; type?: string[]; delay?: number }
 export interface Result { run: string; out: string; status: number }
 export const lineOf = (line: string | Line): Line => typeof line === 'string' ? { run: line } : line;
 
 export async function openScript(world: World, { machine = 'pc01', user = 'student', cwd = '', login = false } = {}): Promise<{ sh: Shell; host: ScriptHost }> {
   const host = new ScriptHost();
-  const m = world.find(machine);
+  const m = world.machine(machine);
   if (!m) throw new Error(`no machine ${machine}`);
   return { sh: await openShell(m, host, user, { cwd, login }), host };
 }
 export async function runLines(sh: Shell, host: ScriptHost, lines: readonly (string | Line)[]): Promise<Result[]> {
   const results: Result[] = [];
   for (const line of lines) {
-    const { run, type = [] } = lineOf(line);
-    host.out = ''; host.answers = [...type];
+    const { run, type = [], delay = 0.35 } = lineOf(line);
+    host.out = ''; host.answers = [...type]; host.idle = 0; host.gap = delay * 1000;
     sh.reportJobs();
     await sh.enter(run);
     results.push({ run, out: host.out, status: sh.status });
