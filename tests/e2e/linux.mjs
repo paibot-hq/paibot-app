@@ -88,7 +88,7 @@ try {
   await input.fill('sleep 1000'); await input.press('Enter');
   await phone.waitForTimeout(300);
   await lab.getByRole('button', { name: 'Ctrl+C' }).click();
-  await phone.waitForFunction(() => /\^C/.test(document.querySelector('[data-lab] [role=log]').textContent) && document.querySelector('[data-lab] label').textContent.includes('student@pc01'));
+  await phone.waitForFunction(() => /\^C/.test(document.querySelector('[data-lab] [role=log]')?.textContent) && document.querySelector('[data-lab] label')?.textContent.includes('student@pc01'));
   await type('vi memo');
   await lab.getByRole('button', { name: 'Esc' }).waitFor();
   await input.pressSequentially('ihello');
@@ -97,10 +97,10 @@ try {
   await input.pressSequentially(':wq');
   await lab.getByRole('button', { name: 'Enter' }).click();
   await type('cat memo');
-  await phone.waitForFunction(() => /hello/.test(document.querySelector('[data-lab] [role=log]').textContent));
+  await phone.waitForFunction(() => /hello/.test(document.querySelector('[data-lab] [role=log]')?.textContent));
   await type('tmux');
   await lab.getByRole('button', { name: 'Ctrl+B D' }).click();
-  await phone.waitForFunction(() => /\[detached/.test(document.querySelector('[data-lab] [role=log]').textContent));
+  await phone.waitForFunction(() => /\[detached/.test(document.querySelector('[data-lab] [role=log]')?.textContent));
   await type('exit');
   await lab.getByText('端末を閉じました').waitFor();
   await lab.getByRole('button', { name: '最初からやり直す' }).click();

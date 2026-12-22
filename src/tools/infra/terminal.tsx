@@ -86,8 +86,8 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
-  const live = useRef<{ run: LabRun | null; buffer: TermBuffer; ask: Ask | null; app: Screen | null; leave: (() => void) | null; back: number; draft: string; complete: typeof import('./shell/complete').complete | null; killed: ((signal: number) => Error) | null; columns: number; prefix: boolean }>(
-    { run: null, buffer: new TermBuffer(), ask: null, app: null, leave: null, back: 0, draft: '', complete: null, killed: null, columns: 80, prefix: false });
+  const live = useRef<{ run: LabRun | null; buffer: TermBuffer; ask: Ask | null; app: Screen | null; leave: (() => void) | null; back: number; draft: string; complete: typeof import('./shell/complete').complete | null; killed: ((signal: number) => Error) | null; columns: number; prefix: boolean; ahead: string[] }>(
+    { run: null, buffer: new TermBuffer(), ask: null, app: null, leave: null, back: 0, draft: '', complete: null, killed: null, columns: 80, prefix: false, ahead: [] });
   const drawing = useRef(0);
   const label = useId();
 
@@ -125,7 +125,7 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
       const run = await openLab(lab, {
         columns: state.columns,
         write(text) { captured += text; state.buffer.write(text); draw(); },
-        ask: (prompt, options) => new Promise((resolve, reject) => { state.ask = { prompt, secret: Boolean(options?.secret), shell: options?.command ?? null, resolve, reject }; state.back = 0; draw(); }),
+        ask: (prompt, options) => new Promise((resolve, reject) => { state.ask = { prompt, secret: Boolean(options?.secret), shell: options?.command ?? null, resolve, reject }; state.back = 0; draw(); if (state.ahead.length && !options?.secret) submit(state.ahead.shift()!); }),
         screen: app => new Promise(resolve => { state.app = app; state.leave = resolve; draw(); }),
         clear() { state.buffer.lines = [[]]; state.buffer.col = 0; draw(); },
         before(_, shell) { captured = ''; run.before(shell, state.columns); },
@@ -175,6 +175,7 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
     }
     const { ask, run } = state;
     if (key === 'C-c' || key === 'C-z' || key === 'C-\\') {
+      state.ahead = [];
       if (ask) {
         if (key === 'C-z') return true;
         state.ask = null;
@@ -185,7 +186,8 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
       } else run?.sh.key(key === 'C-z' ? 20 : key === 'C-c' ? 2 : 3);
       return true;
     }
-    if (!ask) return key.length > 1;
+    // Typed while a command still runs: it waits for the next prompt, as on a real terminal.
+    if (!ask) { if (key === 'Enter' && run) { state.ahead.push(line); setLine(''); } return key.length > 1; }
     const history = ask.shell?.history ?? [];
     switch (key) {
       case 'Enter': submit(line); return true;
@@ -258,7 +260,7 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
       {view.screen
         ? <pre className={styles.full}>{view.screen.lines.map((cells, row) => <div key={row}>{view.screen!.cursor?.[0] === row ? <Cursor line={cells} at={view.screen!.cursor[1]} /> : <Text line={cells} />}{'\n'}</div>)}</pre>
         : <pre className={styles.out} role="log" aria-label="端末の表示">{view.lines.map((cells, row) => <div key={row}><Text line={cells} />{'\n'}</div>)}</pre>}
-      <form className={view.screen || !view.asking ? styles.behind : styles.line} onSubmit={event => { event.preventDefault(); if (!live.current.app) submit(line); }}>
+      <form className={view.screen || !view.asking ? styles.behind : styles.line} onSubmit={event => { event.preventDefault(); if (!live.current.app) press('Enter'); }}>
         <label htmlFor={label} className={styles.prompt}>{view.asking ? <Text line={view.asking.prompt} /> : <span className={styles.hidden}>キー入力</span>}</label>
         <input id={label} ref={input} type="text" value={view.screen ? '' : line} data-secret={view.asking?.secret || undefined} disabled={ended}
           autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" aria-label={view.asking ? 'コマンド' : 'キー入力'}
