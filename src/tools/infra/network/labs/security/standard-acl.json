@@ -1,0 +1,408 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.10/24",
+          "gateway": "192.168.10.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "linux",
+          "ip": "192.168.20.10/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            22
+          ]
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "linux",
+          "ip": "192.168.20.20/24",
+          "gateway": "192.168.20.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            2
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "ports": 4,
+          "config": "interface g0/0/0\nip address 203.0.113.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 192.168.20.1 255.255.255.0\nno shutdown\ninterface g0/0/3\nip address 192.168.30.1 255.255.255.0\nno shutdown\nip route 0.0.0.0 0.0.0.0 203.0.113.1"
+        },
+        "ISP": {
+          "kind": "router",
+          "at": [
+            3,
+            0
+          ],
+          "label": "接続業者",
+          "locked": true,
+          "config": "interface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown\nip route 192.168.0.0 255.255.0.0 203.0.113.2"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            2
+          ],
+          "os": "linux",
+          "ip": "192.168.30.10/24",
+          "gateway": "192.168.30.1",
+          "tcp": [
+            22,
+            80,
+            443
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "PC2 - SW1 g1/0/1",
+        "PC3 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/2",
+        "R1 g0/0/0 - ISP g0/0/0",
+        "R1 g0/0/3 - SV1"
+      ]
+    },
+    "plant": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "10.4.1.10/24",
+          "gateway": "10.4.1.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "windows",
+          "ip": "10.4.2.10/24",
+          "gateway": "10.4.2.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.4.9.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 10.4.1.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.4.2.1 255.255.255.0\nno shutdown\nip route 10.4.3.0 255.255.255.0 10.4.9.2\nip route 0.0.0.0 0.0.0.0 10.4.9.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.4.9.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 10.4.3.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.4.4.1 255.255.255.0\nno shutdown\nip route 10.4.0.0 255.255.252.0 10.4.9.1"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip": "10.4.3.10/24",
+          "gateway": "10.4.3.1",
+          "tcp": [
+            80
+          ]
+        },
+        "SV2": {
+          "kind": "server",
+          "at": [
+            3,
+            2
+          ],
+          "os": "linux",
+          "ip": "10.4.4.10/24",
+          "gateway": "10.4.4.1",
+          "tcp": [
+            80
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "PC2 - R1 g0/0/2",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - SV1",
+        "R2 g0/0/2 - SV2"
+      ]
+    }
+  },
+  "demos": {
+    "guest": {
+      "title": "来客のネットワークを、サーバーの手前で止める",
+      "intro": "`PC1` は経理（`192.168.10.0/24`）、`PC2` と `PC3` は来客用（`192.168.20.0/24`）です。来客から、経理のサーバー `SV1`（`192.168.30.10`）へ届かないようにします。",
+      "topology": "office",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` に、番号 `10` のリストを作ります。`192.168.20.0/24` を断り、そのあと、残りを全部通しましょう。",
+          "hint": "断る行は `access-list 10 deny アドレス ワイルドカード` の形で、`/24` のワイルドカードは `0.0.0.255` です。残りを通す行では、アドレスの代わりに `any` と書きます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "access-list 10 deny 192.168.20.0 0.0.0.255",
+              "access-list 10 permit any"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "access-lists 10",
+            "has": "\\d+ deny 192\\.168\\.20\\.0, wildcard bits 0\\.0\\.0\\.255\\n +\\d+ permit any"
+          },
+          "done": "リストは書いただけでは働きません。まだ来客からも `SV1` へ届きます。"
+        },
+        {
+          "ask": "サーバー側の口 `g0/0/3` で、出ていく荷物をこのリストで調べるようにしましょう。",
+          "hint": "`interface g0/0/3` に入り、`ip access-group` の後ろに、リストの番号と向きを書きます。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/3",
+              "ip access-group 10 out"
+            ]
+          ],
+          "check": [
+            {
+              "ping": [
+                "PC2",
+                "192.168.30.10"
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC3",
+                "192.168.30.10"
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.30.10"
+              ]
+            }
+          ],
+          "done": "来客の2台は止まり、経理の `PC1` は今までどおり届きます。"
+        },
+        {
+          "ask": "`PC2` から `192.168.30.10` と、外の `203.0.113.1` の両方へ `ping` を送って、止まるのがサーバー行きだけなのを確かめましょう。",
+          "hint": "`PC2` で、`ping 192.168.30.10` と `ping 203.0.113.1` を続けて打ちます。",
+          "answer": [
+            [
+              "PC2",
+              "ping 192.168.30.10",
+              "ping 203.0.113.1"
+            ]
+          ],
+          "check": {
+            "on": "PC2",
+            "ran": "^ping .*203\\.0\\.113\\.1"
+          },
+          "done": "サーバー行きは `Packet filtered` と断られ、外へは届きました。リストは、付けた口を通る荷物だけを見ています。"
+        }
+      ]
+    }
+  },
+  "drills": {
+    "wildcard": [
+      "wildcard"
+    ]
+  },
+  "drill": {
+    "title": "サーバーの部屋に入れる人を決める",
+    "intro": "会社のルーター `R1` を引き継ぎました。`PC1` は経理（`192.168.10.0/24`）、`PC2` と `PC3` は店舗用（`192.168.20.0/24`）、`SV1` は経理のサーバーです。頼まれたのは、店舗から `SV1` を見えなくすること。それと、店舗からは「外につながらない」という声も届いています。",
+    "topology": "office",
+    "start": "R1",
+    "setup": {
+      "R1": "access-list 20 permit 192.168.10.0 0.0.0.255\ninterface g0/0/0\nip access-group 20 out"
+    },
+    "tasks": [
+      {
+        "ask": "番号 `10` のリストを作り、店舗用の `192.168.20.0/24` を断って、残りは全部通すようにしましょう。",
+        "hint": "断る行を先に、`permit any` をあとに書きます。`/24` のワイルドカードは `0.0.0.255` です。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "access-list 10 deny 192.168.20.0 0.0.0.255",
+            "access-list 10 permit any"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "access-lists 10",
+          "has": "\\d+ deny 192\\.168\\.20\\.0, wildcard bits 0\\.0\\.0\\.255\\n +\\d+ permit any"
+        },
+        "done": "断る行だけだと、書いていない相手も全部止まります。`permit any` が効いてきます。"
+      },
+      {
+        "ask": "リスト `10` を `R1` の口に付けて、店舗から `SV1` だけに届かないようにしましょう。経理の `PC1` は、今までどおり届くようにします。",
+        "hint": "送り元しか見ないリストは、守りたい相手のすぐ手前に付けます。`SV1` へ出ていく口は `g0/0/3` です。",
+        "answer": [
+          [
+            "R1",
+            "interface g0/0/3",
+            "ip access-group 10 out"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC2",
+              "192.168.30.10"
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC3",
+              "192.168.30.10"
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.30.10"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.10.10"
+            ]
+          }
+        ],
+        "done": "店舗から `SV1` だけが見えなくなりました。"
+      },
+      {
+        "ask": "店長の `PC3`（`192.168.20.20`）だけは、`SV1` を使えるようにしてほしいと言われました。リスト `10` の先頭に、行番号 `5` で足しましょう。",
+        "hint": "`ip access-list standard 10` で入り、行の頭に番号を付けて `5 permit` と書きます。",
+        "answer": [
+          [
+            "R1",
+            "ip access-list standard 10",
+            "5 permit 192.168.20.20"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC3",
+              "192.168.30.10"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.30.10"
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.30.10"
+            ]
+          }
+        ],
+        "done": "`5` の行が先に当たるので、`PC3` は通ります。`PC2` は次の `10` の行で断られます。"
+      },
+      {
+        "ask": "次は「外につながらない」のほうです。`PC2` から `203.0.113.1` へ届きません。`R1` にあるリストの中身を全部見ましょう。",
+        "hint": "`end` で戻って `show access-lists` です。どの口に付いているかは `show ip interface` で分かります。",
+        "answer": [
+          [
+            "R1",
+            "end",
+            "show access-lists"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show ((ip )?access-lists|running-config)"
+        },
+        "done": "前からあるリスト `20` は、`192.168.10.0/24` だけを通しています。書いていない店舗は、最後の見えない拒否で止まっていました。"
+      },
+      {
+        "ask": "リスト `20` は、外へ出る口 `g0/0/0` に付いています。リストは外さずに、店舗用の `192.168.20.0/24` も外へ出られるようにしましょう。",
+        "hint": "リスト `20` に、店舗用を通す行を1つ足します。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "access-list 20 permit 192.168.20.0 0.0.0.255"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC2",
+              "203.0.113.1"
+            ]
+          },
+          {
+            "ping": [
+              "PC3",
+              "203.0.113.1"
+            ]
+          },
+          {
+            "ping": [
+              "PC1",
+              "203.0.113.1"
+            ]
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/0",
+            "has": "access-group 20 out"
+          },
+          {
+            "on": "R1",
+            "show": "access-lists 20",
+            "not": "permit any"
+          }
+        ],
+        "done": "店舗からも外へ出られます。通す相手を決めておくリストでは、部屋が増えるたびに行も増やします。"
+      }
+    ]
+  }
+}

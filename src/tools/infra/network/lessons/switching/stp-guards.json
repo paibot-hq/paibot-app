@@ -1,0 +1,403 @@
+{
+  "hook": {
+    "title": "机の下に置かれた小さなスイッチが、全社の中心になった",
+    "lead": [
+      "会議室の差し込み口が足りないので、だれかが家から古いスイッチを持ってきて、机の下に置きました。その日の午後から、会社中のネットワークが何度も途切れます。",
+      "スパニングツリーは、ブリッジIDのいちばん小さいスイッチを基準に選びます。持ち込まれたスイッチの番号が小さければ、それが全社のルートブリッジになってしまうのです。ここでは、口ごとに「ここから先に、そんな権利はない」と決めておく方法を身につけます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "パソコンの口は、待たせずに開く",
+      "paragraphs": [
+        "パソコンの電源を入れたのに、ネットワークが使えるまで30秒もかかることがあります。スイッチは、つながった相手がスイッチかもしれないと考えて、輪がないことを確かめてから口（インターフェイス）を開くからです。",
+        "相手がパソコンなら、輪はできません。そこで `spanning-tree portfast` と書いておくと、確かめる段階をとばして、つないだ瞬間に使えるようになります。この設定が効いている口は、表示の終わりに `Edge`（端の口）と出ます。",
+        "打つと警告が出ます。スイッチやハブをつなぐ口に付けると、一時的に輪ができるおそれがあるからです。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW2(config)#interface g1/0/1\nSW2(config-if)#spanning-tree portfast\n%Warning: portfast should only be enabled on ports connected to a single\n host. Connecting hubs, concentrators, switches, bridges, etc... to this\n…\nSW2(config-if)#do show spanning-tree vlan 10 | include Gi1/0/[12]\nGi1/0/1             Desg FWD 4         128.1    P2p Edge\nGi1/0/2             Desg FWD 4         128.2    P2p",
+          "lang": "shell",
+          "caption": "`Gi1/0/1` だけに `Edge` が付いた",
+          "run": {
+            "topology": "desk"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`spanning-tree portfast` を付けてよいのは？",
+        "choices": [
+          "ほかのスイッチへつながる口",
+          "パソコンだけがつながる口",
+          "どの口でもよい"
+        ],
+        "answer": "パソコンだけがつながる口",
+        "why": "スイッチへの口で確かめる段階をとばすと、輪ができたまま開いてしまうことがあります。端の機器の口だけに使います。"
+      }
+    },
+    {
+      "heading": "端の口にスイッチの知らせが来たら、口ごと落とす",
+      "paragraphs": [
+        "スイッチは、BPDUという知らせを送り合っています。パソコンは、BPDUを送りません。だから、パソコン用の口にBPDUが届いたら、そこにスイッチがつながっている証拠です。",
+        "`spanning-tree bpduguard enable` を付けた口は、BPDUを1つでも受け取ると、その場で自分を止めます。これが「BPDUガード」です。持ち込まれたスイッチは、ルートブリッジになるどころか、つながることもできません。",
+        "この端末で、`g1/0/3` につながった持ち込みのスイッチを締め出し、口を元に戻すところまでやってみてください。"
+      ],
+      "demo": {
+        "id": "switching/stp-guards:bpduguard",
+        "spec": "持ち込みのスイッチがつながった口に BPDU ガードを付けて err-disabled にし、原因を除いてから口を戻す。"
+      },
+      "quick": {
+        "q": "BPDUガードを付けた口に、BPDUを出さないパソコンをつないだ。どうなる？",
+        "choices": [
+          "口が止まる",
+          "30秒待たされる",
+          "ふつうに使える"
+        ],
+        "answer": "ふつうに使える",
+        "why": "反応するのは、BPDUを受け取ったときだけです。パソコンだけがつながっている間は、何も起きません。"
+      }
+    },
+    {
+      "heading": "止まった口は、`err-disabled` と出る",
+      "paragraphs": [
+        "BPDUガードで止まった口は、線を見ても抜けていません。`show interfaces status` の `Status` の列に `err-disabled` と出ます。「異常を見つけたので、スイッチが自分で止めた」という意味です。",
+        "理由は `show interfaces status err-disabled` で分かります。ログにも、`%PM-4-ERR_DISABLE` で始まる行に、口と理由が残ります。",
+        "戻すときは、先に原因を取り除きます。この例なら、持ち込まれたスイッチを外すことです。それから、口で `shutdown`、続けて `no shutdown` と打ちます。原因を残したまま戻しても、すぐにまた止まります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#show interfaces status err-disabled | include Gi1\nGi1/0/3                         err-disabled bpduguard",
+          "lang": "shell",
+          "caption": "口の名前、状態、理由の順に並ぶ",
+          "run": {
+            "topology": "desk",
+            "setup": {
+              "SW2": "interface g1/0/3\nspanning-tree bpduguard enable"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "BPDUガードで止まった口を戻す。最初にすることは？",
+        "choices": [
+          "その口につながったスイッチを外す",
+          "`shutdown` と `no shutdown` を打つ",
+          "スイッチの電源を入れ直す"
+        ],
+        "answer": "その口につながったスイッチを外す",
+        "why": "原因が残っていると、口を開いた直後にまたBPDUが届いて止まります。外してから開くのが順番です。"
+      }
+    },
+    {
+      "heading": "つながせるが、中心にはさせない",
+      "paragraphs": [
+        "別の会社や別の建物のスイッチを、正式につなぐこともあります。相手もスイッチなので、BPDUが来るのは当たり前です。BPDUガードを付けると、つながらなくなってしまいます。",
+        "困るのは、相手がもっと小さいブリッジIDを名乗って、ルートブリッジを奪うときだけです。そこで、相手へつながる口に `spanning-tree guard root` と書きます。これが「ルートガード」です。",
+        "いまのルートブリッジより優れたBPDUが届くと、その口だけを `BKN` にして止めます。`*ROOT_Inc` が、ルートガードで止まった印です。相手が優れたBPDUを出すのをやめれば、何も打たなくても開きます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#show spanning-tree vlan 10 | include Root ID|Cost +[0-9]|Gi1\n  Root ID    Priority    24586\n             Cost        4\nGi1/0/1             Root FWD 4         128.1    P2p\nGi1/0/2             Desg BKN*4         128.2    P2p *ROOT_Inc\nGi1/0/3             Desg FWD 4         128.3    P2p",
+          "lang": "shell",
+          "caption": "`Gi1/0/2` の先のスイッチは、優先度が `4096` だった",
+          "run": {
+            "topology": "partner",
+            "setup": {
+              "SW2": "interface g1/0/2\nspanning-tree guard root"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "switching/stp-guards:rootguard",
+        "spec": "別会社のスイッチにルートブリッジを奪われた状態から、ルートガードで取り戻し、相手が優先度を戻すと自動で開くことを見る。"
+      },
+      "quick": {
+        "q": "ルートガードの口に、いまのルートブリッジに負けるブリッジIDのBPDUが届いた。どうなる？",
+        "choices": [
+          "口が `err-disabled` になる",
+          "口が `*ROOT_Inc` で止まる",
+          "そのまま使える"
+        ],
+        "answer": "そのまま使える",
+        "why": "ルートガードが止めるのは、ルートブリッジを奪おうとするBPDUだけです。ふつうのスイッチとしてつながるのは許します。"
+      }
+    },
+    {
+      "heading": "知らせが急に途絶えた口は、開けない",
+      "paragraphs": [
+        "止まっている口（代替ポート）は、BPDUが届き続けるから「ここには別の道がある」と分かっています。では、線の片方向だけが切れて、BPDUが届かなくなったらどうなるでしょう。光の線は送りと受けが別々なので、本当に起こります。",
+        "スイッチは「もう相手はいない」と思い、口を開きます。ところが、こちらから向こうへは届くので、輪ができてしまいます。「ループガード」は、届いていたBPDUが途絶えた口を、開かずに止めておくしくみです。",
+        "`spanning-tree loopguard default` の1行で、スイッチ全体に効きます。BPDUがまた届けば、自動で元に戻ります。"
+      ],
+      "blocks": [
+        {
+          "code": "spanning-tree loopguard default",
+          "lang": "conf",
+          "caption": "設定モードで1行。1つの口だけなら、口の設定で `spanning-tree guard loop`"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ループガードが動くのは、どんなとき？",
+        "choices": [
+          "届くはずのないBPDUが、届いたとき",
+          "届いていたBPDUが、届かなくなったとき",
+          "パソコンの線が抜けたとき"
+        ],
+        "answer": "届いていたBPDUが、届かなくなったとき",
+        "why": "BPDUガードは「来てはいけないものが来た」、ループガードは「来るはずのものが来ない」に反応します。向きが反対です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "PortFast が効く口",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「待たせずに開く」は、正確には、その口をスパニングツリーのエッジポートとして扱い、破棄と学習の状態をとばして転送にすることです。付け方は、口ごとと、スイッチ全体の2通りあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書く場所と命令",
+              "効く口"
+            ],
+            [
+              "口：`spanning-tree portfast`",
+              "その口。トランクで動いている間は効かない"
+            ],
+            [
+              "口：`spanning-tree portfast trunk`",
+              "その口。トランクでも効く"
+            ],
+            [
+              "全体：`spanning-tree portfast default`",
+              "アクセスポートとして動く口すべて"
+            ],
+            [
+              "口：`spanning-tree portfast disable`",
+              "全体で付けたとき、その口だけ外す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`portfast trunk` は、仮想化したサーバーのように、いくつものVLANを使う端の機器の口のためのものです。スイッチどうしのトランクには付けません。",
+        "取り違えやすい点：PortFastは、スパニングツリーを止める設定ではありません。エッジポートもBPDUを送り続けます。BPDUを受け取ると、エッジポートの扱いをやめて、ふつうの口に戻ります。",
+        "版によっては、`spanning-tree portfast edge` のように `edge` を付けた書き方もあります。意味は同じです。"
+      ]
+    },
+    {
+      "heading": "BPDUガードの2つの付け方",
+      "fold": null,
+      "paragraphs": [
+        "さっきのBPDUガードも、口ごとと全体の2通りで付けられます。正確には、効く条件が次のように違います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書く場所と命令",
+              "効く口"
+            ],
+            [
+              "口：`spanning-tree bpduguard enable`",
+              "その口。PortFastやトランクかどうかに関係なく効く"
+            ],
+            [
+              "全体：`spanning-tree portfast bpduguard default`",
+              "PortFastが効いている口だけ"
+            ]
+          ]
+        },
+        {
+          "code": "spanning-tree portfast default\nspanning-tree portfast bpduguard default",
+          "lang": "conf",
+          "caption": "端末用の口が多いスイッチは、設定モードの2行で足りる"
+        },
+        {
+          "code": "SW2#show spanning-tree summary | include Portfast|Loopguard\nPortfast Default                        is edge\nPortfast Edge BPDU Guard Default        is enabled\nPortfast Edge BPDU Filter Default       is disabled\nLoopguard Default                       is disabled",
+          "lang": "shell",
+          "caption": "全体の設定が入っているかは、この表示で分かる",
+          "run": {
+            "topology": "desk",
+            "setup": {
+              "SW2": "spanning-tree portfast default\nspanning-tree portfast bpduguard default"
+            }
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：口に書く `bpduguard enable` は、スイッチどうしの線に付けても効きます。ほかのスイッチへの口まで `interface range` でまとめて設定すると、その線が落ちてしまいます。",
+        "止まるのは、BPDUが届いたときです。練習用のネットワークでは設定した瞬間に止まりますが、本物では、前からつながっていた相手がBPDUを出すまで止まらないことがあります。だから、機器をつなぐ前に付けておきます。",
+        "発展：似た名前の `spanning-tree bpdufilter enable` は、守る設定ではありません。口に書くとBPDUを送りも受けもしなくなり、その口でスパニングツリーを切ったのと同じになります。輪に気づけなくなるので、ふつうは使いません。"
+      ]
+    },
+    {
+      "heading": "`err-disabled` を調べて戻す",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `err-disabled` は、正確には、スイッチが決まりに反する出来事を見つけて口を落とした状態です。BPDUガードのほかにも、いろいろな原因で起こります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`Reason`",
+              "起きたこと"
+            ],
+            [
+              "`bpduguard`",
+              "端の口にBPDUが届いた"
+            ],
+            [
+              "`psecure-violation`",
+              "許していない機器がつながった"
+            ],
+            [
+              "`storm-control`",
+              "全員あてのデータなどが、決めた量を超えた"
+            ]
+          ]
+        },
+        {
+          "code": "SW2#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW2(config)#errdisable recovery cause bpduguard\nSW2(config)#do show errdisable recovery | include bpdu|psec|interval\nbpduguard                    Enabled\npsecure-violation            Disabled\nTimer interval: 300 seconds",
+          "lang": "shell",
+          "caption": "原因ごとに、自動で戻すかどうかを決められる",
+          "run": {
+            "topology": "desk"
+          }
+        }
+      ],
+      "after": [
+        "自動で戻す設定は、はじめはどの原因も切ってあります。入れると、300秒ごとに口を開いてみます。間隔は `errdisable recovery interval` で、30秒から86400秒の間で変えられます。原因が残っていれば、また止まります。",
+        "取り違えやすい点：設定には `shutdown` の行がありません。`show running-config` を見ても、止まっている理由は分からないということです。`show interfaces status` から調べます。"
+      ]
+    },
+    {
+      "heading": "3つのガードの使い分け",
+      "fold": null,
+      "paragraphs": [
+        "さっきの3つのガードは、正確には、反応する出来事と止め方が違います。どこに付けるかを先に決めると、迷いません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ガード",
+              "付ける口",
+              "反応する出来事"
+            ],
+            [
+              "BPDUガード",
+              "端末用の口",
+              "BPDUが届いた"
+            ],
+            [
+              "ルートガード",
+              "よそのスイッチへつながる口",
+              "いまより優れたBPDUが届いた"
+            ],
+            [
+              "ループガード",
+              "自分のスイッチどうしの線",
+              "BPDUが途絶えた"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "ガード",
+              "止め方",
+              "戻り方"
+            ],
+            [
+              "BPDUガード",
+              "口ごと `err-disabled`",
+              "人が戻すか、自動復旧の設定"
+            ],
+            [
+              "ルートガード",
+              "そのVLANだけ `*ROOT_Inc`",
+              "優れたBPDUが止まれば自動"
+            ],
+            [
+              "ループガード",
+              "そのVLANだけ `*LOOP_Inc`",
+              "BPDUがまた届けば自動"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ループガードが要るのは、BPDUを受け取る側の口、つまりルートポートと代替ポートです。役割は線の切れ方で入れかわるので、スイッチどうしの線は両側とも守れるよう、全体の設定で入れておくのが簡単です。",
+        "取り違えやすい点：ルートガードとループガードは、同じ口で同時には使えません。どちらも `spanning-tree guard` の設定なので、あとから書いたほうに置きかわります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "端末用の口を、2行でまとめて守る",
+      "prompt": "`SW2` は、`g1/0/1` から `g1/0/4` がパソコン用のアクセスポート、`g1/0/8` が `SW1` へのトランク。パソコンはすぐ使え、スイッチを持ち込まれたら止まるようにしたい。`SW1` への線には影響を出したくない。",
+      "steps": [
+        "設定モードで `spanning-tree portfast default` と打ちます。アクセスポートだけがエッジポートになります。",
+        "続けて `spanning-tree portfast bpduguard default` と打ちます。効くのは、PortFastが効いている口だけです。",
+        "トランクの `g1/0/8` は、どちらの対象にもなりません。`SW1` のBPDUが届いても止まりません。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#show interfaces status err-disabled | include Gi1\nGi1/0/3                         err-disabled bpduguard\nSW2#show spanning-tree vlan 10 | include Gi1\nGi1/0/1             Desg FWD 4         128.1    P2p Edge\nGi1/0/2             Desg FWD 4         128.2    P2p Edge\nGi1/0/8             Root FWD 4         128.8    P2p",
+          "lang": "shell",
+          "caption": "持ち込みのスイッチがいる `Gi1/0/3` だけが止まった",
+          "run": {
+            "topology": "desk",
+            "setup": {
+              "SW2": "spanning-tree portfast default\nspanning-tree portfast bpduguard default"
+            }
+          }
+        }
+      ],
+      "answer": "`spanning-tree portfast default` と `spanning-tree portfast bpduguard default`",
+      "check": {
+        "kind": "holds",
+        "topology": "desk",
+        "setup": {
+          "SW2": "spanning-tree portfast default\nspanning-tree portfast bpduguard default"
+        },
+        "check": [
+          {
+            "on": "SW2",
+            "show": "interfaces status err-disabled",
+            "has": "^Gi1/0/3 .*bpduguard"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces status",
+            "has": "^Gi1/0/8 +connected"
+          }
+        ]
+      }
+    },
+    {
+      "title": "どのガードを付ける？",
+      "prompt": "`SW2` には3種類の口がある。受付のパソコンの口、同じビルの別会社のスイッチへの口、自社の `SW1` への光の線の口。それぞれに合うガードは何か。",
+      "steps": [
+        "受付のパソコンの口には、BPDUが来るはずがありません。来たら落とすBPDUガードです。",
+        "別会社のスイッチからは、BPDUが来て当然です。中心を奪われることだけを防ぐ、ルートガードを付けます。",
+        "自社の `SW1` への線は、BPDUが届き続けるのが正しい姿です。途絶えたときに備えて、ループガードを使います。"
+      ],
+      "answer": "順に、BPDUガード、ルートガード、ループガード"
+    }
+  ],
+  "summary": [
+    "端末用の口には `spanning-tree portfast` と `spanning-tree bpduguard enable`。すぐ使えて、スイッチを持ち込まれたら止まる。",
+    "よそのスイッチへの口は `spanning-tree guard root` で中心を守り、自社の線は `spanning-tree loopguard default` でBPDUの途絶えに備える。",
+    "`err-disabled` は、`show interfaces status err-disabled` で理由を見る。原因を除いてから、`shutdown` と `no shutdown` で戻す。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

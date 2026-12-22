@@ -1,0 +1,441 @@
+{
+  "hook": {
+    "title": "拠点が10か所に増えた。道を書くのは誰の仕事？",
+    "lead": [
+      "静的ルートは、1本ずつ人が書きます。拠点が2つなら楽ですが、10か所をぐるりとつなぐと何十行にもなり、線が1本切れるたびに書き直しです。夜中に切れたら、誰かが起きなければなりません。",
+      "そこで、ルーターどうしに道を教え合わせます。その代表的なしくみが OSPF です。設定するのは「どの口で話すか」だけ。あとはルーターが地図を作り、切れれば自分で回り道を探します。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "ルーターが、隣にあいさつを始める",
+      "paragraphs": [
+        "OSPF を始めたルーターは、決めた口から10秒おきに「Hello」という短いあいさつを出します。相手もそれを返し、話が合えば「ネイバー（隣どうし）」になります。",
+        "ネイバーになると、自分がどのネットワークにつながっているかを交換し、受け取った話をまた次の隣へ流します。全員が同じ地図を持つと、それぞれが自分からの近道を計算して、`O` の行として経路の表に載せます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip route | include ^O|via 10.0.13\nO        10.0.23.0/30 [110/2] via 10.0.12.2, 00:10:04, GigabitEthernet0/0/0\n                      [110/2] via 10.0.13.2, 00:10:04, GigabitEthernet0/0/2\nO     192.168.2.0/24 [110/2] via 10.0.12.2, 00:10:04, GigabitEthernet0/0/0",
+          "lang": "shell",
+          "caption": "3台が三角につながった `R1`。`O` の道は誰も書いていない",
+          "run": {
+            "topology": "triangle",
+            "ignore": [
+              "\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "OSPF のルーターが経路の表に `O` の行を載せるのは、何をもとにしている？",
+        "choices": [
+          "人が書いた `ip route` の行",
+          "教え合って作った地図から計算した近道",
+          "つながっている口のアドレス"
+        ],
+        "answer": "教え合って作った地図から計算した近道",
+        "why": "人が書いた行は `S`、つながっている所は `C` になります。`O` は、集めた話から計算した結果です。"
+      }
+    },
+    {
+      "heading": "どの口で話すかを `network` で指す",
+      "paragraphs": [
+        "始め方は2行です。`router ospf 1` の `1` はプロセス番号で、そのルーターの中だけの名札なので、相手と違ってもかまいません。次の `network` は「このアドレスを持つ口で OSPF を動かして」という指定です。",
+        "後ろの `0.0.0.3` はワイルドカードマスクといい、サブネットマスクと逆に、`0` のビットは比べる、`1` のビットは比べない、と読みます。`/30` なら `0.0.0.3`、`/24` なら `0.0.0.255` です。最後の `area 0` は、口をどの組に入れるか。まずは全部 `0` でそろえます。"
+      ],
+      "blocks": [
+        {
+          "code": "router ospf 1\n network 10.0.12.0 0.0.0.3 area 0\n network 192.168.1.0 0.0.0.255 area 0",
+          "lang": "conf",
+          "caption": "`/30` の線と、`/24` の LAN を OSPF に入れる"
+        }
+      ],
+      "demo": {
+        "id": "routing/ospf:start",
+        "spec": "R1 で OSPF を始め、R2 とネイバーになって PC1 から PC2 へ届くことを確かめる。"
+      },
+      "quick": {
+        "q": "`network 192.168.7.0 0.0.0.255 area 0` と書いた。このルーターで何が起きる？",
+        "choices": [
+          "`192.168.7.0/24` への静的ルートができる",
+          "`192.168.7.` で始まるアドレスの口で OSPF が動く",
+          "`192.168.7.0/24` の荷物が止められる"
+        ],
+        "answer": "`192.168.7.` で始まるアドレスの口で OSPF が動く",
+        "why": "`network` は宛先を教える行ではなく、自分の口を選ぶ行です。選ばれた口であいさつを始め、その口のネットワークをほかのルーターに知らせます。"
+      }
+    },
+    {
+      "heading": "隣と話せているかを確かめる",
+      "paragraphs": [
+        "設定したら、`show ip ospf neighbor` で相手が見えているかを確かめます。1行がネイバー1台です。左端の `Neighbor ID` は、相手の名札にあたる「ルーターID」を表します。",
+        "いちばん大事なのは `State` です。`FULL` なら、地図を最後まで交換し終えています。`/` の後ろの `DR` や `BDR` は、その線での係の名前です。相手がいるのに1行も出ないなら、あいさつの時点で話が合っていません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "列",
+              "`R1` での例",
+              "読み方"
+            ],
+            [
+              "`Neighbor ID`",
+              "`2.2.2.2`",
+              "相手のルーターID"
+            ],
+            [
+              "`State`",
+              "`FULL/BDR`",
+              "交換の進み具合と、相手の係"
+            ],
+            [
+              "`Dead Time`",
+              "`00:00:38`",
+              "Hello が来ないとき、あきらめるまでの残り"
+            ],
+            [
+              "`Address`",
+              "`10.0.12.2`",
+              "相手の口のアドレス"
+            ],
+            [
+              "`Interface`",
+              "`GigabitEthernet0/0/0`",
+              "相手が見えている自分の口"
+            ]
+          ],
+          "caption": "`show ip ospf neighbor` の1行を、列ごとに分けたもの"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`R1` で `show ip ospf neighbor` を打つと、`R2` の行の `State` が `FULL/DR` だった。`R2` との間は？",
+        "choices": [
+          "地図の交換が済んでいる",
+          "まだあいさつの途中",
+          "線が切れている"
+        ],
+        "answer": "地図の交換が済んでいる",
+        "why": "`FULL` は交換が終わった状態です。`DR` は `R2` がその線の代表という意味で、異常ではありません。"
+      }
+    },
+    {
+      "heading": "話が合わないと、隣にならない",
+      "paragraphs": [
+        "Hello には、エリアの番号やあいさつの間隔も書いてあります。これが相手と食い違うと、線が元気でもネイバーになりません。",
+        "`R1` と `R3` の、同じ線の両端を比べました。`R1` は `Hello 10`、`R3` は `Hello 5` です。間隔が違うので、たがいの Hello を捨てています。直すには、片方をもう片方に合わせます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface g0/0/2 | include Address|Timer\n  Internet Address 10.0.13.1/30, Interface ID 7, Area 0\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\nR3#show ip ospf interface g0/0/0 | include Address|Timer\n  Internet Address 10.0.13.2/30, Interface ID 5, Area 0\n  Timer intervals configured, Hello 5, Dead 20, Wait 20, Retransmit 5",
+          "lang": "shell",
+          "run": {
+            "topology": "triangle",
+            "setup": {
+              "R3": "interface g0/0/0\nip ospf hello-interval 5"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "同じ線の両端で、次のどれが違うとネイバーになれない？",
+        "choices": [
+          "`router ospf` のプロセス番号",
+          "口のコスト",
+          "エリアの番号"
+        ],
+        "answer": "エリアの番号",
+        "why": "プロセス番号はルーターの中だけの名札で、コストは自分の側の計算に使う数です。どちらも相手と違ってかまいません。",
+        "check": {
+          "kind": "try",
+          "topology": "triangle",
+          "on": "R1",
+          "commands": [
+            "no router ospf 1\nrouter ospf 7\nnetwork 10.0.0.0 0.0.255.255 area 0",
+            "interface g0/0/0\nip ospf cost 77",
+            "interface g0/0/0\nip ospf 1 area 5"
+          ],
+          "check": {
+            "on": "R2",
+            "show": "ip ospf neighbor",
+            "not": "GigabitEthernet0/0/0$"
+          }
+        }
+      }
+    },
+    {
+      "heading": "パソコンしかいない口では黙っている",
+      "paragraphs": [
+        "`PC1` のいる `g0/0/1` の先に、ルーターはいません。それなのに Hello を出し続けるのはむだで、誰かが勝手にルーターをつなげば、にせの道を教え込まれるおそれもあります。",
+        "そこで `passive-interface` を書きます。その口では Hello を出さず、ネイバーも作りません。それでも `192.168.1.0/24` は、ほかのルーターにきちんと知らされます。黙るだけで、地図から消えるわけではないのです。"
+      ],
+      "blocks": [
+        {
+          "code": "router ospf 1\n passive-interface GigabitEthernet0/0/1",
+          "lang": "conf"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`R1` の `g0/0/1` をパッシブにした。`R2` の表の `192.168.1.0/24` の行は？",
+        "choices": [
+          "残る",
+          "消える",
+          "静的ルートに変わる"
+        ],
+        "answer": "残る",
+        "why": "パッシブが止めるのは Hello だけです。`g0/0/1` は OSPF に入ったままなので、そのネットワークは知らされ続けます。",
+        "check": {
+          "kind": "which",
+          "topology": "triangle",
+          "checks": [
+            {
+              "on": "R2",
+              "show": "ip route",
+              "has": "^O +192\\.168\\.1\\.0/24"
+            },
+            {
+              "on": "R2",
+              "show": "ip route",
+              "not": "192\\.168\\.1\\.0"
+            },
+            {
+              "on": "R2",
+              "show": "ip route",
+              "has": "^S +192\\.168\\.1\\.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "近い道は、コストの合計で決まる",
+      "paragraphs": [
+        "OSPF のものさしは「コスト」です。口ごとに数があり、宛先まで荷物が出ていく口のコストを足していきます。合計のいちばん小さい道が選ばれ、それが `[110/2]` の後ろの数になります。",
+        "コストは口の速さから自動で決まり、速いほど小さくなります。自分で決めたいときは、口に `ip ospf cost` と書きます。`R1` から `R2` への近道のコストを上げると何が起きるか、試してみてください。"
+      ],
+      "demo": {
+        "id": "routing/ospf:cost",
+        "spec": "R1 の口のコストを上げ、PC1 から PC2 への道が R3 経由に変わることを tracert で確かめる。"
+      },
+      "quick": {
+        "q": "`R1` から `192.168.2.0/24` へ、出ていく口のコストが順に `10`、`1` の道と、`1`、`1`、`1` の道がある。選ばれるほうの合計は？",
+        "choices": null,
+        "answer": "3",
+        "why": "1本めは 10 + 1 = 11、2本めは 1 + 1 + 1 = 3 です。通るルーターの数ではなく、合計の小ささで選びます。",
+        "check": {
+          "kind": "calc",
+          "expr": "Math.min(10+1, 1+1+1)"
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ネイバーになる条件",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「話が合う」は、正確には、同じ線の両端で次の項目がそろうことです。どれか1つでも食い違うと、ネイバーになれないか、途中で止まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "項目",
+              "そろえるもの",
+              "調べる所"
+            ],
+            [
+              "エリア",
+              "同じ番号",
+              "`show ip ospf interface brief`"
+            ],
+            [
+              "サブネット",
+              "同じネットワークとマスク",
+              "`show ip ospf interface brief`"
+            ],
+            [
+              "間隔",
+              "Hello と Dead が同じ秒数",
+              "`show ip ospf interface`"
+            ],
+            [
+              "ルーターID",
+              "重ならないこと",
+              "`show ip protocols`"
+            ],
+            [
+              "パッシブ",
+              "どちらの口も指定しない",
+              "`show ip protocols`"
+            ],
+            [
+              "MTU",
+              "同じ大きさ",
+              "`show ip interface`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Dead の間隔は、相手から Hello が来なくなって「いなくなった」と決めるまでの時間です。イーサネットの既定は Hello が10秒、Dead がその4倍の40秒です。Hello の間隔だけを変えると、Dead も4倍の値に変わります。",
+        "取り違えやすい点：MTU だけが違うときは、ネイバーの行は出るのに、`EXSTART` か `EXCHANGE` で止まって `FULL` になりません。1行も出ないときは、表のほかの項目を先に疑います。",
+        "発展：エリアの種類（スタブなど）と、認証を使うときの方式と鍵も、両端でそろえます。"
+      ]
+    },
+    {
+      "heading": "口を OSPF に入れる2つの書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どの口で話すか」の指定は、正確には2通りあります。プロセスの中で `network` を書いてアドレスで選ぶ方法と、口の設定の中で `ip ospf` を書いて直接指す方法です。"
+      ],
+      "blocks": [
+        {
+          "code": "router ospf 1\n network 10.0.12.0 0.0.0.3 area 0",
+          "lang": "conf"
+        },
+        {
+          "code": "interface GigabitEthernet0/0/0\n ip ospf 1 area 0",
+          "lang": "conf",
+          "caption": "同じ口を、口の側から入れる。`1` はプロセス番号"
+        }
+      ],
+      "after": [
+        "1つの口に両方が当てはまるときは、`ip ospf` のほうが優先されます。`show ip ospf interface` の `Attached via` の行で、どちらで入ったかが分かります。",
+        "取り違えやすい点：`network` に書くワイルドカードマスクは、口のマスクと同じ範囲でなくてもかまいません。`network 10.0.0.0 0.0.255.255 area 0` なら、`10.0.` で始まる口がまとめて入ります。知らされるのは、それぞれの口に付いたネットワークのほうです。"
+      ]
+    },
+    {
+      "heading": "エリア0と、地図の作り方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「地図」は、正確にはリンクステートデータベースといいます。各ルーターが自分の口と隣の情報を LSA という形で流し、同じエリアの全員が同じデータベースを持ちます。そこから、自分を出発点にした最短の道を計算します。",
+        "エリアは、この地図を共有する範囲です。エリア `0` はバックボーンと呼ばれる中心で、エリアを分けるときは、ほかのエリアをエリア `0` につなぎます。1つのエリアだけで組むシングルエリアの構成では、すべての口を `area 0` に入れるのがふつうです。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.0.12.1/30       1     DR    1/1\nGi0/0/1      1     0               192.168.1.1/24     1     DR    0/0\nGi0/0/2      1     0               10.0.13.1/30       1     DR    1/1",
+          "lang": "shell",
+          "caption": "どの口がどのエリアに入っているかは、この一覧で分かる",
+          "run": {
+            "topology": "triangle"
+          }
+        }
+      ]
+    },
+    {
+      "heading": "コストの計算",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「速いほど小さい」は、正確には、参照帯域幅を口の帯域幅で割った値です。参照帯域幅の既定は 100 Mbps で、計算の結果が1より小さいときは1になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "口の速さ",
+              "参照 100",
+              "参照 10000"
+            ],
+            [
+              "10 Mbps",
+              "10",
+              "1000"
+            ],
+            [
+              "100 Mbps",
+              "1",
+              "100"
+            ],
+            [
+              "1 Gbps",
+              "1",
+              "10"
+            ],
+            [
+              "10 Gbps",
+              "1",
+              "1"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "既定のままでは、100 Mbps より速い口がすべて `1` になり、差がつきません。速い口があるなら、`router ospf` の中で `auto-cost reference-bandwidth 10000` のように、Mbps の数で大きくします。",
+        "取り違えやすい点：参照帯域幅は、すべてのルーターで同じ値にします。1台だけ変えると、同じ速さの線なのにルーターごとにコストが違い、思わぬ遠回りを選びます。口に書いた `ip ospf cost` は、計算した値より優先されます。"
+      ]
+    },
+    {
+      "heading": "まとめてパッシブにする",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「黙っている口」は、正確にはパッシブインターフェイスです。LAN の口が多いルーターでは、`passive-interface default` で全部を黙らせてから、隣のルーターがいる口だけ `no` で戻す書き方が安全です。"
+      ],
+      "blocks": [
+        {
+          "code": "router ospf 1\n passive-interface default\n no passive-interface GigabitEthernet0/0/0",
+          "lang": "conf"
+        },
+        {
+          "code": "R1#show ip protocols | include Passive|Gigabit\n  Passive Interface(s):\n    GigabitEthernet0/0/1",
+          "lang": "shell",
+          "caption": "`g0/0/1` だけをパッシブにした `R1`",
+          "run": {
+            "topology": "triangle"
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：隣のルーターがいる口までパッシブにすると、設定を消していないのにネイバーが消えます。片側だけがパッシブでも、ネイバーにはなれません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "ワイルドカードマスクを作る",
+      "prompt": "`R1` の口に `172.16.8.65/26` が付いている。この口のサブネットだけを、エリア `0` に入れる `network` の行を書きたい。",
+      "steps": [
+        "`/26` のサブネットマスクは `255.255.255.192` です。",
+        "ワイルドカードマスクは、`255.255.255.255` から引いて `0.0.0.63` です。",
+        "`172.16.8.65` のネットワークアドレスは `172.16.8.64` です。並べると `network 172.16.8.64 0.0.0.63 area 0` になります。"
+      ],
+      "answer": "`network 172.16.8.64 0.0.0.63 area 0`",
+      "check": {
+        "kind": "calc",
+        "expr": "`network ${network('172.16.8.65/26')} ${wildcard(26)} area 0`"
+      }
+    },
+    {
+      "title": "線は元気なのに、ネイバーがいない",
+      "prompt": "`R1` と `R3` は `ping` が通る。それなのに、`R1` の `show ip ospf neighbor` に `R3` が出てこない。",
+      "steps": [
+        "`ping` が通るので、線とアドレスは合っています。OSPF の側の条件を、両端で見比べます。",
+        "`show ip ospf interface brief` を打つと、`R1` の `Gi0/0/2` はエリア `0`、`R3` の `Gi0/0/0` はエリア `1` でした。",
+        "`R3` の `g0/0/0` に `ip ospf 1 area 0` と書き直すと、番号がそろってネイバーになります。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface brief | include Area|0/0/2\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/2      1     0               10.0.13.1/30       1     DR    0/0\nR3#show ip ospf interface brief | include Area|0/0/0\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     1               10.0.13.2/30       1     DR    0/0",
+          "lang": "shell",
+          "run": {
+            "topology": "triangle",
+            "setup": {
+              "R3": "interface g0/0/0\nip ospf 1 area 1"
+            }
+          }
+        }
+      ],
+      "answer": "エリアの番号が食い違っている"
+    }
+  ],
+  "summary": [
+    "`network` か `ip ospf 1 area 0` で「どの口で話すか」を指せば、ルーターどうしが道を教え合う。",
+    "ネイバーになるには、エリア、サブネット、Hello と Dead の間隔をそろえ、ルーターIDは別々にする。",
+    "パッシブは Hello を止めるだけで、ネットワークは知らせる。道は、出ていく口のコストの合計で選ばれる。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

@@ -1,0 +1,466 @@
+{
+  "topologies": {
+    "new": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:1::10/64",
+          "gateway6": "2001:db8:1::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nipv6 address fe80::1 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:1::1/64\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 2.2.2.2\ninterface g0/0/0\nipv6 address fe80::2 link-local\nipv6 ospf 1 area 0\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:2::1/64\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:2::10/64",
+          "gateway6": "2001:db8:2::1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "pair": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:1::10/64",
+          "gateway6": "2001:db8:1::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 1.1.1.1\ninterface g0/0/0\nipv6 address fe80::1 link-local\nipv6 ospf 1 area 0\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:1::1/64\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 2.2.2.2\ninterface g0/0/0\nipv6 address fe80::2 link-local\nipv6 ospf 1 area 0\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:2::1/64\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:2::10/64",
+          "gateway6": "2001:db8:2::1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "no-id": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:1::10/64",
+          "gateway6": "2001:db8:1::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address fe80::1 link-local\nipv6 ospf 1 area 0\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:1::1/64\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 2.2.2.2\ninterface g0/0/0\nipv6 address fe80::2 link-local\nipv6 ospf 1 area 0\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:2::1/64\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:2::10/64",
+          "gateway6": "2001:db8:2::1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "both": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 1.1.1.1\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.1.0 0.0.0.255 area 0\ninterface g0/0/0\nipv6 address fe80::1 link-local\nipv6 ospf 1 area 0\nno shutdown\nip address 10.0.12.1 255.255.255.252\ninterface g0/0/1\nipv6 address 2001:db8:1::1/64\nipv6 ospf 1 area 0\nno shutdown\nip address 192.168.1.1 255.255.255.0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 2.2.2.2\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.2.0 0.0.0.255 area 0\ninterface g0/0/0\nipv6 address fe80::2 link-local\nipv6 ospf 1 area 0\nno shutdown\nip address 10.0.12.2 255.255.255.252\ninterface g0/0/1\nipv6 address 2001:db8:2::1/64\nipv6 ospf 1 area 0\nno shutdown\nip address 192.168.2.1 255.255.255.0"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            0,
+            1
+          ]
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ]
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/1 - SW1 g1/0/1",
+        "R2 g0/0/1 - SW2 g1/0/1"
+      ]
+    },
+    "dup": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 10.0.0.1\ninterface g0/0/0\nipv6 address 2001:db8:12::1/64\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 5\nrouter-id 10.0.0.1\ninterface g0/0/0\nipv6 address 2001:db8:99::2/64\nipv6 ospf 5 area 0\nipv6 ospf cost 20\nno shutdown"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - R2 g0/0/0"
+      ]
+    },
+    "site": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:1::10/64",
+          "gateway6": "2001:db8:1::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nipv6 address fe80::1 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:1::1/64\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ipv6 unicast-routing\nipv6 router ospf 1\nrouter-id 2.2.2.2\ninterface g0/0/0\nipv6 address fe80::2 link-local\nipv6 ospf 1 area 0\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:2::1/64\nipv6 ospf 1 area 0\nno shutdown\ninterface g0/0/2\nipv6 address fe80::2 link-local\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:2::10/64",
+          "gateway6": "2001:db8:2::1"
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address fe80::3 link-local\nipv6 ospf 1 area 1\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:3::1/64\nipv6 ospf 1 area 0\nno shutdown"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            3,
+            1
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:3::10/64",
+          "gateway6": "2001:db8:3::1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2",
+        "R2 g0/0/2 - R3 g0/0/0",
+        "R3 g0/0/1 - PC3"
+      ]
+    }
+  },
+  "demos": {
+    "start": {
+      "title": "IPv6 の OSPF を始める",
+      "topology": "new",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` で IPv6 の荷物を運べるようにしてから、OSPFv3 のプロセス `1` を作り、ルーターIDを `1.1.1.1` にしましょう。",
+          "hint": "`ipv6 unicast-routing`、`ipv6 router ospf 1`、`router-id 1.1.1.1` の順です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "ipv6 unicast-routing",
+              "ipv6 router ospf 1",
+              "router-id 1.1.1.1"
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "has": "^ipv6 unicast-routing$"
+            },
+            {
+              "config": "R1",
+              "in": "ipv6 router ospf 1",
+              "has": "router-id 1\\.1\\.1\\.1$"
+            }
+          ],
+          "done": "プロセスはできました。でも、どの口で話すかはまだ決めていません。"
+        },
+        {
+          "ask": "`R2` につながる `g0/0/0` を、プロセス `1` のエリア `0` に入れましょう。",
+          "hint": "`interface g0/0/0` に入り、`ipv6 ospf` の後ろに、プロセス番号とエリアを書きます。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/0",
+              "ipv6 ospf 1 area 0"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ipv6 ospf neighbor",
+            "has": "^2\\.2\\.2\\.2 .*FULL/"
+          },
+          "done": "`R2`（`2.2.2.2`）とネイバーになりました。この線には、リンクローカルアドレスしか付いていません。"
+        },
+        {
+          "ask": "`PC1` のいる `g0/0/1` も同じエリアに入れましょう。",
+          "hint": "口を移って、同じ1行を書きます。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/1",
+              "ipv6 ospf 1 area 0"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R2",
+              "show": "ipv6 route ospf",
+              "has": "^O +2001:DB8:1::/64"
+            },
+            {
+              "ping": [
+                "PC1",
+                "2001:db8:2::10"
+              ]
+            }
+          ],
+          "done": "`R2` に `2001:db8:1::/64` が知らされ、`PC1` から `2001:db8:2::10` へ往復できるようになりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "IPv6 で3つの拠点を結ぶ",
+    "intro": "`R1`、`R2`、`R3` を IPv6 の OSPF でつなぎます。`R1` は箱から出したばかり。`R3` は前の担当者が設定したはずなのに、`R2` から見えません。ルーターの間の線には、リンクローカルアドレスだけが付いています。",
+    "topology": "site",
+    "start": "R1",
+    "tasks": [
+      {
+        "ask": "`R1` で IPv6 の経路制御を有効にし、OSPFv3 のプロセス `1` をルーターID `1.1.1.1` で始めて、`g0/0/0` と `g0/0/1` をエリア `0` に入れましょう。",
+        "hint": "グローバルで `ipv6 unicast-routing`、プロセスの中で `router-id`、それぞれの口で `ipv6 ospf 1 area 0` です。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "ipv6 unicast-routing",
+            "ipv6 router ospf 1",
+            "router-id 1.1.1.1",
+            "interface g0/0/0",
+            "ipv6 ospf 1 area 0",
+            "interface g0/0/1",
+            "ipv6 ospf 1 area 0"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R2",
+            "show": "ipv6 ospf neighbor",
+            "has": "^1\\.1\\.1\\.1 .*FULL/"
+          },
+          {
+            "ping": [
+              "PC1",
+              "2001:db8:2::10"
+            ]
+          }
+        ],
+        "done": "`PC1` から `R2` の先の `PC2` まで届くようになりました。"
+      },
+      {
+        "ask": "パソコンしかいない `R1` の `g0/0/1` では、Hello を止めましょう。",
+        "hint": "OSPFv2 と同じ `passive-interface` を、`ipv6 router ospf 1` の中に書きます。",
+        "answer": [
+          [
+            "R1",
+            "ipv6 router ospf 1",
+            "passive-interface g0/0/1"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ipv6 ospf interface g0/0/1",
+            "has": "No Hellos \\(Passive interface\\)"
+          },
+          {
+            "on": "R1",
+            "show": "ipv6 ospf interface g0/0/0",
+            "not": "Passive"
+          }
+        ],
+        "done": "Hello は止まりましたが、`2001:db8:1::/64` は知らされ続けています。"
+      },
+      {
+        "ask": "`R3` に移り、OSPFv3 の設定を見ましょう。`show running-config` を `| section ospf` で絞ります。",
+        "hint": "`R3` で `enable` のあと、`show running-config | section ospf` です。",
+        "answer": [
+          [
+            "R3",
+            "enable",
+            "show running-config | section ospf"
+          ]
+        ],
+        "check": {
+          "on": "R3",
+          "ran": "^show running-config"
+        },
+        "done": "おかしな所が2つあります。`router-id` の行がなく、口の1つがエリア `1` に入っています。"
+      },
+      {
+        "ask": "`R3` には IPv4 アドレスが1つもないので、ルーターIDを自分で決められません。`3.3.3.3` を設定しましょう。",
+        "hint": "`ipv6 router ospf 1` に入って `router-id` です。",
+        "answer": [
+          [
+            "R3",
+            "configure terminal",
+            "ipv6 router ospf 1",
+            "router-id 3.3.3.3"
+          ]
+        ],
+        "check": {
+          "on": "R3",
+          "show": "ipv6 ospf interface g0/0/1",
+          "has": "Router ID 3\\.3\\.3\\.3"
+        },
+        "done": "`R3` の OSPFv3 が動き始めました。`R2` とは、まだエリアが合いません。"
+      },
+      {
+        "ask": "`R3` の `g0/0/0` を、`R2` と同じエリア `0` に直しましょう。",
+        "hint": "`interface g0/0/0` で `ipv6 ospf 1 area 0` と書けば、前の行と置きかわります。",
+        "answer": [
+          [
+            "R3",
+            "interface g0/0/0",
+            "ipv6 ospf 1 area 0"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R2",
+            "show": "ipv6 ospf neighbor",
+            "has": "^3\\.3\\.3\\.3 .*FULL/"
+          },
+          {
+            "ping": [
+              "PC1",
+              "2001:db8:3::10"
+            ]
+          }
+        ],
+        "done": "3台がつながり、`PC1` から `R3` の先の `PC3` まで届きました。"
+      }
+    ]
+  }
+}

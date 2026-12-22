@@ -1,0 +1,497 @@
+{
+  "topologies": {
+    "triangle": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.13.1 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.0.0 0.0.255.255 area 0\nnetwork 192.168.1.0 0.0.0.255 area 0\npassive-interface g0/0/1"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.23.1 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.0.0 0.0.255.255 area 0\nnetwork 192.168.2.0 0.0.0.255 area 0\npassive-interface g0/0/1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1"
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.13.2 255.255.255.252\nno shutdown\ninterface g0/0/2\nip address 10.0.23.2 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 3.3.3.3\nnetwork 10.0.0.0 0.0.255.255 area 0"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/2 - R3 g0/0/0",
+        "R2 g0/0/2 - R3 g0/0/2",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "new-branch": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.13.1 255.255.255.252\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.23.1 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.0.0 0.0.255.255 area 0\nnetwork 192.168.2.0 0.0.0.255 area 0\npassive-interface g0/0/1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1"
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.13.2 255.255.255.252\nno shutdown\ninterface g0/0/2\nip address 10.0.23.2 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 3.3.3.3\nnetwork 10.0.0.0 0.0.255.255 area 0"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/2 - R3 g0/0/0",
+        "R2 g0/0/2 - R3 g0/0/2",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "pair": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.2.0 0.0.0.255 area 0"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "two-lans": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.4.16.1 255.255.255.240\nno shutdown\ninterface g0/0/1\nip address 10.4.16.33 255.255.255.240\nno shutdown"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            0,
+            1
+          ]
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - SW1 g1/0/1",
+        "R1 g0/0/1 - SW2 g1/0/1"
+      ]
+    },
+    "mask": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.9.0.1 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.9.0.0 0.0.0.255 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.9.0.2 255.255.255.248\nno shutdown\nip ospf cost 10\nrouter ospf 20\nrouter-id 2.2.2.2\nnetwork 10.9.0.0 0.0.0.255 area 0"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - R2 g0/0/0"
+      ]
+    }
+  },
+  "demos": {
+    "start": {
+      "title": "R1 も OSPF の仲間に入れる",
+      "topology": "pair",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R2` では、もう OSPF が動いています。`R1` でもプロセス番号 `1` で OSPF を始め、`R2` との線 `10.0.12.0/30` をエリア `0` に入れましょう。",
+          "hint": "`router ospf 1` のあと、`network 宛先 ワイルドカード area 0` の形で書きます。`/30` のワイルドカードマスクは `0.0.0.3` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "router ospf 1",
+              "network 10.0.12.0 0.0.0.3 area 0"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip ospf neighbor",
+            "has": "^2\\.2\\.2\\.2 .*FULL/"
+          },
+          "done": "`R2` とネイバーになりました。"
+        },
+        {
+          "ask": "`PC1` のいる `192.168.1.0/24` も、エリア `0` に入れましょう。入れないと、`R2` は帰り道を知らないままです。",
+          "hint": "同じ `network` の行を、`192.168.1.0` と `0.0.0.255` で書きます。",
+          "answer": [
+            [
+              "R1",
+              "network 192.168.1.0 0.0.0.255 area 0"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R2",
+              "show": "ip route ospf",
+              "has": "192\\.168\\.1\\.0/24 \\[110/2\\]"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.2.10"
+              ]
+            }
+          ],
+          "done": "`R2` には何も打っていないのに、`R2` の表に帰り道が増えました。`PC1` から `192.168.2.10` への `ping` も通ります。"
+        },
+        {
+          "ask": "`R1` が `R2` から教わった道を見ましょう。OSPF の行だけを出します。",
+          "hint": "`end` のあと、`show ip route ospf` です。",
+          "answer": [
+            [
+              "R1",
+              "end",
+              "show ip route ospf"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show ip route"
+          },
+          "done": "`O` で始まる `192.168.2.0/24` の行があります。人は1行も道を書いていません。"
+        }
+      ]
+    },
+    "cost": {
+      "title": "コストで道を変える",
+      "topology": "triangle",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`PC1` から `192.168.2.10` へ、荷物がどこを通るかを見ましょう。",
+          "hint": "`PC1` の画面で `tracert 192.168.2.10` と打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "tracert 192.168.2.10"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^tracert 192\\.168\\.2\\.10"
+          },
+          "done": "`R1` のあと、`10.0.12.2`（`R2`）へまっすぐ渡されています。"
+        },
+        {
+          "ask": "`R1` の `g0/0/0` の OSPF のコストを `50` に上げましょう。",
+          "hint": "`interface g0/0/0` に入り、`ip ospf cost` の後ろに数を書きます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "interface g0/0/0",
+              "ip ospf cost 50"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R1",
+              "show": "ip ospf interface brief",
+              "has": "^Gi0/0/0 .* 50 "
+            },
+            {
+              "on": "R1",
+              "show": "ip route ospf",
+              "has": "192\\.168\\.2\\.0/24 \\[110/3\\] via 10\\.0\\.13\\.2"
+            }
+          ],
+          "done": "`R1` の道が `10.0.13.2`（`R3`）経由に変わりました。"
+        },
+        {
+          "ask": "`PC1` からもう一度 `tracert` を打って、道が変わったことを確かめましょう。",
+          "hint": "`PC1` に戻って、同じコマンドです。",
+          "answer": [
+            [
+              "PC1",
+              "tracert 192.168.2.10"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^tracert 192\\.168\\.2\\.10"
+          },
+          "done": "今度は `10.0.13.2` を通っています。1台多く通るのに、コストの合計はこちらのほうが小さいのです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "3つの拠点を OSPF で結ぶ",
+    "intro": "新しい拠点に `R1` を置きました。`R2` と `R3` には前の担当者が OSPF を設定してありますが、どこかがおかしいようです。3台がたがいに道を教え合えるようにしましょう。",
+    "topology": "new-branch",
+    "start": "R1",
+    "setup": {
+      "R2": "router ospf 1\npassive-interface g0/0/2",
+      "R3": "interface g0/0/0\nip ospf hello-interval 5"
+    },
+    "tasks": [
+      {
+        "ask": "`R1` でプロセス番号 `1` の OSPF を始め、3つの口のネットワーク `10.0.12.0/30`、`10.0.13.0/30`、`192.168.1.0/24` をエリア `0` に入れましょう。",
+        "hint": "`router ospf 1` のあとに `network 宛先 ワイルドカード area 0` を並べます。`/30` は `0.0.0.3`、`/24` は `0.0.0.255` です。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "router ospf 1",
+            "network 10.0.12.0 0.0.0.3 area 0",
+            "network 10.0.13.0 0.0.0.3 area 0",
+            "network 192.168.1.0 0.0.0.255 area 0"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip ospf interface brief",
+            "has": "^Gi0/0/0 +1 +0 "
+          },
+          {
+            "on": "R1",
+            "show": "ip ospf interface brief",
+            "has": "^Gi0/0/1 +1 +0 "
+          },
+          {
+            "on": "R1",
+            "show": "ip ospf interface brief",
+            "has": "^Gi0/0/2 +1 +0 "
+          }
+        ],
+        "done": "3つの口が OSPF に入り、`R2` とネイバーになりました。`R3` はまだ見えません。"
+      },
+      {
+        "ask": "パソコンしかいない `R1` の `g0/0/1` からは、OSPF のあいさつを出さないようにしましょう。",
+        "hint": "`router ospf 1` の中で、`passive-interface` の後ろに口の名前を書きます。",
+        "answer": [
+          [
+            "R1",
+            "passive-interface g0/0/1"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip protocols",
+            "has": "Passive Interface\\(s\\):\\n(    \\S+\\n)*    GigabitEthernet0/0/1",
+            "not": "Passive Interface\\(s\\):\\n(    \\S+\\n)*    GigabitEthernet0/0/[02]"
+          },
+          {
+            "on": "R2",
+            "show": "ip route ospf",
+            "has": "192\\.168\\.1\\.0/24"
+          }
+        ],
+        "done": "あいさつは止まりましたが、`192.168.1.0/24` は今までどおり `R2` に知らされています。"
+      },
+      {
+        "ask": "`R1` と `R3` がネイバーにならない理由を探します。`R3` の `g0/0/0` の、OSPF のくわしい表示を出しましょう。",
+        "hint": "`R3` に切り替え、`show ip ospf interface g0/0/0` です。`Hello` と `Dead` の行を見てください。",
+        "answer": [
+          [
+            "R3",
+            "enable",
+            "show ip ospf interface g0/0/0"
+          ]
+        ],
+        "check": {
+          "on": "R3",
+          "ran": "^show ip ospf interface( GigabitEthernet0/0/0)?$"
+        },
+        "done": "`Hello 5, Dead 20` になっています。`R1` は既定の `Hello 10, Dead 40` なので、間隔が合いません。"
+      },
+      {
+        "ask": "`R3` の `g0/0/0` の Hello の間隔を、既定の `10` 秒に戻しましょう。",
+        "hint": "`interface g0/0/0` に入り、設定の行の頭に `no` を付けて消します。",
+        "answer": [
+          [
+            "R3",
+            "configure terminal",
+            "interface g0/0/0",
+            "no ip ospf hello-interval"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip ospf neighbor",
+          "has": "^3\\.3\\.3\\.3 .*FULL/"
+        },
+        "done": "`R1` のネイバーに `3.3.3.3`（`R3`）が加わりました。"
+      },
+      {
+        "ask": "`R2` と `R3` も、`g0/0/2` どうしがつながっているのにネイバーになっていません。`R2` の設定を見て直しましょう。",
+        "hint": "`R2` で `show ip protocols` を打ち、`Passive Interface(s)` を見ます。`g0/0/2` までパッシブになっています。",
+        "answer": [
+          [
+            "R2",
+            "enable",
+            "configure terminal",
+            "router ospf 1",
+            "no passive-interface g0/0/2"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R2",
+            "show": "ip ospf neighbor",
+            "has": "^3\\.3\\.3\\.3 .*FULL/"
+          },
+          {
+            "on": "R2",
+            "show": "ip protocols",
+            "has": "^    GigabitEthernet0/0/1$"
+          }
+        ],
+        "done": "3台がたがいにネイバーになり、どの線が切れても回り道ができます。"
+      },
+      {
+        "ask": "`R1` と `R2` の間の線は細いので、ふだんは `R3` を回らせます。`R1` の `g0/0/0` のコストを `100` にして、`PC1` から `PC2` への道が `R3` 経由になるようにしましょう。",
+        "hint": "コストは口ごとの設定です。`R1` の `g0/0/0` に入って書きます。",
+        "answer": [
+          [
+            "R1",
+            "interface g0/0/0",
+            "ip ospf cost 100"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip route ospf",
+            "has": "192\\.168\\.2\\.0/24 \\[110/3\\] via 10\\.0\\.13\\.2"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.2.10"
+            ]
+          }
+        ],
+        "done": "`R1` は `R3` 経由（コストの合計 `3`）を選ぶようになりました。まっすぐ行くと `101` です。"
+      }
+    ]
+  }
+}

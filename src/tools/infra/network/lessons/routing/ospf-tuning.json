@@ -1,0 +1,467 @@
+{
+  "hook": {
+    "title": "会議室に10人。全員が全員と話すべき？",
+    "lead": [
+      "10人が、2人ずつ組になって全員と打ち合わせをすると、45回かかります。司会を1人決めて、みんなが司会に伝え、司会がまとめて返せば、ずっと少なくて済みます。",
+      "1台のスイッチに何台ものルーターがつながった場所で、OSPF は同じことをします。司会は誰になるのか。頼りない古い機械が司会になったら、どう替えるのか。ここからは、OSPF を思いどおりに動かすための設定です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "代表を1台、控えを1台",
+      "paragraphs": [
+        "1台のスイッチに、`R1` から `R4` までの4台をつなぎました。この区間では、代表の「DR」と控えの「BDR」が1台ずつ選ばれます。残りの2台は「DROTHER（その他）」です。",
+        "その他の `R1` は、代表の `4.4.4.4` と控えの `3.3.3.3` とだけ地図を交換し、`FULL` になります。同じその他の `R2` とは、あいさつを交わすだけの `2WAY` で止まります。4台のうち3台が見えていて `FULL` は2台、という数字は故障ではありません。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface g0/0/0 | include Priority|Designated|Count\n  Transmit Delay is 1 sec, State DROTHER, Priority 1\n  Designated Router (ID) 4.4.4.4, Interface address 10.0.0.4\n  Backup Designated router (ID) 3.3.3.3, Interface address 10.0.0.3\n  Neighbor Count is 3, Adjacent neighbor count is 2\n    Adjacent with neighbor 3.3.3.3  (Backup Designated Router)\n    Adjacent with neighbor 4.4.4.4  (Designated Router)",
+          "lang": "shell",
+          "caption": "4台のうちの `R1` から見た `g0/0/0`",
+          "run": {
+            "topology": "four"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "DROTHER どうしの `State` が `2WAY` のまま変わらない。これは？",
+        "choices": [
+          "正常",
+          "Hello の間隔が違う",
+          "MTU が違う"
+        ],
+        "answer": "正常",
+        "why": "その他のルーターどうしは、地図を直接には交換しません。間隔が違えば行そのものが出ず、MTU が違えば `EXSTART` などで止まります。"
+      }
+    },
+    {
+      "heading": "選ばれ方は、優先度、それからルーターID",
+      "paragraphs": [
+        "代表は、まず口の「優先度」で決まります。`0` から `255` の数で、大きいほうが勝ちます。既定はどの口も `1` なので、何も設定しなければ引き分けです。",
+        "引き分けのときは、ルーターID（ルーターの名札）の大きいほうが勝ちます。さっきの4台は優先度がどれも `1` だったので、`4.4.4.4` が代表になりました。優先度を `0` にした口は、選挙に出ません。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet0/0/0\n ip ospf priority 200",
+          "lang": "conf",
+          "caption": "口ごとに決める。既定は `1`"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "同時に起動した3台。優先度とルーターIDは、`R1` が `10` と `1.1.1.1`、`R2` が `1` と `9.9.9.9`、`R3` が `10` と `3.3.3.3`。代表は？",
+        "choices": [
+          "`R1`",
+          "`R2`",
+          "`R3`"
+        ],
+        "answer": "`R3`",
+        "why": "優先度は `R1` と `R3` が `10` で並びます。その2台のルーターIDを比べると、`3.3.3.3` のほうが大きいです。`R2` はルーターIDが最大でも、先に比べる優先度で負けています。",
+        "check": {
+          "kind": "calc",
+          "expr": "[['R1',10,1],['R2',1,9],['R3',10,3]].sort((a,b)=>b[1]-a[1]||b[2]-a[2])[0][0]"
+        }
+      }
+    },
+    {
+      "heading": "あとから強い人が来ても、代表は替わらない",
+      "paragraphs": [
+        "代表が決まったあとで優先度を上げても、すぐには何も起きません。代表が替わるたびに地図の交換をやり直すのは大変なので、今の代表が続けるきまりです。",
+        "代表がいなくなると、まず控えが代表に上がり、空いた控えの席だけが選び直されます。だから、いちばん優先度の高いルーターでも、いきなり代表になるとは限りません。3台の端末で、順番に見てみましょう。"
+      ],
+      "demo": {
+        "id": "routing/ospf-tuning:elect",
+        "spec": "R1 の優先度を上げ、R3 と R2 の OSPF を順にやり直して、R1 が控えを経て DR になる様子を見る。"
+      },
+      "quick": {
+        "q": "`R3` が代表、`R2` が控え、`R1` がその他で、`R1` の優先度がいちばん高い。`R3` の電源が落ちた。次の代表は？",
+        "choices": [
+          "`R1`",
+          "`R2`",
+          "代表はいなくなる"
+        ],
+        "answer": "`R2`",
+        "why": "控えがそのまま代表になります。`R1` が入るのは、空いた控えの席です。",
+        "check": {
+          "kind": "which",
+          "topology": "floor",
+          "setup": {
+            "R1": "interface g0/0/0\nip ospf priority 200",
+            "R3": "interface g0/0/0\nshutdown"
+          },
+          "checks": [
+            {
+              "on": "R1",
+              "show": "ip ospf interface g0/0/0",
+              "has": "State DR,"
+            },
+            {
+              "on": "R2",
+              "show": "ip ospf interface g0/0/0",
+              "has": "State DR,"
+            },
+            {
+              "on": "R1",
+              "show": "ip ospf interface g0/0/0",
+              "has": "No designated router"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "ルーターの名札を自分で決める",
+      "paragraphs": [
+        "ルーターIDは、IPアドレスと同じ形の名札です。決めておかないと、ルーターが自分のアドレスから勝手に選びます。この `R1` は、ループバック（機械の中だけの、落ちない口）のアドレスを名乗っていました。",
+        "`router-id` で決めておけば、アドレスを付け替えても名札は変わりません。ただし、もう隣と話しているときは、書いただけでは変わらず、`clear ip ospf process` で OSPF をやり直すように言われます。やり直す間は道が消えるので、使っている時間帯は避けてください。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip protocols | include Router ID\n  Router ID 10.255.0.1\nR1#show ip interface brief | exclude down\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   192.168.40.1    YES manual up                    up\nLoopback0              10.255.0.1      YES manual up                    up",
+          "lang": "shell",
+          "run": {
+            "topology": "ids"
+          }
+        },
+        {
+          "code": "R1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR1(config)#router ospf 1\nR1(config-router)#router-id 5.5.5.5\n% OSPF: Reload or use \"clear ip ospf process\" command, for this to take effect",
+          "lang": "shell",
+          "run": {
+            "topology": "floor"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`router-id 5.5.5.5` を書いたのに、`show ip protocols` のルーターIDが前のまま。続けて打つのは？",
+        "choices": [
+          "`clear ip ospf process`",
+          "`ip ospf priority 5`",
+          "`copy running-config startup-config`"
+        ],
+        "answer": "`clear ip ospf process`",
+        "why": "OSPF をやり直したときに、新しい名札が使われます。優先度は代表を選ぶための数で、保存は次の起動のための操作です。",
+        "check": {
+          "kind": "try",
+          "topology": "floor",
+          "setup": {
+            "R1": "router ospf 1\nrouter-id 5.5.5.5"
+          },
+          "on": "R1",
+          "commands": [
+            "do clear ip ospf process\n> yes",
+            "interface g0/0/0\nip ospf priority 5",
+            "do copy running-config startup-config\n> "
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip protocols",
+            "has": "Router ID 5\\.5\\.5\\.5"
+          }
+        }
+      }
+    },
+    {
+      "heading": "2台だけの線に、代表は要らない",
+      "paragraphs": [
+        "ルーター2台を直接つないだ線でも、イーサネットの口では代表選びが行われます。会議に2人しかいないのに、司会と副司会を決めているようなものです。",
+        "両端の口に `ip ospf network point-to-point` と書くと、「2台だけの線」として扱われます。代表を選ぶための待ち時間がなくなり、状態は `P2P` と出ます。片方だけに書くと道を計算できなくなるので、必ず両端に書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.0.12.1/30       1     P2P   1/1",
+          "lang": "shell",
+          "run": {
+            "topology": "edge",
+            "setup": {
+              "R1": "interface g0/0/0\nip ospf network point-to-point",
+              "R2": "interface g0/0/0\nip ospf network point-to-point"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`show ip ospf interface brief` の `State` が `P2P` の口に、DR は何台いる？",
+        "choices": null,
+        "answer": "0",
+        "why": "ポイントツーポイントの線では、DR も BDR も選びません。相手とはそのまま `FULL` になります。"
+      }
+    },
+    {
+      "heading": "インターネットへの道を、みんなに配る",
+      "paragraphs": [
+        "インターネットにつながるのは `R1` だけです。奥のルーター全部にデフォルトルートを書いて回る代わりに、`R1` が「知らない宛先は私へ」と OSPF で配れます。",
+        "`R1` の `router ospf 1` の中に `default-information originate` と書くと、奥の `R2` の表に `O*E2` の行が載ります。配るのは、`R1` 自身がデフォルトルートを持っている間だけです。持っていない道を人に勧めないようにできています。"
+      ],
+      "blocks": [
+        {
+          "code": "R2#show ip route | include last|O.E2\nGateway of last resort is 10.0.12.1 to network 0.0.0.0\nO*E2  0.0.0.0/0 [110/1] via 10.0.12.1, 00:10:04, GigabitEthernet0/0/0",
+          "lang": "shell",
+          "caption": "配られたあとの `R2`",
+          "run": {
+            "topology": "edge",
+            "setup": {
+              "R1": "router ospf 1\ndefault-information originate"
+            },
+            "ignore": [
+              "\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "routing/ospf-tuning:default",
+        "spec": "R1 のデフォルトルートを OSPF で配り、R2 の表に O*E2 が載って PC2 から外へ届くことを確かめる。"
+      },
+      "quick": {
+        "q": "`R1` で `default-information originate` を設定した。`R1` の表にデフォルトルートがないとき、`R2` には？",
+        "choices": [
+          "配られない",
+          "`R1` 行きのデフォルトルートが配られる",
+          "`R1` の全部の道が消える"
+        ],
+        "answer": "配られない",
+        "why": "もとになるデフォルトルートが `R1` の表に要ります。なくても配りたいときは `always` を足します。",
+        "check": {
+          "kind": "which",
+          "topology": "edge-bare",
+          "setup": {
+            "R1": "router ospf 1\ndefault-information originate"
+          },
+          "checks": [
+            {
+              "on": "R2",
+              "show": "ip route",
+              "has": "Gateway of last resort is not set"
+            },
+            {
+              "on": "R2",
+              "show": "ip route",
+              "has": "^O\\*E2"
+            },
+            {
+              "on": "R2",
+              "show": "ip ospf neighbor",
+              "not": "1\\.1\\.1\\.1"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "DR と BDR の選出",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「代表と控え」は、正確には指名ルーター（DR）とバックアップ指名ルーター（BDR）です。イーサネットのように何台もつながる「ブロードキャスト」の種類の口で、線（セグメント）ごとに選ばれます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順番",
+              "比べるもの",
+              "きまり"
+            ],
+            [
+              "1",
+              "優先度",
+              "大きいほう。`0` は選ばれない"
+            ],
+            [
+              "2",
+              "ルーターID",
+              "優先度が同じなら、大きいほう"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "選挙が起きるのは、DR か BDR が空いたときです。すでに DR がいる線に、優先度の高いルーターが後から入っても、DR は替わりません。",
+        "取り違えやすい点：DR は線ごとの係で、ルーター全体の肩書きではありません。同じルーターが、ある口では `DR`、別の口では `DROTHER` ということもあります。荷物が DR を必ず通るわけでもなく、まとめるのは地図の交換だけです。"
+      ]
+    },
+    {
+      "heading": "口の状態と、ネイバーの状態",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「`FULL` は2台」は、正確には、ネイバーになった相手のうち、地図まで交換した相手（隣接関係、アジャセンシー）の数です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "自分と相手",
+              "`State`",
+              "地図の交換"
+            ],
+            [
+              "どちらかが DR か BDR",
+              "`FULL`",
+              "する"
+            ],
+            [
+              "DROTHER どうし",
+              "`2WAY`",
+              "直接はしない"
+            ],
+            [
+              "P2P の両端",
+              "`FULL/  -`",
+              "する"
+            ]
+          ]
+        },
+        {
+          "code": "R1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.0.0.1/24        1     DROTH 2/3",
+          "lang": "shell",
+          "caption": "`Nbrs F/C` は、`FULL` の数と見えているネイバーの数",
+          "run": {
+            "topology": "four"
+          }
+        }
+      ],
+      "after": [
+        "短い一覧では、DROTHER は `DROTH` と縮めて出ます。"
+      ]
+    },
+    {
+      "heading": "ルーターIDの決まり方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「勝手に選ぶ」は、正確には、OSPF のプロセスが始まるときに次の順で決まります。上の条件で決まれば、下は見ません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順番",
+              "使うもの"
+            ],
+            [
+              "1",
+              "`router-id` で書いた値"
+            ],
+            [
+              "2",
+              "ループバックのうち、いちばん大きい IPv4 アドレス"
+            ],
+            [
+              "3",
+              "ほかの口のうち、いちばん大きい IPv4 アドレス"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ルーターIDは32ビットの数で、同じ OSPF の中で重なってはいけません。`1.1.1.1` のように、どの口にも付いていない値を書いてもかまいません。",
+        "取り違えやすい点：ループバックを後から足しても、動いている OSPF のルーターIDはそのままです。決め直すのは、プロセスをやり直したときか、再起動したときです。",
+        "発展：IOS XE 17.13.1a からは、隣と話している最中でも、`router-id` を変えるとその場で新しい値に変わり、隣接関係が張り直されます。この練習用のルーターは 17.12 なので、`clear ip ospf process` が要ります。"
+      ]
+    },
+    {
+      "heading": "ネットワークの種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2台だけの線」は、正確には OSPF のネットワークタイプの話です。イーサネットの口の既定は `BROADCAST` で、`ip ospf network` で変えられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "種類",
+              "DR を選ぶ",
+              "向いている所"
+            ],
+            [
+              "`broadcast`",
+              "選ぶ",
+              "スイッチに何台もつながる所"
+            ],
+            [
+              "`point-to-point`",
+              "選ばない",
+              "ルーター2台だけの線"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：両端の種類が食い違うと、Hello と Dead の間隔が同じなら `FULL` にはなります。ところが地図のつじつまが合わないので、道は計算されません。ネイバーは `FULL` なのに `O` の行が出ないときは、両端の `State` を見比べます。"
+      ]
+    },
+    {
+      "heading": "デフォルトルートを配る",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「知らない宛先は私へ」は、正確には、OSPF の外から持ち込んだ経路として `0.0.0.0/0` を流すことです。表では `O*E2` と出ます。`E2` は外部経路の種類2で、途中の線のコストを足さず、配ったときのメトリックのまま載ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "配る条件"
+            ],
+            [
+              "`default-information originate`",
+              "自分の表にデフォルトルートがある間"
+            ],
+            [
+              "`default-information originate always`",
+              "自分の表になくても、いつも"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`ip route 0.0.0.0 0.0.0.0` を書いただけでは、隣には伝わりません。静的ルートはそのルーターだけのもので、配るには `default-information originate` が別に要ります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "古いルーターを、代表から外す",
+      "prompt": "`R1`、`R2`、`R3` が1台のスイッチにつながり、優先度はどれも `1`。古い `R3` が代表になっている。`R3` を、代表にも控えにもならないようにしたい。",
+      "steps": [
+        "ほかの2台の優先度を上げても、今の代表は `R3` のまま続きます。",
+        "`R3` の口の優先度を `0` にすると、`R3` は選挙に出られなくなり、すぐに席を降ります。",
+        "控えだった `R2` が代表に上がり、`R1` が控えに入ります。"
+      ],
+      "blocks": [
+        {
+          "code": "R3#configure terminal\n…\nR3(config)#interface g0/0/0\nR3(config-if)#ip ospf priority 0\nR3(config-if)#do show ip ospf interface g0/0/0 | include Priority|Designated\n  Transmit Delay is 1 sec, State DROTHER, Priority 0\n  Designated Router (ID) 2.2.2.2, Interface address 10.0.0.2\n  Backup Designated router (ID) 1.1.1.1, Interface address 10.0.0.1\n    Adjacent with neighbor 1.1.1.1  (Backup Designated Router)\n    Adjacent with neighbor 2.2.2.2  (Designated Router)",
+          "lang": "shell",
+          "run": {
+            "topology": "floor"
+          }
+        }
+      ],
+      "answer": "`R3` の口に `ip ospf priority 0`"
+    },
+    {
+      "title": "`2/5` は故障か",
+      "prompt": "1台のスイッチに、OSPF のルーターが6台つながっている。DROTHER の1台で `show ip ospf interface brief` を打つと、`Nbrs F/C` が `2/5` だった。直すべきか。",
+      "steps": [
+        "`/` の後ろは、見えているネイバーの数です。自分以外の5台が全部見えています。",
+        "前の数は `FULL` の相手です。DROTHER が地図を交換するのは DR と BDR の2台だけなので、2になります。",
+        "残りの3台とは `2WAY` で、これで正常です。DR のルーターで同じコマンドを打つと `5/5` になります。"
+      ],
+      "answer": "正常なので、直さなくてよい（`2/5` のまま）",
+      "check": {
+        "kind": "calc",
+        "expr": "`${['DR','BDR'].length}/${6-1}`",
+        "text": "2/5"
+      }
+    }
+  ],
+  "summary": [
+    "何台もつながる線では、優先度、次にルーターIDの大きいほうが DR になる。決まったあとは、空くまで替わらない。",
+    "`router-id` で名札を決め、動いているなら `clear ip ospf process` で効かせる。`priority 0` の口は選ばれない。",
+    "2台だけの線は両端を `point-to-point` に。デフォルトルートは `default-information originate` で配る。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

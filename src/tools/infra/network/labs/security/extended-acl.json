@@ -1,0 +1,499 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.10/24",
+          "gateway": "192.168.10.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "linux",
+          "ip": "192.168.20.10/24",
+          "gateway": "192.168.20.1",
+          "tcp": [
+            22
+          ]
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "linux",
+          "ip": "192.168.20.20/24",
+          "gateway": "192.168.20.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            2
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "ports": 4,
+          "config": "interface g0/0/0\nip address 203.0.113.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.10.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 192.168.20.1 255.255.255.0\nno shutdown\ninterface g0/0/3\nip address 192.168.30.1 255.255.255.0\nno shutdown\nip route 0.0.0.0 0.0.0.0 203.0.113.1"
+        },
+        "ISP": {
+          "kind": "router",
+          "at": [
+            3,
+            0
+          ],
+          "label": "接続業者",
+          "locked": true,
+          "config": "interface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown\nip route 192.168.0.0 255.255.0.0 203.0.113.2"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            2
+          ],
+          "os": "linux",
+          "ip": "192.168.30.10/24",
+          "gateway": "192.168.30.1",
+          "tcp": [
+            22,
+            80,
+            443
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "PC2 - SW1 g1/0/1",
+        "PC3 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/2",
+        "R1 g0/0/0 - ISP g0/0/0",
+        "R1 g0/0/3 - SV1"
+      ]
+    },
+    "lab": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip": "10.20.1.10/24",
+          "gateway": "10.20.1.1",
+          "tcp": [
+            22
+          ]
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "linux",
+          "ip": "10.20.1.40/24",
+          "gateway": "10.20.1.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/1\nip address 10.20.1.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.20.9.1 255.255.255.0\nno shutdown"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "os": "linux",
+          "ip": "10.20.9.5/24",
+          "gateway": "10.20.9.1",
+          "tcp": [
+            22,
+            80,
+            443
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/2 - SV1"
+      ]
+    }
+  },
+  "demos": {
+    "web-only": {
+      "title": "来客に、ホームページだけ見せる",
+      "intro": "`PC2` と `PC3` は来客用（`192.168.20.0/24`）、`PC1` は経理、`SV1`（`192.168.30.10`）は社内のサーバーです。来客には、`SV1` のHTTPS（443番）と、外のインターネットだけを使ってもらいます。",
+      "topology": "office",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` に `GUEST-IN` という名前の拡張アクセスリストを作り、3行書きましょう。1行めは `192.168.20.0/24` から `192.168.30.10` のTCP 443番を通す行、2行めは `192.168.20.0/24` から `192.168.0.0/16` への通信を全部断る行、3行めは残りを全部通す行です。",
+          "hint": "`ip access-list extended GUEST-IN` で入ります。1行めは `permit tcp`、2行めは `deny ip`、3行めは `permit ip any any` で始まります。`/16` のワイルドカードは `0.0.255.255` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "ip access-list extended GUEST-IN",
+              "permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 443",
+              "deny ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255",
+              "permit ip any any"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "access-lists GUEST-IN",
+            "has": "permit tcp (192\\.168\\.20\\.0 0\\.0\\.0\\.255|any) host 192\\.168\\.30\\.10 eq 443\\n +\\d+ deny ip (192\\.168\\.20\\.0 0\\.0\\.0\\.255|any) 192\\.168\\.0\\.0 0\\.0\\.255\\.255\\n +\\d+ permit ip any any"
+          },
+          "done": "せまい許可、広い拒否、残りの許可、の順に並びました。"
+        },
+        {
+          "ask": "このリストを、来客がいる側の口 `g0/0/2` で、入ってくる荷物に使いましょう。",
+          "hint": "`interface g0/0/2` に入り、`ip access-group` の後ろに、リストの名前と向きを書きます。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/2",
+              "ip access-group GUEST-IN in"
+            ]
+          ],
+          "check": [
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                443
+              ]
+            },
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                22
+              ],
+              "ok": false
+            },
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                80
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC2",
+                "203.0.113.1"
+              ]
+            }
+          ],
+          "done": "来客の荷物は、`R1` に入った所で行き先とポートを調べられます。"
+        },
+        {
+          "ask": "`PC2` で、`nc -vz 192.168.30.10 443` と `nc -vz 192.168.30.10 22` を打って、通るポートと止まるポートを比べましょう。",
+          "hint": "`nc -vz アドレス ポート` は、そのポートに話しかけられるかだけを調べる命令です。",
+          "answer": [
+            [
+              "PC2",
+              "nc -vz 192.168.30.10 443",
+              "nc -vz 192.168.30.10 22"
+            ]
+          ],
+          "check": {
+            "on": "PC2",
+            "ran": "^nc .*192\\.168\\.30\\.10 22"
+          },
+          "done": "同じサーバーでも、443番は開き、22番（SSH）は止まりました。"
+        }
+      ]
+    },
+    "fix-order": {
+      "title": "書いたのに効かない行を直す",
+      "intro": "「`PC1` だけは `SV1` に `ping` してよいことにした」と聞いていますが、届きません。リスト `SERVER-IN` は、`PC1` のいる `g0/0/1` の `in` に付いています。",
+      "topology": "office",
+      "start": "R1",
+      "setup": {
+        "R1": "ip access-list extended SERVER-IN\npermit tcp any host 192.168.30.10 eq 443\ndeny ip any host 192.168.30.10\npermit ip any any\npermit icmp host 192.168.10.10 host 192.168.30.10 echo\ninterface g0/0/1\nip access-group SERVER-IN in"
+      },
+      "tasks": [
+        {
+          "ask": "まず、リスト `SERVER-IN` の行の順番を見ましょう。",
+          "hint": "`enable` のあと、`show access-lists` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "show access-lists"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show ((ip )?access-lists|running-config)"
+          },
+          "done": "`ping` を通す行は `40` にあります。その前の `20` で、サーバー行きは全部断られています。"
+        },
+        {
+          "ask": "`40` の行を消して、同じ内容を `15` の行として入れ直しましょう。",
+          "hint": "`ip access-list extended SERVER-IN` に入り、`no 40` のあと、行の頭に `15` を付けて書きます。",
+          "answer": [
+            [
+              "R1",
+              "configure terminal",
+              "ip access-list extended SERVER-IN",
+              "no 40",
+              "15 permit icmp host 192.168.10.10 host 192.168.30.10 echo"
+            ]
+          ],
+          "check": [
+            {
+              "ping": [
+                "PC1",
+                "192.168.30.10"
+              ]
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.30.10",
+                22
+              ],
+              "ok": false
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.30.10",
+                443
+              ]
+            }
+          ],
+          "done": "断る行より前に来たので、`ping` が通るようになりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "来客用ネットワークの出入りを決める",
+    "intro": "`PC2` と `PC3` は来客用（`192.168.20.0/24`）、`PC1` は経理（`192.168.10.0/24`）、`SV1`（`192.168.30.10`）は社内のサーバーです。サーバー側の口 `g0/0/3` には、前の担当者が作ったリスト `110` が `in` で付いています。",
+    "topology": "office",
+    "start": "R1",
+    "setup": {
+      "R1": "access-list 110 permit tcp host 192.168.30.10 eq 443 any established\naccess-list 110 permit icmp host 192.168.30.10 any echo-reply\ninterface g0/0/3\nip access-group 110 in"
+    },
+    "tasks": [
+      {
+        "ask": "来客は、`SV1` のHTTPS（TCP 443番）だけ使え、社内のほかの `192.168.0.0/16` へは届かず、外の `203.0.113.1` へは出られるようにします。`GUEST` という名前の拡張アクセスリストを作り、来客側の口 `g0/0/2` の `in` に付けましょう。",
+        "hint": "せまい許可、広い拒否、残りの許可の順に3行です。書き終えたら `interface g0/0/2` で `ip access-group GUEST in` を打ちます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "ip access-list extended GUEST",
+            "permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 443",
+            "deny ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255",
+            "permit ip any any",
+            "interface g0/0/2",
+            "ip access-group GUEST in"
+          ]
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC2",
+              "192.168.30.10",
+              443
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.30.10"
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.10.10"
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC2",
+              "203.0.113.1"
+            ]
+          },
+          {
+            "tcp": [
+              "PC3",
+              "192.168.30.10",
+              443
+            ]
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/2",
+            "has": "access-group GUEST in"
+          }
+        ],
+        "done": "行き先とポートで分けたので、サーバーのHTTPSと外だけが残りました。"
+      },
+      {
+        "ask": "点検用の `PC3`（`192.168.20.20`）だけは、`SV1` に `ping` を送れるようにします。リスト `GUEST` の、断る行より前に足しましょう。",
+        "hint": "`ping` の問い合わせは、`permit icmp` で始めて、最後に `echo` と書きます。断る行の番号より小さい番号を頭に付けます。",
+        "answer": [
+          [
+            "R1",
+            "ip access-list extended GUEST",
+            "15 permit icmp host 192.168.20.20 host 192.168.30.10 echo"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC3",
+              "192.168.30.10"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.30.10"
+            ],
+            "ok": false
+          },
+          {
+            "tcp": [
+              "PC2",
+              "192.168.30.10",
+              443
+            ]
+          }
+        ],
+        "done": "`PC3` の `ping` だけが、断る行の手前で通ります。返事のほうは、リスト `110` の `echo-reply` の行が通しています。"
+      },
+      {
+        "ask": "`PC2` から `SV1` へ `ping` を送って止まることを見たあと、`R1` で、断る行に当たった数が付いているか確かめましょう。",
+        "hint": "`PC2` で `ping 192.168.30.10`、`R1` では `end` のあと `show access-lists` です。",
+        "answer": [
+          [
+            "PC2",
+            "ping 192.168.30.10"
+          ],
+          [
+            "R1",
+            "end",
+            "show access-lists"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "ran": "^show (ip )?access-lists"
+          },
+          {
+            "on": "R1",
+            "show": "access-lists GUEST",
+            "has": "deny ip .*match"
+          }
+        ],
+        "done": "断る行の後ろに `match` が付きました。止めたのがどの行か、推測ではなく数で分かります。数は、荷物1個ごとに1つ増えます。"
+      },
+      {
+        "ask": "経理の `PC1` から「`SV1` のHTTPS（443番）は開くが、HTTP（80番）のページが開かない」と連絡が来ました。`PC1` の側にはリストがありません。サーバー側に付いたリスト `110` だけを表示しましょう。",
+        "hint": "`show access-lists` の後ろに、リストの番号を付けます。",
+        "answer": [
+          [
+            "R1",
+            "show access-lists 110"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show (ip )?access-lists( 110)?$"
+        },
+        "done": "サーバーから戻る荷物のうち、通しているのは443番からの返事と、`ping` の返事だけです。80番からの返事は、最後の見えない拒否で止まっていました。"
+      },
+      {
+        "ask": "リスト `110` に、`SV1` の80番からの返事を通す行を足しましょう。サーバーのほうから新しく話しかける通信は、これまでどおり通しません。",
+        "hint": "443番の行と同じ形です。サーバーのポートは送信元のほうに書き、始まっている会話だけに絞る条件も付けます。付け忘れた行を書いてしまったら、消します。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "access-list 110 permit tcp host 192.168.30.10 eq 80 any established"
+          ]
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "192.168.30.10",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC1",
+              "192.168.30.10",
+              443
+            ]
+          },
+          {
+            "tcp": [
+              "SV1",
+              "192.168.20.10",
+              22
+            ],
+            "ok": false
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/3",
+            "has": "access-group 110 in"
+          },
+          {
+            "on": "R1",
+            "show": "access-lists 110",
+            "not": "eq www any( \\(|$)"
+          }
+        ],
+        "done": "80番のページも開きました。`established` のおかげで、サーバーから先に話しかける通信は止まったままです。"
+      }
+    ]
+  }
+}

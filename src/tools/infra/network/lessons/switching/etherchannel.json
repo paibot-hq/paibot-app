@@ -1,0 +1,492 @@
+{
+  "hook": {
+    "title": "線を2本に増やしたのに、速くならない。なぜ片方は休んでいる？",
+    "lead": [
+      "スイッチの間の線が混んできたので、もう1本足しました。2本なら2倍流れると思ったのに、通信の量は1本のときと変わりません。調べると、片方の線は休んだままです。",
+      "スイッチには、輪になった線を見つけて1本を止めるしくみがあるからです。2本とも働かせるには、「これは2本で1つです」と、両側のスイッチに教えます。これが「EtherChannel」です。線が1本切れても通信が止まらないので、サーバーやスイッチの大事な線によく使われます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "2本目は、輪を防ぐために止められていた",
+      "paragraphs": [
+        "この結果の下の2行が、`SW1` への2本の線です。`g1/0/7` は `FWD`（流している）、`g1/0/8` は `BLK`（止めている）と出ています。2本とも流すと、荷物が輪の中を回り続けてしまうので、スパニングツリーが片方を止めたのです。",
+        "止められた線も、もう片方が切れれば代わりに働きます。予備としては役に立っていますが、速さは1本分のままです。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#show spanning-tree vlan 10 | begin Interface\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\nGi1/0/1             Desg FWD 4         128.1    P2p \nGi1/0/7             Root FWD 4         128.7    P2p \nGi1/0/8             Altn BLK 4         128.8    P2p",
+          "lang": "shell",
+          "run": {
+            "topology": "pair"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "同じスイッチ2台の間に、束ねていない線が3本ある。VLAN 10の荷物が流れる線は何本？",
+        "choices": [
+          "1本",
+          "2本",
+          "3本"
+        ],
+        "answer": "1本",
+        "why": "輪にならないように残せるのは1本だけです。あとの2本は止められ、予備として待ちます。"
+      }
+    },
+    {
+      "heading": "2本を、1つの口として扱わせる",
+      "paragraphs": [
+        "両側のスイッチで、2つの口に `channel-group 1 mode active` と打ちます。すると `Port-channel1` という新しい口ができ、2本の線はその中に入ります。スパニングツリーから見えるのは束の口1つだけなので、もう輪ではありません。だから、どちらも止められません。",
+        "`1` は束の番号です。自分のスイッチの中で区別するための番号なので、相手の側と同じでなくてもつながります。とはいえ、そろえておくほうが間違えにくくなります。",
+        "この端末で、束を作り、1本を止めても通信が続くことを確かめてください。"
+      ],
+      "demo": {
+        "id": "switching/etherchannel:bundle",
+        "spec": "両側で channel-group 1 mode active を設定して束を作り、1本を shutdown しても PC1 の ping が通ることを確かめる。"
+      },
+      "quick": {
+        "q": "2本を束ねたあと、スパニングツリーは `SW1` と `SW2` の間に何本の線があると見る？",
+        "choices": [
+          "1本",
+          "2本",
+          "0本"
+        ],
+        "answer": "1本",
+        "why": "束は1つの口として扱われます。輪がなくなるので、中の2本はどちらも止められずに働けます。"
+      }
+    },
+    {
+      "heading": "かっこの中の1文字で、束の具合が分かる",
+      "paragraphs": [
+        "`show etherchannel summary` の最後の行を読みます。`Po1(SU)` の `S` はL2の束、`U` は使用中という意味です。口の後ろの `(P)` は、束に入って働いている印です。",
+        "うまくいっていないと、文字が変わります。`(D)` は線や口が落ちている、`(s)` は束に入れてもらえず止められている、という印です。束のほうが `(SD)` なら、束そのものが動いていません。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show etherchannel summary | begin Group\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SU)       LACP        Gi1/0/7(P)      Gi1/0/8(P)",
+          "lang": "shell",
+          "caption": "2本とも束に入っている",
+          "run": {
+            "topology": "pair",
+            "setup": {
+              "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode active",
+              "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Po1(SD)`、`Gi1/0/7(s)`、`Gi1/0/8(s)` と出た。どうなっている？",
+        "choices": [
+          "束は動いておらず、2本とも止められている",
+          "束は1本だけで動いている",
+          "2本とも線が抜けている"
+        ],
+        "answer": "束は動いておらず、2本とも止められている",
+        "why": "束の `D` は止まっている、口の `(s)` は束に入れてもらえていない印です。線が抜けているなら、口は `(D)` になります。"
+      }
+    },
+    {
+      "heading": "待つ人どうしでは、相談が始まらない",
+      "paragraphs": [
+        "束にしてよいかは、両側のスイッチが相談して決めます。相談の決まりが「LACP」です。`active` は自分から持ちかけ、`passive` は持ちかけられたら応じます。どちらかが `active` なら話がまとまります。",
+        "両側とも `passive` だと、だれも口を開かないので束になりません。`on` は、相談せずに束だと決めつけるモードです。相手も `on` のときだけ動き、片側だけだと、つなぎ間違いに気づかないまま荷物が消えたり、輪ができたりします。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "片側",
+              "もう片側",
+              "束になる？"
+            ],
+            [
+              "`active`",
+              "`active`",
+              "なる"
+            ],
+            [
+              "`active`",
+              "`passive`",
+              "なる"
+            ],
+            [
+              "`passive`",
+              "`passive`",
+              "ならない"
+            ],
+            [
+              "`on`",
+              "`on`",
+              "なる（相談なし）"
+            ],
+            [
+              "`on`",
+              "`active` か `passive`",
+              "ならない"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "片側は `active`。もう片側をこのモードにすると束にならない。どれ？",
+        "choices": [
+          "`active`",
+          "`passive`",
+          "`on`"
+        ],
+        "answer": "`on`",
+        "why": "`active` と `passive` は、どちらも同じ相談の決まりを使います。`on` は相談に返事をしないので、`active` の側が待ちぼうけになります。",
+        "check": {
+          "kind": "which",
+          "topology": "pair",
+          "setup": {
+            "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode on",
+            "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active"
+          },
+          "checks": [
+            {
+              "on": "SW1",
+              "show": "running-config",
+              "has": "mode active"
+            },
+            {
+              "on": "SW1",
+              "show": "running-config",
+              "has": "mode passive"
+            },
+            [
+              {
+                "on": "SW1",
+                "show": "running-config",
+                "has": "mode on"
+              },
+              {
+                "on": "SW2",
+                "show": "etherchannel summary",
+                "has": "^1 +Po1\\(SD\\) +LACP +Gi1/0/7\\(s\\) +Gi1/0/8\\(s\\)"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "heading": "仲間の口は、設定がそろっていないと入れない",
+      "paragraphs": [
+        "モードは合っているのに、1本だけ `(s)` のことがあります。束は1つの口として働くので、中の口の設定がばらばらでは困るからです。アクセスかトランクか、通すVLAN、ネイティブVLAN、速さなどを、全部の口でそろえます。",
+        "この例では、`g1/0/8` にだけ `switchport trunk allowed vlan 10` があります。この1行のせいで、`g1/0/8` は束に入れてもらえませんでした。口ごとの設定を見比べるのが、原因を見つける近道です。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#show etherchannel summary | begin Group\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SU)       LACP        Gi1/0/7(P)      Gi1/0/8(s)\nSW2#show running-config | section net1/0/[78]\ninterface GigabitEthernet1/0/7\n switchport mode trunk\n channel-group 1 mode passive\ninterface GigabitEthernet1/0/8\n switchport trunk allowed vlan 10\n switchport mode trunk\n channel-group 1 mode passive",
+          "lang": "shell",
+          "run": {
+            "topology": "pair",
+            "setup": {
+              "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode active",
+              "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode passive\ninterface g1/0/8\nswitchport trunk allowed vlan 10"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`g1/0/7` はトランク、`g1/0/8` はアクセスポート。同じ束に入れたらどうなる？",
+        "choices": [
+          "2本とも `(P)` で働く",
+          "設定の違う口が `(s)` で止まる",
+          "`g1/0/8` が自動でトランクに変わる"
+        ],
+        "answer": "設定の違う口が `(s)` で止まる",
+        "why": "設定が合わない口は、束に入れてもらえません。勝手に合わせてはくれないので、自分でそろえます。"
+      }
+    },
+    {
+      "heading": "束にアドレスを付けて、L3の線にする",
+      "paragraphs": [
+        "L3スイッチどうしの線なら、束ごとルーティング用の口にできます。中に入れる口に、先に `no switchport` と打っておくのがこつです。そのあとで `channel-group` を打つと、束の口も同じ性質で作られます。",
+        "アドレスは、1本ずつの口ではなく `interface port-channel 2` に付けます。一覧では `Po2(RU)` と出ます。`R` は、ルーティング用の束という印です。"
+      ],
+      "blocks": [
+        {
+          "code": "interface range GigabitEthernet1/0/5 - 6\n no switchport\n channel-group 2 mode active\ninterface Port-channel2\n ip address 10.0.0.1 255.255.255.252",
+          "lang": "conf",
+          "caption": "上から順に打つ。`no switchport` が先"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "L3の束を作る。中に入れる口で、`channel-group` より先に打つのは？",
+        "choices": [
+          "`no switchport`",
+          "`ip address`",
+          "`switchport mode trunk`"
+        ],
+        "answer": "`no switchport`",
+        "why": "先に口をL3に変えておけば、束の口もL3で作られます。アドレスは中の口には付けず、できあがった束の口に付けます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "束ねるための設定",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2本で1つ」は、正確には、同じ種類の物理インターフェイスを、1つの論理インターフェイス（ポートチャネル）にまとめることです。1つの束で同時に働けるのは、多くの機種で8本までです。LACPでは16本まで入れられ、9本目からは、欠けたときに代わる待機の口になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "モード",
+              "相談の決まり",
+              "動き"
+            ],
+            [
+              "`active`",
+              "LACP",
+              "自分から持ちかける"
+            ],
+            [
+              "`passive`",
+              "LACP",
+              "持ちかけられたら応じる"
+            ],
+            [
+              "`on`",
+              "なし",
+              "相談せずに束ねる"
+            ],
+            [
+              "`desirable`・`auto`",
+              "PAgP",
+              "IOS の機器の独自の方式"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "LACPはIEEEの標準なので、違う会社のスイッチやサーバーとも束にできます。迷ったら、両側とも `active` にします。",
+        "取り違えやすい点：PAgPの `desirable` とLACPの `active` は、相談の決まりが違うので束になりません。`dynamic desirable` はトランクのモードで、これとは別のものです。"
+      ]
+    },
+    {
+      "heading": "設定は、束の口に書く",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「中の口の設定をそろえる」は、作ったあとも続きます。正確には、`interface port-channel 1` に打ったL2の設定は、束の中のすべての口に写されます。物理の口に直接打った設定は、その口だけに効きます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1(config)#interface port-channel 1\nSW1(config-if)#switchport trunk allowed vlan 10\nSW1(config-if)#do show running-config | section l1$|net1/0/[78]\ninterface Port-channel1\n switchport trunk allowed vlan 10\n switchport mode trunk\ninterface GigabitEthernet1/0/7\n switchport trunk allowed vlan 10\n switchport mode trunk\n channel-group 1 mode active\ninterface GigabitEthernet1/0/8\n switchport trunk allowed vlan 10\n switchport mode trunk\n channel-group 1 mode active",
+          "lang": "shell",
+          "caption": "束に1行打つと、中の2つの口にも同じ行が入る",
+          "run": {
+            "topology": "pair",
+            "setup": {
+              "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode active",
+              "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active"
+            }
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：束ができたあとで、中の口だけに設定を打つと、その口が `(s)` になって外されることがあります。変えるときは束の口で打ちます。"
+      ]
+    },
+    {
+      "heading": "`show etherchannel summary` の記号",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「かっこの中の1文字」は、正確には、束と口の状態を表すフラグです。よく見るものは次のとおりで、同じ文字でも、束の側と口の側で読み分けます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "記号",
+              "付く所",
+              "意味"
+            ],
+            [
+              "`S`・`R`",
+              "束",
+              "L2の束・L3の束"
+            ],
+            [
+              "`U`・`D`",
+              "束",
+              "使用中・止まっている"
+            ],
+            [
+              "`P`",
+              "口",
+              "束に入って働いている"
+            ],
+            [
+              "`s`",
+              "口",
+              "止められている。相談の不成立か、設定の違い"
+            ],
+            [
+              "`D`",
+              "口",
+              "線か口が落ちている"
+            ],
+            [
+              "`H`",
+              "口",
+              "待機中（LACPの9本目から）"
+            ],
+            [
+              "`I`",
+              "口",
+              "束に入らず、1本だけで働いている"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`Protocol` の列が `-` なら、LACPもPAgPも使っていない、つまり `on` の束です。相手の側の一覧と見比べると、モードの食い違いが分かります。",
+        "取り違えやすい点：LACPの返事がないとき、`(s)` で止まるか、`(I)` で1本ずつ働くかは、機種と設定で変わります。ここでは `(s)` になる機種の例を見ています。"
+      ]
+    },
+    {
+      "heading": "束にならない原因の探し方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの2つの失敗を、調べる順にまとめると次のようになります。正確には、まず相談が成り立つか、次に口どうしの条件が合うかを見ます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見えるもの",
+              "疑うこと"
+            ],
+            [
+              "全部の口が `(s)`",
+              "両側とも `passive`、または片側だけ `on`"
+            ],
+            [
+              "1つの口だけ `(s)`",
+              "その口の設定が仲間と違う（モード、VLAN、ネイティブVLAN、速さ、デュプレックス）"
+            ],
+            [
+              "`(D)`",
+              "線が抜けている、口が `shutdown`"
+            ],
+            [
+              "`Either port is L2 and port-channel is L3` と断られる",
+              "束と口の片方だけが `no switchport`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "スパニングツリーのコストが口ごとに違っていても、それだけでは束から外れる理由になりません。"
+      ]
+    },
+    {
+      "heading": "荷物の振り分け",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「2倍」は、正確には、いつでも2倍になるわけではありません。スイッチは、荷物のMACアドレスやIPアドレスから計算して、どの線に流すかを決めます。同じ相手どうしの荷物は、いつも同じ線を通ります。順番が入れかわるのを防ぐためです。"
+      ],
+      "blocks": [
+        {
+          "code": "port-channel load-balance src-dst-ip",
+          "lang": "conf",
+          "caption": "送り元と宛先のIPアドレスの組で振り分ける"
+        }
+      ],
+      "after": [
+        "だから、1組の通信だけを見れば、速さは1本分のままです。大勢が同時に使うときに、全体として多く流せるようになります。",
+        "何をもとに振り分けるかの既定値は、機種で違います。送り元のMACアドレスだけを見る機種では、1台のルーターの先にいる大勢の荷物が、1本の線に集まってしまうことがあります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "だれも持ちかけない2台",
+      "prompt": "2台のスイッチの間に2本の線があり、両側で `channel-group 1 mode passive` と設定した。`show etherchannel summary` は、両側とも `Po1(SD)` と `(s)`。直すには、どこを変えればよいか。",
+      "steps": [
+        "`(s)` が全部の口に付いているので、1つの口だけの設定違いではなく、相談が成り立っていません。",
+        "両側とも `passive` なので、持ちかける側がいません。",
+        "片側の2つの口を `channel-group 1 mode active` に変えれば、もう片側は `passive` のままで応じます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show etherchannel summary | begin Group\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SD)       LACP        Gi1/0/7(s)      Gi1/0/8(s)",
+          "lang": "shell",
+          "run": {
+            "topology": "pair",
+            "setup": {
+              "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode passive",
+              "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode passive"
+            }
+          }
+        }
+      ],
+      "answer": "片側の口を `channel-group 1 mode active` にする",
+      "check": {
+        "kind": "holds",
+        "topology": "pair",
+        "setup": {
+          "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode passive\nchannel-group 1 mode active",
+          "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode passive"
+        },
+        "check": {
+          "on": "SW1",
+          "show": "etherchannel summary",
+          "has": "^1 +Po1\\(SU\\) +LACP +Gi1/0/7\\(P\\) +Gi1/0/8\\(P\\)"
+        }
+      }
+    },
+    {
+      "title": "断られたL3の束",
+      "prompt": "`SW1` で、先に束の口 `interface port-channel 2` を作っておいた。そのあと `g1/0/5` と `g1/0/6` を `no switchport` にして `channel-group 2 mode active` を打つと、次のように断られた。なぜか。どう作り直すか。",
+      "steps": [
+        "スイッチで `interface port-channel 2` と打って作った束の口は、はじめはL2です。",
+        "中に入れる口のほうは、`no switchport` でL3に変えました。束はL2、口はL3と、性質が食い違っています。",
+        "束の口にも `no switchport` を打ってそろえるか、`no interface port-channel 2` で束を消し、`channel-group` に作らせ直します。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1(config)#interface port-channel 2\nSW1(config-if)#interface range g1/0/5 - 6\nSW1(config-if-range)#no switchport\nSW1(config-if-range)#channel-group 2 mode active\nEither port is L2 and port-channel is L3, or vice-versa",
+          "lang": "shell",
+          "caption": "断りの行は、頭の部分（`Command rejected` と口の名前）を省いた",
+          "run": {
+            "topology": "core",
+            "ignore": [
+              "^Command rejected [^:]*: "
+            ]
+          }
+        }
+      ],
+      "answer": "束の口も `no switchport` にする（または束を消して、口をL3にしてから束ね直す）",
+      "check": {
+        "kind": "holds",
+        "topology": "core",
+        "setup": {
+          "SW1": "interface port-channel 2\nno switchport\ninterface range g1/0/5 - 6\nno switchport\nchannel-group 2 mode active"
+        },
+        "check": {
+          "on": "SW1",
+          "show": "etherchannel summary",
+          "has": "^2 +Po2\\(RU\\) +LACP +Gi1/0/5\\(P\\) +Gi1/0/6\\(P\\)"
+        }
+      }
+    }
+  ],
+  "summary": [
+    "2本の線をただつなぐと、片方はスパニングツリーに止められる。束ねれば1つの口として扱われ、2本とも働く。",
+    "LACPは、片側が `active` なら束になる。`passive` どうしと、片側だけの `on` は束にならない。",
+    "`(P)` は働いている口、`(s)` は止められた口。モードと、口どうしの設定の違いを見比べる。L3の束では、`no switchport` が先、アドレスは束の口に付ける。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

@@ -1,0 +1,546 @@
+{
+  "topologies": {
+    "floor": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.2 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.3 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 3.3.3.3\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g1/0/1\nswitchport access vlan 11\ninterface g1/0/2\nswitchport access vlan 12\ninterface g1/0/3\nswitchport access vlan 13\ninterface range g1/0/1 - 3\nno switchport access vlan\nno vlan 11-13"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - SW1 g1/0/1",
+        "R2 g0/0/0 - SW1 g1/0/2",
+        "R3 g0/0/0 - SW1 g1/0/3"
+      ]
+    },
+    "four": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.2 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.3 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 3.3.3.3\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "R4": {
+          "kind": "router",
+          "at": [
+            3,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.4 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 4.4.4.4\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g1/0/1\nswitchport access vlan 11\ninterface g1/0/2\nswitchport access vlan 12\ninterface g1/0/3\nswitchport access vlan 13\ninterface g1/0/4\nswitchport access vlan 14\ninterface range g1/0/1 - 4\nno switchport access vlan\nno vlan 11-14"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - SW1 g1/0/1",
+        "R2 g0/0/0 - SW1 g1/0/2",
+        "R3 g0/0/0 - SW1 g1/0/3",
+        "R4 g0/0/0 - SW1 g1/0/4"
+      ]
+    },
+    "ids": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.40.1 255.255.255.0\nno shutdown\ninterface loopback0\nip address 10.255.0.1 255.255.255.255\nrouter ospf 1\nnetwork 192.168.40.0 0.0.0.255 area 0"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - SW1 g1/0/1"
+      ]
+    },
+    "edge": {
+      "devices": {
+        "ISP": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface loopback0\nip address 198.51.100.7 255.255.255.255\ninterface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown\nip route 192.168.2.0 255.255.255.0 203.0.113.2",
+          "label": "インターネット",
+          "locked": true
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/2\nip address 203.0.113.2 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.12.0 0.0.0.3 area 0\nip route 0.0.0.0 0.0.0.0 203.0.113.1"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.2.0 0.0.0.255 area 0\npassive-interface g0/0/1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1"
+        }
+      },
+      "links": [
+        "ISP g0/0/0 - R1 g0/0/2",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "edge-bare": {
+      "devices": {
+        "ISP": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface loopback0\nip address 198.51.100.7 255.255.255.255\ninterface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown\nip route 192.168.2.0 255.255.255.0 203.0.113.2",
+          "label": "インターネット",
+          "locked": true
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/2\nip address 203.0.113.2 255.255.255.252\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.12.0 0.0.0.3 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.2.0 0.0.0.255 area 0\npassive-interface g0/0/1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.2.10/24",
+          "gateway": "192.168.2.1"
+        }
+      },
+      "links": [
+        "ISP g0/0/0 - R1 g0/0/2",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "duo": {
+      "devices": {
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.2 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.1 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 1.1.1.1\nnetwork 10.0.0.0 0.0.0.255 area 0"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - R2 g0/0/0"
+      ]
+    },
+    "multi": {
+      "devices": {
+        "R5": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.50.1 255.255.255.0\nno shutdown\ninterface loopback0\nip address 10.1.1.1 255.255.255.255\ninterface loopback1\nip address 172.16.0.9 255.255.255.255\nrouter ospf 1\nnetwork 192.168.50.0 0.0.0.255 area 0"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        }
+      },
+      "links": [
+        "R5 g0/0/0 - SW1 g1/0/1"
+      ]
+    },
+    "office": {
+      "devices": {
+        "ISP": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface loopback0\nip address 198.51.100.7 255.255.255.255\ninterface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown\nip route 10.0.0.0 255.0.0.0 203.0.113.2",
+          "label": "インターネット",
+          "locked": true
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 203.0.113.2 255.255.255.252\nno shutdown\nrouter ospf 1\nnetwork 10.0.0.0 0.0.0.255 area 0\ndefault-information originate"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            0,
+            2
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.2 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.0.0.0 0.0.0.255 area 0\nnetwork 10.0.23.0 0.0.0.3 area 0\ninterface g0/0/1\nip address 10.0.23.1 255.255.255.252\nno shutdown"
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            2,
+            2
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.3 255.255.255.0\nno shutdown\nrouter ospf 1\nrouter-id 3.3.3.3\nnetwork 10.0.0.0 0.0.0.255 area 0\nnetwork 10.0.23.0 0.0.0.3 area 0\ninterface g0/0/1\nip address 10.0.23.2 255.255.255.252\nno shutdown"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g1/0/1\nswitchport access vlan 11\ninterface g1/0/2\nswitchport access vlan 12\ninterface g1/0/3\nswitchport access vlan 13\ninterface range g1/0/1 - 3\nno switchport access vlan\nno vlan 11-13"
+        }
+      },
+      "links": [
+        "ISP g0/0/0 - R1 g0/0/2",
+        "R1 g0/0/0 - SW1 g1/0/1",
+        "R2 g0/0/0 - SW1 g1/0/2",
+        "R3 g0/0/0 - SW1 g1/0/3",
+        "R2 g0/0/1 - R3 g0/0/1"
+      ]
+    }
+  },
+  "demos": {
+    "elect": {
+      "title": "代表を R1 に替える",
+      "topology": "floor",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "今は `R3` が代表（DR）です。`R1` の `g0/0/0` の OSPF の優先度を `200` に上げましょう。",
+          "hint": "`interface g0/0/0` に入り、`ip ospf priority` の後ろに数を書きます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "interface g0/0/0",
+              "ip ospf priority 200"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip ospf interface g0/0/0",
+            "has": "Priority 200"
+          },
+          "done": "優先度は上がりましたが、代表は `R3` のままです。選び直しは、代表がいなくなるまで起きません。"
+        },
+        {
+          "ask": "代表の `R3` で OSPF をやり直しましょう。`Reset ALL OSPF processes?` には `yes` と答えます。",
+          "hint": "`R3` に切り替え、`enable` のあと `clear ip ospf process` です。",
+          "answer": [
+            [
+              "R3",
+              "enable",
+              "clear ip ospf process",
+              "> yes"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip ospf interface g0/0/0",
+            "has": "^  Designated Router \\(ID\\) [12]\\."
+          },
+          "done": "控えだった `R2` が代表に上がり、空いた控えの席に優先度のいちばん高い `R1` が入りました。"
+        },
+        {
+          "ask": "`R2` でも OSPF をやり直して、`R1` を代表にしましょう。",
+          "hint": "`R2` で、さっきと同じコマンドを打ちます。",
+          "answer": [
+            [
+              "R2",
+              "enable",
+              "clear ip ospf process",
+              "> yes"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ip ospf interface g0/0/0",
+            "has": "State DR, Priority 200"
+          },
+          "done": "`R1` が代表になりました。`show ip ospf interface g0/0/0` の `State` で確かめられます。"
+        }
+      ]
+    },
+    "default": {
+      "title": "インターネットへの道を配る",
+      "topology": "edge",
+      "start": "R2",
+      "tasks": [
+        {
+          "ask": "`R2` の経路の表で、`Gateway of last resort` を見ましょう。",
+          "hint": "`enable` のあと、`show ip route` です。",
+          "answer": [
+            [
+              "R2",
+              "enable",
+              "show ip route"
+            ]
+          ],
+          "check": {
+            "on": "R2",
+            "ran": "^show ip route"
+          },
+          "done": "`not set` です。`R2` は、インターネットへの道を知りません。"
+        },
+        {
+          "ask": "`R1` には、インターネットへのデフォルトルートが書いてあります。これを OSPF で配りましょう。プロセス番号は `1` です。",
+          "hint": "`R1` で `router ospf 1` に入り、`default-information originate` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "router ospf 1",
+              "default-information originate"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R2",
+              "show": "ip route",
+              "has": "^O\\*E2 +0\\.0\\.0\\.0/0 .* via 10\\.0\\.12\\.1"
+            },
+            {
+              "ping": [
+                "PC2",
+                "198.51.100.7"
+              ]
+            }
+          ],
+          "done": "`R2` の表に `O*E2` の行が現れ、`PC2` からインターネットの `198.51.100.7` へ届きました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "フロアの OSPF を整える",
+    "intro": "`R1`、`R2`、`R3` が1台のスイッチでつながり、OSPF が動いています。前の担当者のメモには「`R1` を代表に。`R3` は古いので代表にしない。インターネットへの道は `R1` が配る」とありますが、そうなっていません。",
+    "topology": "office",
+    "start": "R1",
+    "tasks": [
+      {
+        "ask": "`R1` はルーターIDを決めていないので、`203.0.113.2` というアドレスをそのまま名乗っています。`R1` のルーターIDを `1.1.1.1` にして、OSPF をやり直して効かせましょう。",
+        "hint": "`router ospf 1` の中で `router-id` を書き、`end` で特権モードに戻ってから、OSPF をやり直す `clear` のコマンドです。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "router ospf 1",
+            "router-id 1.1.1.1",
+            "end",
+            "clear ip ospf process",
+            "> yes"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip protocols",
+          "has": "Router ID 1\\.1\\.1\\.1$"
+        },
+        "done": "ルーターIDが `1.1.1.1` に変わりました。抜けている間に、代表は控えだった `R3` に移っています。"
+      },
+      {
+        "ask": "古い `R3` が、代表にも控えにもならないようにしましょう。`R3` の `g0/0/0` の優先度を決めます。",
+        "hint": "優先度 `0` の口は、代表にも控えにも選ばれません。",
+        "answer": [
+          [
+            "R3",
+            "enable",
+            "configure terminal",
+            "interface g0/0/0",
+            "ip ospf priority 0"
+          ]
+        ],
+        "check": {
+          "on": "R3",
+          "show": "ip ospf interface g0/0/0",
+          "has": "State DROTHER, Priority 0$"
+        },
+        "done": "`R3` は `DROTHER` になり、代表は `R2` に移りました。"
+      },
+      {
+        "ask": "`R1` を代表にします。`R1` の `g0/0/0` の優先度を `100` にしてから、今の代表の `R2` で OSPF をやり直しましょう。",
+        "hint": "優先度は `R1` の口の設定、やり直しは `R2` の `clear ip ospf process` です。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/0",
+            "ip ospf priority 100"
+          ],
+          [
+            "R2",
+            "enable",
+            "clear ip ospf process",
+            "> yes"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip ospf interface g0/0/0",
+          "has": "State DR, Priority 100$"
+        },
+        "done": "`R2` が席を空けたので、`R1` が代表になりました。"
+      },
+      {
+        "ask": "`R1` には `default-information originate` が入っているのに、`R2` の表にデフォルトルートがありません。`R1` 自身が持っていないからです。`R1` に、`203.0.113.1` へ渡すデフォルトルートを書きましょう。",
+        "hint": "`ip route` で、宛先もマスクも `0.0.0.0` にします。",
+        "answer": [
+          [
+            "R1",
+            "ip route 0.0.0.0 0.0.0.0 203.0.113.1"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R2",
+            "show": "ip route",
+            "has": "^O\\*E2 +0\\.0\\.0\\.0/0"
+          },
+          {
+            "ping": [
+              "R2",
+              "198.51.100.7"
+            ]
+          }
+        ],
+        "done": "`R1` の表にデフォルトルートが載ったとたん、`R2` と `R3` にも配られました。"
+      },
+      {
+        "ask": "`R2` と `R3` は、`g0/0/1` どうしの2台だけの線でもつながっています。この線では代表を選ばないように、両端をポイントツーポイントにしましょう。",
+        "hint": "`ip ospf network` の後ろに種類を書きます。`R2` と `R3` の両方の `g0/0/1` に要ります。",
+        "answer": [
+          [
+            "R2",
+            "configure terminal",
+            "interface g0/0/1",
+            "ip ospf network point-to-point"
+          ],
+          [
+            "R3",
+            "interface g0/0/1",
+            "ip ospf network point-to-point"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R2",
+            "show": "ip ospf interface brief",
+            "has": "^Gi0/0/1 .* P2P +1/1"
+          },
+          {
+            "on": "R3",
+            "show": "ip ospf interface brief",
+            "has": "^Gi0/0/1 .* P2P +1/1"
+          }
+        ],
+        "done": "状態が `P2P` になりました。この線に `DR` も `BDR` もいません。"
+      }
+    ]
+  }
+}

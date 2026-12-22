@@ -1,0 +1,292 @@
+{
+  "problems": [
+    {
+      "id": "wireless-001",
+      "item": "radio",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "ビデオ会議用の席を、下の4つから1つ選ぶ。どの席も同じAPの同じチャネルにつながり、使う人の数も同じ。いちばん聞き取りやすい（SNRが大きい）のは？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "席",
+              "RSSI",
+              "雑音"
+            ],
+            [
+              "窓ぎわ",
+              "`-48 dBm`",
+              "`-66 dBm`"
+            ],
+            [
+              "柱のそば",
+              "`-63 dBm`",
+              "`-91 dBm`"
+            ],
+            [
+              "入口",
+              "`-59 dBm`",
+              "`-80 dBm`"
+            ],
+            [
+              "奥",
+              "`-74 dBm`",
+              "`-95 dBm`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "窓ぎわ",
+        "入口",
+        "奥",
+        "柱のそば"
+      ],
+      "answerIndex": 3,
+      "explanation": "SNR は RSSI から雑音を引いた差です。柱のそばは `28 dB`、入口と奥は `21 dB`、窓ぎわは `18 dB` です。窓ぎわは電波がいちばん強いのですが、雑音も強いので聞き取りにくくなります。奥は雑音が最も静かでも、電波が弱すぎます。",
+      "check": {
+        "kind": "calc",
+        "expr": "[['窓ぎわ',-48,-66],['柱のそば',-63,-91],['入口',-59,-80],['奥',-74,-95]].sort((a,b)=>(b[1]-b[2])-(a[1]-a[2]))[0][0]"
+      }
+    },
+    {
+      "id": "wireless-002",
+      "item": "radio",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "日本の事務所に、互いの電波がよく届く3台のAPを置く。2.4GHz、幅 20MHz で、3台の電波が重ならないチャネルの組は？",
+      "choices": [
+        "2・7・12",
+        "1・4・7",
+        "4・8・11",
+        "6・6・6"
+      ],
+      "answerIndex": 0,
+      "explanation": "2.4GHz の番号は 5MHz おきで、20MHz の幅を使うので、5つ以上離します。2・7・12 はどれも5つ離れています。1・4・7 と 4・8・11 には3つしか離れていない所があり、半端に重なります。3台とも6番なら、完全に同じ道を順番に使うことになります。",
+      "check": {
+        "kind": "calc",
+        "expr": "[[2,7,12],[1,4,7],[4,8,11],[6,6,6]].filter(c=>Math.min(c[1]-c[0],c[2]-c[1])*5>=20+5).map(c=>c.join('・')).join(' ')"
+      }
+    },
+    {
+      "id": "wireless-003",
+      "item": "radio",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "休憩室のとなりの机で、パソコンが 2.4GHz につながっている。昼だけ通話がとぎれる。測った値は次のとおりで、つないでいる台数は変わらない。まず試すとよいのは？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "時刻",
+              "RSSI",
+              "雑音"
+            ],
+            [
+              "10:30",
+              "`-54 dBm`",
+              "`-93 dBm`"
+            ],
+            [
+              "12:15",
+              "`-54 dBm`",
+              "`-69 dBm`"
+            ],
+            [
+              "14:00",
+              "`-55 dBm`",
+              "`-92 dBm`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "APの出力を上げる",
+        "そのパソコンを 5GHz につなぎかえる",
+        "2.4GHz の幅を 40MHz に広げる",
+        "無線の名前（SSID）を変える"
+      ],
+      "answerIndex": 1,
+      "explanation": "電波の強さは変わらず、昼だけ雑音が上がっています。休憩室の電子レンジのような、2.4GHz に出る雑音が疑わしいので、別の帯に移れば避けられます。出力を上げても、パソコンからAPへの返事は強くなりません。幅を広げると、雑音をさらに多く拾います。名前は電波の状態に関係しません。"
+    },
+    {
+      "id": "wireless-004",
+      "item": "radio",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "日本の空港の近くの事務所で、5GHz のAPがときどき1分ほど消え、戻るとチャネルが変わっている。電源とケーブルに異常はなく、APの記録には「レーダーを検出」とある。この動きが起きないチャネルに固定したい。屋内のAPで選ぶのは？",
+      "choices": [
+        "52",
+        "100",
+        "44",
+        "149"
+      ],
+      "answerIndex": 2,
+      "explanation": "レーダーを見つけると場所を空ける決まり（DFS）があるのは、日本では W53（52〜64）と W56（100〜144）です。44 は W52 に入るので対象外で、屋内ならそのまま使えます。149 はアメリカなどで使える番号で、日本の無線LANでは使えません。"
+    },
+    {
+      "id": "wireless-005",
+      "item": "radio",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "日本の広い1部屋の事務所に、AP が10台ある。全部 5GHz で、幅は 80MHz、出力は最大。席での測定は RSSI が `-48 dBm`、SNR が `42 dB` と良いのに、人が増えると全員が遅い。どの席でも、同じチャネルのAPが2〜3台強く聞こえる。いちばん効きそうな変更は？",
+      "choices": [
+        "幅を 160MHz に広げて、1台あたりの最高速度を上げる",
+        "全部を同じチャネルにそろえて、APの間を移りやすくする",
+        "APを、もっと出力の強い機種に置きかえる",
+        "幅を 20MHz にして別々のチャネルに分け、出力を下げる"
+      ],
+      "answerIndex": 3,
+      "explanation": "SNR が良いのに遅いので、弱さや雑音ではなく、同じチャネルのAPどうしの待ち合いが原因です。80MHz では重ならない道が5つしかなく、10台では必ず使い回しになります。20MHz なら20個あるので分けられ、出力を下げれば遠くのAPと取り合いません。160MHz や同じチャネルへの統一、強い機種は、待ち合いを増やします。"
+    },
+    {
+      "id": "wireless-006",
+      "item": "security",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "介護施設の無線に、毎月入れ替わる派遣スタッフ30人がつなぐ。派遣が終わった人だけを、ほかの人の端末に触れずに、その日のうちに入れなくしたい。合う方式は？",
+      "choices": [
+        "WPA3 パーソナルにして、長い合言葉を使う",
+        "WPA2 か WPA3 のエンタープライズにして、1人ずつ登録する",
+        "SSID を一覧に出さず、名前を聞いた人だけがつなぐ",
+        "WPA2 パーソナルにして、派遣用のSSIDを1つ作る"
+      ],
+      "answerIndex": 1,
+      "explanation": "802.1X を使うエンタープライズなら、サーバーでその人の登録を止めるだけです。パーソナルは WPA3 でも全員が同じ合言葉なので、変えると残りの29人の端末も入れ直しになります。SSID を隠しても、一度つないだ端末は名前を知っています。"
+    },
+    {
+      "id": "wireless-007",
+      "item": "security",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "自分のスマホだけ、会社の無線（WPA2 パーソナル）につながらない。名前は一覧に出ていて電波も強く、合言葉を入れると、少しして同じ画面に戻る。となりの同僚は同じ場所で使えている。最も疑わしいのは？",
+      "choices": [
+        "DHCPサーバーに、配れるアドレスが残っていない",
+        "APが、コントローラーを見つけられていない",
+        "RADIUSサーバーが止まっている",
+        "入れた合言葉がまちがっている"
+      ],
+      "answerIndex": 3,
+      "explanation": "名前は見えていて、鍵の段で止まっています。1人だけなので、その端末に入れた合言葉を疑います。アドレスが足りないときは、鍵は通ったあとで `169.254` になります。APがコントローラーを見失えば同僚も使えません。パーソナルでは RADIUSサーバーに問い合わせません。"
+    },
+    {
+      "id": "wireless-008",
+      "item": "security",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "自律型の `AP1` は、社員用 SSID をVLAN 10 に、来客用 SSID をVLAN 20 に結び、どちらの荷物にもVLANの札を付けて送る。`AP1` を挿した口の設定は次のとおり。`SW1` にVLAN 10 と 20 はある。来客も社員も、鍵は通るのにアドレスが `169.254` になる。この口に入れる設定は？",
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/5\n switchport access vlan 10\n switchport mode access",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`switchport mode trunk` と `switchport trunk allowed vlan 10,20`",
+        "`switchport access vlan 20` と `switchport mode access`",
+        "`switchport mode trunk` と `switchport trunk allowed vlan 10`",
+        "`switchport access vlan 10` と `switchport voice vlan 20`"
+      ],
+      "answerIndex": 0,
+      "explanation": "札の付いた2つのVLANを1本で運ぶので、口をトランクにして 10 と 20 を通します。アクセスポートは1つのVLANの、札のない荷物のための口です。許すVLANを 10 だけにすると、来客が使えないままです。`switchport voice vlan` は、IP電話のためのVLANを足す設定です。",
+      "check": {
+        "kind": "try",
+        "topology": {
+          "devices": {
+            "SW1": {
+              "kind": "switch",
+              "at": [
+                0,
+                0
+              ],
+              "config": "vlan 10\nvlan 20\ninterface g1/0/5\nswitchport access vlan 10\nswitchport mode access"
+            },
+            "AP1": {
+              "kind": "ap",
+              "at": [
+                1,
+                0
+              ]
+            }
+          },
+          "links": [
+            "SW1 g1/0/5 - AP1"
+          ]
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/5\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20",
+          "interface g1/0/5\nswitchport access vlan 20\nswitchport mode access",
+          "interface g1/0/5\nswitchport mode trunk\nswitchport trunk allowed vlan 10",
+          "interface g1/0/5\nswitchport access vlan 10\nswitchport voice vlan 20"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "interfaces trunk",
+          "has": "^Gi1/0/5 +10,20 *$"
+        }
+      }
+    },
+    {
+      "id": "wireless-009",
+      "item": "security",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "社員用 SSID は 802.1X、来客用 SSID は事前共有鍵で、同じAPから出ている。けさから社員は全員、パスワードを入れても時間切れになる。来客用は問題なく使える。社員のパスワードは変えていない。最初に確かめるのは？",
+      "choices": [
+        "社員1人ひとりの、パスワードの打ちまちがい",
+        "社員用の席の、電波の強さと雑音",
+        "APなどから RADIUSサーバーまで届くか",
+        "社員用のVLANの、DHCPのアドレスの残り"
+      ],
+      "answerIndex": 2,
+      "explanation": "来客用が動いているので、電波とAPは働いています。社員用だけが使うのは RADIUSサーバーで、全員が同時に時間切れになるなら、返事が来ていないと考えます。打ちまちがいなら1人ずつ起き、時間切れではなく断られます。DHCP は、鍵の段を越えたあとの話です。"
+    },
+    {
+      "id": "wireless-010",
+      "item": "security",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "2.4GHz と 5GHz に、WPA2 パーソナルの社員用 SSID がある。新しいノートパソコンには 6GHz も使わせたい。工場には、WPA2 と 2.4GHz にしか対応しない検査機が当分残る。守りをできるだけ強くする計画は？",
+      "choices": [
+        "6GHz にも同じ WPA2 の SSID を出し、合言葉を長くする",
+        "3つの帯を全部 WPA3 だけにそろえ、合言葉は今のまま使う",
+        "6GHz は WPA3 だけにし、検査機は 2.4GHz の専用 SSID とVLANに分ける",
+        "3つの帯を全部、WPA2 と WPA3 の移行モードにそろえる"
+      ],
+      "answerIndex": 2,
+      "explanation": "6GHz では WPA2 も移行モードも使えないので、WPA3 だけにします。WPA2 しか使えない検査機は、専用の SSID とVLANに閉じこめれば、社員用から WPA2 をなくしていけます。全部を WPA3 だけにすると、検査機がつながらなくなります。"
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "hook": {
+    "title": "VLANで分けた営業と開発。隣の席なのに、ファイルも送れない？",
+    "lead": [
+      "営業と開発をVLANで分けたら、机が隣どうしでも通信できなくなりました。分けたのだから当然ですが、共有のプリンターや社内のサーバーは、どちらからも使いたいものです。",
+      "VLANの間をつなぐのは、ルーターの仕事です。とはいえ、VLANの数だけ線を引く必要はありません。1本のトランクで済ませる方法と、スイッチ自身にルーターの仕事をさせる方法があります。両方とも、自分の手で作ってみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "VLANの出口には、門番が要る",
+      "paragraphs": [
+        "VLANが違えば、別のネットワークです。`PC1` は `192.168.10.0/24`、`PC2` は `192.168.20.0/24` にいます。別のネットワークへ送るとき、パソコンは荷物をデフォルトゲートウェイに渡します。",
+        "ところが、そのゲートウェイ `192.168.10.1` を持っている機器が、まだどこにもありません。VLANごとに1つずつ、出入り口になるアドレスを作り、その間を取り次ぐ機器を置く。これが「VLAN間ルーティング」です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "パソコン",
+              "VLANとネットワーク",
+              "ゲートウェイ"
+            ],
+            [
+              "`PC1`",
+              "VLAN 10、`192.168.10.0/24`",
+              "`192.168.10.1`"
+            ],
+            [
+              "`PC2`",
+              "VLAN 20、`192.168.20.0/24`",
+              "`192.168.20.1`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "VLANが3つある会社で、どのVLANからもほかのVLANへ行けるようにしたい。出入り口のアドレスはいくつ要る？",
+        "choices": [
+          "1つ",
+          "2つ",
+          "3つ"
+        ],
+        "answer": "3つ",
+        "why": "ゲートウェイは、使うパソコンと同じネットワークの中になければなりません。だから、VLANごとに1つずつ要ります。"
+      }
+    },
+    {
+      "heading": "1つの口を、VLANの数だけに分ける",
+      "paragraphs": [
+        "ルーターの口は1つでも、中を区切って使えます。`g0/0/0.10` のように、点のあとに番号を付けて作るのが「サブインターフェイス」です。`encapsulation dot1q 10` で「VLAN 10のタグが付いた荷物を受け持つ」と決め、そのあとでアドレスを付けます。",
+        "スイッチの側は、この線をトランクにしておきます。VLAN 10からタグ付きで入った荷物は、ルーターの中で行き先を調べられ、今度はVLAN 20のタグを付けて同じ線を戻っていきます。1本の棒を上って下りるような形なので、「ルータオンアスティック」と呼ばれます。",
+        "この端末で、2つの出入り口を作ってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet0/0/0\n no shutdown\ninterface GigabitEthernet0/0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.1 255.255.255.0\ninterface GigabitEthernet0/0/0.20\n encapsulation dot1Q 20\n ip address 192.168.20.1 255.255.255.0",
+          "lang": "conf",
+          "caption": "ルーター `R1` の側。もとの口にはアドレスを付けない"
+        }
+      ],
+      "demo": {
+        "id": "switching/inter-vlan:stick",
+        "spec": "R1 に2つのサブインターフェイスを作り、PC1 から VLAN 20 の PC2 へ ping が届くまで設定する。"
+      },
+      "quick": {
+        "q": "`R1` の `g0/0/0.20` で、受け持つVLANを決めているのは？",
+        "choices": [
+          "口の名前の `.20`",
+          "`encapsulation dot1q 20` の行",
+          "`ip address` の行"
+        ],
+        "answer": "`encapsulation dot1q 20` の行",
+        "why": "点のあとの番号は、ただの名前です。VLANと同じ番号にするのは、人が見て分かりやすいからで、受け持つVLANは `encapsulation` の行で決まります。"
+      }
+    },
+    {
+      "heading": "届かないときは、3か所を順に見る",
+      "paragraphs": [
+        "まず `show ip interface brief` で、口が `up` かを見ます。もとの口が止まっていれば、サブインターフェイスも全部止まります。次に、受け持つVLANの番号が合っているかを見ます。",
+        "この結果の `g0/0/0.20` は、どちらの列も `up` で、アドレスも正しく付いています。なのに `PC2` からは届きません。`encapsulation` の番号が `2` だからです。残る1か所はスイッチの側で、その線がトランクになっていて、両方のVLANを許可しているかを確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip interface brief | include 0/0/0\nGigabitEthernet0/0/0   unassigned      YES unset  up                    up\nGigabitEthernet0/0/0.10 192.168.10.1    YES manual up                    up\nGigabitEthernet0/0/0.20 192.168.20.1    YES manual up                    up\nR1#show interfaces g0/0/0.20 | include Vlan\n  Encapsulation 802.1Q Virtual LAN, Vlan ID  2.",
+          "lang": "shell",
+          "caption": "`up` なのに届かない。VLANの番号がちがっている",
+          "run": {
+            "topology": "stick",
+            "setup": {
+              "SW1": "interface g1/0/8\nswitchport mode trunk",
+              "R1": "interface g0/0/0\nno shutdown\ninterface g0/0/0.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0.20\nencapsulation dot1q 20\nip address 192.168.20.1 255.255.255.0\nencapsulation dot1q 2"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`g0/0/0.10` も `g0/0/0.20` も `administratively down`。まず打つのは？",
+        "choices": [
+          "`interface g0/0/0` で `no shutdown`",
+          "`encapsulation` の行を打ち直す",
+          "スイッチの口をアクセスポートにする"
+        ],
+        "answer": "`interface g0/0/0` で `no shutdown`",
+        "why": "サブインターフェイスは、もとの口が動いていなければ動きません。ルーターの口は、はじめは止まっているので、忘れやすい所です。"
+      }
+    },
+    {
+      "heading": "スイッチ自身に、出入り口を持たせる",
+      "paragraphs": [
+        "荷物がルーターまで行って戻るのは、遠回りです。ルーティングもできるスイッチなら、VLANの出入り口をスイッチの中に作れます。`interface vlan 10` と打ってアドレスを付けると、VLAN 10の中に、スイッチが自分の出入り口を持つことになります。これを「SVI」といいます。",
+        "SVIを作っただけでは、取り次ぎは始まりません。設定モードで `ip routing` と打つと、スイッチが経路の表を持って、VLANの間を取り次ぎます。こうして使うスイッチを「L3スイッチ」と呼びます。"
+      ],
+      "demo": {
+        "id": "switching/inter-vlan:svi",
+        "spec": "SW1 に VLAN 10 と 20 の SVI を作り、ip routing の前とあとで PC1 から PC2 への通信がどう変わるか確かめる。"
+      },
+      "quick": {
+        "q": "L3スイッチで、VLAN 10のパソコンのゲートウェイになるアドレスを付ける。どこに付ける？",
+        "choices": [
+          "`interface vlan 10`",
+          "パソコンをつないだ口",
+          "ルーターへ向かう口"
+        ],
+        "answer": "`interface vlan 10`",
+        "why": "VLAN 10の出入り口は、SVIの `Vlan10` です。パソコンの口はVLAN 10に入れるだけで、アドレスは付けません。"
+      }
+    },
+    {
+      "heading": "SVIは、中にだれかいないと動かない",
+      "paragraphs": [
+        "SVIの状態も `show ip interface brief` で見ます。この結果の `Vlan30` は、左が `up`、右が `down` です。VLAN 30は作ってあるのに、その中で動いている口が1つもないからです。",
+        "だれもいない部屋の出入り口は開かない、ということです。VLAN 30の口にパソコンをつなぐか、VLAN 30を通すトランクが動き出せば、右も `up` になります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show ip interface brief | include Vlan\nVlan1                  unassigned      YES unset  administratively down down\nVlan10                 192.168.10.1    YES manual up                    up\nVlan20                 192.168.20.1    YES manual up                    up\nVlan30                 192.168.30.1    YES manual up                    down",
+          "lang": "shell",
+          "run": {
+            "topology": "l3",
+            "setup": {
+              "SW1": "vlan 30\ninterface vlan 10\nip address 192.168.10.1 255.255.255.0\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0\ninterface vlan 30\nip address 192.168.30.1 255.255.255.0"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "VLAN 30のパソコンは1台もない。でも、VLAN 30を通すトランクが1本、動いている。`Vlan30` の右の列は？",
+        "choices": [
+          "`up`",
+          "`down`",
+          "`administratively down`"
+        ],
+        "answer": "`up`",
+        "why": "パソコンの口でなくても、VLAN 30の荷物を流しているトランクが1本あれば、SVIは動きます。`administratively down` は、設定で止めたときの表示です。",
+        "check": {
+          "kind": "which",
+          "topology": "campus",
+          "setup": {
+            "SW2": "interface g1/0/1\nshutdown\ninterface vlan 30\nip address 192.168.30.2 255.255.255.0"
+          },
+          "checks": [
+            {
+              "on": "SW2",
+              "show": "ip interface brief",
+              "has": "^Vlan30 +\\S+ +YES manual up +up$"
+            },
+            {
+              "on": "SW2",
+              "show": "ip interface brief",
+              "has": "^Vlan30 +\\S+ +YES manual up +down$"
+            },
+            {
+              "on": "SW2",
+              "show": "ip interface brief",
+              "has": "^Vlan30 +\\S+ +YES manual administratively down +down$"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "スイッチの口を、ルーターの口に変える",
+      "paragraphs": [
+        "社内の外へ出る線は、L3スイッチからルーターへつなぎます。この線にVLANは要りません。口に直接アドレスを付けたいのですが、そのままでは断られます。",
+        "先に `no switchport` と打つと、その口はVLANを扱うのをやめ、ルーターの口と同じようにアドレスを持てます。これが「ルーテッドポート」です。あとは、外へのデフォルトルートを1行書けば、どのVLANからも外へ出られます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW1(config)#interface g1/0/8\nSW1(config-if)#ip address 10.0.0.2 255.255.255.252\n% IP addresses may not be configured on L2 links.\nSW1(config-if)#no switchport\nSW1(config-if)#ip address 10.0.0.2 255.255.255.252\nSW1(config-if)#do show ip interface brief | include 1/0/8\nGigabitEthernet1/0/8   10.0.0.2        YES manual up                    up",
+          "lang": "shell",
+          "run": {
+            "topology": "l3"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`no switchport` を打った口は、どのVLANに入っている？",
+        "choices": [
+          "VLAN 1",
+          "どのVLANにも入っていない",
+          "すべてのVLAN"
+        ],
+        "answer": "どのVLANにも入っていない",
+        "why": "もうスイッチの口ではないので、`show vlan brief` の一覧からも消えます。はじめのVLAN 1に戻るわけではありません。",
+        "check": {
+          "kind": "which",
+          "topology": "l3",
+          "setup": {
+            "SW1": "interface g1/0/8\nno switchport\nip address 10.0.0.2 255.255.255.252\nip route 0.0.0.0 0.0.0.0 10.0.0.1"
+          },
+          "checks": [
+            {
+              "on": "SW1",
+              "show": "vlan id 1",
+              "has": "Gi1/0/8"
+            },
+            {
+              "on": "SW1",
+              "show": "vlan brief",
+              "not": "Gi1/0/8"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces trunk",
+              "has": "Gi1/0/8"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "3つのつなぎ方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「VLANごとの出入り口」は、正確には、VLANごとのサブネットに1つずつ置くレイヤ3のインターフェイスです。作る場所で、次の種類に分かれます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "種類",
+              "作り方",
+              "使いどころ"
+            ],
+            [
+              "サブインターフェイス",
+              "ルーターで `interface g0/0/0.10`",
+              "L2スイッチしかない所。1本の線を分け合う"
+            ],
+            [
+              "SVI",
+              "スイッチで `interface vlan 10`",
+              "L3スイッチで、VLANの間を取り次ぐ"
+            ],
+            [
+              "ルーテッドポート",
+              "スイッチの口で `no switchport`",
+              "ルーターや別のL3スイッチとの1対1の線"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ルータオンアスティックでは、VLANの間の荷物がすべて1本の線を往復します。その線の速さが、VLAN間の通信全体の上限になります。VLANの間のやりとりが多い所では、スイッチの中で取り次げるSVIのほうが向いています。",
+        "ルーテッドポートに変えた口は、`show interfaces status` の `Vlan` の列に `routed`、`show interfaces g1/0/8 switchport` には `Switchport: Disabled` と出ます。口が止まったわけではありません。"
+      ]
+    },
+    {
+      "heading": "サブインターフェイスの決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1つの口を区切る」は、正確には、1つの物理インターフェイスに、802.1QのVLAN IDごとの論理インターフェイスを作ることです。",
+        "アドレスより先に `encapsulation dot1q` を打ちます。逆の順だと、次のように断られます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1(config)#interface g0/0/0.10\nR1(config-subif)#ip address 192.168.10.1 255.255.255.0\n% Configuring IP routing on a LAN subinterface is only allowed if that\nsubinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q,\nor ISL vLAN.",
+          "lang": "shell",
+          "run": {
+            "topology": "stick"
+          }
+        },
+        {
+          "code": "interface GigabitEthernet0/0/0.10\n encapsulation dot1Q 10 native\n ip address 192.168.10.1 255.255.255.0",
+          "lang": "conf",
+          "caption": "スイッチの側のネイティブVLANが `10` のとき"
+        }
+      ],
+      "after": [
+        "スイッチのトランクで、そのVLANがネイティブVLANになっているときは、タグなしで届きます。`encapsulation dot1q 10 native` と書いて、タグのない荷物を受け持たせます。両側でネイティブVLANの番号をそろえるのは、スイッチどうしのトランクと同じです。",
+        "取り違えやすい点：ルーターの口は、トランクにしようと持ちかけてきません。だから、スイッチの口を `dynamic auto` のままにしておくと、トランクになりません。スイッチの側は `switchport mode trunk` と書いて固定します。"
+      ]
+    },
+    {
+      "heading": "SVIが up になる条件",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「中にだれかいないと動かない」は、正確には、次の3つがそろったときに、SVIの回線プロトコルが `up` になるということです。この動きを autostate といいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "条件",
+              "確かめる命令"
+            ],
+            [
+              "SVIが `shutdown` になっていない",
+              "`show ip interface brief`"
+            ],
+            [
+              "そのVLANがスイッチにある",
+              "`show vlan brief`"
+            ],
+            [
+              "そのVLANで、動いていて、スパニングツリーが通している口がある",
+              "`show interfaces status`・`show interfaces trunk`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`interface vlan 30` と打っても、VLAN 30そのものは作られません。`vlan 30` が別に要ります。",
+        "VLAN 1のSVIは、はじめからあります。SVIは、ルーティングをしないL2スイッチでも使います。スイッチを遠くから操作するためのアドレスを付けるのが目的で、このときの出口は `ip default-gateway` で決めます。"
+      ]
+    },
+    {
+      "heading": "L3スイッチの経路の表",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「取り次ぎを始める」は、正確には、`ip routing` でIPv4のルーティングを有効にすることです。表には、動いているSVIとルーテッドポートのネットワークが、直接つながった道として載ります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show ip route | include /24 is d|/30 is d|S\\*\nS*    0.0.0.0/0 [1/0] via 10.0.0.1\nC        10.0.0.0/30 is directly connected, GigabitEthernet1/0/8\nC        192.168.10.0/24 is directly connected, Vlan10\nC        192.168.20.0/24 is directly connected, Vlan20",
+          "lang": "shell",
+          "caption": "SVIが2つ、ルーテッドポートが1つ、外へのデフォルトルートが1つ",
+          "run": {
+            "topology": "l3",
+            "setup": {
+              "SW1": "interface vlan 10\nip address 192.168.10.1 255.255.255.0\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0\nip routing\ninterface g1/0/8\nno switchport\nip address 10.0.0.2 255.255.255.252\nip route 0.0.0.0 0.0.0.0 10.0.0.1"
+            }
+          }
+        }
+      ],
+      "after": [
+        "外へ出る道だけでは片道です。向こうのルーターにも、`192.168.10.0/24` と `192.168.20.0/24` へ帰る道が要ります。",
+        "取り違えやすい点：`ip routing` を打つ前の `show ip route` には、道の代わりに `Default gateway is not set` と出ます。この表示は、まだルーティングが動いていない印です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3つ目のVLANの出入り口を足す",
+      "prompt": "ルータオンアスティックで動いている会社に、来客用のVLAN 50（`192.168.50.0/24`）を足した。スイッチの側のVLANとトランクの許可は済んでいる。`R1` の `g0/0/0` に、VLAN 50の出入り口 `192.168.50.1` を作りたい。",
+      "steps": [
+        "もとの口は動いているので、サブインターフェイスを1つ足すだけです。名前は、VLANに合わせて `g0/0/0.50` にします。",
+        "先に `encapsulation dot1q 50` で、受け持つVLANを決めます。",
+        "続けて `ip address 192.168.50.1 255.255.255.0` を付けます。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet0/0/0.50\n encapsulation dot1Q 50\n ip address 192.168.50.1 255.255.255.0",
+          "lang": "conf"
+        }
+      ],
+      "answer": "`interface g0/0/0.50` に、`encapsulation dot1q 50` と `ip address 192.168.50.1 255.255.255.0`",
+      "check": {
+        "kind": "holds",
+        "topology": "stick",
+        "setup": {
+          "SW1": "interface g1/0/8\nswitchport mode trunk\nvlan 50",
+          "R1": "interface g0/0/0\nno shutdown\ninterface g0/0/0.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0.20\nencapsulation dot1q 20\nip address 192.168.20.1 255.255.255.0\ninterface g0/0/0.50\nencapsulation dot1q 50\nip address 192.168.50.1 255.255.255.0"
+        },
+        "check": {
+          "on": "R1",
+          "show": "ip route connected",
+          "has": "192\\.168\\.50\\.0/24 is directly connected, GigabitEthernet0/0/0\\.50"
+        }
+      }
+    },
+    {
+      "title": "つながるVLANと、つながらないVLAN",
+      "prompt": "L3スイッチで `ip routing` は設定済み。VLAN 10からVLAN 20へは届くのに、VLAN 10からVLAN 30の `192.168.30.11` へは届かない。`show ip interface brief` の `Vlan30` は `administratively down`。どう直すか。",
+      "steps": [
+        "VLAN 20へは届くので、ルーティングは動いています。",
+        "`administratively down` は、設定で止めてあるという意味です。VLANや線の問題なら、この言葉は出ません。",
+        "`interface vlan 30` で `no shutdown` と打ちます。経路の表にも `192.168.30.0/24` が現れます。"
+      ],
+      "answer": "`interface vlan 30` で `no shutdown`"
+    }
+  ],
+  "summary": [
+    "VLANの間はルーティングでつなぐ。VLANごとに1つずつ、ゲートウェイになるアドレスが要る。",
+    "ルーターなら、トランクの先に `g0/0/0.10` のような口を作り、`encapsulation dot1q` でVLANを決めてからアドレスを付ける。",
+    "L3スイッチなら `interface vlan` と `ip routing`。ルーターへ向かう口は `no switchport` でアドレスを持たせる。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

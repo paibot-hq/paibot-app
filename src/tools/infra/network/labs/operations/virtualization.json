@@ -1,0 +1,165 @@
+{
+  "topologies": {
+    "rack": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.10/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.10/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname WEB\nvlan 20\nname DB\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20\ninterface g1/0/8\ndescription HOST1\nswitchport access vlan 10\nswitchport mode access"
+        },
+        "VS1": {
+          "kind": "switch",
+          "label": "仮想スイッチ",
+          "locked": true,
+          "at": [
+            2,
+            0
+          ],
+          "config": "vlan 10\nvlan 20\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20\ninterface g1/0/8\nswitchport mode trunk"
+        },
+        "VM1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "192.168.10.21/24",
+          "tcp": [
+            80
+          ]
+        },
+        "VM2": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "ip": "192.168.20.21/24",
+          "tcp": [
+            5432
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - VS1 g1/0/8",
+        "VS1 g1/0/1 - VM1",
+        "VS1 g1/0/2 - VM2"
+      ]
+    },
+    "two-hosts": {
+      "devices": {
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname WEB\nvlan 20\nname DB\ninterface g1/0/7\ndescription HOST1\nswitchport trunk allowed vlan 10,20\nswitchport mode trunk\ninterface g1/0/8\ndescription HOST2\nswitchport trunk allowed vlan 10\nswitchport mode trunk"
+        },
+        "VS1": {
+          "kind": "switch",
+          "label": "仮想スイッチ",
+          "locked": true,
+          "at": [
+            0,
+            0
+          ],
+          "config": "vlan 10\nvlan 20\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20\ninterface g1/0/8\nswitchport mode trunk"
+        },
+        "VS2": {
+          "kind": "switch",
+          "label": "仮想スイッチ",
+          "locked": true,
+          "at": [
+            2,
+            0
+          ],
+          "config": "vlan 10\nvlan 20\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20\ninterface g1/0/8\nswitchport mode trunk"
+        }
+      },
+      "links": [
+        "SW1 g1/0/7 - VS1 g1/0/8",
+        "SW1 g1/0/8 - VS2 g1/0/8"
+      ]
+    }
+  },
+  "demos": {
+    "host-trunk": {
+      "title": "片方の仮想マシンだけ届かない",
+      "intro": "`SW1` の `g1/0/8` の先は、ホスト `HOST1` の中の仮想スイッチです。`VM1`（`192.168.10.21`）はVLAN 10、新しく作った `VM2`（`192.168.20.21`）はVLAN 20にいます。`PC1` から `VM1` へは届くのに、`PC2` から `VM2` へは届きません。",
+      "topology": "rack",
+      "start": "SW1",
+      "setup": {
+        "SW1": "interface g1/0/8\nswitchport trunk allowed vlan 10\nswitchport mode trunk"
+      },
+      "tasks": [
+        {
+          "ask": "`SW1` で、トランクになっている口と、許可されているVLANを見ましょう。",
+          "hint": "`enable` のあと、`show interfaces trunk` と打ち、`Vlans allowed on trunk` の段を見ます。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "show interfaces trunk"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^show interfaces.* trunk"
+          },
+          "done": "`Gi1/0/8` で許可されているのは `10` だけです。VLAN 20の札が付いたフレームは、ここで捨てられています。"
+        },
+        {
+          "ask": "VLAN 10はそのまま使えるようにして、`g1/0/8` でVLAN 20も通しましょう。`PC2` から `VM2` へ届けば完成です。",
+          "hint": "`interface g1/0/8` で、許可の一覧に `add` で番号を足します。",
+          "answer": [
+            [
+              "SW1",
+              "configure terminal",
+              "interface g1/0/8",
+              "switchport trunk allowed vlan add 20"
+            ]
+          ],
+          "check": [
+            {
+              "ping": [
+                "PC2",
+                "192.168.20.21"
+              ]
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.21"
+              ]
+            }
+          ],
+          "done": "両方に届くようになりました。1本の線を、2つのVLANが分け合っています。"
+        }
+      ]
+    }
+  }
+}

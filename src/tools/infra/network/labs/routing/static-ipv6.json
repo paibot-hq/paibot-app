@@ -1,0 +1,390 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip6": "2001:db8:0:1::10/64",
+          "gateway6": "fe80::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address 2001:db8:0:12::1/64\nipv6 address fe80::1 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:0:1::1/64\nipv6 address fe80::1 link-local\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address 2001:db8:0:12::2/64\nipv6 address fe80::2 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:0:2::1/64\nipv6 address fe80::2 link-local\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:0:2::10/64",
+          "gateway6": "fe80::2"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "half": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip6": "2001:db8:0:1::10/64",
+          "gateway6": "fe80::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address 2001:db8:0:12::1/64\nipv6 address fe80::1 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:0:1::1/64\nipv6 address fe80::1 link-local\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nipv6 address 2001:db8:0:12::2/64\nipv6 address fe80::2 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:0:2::1/64\nipv6 address fe80::2 link-local\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:0:2::10/64",
+          "gateway6": "fe80::2"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "branch": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip6": "2001:db8:40:1::10/64",
+          "gateway6": "fe80::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address 2001:db8:40:12::1/64\nipv6 address fe80::1 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:40:1::1/64\nipv6 address fe80::1 link-local\nno shutdown\ninterface g0/0/2\nipv6 address 2001:db8:40:21::1/64\nipv6 address fe80::1 link-local\nno shutdown\ninterface g0/0/3\nipv6 address 2001:db8:40:99::2/64\nipv6 address fe80::1 link-local\nno shutdown",
+          "ports": 4
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address 2001:db8:40:12::2/64\nipv6 address fe80::2 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:40:2::1/64\nipv6 address fe80::2 link-local\nno shutdown\ninterface g0/0/2\nipv6 address 2001:db8:40:21::2/64\nipv6 address fe80::2 link-local\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:40:2::10/64",
+          "gateway6": "fe80::2"
+        },
+        "ISP": {
+          "kind": "router",
+          "at": [
+            1,
+            1
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/0\nipv6 address 2001:db8:40:99::1/64\nipv6 address fe80::9 link-local\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:99:1::1/64\nipv6 address fe80::9 link-local\nno shutdown\nipv6 route 2001:db8:40::/48 g0/0/0 fe80::1",
+          "label": "外の回線",
+          "locked": true
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip6": "2001:db8:99:1::80/64",
+          "gateway6": "fe80::9",
+          "label": "外のサーバー",
+          "locked": true,
+          "tcp": [
+            80
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/2 - R2 g0/0/2",
+        "R2 g0/0/1 - PC2",
+        "R1 g0/0/3 - ISP g0/0/0",
+        "ISP g0/0/1 - SV1"
+      ]
+    }
+  },
+  "demos": {
+    "both-ways": {
+      "title": "2とおりの書き方で、行きと帰りを教える",
+      "topology": "office",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` に、支店の `2001:db8:0:2::/64` への道を教えましょう。次に渡す相手は `R2` の `2001:db8:0:12::2` です。",
+          "hint": "`enable`、`configure terminal` のあと、`ipv6 route 宛先/長さ 次の相手` の順に書きます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "ipv6 route 2001:db8:0:2::/64 2001:db8:0:12::2"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "2001:DB8:0:2::/64 \\[1/0\\]\\n +via 2001:DB8:0:12::2"
+          },
+          "done": "`R1` の表に `S` の行が増えました。`ping` の返事が来るには、まだ帰り道が足りません。"
+        },
+        {
+          "ask": "`R2` には、`2001:db8:0:1::/64` への帰り道を、リンクローカルを使って教えましょう。`R1` は `g0/0/0` の先の `fe80::1` です。",
+          "hint": "相手が `fe80::` で始まるときは、相手の前に出口の口 `g0/0/0` を書きます。",
+          "answer": [
+            [
+              "R2",
+              "enable",
+              "configure terminal",
+              "ipv6 route 2001:db8:0:1::/64 g0/0/0 fe80::1"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R2",
+              "show": "ipv6 route static",
+              "has": "2001:DB8:0:1::/64 \\[1/0\\]\\n +via FE80::1, GigabitEthernet0/0/0"
+            },
+            {
+              "ping": [
+                "PC1",
+                "2001:db8:0:2::10"
+              ]
+            }
+          ],
+          "done": "帰り道がそろいました。表の `via` の後ろに、相手と口の両方が出ています。"
+        },
+        {
+          "ask": "`PC1` から `2001:db8:0:2::10` へ `ping` を送って、返事を確かめましょう。",
+          "hint": "上の「PC1」を押して画面を切り替えます。",
+          "answer": [
+            [
+              "PC1",
+              "ping 2001:db8:0:2::10"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ping .*2001:db8:0:2::10"
+          },
+          "done": "書き方が違っていても、行きと帰りがそろえば届きます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "IPv6 を、支店にも外にも通す",
+    "intro": "本社の `R1` と支店の `R2` は、ふだんの線（`g0/0/0` どうし）と予備の線（`g0/0/2` どうし）で結んであります。`R1` のリンクローカルはどの口も `fe80::1`、`R2` はどの口も `fe80::2` です。`R2` の帰り道は前の担当者が書いたそうですが、だれも試していません。",
+    "topology": "branch",
+    "start": "R1",
+    "setup": {
+      "R2": "ipv6 route 2001:db8:40:10::/64 g0/0/0 fe80::1"
+    },
+    "tasks": [
+      {
+        "ask": "`R1` に、支店の `2001:db8:40:2::/64` への道を書きましょう。ふだんの線の先の `R2` を、リンクローカル `fe80::2` で指定します。",
+        "hint": "`ipv6 route` の後ろに、宛先、出口の口、次の相手を並べます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "ipv6 route 2001:db8:40:2::/64 g0/0/0 fe80::2"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ipv6 route static",
+          "has": "2001:DB8:40:2::/64 \\[1/0\\]\\n +via FE80::2, GigabitEthernet0/0/0"
+        },
+        "done": "行きの道ができました。でも `PC1` から `PC2` への `ping` には、まだ返事がありません。"
+      },
+      {
+        "ask": "`R2` に書いてある IPv6 の静的ルートを見て、`PC1` の部屋 `2001:db8:40:1::/64` と見比べましょう。",
+        "hint": "`R2` で `enable` のあと、`show ipv6 route static` か、`show running-config` を `| include` で絞って見ます。",
+        "answer": [
+          [
+            "R2",
+            "enable",
+            "show running-config | include ipv6 route"
+          ]
+        ],
+        "check": {
+          "on": "R2",
+          "ran": "show (running-config|ipv6 route)"
+        },
+        "done": "4つめの区切りが `1` ではなく `10` です。そんな部屋は、どこにもありません。"
+      },
+      {
+        "ask": "`R2` のまちがった行を消して、`2001:db8:40:1::/64` への帰り道に直しましょう。出口と次の相手は、今のままで合っています。",
+        "hint": "同じ行の頭に `no` を付けて消してから、正しい宛先で書きます。",
+        "answer": [
+          [
+            "R2",
+            "configure terminal",
+            "no ipv6 route 2001:db8:40:10::/64 g0/0/0 fe80::1",
+            "ipv6 route 2001:db8:40:1::/64 g0/0/0 fe80::1"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R2",
+            "not": "40:10::"
+          },
+          {
+            "ping": [
+              "PC1",
+              "2001:db8:40:2::10"
+            ]
+          }
+        ],
+        "done": "帰り道が通り、`PC1` と `PC2` がつながりました。"
+      },
+      {
+        "ask": "`R1` に、ほかの宛先を全部 `2001:db8:40:99::1` へ渡すデフォルトルートを書きましょう。外のサーバー `2001:db8:99:1::80` に届くようになります。",
+        "hint": "どんな宛先にも合うプレフィックスは `::/0` です。",
+        "answer": [
+          [
+            "R1",
+            "ipv6 route ::/0 2001:db8:40:99::1"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "^S +::/0 \\[1/0\\]"
+          },
+          {
+            "ping": [
+              "PC1",
+              "2001:db8:99:1::80"
+            ]
+          }
+        ],
+        "done": "`PC1` から外のサーバーまで届きました。"
+      },
+      {
+        "ask": "支店への予備の道を、`R1` と `R2` の両方に書きましょう。`R1` は `2001:db8:40:2::/64`、`R2` は `2001:db8:40:1::/64` を、`g0/0/2` の先の相手へ渡します。距離はどちらも `200` です。",
+        "hint": "相手のリンクローカルは、ふだんの線と同じです。変わるのは口の名前と、最後の `200` だけです。",
+        "answer": [
+          [
+            "R1",
+            "ipv6 route 2001:db8:40:2::/64 g0/0/2 fe80::2 200"
+          ],
+          [
+            "R2",
+            "ipv6 route 2001:db8:40:1::/64 g0/0/2 fe80::1 200"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "has": "^ipv6 route 2001:DB8:40:2::/64 (GigabitEthernet0/0/2 FE80::2|(GigabitEthernet0/0/2 )?2001:DB8:40:21::2) 200$"
+          },
+          {
+            "config": "R2",
+            "has": "^ipv6 route 2001:DB8:40:1::/64 (GigabitEthernet0/0/2 FE80::1|(GigabitEthernet0/0/2 )?2001:DB8:40:21::1) 200$"
+          },
+          {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "2001:DB8:40:2::/64 \\[1/0\\]"
+          }
+        ],
+        "done": "ふだんは距離 `1` の道だけが表に出て、`200` の道は隠れています。"
+      },
+      {
+        "ask": "`R1` の `g0/0/0` を止めて、予備の道が表に出るかを見ましょう。",
+        "hint": "`interface g0/0/0` で `shutdown`、`end` のあとに `show ipv6 route static` です。",
+        "answer": [
+          [
+            "R1",
+            "interface g0/0/0",
+            "shutdown",
+            "end",
+            "show ipv6 route static"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ipv6 route static",
+            "has": "2001:DB8:40:2::/64 \\[200/0\\]"
+          },
+          {
+            "ping": [
+              "PC1",
+              "2001:db8:40:2::10"
+            ]
+          },
+          {
+            "on": "R1",
+            "ran": "^show ipv6 route"
+          }
+        ],
+        "done": "`[200/0]` の道に切り替わりました。相手は同じ `FE80::2` でも、出口は `GigabitEthernet0/0/2` です。"
+      }
+    ]
+  }
+}

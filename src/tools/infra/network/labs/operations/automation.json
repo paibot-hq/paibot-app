@@ -1,0 +1,110 @@
+{
+  "topologies": {
+    "floors": {
+      "devices": {
+        "ADM": {
+          "kind": "pc",
+          "label": "管理用PC",
+          "at": [
+            1,
+            0
+          ],
+          "os": "linux",
+          "ip": "192.168.99.10/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "vlan 10\nname SALES\nvlan 30\nname GUEST\ninterface vlan 1\nip address 192.168.99.11 255.255.255.0\nno shutdown\ninterface g1/0/7\nswitchport mode trunk\ninterface g1/0/8\nswitchport mode trunk"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            0,
+            1
+          ],
+          "config": "vlan 10\nname SALES\nvlan 30\nname GUEST\ninterface vlan 1\nip address 192.168.99.12 255.255.255.0\nno shutdown\ninterface g1/0/8\nswitchport mode trunk"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            2,
+            1
+          ],
+          "config": "vlan 10\nname SALES\ninterface vlan 1\nip address 192.168.99.13 255.255.255.0\nshutdown\ninterface g1/0/8\nswitchport mode trunk"
+        }
+      },
+      "links": [
+        "ADM - SW1 g1/0/1",
+        "SW1 g1/0/7 - SW2 g1/0/8",
+        "SW1 g1/0/8 - SW3 g1/0/8"
+      ]
+    }
+  },
+  "demos": {
+    "left-behind": {
+      "title": "取り残された1台を調べる",
+      "intro": "プレイブックを実行した直後のネットワークです。管理用PCから、`SW1` と `SW2` には入れましたが、`SW3` には入れませんでした。`SW3` の画面は、そばに行ってコンソールの線でつないだものとします。",
+      "topology": "floors",
+      "start": "ADM",
+      "tasks": [
+        {
+          "ask": "管理用PC（`ADM`）から、名簿にある `SW3` のアドレス `192.168.99.13` へ `ping` を送って、届くか確かめましょう。",
+          "hint": "`ping -c 2 アドレス` と打ちます。`-c 2` は、2回で止める指定です。",
+          "answer": [
+            [
+              "ADM",
+              "ping -c 2 192.168.99.13"
+            ]
+          ],
+          "check": {
+            "on": "ADM",
+            "ran": "^ping .*192\\.168\\.99\\.13"
+          },
+          "done": "返事がありません。`unreachable` は、プレイブックの書きまちがいではなく、`SW3` に道が通っていないという報告だったのです。"
+        },
+        {
+          "ask": "`SW3` の管理用の口は `Vlan1` です。`show ip interface brief` で状態を見て、管理用PCから届くように直しましょう。",
+          "hint": "`administratively down` は、人が設定で閉じている印です。`interface vlan 1` に入って、閉じている設定を取り消します。",
+          "answer": [
+            [
+              "SW3",
+              "enable",
+              "show ip interface brief | include Vlan1",
+              "configure terminal",
+              "interface vlan 1",
+              "no shutdown"
+            ]
+          ],
+          "check": {
+            "ping": [
+              "ADM",
+              "192.168.99.13"
+            ]
+          },
+          "done": "管理用PCから届くようになりました。本物なら、ここでもう一度プレイブックを実行すれば済みます。"
+        },
+        {
+          "ask": "今日はプレイブックの代わりに、手で追いつかせます。指示書の `config` にあったとおり、`SW3` に VLAN 30 を `GUEST` という名前で作りましょう。",
+          "hint": "YAMLの `vlan_id: 30` は設定モードの `vlan 30` に、`name: GUEST` はその中の `name GUEST` に当たります。",
+          "answer": [
+            [
+              "SW3",
+              "vlan 30",
+              "name GUEST"
+            ]
+          ],
+          "check": {
+            "on": "SW3",
+            "show": "vlan brief",
+            "has": "^30 +GUEST +active"
+          },
+          "done": "3台がそろいました。このあとプレイブックを実行すると、`SW3` も `changed=0` になるはずです。もう望んだ姿だからです。"
+        }
+      ]
+    }
+  }
+}

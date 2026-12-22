@@ -1,0 +1,456 @@
+{
+  "topologies": {
+    "shop": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "linux",
+          "ip": "192.168.1.20/24",
+          "gateway": "192.168.1.1"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            1,
+            2
+          ],
+          "os": "linux",
+          "ip": "192.168.1.80/24",
+          "gateway": "192.168.1.1",
+          "tcp": [
+            80
+          ]
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 203.0.113.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\nip route 0.0.0.0 0.0.0.0 203.0.113.1"
+        },
+        "ISP": {
+          "kind": "router",
+          "at": [
+            3,
+            1
+          ],
+          "label": "接続業者",
+          "locked": true,
+          "config": "interface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 198.51.100.1 255.255.255.0\nno shutdown\nip route 203.0.113.16 255.255.255.240 203.0.113.2"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            4,
+            1
+          ],
+          "os": "linux",
+          "ip": "198.51.100.10/24",
+          "gateway": "198.51.100.1",
+          "tcp": [
+            80,
+            443
+          ],
+          "label": "外のサーバー"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SV1 - SW1 g1/0/3",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - ISP g0/0/0",
+        "ISP g0/0/1 - WEB"
+      ]
+    },
+    "clinic": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip": "172.16.5.10/24",
+          "gateway": "172.16.5.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "linux",
+          "ip": "172.16.5.20/24",
+          "gateway": "172.16.5.1"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            1,
+            2
+          ],
+          "os": "linux",
+          "ip": "172.16.5.30/24",
+          "gateway": "172.16.5.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 198.51.100.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 172.16.5.1 255.255.255.0\nno shutdown\nip route 0.0.0.0 0.0.0.0 198.51.100.1"
+        },
+        "ISP": {
+          "kind": "router",
+          "at": [
+            3,
+            1
+          ],
+          "label": "接続業者",
+          "locked": true,
+          "config": "interface g0/0/0\nip address 198.51.100.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 203.0.113.1 255.255.255.0\nno shutdown\nip route 198.51.100.32 255.255.255.248 198.51.100.2"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            4,
+            1
+          ],
+          "os": "linux",
+          "ip": "203.0.113.50/24",
+          "gateway": "203.0.113.1",
+          "tcp": [
+            80,
+            443
+          ],
+          "label": "外のサーバー"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "PC3 - SW1 g1/0/3",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - ISP g0/0/0",
+        "ISP g0/0/1 - WEB"
+      ]
+    }
+  },
+  "demos": {
+    "share": {
+      "title": "2台で1つのアドレスを分け合う",
+      "intro": "店のルーター `R1` が業者からもらったアドレスは、`203.0.113.2` の1つだけです。`PC1` と `PC2` の両方が、`198.51.100.10` のページを開けるようにします。",
+      "topology": "shop",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "まず `R1` に、どちらが内側かを教えます。`g0/0/1` を内側、`g0/0/0` を外側にしましょう。",
+          "hint": "`interface` で口に入り、`ip nat` のあとに `inside` か `outside` を書きます。口ごとに1行です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "interface g0/0/1",
+              "ip nat inside",
+              "interface g0/0/0",
+              "ip nat outside"
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "in": "interface GigabitEthernet0/0/1",
+              "has": "^ ?ip nat inside$"
+            },
+            {
+              "config": "R1",
+              "in": "interface GigabitEthernet0/0/0",
+              "has": "^ ?ip nat outside$"
+            }
+          ],
+          "done": "向きが決まりました。まだ、何を書きかえるかは決めていません。"
+        },
+        {
+          "ask": "`192.168.1.0/24` を選ぶアクセスリスト `1` を作り、選んだアドレスを `g0/0/0` のアドレスに書きかえましょう。1つを何台もで分け合えるようにします。",
+          "hint": "`access-list 1 permit アドレス ワイルドカード` で選び、`ip nat inside source list 番号 interface 口 overload` で書きかえます。`/24` のワイルドカードは `0.0.0.255` です。",
+          "answer": [
+            [
+              "R1",
+              "access-list 1 permit 192.168.1.0 0.0.0.255",
+              "ip nat inside source list 1 interface g0/0/0 overload"
+            ]
+          ],
+          "check": [
+            {
+              "tcp": [
+                "PC1",
+                "198.51.100.10",
+                80
+              ]
+            },
+            {
+              "tcp": [
+                "PC2",
+                "198.51.100.10",
+                80
+              ]
+            }
+          ],
+          "done": "これで2台とも外へ出られます。"
+        },
+        {
+          "ask": "`PC1` と `PC2` の両方で `curl http://198.51.100.10` を打ってから、`R1` の変換の表を見ましょう。",
+          "hint": "`R1` では `end` のあと、`show ip nat translations` と打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "curl http://198.51.100.10"
+            ],
+            [
+              "PC2",
+              "curl http://198.51.100.10"
+            ],
+            [
+              "R1",
+              "end",
+              "show ip nat translations"
+            ]
+          ],
+          "check": [
+            {
+              "on": "R1",
+              "ran": "^show ip nat translations"
+            },
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": "203\\.0\\.113\\.2:\\d+ +192\\.168\\.1\\.10:"
+            },
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": "203\\.0\\.113\\.2:\\d+ +192\\.168\\.1\\.20:"
+            }
+          ],
+          "done": "`Inside global` は2行とも `203.0.113.2` です。`:` の後ろの番号だけが違い、それで返事の持ち主が分かります。"
+        }
+      ]
+    },
+    "publish": {
+      "title": "店のサーバーを、外から見えるようにする",
+      "intro": "`SV1`（`192.168.1.80`）のページを、外の `WEB` から開けるようにします。`R1` には、業者から公開用に `203.0.113.17` が届いています。",
+      "topology": "shop",
+      "start": "R1",
+      "setup": {
+        "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+      },
+      "tasks": [
+        {
+          "ask": "`R1` に、`192.168.1.80` と `203.0.113.17` を1対1で結ぶ行を書きましょう。",
+          "hint": "`ip nat inside source static` のあとに、内側のアドレス、外から見せるアドレスの順です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "ip nat inside source static 192.168.1.80 203.0.113.17"
+            ]
+          ],
+          "check": {
+            "tcp": [
+              "WEB",
+              "203.0.113.17",
+              80
+            ]
+          },
+          "done": "だれも通信していないのに、この1行は表に出たままになります。外から先に話しかけられるのは、このためです。"
+        },
+        {
+          "ask": "外の `WEB` で、`curl http://203.0.113.17` を打って確かめましょう。",
+          "hint": "`WEB` の画面に切り替えて打ちます。",
+          "answer": [
+            [
+              "WEB",
+              "curl http://203.0.113.17"
+            ]
+          ],
+          "check": {
+            "on": "WEB",
+            "ran": "^curl .*203\\.0\\.113\\.17"
+          },
+          "done": "`WEB` は `203.0.113.17` と話しているつもりですが、答えているのは `192.168.1.80` です。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだ店のルーターで、外につなぐ",
+    "intro": "店のルーター `R1` を入れ替えました。アドレスとデフォルトルートは入っています。前の担当者が「NATの行はもう書いた」と言っていますが、`PC1` からも `PC2` からも、外の `198.51.100.10` は開けません。",
+    "topology": "shop",
+    "start": "R1",
+    "setup": {
+      "R1": "access-list 1 permit 192.168.0.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+    },
+    "tasks": [
+      {
+        "ask": "NATの行はあっても、口の役割が決まっていないようです。店側の `g0/0/1` を内側、業者側の `g0/0/0` を外側にしましょう。",
+        "hint": "口ごとに `ip nat` で始まる1行を書きます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "interface g0/0/1",
+            "ip nat inside",
+            "interface g0/0/0",
+            "ip nat outside"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "^ ?ip nat inside$"
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/0",
+            "has": "^ ?ip nat outside$"
+          }
+        ],
+        "done": "口の役割は正しくなりました。それでも、まだ `PC1` から外は開けません。"
+      },
+      {
+        "ask": "変換する相手を選ぶアクセスリスト `1` の中身を見て、店のアドレスが入っているか確かめましょう。",
+        "hint": "`end` で戻って、`show access-lists` です。",
+        "answer": [
+          [
+            "R1",
+            "end",
+            "show access-lists"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show ((ip )?access-lists|running-config)"
+        },
+        "done": "選んでいるのは `192.168.0.0` から `192.168.0.255` まで。店の `192.168.1.0/24` は入っていません。"
+      },
+      {
+        "ask": "アクセスリスト `1` で `192.168.1.0/24` を選ぶようにして、`PC1` と `PC2` が外のページを開けるようにしましょう。",
+        "hint": "`access-list 1 permit` の後ろに、ネットワークとワイルドカードを書きます。`/24` のワイルドカードは `0.0.0.255` です。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "access-list 1 permit 192.168.1.0 0.0.0.255"
+          ]
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "198.51.100.10",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "198.51.100.10",
+              80
+            ]
+          }
+        ],
+        "done": "選ばれるようになったので、2台とも `203.0.113.2` として外へ出ていきます。"
+      },
+      {
+        "ask": "店の予約ページを `SV1`（`192.168.1.80`）に置きました。外から `203.0.113.17` で開けるようにしましょう。",
+        "hint": "1台を決まったアドレスに結ぶので、`static` を使います。内側のアドレスが先です。",
+        "answer": [
+          [
+            "R1",
+            "ip nat inside source static 192.168.1.80 203.0.113.17"
+          ]
+        ],
+        "check": [
+          {
+            "tcp": [
+              "WEB",
+              "203.0.113.17",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC1",
+              "198.51.100.10",
+              80
+            ]
+          }
+        ],
+        "done": "外の `WEB` から予約ページが開きます。ほかのパソコンは、これまでどおり1つのアドレスを分け合います。"
+      },
+      {
+        "ask": "外のサーバーの管理者から「`203.0.113.2` から何度もアクセスがある。どのパソコンか」と聞かれました。`PC2` で `curl http://198.51.100.10` を打ってから、`R1` の変換の表で `PC2` の行を見つけましょう。",
+        "hint": "`PC2` で打ったあと、`R1` に戻って `show ip nat translations` です。",
+        "answer": [
+          [
+            "PC2",
+            "curl http://198.51.100.10"
+          ],
+          [
+            "R1",
+            "end",
+            "show ip nat translations"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "ran": "^show ip nat translations"
+          },
+          {
+            "on": "R1",
+            "show": "ip nat translations",
+            "has": "203\\.0\\.113\\.2:\\d+ +192\\.168\\.1\\.20:"
+          }
+        ],
+        "done": "`Inside local` が `192.168.1.20` の行が `PC2` です。外から見えるのは左の番号だけなので、持ち主を調べられるのはこの表を持つ `R1` だけです。"
+      }
+    ]
+  }
+}

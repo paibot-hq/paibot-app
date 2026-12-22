@@ -1,0 +1,535 @@
+{
+  "problems": [
+    {
+      "id": "addressing-001",
+      "item": "ipv4",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`/27` をサブネットマスクで書くと？",
+      "choices": [
+        "`255.255.255.240`",
+        "`255.255.255.192`",
+        "`255.255.255.224`",
+        "`255.255.255.27`"
+      ],
+      "answerIndex": 2,
+      "explanation": "27 = 24 + 3 なので、最後の数は 1 が3個です。128 + 64 + 32 = 224 になります。`255.255.255.192` は 1 が2個で `/26`、`255.255.255.240` は 1 が4個で `/28` です。27 という数そのものは、マスクには出てきません。",
+      "check": {
+        "kind": "calc",
+        "expr": "mask(27)"
+      }
+    },
+    {
+      "id": "addressing-002",
+      "item": "ipv4",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "8ビットの `11001000` を10進数にすると？",
+      "choices": [
+        "200",
+        "196",
+        "208",
+        "100"
+      ],
+      "answerIndex": 0,
+      "explanation": "1 が立っているのは、重さ 128、64、8 の場所です。足すと 200 になります。8 の場所を 4 と読むと 196、16 と読むと 208 になってしまいます。右から 1、2、4、8 と数えると、場所をまちがえにくくなります。",
+      "check": {
+        "kind": "calc",
+        "expr": "parseInt('11001000', 2)"
+      }
+    },
+    {
+      "id": "addressing-003",
+      "item": "ipv4",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`PC1` の画面が次のとおり。同じ設定を `10.44.6.25/○` の形で書くとき、○に入る数は？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ipconfig\n…\n   IPv4 アドレス . . . . . . . . . . . .: 10.44.6.25\n   サブネット マスク . . . . . . . . . .: 255.255.252.0\n   デフォルト ゲートウェイ . . . . . . .: 10.44.4.1",
+          "lang": "shell",
+          "run": {
+            "topology": "reading",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "20",
+        "21",
+        "23",
+        "22"
+      ],
+      "answerIndex": 3,
+      "explanation": "255 が2つで 16。252 = 128 + 64 + 32 + 16 + 8 + 4 なので、1 があと6個で 22 です。20 なら3つめの数は 240、21 なら 248、23 なら 254 になります。",
+      "check": {
+        "kind": "calc",
+        "expr": "length('255.255.252.0')"
+      }
+    },
+    {
+      "id": "addressing-004",
+      "item": "ipv4",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "プライベートアドレスの範囲に入っているのは？",
+      "choices": [
+        "`172.15.200.9`",
+        "`172.31.0.9`",
+        "`192.169.1.9`",
+        "`100.10.0.9`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`172.` で始まるアドレスは、2つめの数が 16 から 31 までのときだけプライベートです。31 は入り、15 は入りません。`192.` で始まるものは `192.168.` だけ、`10.` は先頭の数が 10 のものだけです。",
+      "check": {
+        "kind": "calc",
+        "expr": "['172.15.200.9', '172.31.0.9', '192.169.1.9', '100.10.0.9'].filter(ip => isPrivate(ip)).join()"
+      }
+    },
+    {
+      "id": "addressing-005",
+      "item": "ipv4",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`10.20.77.130` に `255.255.248.0` を付けた。3つめの数 77 を2進数にすると `01001101` になる。このうち、ネットワーク部に入るビットは？",
+      "choices": [
+        "`010011`",
+        "`01001`",
+        "`101`",
+        "`0100`"
+      ],
+      "answerIndex": 1,
+      "explanation": "248 = 128 + 64 + 32 + 16 + 8 なので、3つめの数は左の5ビットまでがネットワーク部です。`01001101` の左の5ビットは `01001` です。`101` は残りの3ビットで、ホスト部のほうです。`010011` は `/22`、`0100` は `/20` のときの答えです。",
+      "check": {
+        "kind": "calc",
+        "expr": "binary(77).slice(0, length('255.255.248.0') - 16)"
+      }
+    },
+    {
+      "id": "addressing-006",
+      "item": "subnets",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`192.168.10.100/27` のネットワークアドレスは？",
+      "choices": [
+        "`192.168.10.0`",
+        "`192.168.10.64`",
+        "`192.168.10.127`",
+        "`192.168.10.96`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`/27` の最後の数は 224 なので、幅は 256 − 224 = 32 です。32 の倍数 0、32、64、96、128 のうち、100 を超えないいちばん大きいのは 96 です。`192.168.10.64` は `/26` のとき、`192.168.10.127` はこの区画のブロードキャストアドレスです。",
+      "check": {
+        "kind": "calc",
+        "expr": "network('192.168.10.100/27')"
+      }
+    },
+    {
+      "id": "addressing-007",
+      "item": "subnets",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`/25` のサブネットで、機器に付けられるアドレスはいくつ？",
+      "choices": [
+        "126",
+        "128",
+        "62",
+        "254"
+      ],
+      "answerIndex": 0,
+      "explanation": "ホスト部は 32 − 25 = 7 ビットで、アドレスは128個あります。ネットワークアドレスとブロードキャストアドレスの2つを引いて 126 です。62 は `/26`、254 は `/24` の数です。",
+      "check": {
+        "kind": "calc",
+        "expr": "hosts(25)"
+      }
+    },
+    {
+      "id": "addressing-008",
+      "item": "subnets",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`R1` の `g0/0/1` のアドレスは次のとおり。このサブネットのブロードキャストアドレスは？",
+      "blocks": [
+        {
+          "code": "R1#show interfaces g0/0/1 | include Internet\n  Internet address is 172.16.21.1/22",
+          "lang": "shell",
+          "run": {
+            "topology": "range"
+          }
+        }
+      ],
+      "choices": [
+        "`172.16.21.255`",
+        "`172.16.23.255`",
+        "`172.16.24.0`",
+        "`172.16.255.255`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`/22` のマスクは `255.255.252.0` で、切れ目は3つめの数、幅は 4 です。21 を超えない 4 の倍数は 20、次の先頭は 24 なので、区画は `172.16.20.0` から `172.16.23.255` までです。`172.16.21.255` は、`/24` と読みまちがえた答えです。",
+      "check": {
+        "kind": "calc",
+        "expr": "broadcast('172.16.21.1/22')"
+      }
+    },
+    {
+      "id": "addressing-009",
+      "item": "subnets",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`192.168.5.40/28` のルーターの口につながる部屋に、新しいパソコンを置く。同じ `/28` で付けられるアドレスは？",
+      "choices": [
+        "`192.168.5.31`",
+        "`192.168.5.47`",
+        "`192.168.5.33`",
+        "`192.168.5.50`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`/28` の幅は 16 で、40 の区画は 32 から 47 までです。`192.168.5.33` はこの中にいます。`192.168.5.47` は同じ区画ですが、ブロードキャストアドレスなので機器には付けられません。31 は1つ前、50 は1つ後の区画です。",
+      "check": {
+        "kind": "calc",
+        "expr": "['192.168.5.31', '192.168.5.47', '192.168.5.33', '192.168.5.50'].filter(ip => same(ip, '192.168.5.40', 28) && ip !== network('192.168.5.40/28') && ip !== broadcast('192.168.5.40/28')).join()"
+      }
+    },
+    {
+      "id": "addressing-010",
+      "item": "subnets",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`PC1` が、ほかのサブネットに1つも届かない。この会社では、サブネットの最後に使えるアドレスを、ルーターの口に付けている。`PC1` のデフォルトゲートウェイに書くべきなのは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ipconfig\n…\n   IPv4 アドレス . . . . . . . . . . . .: 10.50.133.20\n   サブネット マスク . . . . . . . . . .: 255.255.248.0\n   デフォルト ゲートウェイ . . . . . . .: 10.50.136.254",
+          "lang": "shell",
+          "run": {
+            "topology": "gateway",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "`10.50.133.254`",
+        "`10.50.135.255`",
+        "`10.50.135.254`",
+        "`10.50.128.1`"
+      ],
+      "answerIndex": 2,
+      "explanation": "マスクの3つめの数が 248 なので、幅は 8 です。133 を超えない 8 の倍数は 128、次の先頭は 136 なので、区画の最後は `10.50.135.255`、その1つ手前が答えです。今の `10.50.136.254` は次の区画にあり、`PC1` からは直接渡せません。`10.50.128.1` は、最初に使えるアドレスです。",
+      "check": {
+        "kind": "calc",
+        "expr": "last('10.50.133.20/21')"
+      }
+    },
+    {
+      "id": "addressing-011",
+      "item": "design",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "パソコン26台、プリンター4台、ルーターの口1つを、1つのサブネットに入れたい。いちばん小さいサブネットの長さは？",
+      "choices": [
+        "`/27`",
+        "`/26`",
+        "`/28`",
+        "`/25`"
+      ],
+      "answerIndex": 1,
+      "explanation": "アドレスを持つ物は 26 + 4 + 1 = 31 個。両端の2つを足すと 33 個要ります。`/27` は32個で1つ足りず、64個の `/26` になります。ルーターの口を数え忘れると、`/27` に入ると思いこんでしまいます。",
+      "check": {
+        "kind": "calc",
+        "expr": "'/' + fit(26 + 4 + 1)"
+      }
+    },
+    {
+      "id": "addressing-012",
+      "item": "design",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`192.168.40.96/27` の範囲を指す、アドレスとワイルドカードマスクの組は？",
+      "choices": [
+        "`192.168.40.96 255.255.255.224`",
+        "`192.168.40.96 0.0.0.32`",
+        "`192.168.40.96 0.0.0.63`",
+        "`192.168.40.96 0.0.0.31`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`/27` のマスクの最後の数は 224 なので、255 − 224 = 31 です。`0.0.0.32` は箱の大きさをそのまま書いたまちがいで、1を引いていません。`0.0.0.63` は `/26` のもの、`255.255.255.224` は裏返す前のサブネットマスクです。",
+      "check": {
+        "kind": "calc",
+        "expr": "network('192.168.40.96/27') + ' ' + wildcard(27)"
+      }
+    },
+    {
+      "id": "addressing-013",
+      "item": "design",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`10.30.4.0/23` を、200台、100台、40台の順に、それぞれいちばん小さいサブネットで前から詰めて割り振る（台数はルーターの口を含む）。40台の部屋のサブネットは？",
+      "choices": [
+        "`10.30.5.128/26`",
+        "`10.30.5.64/26`",
+        "`10.30.5.128/27`",
+        "`10.30.6.0/26`"
+      ],
+      "answerIndex": 0,
+      "explanation": "200台は 256 の箱で `10.30.4.0/24`、100台は 128 の箱で `10.30.5.0/25`。次の先頭は `10.30.5.128` です。40 + 2 = 42 は 64 の箱なので `/26` になります。`/27` は使えるのが30個で足りません。`10.30.5.64` は100台の部屋の中、`10.30.6.0` はもらった `/23` の外です。",
+      "check": {
+        "kind": "calc",
+        "expr": "(sizes => { let at = 0; return sizes.map(n => { const to = fit(n), size = addresses(to), text = nth('10.30.4.0/23', to, at / size + 1) + '/' + to; at += size; return text; }); })([200, 100, 40])[2]"
+      }
+    },
+    {
+      "id": "addressing-014",
+      "item": "design",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`R1` は次のサブネットを使っている。重ならずに、新しく使えるのは？",
+      "blocks": [
+        {
+          "code": "R1#show ip route connected | include /30|/22|/25\nC        172.16.0.0/30 is directly connected, GigabitEthernet0/0/0\nC        172.16.4.0/22 is directly connected, GigabitEthernet0/0/1\nC        172.16.8.0/25 is directly connected, GigabitEthernet0/0/2",
+          "lang": "shell",
+          "run": {
+            "topology": "used"
+          }
+        }
+      ],
+      "choices": [
+        "`172.16.6.0/24`",
+        "`172.16.8.64/26`",
+        "`172.16.8.128/25`",
+        "`172.16.0.0/21`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`172.16.4.0/22` は `172.16.7.255` まで、`172.16.8.0/25` は `172.16.8.127` までを使っています。`172.16.8.128/25` はそのすぐ後ろで空いています。`172.16.6.0/24` は `/22` の中、`172.16.8.64/26` は `/25` の中です。`172.16.0.0/21` は `172.16.7.255` までなので、`/22` を丸ごと含みます。",
+      "check": {
+        "kind": "calc",
+        "expr": "['172.16.6.0/24', '172.16.8.64/26', '172.16.8.128/25', '172.16.0.0/21'].filter(net => !['172.16.0.0/30', '172.16.4.0/22', '172.16.8.0/25'].some(old => overlap(net, old))).join()"
+      }
+    },
+    {
+      "id": "addressing-015",
+      "item": "design",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`R1` の口は次のとおり。`network 10.40.16.0 0.0.15.255 area 0` という行の範囲に入る口を、全部選んだものは？",
+      "blocks": [
+        {
+          "code": "R1#show ip interface brief\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   10.40.15.1      YES manual up                    up\nGigabitEthernet0/0/1   10.40.23.1      YES manual up                    up\nGigabitEthernet0/0/2   10.40.24.1      YES manual up                    up\nGigabitEthernet0/0/3   10.40.48.1      YES manual up                    up",
+          "lang": "shell",
+          "run": {
+            "topology": "four"
+          }
+        }
+      ],
+      "choices": [
+        "`g0/0/1` だけ",
+        "`g0/0/0` と `g0/0/1`",
+        "`g0/0/1` と `g0/0/2`",
+        "`g0/0/1` と `g0/0/2` と `g0/0/3`"
+      ],
+      "answerIndex": 2,
+      "explanation": "3つめの数のワイルドカードが 15 なので、範囲は 16 から 16 + 15 = 31 までです。23 と 24 が入り、15 と 48 は外れます。23 で終わると考えるのは、ワイルドカードが `0.0.7.255` のときです。",
+      "check": {
+        "kind": "calc",
+        "expr": "['10.40.15.1', '10.40.23.1', '10.40.24.1', '10.40.48.1'].flatMap((ip, i) => matches(ip, '10.40.16.0', '0.0.15.255') ? ['g0/0/' + i] : []).join(' と ')",
+        "values": [
+          "g0/0/1",
+          "g0/0/0 と g0/0/1",
+          "g0/0/1 と g0/0/2",
+          "g0/0/1 と g0/0/2 と g0/0/3"
+        ]
+      }
+    },
+    {
+      "id": "addressing-016",
+      "item": "ipv6",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`2001:0db8:0000:0000:00c0:0000:0000:0030` を、RFC 5952 の規則どおりに短く書くと？",
+      "choices": [
+        "`2001:db8::c0::30`",
+        "`2001:db8::c0:0:0:30`",
+        "`2001:db8:0:0:c0::30`",
+        "`2001:db8::c:0:0:3`"
+      ],
+      "answerIndex": 1,
+      "explanation": "頭の 0 を取ると `2001:db8:0:0:c0:0:0:30` です。`0` が2つ続く所が2か所あり、長さが同じなので、左を `::` にします。`::` を2回使うと、0 の数が決まらず読めません。`c0` や `30` の後ろの 0 は、取ると別の数になります。",
+      "check": {
+        "kind": "calc",
+        "expr": "ip6('2001:0db8:0000:0000:00c0:0000:0000:0030')"
+      }
+    },
+    {
+      "id": "addressing-017",
+      "item": "ipv6",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次の4つのうち、同じ線の中でしか使えず、ルーターが別の部屋へ渡さないアドレスは？",
+      "choices": [
+        "`2001:db8:fe80::10`",
+        "`fd00:25:1:1::10`",
+        "`fe80::25:10`",
+        "`2001:db8:25:1::10`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`fe80::/10` で始まるのがリンクローカルアドレスです。`2001:db8:fe80::10` は途中に `fe80` があるだけで、先頭は `2001` です。`fd00:` で始まるユニークローカルは、組織の中ならルーターを越えられます。",
+      "check": {
+        "kind": "calc",
+        "expr": "['2001:db8:fe80::10', 'fd00:25:1:1::10', 'fe80::25:10', '2001:db8:25:1::10'].filter(ip => network6(ip + '/10') === 'fe80::').join()"
+      }
+    },
+    {
+      "id": "addressing-018",
+      "item": "ipv6",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "MACアドレスが `0c12.34ab.cd01` の口に、`ipv6 address 2001:db8:6:6::/64 eui-64` と打った。付くアドレスは？",
+      "choices": [
+        "`2001:db8:6:6:c12:34ff:feab:cd01`",
+        "`2001:db8:6:6:e12:34ab:fffe:cd01`",
+        "`2001:db8:6:6:a12:34ff:feab:cd01`",
+        "`2001:db8:6:6:e12:34ff:feab:cd01`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`0c1234` と `abcd01` の間に `ff:fe` をはさみ、先頭の `0c` の2桁めを裏返します。`c` は2進数で `1100` なので、重さ 2 の場所を裏返すと `1110`、つまり `e` です。`c12` のままのものは、裏返すのを忘れています。",
+      "check": {
+        "kind": "calc",
+        "expr": "eui64('2001:db8:6:6::', '0c12.34ab.cd01')"
+      }
+    },
+    {
+      "id": "addressing-019",
+      "item": "ipv6",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`PC1`（`2001:db8:0:1::10`）と `PC2`（`2001:db8:0:2::10`）は、それぞれ `R1` の口をゲートウェイにしている。`PC1` から `R1` には届くが、`PC2` には届かない。`R1` の設定は次のとおり。全体の設定で足すのは？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | include ipv6\n ipv6 address 2001:DB8:0:1::1/64\n ipv6 address 2001:DB8:0:2::1/64",
+          "lang": "shell",
+          "run": {
+            "topology": "both"
+          }
+        }
+      ],
+      "choices": [
+        "`ipv6 unicast-routing`",
+        "`ip routing`",
+        "`ipv6 route 2001:db8:0:2::/64 2001:db8:0:2::10`",
+        "`ipv6 router ospf 1`"
+      ],
+      "answerIndex": 0,
+      "explanation": "アドレスは両方の口に付いていますが、IPv6 を口から口へ渡す `ipv6 unicast-routing` がありません。`ip routing` は IPv4 の働きです。`2001:db8:0:2::/64` は `R1` に直接つながっているので、道を書き足す必要はありません。",
+      "check": {
+        "kind": "try",
+        "topology": "both",
+        "on": "R1",
+        "check": {
+          "ping": [
+            "PC1",
+            "2001:db8:0:2::10"
+          ]
+        }
+      }
+    },
+    {
+      "id": "addressing-020",
+      "item": "ipv6",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`g0/0/0` のアドレスを `2001:db8:9:5::1/64` から `2001:db8:9:6::1/64` に変えようとして、新しいほうを打ったら、次のようになった。新しいグローバルのアドレスだけを残すには、`g0/0/0` の設定で何を打つ？",
+      "blocks": [
+        {
+          "code": "R1#show ipv6 interface brief\nGigabitEthernet0/0/0   [up/up]\n    FE80::A8BB:CCFF:FE00:200\n    2001:DB8:9:5::1\n    2001:DB8:9:6::1\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "move"
+          }
+        }
+      ],
+      "choices": [
+        "`no ipv6 address`",
+        "`ipv6 address 2001:db8:9:6::1/64`",
+        "`no ipv6 address 2001:db8:9:5::1/64`",
+        "`no ipv6 enable`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`ipv6 address` は前のアドレスと入れ替わらず、増えていきます。古いほうだけを `no` で消します。アドレスを書かない `no ipv6 address` では、新しいほうまで消えてしまいます。同じ行をもう一度打っても、`no ipv6 enable` と打っても、古いほうは残ります。",
+      "check": {
+        "kind": "try",
+        "topology": "move",
+        "on": "R1",
+        "commands": [
+          "interface g0/0/0\nno ipv6 address",
+          "interface g0/0/0\nipv6 address 2001:db8:9:6::1/64",
+          "interface g0/0/0\nno ipv6 address 2001:db8:9:5::1/64",
+          "interface g0/0/0\nno ipv6 enable"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ipv6 interface brief",
+          "has": "2001:DB8:9:6::1",
+          "not": "2001:DB8:9:5::1"
+        }
+      }
+    }
+  ]
+}

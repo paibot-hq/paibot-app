@@ -1,0 +1,704 @@
+{
+  "topologies": {
+    "room": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "linux",
+          "ip": "dhcp"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "mac",
+          "ip": "dhcp"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ]
+        },
+        "DNS1": {
+          "kind": "server",
+          "at": [
+            1,
+            0
+          ],
+          "ip": "192.168.1.53/24",
+          "gateway": "192.168.1.1",
+          "records": [
+            {
+              "name": "www.example.com",
+              "type": "A",
+              "value": "203.0.113.80"
+            },
+            {
+              "name": "files.example.lan",
+              "type": "A",
+              "value": "192.168.1.53"
+            }
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "ip dhcp excluded-address 192.168.1.1 192.168.1.100\nip dhcp pool ROOM\nnetwork 192.168.1.0 255.255.255.0\ndefault-router 192.168.1.1\ndns-server 192.168.1.53\ninterface g0/0/0\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 203.0.113.1 255.255.255.0\nno shutdown"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "label": "外のサーバー",
+          "locked": true,
+          "ip": "203.0.113.80/24",
+          "gateway": "203.0.113.1",
+          "tcp": [
+            80
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "PC3 - SW1 g1/0/3",
+        "DNS1 - SW1 g1/0/7",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - WEB"
+      ]
+    },
+    "moved": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.254",
+          "dns": "192.168.1.53"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "linux",
+          "ip": "192.168.1.20/28",
+          "gateway": "192.168.1.17",
+          "dns": "192.168.1.53"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "mac",
+          "ip": "192.168.1.30/24",
+          "gateway": "192.168.1.1",
+          "dns": "192.168.1.35"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ]
+        },
+        "DNS1": {
+          "kind": "server",
+          "at": [
+            1,
+            0
+          ],
+          "ip": "192.168.1.53/24",
+          "gateway": "192.168.1.1",
+          "records": [
+            {
+              "name": "www.example.com",
+              "type": "A",
+              "value": "203.0.113.80"
+            },
+            {
+              "name": "files.example.lan",
+              "type": "A",
+              "value": "192.168.1.53"
+            }
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "ip dhcp excluded-address 192.168.1.1 192.168.1.100\nip dhcp pool ROOM\nnetwork 192.168.1.0 255.255.255.0\ndefault-router 192.168.1.1\ndns-server 192.168.1.53\ninterface g0/0/0\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 203.0.113.1 255.255.255.0\nno shutdown"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "label": "外のサーバー",
+          "locked": true,
+          "ip": "203.0.113.80/24",
+          "gateway": "203.0.113.1",
+          "tcp": [
+            80
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "PC3 - SW1 g1/0/3",
+        "DNS1 - SW1 g1/0/7",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - WEB"
+      ]
+    },
+    "floor": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip": "10.2.7.41/16",
+          "gateway": "10.2.0.1",
+          "dns": "198.51.100.20"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.2.0.1 255.255.0.0\nno shutdown\ninterface g0/0/1\nip address 198.51.100.1 255.255.255.0\nno shutdown"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "198.51.100.20/24",
+          "gateway": "198.51.100.1",
+          "tcp": [
+            80
+          ],
+          "records": [
+            {
+              "name": "www.example.net",
+              "type": "A",
+              "value": "198.51.100.20"
+            }
+          ],
+          "locked": true
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - WEB"
+      ]
+    },
+    "desk": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.4.30/24",
+          "gateway": "192.168.4.254",
+          "dns": "198.51.100.20"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.4.31/24",
+          "gateway": "192.168.4.1",
+          "dns": "198.51.100.20"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.4.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 198.51.100.1 255.255.255.0\nno shutdown"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "198.51.100.20/24",
+          "gateway": "198.51.100.1",
+          "tcp": [
+            80
+          ],
+          "records": [
+            {
+              "name": "www.example.net",
+              "type": "A",
+              "value": "198.51.100.20"
+            }
+          ],
+          "locked": true
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - WEB"
+      ]
+    },
+    "mac": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "mac",
+          "ip": "192.168.6.12/24",
+          "gateway": "192.168.6.1",
+          "dns": "198.51.100.2"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.6.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 198.51.100.1 255.255.255.0\nno shutdown"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "198.51.100.20/24",
+          "gateway": "198.51.100.1",
+          "tcp": [
+            80
+          ],
+          "records": [
+            {
+              "name": "www.example.net",
+              "type": "A",
+              "value": "198.51.100.20"
+            }
+          ],
+          "locked": true
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - WEB"
+      ]
+    },
+    "half": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "linux",
+          "ip": "172.16.5.200/25",
+          "dns": "198.51.100.20"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "linux",
+          "ip": "172.16.5.20/24",
+          "gateway": "172.16.5.1",
+          "dns": "198.51.100.20"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 172.16.5.1 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 198.51.100.1 255.255.255.0\nno shutdown"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "198.51.100.20/24",
+          "gateway": "198.51.100.1",
+          "tcp": [
+            80
+          ],
+          "records": [
+            {
+              "name": "www.example.net",
+              "type": "A",
+              "value": "198.51.100.20"
+            }
+          ],
+          "locked": true
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - WEB"
+      ]
+    }
+  },
+  "demos": {
+    "three": {
+      "title": "3台で、同じものを探す",
+      "intro": "同じ部屋に Windows の `PC1`、Linux の `PC2`、Mac の `PC3` があります。3台とも、DHCPで設定をもらっています。",
+      "topology": "room",
+      "start": "PC1",
+      "tasks": [
+        {
+          "ask": "Windows の `PC1` で、DNSサーバーまで含めた設定を全部表示しましょう。",
+          "hint": "`ipconfig` に `/all` を付けます。",
+          "answer": [
+            [
+              "PC1",
+              "ipconfig /all"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ipconfig(\\.exe)? [/-]all$"
+          },
+          "done": "デフォルトゲートウェイは `192.168.1.1`、DNSサーバーは `192.168.1.53` です。"
+        },
+        {
+          "ask": "Linux の `PC2` で、デフォルトゲートウェイの出る命令を打ちましょう。",
+          "hint": "経路の表を見ます。`ip route` です。",
+          "answer": [
+            [
+              "PC2",
+              "ip route"
+            ]
+          ],
+          "check": {
+            "on": "PC2",
+            "ran": "^(sudo )?ip (-\\S+ )*r(oute?|ou|o)?( show| list| ls)?$"
+          },
+          "done": "`default via 192.168.1.1` が出口です。`PC1` と同じ番号でした。"
+        },
+        {
+          "ask": "同じ `PC2` で、設定されている DNSサーバーを表示しましょう。",
+          "hint": "`resolvectl dns` か `resolvectl status` です。",
+          "answer": [
+            [
+              "PC2",
+              "resolvectl dns"
+            ]
+          ],
+          "check": {
+            "on": "PC2",
+            "ran": "^(resolvectl( (dns|status).*)?$|cat /etc/resolv\\.conf)"
+          },
+          "done": "`eth0` の相手は `192.168.1.53` です。これも `PC1` と同じでした。"
+        },
+        {
+          "ask": "Mac の `PC3` で、`Ethernet` という接続の設定を表示しましょう。",
+          "hint": "`networksetup -getinfo` のあとに、接続の名前を書きます。",
+          "answer": [
+            [
+              "PC3",
+              "networksetup -getinfo Ethernet"
+            ]
+          ],
+          "check": {
+            "on": "PC3",
+            "ran": "^networksetup -getinfo \"?Ethernet\"?$"
+          },
+          "done": "`Router` の行が、同じ `192.168.1.1` です。"
+        },
+        {
+          "ask": "最後に、`PC3` が名前をだれに聞いているかを、`www.example.com` を引いて確かめましょう。",
+          "hint": "`nslookup www.example.com` です。",
+          "answer": [
+            [
+              "PC3",
+              "nslookup www.example.com"
+            ]
+          ],
+          "check": {
+            "on": "PC3",
+            "ran": "^nslookup .*www\\.example\\.com"
+          },
+          "done": "`Server` は `192.168.1.53` です。3台とも同じ設定をもらっていることが分かりました。"
+        }
+      ]
+    },
+    "mask": {
+      "title": "せますぎる近所を直す",
+      "intro": "Linux の `PC2` は、`192.168.1.53` のDNSサーバーに届きません。正しい設定は、アドレスが `192.168.1.20/24`、ゲートウェイが `192.168.1.1` です。",
+      "topology": "moved",
+      "start": "PC2",
+      "tasks": [
+        {
+          "ask": "`PC2` のアドレスとマスクを表示しましょう。",
+          "hint": "`ip addr` か、短く出る `ip -br addr` です。",
+          "answer": [
+            [
+              "PC2",
+              "ip -br addr"
+            ]
+          ],
+          "check": {
+            "on": "PC2",
+            "ran": "^(sudo )?ip (-\\S+ )*a(d|dd|ddr|ddre|ddres|ddress)?( show.*| list| ls)?$"
+          },
+          "done": "`192.168.1.20/28` です。`/28` の範囲は `.16` から `.31` で、`.53` は入りません。"
+        },
+        {
+          "ask": "まちがったアドレスを消して、`/24` で付け直しましょう。口の名前は `eth0` です。",
+          "hint": "`sudo ip addr del 192.168.1.20/28 dev eth0` で消し、`add` と `/24` で付けます。",
+          "answer": [
+            [
+              "PC2",
+              "sudo ip addr del 192.168.1.20/28 dev eth0",
+              "sudo ip addr add 192.168.1.20/24 dev eth0"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC2",
+              "show": "ip addr",
+              "has": "inet 192\\.168\\.1\\.20/24 "
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.53"
+              ]
+            }
+          ],
+          "done": "DNSサーバーに届くようになりました。でも、古いゲートウェイの設定はアドレスと一緒に消えています。"
+        },
+        {
+          "ask": "デフォルトゲートウェイを `192.168.1.1` にしましょう。",
+          "hint": "`sudo ip route add default via 192.168.1.1` です。",
+          "answer": [
+            [
+              "PC2",
+              "sudo ip route add default via 192.168.1.1"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC2",
+              "show": "ip route",
+              "has": "^default via 192\\.168\\.1\\.1 "
+            },
+            {
+              "ping": [
+                "PC2",
+                "www.example.com"
+              ]
+            }
+          ],
+          "done": "外のサーバーにも、名前で届きます。`ip` 命令での変更は、再起動すると消えます。残すには設定ファイルに書きます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "席替えのあと、3台だけつながらない",
+    "intro": "席替えのとき、だれかが3台のパソコンに手で設定を入れました。3台とも `www.example.com`（`203.0.113.80`）が開けませんが、理由は1台ずつ違うようです。この部屋の正しい設定は、マスク `255.255.255.0`、ゲートウェイ `192.168.1.1`、DNSサーバー `192.168.1.53` です。",
+    "topology": "moved",
+    "start": "PC1",
+    "tasks": [
+      {
+        "ask": "Windows の `PC1` の設定を、DNSサーバーまで含めて表示し、正しい値と見比べましょう。",
+        "hint": "`ipconfig /all` です。",
+        "answer": [
+          [
+            "PC1",
+            "ipconfig /all"
+          ]
+        ],
+        "check": {
+          "on": "PC1",
+          "ran": "^ipconfig(\\.exe)? [/-]all$"
+        },
+        "done": "ゲートウェイが `192.168.1.254` です。ほかの3つは合っています。"
+      },
+      {
+        "ask": "`PC1` の設定を直しましょう。アドレスは `192.168.1.10` のままにします。接続の名前は `イーサネット` です。",
+        "hint": "`netsh interface ip set address \"イーサネット\" static アドレス マスク ゲートウェイ` の形です。",
+        "answer": [
+          [
+            "PC1",
+            "netsh interface ip set address \"イーサネット\" static 192.168.1.10 255.255.255.0 192.168.1.1"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "www.example.com"
+            ]
+          },
+          {
+            "on": "PC1",
+            "show": "ipconfig",
+            "has": ": 192\\.168\\.1\\.10$"
+          }
+        ],
+        "done": "`PC1` は直りました。ゲートウェイの打ちまちがいは、外だけが全部だめになります。"
+      },
+      {
+        "ask": "Linux の `PC2` は、アドレスでも名前でも外に届きません。アドレス `192.168.1.20` はそのままで、正しいマスクとゲートウェイに直しましょう。口の名前は `eth0` です。",
+        "hint": "`ip addr` と `ip route` で今の値を見ます。`sudo ip addr del`、`sudo ip addr add`、`sudo ip route add default via` の順です。",
+        "answer": [
+          [
+            "PC2",
+            "ip -br addr",
+            "ip route",
+            "sudo ip addr del 192.168.1.20/28 dev eth0",
+            "sudo ip addr add 192.168.1.20/24 dev eth0",
+            "sudo ip route add default via 192.168.1.1"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC2",
+              "www.example.com"
+            ]
+          },
+          {
+            "on": "PC2",
+            "show": "ip addr",
+            "has": "inet 192\\.168\\.1\\.20/24 "
+          }
+        ],
+        "done": "マスクが `/28` だったので、ゲートウェイまで無理に合わせてありました。1つめのまちがいが、2つめを呼んでいたのです。"
+      },
+      {
+        "ask": "Mac の `PC3` は、`ping 203.0.113.80` は通るのに、`www.example.com` だと見つかりません。`PC3` に設定されている DNSサーバーを調べましょう。接続の名前は `Ethernet` です。",
+        "hint": "手で入れた設定なので、`networksetup -getdnsservers 接続名` で見られます。`scutil --dns` でもかまいません。",
+        "answer": [
+          [
+            "PC3",
+            "ping 203.0.113.80",
+            "nslookup www.example.com",
+            "networksetup -getdnsservers Ethernet"
+          ]
+        ],
+        "check": {
+          "on": "PC3",
+          "ran": "^(networksetup -getdnsservers \"?Ethernet\"?$|scutil --dns)"
+        },
+        "done": "`192.168.1.35` でした。`53` を `35` と打ちまちがえたようです。その番号の機器はいないので、だれも名前を教えてくれません。"
+      },
+      {
+        "ask": "`PC3` のDNSサーバーを、正しい `192.168.1.53` に直しましょう。",
+        "hint": "`networksetup -setdnsservers 接続名 アドレス` の形です。",
+        "answer": [
+          [
+            "PC3",
+            "networksetup -setdnsservers Ethernet 192.168.1.53"
+          ]
+        ],
+        "check": [
+          {
+            "on": "PC3",
+            "show": "nslookup www.example.com",
+            "has": "203\\.0\\.113\\.80"
+          },
+          {
+            "ping": [
+              "PC3",
+              "www.example.com"
+            ]
+          }
+        ],
+        "done": "3台とも、名前で外に届くようになりました。まちがいはゲートウェイ、マスク、DNSと3種類でも、近い順に確かめれば区別がつきます。"
+      }
+    ]
+  }
+}

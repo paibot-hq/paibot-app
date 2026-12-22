@@ -1,0 +1,454 @@
+{
+  "hook": {
+    "title": "図面のない配線棚。この線の先には、何がつながっている？",
+    "lead": [
+      "前任者から引き継いだ配線棚に、線が何十本も刺さっています。図面は3年前のもの。1本ずつ手でたどるのは、気が遠くなる作業です。",
+      "でも、スイッチやルーターは、線の先の相手に自分の名前を定期的に知らせています。その声を聞けば、画面の前にすわったまま、どの口の先に何がいるかが分かります。図面と実物の食い違いを見つける、いちばん早い方法です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "隣の機器は、もう名乗っている",
+      "paragraphs": [
+        "`SW1` で `show cdp neighbors` と打つと、線の先にいる機器が並びます。IOS の機器には、CDPという独自の方式で隣どうしが名乗り合うしくみがあり、多くの機種では、はじめから動いています。",
+        "読み方のこつは、口の列が2つあることです。`Local Intrfce` は自分の側の口、右端の `Port ID` は相手の側の口です。`SW2` の行は、「`SW1` の `g1/0/7` から出た線が、`SW2` の `g1/0/8` に刺さっている」と読みます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show cdp neighbors | begin Device\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nR1               Gig 1/0/1         152            R S I     ISR4331/K Gig 0/0/1\nSW3              Gig 1/0/3         152            S I       C9200CX-8 Gig 1/0/8\nSW2              Gig 1/0/7         152            S I       C9200CX-8 Gig 1/0/8\n\nTotal cdp entries displayed : 3",
+          "lang": "shell",
+          "caption": "`R` はルーター、`S` はスイッチ。`Platform` は機種の名前（長いと途中で切れる）",
+          "run": {
+            "topology": "closet"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この一覧で、`SW3` へ向かう線が刺さっている、`SW1` の側の口は？",
+        "choices": [
+          "`g1/0/3`",
+          "`g1/0/8`",
+          "`g1/0/1`"
+        ],
+        "answer": "`g1/0/3`",
+        "why": "自分の側の口は `Local Intrfce` の列です。`g1/0/8` は、相手の `SW3` の側の口です。"
+      }
+    },
+    {
+      "heading": "アドレスまで分かれば、次の機器へ進める",
+      "paragraphs": [
+        "名前だけでなく、その機器に入って調べたいときは、アドレスが要ります。`show cdp neighbors detail` は、相手のアドレス、機種、OSの版まで1台ずつくわしく出します。",
+        "`SW1` から `SW2` のアドレスを知って `SW2` に入り、そこでまた隣を調べる。これをくり返せば、図面がなくても、建物じゅうのつながりを描けます。この端末で、`SW2` のアドレスを見つけてみてください。"
+      ],
+      "demo": {
+        "id": "switching/neighbors:cdp",
+        "spec": "SW1 で show cdp neighbors と detail を打ち、隣の SW2 のアドレスを見つけて ping で確かめる。"
+      },
+      "quick": {
+        "q": "隣のスイッチのIPアドレスを知りたい。打つのは？",
+        "choices": [
+          "`show cdp neighbors`",
+          "`show cdp neighbors detail`",
+          "`show ip interface brief`"
+        ],
+        "answer": "`show cdp neighbors detail`",
+        "why": "短いほうの一覧に、アドレスの列はありません。`show ip interface brief` に出るのは、自分のアドレスです。"
+      }
+    },
+    {
+      "heading": "図面と見比べて、食い違いを見つける",
+      "paragraphs": [
+        "図面には「`SW1` の `g1/0/2` は `SW2` へ」とあります。ところが、さっきの一覧では `SW2` は `g1/0/7` にいました。だれかが線を差しかえて、図面を直さなかったのです。",
+        "確かめ方は、いつも同じ3つです。図面にいるのに一覧に出ない機器、一覧にいるのに図面にない機器、そして口の番号の違い。見つけたら図面を直し、口に `description to SW2` と説明を書いておくと、次の人が助かります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`SW1` の口",
+              "図面",
+              "一覧で見えたもの"
+            ],
+            [
+              "`g1/0/1`",
+              "`R1`",
+              "`R1` の `g0/0/1`"
+            ],
+            [
+              "`g1/0/2`",
+              "`SW2`",
+              "何もいない"
+            ],
+            [
+              "`g1/0/3`",
+              "空き",
+              "`SW3` の `g1/0/8`"
+            ],
+            [
+              "`g1/0/7`",
+              "空き",
+              "`SW2` の `g1/0/8`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "図面にはない機器が、`g1/0/3` の先に見えた。まずすることは？",
+        "choices": [
+          "すぐに `g1/0/3` を止める",
+          "`detail` で機種とアドレスを調べ、何の機器か確かめる",
+          "図面のほうが正しいと考えて、そのままにする"
+        ],
+        "answer": "`detail` で機種とアドレスを調べ、何の機器か確かめる",
+        "why": "だれかが必要で足した機器かもしれません。いきなり止めると、仕事が止まることがあります。正体を確かめてから、図面に足すか、外すかを決めます。"
+      }
+    },
+    {
+      "heading": "別の会社の機器とは、共通の決まりで",
+      "paragraphs": [
+        "CDPは独自の方式なので、別の会社のスイッチやサーバーとは通じないことがあります。そこで使うのが、IEEEの標準のLLDPです。することはCDPとほとんど同じで、`show lldp neighbors` で一覧が出ます。",
+        "違うのは、IOS のスイッチでは、LLDPがはじめは止まっていることです。設定モードで `lldp run` と打って動かします。名乗り合うしくみなので、相手の側でも動いていなければ見えません。"
+      ],
+      "demo": {
+        "id": "switching/neighbors:lldp",
+        "spec": "SW1 だけで lldp run を打っても一覧は空で、SW2 でも打つと隣として見えることを確かめる。"
+      },
+      "quick": {
+        "q": "2台のスイッチを、はじめのままの設定でつないだ。`show lldp neighbors` と打つと？",
+        "choices": [
+          "相手のスイッチが1台出る",
+          "`% LLDP is not enabled` と出る",
+          "CDPと同じ一覧が出る"
+        ],
+        "answer": "`% LLDP is not enabled` と出る",
+        "why": "はじめは、自分の側のLLDPが止まっています。CDPは別のしくみなので、代わりに出てくることはありません。",
+        "check": {
+          "kind": "which",
+          "topology": "closet",
+          "checks": [
+            {
+              "on": "SW1",
+              "show": "lldp neighbors",
+              "has": "^SW2 "
+            },
+            {
+              "on": "SW1",
+              "show": "lldp neighbors",
+              "has": "^% LLDP is not enabled"
+            },
+            {
+              "on": "SW1",
+              "show": "lldp neighbors",
+              "has": "Gig 1/0/7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "見えるのは、線1本の先まで",
+      "paragraphs": [
+        "一覧に出るのは、直接つながった機器だけです。`R1` から見えるのは `SW1` までで、その先の `SW2` は出てきません。名乗りの荷物を受け取ったスイッチは、自分で読むだけで、先へは回さないからです。",
+        "隣が名乗らなくなっても、すぐには消えません。CDPの既定では60秒ごとに名乗り、最後に聞いてから180秒たつと一覧から消えます。`Holdtme` は、消えるまでの残りの秒数です。線を抜きかえた直後は、古い情報が残っているかもしれないと思って読みます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show cdp neighbors | begin Device\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nISP              Gig 0/0/0         152            R S I     ISR4331/K Gig 0/0/0\nSW1              Gig 0/0/1         152            S I       C9200CX-8 Gig 1/0/1\n\nTotal cdp entries displayed : 2",
+          "lang": "shell",
+          "caption": "`R1` の一覧。`SW2` も `SW3` も出てこない",
+          "run": {
+            "topology": "closet"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この `R1` から、`SW2` のアドレスを調べたい。どうする？",
+        "choices": [
+          "`R1` で `show cdp neighbors detail` を打つ",
+          "`SW1` に入って、そこで `show cdp neighbors detail` を打つ",
+          "`R1` で180秒待ってから、もう一度打つ"
+        ],
+        "answer": "`SW1` に入って、そこで `show cdp neighbors detail` を打つ",
+        "why": "`SW2` は `R1` の隣ではなく、`SW1` の隣です。待っていても、2つ先の機器は見えるようになりません。"
+      }
+    },
+    {
+      "heading": "外の人には、名乗らない",
+      "paragraphs": [
+        "便利なこのしくみは、のぞき見したい人にも便利です。機種もOSの版もアドレスも、線をつないだだけで聞こえてしまいます。さっきの `R1` は、プロバイダー（`ISP`）にも名乗っていました。",
+        "社外につながる口や、だれが触るか分からない口では止めます。口の設定で `no cdp enable` と打てば、その口だけが黙ります。設定モードの `no cdp run` は、機器全体で止めてしまうので、使い分けます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR1(config)#interface g0/0/0\nR1(config-if)#no cdp enable\nR1(config-if)#do show cdp neighbors | begin Device\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nSW1              Gig 0/0/1         152            S I       C9200CX-8 Gig 1/0/1\n\nTotal cdp entries displayed : 1",
+          "lang": "shell",
+          "run": {
+            "topology": "closet"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "社内ではCDPを使い続け、インターネット側の口だけで止めたい。どこで何を打つ？",
+        "choices": [
+          "設定モードで `no cdp run`",
+          "その口の設定で `no cdp enable`",
+          "その口の設定で `shutdown`"
+        ],
+        "answer": "その口の設定で `no cdp enable`",
+        "why": "`no cdp run` は全部の口で止まります。`shutdown` では、インターネットにつながらなくなります。",
+        "check": {
+          "kind": "try",
+          "topology": "closet",
+          "on": "R1",
+          "commands": [
+            "no cdp run",
+            "interface g0/0/0\nno cdp enable",
+            "interface g0/0/0\nshutdown"
+          ],
+          "check": [
+            {
+              "on": "R1",
+              "show": "cdp neighbors",
+              "has": "^SW1 ",
+              "not": "^ISP "
+            },
+            {
+              "ping": [
+                "R1",
+                "203.0.113.1"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "CDP と LLDP",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名乗り合い」は、正確には、レイヤ2で動く隣接機器の発見プロトコルです。IPアドレスがなくても働くので、IPの設定を間違えた機器でも、線がつながっていれば見つかります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "CDP",
+              "LLDP"
+            ],
+            [
+              "決めたところ",
+              "独自の方式",
+              "IEEE 802.1AB"
+            ],
+            [
+              "スイッチでの既定",
+              "動いている",
+              "止まっている"
+            ],
+            [
+              "名乗る間隔",
+              "60秒",
+              "30秒"
+            ],
+            [
+              "覚えておく時間",
+              "180秒",
+              "120秒"
+            ],
+            [
+              "機器全体で動かす・止める",
+              "`cdp run`・`no cdp run`",
+              "`lldp run`・`no lldp run`"
+            ],
+            [
+              "一覧",
+              "`show cdp neighbors`",
+              "`show lldp neighbors`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "表の数は、IOS XE のスイッチの既定値です。CDPが、はじめから止まっている機種もあります。",
+        "動いているかどうか、間隔はいくつかは、`show cdp` と `show lldp` で確かめられます。CDPとLLDPは、1台で同時に動かせます。`lldp run` を打てば、口ごとの「送る」「受ける」は、止めていないかぎり、どちらも有効です。"
+      ]
+    },
+    {
+      "heading": "一覧の列の読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「口の列が2つ」は、正確には次のとおりです。LLDPの一覧も、並び方は少し違いますが、考え方は同じです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "列",
+              "意味"
+            ],
+            [
+              "`Device ID`",
+              "相手のホスト名"
+            ],
+            [
+              "`Local Intrfce`・`Local Intf`",
+              "自分の側のインターフェイス"
+            ],
+            [
+              "`Holdtme`・`Hold-time`",
+              "覚えておく秒数"
+            ],
+            [
+              "`Capability`",
+              "相手の種類。`R` ルーター、`S` スイッチ、`P` 電話機、`I` IGMP（一斉配信のしくみ）に対応"
+            ],
+            [
+              "`Port ID`",
+              "相手の側のインターフェイス"
+            ]
+          ]
+        },
+        {
+          "code": "SW1#show lldp neighbors | begin Device ID\nDevice ID           Local Intf     Hold-time  Capability      Port ID\nSW2                 Gi1/0/7        120        B               Gi1/0/8\n\nTotal entries displayed: 1",
+          "lang": "shell",
+          "run": {
+            "topology": "closet",
+            "setup": {
+              "SW1": "lldp run",
+              "SW2": "lldp run"
+            }
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：同じ文字でも、CDPとLLDPでは意味が違います。CDPの `P` は電話機ですが、LLDPの `P` は中継器で、電話機は `T` です。スイッチは、LLDPでは `B`（ブリッジ）と出ます。意味は、一覧の上に出る凡例で確かめます。",
+        "ふつうのパソコンは名乗らないので、一覧に出ません。パソコンのつながった口を探すときは、`show mac address-table` を使います。"
+      ]
+    },
+    {
+      "heading": "`detail` で分かること",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「くわしい一覧」には、名前と口のほかに、管理用のアドレス、機種、OSの版、ネイティブVLAN、デュプレックスが出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show cdp neighbors detail | begin SW2\nDevice ID: SW2\nEntry address(es): \n  IP address: 192.168.1.3\nPlatform: cisco C9200CX-8P-2X2G,  Capabilities: Switch IGMP \nInterface: GigabitEthernet1/0/7,  Port ID (outgoing port): GigabitEthernet1/0/8\nHoldtime : 152 sec\n…\nNative VLAN: 1\nDuplex: full\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "closet"
+          }
+        }
+      ],
+      "after": [
+        "ネイティブVLANやデュプレックスが両側で違うと、CDPが食い違いを見つけてログに出します。線はつながっているのに調子が悪いときの、大事な手がかりです。"
+      ]
+    },
+    {
+      "heading": "止める場所と、止め方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「外の人には名乗らない」は、正確には、信頼できないネットワークにつながるインターフェイスで、CDPとLLDPを無効にすることです。LLDPは、送るほうと受けるほうを別々に止めます。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/3\n no cdp enable\n no lldp transmit\n no lldp receive",
+          "lang": "conf",
+          "caption": "この口だけ、名乗らず、聞きもしない"
+        },
+        {
+          "table": [
+            [
+              "打つ所",
+              "CDP",
+              "LLDP"
+            ],
+            [
+              "設定モード（機器全体）",
+              "`no cdp run`",
+              "`no lldp run`"
+            ],
+            [
+              "口の設定（その口だけ）",
+              "`no cdp enable`",
+              "`no lldp transmit`・`no lldp receive`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：CDPだけを止めても、LLDPを動かしていれば、そちらから名前やアドレスが伝わります。両方を確かめます。",
+        "電話機や無線のアクセスポイントは、使うVLANや電力を、CDPやLLDPで相談することがあります。そういう機器の口で止めるときは、動かなくならないかを先に確かめます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "相手の側の口を当てる",
+      "prompt": "`SW2` の前にいる。`SW1` の側では、どの口に線が刺さっているか。",
+      "steps": [
+        "`SW2` で一覧を出すと、`SW1` の行があります。",
+        "`Local Intrfce` の `Gig 1/0/8` は、いま見ている `SW2` の側の口です。",
+        "右端の `Port ID` が相手の側なので、`SW1` の `g1/0/7` です。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#show cdp neighbors | begin Device\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nSW1              Gig 1/0/8         152            S I       C9200CX-8 Gig 1/0/7\n\nTotal cdp entries displayed : 1",
+          "lang": "shell",
+          "run": {
+            "topology": "closet"
+          }
+        }
+      ],
+      "answer": "`SW1` の `g1/0/7`"
+    },
+    {
+      "title": "隣が1台も出てこない",
+      "prompt": "`R1` で `show cdp neighbors` と打つと、`% CDP is not enabled` と出た。社内の `SW1` を一覧で見たい。`SW1` のCDPは動いている。どうするか。",
+      "steps": [
+        "この表示は、「隣がいない」ではなく、`R1` 自身でCDPが止まっているという意味です。",
+        "設定モードで `cdp run` と打って、機器全体で動かします。",
+        "インターネット側の口では名乗りたくないので、`interface g0/0/0` で `no cdp enable` も打ちます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show cdp neighbors\n% CDP is not enabled",
+          "lang": "shell",
+          "run": {
+            "topology": "closet",
+            "setup": {
+              "R1": "no cdp run"
+            }
+          }
+        }
+      ],
+      "answer": "設定モードで `cdp run`、外側の口で `no cdp enable`",
+      "check": {
+        "kind": "holds",
+        "topology": "closet",
+        "setup": {
+          "R1": "no cdp run\ncdp run\ninterface g0/0/0\nno cdp enable"
+        },
+        "check": {
+          "on": "R1",
+          "show": "cdp neighbors",
+          "has": "^SW1 ",
+          "not": "^ISP "
+        }
+      }
+    }
+  ],
+  "summary": [
+    "`show cdp neighbors` は、線1本の先にいる機器と、両側の口を教えてくれる。`Local Intrfce` が自分、`Port ID` が相手。`detail` でアドレスも分かる。",
+    "別の会社の機器とは、標準のLLDPを使う。スイッチでは、はじめは止まっているので、両側で `lldp run` と打つ。",
+    "社外につながる口では、`no cdp enable` と、`no lldp transmit`・`no lldp receive` で名乗りを止める。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

@@ -1,0 +1,527 @@
+{
+  "hook": {
+    "title": "同じサーバーの、ページは見せてSSHは閉じたい",
+    "lead": [
+      "社内のサーバーに、来客にも見せたい案内のページがあります。でも、同じサーバーには管理用のSSHの入口もあります。差出人だけを見るアクセスリストでは、「全部通す」か「全部断る」かしか選べません。",
+      "拡張アクセスリストは、差出人に加えて、行き先と用件まで見ます。「この人から、このサーバーの、この入口へ」と書けるので、必要なものだけを残せます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "1行に、だれから・どこへ・何の用で",
+      "paragraphs": [
+        "来客の `192.168.20.0/24` から、サーバー `192.168.30.10` のHTTPSだけを通す行です。左から、通すか断るか、種類、差出人、行き先、行き先のポートの順に読みます。",
+        "`host 192.168.30.10` は「この1台だけ」です。種類には `tcp`・`udp`・`icmp` などを書き、全部をまとめるときは `ip` と書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 443",
+          "lang": "conf"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`permit tcp any host 192.168.30.10 eq 443` が通すのは？",
+        "choices": [
+          "`192.168.30.10` が送り出す、すべてのTCP",
+          "だれからでも、`192.168.30.10` の443番へ行くTCP",
+          "だれからでも、`192.168.30.10` へ行くすべての通信"
+        ],
+        "answer": "だれからでも、`192.168.30.10` の443番へ行くTCP",
+        "why": "`any` が差出人、`host 192.168.30.10` が行き先、`eq 443` が行き先のポートです。種類が `tcp` なので、`ping` は合いません。"
+      }
+    },
+    {
+      "heading": "ポートは、書く場所で意味が変わる",
+      "paragraphs": [
+        "サーバーの入口は、決まったポート番号で待っています。`eq` は「等しい」という意味で、`eq 443` なら443番だけを選びます。",
+        "大事なのは場所です。行き先のアドレスの後ろに書けば「行き先のポート」、差出人のアドレスの後ろに書けば「差出人のポート」になります。パソコンの側のポートは、そのつど空いている大きな番号が使われるので、ふつうは決め打ちできません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ポート",
+              "使う通信",
+              "種類"
+            ],
+            [
+              "22",
+              "SSH",
+              "TCP"
+            ],
+            [
+              "53",
+              "DNS（名前を引く）",
+              "UDPとTCP"
+            ],
+            [
+              "80",
+              "HTTP",
+              "TCP"
+            ],
+            [
+              "443",
+              "HTTPS",
+              "TCP"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "パソコンからサーバーのSSHを断りたい。`eq 22` はどこに書く？",
+        "choices": [
+          "差出人のアドレスの後ろ",
+          "行き先のアドレスの後ろ",
+          "`deny` のすぐ後ろ"
+        ],
+        "answer": "行き先のアドレスの後ろ",
+        "why": "22番で待っているのは行き先のサーバーです。差出人の後ろに書くと、「差出人のポートが22番の荷物」を選んでしまい、ふつうのSSHは止まりません。",
+        "check": {
+          "kind": "try",
+          "topology": "office",
+          "on": "R1",
+          "commands": [
+            "access-list 101 deny tcp any eq 22 host 192.168.30.10\naccess-list 101 permit ip any any\ninterface g0/0/2\nip access-group 101 in",
+            "access-list 101 deny tcp any host 192.168.30.10 eq 22\naccess-list 101 permit ip any any\ninterface g0/0/2\nip access-group 101 in",
+            "access-list 101 deny eq 22 tcp any host 192.168.30.10\naccess-list 101 permit ip any any\ninterface g0/0/2\nip access-group 101 in"
+          ],
+          "check": [
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                22
+              ],
+              "ok": false
+            },
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                443
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "入口のすぐ近くで止める",
+      "paragraphs": [
+        "拡張アクセスリストは、行き先まで見分けます。だから、来客側の口に `in` で付けても、関係のない通信まで止めることはありません。断る荷物は早く捨てたほうが、途中の線もルーターもむだに使わずに済みます。",
+        "この練習では、せまい許可、広い拒否、残りの許可、の順に3行書きます。いちばん下の `permit ip any any` は、暗黙の拒否で外まで止まるのを防ぐ行です。"
+      ],
+      "blocks": [
+        {
+          "code": "ip access-list extended GUEST-IN\n permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 443\n deny ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255\n permit ip any any\ninterface g0/0/2\n ip access-group GUEST-IN in",
+          "lang": "conf"
+        }
+      ],
+      "demo": {
+        "id": "security/extended-acl:web-only",
+        "spec": "名前付き拡張アクセスリストを g0/0/2 の in に付け、443番は通り22番は止まることを確かめる。"
+      },
+      "quick": {
+        "q": "この3行から `permit ip any any` を抜いた。来客はどうなる？",
+        "choices": [
+          "サーバーのHTTPSのほかは、外へも出られない",
+          "今までどおり、外へは出られる",
+          "サーバーのHTTPSも使えなくなる"
+        ],
+        "answer": "サーバーのHTTPSのほかは、外へも出られない",
+        "why": "どの行にも合わない荷物は、最後の見えない拒否で断られます。1行めの許可は残るので、サーバーのHTTPSだけは使えます。",
+        "check": {
+          "kind": "which",
+          "topology": "office",
+          "setup": {
+            "R1": "ip access-list extended GUEST-IN\npermit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 443\ndeny ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255\ninterface g0/0/2\nip access-group GUEST-IN in"
+          },
+          "checks": [
+            [
+              {
+                "tcp": [
+                  "PC2",
+                  "192.168.30.10",
+                  443
+                ]
+              },
+              {
+                "ping": [
+                  "PC2",
+                  "203.0.113.1"
+                ],
+                "ok": false
+              }
+            ],
+            {
+              "ping": [
+                "PC2",
+                "203.0.113.1"
+              ]
+            },
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                443
+              ],
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "返事の荷物も、別の1つの荷物",
+      "paragraphs": [
+        "アクセスリストは、荷物を1つずつ見ます。「さっきの質問への返事」だとは分かってくれません。サーバー側の口の `in` にもリストを付けるなら、サーバーからの返事を通す行が要ります。",
+        "返事では、差出人と行き先が入れ替わります。443番は、今度は差出人の側です。最後の `established` は「もう始まっているTCPの会話の荷物だけ」という条件で、サーバーから先に話しかける荷物は通しません。"
+      ],
+      "blocks": [
+        {
+          "code": "access-list 110 permit tcp host 192.168.30.10 eq 443 any established\ninterface g0/0/3\n ip access-group 110 in",
+          "lang": "conf",
+          "caption": "サーバーが送り出す荷物を、`R1` に入る所で調べる"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "サーバー `192.168.30.10` の80番からの返事だけを通す行は？",
+        "choices": [
+          "`permit tcp any host 192.168.30.10 eq 80`",
+          "`permit tcp host 192.168.30.10 eq 80 any`",
+          "`permit tcp host 192.168.30.10 any eq 80`"
+        ],
+        "answer": "`permit tcp host 192.168.30.10 eq 80 any`",
+        "why": "返事の差出人はサーバーで、差出人のポートが80番です。1つめは行きの荷物、3つめはサーバーがほかの機械の80番へ話しかける荷物の書き方です。",
+        "check": {
+          "kind": "try",
+          "topology": "office",
+          "on": "R1",
+          "commands": [
+            "access-list 110 permit tcp any host 192.168.30.10 eq 80\ninterface g0/0/3\nip access-group 110 in",
+            "access-list 110 permit tcp host 192.168.30.10 eq 80 any\ninterface g0/0/3\nip access-group 110 in",
+            "access-list 110 permit tcp host 192.168.30.10 any eq 80\ninterface g0/0/3\nip access-group 110 in"
+          ],
+          "check": [
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                80
+              ]
+            },
+            {
+              "tcp": [
+                "PC2",
+                "192.168.30.10",
+                443
+              ],
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "書いたのに効かない行は、順番を疑う",
+      "paragraphs": [
+        "行をあとから足すと、いちばん下に付きます。その前に広い `deny ip` があれば、足した行までたどり着きません。",
+        "直すには、名前か番号でリストの中に入り、行番号で消して、行番号を付けて入れ直します。リストを全部書き直す必要はありません。この練習で、効いていない行を前に動かしてみましょう。"
+      ],
+      "demo": {
+        "id": "security/extended-acl:fix-order",
+        "spec": "広い deny の下にある permit を、行番号で前へ動かして効くようにする。"
+      },
+      "quick": {
+        "q": "`10 deny ip any any` のあとに `20 permit tcp any any eq 443` がある。443番の荷物は？",
+        "choices": [
+          "くわしく書いてある `20` の行で通る",
+          "`10` の行で断られる",
+          "両方の行に合うので、通ったり断られたりする"
+        ],
+        "answer": "`10` の行で断られる",
+        "why": "経路の表とちがって、くわしい行が勝つわけではありません。番号の小さい順に見て、最初に合った行で決まります。"
+      }
+    },
+    {
+      "heading": "当たった数で、どの行が働いたかを見る",
+      "paragraphs": [
+        "`show access-lists` には、行ごとに、当たった荷物の数が付きます。`(4 matches)` なら、その行に4個の荷物が合ったということです。",
+        "試しに通信して、もう一度見れば、どの行が増えたかで原因が分かります。ただし、暗黙の拒否に当たった数は出ません。数えたいなら、最後に自分で `deny ip any any` と書いておきます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show access-lists\nExtended IP access list GUEST-IN\n    10 permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 443\n    20 deny ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255 (4 matches)\n    30 permit ip any any",
+          "lang": "shell",
+          "caption": "来客の `PC2` がサーバーへ `ping` を4回送ったあと",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "ip access-list extended GUEST-IN\npermit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 443\ndeny ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255\npermit ip any any\ninterface g0/0/2\nip access-group GUEST-IN in"
+            },
+            "before": [
+              [
+                "PC2",
+                "ping 192.168.30.10"
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "来客から「SSHが通らない」と言われた。1回試してもらうと、`20` の `deny ip` の行の数だけが増えた。分かることは？",
+        "choices": [
+          "荷物は `R1` まで届いていて、`20` の行で断られている",
+          "荷物は `R1` に届く前に消えている",
+          "`R1` は通していて、サーバーが断っている"
+        ],
+        "answer": "荷物は `R1` まで届いていて、`20` の行で断られている",
+        "why": "数が増えたのは、荷物がその口に来て、その行に合ったからです。直すなら、`20` より前にSSHを通す行を入れます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "拡張アクセスリストの書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「だれから・どこへ・何の用で」は、正確には、プロトコル・送信元・宛先と、TCPやUDPならポート番号で判定する、ということです。使える番号は 100〜199 と 2000〜2699 で、名前も付けられます。"
+      ],
+      "blocks": [
+        {
+          "code": "ip access-list extended {番号 | 名前}\n [行番号] {permit | deny} 種類 送信元 [ポート] 宛先 [ポート] [条件]\naccess-list 番号 {permit | deny} 種類 送信元 [ポート] 宛先 [ポート] [条件]",
+          "lang": "text"
+        },
+        {
+          "table": [
+            [
+              "ポートの書き方",
+              "意味",
+              "例"
+            ],
+            [
+              "`eq`",
+              "等しい",
+              "`eq 443`"
+            ],
+            [
+              "`neq`",
+              "等しくない",
+              "`neq 23`"
+            ],
+            [
+              "`gt` / `lt`",
+              "より大きい / より小さい",
+              "`gt 1023`"
+            ],
+            [
+              "`range`",
+              "はじめからおわりまで",
+              "`range 20 21`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "送信元と宛先は、アドレスとワイルドカードの組、`host アドレス`、`any` のどれかです。`80` と書いても、表示では `www` のような名前に変わることがあります。",
+        "種類の `ip` は、TCP・UDP・ICMP をすべて含みます。`ip` の行には、ポートを書けません。ICMPでは、ポートの代わりに `echo`（問い合わせ）や `echo-reply`（返事）を書けます。",
+        "取り違えやすい点：標準アクセスリストでは1台だけならアドレスだけで書けますが、拡張のほうでは `host` かワイルドカード `0.0.0.0` が要ります。"
+      ]
+    },
+    {
+      "heading": "置く場所と向き",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「入口のすぐ近く」は、正確には、拡張アクセスリストは送信元の近くに置く、という原則です。標準アクセスリストが宛先の近くだったのとは、逆になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "リスト",
+              "見るもの",
+              "置く場所"
+            ],
+            [
+              "標準",
+              "送信元だけ",
+              "守りたい宛先の近く"
+            ],
+            [
+              "拡張",
+              "送信元・宛先・種類・ポート",
+              "止めたい送信元の近く"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "1つの口の1つの向きに付けられるIPv4のリストは、1つだけです。条件を増やすときは、リストを増やすのではなく、同じリストに行を足します。",
+        "取り違えやすい点：パソコン側の口の `in` に付けると、`R1` あての荷物も調べられます。`R1` がDHCPサーバーやリレーなら、アドレスをもらう通信（UDP 67番あて）を通す行も要ります。名前を引くなら、DNS（53番）も忘れずに通します。"
+      ]
+    },
+    {
+      "heading": "返事の通信と `established`",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「もう始まっている会話だけ」は、正確には、TCPのACKかRSTの印が付いた荷物だけに一致する、という条件です。会話を始める最初の荷物にはACKが付かないので、一致しません。"
+      ],
+      "blocks": [
+        {
+          "code": "ip access-list extended FROM-INTERNET\n permit tcp any any established\n permit icmp any any echo-reply\n permit udp any eq 53 any",
+          "lang": "conf",
+          "caption": "中から始めた通信の、返事だけを通す"
+        }
+      ],
+      "after": [
+        "UDPやICMPには、この印がありません。DNSの返事なら「送信元のポートが53番」、`ping` の返事なら `echo-reply` というように、種類ごとに行を書きます。",
+        "取り違えやすい点：`established` は、会話の記録を持っているわけではなく、印を見るだけです。印を付けた作り物の荷物は通ります。会話を覚えて判定するのは、ステートフルなファイアウォールの仕事です。"
+      ]
+    },
+    {
+      "heading": "行の足し方と直し方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「中に入って、番号で消して入れ直す」は、番号付きのリストでも同じようにできます。`ip access-list extended 110` と打てば、番号 `110` のリストの中に入れます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1(config)#ip access-list extended 110\nR1(config-ext-nacl)#no 20\nR1(config-ext-nacl)#5 permit icmp host 192.168.30.10 any echo-reply\nR1(config-ext-nacl)#do show access-lists\nExtended IP access list 110\n    5 permit icmp host 192.168.30.10 any echo-reply\n    10 permit tcp host 192.168.30.10 eq 443 any established",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "access-list 110 permit tcp host 192.168.30.10 eq 443 any established\naccess-list 110 permit tcp host 192.168.30.10 any"
+            }
+          }
+        }
+      ],
+      "after": [
+        "同じ内容の行がもうあると、番号を変えて書いても足されません。動かしたいときは、先に古い行を消します。",
+        "使っている番号に書くと `% Duplicate sequence number` と断られます。上書きはされません。",
+        "取り違えやすい点：離れた場所から機器にログインして直していると、自分の通信まで断ってしまうことがあります。自分を通す行が残っているかを、付ける前に確かめます。"
+      ]
+    },
+    {
+      "heading": "当たった数の読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「当たった数」は、正確には、その行に一致したパケットの数です。`clear access-list counters` で0に戻してから試すと、どの行が増えたかを見つけやすくなります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見えること",
+              "考えられること"
+            ],
+            [
+              "断る行の数が増えた",
+              "その行で止まっている"
+            ],
+            [
+              "通す行の数が増えた",
+              "行きは通った。返事かサーバーを疑う"
+            ],
+            [
+              "どの行も増えない",
+              "口・向きが違う、手前で消えた、暗黙の拒否"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "暗黙の拒否は数に出ないので、調べる間だけでも `deny ip any any` を最後に書くと、見落としが減ります。行の最後に `log` を付けると、当たった荷物の送信元などが、機器の記録に残ります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "名前引きとWebだけを許す",
+      "prompt": "来客用の `192.168.20.0/24` に、DNS（どのサーバーでもよい）と、Web（80番と443番）だけを許したい。ほかは全部断る。",
+      "steps": [
+        "DNSはUDPとTCPの53番です。ふだんの問い合わせはUDPですが、TCPも使うので両方書きます。",
+        "Webは80番と443番のTCPなので、2行です。",
+        "残りは暗黙の拒否に任せられます。断った数を見たいなら `deny ip any any` を最後に書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "ip access-list extended GUEST-WEB\n permit udp 192.168.20.0 0.0.0.255 any eq 53\n permit tcp 192.168.20.0 0.0.0.255 any eq 53\n permit tcp 192.168.20.0 0.0.0.255 any eq 80\n permit tcp 192.168.20.0 0.0.0.255 any eq 443\n deny ip any any",
+          "lang": "conf"
+        }
+      ],
+      "answer": "53番のUDPとTCP、80番と443番のTCPを通す4行",
+      "check": {
+        "kind": "holds",
+        "topology": "office",
+        "setup": {
+          "R1": "ip access-list extended GUEST-WEB\npermit udp 192.168.20.0 0.0.0.255 any eq 53\npermit tcp 192.168.20.0 0.0.0.255 any eq 53\npermit tcp 192.168.20.0 0.0.0.255 any eq 80\npermit tcp 192.168.20.0 0.0.0.255 any eq 443\ndeny ip any any\ninterface g0/0/2\nip access-group GUEST-WEB in"
+        },
+        "check": [
+          {
+            "tcp": [
+              "PC2",
+              "192.168.30.10",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "192.168.30.10",
+              443
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "192.168.30.10",
+              22
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC2",
+              "203.0.113.1"
+            ],
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "title": "中からの `ping` だけを許す",
+      "prompt": "社内から外への `ping` は使いたい。外から社内への `ping` は断りたい。外側の口 `g0/0/0` の `in` に付けるリストに、`ping` についてどう書く？",
+      "steps": [
+        "中から外への `ping` では、行きの問い合わせは `g0/0/0` を出ていきます。`in` のリストは見ません。",
+        "`in` で見るのは、外から戻る返事です。返事は `echo-reply` なので、これを通します。",
+        "外からの問い合わせは `echo` です。通す行を書かなければ、暗黙の拒否で断られます。"
+      ],
+      "answer": "`permit icmp any any echo-reply` を書き、`echo` を通す行は書かない",
+      "check": {
+        "kind": "holds",
+        "topology": "office",
+        "setup": {
+          "R1": "access-list 120 permit icmp any any echo-reply\ninterface g0/0/0\nip access-group 120 in"
+        },
+        "check": {
+          "ping": [
+            "PC1",
+            "203.0.113.1"
+          ]
+        }
+      }
+    }
+  ],
+  "summary": [
+    "拡張アクセスリストは、種類・差出人・行き先・ポートで選ぶ。行き先のポートは、行き先のアドレスの後ろに書く。",
+    "止めたい差出人の近くに `in` で付ける。両側で調べるなら、返事を通す行（`established` や `echo-reply`）も要る。",
+    "行番号で消して、行番号で間に入れる。どの行が働いたかは、`show access-lists` の当たった数で確かめる。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

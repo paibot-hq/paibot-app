@@ -1,0 +1,787 @@
+{
+  "problems": [
+    {
+      "id": "basics-001",
+      "item": "devices",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "スイッチ `SW1` のMACアドレスの表は次のとおり。`Gi1/0/1` から、宛先MACアドレスが `5254.0000.0310` のフレームが届いた。`SW1` はどうする？",
+      "blocks": [
+        {
+          "code": "SW1>show mac address-table | include DYNAMIC\n   1    5254.0000.0110    DYNAMIC     Gi1/0/1\n   1    5254.0000.0310    DYNAMIC     Gi1/0/3\n   1    aabb.cc00.0600    DYNAMIC     Gi1/0/8",
+          "lang": "shell",
+          "run": {
+            "topology": "moved",
+            "before": [
+              [
+                "PC3",
+                "netsh interface ip set address \"イーサネット\" static 192.168.1.30 255.255.255.0 192.168.1.1"
+              ],
+              [
+                "PC1",
+                "ping 192.168.1.30",
+                "ping 192.168.2.100"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`Gi1/0/1` 以外の、すべての口から出す",
+        "ルーターのいる `Gi1/0/8` だけから出す",
+        "`Gi1/0/3` だけから出す",
+        "宛先のIPアドレスが分からないので捨てる"
+      ],
+      "answerIndex": 2,
+      "explanation": "宛先MACアドレスが表にあるので、その行の `Gi1/0/3` だけに出します。すべての口から出すのは、表にない宛先や、全員あてのときです。スイッチは宛先IPアドレスを見ていないので、それが理由で捨てることもありません。",
+      "check": {
+        "kind": "which",
+        "topology": "moved",
+        "before": [
+          [
+            "PC3",
+            "netsh interface ip set address \"イーサネット\" static 192.168.1.30 255.255.255.0 192.168.1.1"
+          ],
+          [
+            "PC1",
+            "ping 192.168.1.30",
+            "ping 192.168.2.100"
+          ]
+        ],
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "mac address-table address 5254.0000.0310",
+            "has": "criterion: 0"
+          },
+          {
+            "on": "SW1",
+            "show": "mac address-table",
+            "has": "5254\\.0000\\.0310 +DYNAMIC +Gi1/0/8"
+          },
+          {
+            "on": "SW1",
+            "show": "mac address-table",
+            "has": "5254\\.0000\\.0310 +DYNAMIC +Gi1/0/3"
+          },
+          {
+            "on": "SW1",
+            "show": "mac address-table",
+            "not": "5254\\.0000\\.0310"
+          }
+        ]
+      }
+    },
+    {
+      "id": "basics-002",
+      "item": "devices",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`192.168.1.10` のパソコンが、同じネットワークの `192.168.1.40` へ初めて送る。相手のMACアドレスはまだ知らない。このパソコンが最初に出すフレームの、宛先MACアドレスは？",
+      "choices": [
+        "`ffff.ffff.ffff`",
+        "`192.168.1.40` のパソコンのMACアドレス",
+        "デフォルトゲートウェイのMACアドレス",
+        "つながっているスイッチのMACアドレス"
+      ],
+      "answerIndex": 0,
+      "explanation": "相手のMACアドレスを知らないので、まずARPで「`192.168.1.40` の人は？」と全員に聞きます。全員あてのフレームの宛先が `ffff.ffff.ffff` です。相手のMACアドレスを宛先に書けるのは、答えが返ってきたあとです。同じネットワークの相手なので、ゲートウェイには預けません。"
+    },
+    {
+      "id": "basics-003",
+      "item": "devices",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "スイッチ `SW1` に `PC1`〜`PC4` の4台だけがつながっている（VLANは全部同じ）。MACアドレスの表を空にした直後に、`PC1` から `PC2` へ `ping` を送り、返事が来た。ほかの通信はない。このとき表に載っているのは？",
+      "choices": [
+        "`PC1` だけ",
+        "`PC1` と `PC2`",
+        "`PC2` だけ",
+        "`PC1`〜`PC4` の全部"
+      ],
+      "answerIndex": 1,
+      "explanation": "表に載るのは、フレームを送った機器です。`PC1` は問い合わせを、`PC2` は返事を送ったので、2台とも載ります。はじめの全員あての問い合わせは `PC3` と `PC4` にも届きますが、届いただけで何も送っていないので載りません。",
+      "check": {
+        "kind": "which",
+        "topology": "four",
+        "before": [
+          [
+            "SW1",
+            "clear mac address-table dynamic"
+          ],
+          [
+            "PC1",
+            "ping 192.168.1.20"
+          ]
+        ],
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "mac address-table",
+            "has": "0000\\.0110[^]*criterion: 1"
+          },
+          {
+            "on": "SW1",
+            "show": "mac address-table",
+            "has": "0000\\.0110[^]*0000\\.0210[^]*criterion: 2"
+          },
+          {
+            "on": "SW1",
+            "show": "mac address-table",
+            "has": "0000\\.0210[^]*criterion: 1"
+          },
+          {
+            "on": "SW1",
+            "show": "mac address-table",
+            "has": "criterion: 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "basics-004",
+      "item": "devices",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`PC1`（`10.1.1.5`）が、ルーター `R1` の向こうのサーバー `10.2.2.9` へ送った。`R1` は `PC1` 側の口が `10.1.1.1`、サーバー側の口が `10.2.2.1` で、NATはしていない。サーバーに届いたフレームとパケットの送信元は？",
+      "choices": [
+        "MACは `PC1`、IPは `10.1.1.5`",
+        "MACは `R1` のサーバー側の口、IPは `10.2.2.1`",
+        "MACは `R1` の `PC1` 側の口、IPは `10.1.1.5`",
+        "MACは `R1` のサーバー側の口、IPは `10.1.1.5`"
+      ],
+      "answerIndex": 3,
+      "explanation": "ルーターは、次の線へ出すときにフレームを作り直します。送信元MACアドレスは、送り出したサーバー側の口のものになります。中のパケットはそのまま運ばれるので、送信元IPアドレスは `PC1` の `10.1.1.5` のままです。サーバーは、このIPアドレスを見て返事のあて先を決めます。"
+    },
+    {
+      "id": "basics-005",
+      "item": "devices",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "スイッチ `SW1` と `SW2` は、`SW1` の `Gi1/0/8` と `SW2` の `Gi1/0/7` を線で結んである。MACアドレスが `5254.0000.0310` のパソコンが直接挿さっている口は？",
+      "blocks": [
+        {
+          "code": "SW1>show mac address-table | include DYNAMIC\n   1    5254.0000.0110    DYNAMIC     Gi1/0/1\n   1    5254.0000.0310    DYNAMIC     Gi1/0/8\n   1    5254.0000.0410    DYNAMIC     Gi1/0/8\nSW2>show mac address-table | include DYNAMIC\n   1    5254.0000.0110    DYNAMIC     Gi1/0/7\n   1    5254.0000.0310    DYNAMIC     Gi1/0/3\n   1    5254.0000.0410    DYNAMIC     Gi1/0/4",
+          "lang": "shell",
+          "run": {
+            "topology": "two",
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.1.30",
+                "ping 192.168.1.40"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`SW1` の `Gi1/0/8`",
+        "`SW2` の `Gi1/0/7`",
+        "`SW2` の `Gi1/0/3`",
+        "`SW1` の `Gi1/0/2`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`SW1` では `Gi1/0/8` に載っていますが、これは `SW2` へ向かう線です。「この先のどこか」を表すだけなので、`SW2` の表へ進みます。`SW2` では `Gi1/0/3` に載っていて、ここはスイッチどうしの線ではありません。1つの口にいくつも載っていたら、その先に別のスイッチがあると考えます。",
+      "check": {
+        "kind": "which",
+        "topology": "two",
+        "before": [
+          [
+            "PC1",
+            "ping 192.168.1.30",
+            "ping 192.168.1.40"
+          ]
+        ],
+        "checks": [
+          [
+            {
+              "on": "SW1",
+              "show": "mac address-table",
+              "has": "5254\\.0000\\.0310 +DYNAMIC +Gi1/0/8"
+            },
+            {
+              "on": "SW1",
+              "show": "cdp neighbors",
+              "not": "Gig 1/0/8"
+            }
+          ],
+          [
+            {
+              "on": "SW2",
+              "show": "mac address-table",
+              "has": "5254\\.0000\\.0310 +DYNAMIC +Gi1/0/7"
+            },
+            {
+              "on": "SW2",
+              "show": "cdp neighbors",
+              "not": "Gig 1/0/7"
+            }
+          ],
+          [
+            {
+              "on": "SW2",
+              "show": "mac address-table",
+              "has": "5254\\.0000\\.0310 +DYNAMIC +Gi1/0/3"
+            },
+            {
+              "on": "SW2",
+              "show": "cdp neighbors",
+              "not": "Gig 1/0/3"
+            }
+          ],
+          [
+            {
+              "on": "SW1",
+              "show": "mac address-table",
+              "has": "5254\\.0000\\.0310 +DYNAMIC +Gi1/0/2"
+            },
+            {
+              "on": "SW1",
+              "show": "cdp neighbors",
+              "not": "Gig 1/0/2"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "basics-006",
+      "item": "cli",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次の画面で、`show running-config` が断られた。設定の中身を見るために、次に打つのは？",
+      "blocks": [
+        {
+          "code": "R1>show running-config\n        ^\n% Invalid input detected at '^' marker.",
+          "lang": "shell",
+          "run": {
+            "topology": "new"
+          }
+        }
+      ],
+      "choices": [
+        "`configure terminal`",
+        "`show startup-config`",
+        "`enable`",
+        "`copy running-config startup-config`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`>` で終わるプロンプトはユーザーモードで、設定の中身は見られません。`enable` で特権モード（`#`）に入れば打てます。`configure terminal` や `copy`、`show startup-config` も特権モードの命令なので、ここではどれも同じように断られます。",
+      "check": {
+        "kind": "try",
+        "topology": "new",
+        "before": [
+          [
+            "R1",
+            "disable"
+          ]
+        ],
+        "on": "R1",
+        "mode": "exec",
+        "commands": [
+          "configure terminal\nshow running-config",
+          "show startup-config\nshow running-config",
+          "enable\nshow running-config",
+          "copy running-config startup-config\n> \nshow running-config"
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show running-config"
+        }
+      }
+    },
+    {
+      "id": "basics-007",
+      "item": "cli",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`g0/0/0` に `172.16.4.1/24` を付けようとして、次のように断られた。正しく打ち直した行は？",
+      "blocks": [
+        {
+          "code": "R1(config)#interface g0/0/0\nR1(config-if)#ip address 172.16.4.1\n% Incomplete command.",
+          "lang": "shell",
+          "run": {
+            "topology": "new"
+          }
+        }
+      ],
+      "choices": [
+        "`ip address 172.16.4.1 255.255.255.0`",
+        "`ip address 172.16.4.1 24`",
+        "`interface ip address 172.16.4.1`",
+        "`ip address 172.16.4.0 255.255.255.0`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`% Incomplete command.` は、続きが足りないという意味です。`ip address` にはアドレスのあとにマスクが要ります。マスクは `24` という長さではなく `255.255.255.0` の形で書きます。`172.16.4.0` はネットワーク自体のアドレスなので、口には付けられません。",
+      "check": {
+        "kind": "try",
+        "topology": "new",
+        "on": "R1",
+        "commands": [
+          "interface g0/0/0\nip address 172.16.4.1 255.255.255.0",
+          "interface g0/0/0\nip address 172.16.4.1 24",
+          "interface g0/0/0\ninterface ip address 172.16.4.1",
+          "interface g0/0/0\nip address 172.16.4.0 255.255.255.0"
+        ],
+        "check": {
+          "config": "R1",
+          "in": "interface GigabitEthernet0/0/0",
+          "has": "^ip address 172\\.16\\.4\\.1 255\\.255\\.255\\.0$"
+        }
+      }
+    },
+    {
+      "id": "basics-008",
+      "item": "cli",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "特権モードのプロンプト `R1#` で打つ。設定モードに入れる短い書き方は？",
+      "choices": [
+        "`c t`",
+        "`co t`",
+        "`config-t`",
+        "`conf t`"
+      ],
+      "answerIndex": 3,
+      "explanation": "短くした言葉が、そのモードの命令の中で1つに決まれば通じます。`conf` で始まるのは `configure` だけです。`c` には `clear` や `copy` も、`co` には `copy` もあるので `% Ambiguous command` になります。`config-t` は、どの命令の頭とも一致しません。",
+      "check": {
+        "kind": "try",
+        "topology": "new",
+        "on": "R1",
+        "mode": "exec",
+        "check": {
+          "on": "R1",
+          "ran": "^configure terminal$"
+        }
+      }
+    },
+    {
+      "id": "basics-009",
+      "item": "cli",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次の状態のまま、停電で `R1` の電源が落ちた。電気が戻って起動したあと、`g0/0/1` の説明はどうなっている？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | section GigabitEthernet0/0/1\ninterface GigabitEthernet0/0/1\n description FLOOR-3\n no ip address\n shutdown\nR1#show startup-config | section GigabitEthernet0/0/1\ninterface GigabitEthernet0/0/1\n description FLOOR-2\n no ip address\n shutdown",
+          "lang": "shell",
+          "run": {
+            "topology": "new",
+            "before": [
+              [
+                "R1",
+                "configure terminal",
+                "interface g0/0/1",
+                "description FLOOR-2",
+                "end",
+                "write memory",
+                "configure terminal",
+                "interface g0/0/1",
+                "description FLOOR-3",
+                "end"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`FLOOR-3` のまま変わらない",
+        "`FLOOR-2` に戻っている",
+        "`FLOOR-2` と `FLOOR-3` の両方が付いている",
+        "説明は付いていない"
+      ],
+      "answerIndex": 1,
+      "explanation": "起動するときに読まれるのは `startup-config` で、そこには `FLOOR-2` と書いてあります。`FLOOR-3` は `running-config` にしかなく、`copy running-config startup-config` で保存していないので消えます。説明は1つの口に1つなので、両方が付くことはありません。",
+      "check": {
+        "kind": "which",
+        "topology": "new",
+        "before": [
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/1",
+            "description FLOOR-2",
+            "end",
+            "write memory",
+            "configure terminal",
+            "interface g0/0/1",
+            "description FLOOR-3",
+            "end",
+            "reload",
+            "> no",
+            "> ",
+            "> "
+          ]
+        ],
+        "checks": [
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "^description FLOOR-3$"
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "^description FLOOR-2$"
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "FLOOR-2[^]*FLOOR-3"
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "not": "^description"
+          }
+        ]
+      }
+    },
+    {
+      "id": "basics-010",
+      "item": "cli",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "設定を変え終わって、プロンプトは `R1(config-if)#` になっている。`end` で戻らずに、この1行で今の設定を保存したい。打つのは？",
+      "choices": [
+        "`copy running-config startup-config`",
+        "`do copy startup-config running-config`",
+        "`do copy running-config startup-config`",
+        "`do show running-config`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`copy` は特権モードの命令なので、設定モードでは頭に `do` を付けます。`do` のない1つめは、この場所では通じません。`copy` は「どこから、どこへ」の順です。向きが逆だと、保存どころか、古い設定を今の設定に重ねてしまいます。`show` は見るだけで、保存はしません。",
+      "check": {
+        "kind": "try",
+        "topology": "new",
+        "setup": {
+          "R1": "!exec write memory"
+        },
+        "before": [
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/1",
+            "description LAN"
+          ]
+        ],
+        "on": "R1",
+        "commands": [
+          "interface g0/0/1\ncopy running-config startup-config\n> ",
+          "interface g0/0/1\ndo copy startup-config running-config\n> ",
+          "interface g0/0/1\ndo copy running-config startup-config\n> ",
+          "interface g0/0/1\ndo show running-config"
+        ],
+        "check": {
+          "saved": "R1"
+        }
+      }
+    },
+    {
+      "id": "basics-011",
+      "item": "cables",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "事務所のスイッチと、4 km 離れた工場のスイッチを、途中に機器を置かずに 1000 Mb/s で結びたい。選ぶ組み合わせは？",
+      "choices": [
+        "カテゴリ6Aの銅線と 10GBASE-T",
+        "シングルモード光ファイバーと 1000BASE-LX/LH",
+        "マルチモード光ファイバーと 1000BASE-SX",
+        "カテゴリ5eの銅線と 1000BASE-T"
+      ],
+      "answerIndex": 1,
+      "explanation": "1000BASE-LX/LH はシングルモード光ファイバーで10 km まで届きます。銅線は、カテゴリを上げても1本100 m までです。1000BASE-SX とマルチモードの組は数百 m までで、4 km には足りません。"
+    },
+    {
+      "id": "basics-012",
+      "item": "cables",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`SW1` の `Gi1/0/1`〜`Gi1/0/4` には、電源の入ったパソコンが1台ずつ線で結んである。`SW1` の設定を変えるだけで、1台だけつながるようになる。打つのは？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces status\n\nPort         Name               Status       Vlan       Duplex  Speed Type\nGi1/0/1                         notconnect   1            auto   auto\nGi1/0/2                         connected    1          a-full a-1000\nGi1/0/3                         disabled     1            auto   auto\nGi1/0/4                         notconnect   1            auto   auto\nGi1/0/5                         notconnect   1            auto   auto",
+          "lang": "shell",
+          "caption": "`Type` の中身は省いた",
+          "run": {
+            "topology": "desk",
+            "setup": {
+              "SW1": "interface g1/0/3\nshutdown"
+            },
+            "ignore": [
+              "10/100/1000BaseTX"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`interface g1/0/1` と `no shutdown`",
+        "`interface g1/0/2` と `no shutdown`",
+        "`interface g1/0/4` と `speed auto`",
+        "`interface g1/0/3` と `no shutdown`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`disabled` は、設定で `shutdown` にしてある印です。`no shutdown` で戻るのは `Gi1/0/3` だけです。`Gi1/0/1` と `Gi1/0/4` の `notconnect` は、信号が来ていないという意味なので、線を調べます。速さはすでに `auto` で、`Gi1/0/2` は初めからつながっています。",
+      "check": {
+        "kind": "try",
+        "topology": "desk",
+        "setup": {
+          "SW1": "interface g1/0/3\nshutdown"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/1\nno shutdown",
+          "interface g1/0/2\nno shutdown",
+          "interface g1/0/4\nspeed auto",
+          "interface g1/0/3\nno shutdown"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "interfaces status",
+          "has": " connected [^]* connected "
+        }
+      }
+    },
+    {
+      "id": "basics-013",
+      "item": "cables",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`SW1` と `SW2` を `g1/0/5` どうしで結んでいる。`SW2` は管理者が別で、`speed 100` と `duplex full` に固定されていて変えられない。`SW1` の口は次のとおり。`SW1` の `g1/0/5` に打つのは？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces g1/0/5 | include uplex|runts|CRC|collision\n  Half-duplex, 100Mb/s, media type is 10/100/1000BaseTX\n     0 runts, 0 giants, 0 throttles\n     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored\n     0 output errors, 24 collisions, 1 interface resets\n     0 babbles, 24 late collision, 0 deferred",
+          "lang": "shell",
+          "run": {
+            "topology": "link",
+            "setup": {
+              "SW2": "interface g1/0/5\nspeed 100\nduplex full"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.1.100"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`speed 1000` と `duplex full`",
+        "`speed auto` と `duplex auto`",
+        "`speed 100` と `duplex full`",
+        "`speed 100` と `duplex half`"
+      ],
+      "answerIndex": 2,
+      "explanation": "相手だけが固定なので、自動の `SW1` は半二重になり、`late collision` が増えています。相手を変えられないなら、`SW1` も同じ値に固定します。`auto` は今の状態のままで、`half` では不一致が残ります。`speed 1000` では速さが合わず、つながらなくなります。",
+      "check": {
+        "kind": "try",
+        "topology": "link",
+        "setup": {
+          "SW2": "interface g1/0/5\nspeed 100\nduplex full"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/5\nspeed 1000\nduplex full",
+          "interface g1/0/5\nspeed auto\nduplex auto",
+          "interface g1/0/5\nspeed 100\nduplex full",
+          "interface g1/0/5\nspeed 100\nduplex half"
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/5",
+            "has": "Full-duplex, 100Mb/s"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces g1/0/5",
+            "has": "Full-duplex, 100Mb/s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "basics-014",
+      "item": "cables",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "auto-MDIX のない古い 100 Mb/s のスイッチを2台、銅線で結んだ。両方の口に `no shutdown` を入れ、速さの設定もそろえたが、どちらも `notconnect` のまま。線を調べると、`1`-`1`、`2`-`2`、`3`-`3`、`6`-`6` が正しく通じていて、長さは20 m だった。どう直す？",
+      "choices": [
+        "`1`-`3`、`2`-`6`、`3`-`1`、`6`-`2` と結ばれた線に替える",
+        "`4`-`4`、`5`-`5`、`7`-`7`、`8`-`8` も通じている線に替える",
+        "同じ結び方で、もっと短い線に替える",
+        "両方の口を `duplex half` にする"
+      ],
+      "answerIndex": 0,
+      "explanation": "調べた線はストレートケーブルです。同じ作りの口どうしでは、送る組と送る組が向き合ってしまいます。役割を入れ替えてくれる auto-MDIX がないので、クロスケーブルが要ります。100 Mb/s で使うのは `1`・`2`・`3`・`6` だけなので、残りの4本は関係ありません。20 m は100 m に収まっていて、半二重にしても組は入れ替わりません。"
+    },
+    {
+      "id": "basics-015",
+      "item": "cables",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`clear counters` を打ってしばらくしてから、`SW1` で次の2つを見た。どの口も、反対側の設定は見ていない。線の傷みを疑って、まず線を替えてみるべき口は？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces status\n\nPort         Name               Status       Vlan       Duplex  Speed Type\nGi1/0/1                         connected    1          a-full a-1000\nGi1/0/2                         connected    1          a-full a-1000\nGi1/0/3                         disabled     1            auto   auto\nGi1/0/4                         connected    1          a-full a-1000\nGi1/0/5                         connected    1          a-half  a-100\nSW1#show interfaces counters errors\n\nPort        Align-Err     FCS-Err    Xmit-Err     Rcv-Err  UnderSize\nGi1/0/1             0           0           0           0          0\nGi1/0/2             0          12           0          12          0\nGi1/0/3             0           0           0           0          0\nGi1/0/4             0           0           0           0          0\nGi1/0/5             0           0           0           0          0\n\nPort      Single-Col  Multi-Col   Late-Col  Excess-Col  Carri-Sen      Runts\nGi1/0/1            0          0          0           0          0          0\nGi1/0/2            0          0          0           0          0          0\nGi1/0/3            0          0          0           0          0          0\nGi1/0/4            0          0          0           0          0          0\nGi1/0/5           48          0         48           0          0          0",
+          "lang": "shell",
+          "caption": "右端の `Type` の中身と、`OutDiscards` の列は省いた",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/3\nshutdown",
+              "SW2": "interface g1/0/5\nspeed 100\nduplex full"
+            },
+            "before": [
+              [
+                "SW1",
+                "clear counters",
+                "> "
+              ],
+              [
+                "PC1",
+                "ping 192.168.1.100"
+              ],
+              [
+                "PC2",
+                "ping 192.168.1.100"
+              ]
+            ],
+            "ignore": [
+              "10/100/1000BaseTX",
+              "(?<=^.{68})\\s+(0|OutDiscards)$"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`Gi1/0/2`",
+        "`Gi1/0/5`",
+        "`Gi1/0/1`",
+        "`Gi1/0/3`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Gi1/0/2` の `a-full` は自動の相談が成り立った印なので、反対側も全二重です。それなのに `FCS-Err` だけが増えているので、線の傷みを疑います。`Gi1/0/5` は `a-half` で `Late-Col` が増えているので、反対側の設定との不一致を先に調べます。`Gi1/0/1` はどちらの数も0で、`Gi1/0/3` は設定で止めてあるので、どちらも線を替える理由がありません。",
+      "check": {
+        "kind": "which",
+        "topology": "floor",
+        "setup": {
+          "SW1": "interface g1/0/3\nshutdown",
+          "SW2": "interface g1/0/5\nspeed 100\nduplex full"
+        },
+        "before": [
+          [
+            "SW1",
+            "clear counters",
+            "> "
+          ],
+          [
+            "PC1",
+            "ping 192.168.1.100"
+          ],
+          [
+            "PC2",
+            "ping 192.168.1.100"
+          ]
+        ],
+        "checks": [
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/2",
+              "has": "Full-duplex, 1000Mb/s"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/2",
+              "has": " [1-9]\\d* CRC"
+            }
+          ],
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/5",
+              "has": "Full-duplex, 1000Mb/s"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/5",
+              "has": " [1-9]\\d* CRC"
+            }
+          ],
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/1",
+              "has": "Full-duplex, 1000Mb/s"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/1",
+              "has": " [1-9]\\d* CRC"
+            }
+          ],
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/3",
+              "has": "Full-duplex, 1000Mb/s"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/3",
+              "has": " [1-9]\\d* CRC"
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

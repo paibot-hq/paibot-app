@@ -1,0 +1,517 @@
+{
+  "hook": {
+    "title": "朝からネットが遅い。原因は、机の下の小さな箱だった",
+    "lead": [
+      "社員の1人が、電源タップ代わりに家から古い無線ルーターを持ってきて、机の下の差し込み口につなぎました。悪気はありません。ところが次の朝、同じ階の何人かが「つながらない」「妙に遅い」と言い始めます。",
+      "その箱も、頼まれていないのにアドレスを配り始めていたのです。配られたアドレスはふつうに見えますが、出口として教えられるのは、その箱自身です。わざとやる人がいれば、全員の通信をのぞくこともできます。スイッチに、だれの言葉を信じるかを教えましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "アドレスはもらえた。でも、出口が違う",
+      "paragraphs": [
+        "`PC1` のアドレスを見ると、`192.168.10.101` をもらえています。一見、何もおかしくありません。でも、ゲートウェイの行は `192.168.10.200` です。本当の出口は `192.168.10.1` のはずです。",
+        "パソコンは「だれかアドレスをください」と全員に呼びかけ、返事をくれた相手を疑わずに信じます。にせのサーバーが近くにいて先に答えれば、出口も、名前を調べるDNSサーバーも、その箱の言うとおりになります。"
+      ],
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ipconfig\n…\n   IPv4 アドレス . . . . . . . . . . . .: 192.168.10.101\n   サブネット マスク . . . . . . . . . .: 255.255.255.0\n   デフォルト ゲートウェイ . . . . . . .: 192.168.10.200",
+          "lang": "shell",
+          "caption": "エラーは何も出ていない",
+          "run": {
+            "topology": "floor",
+            "on": "PC1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "DHCP で、にせのサーバーに出口（ゲートウェイ）を自分だと教えられた。起きることは？",
+        "choices": [
+          "外へ出る荷物が、にせのサーバーを通る",
+          "アドレスが `169.254` で始まる番号になる",
+          "スイッチの口が自動で閉じる"
+        ],
+        "answer": "外へ出る荷物が、にせのサーバーを通る",
+        "why": "パソコンは、別のネットワークあての荷物を全部ゲートウェイに渡します。`169.254` は、だれからも返事がなかったときのしるしです。"
+      }
+    },
+    {
+      "heading": "返事をしてよい口を、1つだけ決める",
+      "paragraphs": [
+        "呼びかけるのはパソコン、返事をするのはサーバーです。だからスイッチが「サーバーの返事が入ってよいのは、本物がいる `g1/0/7` だけ」と決めておけば、ほかの口から来た返事は捨てられます。これが「DHCPスヌーピング」です。",
+        "本物のサーバーへ向かう口を `trust`（信頼する）にします。ほかの口は、何も書かなければ信頼されません。働かせる行は2つあり、全体を始める行と、見張るVLANの番号を書く行の、両方が要ります。",
+        "この練習では、`PC1` がにせの出口をもらっている所から始めて、本物に戻します。"
+      ],
+      "blocks": [
+        {
+          "code": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface g1/0/7\n ip dhcp snooping trust",
+          "lang": "conf",
+          "caption": "全体を始める、VLANを決める、信頼する口を決める"
+        }
+      ],
+      "demo": {
+        "id": "security/snooping:trust",
+        "spec": "にせのゲートウェイをもらった PC1 を見て、DHCPスヌーピングと信頼する口を設定し、もらい直すと本物に戻ることを確かめる。"
+      },
+      "quick": {
+        "q": "DHCPスヌーピングを始めた。信頼する口を1つも決めなかったら、新しくアドレスをもらおうとするパソコンは？",
+        "choices": [
+          "だれからももらえない",
+          "本物からだけもらえる",
+          "先に答えたほうからもらう"
+        ],
+        "answer": "だれからももらえない",
+        "why": "はじめは全部の口が「信頼しない」なので、本物のサーバーの返事まで捨てられます。",
+        "check": {
+          "kind": "which",
+          "topology": "floor",
+          "setup": {
+            "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10"
+          },
+          "checks": [
+            {
+              "on": "PC1",
+              "show": "ipconfig /renew",
+              "has": "エラーが発生しました"
+            },
+            {
+              "on": "PC1",
+              "show": "ipconfig /renew",
+              "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.1$"
+            },
+            {
+              "on": "PC1",
+              "show": "ipconfig /renew",
+              "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.200$"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "だれに何番を配ったか、控えが残る",
+      "paragraphs": [
+        "見張りを始めたスイッチは、配られたアドレスを控えておきます。この表は `show ip dhcp snooping binding` の中身から、3つの列を抜き出したものです。",
+        "「`g1/0/1` の先にいる、この MACアドレスの機器が、`192.168.10.21` を借りた」と読みます。これを「バインディング」の表といいます。載るのは、信頼しない口の先で、DHCP で借りた機器だけです。",
+        "控えは、次の見張りの元になります。だれがどのアドレスを名乗ってよいかが、ここに全部書いてあるからです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "MacAddress",
+              "IpAddress",
+              "Interface"
+            ],
+            [
+              "`52:54:00:00:01:10`",
+              "`192.168.10.21`",
+              "`GigabitEthernet1/0/1`"
+            ],
+            [
+              "`52:54:00:00:02:10`",
+              "`192.168.10.22`",
+              "`GigabitEthernet1/0/2`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この控えに載らないのは？",
+        "choices": [
+          "`g1/0/2` で DHCP のアドレスを借りたパソコン",
+          "手でアドレスを付けたプリンター"
+        ],
+        "answer": "手でアドレスを付けたプリンター",
+        "why": "控えは、DHCP のやりとりを横で見て作ります。やりとりをしない機器は、スイッチには分かりません。"
+      }
+    },
+    {
+      "heading": "「私がゲートウェイです」という、うその名乗り",
+      "paragraphs": [
+        "もう1つの手口があります。DHCP には手を出さず、線の上で「`192.168.10.1` は私です。MACアドレスはこれです」と、ARP の返事を勝手に流すやり方です。信じたパソコンは、出口あての荷物をその人に渡してしまいます。",
+        "ダイナミック ARP インスペクション（DAI）は、流れてきた ARP の名乗りを、さっきの控えと1つずつ照らします。控えにない組み合わせは、その場で捨てます。始める行は `ip arp inspection vlan 10` です。",
+        "ただし、ルーターやサーバーは手でアドレスを付けているので、控えに載っていません。つながる口を `ip arp inspection trust` にしておかないと、本物の出口まで捨てられます。この練習で、その失敗から先に見てみます。"
+      ],
+      "blocks": [
+        {
+          "code": "ip arp inspection vlan 10\ninterface range g1/0/7 - 8\n ip arp inspection trust",
+          "lang": "conf",
+          "caption": "`g1/0/7` はサーバー、`g1/0/8` はルーター"
+        }
+      ],
+      "demo": {
+        "id": "security/snooping:arp",
+        "spec": "控えができた状態で DAI を始め、ルーターに届かなくなることを見てから、ルーターとサーバーの口を信頼して直す。"
+      },
+      "quick": {
+        "q": "DAI を始めたら、全員がルーターに届かなくなった。忘れているのは？",
+        "choices": [
+          "ルーターの口を `ip arp inspection trust` にすること",
+          "パソコンの口を `ip arp inspection trust` にすること",
+          "`ip dhcp snooping trust` を全部の口に付けること"
+        ],
+        "answer": "ルーターの口を `ip arp inspection trust` にすること",
+        "why": "ルーターは DHCP で借りていないので控えになく、その ARP が捨てられています。パソコンの口を信頼すると、うその名乗りまで通ってしまいます。",
+        "check": {
+          "kind": "try",
+          "topology": "floor",
+          "setup": {
+            "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust\nip arp inspection vlan 10"
+          },
+          "before": [
+            [
+              "PC1",
+              "ipconfig /renew"
+            ],
+            [
+              "PC2",
+              "ipconfig /renew"
+            ]
+          ],
+          "on": "SW1",
+          "commands": [
+            "interface g1/0/8\nip arp inspection trust",
+            "interface range g1/0/1 - 2\nip arp inspection trust",
+            "interface range g1/0/1 - 8\nip dhcp snooping trust"
+          ],
+          "check": {
+            "ping": [
+              "PC1",
+              "192.168.10.1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "heading": "手で番号を付けたプリンターが、急に消えた",
+      "paragraphs": [
+        "DAI を入れた次の日、「印刷できない」と声が上がります。プリンターは `192.168.10.5` を手で付けて、`g1/0/6` につながっています。`PC1` からは、もう届きません。",
+        "数を見ると、捨てられた ARP が増えています。`DHCP Drops` は「控えに合わないので捨てた」数です。スイッチのログには、どの口の、どの MACアドレスとIPアドレスの組を捨てたかが残ります。",
+        "直し方は、1台ずつ「この組は正しい」と書いて教えることです。鍵のかかった部屋にあって、だれも差し替えられない口なら、信頼する口にしてもかまいません。"
+      ],
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ping -n 1 192.168.10.5\n…\n192.168.10.21 からの応答: 宛先ホストに到達できません。\n…\nSW1#show ip arp inspection vlan 10 | begin Forwarded\n Vlan      Forwarded        Dropped     DHCP Drops      ACL Drops\n ----      ---------        -------     ----------      ---------\n   10              0              1              1              0\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "printer",
+            "setup": {
+              "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust\nip arp inspection vlan 10\ninterface range g1/0/7 - 8\nip arp inspection trust"
+            },
+            "on": "PC1",
+            "before": [
+              [
+                "PC1",
+                "ipconfig /renew"
+              ],
+              [
+                "PC2",
+                "ipconfig /renew"
+              ]
+            ],
+            "ignore": [
+              "^ +10 .*$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "DAI で、手で番号を付けた機器だけが届かない。その理由は？",
+        "choices": [
+          "バインディングの控えに載っていないから",
+          "MACアドレスを持っていないから",
+          "VLANの外にいるから"
+        ],
+        "answer": "バインディングの控えに載っていないから",
+        "why": "DHCP で借りていない機器は控えに入らないので、正しい名乗りでも、うそと区別できません。"
+      }
+    },
+    {
+      "heading": "IPv6 には、IPv6 の見張り",
+      "paragraphs": [
+        "IPv6 のパソコンは、ルーターが流す「ルーター広告（RA）」を聞いて、出口を決めます。ここでも、だれかが「私がルーターです」と流せば、出口が乗っ取られます。IPv4 しか使っていないつもりの会社でも、パソコンの IPv6 はたいてい動いています。",
+        "RAガードは、ルーター広告を受け付けてよい口を決める見張りです。パソコンの口に「この先にいるのは `host` だ」と書いておけば、そこから来たルーター広告は捨てられます。ルーターへ向かう口には付けないか、`router` と書いた別の決まりを付けます。"
+      ],
+      "blocks": [
+        {
+          "code": "ipv6 nd raguard policy HOSTS\n device-role host\ninterface range g1/0/1 - 6\n ipv6 nd raguard attach-policy HOSTS",
+          "lang": "conf",
+          "caption": "決まりを作り、パソコンの口に付ける"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`device-role host` の決まりを付けるのは、どの口？",
+        "choices": [
+          "パソコンがつながる口",
+          "本物のルーターへ向かう口",
+          "全部の口"
+        ],
+        "answer": "パソコンがつながる口",
+        "why": "`host` の口に来たルーター広告は捨てられます。本物のルーターの口に付けると、正しい広告まで届かなくなります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "DHCPスヌーピングの決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「返事をしてよい口」は、正確には信頼ポート（trusted）といいます。信頼しないポート（untrusted）に、DHCPサーバーが出すはずのメッセージ（Offer・Ack・Nak など）が入ってくると、スイッチはそれを捨てます。はじめは、機能そのものが無効で、始めたときは全部のポートが信頼されません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "命令",
+              "働き",
+              "既定"
+            ],
+            [
+              "`ip dhcp snooping`",
+              "全体で始める",
+              "無効"
+            ],
+            [
+              "`ip dhcp snooping vlan 10`",
+              "見張るVLAN",
+              "なし"
+            ],
+            [
+              "`ip dhcp snooping trust`",
+              "この口を信頼する",
+              "信頼しない"
+            ],
+            [
+              "`ip dhcp snooping limit rate 15`",
+              "1秒に受け取る DHCP の数の上限",
+              "上限なし"
+            ]
+          ]
+        },
+        {
+          "code": "SW1#show ip dhcp snooping\nSwitch DHCP snooping is enabled\n…\nDHCP snooping is operational on following VLANs:\n10\n…\nInterface                  Trusted    Allow option    Rate limit (pps)\n-----------------------    -------    ------------    ----------------\nGigabitEthernet1/0/7       yes        yes             unlimited\n…",
+          "lang": "shell",
+          "caption": "始まっているか、どのVLANか、信頼する口はどれか",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust"
+            }
+          }
+        }
+      ],
+      "after": [
+        "スイッチが何台も続くときは、サーバーのいる方向の口（上のスイッチへ向かうアップリンク）を、それぞれのスイッチで信頼します。パソコンやだれでも触れる口は信頼しません。",
+        "取り違えやすい点：`ip dhcp snooping vlan 10` だけを書いて、`ip dhcp snooping` を忘れると、何も見張りません。設定には行があるので、気づきにくい抜けです。`show ip dhcp snooping` の1行めで確かめます。",
+        "スイッチは、パソコンの呼びかけに「どのスイッチのどの口から来たか」というメモ（オプション82）を足します。このメモが付いた荷物を、DHCP を中継する IOS のルーターや、先のスイッチの信頼しない口が、受け取らずに捨てることがあります。正しく設定したのにもらえないときは、`no ip dhcp snooping information option` でメモを足さないようにして試します。"
+      ]
+    },
+    {
+      "heading": "DAI が照らし合わせるもの",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名乗りを控えと照らす」は、正確には、信頼しないポートに入った ARP の、送信元の IPアドレスと MACアドレスの組を、VLANとポートも含めてバインディングの表と比べることです。だから DAI を控えに頼って使うなら、DHCPスヌーピングを同じVLANで先に働かせておきます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "DHCPスヌーピング",
+              "DAI"
+            ],
+            [
+              "見るもの",
+              "DHCP の返事",
+              "ARP の名乗り"
+            ],
+            [
+              "信頼する口の命令",
+              "`ip dhcp snooping trust`",
+              "`ip arp inspection trust`"
+            ],
+            [
+              "信頼する相手",
+              "DHCPサーバーの方向",
+              "手で番号を付けたルーター、サーバー、ほかのスイッチの方向"
+            ],
+            [
+              "1秒の上限の既定",
+              "なし",
+              "信頼しない口は15個"
+            ]
+          ]
+        },
+        {
+          "code": "arp access-list PRINTER\n permit ip host 192.168.10.5 mac host 5254.0000.0710\nip arp inspection filter PRINTER vlan 10",
+          "lang": "conf",
+          "caption": "手で番号を付けた1台を、組で許す書き方（練習用の環境では打てない）"
+        }
+      ],
+      "after": [
+        "ARPアクセスリストは、控えより先に見られます。1台だけを正しく許せるので、口を丸ごと信頼するより安全です。",
+        "取り違えやすい点：信頼する口は2種類あり、片方がもう片方を兼ねることはありません。サーバーの口には、たいてい両方を書きます。",
+        "取り違えやすい点：DHCPスヌーピングを始める前にアドレスを借りていたパソコンは、まだ控えにありません。全員が借り直して控えがそろってから DAI を始めないと、正しい人まで止まります。控えは、そのままではスイッチの再起動で消えます。残すには、保存先を決めておきます。"
+      ]
+    },
+    {
+      "heading": "数の上限と、ストーム制御",
+      "fold": null,
+      "paragraphs": [
+        "さっきの見張りは、中身がうそかどうかを見るものでした。もう1つ、正確には「量」を見る守りがあります。呼びかけを短い時間に大量に送り、サーバーの番号を使い切らせたり、部屋全体を埋めたりする攻撃や故障への備えです。"
+      ],
+      "blocks": [
+        {
+          "code": "interface g1/0/1\n ip dhcp snooping limit rate 15\n storm-control broadcast level 5 3\n storm-control action shutdown",
+          "lang": "conf",
+          "caption": "DHCP は1秒に15個まで。ブロードキャストは口の速さの5%まで"
+        },
+        {
+          "code": "SW1#show storm-control\nKey: U - Unicast, B - Broadcast, M - Multicast\nInterface  Filter State   Upper        Lower        Current      Action     Type\n---------  -------------  -----------  -----------  ----------   ---------  ----\nGi1/0/1    Forwarding           5.00%        3.00%       0.00%   Shutdown   B",
+          "lang": "shell",
+          "caption": "`Upper` で止め始め、`Lower` を下回ると戻す。`Current` が今の量",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/1\nstorm-control broadcast level 5 3\nstorm-control action shutdown"
+            }
+          }
+        },
+        {
+          "table": [
+            [
+              "守り",
+              "超えたとき"
+            ],
+            [
+              "`ip dhcp snooping limit rate`",
+              "口が `err-disabled` になる"
+            ],
+            [
+              "DAI の上限（15個）",
+              "口が `err-disabled` になる"
+            ],
+            [
+              "`storm-control … level`",
+              "超えた分を捨てる（何も書かないとき）"
+            ],
+            [
+              "`storm-control action shutdown`",
+              "口が `err-disabled` になる"
+            ],
+            [
+              "`storm-control action trap`",
+              "監視の仕組みに知らせる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ストーム制御は、1秒ごとに、ブロードキャスト・マルチキャスト・ユニキャストの量を別々に数えます。`level 5 3` は、5%を超えたら止め始め、3%を下回ったら元に戻す、という2つの数です。2つめを省くと、1つめと同じになります。",
+        "`err-disabled` になった口は、`shutdown` と `no shutdown` で人が戻すか、`errdisable recovery cause storm-control` のように原因ごとに自動の復帰を許しておきます。",
+        "取り違えやすい点：上限をスイッチどうしをつなぐ口に付けると、その先にいる全員の分が足し算されます。機器が1台だけの口に付けるのが基本で、スイッチどうしの口にも付けるなら、全員の分を見込んで大きくします。"
+      ]
+    },
+    {
+      "heading": "RAガードと、IPv6 のほかの見張り",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「この先にいるのは `host` だ」は、正確には、RAガードのポリシーの `device-role` です。`host` のポートでは、ルーター広告と、出口の変更を知らせるリダイレクトのメッセージがすべて捨てられます。`device-role` を書かなければ `host` です。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show ipv6 nd raguard policy HOSTS\nRA guard policy HOSTS configuration:\n  device-role host\nPolicy HOSTS is applied on the following targets:\nTarget               Type  Policy               Feature        Target range\nGi1/0/1              PORT  HOSTS                RA guard       vlan all\nGi1/0/2              PORT  HOSTS                RA guard       vlan all",
+          "lang": "shell",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "ipv6 nd raguard policy HOSTS\ndevice-role host\ninterface range g1/0/1 - 2\nipv6 nd raguard attach-policy HOSTS"
+            }
+          }
+        },
+        {
+          "table": [
+            [
+              "IPv4 の見張り",
+              "IPv6 で近いもの"
+            ],
+            [
+              "DHCPスヌーピング",
+              "DHCPv6ガード"
+            ],
+            [
+              "DAI",
+              "ND インスペクション"
+            ],
+            [
+              "（なし）",
+              "RAガード"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ルーターへ向かう口には、`device-role router` のポリシーを別に作って付けます。",
+        "取り違えやすい点：DHCPスヌーピングと DAI は IPv4 だけの見張りです。IPv6 の広告は素通りするので、両方を入れて初めて出口が守られます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "どの口を、何として信頼するか",
+      "prompt": "スイッチの `g1/0/1` から `g1/0/20` はパソコン、`g1/0/24` は上のスイッチへ向かう口。DHCPサーバーもルーターも、上のスイッチの先にある。DHCPスヌーピングと DAI を両方使う。",
+      "steps": [
+        "DHCP の返事は、上のスイッチの方向から来ます。`g1/0/24` に `ip dhcp snooping trust` を付けます。",
+        "ルーターは手で番号を付けていて、その ARP も同じ口から来ます。`g1/0/24` に `ip arp inspection trust` も付けます。",
+        "パソコンの20個の口には、どちらも付けません。はじめから信頼されないので、書く行はありません。"
+      ],
+      "answer": "`g1/0/24` だけに、2つの `trust` を両方付ける"
+    },
+    {
+      "title": "始めたのに、にせの出口がまだ配られる",
+      "prompt": "`SW1` に `ip dhcp snooping vlan 10` と、サーバーの口の `trust` を書いた。それでも `PC1` の出口は `192.168.10.200` のまま。",
+      "steps": [
+        "`show ip dhcp snooping` の1行めを見ると `disabled` です。",
+        "VLANの行はあっても、全体を始める `ip dhcp snooping` がありません。",
+        "1行足したあと、`PC1` で `ipconfig /renew` を打ってもらい直します。すでにもらったアドレスは、もらい直すまで変わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show ip dhcp snooping\nSwitch DHCP snooping is disabled\n…\nSW1#show running-config | include snooping\nip dhcp snooping vlan 10\n ip dhcp snooping trust",
+          "lang": "shell",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "ip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust"
+            }
+          }
+        }
+      ],
+      "answer": "`ip dhcp snooping` を足し、パソコンでもらい直す",
+      "check": {
+        "kind": "holds",
+        "topology": "floor",
+        "setup": {
+          "SW1": "ip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust"
+        },
+        "check": {
+          "on": "PC1",
+          "show": "ipconfig /renew",
+          "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.200$"
+        }
+      }
+    }
+  ],
+  "summary": [
+    "DHCPスヌーピングは、サーバーの返事を信頼した口からしか通さない。全体の行、VLANの行、サーバーの方向の `trust` の3つがそろって働く。",
+    "だれに何番を配ったかの控えを元に、DAI がうその ARP を捨てる。手で番号を付けたルーターやサーバーの口は `ip arp inspection trust` にする。",
+    "IPv6 のにせのルーター広告は RAガードで捨てる。量の多すぎる通信は、数の上限とストーム制御で止める。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

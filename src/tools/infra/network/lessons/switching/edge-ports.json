@@ -1,0 +1,425 @@
+{
+  "hook": {
+    "title": "壁の差し込み口は1つ。電話もパソコンもつなぎたい",
+    "lead": [
+      "新しい事務所の机には、壁の差し込み口が1つずつしかありません。そこに電話機とパソコンの両方をつなぎます。天井には無線のアクセスポイント、奥の部屋には仮想マシンが10台動くサーバーもあります。",
+      "どれもスイッチの口（インターフェイス）に線を1本挿すだけです。けれど、口に書く設定は機器ごとに違います。まちがえると、電話だけ鳴らない、無線だけつながらない、という分かりにくい故障になります。機器ごとの「型」を1つずつ作っていきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "パソコンとプリンターは、4行の型で足りる",
+      "paragraphs": [
+        "パソコンもプリンターも、使うVLANは1つだけです。だから口は、1つのVLANに決めたアクセスポートにします。そこへ、つないだらすぐ使えるPortFastと、スイッチを持ち込まれたら止まるBPDUガードを足します。",
+        "プリンターは、みんなが同じアドレスで印刷するので、IPアドレスを固定しておくのがふつうです。口のVLANが、そのアドレスのネットワークと合っていないと、だれも印刷できません。別の口へ移すときは、VLANも一緒に移します。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/1\n switchport access vlan 10\n switchport mode access\n spanning-tree portfast\n spanning-tree bpduguard enable",
+          "lang": "conf",
+          "caption": "1つのVLANだけを使う機器の型"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`192.168.10.50` のプリンターを、VLAN 1のままの別の口に挿し替えた。社員のパソコンはVLAN 10にいる。印刷は？",
+        "choices": [
+          "できる。IPアドレスは変わっていない",
+          "できない。プリンターが別のVLANに入った",
+          "できる。ただし最初の1回だけ遅い"
+        ],
+        "answer": "できない。プリンターが別のVLANに入った",
+        "why": "VLANを決めるのは口です。IPアドレスが正しくても、VLANが違えば、パソコンからの問い合わせは届きません。",
+        "check": {
+          "kind": "which",
+          "topology": "floor",
+          "setup": {
+            "SW1": "interface g1/0/1\nswitchport mode access\nswitchport access vlan 10"
+          },
+          "checks": [
+            {
+              "tcp": [
+                "PC1",
+                "192.168.10.50",
+                9100
+              ]
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.10.50",
+                9100
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.50"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "電話機の口には、VLANを2つ書く",
+      "paragraphs": [
+        "机の電話機は、中に小さなスイッチを持っています。壁の口に電話機を挿し、パソコンは電話機のうしろに挿します。1本の線に、声とパソコンのデータの両方が流れます。",
+        "声が途切れると困るので、別のVLANに分けて、優先して運びたいところです。そこで `switchport voice vlan 30` を足します。この「音声VLAN」の番号は、スイッチが電話機に知らせます。電話機は、自分の声に `30` のタグを付けて送ります。",
+        "パソコンのデータはタグなしのまま届くので、`switchport access vlan 10` のほうに入ります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces g1/0/2 switchport | include Mode:|Access Mode|Voice\nAdministrative Mode: static access\nOperational Mode: static access\nAccess Mode VLAN: 10 (OFFICE)\nVoice VLAN: 30 (VOICE)",
+          "lang": "shell",
+          "caption": "2つのVLANが載っていても、モードはアクセスポートのまま",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/2\nswitchport mode access\nswitchport access vlan 10\nswitchport voice vlan 30\nspanning-tree portfast"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "switching/edge-ports:phone",
+        "spec": "電話機がつながった口を CDP で見つけ、データ用と音声用の2つの VLAN を設定して確かめる。"
+      },
+      "quick": {
+        "q": "`access vlan 10` と `voice vlan 30` の口に、電話機とパソコンがつながっている。パソコンのデータが入るのは？",
+        "choices": [
+          "VLAN 10",
+          "VLAN 30",
+          "VLAN 1"
+        ],
+        "answer": "VLAN 10",
+        "why": "パソコンはタグを付けないので、`access vlan` のVLANに入ります。`voice vlan` に入るのは、電話機がタグを付けた声だけです。"
+      }
+    },
+    {
+      "heading": "アクセスポイントは、データの出し方で型が変わる",
+      "paragraphs": [
+        "無線のアクセスポイント（AP）には、電波で受けたデータの出し方が2通りあります。1つは、全部を「コントローラー」という管理役の機器へまとめて送る方法です。スイッチから見れば、APとコントローラーの間のやりとりだけなので、口はAP用のVLANのアクセスポートで足ります。",
+        "もう1つは、APがその場で「社員の電波はVLAN 10、来客の電波はVLAN 50」と振り分ける方法です。いくつものVLANを1本の線に出すので、口はトランクにします。AP自身のアドレスのVLANは、ネイティブVLANに合わせるのが定番です。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/3\n switchport trunk native vlan 40\n switchport trunk allowed vlan 10,40,50\n switchport mode trunk\n spanning-tree portfast trunk",
+          "lang": "conf",
+          "caption": "APがその場で振り分けるときの型。AP自身はVLAN 40"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "APがその場で、電波の名前ごとに別のVLANへ流す。APをつなぐ口は？",
+        "choices": [
+          "アクセスポート",
+          "音声VLANを付けたアクセスポート",
+          "トランク"
+        ],
+        "answer": "トランク",
+        "why": "1本の線にいくつものVLANを流すので、タグを付けて区別できるトランクが要ります。"
+      }
+    },
+    {
+      "heading": "仮想化したサーバーは、1台でも中に大勢いる",
+      "paragraphs": [
+        "サーバー1台の中で、仮想マシンが10台動いていることがあります。サーバーの中には「仮想スイッチ」というソフトウェアのスイッチがあり、仮想マシンはそこにつながっています。営業用と開発用の仮想マシンが混ざっていれば、線にはいくつものVLANが流れます。",
+        "だから口はトランクにして、使うVLANだけを許可します。仮想スイッチの多くは、トランクの相談（DTP）に答えません。`switchport mode trunk` で固定し、`switchport nonegotiate` を足しておきます。",
+        "相手はスイッチではなくサーバーなので、待たせずに開いてかまいません。トランクなので、書くのは `spanning-tree portfast trunk` です。"
+      ],
+      "demo": {
+        "id": "switching/edge-ports:server",
+        "spec": "仮想化したサーバーの口をトランクに固定し、必要な VLAN だけを許可して、portfast trunk で Edge にする。"
+      },
+      "quick": {
+        "q": "サーバーへのトランクに `spanning-tree portfast` とだけ書いた。どうなる？",
+        "choices": [
+          "ふつうに効く",
+          "トランクがアクセスポートに変わる",
+          "トランクの間は効かない"
+        ],
+        "answer": "トランクの間は効かない",
+        "why": "`portfast` だけだと、アクセスポートとして動いているときにしか効きません。トランクでも効かせるには、後ろに `trunk` を付けます。",
+        "check": {
+          "kind": "which",
+          "topology": "floor",
+          "setup": {
+            "SW1": "interface g1/0/4\nswitchport mode trunk\nspanning-tree portfast"
+          },
+          "checks": [
+            {
+              "on": "SW1",
+              "show": "spanning-tree interface g1/0/4",
+              "has": "Edge"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces g1/0/4 switchport",
+              "has": "Operational Mode: static access"
+            },
+            [
+              {
+                "on": "SW1",
+                "show": "spanning-tree interface g1/0/4",
+                "not": "Edge"
+              },
+              {
+                "on": "SW1",
+                "show": "interfaces trunk",
+                "has": "^Gi1/0/4 .*trunking"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "heading": "線1本で、電気も送る",
+      "paragraphs": [
+        "天井のAPや机の電話機には、電源の線がありません。スイッチがLANの線で電気も送っているからです。このしくみを「PoE」（Power over Ethernet）といいます。スイッチは、相手が電気を求める機器かを確かめてから送るので、パソコンを挿してもこわれません。",
+        "`show power inline` で、口ごとの様子が見られます。`Oper` が `on` なら送っています。気をつけたいのは、いちばん上の合計です。スイッチが送れる電気には上限があり、`Remaining` が足りなくなると、あとから挿した機器は動きません。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show power inline | begin Module\nModule   Available     Used     Remaining\n          (Watts)     (Watts)    (Watts)\n------   ---------   --------   ---------\n1           240.0       32.5       207.5\nInterface Admin  Oper       Power   Device              Class Max\n                            (Watts)\n--------- ------ ---------- ------- ------------------- ----- ----\nGi1/0/1   auto   off        0.0     n/a                 n/a   30.0\nGi1/0/2   auto   on         7.0     IP Phone            2     30.0\nGi1/0/3   auto   on         25.5    AP                  4     30.0\n…",
+          "lang": "shell",
+          "caption": "`Gi1/0/1` はパソコンなので、つながっていても `off`",
+          "run": {
+            "topology": "floor"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`show power inline` の `Remaining` が `12.0`。`25.5` ワットを求めるAPを新しく挿すと？",
+        "choices": [
+          "ほかの口の電気を減らして、起動する",
+          "電気が送られず、APは起動しない",
+          "電波が弱くなるだけで、起動する"
+        ],
+        "answer": "電気が送られず、APは起動しない",
+        "why": "残りが足りないと、スイッチは新しい機器への給電を断ります。すでに動いている機器の電気を、勝手に減らすことはしません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "機器ごとの型",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「型」を、正確に1つの表にまとめます。迷ったら「この線には、いくつのVLANが流れるか」から考えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "つなぐ機器",
+              "口のモード",
+              "足す設定"
+            ],
+            [
+              "パソコン・プリンター",
+              "`access`",
+              "`portfast` と `bpduguard enable`"
+            ],
+            [
+              "電話機（うしろにパソコン）",
+              "`access`",
+              "`switchport voice vlan` と、上の2つ"
+            ],
+            [
+              "AP（コントローラーへまとめて送る）",
+              "`access`",
+              "AP用のVLANと、上の2つ"
+            ],
+            [
+              "AP（その場で振り分ける）",
+              "`trunk`",
+              "`native vlan` と `portfast trunk`"
+            ],
+            [
+              "仮想化したサーバー",
+              "`trunk`",
+              "`nonegotiate` と `portfast trunk`"
+            ]
+          ],
+          "caption": "`portfast` と `bpduguard` の前には `spanning-tree` が付く"
+        }
+      ],
+      "after": [
+        "どの型でも、`switchport trunk allowed vlan` には使うVLANだけを書きます。使わないVLANの全員あてのデータまで流れこむのを防げます。",
+        "取り違えやすい点：端の機器だからといって、いつもアクセスポートとは限りません。モードを決めるのは機器の種類ではなく、その線を流れるVLANの数です。"
+      ]
+    },
+    {
+      "heading": "音声VLAN",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2つのVLAN」は、正確には、アクセスポートに音声VLANを足した形です。電話機は、CDPやLLDPというスイッチとの知らせ合いで番号を受け取り、声に802.1Qのタグと、既定で `5` の優先度を付けます。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/2\n switchport access vlan 10\n switchport mode access\n switchport voice vlan 30\n spanning-tree portfast\n spanning-tree bpduguard enable",
+          "lang": "conf",
+          "caption": "電話機の口の型"
+        },
+        {
+          "code": "SW1#show vlan brief | include OFFICE|VOICE\n10   OFFICE                           active    Gi1/0/2\n30   VOICE                            active    Gi1/0/2",
+          "lang": "shell",
+          "caption": "音声VLANのある口は、`show vlan brief` の2つの行に出る",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/2\nswitchport mode access\nswitchport access vlan 10\nswitchport voice vlan 30\nspanning-tree portfast"
+            }
+          }
+        }
+      ],
+      "after": [
+        "この口でCDPを `no cdp enable` で止めると、CDPで番号を受け取る電話機は、音声VLANを教わる手段をなくします。安全のためにCDPを切るときも、電話機の口は残します。",
+        "音声VLANを付けると、PortFastも自動で有効になるスイッチがあります。それでも `spanning-tree portfast` を書いておけば、どのスイッチでも同じ動きになります。",
+        "取り違えやすい点：タグの付いたフレームが通っても、この口はトランクではありません。`show interfaces trunk` には出ず、流れるのは2つのVLANだけです。音声VLANは、トランクの口では使えません。"
+      ]
+    },
+    {
+      "heading": "端の機器へのトランク",
+      "fold": null,
+      "paragraphs": [
+        "さっきのAPとサーバーの口は、正確には、端末につながるトランク（エッジトランク）です。スイッチどうしのトランクとの違いは、`portfast trunk` を付けられることだけで、ネイティブVLANや許可の考え方は同じです。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/4\n switchport trunk allowed vlan 10,20\n switchport mode trunk\n switchport nonegotiate\n spanning-tree portfast trunk",
+          "lang": "conf",
+          "caption": "仮想化したサーバーの口の型"
+        },
+        {
+          "code": "SW1#show spanning-tree interface g1/0/4\n\nVlan                Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\nVLAN0010            Desg FWD 4         128.4    P2p Edge\nVLAN0020            Desg FWD 4         128.4    P2p Edge",
+          "lang": "shell",
+          "caption": "許可した2つのVLANだけで、どちらも `Edge`",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/4\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20\nswitchport nonegotiate\nspanning-tree portfast trunk"
+            }
+          }
+        }
+      ],
+      "after": [
+        "ネイティブVLANのデータは、タグなしで届きます。仮想スイッチの側でも、その番号のタグを付けない設定にそろえます。食い違うと、そのVLANの仮想マシンだけが届きません。",
+        "取り違えやすい点：サーバーの中の仮想スイッチがタグを扱わず、全部の仮想マシンが同じVLANにいるなら、アクセスポートのままで足ります。仮想化しているからトランク、ではなく、VLANがいくつあるかで決めます。"
+      ]
+    },
+    {
+      "heading": "PoEの規格と設定",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「LANの線で送る電気」には、正確には規格ごとの上限があります。スイッチの口が送り出せる、最大の値で比べます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "規格",
+              "よく使われる呼び名",
+              "口の上限"
+            ],
+            [
+              "IEEE 802.3af",
+              "PoE",
+              "15.4ワット"
+            ],
+            [
+              "IEEE 802.3at",
+              "PoE+",
+              "30ワット"
+            ],
+            [
+              "IEEE 802.3bt",
+              "タイプ3とタイプ4",
+              "60ワットと90ワット"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "`power inline`",
+              "動き"
+            ],
+            [
+              "`auto`",
+              "相手を確かめて、求められたら送る。はじめはこれ"
+            ],
+            [
+              "`static`",
+              "相手がいなくても、その口の分を先に取っておく"
+            ],
+            [
+              "`never`",
+              "確かめもせず、送らない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "機器は、必要な電気の大きさを「クラス」という番号で伝えます。`show power inline` の `Class` の列です。つながったあとに、CDPやLLDPで細かい値を話し合う機器もあります。",
+        "取り違えやすい点：電気の合計は、口の上限とは別に、スイッチ1台で決まっています。口ごとには足りていても、台数が増えると合計で足りなくなります。`auto` は早い者順なので、止められないAPの口は `static` で確保しておく方法があります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "机の口を、電話機つきに変える",
+      "prompt": "`g1/0/2` は、VLAN 10のアクセスポートとしてパソコンが使っていた。今日から電話機を挿し、パソコンは電話機のうしろにつなぐ。声はVLAN 30に入れたい。何を足せばよいか。",
+      "steps": [
+        "パソコンはこれからもタグなしで届くので、`switchport access vlan 10` はそのままです。",
+        "声のために `switchport voice vlan 30` を1行足します。モードは `access` のまま変えません。",
+        "`show interfaces g1/0/2 switchport` で、`Access Mode VLAN` が `10`、`Voice VLAN` が `30` になったことを確かめます。"
+      ],
+      "answer": "`interface g1/0/2` で `switchport voice vlan 30`",
+      "check": {
+        "kind": "holds",
+        "topology": "floor",
+        "setup": {
+          "SW1": "interface g1/0/2\nswitchport mode access\nswitchport access vlan 10\nswitchport voice vlan 30"
+        },
+        "check": {
+          "on": "SW1",
+          "show": "interfaces g1/0/2 switchport",
+          "has": "Access Mode VLAN: 10 .*[\\s\\S]*Voice VLAN: 30 "
+        }
+      }
+    },
+    {
+      "title": "新しいAPのランプがつかない",
+      "prompt": "天井のAPを `g1/0/3` につないだが、ランプがつかない。線は新しく、別の口では動いた。何が原因か。",
+      "steps": [
+        "ランプがつかないのは、電気が来ていないということです。`show power inline` で `Gi1/0/3` の行を見ます。",
+        "`Admin` が `never` です。この口は、PoEを使わない設定になっています。",
+        "合計の残りは十分あります。`interface g1/0/3` で `power inline auto` と打てば、APが起動します。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show power inline | include 240|Gi1/0/3\n1           240.0        7.0       233.0\nGi1/0/3   never  off        0.0     n/a                 n/a   30.0",
+          "lang": "shell",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/3\npower inline never"
+            }
+          }
+        }
+      ],
+      "answer": "`g1/0/3` のPoEが `never` で止めてあった。`power inline auto` に戻す"
+    }
+  ],
+  "summary": [
+    "線を流れるVLANが1つなら `access`、いくつもあるなら `trunk`。端の機器の口には、PortFastを付けてすぐ使えるようにする。",
+    "電話機の口は、アクセスポートに `switchport voice vlan` を足す。声はタグ付きで音声VLANへ、パソコンはタグなしで `access vlan` へ入る。",
+    "PoEは線で電気も送る。`show power inline` で、口ごとの `Oper` と、スイッチ全体の残りを見る。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

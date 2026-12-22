@@ -1,6 +1,7 @@
-"""Move Linux practice problems between their drafts and the banks (src/tools/infra/linux/data/<unit>.json).
+"""Move the practice problems of the Linux book (or, with --book network first, of the network book) between their drafts and the banks
+(src/tools/infra/<book>/data/<unit>.json).
 
-A draft is .infra-work/<unit>/<item>.json: {"problems": [five of {tier, question, blocks?, choices, answerIndex, explanation, check?}]}.
+A draft is .infra-work/<unit>/<item>.json (.infra-work/network/<unit>/<item>.json): {"problems": [five of {tier, question, blocks?, choices, answerIndex, explanation, check?}]}.
 
     python3 scripts/infra/bank.py put unit/item ...       write the drafts into the bank as set 1 (ids by the catalog's order), unpublished
     python3 scripts/infra/bank.py blind unit/item ...     print the problems as a solver sees them: no answers, explanations or checks
@@ -16,9 +17,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-BOOK = ROOT / 'src' / 'tools' / 'infra' / 'linux'
+NAME = sys.argv.pop(2) if sys.argv[1:2] == ['--book'] else 'linux'
+if sys.argv[1:2] == ['--book']:
+    sys.argv.pop(1)
+BOOK = ROOT / 'src' / 'tools' / 'infra' / NAME
+DRAFTS = ROOT / '.infra-work' / ('' if NAME == 'linux' else NAME)
 CATALOG = (BOOK / 'catalog.ts').read_text(encoding='utf-8')
-ITEMS = {m.group(1): re.findall(r"item\('([a-z-]+)'", m.group(2)) for m in re.finditer(r"\{ id: '([a-z-]+)', items: \[(.*?)\] \}", CATALOG, re.S)}
+ITEMS = {m.group(1): re.findall(r"item\('([a-z0-9-]+)'", m.group(2)) for m in re.finditer(r"\{ id: '([a-z-]+)', items: \[(.*?)\] \}", CATALOG, re.S)}
 FIELDS = ('id', 'item', 'setId', 'position', 'tier', 'published', 'reviewedAt', 'question', 'blocks', 'choices', 'answerIndex', 'explanation', 'check')
 
 
@@ -42,7 +47,7 @@ def main():
             path, bank = bank_of(unit)
             mine = sorted((p for p in bank['problems'] if p['item'] == item), key=lambda p: (p['setId'], p['position']))
             if command == 'put':
-                drafts = json.loads((ROOT / '.infra-work' / unit / f'{item}.json').read_text(encoding='utf-8'))['problems']
+                drafts = json.loads((DRAFTS / unit / f'{item}.json').read_text(encoding='utf-8'))['problems']
                 if len(drafts) != 5:
                     sys.exit(f'{key}: {len(drafts)} problems, not 5')
                 new = [{**d, 'id': f'{unit}-{number * 5 + n:03d}', 'item': item, 'setId': '1', 'position': n, 'published': False} for n, d in enumerate(drafts, 1)]

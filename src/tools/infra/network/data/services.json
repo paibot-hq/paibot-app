@@ -1,0 +1,790 @@
+{
+  "problems": [
+    {
+      "id": "services-001",
+      "item": "dhcp",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`192.168.7.0/24` を配るプールがある。`192.168.7.1` から `192.168.7.30` までは手で付ける機器に使うので、配らないようにしたい。`R1` の設定モードで打つのは？",
+      "choices": [
+        "`ip dhcp excluded-address 192.168.7.30`",
+        "`ip dhcp excluded-address 192.168.7.31 192.168.7.254`",
+        "`ip dhcp excluded-address 192.168.7.1 192.168.7.30`",
+        "`no ip dhcp excluded-address 192.168.7.1 192.168.7.30`"
+      ],
+      "answerIndex": 2,
+      "explanation": "除く範囲の、はじめとおわりを並べます。アドレスを1つだけ書くと、その1つしか除かれません。`.31` から `.254` を書くと、配りたいほうを全部除いてしまいます。頭に `no` を付けるのは、除く設定を取り消すときです。",
+      "check": {
+        "kind": "try",
+        "topology": "lan",
+        "setup": {
+          "R1": "ip dhcp pool LAN\nnetwork 192.168.7.0 255.255.255.0\ndefault-router 192.168.7.1"
+        },
+        "on": "R1",
+        "check": [
+          {
+            "on": "PC1",
+            "show": "ipconfig /renew",
+            "has": "IPv4 アドレス.*192\\.168\\.7\\.31$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-002",
+      "item": "dhcp",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "朝から1台だけつながらない `PC1` で、次のように出た。この表示から分かることは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>ipconfig\n…\n   自動構成 IPv4 アドレス. . . . . . . .: 169.254.21.101\n   サブネット マスク . . . . . . . . . .: 255.255.0.0\n   デフォルト ゲートウェイ . . . . . . .:",
+          "lang": "shell",
+          "run": {
+            "topology": "lan",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "DHCPサーバーが、このアドレスを `PC1` に貸した",
+        "DHCPサーバーから返事がなく、`PC1` が自分で番号を付けた",
+        "アドレスは正しくもらえたが、DNSサーバーが止まっている",
+        "ゲートウェイが `169.254.0.0` のネットワークへ引っ越した"
+      ],
+      "answerIndex": 1,
+      "explanation": "`169.254` で始まるアドレスは、DHCPサーバーの返事がもらえなかったときに、パソコンが自分で付けるものです。サーバーが貸した番号なら、プールの範囲の番号になります。DNSの不調なら、アドレスとゲートウェイは出ているはずです。"
+    },
+    {
+      "id": "services-003",
+      "item": "dhcp",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`PC1` は `R1` からアドレス `192.168.7.21` をもらい、`192.168.7.1` への `ping` は通る。しかし、`R1` の先にある `10.9.9.2` には届かない。`R1` と `10.9.9.2` の間は正しく動いていて、`R1` の設定は次のとおり。プール `LAN` に足して、`PC1` でもらい直すと直る行は？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | section dhcp\nip dhcp excluded-address 192.168.7.1 192.168.7.20\nip dhcp pool LAN\n network 192.168.7.0 255.255.255.0",
+          "lang": "shell",
+          "run": {
+            "topology": "lan",
+            "setup": {
+              "R1": "ip dhcp excluded-address 192.168.7.1 192.168.7.20\nip dhcp pool LAN\nnetwork 192.168.7.0 255.255.255.0"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`default-router 192.168.7.1`",
+        "`default-router 192.168.7.254`",
+        "`dns-server 10.9.9.2`",
+        "`network 10.9.9.0 255.255.255.252`"
+      ],
+      "answerIndex": 0,
+      "explanation": "プールにゲートウェイを伝える行がないので、`PC1` は外への出口を知りません。伝えるのは、`PC1` と同じネットワークにいる `R1` のアドレスです。`192.168.7.254` は `R1` のアドレスではないので、荷物を渡しても外へ運んでもらえません。`dns-server` は名前を引く相手、`network` を書きかえると `192.168.7.0/24` を配れなくなります。",
+      "check": {
+        "kind": "try",
+        "topology": "lan",
+        "setup": {
+          "R1": "ip dhcp excluded-address 192.168.7.1 192.168.7.20\nip dhcp pool LAN\nnetwork 192.168.7.0 255.255.255.0"
+        },
+        "on": "R1",
+        "commands": [
+          "ip dhcp pool LAN\ndefault-router 192.168.7.1",
+          "ip dhcp pool LAN\ndefault-router 192.168.7.254",
+          "ip dhcp pool LAN\ndns-server 10.9.9.2",
+          "ip dhcp pool LAN\nnetwork 10.9.9.0 255.255.255.252"
+        ],
+        "check": [
+          {
+            "on": "PC1",
+            "show": "ipconfig /renew ; ping 10.9.9.2",
+            "has": "10\\.9\\.9\\.2 からの応答: バイト数"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-004",
+      "item": "dhcp",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`PC1` は `R1` の `g0/0/1`（`172.16.40.1`）につながり、DHCPサーバーは `R1` の `g0/0/0` の先にいる `10.1.0.2`。サーバーの設定と、行き帰りの道は正しい。`PC1` がアドレスをもらえるようにする `R1` の設定は？",
+      "choices": [
+        "`g0/0/0` で `ip helper-address 10.1.0.2`",
+        "`g0/0/1` で `ip helper-address 172.16.40.1`",
+        "`g0/0/0` で `ip helper-address 172.16.40.1`",
+        "`g0/0/1` で `ip helper-address 10.1.0.2`"
+      ],
+      "answerIndex": 3,
+      "explanation": "呼びかけを受け取る `PC1` 側の口に、サーバーのアドレスを書きます。`g0/0/0` には `PC1` の呼びかけが入ってこないので、そこに書いても取りつげません。`172.16.40.1` は `R1` 自身のアドレスで、サーバーではありません。",
+      "check": {
+        "kind": "try",
+        "topology": "floor",
+        "on": "R1",
+        "commands": [
+          "interface g0/0/0\nip helper-address 10.1.0.2",
+          "interface g0/0/1\nip helper-address 172.16.40.1",
+          "interface g0/0/0\nip helper-address 172.16.40.1",
+          "interface g0/0/1\nip helper-address 10.1.0.2"
+        ],
+        "check": {
+          "on": "PC1",
+          "show": "ipconfig",
+          "has": "172\\.16\\.40\\.11"
+        }
+      }
+    },
+    {
+      "id": "services-005",
+      "item": "dhcp",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "支店の `R1`（`g0/0/1` が `192.168.20.1`、`g0/0/0` が `10.0.12.1`）は、パソコンの呼びかけを本社の `R2`（`10.0.12.2`）へ正しく取りついでいる。それでも支店のパソコンはアドレスをもらえない。`R2` は次のとおり。`R2` で打つと直るのは？",
+      "blocks": [
+        {
+          "code": "R2#show running-config | section dhcp\nip dhcp excluded-address 192.168.20.1 192.168.20.20\nip dhcp pool BRANCH\n network 192.168.20.0 255.255.255.0\n default-router 192.168.20.1\nR2#show ip route | include ^[CS][* ]\nC        10.0.12.0/30 is directly connected, GigabitEthernet0/0/0\nC        192.168.10.0/24 is directly connected, GigabitEthernet0/0/1",
+          "lang": "shell",
+          "run": {
+            "topology": "branch",
+            "setup": {
+              "R1": "interface g0/0/1\nip helper-address 10.0.12.2",
+              "R2": "no ip route 192.168.20.0 255.255.255.0 10.0.12.1\nip dhcp excluded-address 192.168.20.1 192.168.20.20\nip dhcp pool BRANCH\nnetwork 192.168.20.0 255.255.255.0\ndefault-router 192.168.20.1"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`ip dhcp pool BRANCH` の中で `default-router 10.0.12.1`",
+        "`interface g0/0/0` の中で `ip helper-address 10.0.12.1`",
+        "`ip route 192.168.20.0 255.255.255.0 10.0.12.1`",
+        "`no ip dhcp excluded-address 192.168.20.1 192.168.20.20`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`R2` は、返事を `R1` の `192.168.20.1` へ送ります。表には `192.168.20.0/24` もデフォルトルートもないので、返事が捨てられています。プールは支店のネットワークと合っていて、除いたあとも番号は残っています。取りつぎは支店側の `R1` の役目で、もうできています。",
+      "check": {
+        "kind": "try",
+        "topology": "branch",
+        "setup": {
+          "R1": "interface g0/0/1\nip helper-address 10.0.12.2",
+          "R2": "no ip route 192.168.20.0 255.255.255.0 10.0.12.1\nip dhcp excluded-address 192.168.20.1 192.168.20.20\nip dhcp pool BRANCH\nnetwork 192.168.20.0 255.255.255.0\ndefault-router 192.168.20.1"
+        },
+        "on": "R2",
+        "commands": [
+          "ip dhcp pool BRANCH\ndefault-router 10.0.12.1",
+          "interface g0/0/0\nip helper-address 10.0.12.1",
+          "ip route 192.168.20.0 255.255.255.0 10.0.12.1",
+          "no ip dhcp excluded-address 192.168.20.1 192.168.20.20"
+        ],
+        "check": {
+          "on": "PC1",
+          "show": "ipconfig",
+          "has": "192\\.168\\.20\\.\\d"
+        }
+      }
+    },
+    {
+      "id": "services-006",
+      "item": "dns",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "会社のサイト `www.example.com` を、外の業者のサーバーへ移す。業者の説明は「向け先は `host77.example.net` です。アドレスは予告なく変わるので、番号は登録しないでください」。`www.example.com` に登録するレコードは？",
+      "choices": [
+        "A",
+        "PTR",
+        "CNAME",
+        "MX"
+      ],
+      "answerIndex": 2,
+      "explanation": "「本当の名前はあちら」と名前で指すのが CNAME です。番号が変わっても、業者が `host77.example.net` の A を直すだけで済みます。A は番号を書く札なので、変わるたびに開かなくなります。PTR は番号から名前を引く札、MX はメールの届け先です。"
+    },
+    {
+      "id": "services-007",
+      "item": "dns",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`PC1` から `cart.example.lan` が開かない。次の画面から分かることは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup cart.example.lan\nサーバー:  dns1.example.lan\nAddress:  192.168.20.53\n\n*** dns1.example.lan が cart.example.lan を見つけられません: Non-existent domain",
+          "lang": "shell",
+          "run": {
+            "topology": "store",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "DNSサーバーは答えていて、この名前の登録がないと言っている",
+        "`PC1` が、存在しないDNSサーバーに聞いている",
+        "途中のアクセスリストが、DNS の荷物を止めている",
+        "`cart.example.lan` のサーバーの、電源が切れている"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Non-existent domain` は、サーバーからの「その名前はない」という返事です。聞く相手がまちがっていたり、途中で止められていたりすると、返事がないので時間切れになります。電源が切れていても、登録があればアドレスは返ってきます。",
+      "check": {
+        "kind": "which",
+        "topology": "store",
+        "checks": [
+          [
+            {
+              "on": "PC1",
+              "show": "nslookup cart.example.lan",
+              "has": "Non-existent domain"
+            },
+            {
+              "on": "PC1",
+              "show": "nslookup www.example.lan",
+              "has": "Address: +192\\.168\\.20\\.81"
+            }
+          ],
+          {
+            "on": "PC1",
+            "show": "nslookup www.example.lan",
+            "has": "timed out"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.20.53"
+            ],
+            "ok": false
+          },
+          {
+            "on": "PC1",
+            "show": "nslookup cart.example.lan",
+            "has": "名前: +cart"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-008",
+      "item": "dns",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "アドレスを手で付けている `PC1` は、番号ならどこへでも届くが、名前では届かない。次の表示を見て、正しいDNSサーバーは `192.168.20.53` だと分かった。`PC1` で、これからずっと名前が使えるようにする命令は？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup www.example.lan\n…\nサーバー:  UnKnown\nAddress:  192.168.20.35\n…\n*** UnKnown への要求がタイムアウトしました\nC:\\Users\\student>ipconfig /all\n…\n   IPv4 アドレス . . . . . . . . . . . .: 192.168.20.10\n   サブネット マスク . . . . . . . . . .: 255.255.255.0\n   デフォルト ゲートウェイ . . . . . . .: 192.168.20.1\n   DNS サーバー. . . . . . . . . . . . . .: 192.168.20.35",
+          "lang": "shell",
+          "run": {
+            "topology": "store-old",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "`nslookup www.example.lan 192.168.20.53`",
+        "`ipconfig /flushdns`",
+        "`netsh interface ip set address \"イーサネット\" static 192.168.20.53 255.255.255.0 192.168.20.1`",
+        "`netsh interface ip set dns \"イーサネット\" static 192.168.20.53`"
+      ],
+      "answerIndex": 3,
+      "explanation": "聞く相手の設定を `set dns` で直します。`nslookup` の後ろにサーバーを書くと答えは返りますが、その1回だけで、設定は変わりません。`/flushdns` は覚えた答えを消すだけです。`set address` は `PC1` 自身のアドレスを変える命令で、DNSサーバーと同じ番号になってぶつかります。",
+      "check": {
+        "kind": "try",
+        "topology": "store-old",
+        "on": "PC1",
+        "mode": "exec",
+        "check": {
+          "on": "PC1",
+          "show": "ping www.example.lan",
+          "has": "192\\.168\\.20\\.81 からの応答: バイト数"
+        }
+      }
+    },
+    {
+      "id": "services-009",
+      "item": "dns",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "社内サイトは名前で開くのに、`example.lan` あてのメールだけがどこからも届かない。次の画面を見て、DNSサーバーに足すレコードは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup -type=mx example.lan\n…\nexample.lan MX preference = 10, mail exchanger = mx1.example.lan\nC:\\Users\\student>nslookup mx1.example.lan\n…\n*** dns1.example.lan が mx1.example.lan を見つけられません: Non-existent domain",
+          "lang": "shell",
+          "run": {
+            "topology": "store",
+            "on": "PC1",
+            "ignore": [
+              "[ \\t]+MX"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`example.lan` の MX",
+        "`mx1.example.lan` の A",
+        "`example.lan` の CNAME",
+        "`mx1.example.lan` の NS"
+      ],
+      "answerIndex": 1,
+      "explanation": "MX はもうあり、届け先は `mx1.example.lan` だと答えています。ところが、その名前の番号が引けないので、メールを送る側は接続先が分かりません。`mx1` の A を足せば直ります。`example.lan` には MX があるので、CNAME は一緒に付けられません。NS は、範囲を受け持つDNSサーバーを示す札です。",
+      "check": {
+        "kind": "which",
+        "topology": "store",
+        "checks": [
+          {
+            "on": "PC1",
+            "show": "nslookup -type=mx example.lan",
+            "not": "mail exchanger"
+          },
+          [
+            {
+              "on": "PC1",
+              "show": "nslookup -type=mx example.lan",
+              "has": "mail exchanger = mx1"
+            },
+            {
+              "on": "PC1",
+              "show": "nslookup mx1.example.lan",
+              "has": "Non-existent domain"
+            }
+          ],
+          {
+            "on": "PC1",
+            "show": "nslookup -type=cname example.lan",
+            "has": "canonical name"
+          },
+          {
+            "on": "PC1",
+            "show": "nslookup -type=ns example.lan",
+            "not": "nameserver = dns1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-010",
+      "item": "dns",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Webサーバーを `192.168.20.80` から `192.168.20.81` へ引っ越した。`http://192.168.20.81` と `http://www.example.lan` は開くが、同じサーバーの `http://intra.example.lan` は、どのパソコンからも開かない。DNSサーバーは1台だけで、中身は次のとおり。直すのは？",
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>nslookup www.example.lan\n…\n名前:    sv3.example.lan\nAddress:  192.168.20.81\nAliases:  www.example.lan\nC:\\Users\\student>nslookup intra.example.lan\n…\n名前:    intra.example.lan\nAddress:  192.168.20.80",
+          "lang": "shell",
+          "run": {
+            "topology": "store",
+            "on": "PC1"
+          }
+        }
+      ],
+      "choices": [
+        "`sv3.example.lan` の A を `192.168.20.80` に直す",
+        "各パソコンで `ipconfig /flushdns` を打つ",
+        "`www.example.lan` の CNAME を `intra.example.lan` に向ける",
+        "`intra.example.lan` の A を `192.168.20.81` に直す"
+      ],
+      "answerIndex": 3,
+      "explanation": "`intra` は別名ではなく、自分の A を持っています。引っ越しのときに `sv3` の A だけが直され、`intra` には古い番号が残りました。`nslookup` はサーバーに直接聞いているので、パソコンが覚えた答えを消しても変わりません。`sv3` を戻したり、`www` を `intra` に向けたりすると、開いている `www` まで開かなくなります。",
+      "check": {
+        "kind": "which",
+        "topology": "store",
+        "checks": [
+          {
+            "tcp": [
+              "PC1",
+              "192.168.20.80",
+              80
+            ]
+          },
+          {
+            "on": "PC1",
+            "show": "ipconfig /flushdns ; nslookup intra.example.lan",
+            "has": "Address: +192\\.168\\.20\\.81"
+          },
+          {
+            "tcp": [
+              "PC1",
+              "intra.example.lan",
+              80
+            ]
+          },
+          [
+            {
+              "tcp": [
+                "PC1",
+                "intra.example.lan",
+                80
+              ],
+              "ok": false
+            },
+            {
+              "tcp": [
+                "PC1",
+                "192.168.20.81",
+                80
+              ]
+            },
+            {
+              "tcp": [
+                "PC1",
+                "www.example.lan",
+                80
+              ]
+            },
+            {
+              "on": "PC1",
+              "show": "nslookup intra.example.lan",
+              "has": "Address: +192\\.168\\.20\\.80"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "services-011",
+      "item": "nat",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`R1` の変換の表が次のとおり。`172.16.5.20` のパソコンの通信は、外のサーバーからは、どの相手から来たように見える？",
+      "blocks": [
+        {
+          "code": "R1#show ip nat translations\nPro  Inside global         Inside local          Outside local\ntcp  198.51.100.2:49316    172.16.5.10:49316     203.0.113.50:80\ntcp  198.51.100.2:49420    172.16.5.20:49420     203.0.113.50:80\nTotal number of translations: 2",
+          "lang": "shell",
+          "caption": "右端の `Outside global` の列は、左隣と同じなので省いた",
+          "run": {
+            "topology": "clinic",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 172.16.5.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+            },
+            "before": [
+              [
+                "PC1",
+                "curl http://203.0.113.50"
+              ],
+              [
+                "PC2",
+                "curl http://203.0.113.50"
+              ]
+            ],
+            "ignore": [
+              "(?<=Outside local) +Outside global$",
+              "(?<=203\\.0\\.113\\.50:\\d{2,5}) +203\\.0\\.113\\.50:\\d+$",
+              "(?<= ---) +---$"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`172.16.5.20` のポート `49420`",
+        "`198.51.100.2` のポート `49316`",
+        "`203.0.113.50` のポート `80`",
+        "`198.51.100.2` のポート `49420`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Inside local` が `172.16.5.20` の行を探し、左の `Inside global` を読みます。`49316` は、もう1台の `172.16.5.10` の行です。`203.0.113.50:80` は外のサーバー自身、`172.16.5.20` は内側だけで通じる番号です。",
+      "check": {
+        "kind": "which",
+        "topology": "clinic",
+        "setup": {
+          "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 172.16.5.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+        },
+        "before": [
+          [
+            "PC1",
+            "curl http://203.0.113.50"
+          ],
+          [
+            "PC2",
+            "curl http://203.0.113.50"
+          ]
+        ],
+        "checks": [
+          {
+            "on": "R1",
+            "show": "ip nat translations",
+            "has": "^tcp +172\\.16\\.5\\.20:49420 +172\\.16\\.5\\.20:"
+          },
+          {
+            "on": "R1",
+            "show": "ip nat translations",
+            "has": "^tcp +198\\.51\\.100\\.2:49316 +172\\.16\\.5\\.20:"
+          },
+          {
+            "on": "R1",
+            "show": "ip nat translations",
+            "has": "^tcp +203\\.0\\.113\\.50:80 +172\\.16\\.5\\.20:"
+          },
+          {
+            "on": "R1",
+            "show": "ip nat translations",
+            "has": "^tcp +198\\.51\\.100\\.2:49420 +172\\.16\\.5\\.20:"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-012",
+      "item": "nat",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`R1` は `g0/0/1` が `ip nat inside`、`g0/0/0` が `ip nat outside`。アクセスリスト `1` は、内側の `172.16.5.0/24` を選んでいる。内側の全員で、`g0/0/0` に付いた1つのアドレスを分け合って外へ出るには、どの行を足す？",
+      "choices": [
+        "`ip nat inside source static 172.16.5.10 198.51.100.2`",
+        "`ip nat inside source list 1 interface g0/0/0 overload`",
+        "`ip nat inside source list 1 interface g0/0/1 overload`",
+        "`ip nat outside source list 1 interface g0/0/0 overload`"
+      ],
+      "answerIndex": 1,
+      "explanation": "内側の差出人のうちリスト `1` が選んだものを、外側の口 `g0/0/0` のアドレスに書きかえます。`static` は1台だけの固定です。`g0/0/1` を書くと、内側のアドレスに書きかえるので、返事が戻れません。書きかえたいのは内側の差出人なので、`outside source` ではありません。",
+      "check": {
+        "kind": "try",
+        "topology": "clinic",
+        "setup": {
+          "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 172.16.5.0 0.0.0.255"
+        },
+        "on": "R1",
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "203.0.113.50",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "203.0.113.50",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC3",
+              "203.0.113.50",
+              80
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-013",
+      "item": "nat",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`172.16.5.10` のパソコンは外のページを開けるのに、`172.16.5.20` のパソコンは開けない。どちらもゲートウェイは `R1` で、`R1` には正しく届いている。`R1` の設定は次のとおり。`R1` に足すと直る行は？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | section access-list|source\nip nat inside source list 1 interface GigabitEthernet0/0/0 overload\nip access-list standard 1\n 10 permit 172.16.5.0 0.0.0.15\nR1#show ip nat statistics\n…\nOutside interfaces:\n  GigabitEthernet0/0/0\nInside interfaces:\n  GigabitEthernet0/0/1\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "clinic",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 172.16.5.0 0.0.0.15\nip nat inside source list 1 interface g0/0/0 overload"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`access-list 1 permit 172.16.5.0 0.0.0.255`",
+        "`access-list 1 permit 172.16.5.0 255.255.255.0`",
+        "`access-list 1 permit 172.16.5.16 0.0.0.3`",
+        "`ip nat inside source static 172.16.5.10 198.51.100.2`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`0.0.0.15` が選ぶのは `172.16.5.0` から `172.16.5.15` までです。`.20` は選ばれず、書きかえられないまま外へ出ています。`255.255.255.0` はサブネットマスクなので、リストでは「最後の8ビットだけを比べる」意味になってしまいます。`172.16.5.16 0.0.0.3` が足すのは `.16` から `.19` までで、`.20` には1つ足りません。`static` は、もう出られている `.10` を固定するだけです。",
+      "check": {
+        "kind": "try",
+        "topology": "clinic",
+        "setup": {
+          "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 172.16.5.0 0.0.0.15\nip nat inside source list 1 interface g0/0/0 overload"
+        },
+        "on": "R1",
+        "check": {
+          "tcp": [
+            "PC2",
+            "203.0.113.50",
+            80
+          ]
+        }
+      }
+    },
+    {
+      "id": "services-014",
+      "item": "nat",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`R1` は `g0/0/1` の先に社員のパソコン、`g0/0/0` の先に接続業者がいる。`access-list 1` と PAT の行は正しいのに、だれも外へ出られず、変換の表は空のまま。次の表示から分かる原因は？",
+      "blocks": [
+        {
+          "code": "R1#show ip nat statistics\n…\nOutside interfaces:\n  GigabitEthernet0/0/1\nInside interfaces:\n  GigabitEthernet0/0/0\n…\n[Id: 1] access-list 1 interface GigabitEthernet0/0/0 refcount 0\nR1#show ip route static | include 0.0.0.0/0\nS*    0.0.0.0/0 [1/0] via 198.51.100.1",
+          "lang": "shell",
+          "run": {
+            "topology": "clinic",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat outside\ninterface g0/0/0\nip nat inside\naccess-list 1 permit 172.16.5.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "PAT に使うアドレスが `R1` の口に付いていない",
+        "リスト `1` が `R1` にない",
+        "内側と外側の指定が、口で逆になっている",
+        "`R1` にデフォルトルートがない"
+      ],
+      "answerIndex": 2,
+      "explanation": "社員がいる `g0/0/1` が外側、業者につながる `g0/0/0` が内側になっています。社員の荷物は外側から内側へ進む向きなので、差出人を書きかえる場面が来ません。リストやデフォルトルートの有無は、この表示の内側・外側の行とは別の話です。",
+      "check": {
+        "kind": "try",
+        "topology": "clinic",
+        "setup": {
+          "R1": "interface g0/0/1\nip nat outside\ninterface g0/0/0\nip nat inside\naccess-list 1 permit 172.16.5.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+        },
+        "on": "R1",
+        "commands": [
+          "no ip nat inside source list 1 interface g0/0/0 overload\nip nat pool A 198.51.100.33 198.51.100.34 netmask 255.255.255.248\nip nat inside source list 1 pool A overload",
+          "access-list 1 permit any",
+          "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside",
+          "ip route 0.0.0.0 0.0.0.0 198.51.100.1"
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "203.0.113.50",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "203.0.113.50",
+              80
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-015",
+      "item": "nat",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "内側の3台のうち、先に使い始めた2台は外へ出られ、3台目の `172.16.5.30` だけが出られない。2台が使い終わるのを待たず、3台とも同時に出られるようにするには、どうする？ 使える外のアドレスはプールの2個だけ。",
+      "blocks": [
+        {
+          "code": "R1#show running-config | section access-list|nat pool|source\nip nat pool OUT 198.51.100.33 198.51.100.34 netmask 255.255.255.248\nip nat inside source list 1 pool OUT\nip access-list standard 1\n 10 permit 172.16.5.0 0.0.0.255\nR1#show ip nat translations | include ^---\n---  198.51.100.33         172.16.5.10           ---\n---  198.51.100.34         172.16.5.20           ---",
+          "lang": "shell",
+          "caption": "表の右端の列は省いた",
+          "run": {
+            "topology": "clinic",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 172.16.5.0 0.0.0.255\nip nat pool OUT 198.51.100.33 198.51.100.34 netmask 255.255.255.248\nip nat inside source list 1 pool OUT"
+            },
+            "before": [
+              [
+                "PC1",
+                "curl http://203.0.113.50"
+              ],
+              [
+                "PC2",
+                "curl http://203.0.113.50"
+              ]
+            ],
+            "ignore": [
+              "(?<=Outside local) +Outside global$",
+              "(?<=203\\.0\\.113\\.50:\\d{2,5}) +203\\.0\\.113\\.50:\\d+$",
+              "(?<= ---) +---$"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "リスト `1` に `permit host 172.16.5.30` を足す",
+        "`172.16.5.30` を `static` で `198.51.100.33` に固定する",
+        "プールのマスクを `255.255.255.0` に広げる",
+        "リストとプールを結ぶ行に `overload` を付ける"
+      ],
+      "answerIndex": 3,
+      "explanation": "`overload` のないプールは、1台に1つずつ貸します。2個とも使われているので、3台目に貸す番号がありません。`overload` を付けると、同じアドレスをポート番号で分け合えます。`.30` は `172.16.5.0/24` に入るので、もうリストに選ばれています。`static` で固定しても、マスクを書きかえても、貸せる番号は2個のままです。",
+      "check": {
+        "kind": "try",
+        "topology": "clinic",
+        "setup": {
+          "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 172.16.5.0 0.0.0.255\nip nat pool OUT 198.51.100.33 198.51.100.34 netmask 255.255.255.248\nip nat inside source list 1 pool OUT"
+        },
+        "before": [
+          [
+            "PC1",
+            "curl http://203.0.113.50"
+          ],
+          [
+            "PC2",
+            "curl http://203.0.113.50"
+          ]
+        ],
+        "on": "R1",
+        "commands": [
+          "access-list 1 permit host 172.16.5.30",
+          "ip nat inside source static 172.16.5.30 198.51.100.33",
+          "ip nat pool OUT 198.51.100.33 198.51.100.34 netmask 255.255.255.0",
+          "no ip nat inside source list 1 pool OUT\nip nat inside source list 1 pool OUT overload\nend\ndisable\nenable"
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC3",
+              "203.0.113.50",
+              80
+            ]
+          },
+          {
+            "on": "R1",
+            "show": "ip nat translations",
+            "not": "^--- +198\\.51\\.100\\.33 +172\\.16\\.5\\.30"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "hook": {
+    "title": "来客用の線を挿したら、社内のサーバーまで丸見え？",
+    "lead": [
+      "会議室のテーブルに、来客用の差し込み口を1つ用意しました。線の先は、社員のパソコンと同じスイッチです。お客さんのパソコンは、社員のパソコンやプリンターと同じ部屋にいるのと変わりません。",
+      "もう1台スイッチを買えば分けられます。けれど、部署が増えるたびに箱を増やすのは大変です。1台のスイッチを、設定だけで何台分にも区切る。それがVLAN（ブイラン）です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "はじめは、全員が同じ部屋にいる",
+      "paragraphs": [
+        "スイッチは、宛先の分からないデータや全員あてのデータを、ほかの全部の口から出します。つながっている人が増えるほど、関係のない声が全員に届きます。だれが同じ部屋にいるのかは、`show vlan brief` で見られます。",
+        "買ったばかりのスイッチでは、全部の口が `VLAN 1` に入っています。`default` は、初めからある VLAN という意味の名前です。`1002` から `1005` は昔の方式のために取ってある番号で、使いません。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief\n\nVLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Gi1/0/1, Gi1/0/2, Gi1/0/3\n1002 fddi-default                     act/unsup\n…",
+          "lang": "shell",
+          "caption": "口が3つだけの、小さなスイッチの例",
+          "run": {
+            "topology": "small"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "何も設定していないスイッチの口は、どの VLAN に入っている？",
+        "choices": [
+          "`VLAN 1`",
+          "どの VLAN にも入っていない",
+          "口の番号と同じ番号の VLAN"
+        ],
+        "answer": "`VLAN 1`",
+        "why": "初めから全部の口が `VLAN 1` に入っています。だから、設定しなくても全員が互いに話せます。"
+      }
+    },
+    {
+      "heading": "新しい部屋を作って、名前を付ける",
+      "paragraphs": [
+        "設定モードで `vlan 10` と打つと、10番の部屋ができます。続けて `name SALES` のように名前を付けます。名前は人が見分けるためのもので、スイッチが見るのは番号だけです。付けなければ `VLAN0010` という名前になります。",
+        "作っただけでは、部屋は空っぽです。`show vlan brief` で見ると、`10` の行の `Ports` には何も書かれていません。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW1(config)#vlan 10\nSW1(config-vlan)#name SALES\nSW1(config-vlan)#end\nSW1#show vlan brief | include SALES\n10   SALES                            active",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "ignore": [
+              "^\\*Jan .*$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`vlan 30` と `name GUEST` だけを打った。`VLAN 30` に入っている口は？",
+        "choices": [
+          "1つもない",
+          "全部の口",
+          "最後に設定した口"
+        ],
+        "answer": "1つもない",
+        "why": "部屋を作ることと、口を入れることは別の作業です。口は、まだ全部 `VLAN 1` にいます。"
+      }
+    },
+    {
+      "heading": "口を、部屋に入れる",
+      "paragraphs": [
+        "口の設定に入り、2行打ちます。`switchport mode access` は「この口には、1つの VLAN の機器だけをつなぐ」という宣言です。`switchport access vlan 10` で、入れる部屋の番号を決めます。このような口を「アクセスポート」といいます。",
+        "決まるのは口で、パソコンではありません。挿したパソコンは、自分がどの VLAN にいるかを知りません。だから、線を別の口に挿し替えれば、部屋も変わります。"
+      ],
+      "blocks": [
+        {
+          "code": "interface range g1/0/1 - 2\n switchport mode access\n switchport access vlan 10",
+          "lang": "conf",
+          "caption": "`range` を付けると、続いた口をまとめて設定できる"
+        }
+      ],
+      "demo": {
+        "id": "switching/vlans:split",
+        "spec": "同じネットワークの2台が ping できることを見てから、片方の口を VLAN 20 に移し、届かなくなることを確かめる。"
+      },
+      "quick": {
+        "q": "`VLAN 10` の口に挿していたパソコンを、`VLAN 20` の口に挿し替えた。パソコンはどの VLAN にいる？",
+        "choices": [
+          "`VLAN 20`",
+          "`VLAN 10`",
+          "両方"
+        ],
+        "answer": "`VLAN 20`",
+        "why": "VLAN を持っているのは口のほうです。パソコンの設定を変えなくても、挿した口の部屋に入ります。"
+      }
+    },
+    {
+      "heading": "IPアドレスは隣どうしなのに、届かない",
+      "paragraphs": [
+        "`PC1` は `192.168.1.10`、`PC3` は `192.168.1.30` です。同じ `192.168.1.0/24` なので、`PC1` はすぐ隣にいると思って、全員あてに「`192.168.1.30` の人は？」と聞きます（ARP）。",
+        "ところが、全員あての声は同じ VLAN の口にしか出ません。`PC3` には聞こえないので、返事もありません。`PC1` は「宛先ホストに到達できません」と、自分であきらめます。IPアドレスが正しくても、部屋が違えば届かないのです。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include Gi1/\n1    default                          active    Gi1/0/5, Gi1/0/6, Gi1/0/7\n10   SALES                            active    Gi1/0/1, Gi1/0/2\n20   DEV                              active    Gi1/0/3, Gi1/0/4\nC:\\Users\\student>ping 192.168.1.30\n\n192.168.1.30 に ping を送信しています 32 バイトのデータ:\n192.168.1.10 からの応答: 宛先ホストに到達できません。\n…",
+          "lang": "shell",
+          "caption": "`PC1` は `Gi1/0/1`、`PC3` は `Gi1/0/3` に挿してある",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "SW1": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/3 - 4\nswitchport mode access\nswitchport access vlan 20"
+            },
+            "on": "PC1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`PC1` から `PC3` への問い合わせは、どこで止まった？",
+        "choices": [
+          "`PC3` には届いたが、`PC3` が返事を断った",
+          "スイッチが、`VLAN 20` の口には出さなかった",
+          "`PC1` から出ていない"
+        ],
+        "answer": "スイッチが、`VLAN 20` の口には出さなかった",
+        "why": "`PC1` は声を出しています。スイッチは `VLAN 10` の口から届いた全員あてのデータを、`VLAN 10` のほかの口だけに出します。"
+      }
+    },
+    {
+      "heading": "部屋をまたぐなら、ルーターを通す",
+      "paragraphs": [
+        "営業の人が開発のサーバーを見たいこともあります。部屋を分けたまま話すには、VLAN ごとに別のネットワーク番号を付け、間をルーターでつなぎます。`VLAN 10` は `192.168.10.0/24`、`VLAN 20` は `192.168.20.0/24` のように、番号をそろえると見分けやすくなります。",
+        "ルーターを通るなら、「この相手だけ通す」という規則もそこに書けます。分けるのは、つなぐ場所を1か所に決めるためでもあるのです。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`VLAN 10` のパソコンから `VLAN 20` のサーバーへ届けるのに必要なのは？",
+        "choices": [
+          "2つの VLAN の間でIPのデータを渡す、ルーターの働き",
+          "両方のパソコンに同じネットワークのアドレスを付けること",
+          "2つの VLAN に同じ名前を付けること"
+        ],
+        "answer": "2つの VLAN の間でIPのデータを渡す、ルーターの働き",
+        "why": "VLAN の間は、別々のスイッチと同じで直接は届きません。同じネットワークのアドレスを付けると、かえってルーターに預けなくなり、届きません。"
+      }
+    },
+    {
+      "heading": "部屋を消すと、口が行方不明になる",
+      "paragraphs": [
+        "使わなくなった `VLAN 20` を `no vlan 20` で消しました。すると、`show vlan brief` のどこにも `Gi1/0/3` と `Gi1/0/4` が出てきません。口は `VLAN 1` に戻ったのではなく、もう無い `20` 番を指したまま、だれとも話せない状態で止まっています。",
+        "直し方は2つです。もう一度 `vlan 20` を作るか、口に別の番号を付け直すかです。消す前に、中に口が残っていないかを見るのが、いちばん確かです。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include Gi1/\n1    default                          active    Gi1/0/5, Gi1/0/6, Gi1/0/7\n10   SALES                            active    Gi1/0/1, Gi1/0/2\nSW1#show interfaces g1/0/3 switchport | include Access Mode\nAccess Mode VLAN: 20 (Inactive)",
+          "lang": "shell",
+          "caption": "`Inactive` は、指している VLAN が無いという意味",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "SW1": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/3 - 4\nswitchport mode access\nswitchport access vlan 20\nno vlan 20"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`show vlan brief` に出てこないアクセスポートがある。まず疑うのは？",
+        "choices": [
+          "その口が、もう無い VLAN を指している",
+          "その口の線が抜けている",
+          "スイッチの電源を入れ直していない"
+        ],
+        "answer": "その口が、もう無い VLAN を指している",
+        "why": "線が抜けていても、アクセスポートは自分の VLAN の行に出ます。行そのものが無いときに、口も一緒に見えなくなります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "VLANとブロードキャストドメイン",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「部屋」は、正確には「ブロードキャストドメイン」といいます。全員あてのフレーム（ブロードキャスト）が届く範囲のことです。スイッチは VLAN ごとに別のスイッチのように働き、フラッディングも同じ VLAN の口だけに行います。",
+        "MACアドレスの表も VLAN ごとに分かれています。いちばん左の `Vlan` の列が、その行がどの VLAN のものかを表します。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show mac address-table | include DYNAMIC\n  10    5254.0000.0110    DYNAMIC     Gi1/0/1\n  10    5254.0000.0210    DYNAMIC     Gi1/0/2\n  20    5254.0000.0310    DYNAMIC     Gi1/0/3\n  20    5254.0000.0410    DYNAMIC     Gi1/0/4",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "SW1": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/3 - 4\nswitchport mode access\nswitchport access vlan 20"
+            },
+            "before": [
+              [
+                "PC1",
+                "ping 192.168.1.20"
+              ],
+              [
+                "PC3",
+                "ping 192.168.1.40"
+              ]
+            ]
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：VLAN はレイヤー2の区切り、サブネットはレイヤー3の区切りで、別々に設定します。ふつうは1つの VLAN に1つのサブネットを割り当てて、2つの区切りをそろえます。"
+      ]
+    },
+    {
+      "heading": "アクセスポートの設定",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「入れる部屋を決める」口は、正確にはアクセスポートといい、ふつうの端末をつなぐための、1つの VLAN だけに属する口です。手順は3つです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "すること",
+              "命令"
+            ],
+            [
+              "VLAN を作り、名前を付ける",
+              "`vlan 10` と `name SALES`"
+            ],
+            [
+              "口をアクセスポートに固定する",
+              "`switchport mode access`"
+            ],
+            [
+              "口の VLAN を決める",
+              "`switchport access vlan 10`"
+            ],
+            [
+              "`VLAN 1` に戻す",
+              "`no switchport access vlan`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "まだ無い番号を `switchport access vlan 30` と打つと、`% Access VLAN does not exist. Creating vlan 30` と知らせが出て、その VLAN が作られます。便利ですが、番号の打ちまちがいも、そのまま新しい VLAN になります。",
+        "口の方式は、何も打たなければ `dynamic auto` です。相手しだいで、いくつもの VLAN を運ぶ「トランク」に変わることがあります。端末をつなぐ口は、`switchport mode access` で固定しておきます。",
+        "取り違えやすい点：`interface vlan 10` は別の命令です。こちらはスイッチ自身が `VLAN 10` で使う、IPアドレスを付けるための口（SVI）を作ります。`VLAN 10` という部屋そのものは作りません。"
+      ]
+    },
+    {
+      "heading": "VLANの番号と、しまわれる場所",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「番号」には、正確には使える範囲が決まっています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "番号",
+              "使い道"
+            ],
+            [
+              "`1`",
+              "初めからある VLAN。消せない"
+            ],
+            [
+              "`2`〜`1001`",
+              "ふつうに作れる"
+            ],
+            [
+              "`1002`〜`1005`",
+              "昔の方式のために取ってある。消せない"
+            ],
+            [
+              "`1006`〜`4094`",
+              "拡張範囲。大きなネットワークで使う"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`1` から `1005` までの VLAN の番号と名前は、フラッシュメモリの `vlan.dat` というファイルにしまわれます。一方、口の `switchport access vlan` は `running-config` に入ります。口の割り当ては、`copy running-config startup-config` で保存しないと再起動で消えます。",
+        "取り違えやすい点：`startup-config` を消して再起動しても、`vlan.dat` は別のファイルなので残ります。中古のスイッチに見覚えのない VLAN があったら、このためかもしれません。"
+      ]
+    },
+    {
+      "heading": "`show vlan brief` で見えるもの、見えないもの",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「行方不明」のように、この表には出ない口があります。正確には、`Ports` の列に出るのは、その VLAN に属するアクセスポートだけです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "口の様子",
+              "この表では"
+            ],
+            [
+              "線が抜けている、`shutdown` してある",
+              "自分の VLAN の行に出る"
+            ],
+            [
+              "指している VLAN が無い",
+              "どこにも出ない"
+            ],
+            [
+              "トランクとして働いている",
+              "どこにも出ない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "口を1つ選んで調べるなら `show interfaces g1/0/3 switchport` です。`Access Mode VLAN` の行に、番号と名前が出ます。口の一覧から見たいときは、`show interfaces status` の `Vlan` の列でも番号が分かります。",
+        "取り違えやすい点：`show vlan brief` は、つながっているかどうかを教えてくれません。`active` は VLAN が使える状態という意味で、口に信号が来ているという意味ではありません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "会議室の口を、来客用に分ける",
+      "prompt": "会議室の差し込み口は `Gi1/0/7`。来客用の `VLAN 50`（名前は `GUEST`）を新しく作って、この口だけを入れたい。",
+      "steps": [
+        "設定モードで `vlan 50`、続けて `name GUEST` と打ちます。",
+        "`interface g1/0/7` に移り、`switchport mode access` で方式を固定します。",
+        "`switchport access vlan 50` で部屋に入れます。",
+        "`end` で戻り、`show vlan brief` で `50` の行に `Gi1/0/7` が出ていることを確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "vlan 50\n name GUEST\ninterface g1/0/7\n switchport mode access\n switchport access vlan 50",
+          "lang": "conf"
+        }
+      ],
+      "answer": "`VLAN 50` を作り、`Gi1/0/7` をそのアクセスポートにする",
+      "check": {
+        "kind": "holds",
+        "topology": "office",
+        "setup": {
+          "SW1": "vlan 50\nname GUEST\ninterface g1/0/7\nswitchport mode access\nswitchport access vlan 50"
+        },
+        "check": {
+          "on": "SW1",
+          "show": "vlan brief",
+          "has": "^50 +GUEST +active +Gi1/0/7$"
+        }
+      }
+    },
+    {
+      "title": "隣の席なのに、`ping` が通らない",
+      "prompt": "`PC1`（`192.168.1.10`、`Gi1/0/1`）から、隣の `PC2`（`192.168.1.20`、`Gi1/0/2`）へ `ping` が通らない。線は2本ともつながっている。どちらのIPアドレスもマスクも正しい。",
+      "steps": [
+        "同じネットワークの2台なので、間にいるのはスイッチだけです。`show vlan brief` を見ます。",
+        "`Gi1/0/1` は `VLAN 10`、`Gi1/0/2` は `VLAN 100` にいました。0を1つ多く打ったようです。",
+        "`interface g1/0/2` で `switchport access vlan 10` と打ち直します。前の番号は置き換わります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include VLAN|Gi1/0/[12]\nVLAN Name                             Status    Ports\n10   SALES                            active    Gi1/0/1\n100  VLAN0100                         active    Gi1/0/2",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "SW1": "vlan 10\nname SALES\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 100"
+            }
+          }
+        }
+      ],
+      "answer": "`Gi1/0/2` に `switchport access vlan 10`"
+    }
+  ],
+  "summary": [
+    "VLAN は、1台のスイッチを番号で区切るしくみ。全員あてのデータは、同じ VLAN の口にしか出ない。",
+    "`vlan 10` で作り、口に `switchport mode access` と `switchport access vlan 10` を打つ。確かめるのは `show vlan brief`。",
+    "VLAN が違えば、同じネットワークのIPアドレスでも届かない。間を渡すのはルーターの働き。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

@@ -1,0 +1,317 @@
+{
+  "topologies": {
+    "pair": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24",
+          "gateway": "192.168.10.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname SALES\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\nspanning-tree vlan 1,10 priority 4096\ninterface range g1/0/7 - 8\nswitchport mode trunk"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "vlan 10\nname SALES\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/7 - 8\nswitchport mode trunk"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24",
+          "gateway": "192.168.10.1"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/7 - SW2 g1/0/7",
+        "SW1 g1/0/8 - SW2 g1/0/8",
+        "SW2 g1/0/1 - PC2"
+      ]
+    },
+    "core": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24",
+          "gateway": "192.168.10.1"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname SALES\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/7 - 8\nswitchport mode trunk"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "vlan 10\nname SALES\nspanning-tree vlan 1,10 priority 4096\ninterface vlan 10\nip address 192.168.10.1 255.255.255.0\nip routing\nip route 192.168.20.0 255.255.255.0 10.0.0.2\ninterface range g1/0/7 - 8\nswitchport mode trunk"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            3,
+            0
+          ],
+          "config": "vlan 20\nname DEV\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 20\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0\nip routing\nip route 192.168.10.0 255.255.255.0 10.0.0.1\ninterface range g1/0/5 - 6\nno switchport\nchannel-group 2 mode active\ninterface po2\nip address 10.0.0.2 255.255.255.252"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.11/24",
+          "gateway": "192.168.20.1"
+        }
+      },
+      "links": [
+        "PC1 - SW2 g1/0/1",
+        "SW2 g1/0/7 - SW1 g1/0/7",
+        "SW2 g1/0/8 - SW1 g1/0/8",
+        "SW1 g1/0/5 - SW3 g1/0/5",
+        "SW1 g1/0/6 - SW3 g1/0/6",
+        "SW3 g1/0/1 - PC2"
+      ]
+    }
+  },
+  "demos": {
+    "bundle": {
+      "title": "2本の線を、1本にまとめる",
+      "intro": "`SW1` と `SW2` は、`g1/0/7` どうしと `g1/0/8` どうしの2本でつながっています。どちらもトランクですが、いまは片方が休んでいます。",
+      "topology": "pair",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` の `g1/0/7` と `g1/0/8` を、まとめて束の `1` 番に入れましょう。相手に自分から持ちかける `active` にします。",
+          "hint": "`interface range g1/0/7 - 8` で2つの口をまとめて選び、`channel-group 1 mode active` です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "interface range g1/0/7 - 8",
+              "channel-group 1 mode active"
+            ]
+          ],
+          "check": [
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/7",
+              "has": "^channel-group 1 mode active$"
+            },
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/8",
+              "has": "^channel-group 1 mode active$"
+            }
+          ],
+          "done": "束の口 `Port-channel1` ができました。相手がまだ何もしていないので、束としては動いていません。"
+        },
+        {
+          "ask": "`SW2` の `g1/0/7` と `g1/0/8` も、同じように束の `1` 番に入れましょう。モードは `active` です。",
+          "hint": "「SW2」に切り替えて、同じ2行です。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "configure terminal",
+              "interface range g1/0/7 - 8",
+              "channel-group 1 mode active"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "show": "etherchannel summary",
+            "has": "^1 +Po1\\(SU\\) +LACP +Gi1/0/7\\(P\\) +Gi1/0/8\\(P\\)"
+          },
+          "done": "相談がまとまり、2本が1つの束になりました。`do show etherchannel summary` で、`(SU)` と `(P)` を確かめられます。"
+        },
+        {
+          "ask": "線が1本切れたときを試します。`SW1` の `g1/0/7` を止めてから、`PC1` で `192.168.10.12` へ `ping` を送りましょう。",
+          "hint": "`interface g1/0/7` で `shutdown`。そのあと「PC1」に切り替えます。",
+          "answer": [
+            [
+              "SW1",
+              "interface g1/0/7",
+              "shutdown"
+            ],
+            [
+              "PC1",
+              "ping 192.168.10.12"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC1",
+              "ran": "^ping 192\\.168\\.10\\.12"
+            },
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/7",
+              "has": "^shutdown$"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.12"
+              ]
+            }
+          ],
+          "done": "残った1本で通り続けています。束の口は `up` のままなので、スイッチは道を選び直さずに済みました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "束になっていない2組の線を直す",
+    "intro": "`SW1` は会社の中心のL3スイッチです。`SW2` とは `g1/0/7`・`g1/0/8` の2本、`SW3` とは `g1/0/5`・`g1/0/6` の2本でつながっています。`SW2` との束は設定したはずなのに動いておらず、`SW3` との束は、`SW3` の側だけ設定が済んでいます。`PC1` は営業（VLAN 10）、`PC2` は開発（VLAN 20）です。",
+    "topology": "core",
+    "start": "SW1",
+    "setup": {
+      "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode passive",
+      "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode passive\ninterface g1/0/8\nswitchport trunk allowed vlan 10"
+    },
+    "tasks": [
+      {
+        "ask": "まず `SW1` で、束の一覧を見ましょう。",
+        "hint": "`show` の後ろに、束ねる技術の名前と `summary` です。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "show etherchannel summary"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "^show etherchannel( 1)? summary( |$)"
+        },
+        "done": "`Po1(SD)` で、2つの口はどちらも `(s)`。束は動いていません。LACPは使っていますが、両側とも `passive` で、相手を待っています。"
+      },
+      {
+        "ask": "`SW1` の `g1/0/7` と `g1/0/8` を、束の番号は `1` のまま、自分から持ちかける側に変えましょう。",
+        "hint": "2つの口をまとめて選び、`channel-group` の行をモードだけ変えて打ち直します。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface range g1/0/7 - 8",
+            "channel-group 1 mode active"
+          ]
+        ],
+        "check": [
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/7",
+            "has": "^channel-group 1 mode active$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^channel-group 1 mode active$"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.1"
+            ]
+          }
+        ],
+        "done": "束が動き出し、`PC1` からゲートウェイまで届くようになりました。ただし、`SW2` ではまだ1本しか入っていません。"
+      },
+      {
+        "ask": "`SW2` の `g1/0/8` だけが `(s)` のままです。`g1/0/7` と設定を見比べて、違っている1行を取り除き、2本とも束に入れましょう。",
+        "hint": "`show running-config interface g1/0/7` と `g1/0/8` を比べます。余分な行は、同じ行の頭に `no` を付けて消します。",
+        "answer": [
+          [
+            "SW2",
+            "enable",
+            "show running-config interface g1/0/7",
+            "show running-config interface g1/0/8",
+            "configure terminal",
+            "interface g1/0/8",
+            "no switchport trunk allowed vlan"
+          ]
+        ],
+        "check": {
+          "on": "SW2",
+          "show": "etherchannel summary",
+          "has": "^1 +Po1\\(SU\\) +LACP +Gi1/0/7\\(P\\) +Gi1/0/8\\(P\\)"
+        },
+        "done": "許可するVLANの一覧が、片方だけ違っていました。そろえると、2本とも `(P)` になりました。"
+      },
+      {
+        "ask": "次は `SW3` との線です。`SW1` の `g1/0/5` と `g1/0/6` をルーティング用の口に変えてから、束の `2` 番に `active` で入れましょう。",
+        "hint": "順番が大切です。`no switchport` が先、`channel-group 2 mode active` があと。逆にしてしまったら、`no channel-group` と `no interface port-channel 2` で戻してからやり直します。",
+        "answer": [
+          [
+            "SW1",
+            "interface range g1/0/5 - 6",
+            "no switchport",
+            "channel-group 2 mode active"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "etherchannel summary",
+          "has": "^2 +Po2\\(RU\\) +LACP +Gi1/0/5\\(P\\) +Gi1/0/6\\(P\\)"
+        },
+        "done": "`Po2(RU)` になりました。`R` は、アドレスを持てるL3の束という印です。"
+      },
+      {
+        "ask": "その束にアドレス `10.0.0.1`、マスク `255.255.255.252` を付けて、`PC1` から `PC2`（`192.168.20.11`）まで届くようにしましょう。経路は両側とも設定済みです。",
+        "hint": "アドレスは、1本ずつの口ではなく、束の口に付けます。`interface port-channel 2` です。",
+        "answer": [
+          [
+            "SW1",
+            "interface port-channel 2",
+            "ip address 10.0.0.1 255.255.255.252"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.20.11"
+            ]
+          },
+          {
+            "config": "SW1",
+            "in": "interface Port-channel2",
+            "has": "^ip address 10\\.0\\.0\\.1 255\\.255\\.255\\.252$"
+          }
+        ],
+        "done": "2つの束を通って、開発まで届きました。どちらの束も、線が1本切れても止まりません。"
+      }
+    ]
+  }
+}

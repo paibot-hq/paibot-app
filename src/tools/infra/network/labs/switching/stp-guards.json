@@ -1,0 +1,490 @@
+{
+  "topologies": {
+    "desk": {
+      "devices": {
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            0,
+            0
+          ],
+          "config": "vlan 10\ninterface g1/0/1\nswitchport mode trunk\nspanning-tree vlan 1,10 priority 24576"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\ninterface g1/0/8\nswitchport mode trunk\ninterface range g1/0/1 - 4\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "SW9": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "label": "持ち込み SW9"
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24"
+        }
+      },
+      "links": [
+        "SW1 g1/0/1 - SW2 g1/0/8",
+        "SW2 g1/0/3 - SW9 g1/0/1",
+        "PC1 - SW2 g1/0/1",
+        "PC2 - SW2 g1/0/2"
+      ]
+    },
+    "partner": {
+      "devices": {
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            0,
+            0
+          ],
+          "config": "vlan 10\ninterface g1/0/1\nswitchport mode trunk\nspanning-tree vlan 1,10 priority 24576"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 2\nswitchport mode trunk\ninterface g1/0/3\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "label": "別会社 SW3",
+          "config": "vlan 10\ninterface g1/0/1\nswitchport mode trunk\nspanning-tree vlan 1,10 priority 4096\ninterface g1/0/3\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24"
+        }
+      },
+      "links": [
+        "SW1 g1/0/1 - SW2 g1/0/1",
+        "SW2 g1/0/2 - SW3 g1/0/1",
+        "SW2 g1/0/3 - PC1",
+        "SW3 g1/0/3 - PC2"
+      ]
+    },
+    "office": {
+      "devices": {
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            0,
+            0
+          ],
+          "config": "vlan 10\ninterface g1/0/1\nswitchport mode trunk\nspanning-tree vlan 1,10 priority 24576\ninterface g1/0/5\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\ninterface range g1/0/7 - 8\nswitchport mode trunk\ninterface range g1/0/1 - 4\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "label": "別会社 SW3",
+          "config": "vlan 10\ninterface g1/0/1\nswitchport mode trunk\nspanning-tree vlan 1,10 priority 4096\ninterface g1/0/5\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "SW9": {
+          "kind": "switch",
+          "at": [
+            2,
+            1
+          ],
+          "label": "持ち込み SW9"
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.13/24"
+        }
+      },
+      "links": [
+        "SW1 g1/0/1 - SW2 g1/0/8",
+        "SW2 g1/0/7 - SW3 g1/0/1",
+        "SW2 g1/0/3 - SW9 g1/0/1",
+        "SW2 g1/0/1 - PC1",
+        "SW1 g1/0/5 - PC2",
+        "SW3 g1/0/5 - PC3"
+      ]
+    }
+  },
+  "demos": {
+    "bpduguard": {
+      "title": "持ち込みのスイッチを締め出す",
+      "intro": "`SW2` の `g1/0/1` から `g1/0/4` はパソコン用の口です。その `g1/0/3` に、だれかが持ち込んだスイッチ `SW9` がつながっています。",
+      "topology": "desk",
+      "start": "SW2",
+      "tasks": [
+        {
+          "ask": "`SW2` の `g1/0/3` に、BPDUガードを付けましょう。",
+          "hint": "`enable`、`configure terminal`、`interface g1/0/3` のあと、`spanning-tree bpduguard enable` です。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "configure terminal",
+              "interface g1/0/3",
+              "spanning-tree bpduguard enable"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "show": "interfaces status err-disabled",
+            "has": "^Gi1/0/3 .*bpduguard"
+          },
+          "done": "`SW9` のBPDUが届いたので、口がすぐに止まりました。画面には、止めた理由がログで出ています。"
+        },
+        {
+          "ask": "止まっている口と理由を、一覧で見ましょう。",
+          "hint": "`end` で戻って、`show interfaces status err-disabled` です。",
+          "answer": [
+            [
+              "SW2",
+              "end",
+              "show interfaces status err-disabled"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "ran": "^show interfaces .*status"
+          },
+          "done": "理由は `bpduguard` です。"
+        },
+        {
+          "ask": "原因を取り除いてから、口を戻します。線を抜く代わりに `SW9` の `g1/0/1` を `shutdown` し、`SW2` の `g1/0/3` を `shutdown`、`no shutdown` で開き直しましょう。BPDUガードは付けたままにします。",
+          "hint": "先に「SW9」に切り替えて止めます。そのあと「SW2」の `interface g1/0/3` で2行打ちます。",
+          "answer": [
+            [
+              "SW9",
+              "enable",
+              "configure terminal",
+              "interface g1/0/1",
+              "shutdown"
+            ],
+            [
+              "SW2",
+              "configure terminal",
+              "interface g1/0/3",
+              "shutdown",
+              "no shutdown"
+            ]
+          ],
+          "check": [
+            {
+              "on": "SW2",
+              "show": "interfaces status err-disabled",
+              "not": "^Gi1/0/3 "
+            },
+            {
+              "config": "SW2",
+              "in": "interface GigabitEthernet1/0/3",
+              "not": "^shutdown$"
+            },
+            {
+              "config": "SW2",
+              "in": "interface GigabitEthernet1/0/3",
+              "has": "^spanning-tree bpduguard enable$"
+            }
+          ],
+          "done": "`err-disabled` が消えました。守りは残っているので、また持ち込まれても止まります。"
+        }
+      ]
+    },
+    "rootguard": {
+      "title": "中心を奪われないようにする",
+      "intro": "`SW1` が自社のルートブリッジです。`SW2` の `g1/0/2` に、別会社のスイッチ `SW3` をつなぎました。",
+      "topology": "partner",
+      "start": "SW2",
+      "tasks": [
+        {
+          "ask": "`SW2` で、VLANごとのルートブリッジを見ましょう。`SW1` のアドレスは `aabb.cc00.0100` です。",
+          "hint": "`enable` のあと、`show spanning-tree root` です。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "show spanning-tree root"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "ran": "^show spanning-tree"
+          },
+          "done": "ルートブリッジは `aabb.cc00.0300`、別会社の `SW3` です。中心を奪われています。"
+        },
+        {
+          "ask": "`SW2` の `g1/0/2` に、ルートガードを付けましょう。",
+          "hint": "`interface g1/0/2` で `spanning-tree guard root` です。",
+          "answer": [
+            [
+              "SW2",
+              "configure terminal",
+              "interface g1/0/2",
+              "spanning-tree guard root"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/2 .*ROOT_Inc"
+          },
+          "done": "`Gi1/0/2` が `*ROOT_Inc` で止まり、ルートブリッジは `SW1` に戻りました。"
+        },
+        {
+          "ask": "別会社の担当者に頼んで、`SW3` の優先度を既定に戻してもらいます。`SW3` で、VLAN `1` と `10` の優先度を `32768` にしましょう。",
+          "hint": "「SW3」の設定モードで、`spanning-tree vlan 1,10 priority 32768` です。",
+          "answer": [
+            [
+              "SW3",
+              "enable",
+              "configure terminal",
+              "spanning-tree vlan 1,10 priority 32768"
+            ]
+          ],
+          "check": [
+            {
+              "on": "SW2",
+              "show": "spanning-tree vlan 10",
+              "has": "^Gi1/0/2 +Desg FWD"
+            },
+            {
+              "on": "SW2",
+              "show": "spanning-tree vlan 1",
+              "has": "^Gi1/0/2 +Desg FWD"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.12"
+              ]
+            }
+          ],
+          "done": "`SW2` では何も打っていないのに、口が開きました。ルートガードは自動で戻ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "途切れるネットワークを、口から守る",
+    "intro": "会社のネットワークが、ときどき途切れます。中心は `SW1` のはずです。`SW2` の `g1/0/1` から `g1/0/4` は社員のパソコン用、`g1/0/7` は別会社の `SW3` へ、`g1/0/8` は `SW1` へつながっています。`g1/0/3` には、だれかがスイッチ `SW9` を持ち込んだようです。",
+    "topology": "office",
+    "start": "SW2",
+    "tasks": [
+      {
+        "ask": "まず `SW2` のパソコン用の口 `g1/0/1` から `g1/0/4` を、つないだらすぐ使える口にしましょう。",
+        "hint": "`interface range g1/0/1 - 4` で入って `spanning-tree portfast` です。全体の設定の1行でもできます。",
+        "answer": [
+          [
+            "SW2",
+            "enable",
+            "configure terminal",
+            "interface range g1/0/1 - 4",
+            "spanning-tree portfast"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW2",
+            "show": "spanning-tree interface g1/0/1",
+            "has": "Edge"
+          },
+          {
+            "on": "SW2",
+            "show": "spanning-tree interface g1/0/3",
+            "has": "Edge"
+          }
+        ],
+        "done": "パソコン用の口に `Edge` が付きました。"
+      },
+      {
+        "ask": "PortFastが効いている口すべてで、BPDUガードが働くようにしましょう。`SW1` への線は落とさないようにします。",
+        "hint": "口ごとに書くより、設定モードの1行が近道です。`spanning-tree portfast` の後ろに、ガードの名前と `default` を続けます。",
+        "answer": [
+          [
+            "SW2",
+            "exit",
+            "spanning-tree portfast bpduguard default"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW2",
+            "show": "interfaces status err-disabled",
+            "has": "^Gi1/0/3 .*bpduguard"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces status",
+            "has": "^Gi1/0/8 +connected"
+          }
+        ],
+        "done": "持ち込みのスイッチがいる `Gi1/0/3` が、すぐに止まりました。"
+      },
+      {
+        "ask": "止まっている口の一覧と、その理由を見ましょう。",
+        "hint": "`show interfaces status` の後ろに、止まった口だけを出す言葉を足します。",
+        "answer": [
+          [
+            "SW2",
+            "end",
+            "show interfaces status err-disabled"
+          ]
+        ],
+        "check": {
+          "on": "SW2",
+          "ran": "^show (interfaces .*status|errdisable|logging)"
+        },
+        "done": "`Gi1/0/3` だけが、`bpduguard` の理由で止まっています。"
+      },
+      {
+        "ask": "持ち主に外してもらいます。線を抜く代わりに `SW9` の `g1/0/1` を `shutdown` し、`SW2` の `g1/0/3` をまた使えるようにしましょう。",
+        "hint": "`SW9` が先です。`SW2` の口は、`shutdown` と `no shutdown` で開き直します。",
+        "answer": [
+          [
+            "SW9",
+            "enable",
+            "configure terminal",
+            "interface g1/0/1",
+            "shutdown"
+          ],
+          [
+            "SW2",
+            "configure terminal",
+            "interface g1/0/3",
+            "shutdown",
+            "no shutdown"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW2",
+            "show": "interfaces status err-disabled",
+            "not": "^Gi1/0/3 "
+          },
+          {
+            "config": "SW2",
+            "in": "interface GigabitEthernet1/0/3",
+            "not": "^shutdown$"
+          },
+          {
+            "config": "SW9",
+            "in": "interface GigabitEthernet1/0/1",
+            "has": "^shutdown$"
+          }
+        ],
+        "done": "口は元に戻りました。次に社員がパソコンを挿せば、すぐに使えます。"
+      },
+      {
+        "ask": "まだ途切れます。`SW2` で、VLANごとのルートブリッジを確かめましょう。`SW1` のアドレスは `aabb.cc00.0100` です。",
+        "hint": "`end` のあと、`show spanning-tree root` です。",
+        "answer": [
+          [
+            "SW2",
+            "end",
+            "show spanning-tree root"
+          ]
+        ],
+        "check": {
+          "on": "SW2",
+          "ran": "^show spanning-tree"
+        },
+        "done": "ルートブリッジは `aabb.cc00.0300`、別会社の `SW3` でした。向かう口も `Gi1/0/7` です。"
+      },
+      {
+        "ask": "別会社とのつながりは残したまま、中心を奪われないようにします。`SW2` の `g1/0/7` に、合うガードを付けましょう。",
+        "hint": "BPDUが来ること自体は止めません。優れたBPDUだけを断るガードです。",
+        "answer": [
+          [
+            "SW2",
+            "configure terminal",
+            "interface g1/0/7",
+            "spanning-tree guard root"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/7 .*ROOT_Inc"
+          },
+          {
+            "on": "SW2",
+            "show": "spanning-tree vlan 10",
+            "has": "^Gi1/0/8 +Root FWD"
+          }
+        ],
+        "done": "ルートブリッジが `SW1` に戻りました。`SW3` が優先度を下げるのをやめれば、`Gi1/0/7` は自動で開きます。"
+      }
+    ]
+  }
+}

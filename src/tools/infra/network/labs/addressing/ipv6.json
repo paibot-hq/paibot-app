@@ -1,0 +1,399 @@
+{
+  "topologies": {
+    "lan": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip6": "2001:db8:0:1::10/64",
+          "gateway6": "2001:db8:0:1::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:0:2::10/64",
+          "gateway6": "2001:db8:0:2::1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/0",
+        "R1 g0/0/1 - PC2"
+      ]
+    },
+    "both": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip6": "2001:db8:0:1::10/64",
+          "gateway6": "2001:db8:0:1::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nipv6 address 2001:db8:0:1::1/64\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:0:2::1/64\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:0:2::10/64",
+          "gateway6": "2001:db8:0:2::1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/0",
+        "R1 g0/0/1 - PC2"
+      ]
+    },
+    "move": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip6": "2001:db8:0:1::10/64",
+          "gateway6": "2001:db8:0:1::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nipv6 address 2001:db8:9:5::1/64\nipv6 address 2001:db8:9:6::1/64\nno shutdown"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:0:2::10/64",
+          "gateway6": "2001:db8:0:2::1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/0",
+        "R1 g0/0/1 - PC2"
+      ]
+    },
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip6": "2001:db8:20:1::50/64",
+          "gateway6": "2001:db8:20:1::1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "linux",
+          "ip6": "2001:db8:20:2::50/64",
+          "gateway6": "2001:db8:20:2::1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nno shutdown\ninterface g0/0/1\nipv6 address 2001:db8:20:20::1/64\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "ipv6 unicast-routing\ninterface g0/0/2\nipv6 address fe80::2 link-local\nipv6 address 2001:db8:20:12::2/64\nno shutdown"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/0",
+        "PC2 - R1 g0/0/1",
+        "R1 g0/0/2 - R2 g0/0/2"
+      ]
+    }
+  },
+  "demos": {
+    "route": {
+      "title": "2つの部屋を IPv6 でつなぐ",
+      "topology": "lan",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` の `g0/0/0` に `2001:db8:0:1::1/64` を付けて、口を開けましょう。",
+          "hint": "`interface g0/0/0` の中で `ipv6 address`。IPv4 と違って、`/64` のまま打ちます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "interface g0/0/0",
+              "ipv6 address 2001:db8:0:1::1/64",
+              "no shutdown"
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "in": "interface GigabitEthernet0/0/0",
+              "has": "2001:DB8:0:1::1/64$"
+            },
+            {
+              "ping": [
+                "PC1",
+                "2001:db8:0:1::1"
+              ]
+            }
+          ],
+          "done": "`PC1` から `R1` に届くようになりました。"
+        },
+        {
+          "ask": "`g0/0/1` には `2001:db8:0:2::1/64` を付けて口を開け、`do show ipv6 interface brief` で一覧を見ましょう。",
+          "hint": "設定モードのままで `show` を打つときは、頭に `do` を付けます。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/1",
+              "ipv6 address 2001:db8:0:2::1/64",
+              "no shutdown",
+              "do show ipv6 interface brief"
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "in": "interface GigabitEthernet0/0/1",
+              "has": "2001:DB8:0:2::1/64$"
+            },
+            {
+              "ping": [
+                "PC2",
+                "2001:db8:0:2::1"
+              ]
+            },
+            {
+              "on": "R1",
+              "ran": "show ipv6 interface brief"
+            }
+          ],
+          "done": "どちらの口にも、打っていない `FE80::` の行が増えています。"
+        },
+        {
+          "ask": "`PC1` から、隣の部屋の `2001:db8:0:2::10` へ `ping` を送ってみましょう。",
+          "hint": "`ping` のあとに、IPv6 アドレスをそのまま書きます。",
+          "answer": [
+            [
+              "PC1",
+              "ping 2001:db8:0:2::10"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ping 2001:db8:0:2::10"
+          },
+          "done": "まだ届きません。`R1` が、口から口へ渡していないのです。"
+        },
+        {
+          "ask": "`R1` を、IPv6 のルーターとして働かせましょう。",
+          "hint": "本文に出てきた、`ipv6` で始まる全体の設定の1行です。インターフェイスの中からでも、そのまま打てます。",
+          "answer": [
+            [
+              "R1",
+              "ipv6 unicast-routing"
+            ]
+          ],
+          "check": {
+            "ping": [
+              "PC1",
+              "2001:db8:0:2::10"
+            ]
+          },
+          "done": "1行で、部屋から部屋へ届くようになりました。`PC1` でもう一度 `ping` を打つと、返事が来ます。"
+        }
+      ]
+    }
+  },
+  "drills": {
+    "short": [
+      "ipv6"
+    ]
+  },
+  "drill": {
+    "title": "IPv6 の部屋を2つと、隣のルーターへの線を仕上げる",
+    "intro": "`PC1` の部屋は `2001:db8:20:1::/64`、`PC2` の部屋は `2001:db8:20:2::/64`、`R2` への線は `2001:db8:20:12::/64` です。`PC2` の側は前の担当者が設定したそうですが、`PC2` からは `R1` にも届きません。",
+    "topology": "office",
+    "start": "R1",
+    "tasks": [
+      {
+        "ask": "`R1` の `g0/0/0` に、`PC1` のゲートウェイ `2001:db8:20:1::1` を付けましょう。長さは `/64`、口はもう開いています。",
+        "hint": "`ipv6 address アドレス/長さ` の形です。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "interface g0/0/0",
+            "ipv6 address 2001:db8:20:1::1/64"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/0",
+            "has": "2001:DB8:20:1::1/64$"
+          },
+          {
+            "ping": [
+              "PC1",
+              "2001:db8:20:1::1"
+            ]
+          }
+        ],
+        "done": "`PC1` からゲートウェイに届きました。"
+      },
+      {
+        "ask": "`g0/0/1` のアドレスを一覧で見て、`PC2` のゲートウェイ `2001:db8:20:2::1` と比べましょう。",
+        "hint": "口ごとの IPv6 アドレスは `show ipv6 interface brief` で見られます。設定モードを `end` で出るか、頭に `do` を付けます。",
+        "answer": [
+          [
+            "R1",
+            "do show ipv6 interface brief"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "show ipv6 interface( brief)?"
+        },
+        "done": "4つめの区切りが `2` ではなく `20` になっています。別の部屋の番号です。"
+      },
+      {
+        "ask": "`g0/0/1` のまちがったアドレスを消し、`2001:db8:20:2::1/64` だけが付いた形に直しましょう。",
+        "hint": "`ipv6 address` は入れ替わらずに増えます。まちがいのほうは、同じ行の頭に `no` を付けて消します。",
+        "answer": [
+          [
+            "R1",
+            "interface g0/0/1",
+            "no ipv6 address 2001:db8:20:20::1/64",
+            "ipv6 address 2001:db8:20:2::1/64"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "2001:DB8:20:2::1/64$",
+            "not": "20:20::"
+          },
+          {
+            "ping": [
+              "PC2",
+              "2001:db8:20:2::1"
+            ]
+          }
+        ],
+        "done": "`PC2` からも `R1` に届くようになりました。"
+      },
+      {
+        "ask": "`R2` への線の `g0/0/2` には、前半が `2001:db8:20:12::/64`、後半は MACアドレスから作ったアドレスを付けて、口を開けましょう。",
+        "hint": "前半だけを書いて、後ろに `eui-64` を付けます。",
+        "answer": [
+          [
+            "R1",
+            "interface g0/0/2",
+            "ipv6 address 2001:db8:20:12::/64 eui-64",
+            "no shutdown"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ipv6 interface g0/0/2",
+            "has": "2001:DB8:20:12:A8BB:CCFF:FE00:[0-9A-F]+, subnet is 2001:DB8:20:12::/64"
+          },
+          {
+            "ping": [
+              "R1",
+              "2001:db8:20:12::2"
+            ]
+          }
+        ],
+        "done": "`ff:fe` をはさんだ後半が付き、`R2` に届きました。"
+      },
+      {
+        "ask": "同じ `g0/0/2` のリンクローカルアドレスを、覚えやすい `fe80::1` に変えましょう。",
+        "hint": "アドレスの後ろに `link-local` を付けます。長さは書きません。",
+        "answer": [
+          [
+            "R1",
+            "ipv6 address fe80::1 link-local"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ipv6 interface g0/0/2",
+            "has": "link-local address is FE80::1 *\\n"
+          }
+        ],
+        "done": "自動で作られた `FE80::A8BB:…` と入れ替わりました。グローバルのほうは、そのままです。"
+      },
+      {
+        "ask": "`PC1` から `PC2` へは、まだ届きません。`R1` に足りない1行を入れて、届くようにしましょう。",
+        "hint": "両方の口のアドレスは合っています。残るのは、口から口へ渡す働きです。",
+        "answer": [
+          [
+            "R1",
+            "ipv6 unicast-routing"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "2001:db8:20:2::50"
+          ]
+        },
+        "done": "`R1` が IPv6 のルーターとして働き始め、2つの部屋がつながりました。"
+      }
+    ]
+  }
+}

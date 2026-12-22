@@ -10015,6 +10015,222 @@
           }
         }
       }
+    },
+    "infraNetwork": {
+      "title": "Network Practice",
+      "description": "Learn networking by typing on practice routers and switches in the page: a lesson, a lab and four-choice problems for each item, and an endless subnet drill.",
+      "exams": {
+        "a1": "Infrastructure",
+        "a2": "Switching",
+        "a3": "Routing",
+        "a4": "Services and security",
+        "a5": "AI and operations"
+      },
+      "problemsInJapanese": "Lessons, labs and problems are in Japanese.",
+      "examNote": "The scope follows this site’s reading of the exam topics Cisco Systems publishes for the CCNA® certification exam (200-301 v2.0, from February 3, 2027). Cisco, CCNA and Cisco IOS are registered trademarks or trademarks of Cisco Systems, Inc. and/or its affiliates in the United States and certain other countries. This page is unofficial, not affiliated with or endorsed by Cisco Systems, and uses no real exam questions or commercial study material.",
+      "drill": "Subnet drill (as many questions as you like)",
+      "units": {
+        "basics": {
+          "title": "Cables and the first login",
+          "items": {
+            "devices": {
+              "title": "What the parts do",
+              "topics": "Switches and routers, frames and packets, the MAC address table, ARP"
+            },
+            "cli": {
+              "title": "The command line",
+              "topics": "User, privileged and configuration modes, ? and Tab, running-config and startup-config"
+            },
+            "cables": {
+              "title": "Cables and port trouble",
+              "topics": "Copper and fiber, distance, pinouts, speed and duplex, reading error and collision counts"
+            }
+          }
+        },
+        "addressing": {
+          "title": "Addresses",
+          "items": {
+            "ipv4": {
+              "title": "IPv4 addresses and masks",
+              "topics": "32 bits and binary, prefix length and mask, private and public"
+            },
+            "subnets": {
+              "title": "Working out a subnet",
+              "topics": "Block size, network and broadcast address, usable hosts, same subnet or not"
+            },
+            "design": {
+              "title": "Planning addresses",
+              "topics": "Prefix length from the number of hosts, VLSM, wildcard masks, overlaps"
+            },
+            "ipv6": {
+              "title": "IPv6 addresses",
+              "topics": "Short form, global unicast and link-local, /64, EUI-64, setting them on a router"
+            }
+          }
+        },
+        "switching": {
+          "title": "Switching",
+          "items": {
+            "vlans": {
+              "title": "VLANs",
+              "topics": "Creating VLANs, access ports, show vlan brief"
+            },
+            "trunks": {
+              "title": "Trunks",
+              "topics": "802.1Q tags, allowed VLANs, native VLAN mismatch, modes"
+            },
+            "inter-vlan": {
+              "title": "Routing between VLANs",
+              "topics": "Subinterfaces, SVIs and layer 3 switches, routed ports"
+            },
+            "etherchannel": {
+              "title": "EtherChannel",
+              "topics": "LACP active and passive, layer 2 and 3 port channels, why a bundle fails"
+            },
+            "spanning-tree": {
+              "title": "Spanning tree",
+              "topics": "Loops, root bridge, port roles and states, cost, priority (Rapid PVST+)"
+            },
+            "stp-guards": {
+              "title": "Guarding spanning tree",
+              "topics": "PortFast, BPDU guard, root guard, loop guard, recovering from err-disabled"
+            },
+            "edge-ports": {
+              "title": "Ports for what is plugged in",
+              "topics": "PCs and printers, phones and the voice VLAN, access points, virtualised hosts, PoE"
+            },
+            "neighbors": {
+              "title": "CDP and LLDP",
+              "topics": "Checking a network drawing against what is really connected"
+            }
+          }
+        },
+        "wireless": {
+          "title": "Wireless",
+          "items": {
+            "radio": {
+              "title": "Radio and channels",
+              "topics": "2.4, 5 and 6 GHz, channels that do not overlap, RSSI and SNR, interference"
+            },
+            "security": {
+              "title": "Wireless security and trouble",
+              "topics": "WPA2 and WPA3, pre-shared key and 802.1X, standalone and controller-based, finding the cause"
+            }
+          }
+        },
+        "routing": {
+          "title": "Routing",
+          "items": {
+            "table": {
+              "title": "Reading a routing table",
+              "topics": "Codes, longest match, administrative distance and metric, default route"
+            },
+            "static": {
+              "title": "Static routes",
+              "topics": "Network, host, default and floating static routes, both directions, fixing them"
+            },
+            "static-ipv6": {
+              "title": "IPv6 static routes",
+              "topics": "ipv6 unicast-routing, next hops and link-local addresses, default route, neighbor discovery"
+            },
+            "ospf": {
+              "title": "OSPF basics",
+              "topics": "Becoming neighbors, area 0, network statements, passive interfaces, cost"
+            },
+            "ospf-tuning": {
+              "title": "OSPF: DR and router ID",
+              "topics": "DR and BDR election, priority, router ID, point-to-point, advertising a default route"
+            },
+            "ospfv3": {
+              "title": "OSPFv3 for IPv6",
+              "topics": "Why it needs a router ID, starting it on interfaces, neighbors over link-local addresses"
+            },
+            "redundancy": {
+              "title": "HSRP and VRRP",
+              "topics": "Virtual IP and MAC, active and standby, priority and preemption, reading their status"
+            }
+          }
+        },
+        "services": {
+          "title": "Services",
+          "items": {
+            "dhcp": {
+              "title": "DHCP",
+              "topics": "How a lease is made, a server on a router, exclusions, relay, finding what is wrong"
+            },
+            "dns": {
+              "title": "DNS records",
+              "topics": "A, AAAA, CNAME, MX, NS and PTR, nslookup, why a name does not work"
+            },
+            "nat": {
+              "title": "NAT and PAT",
+              "topics": "Static NAT, pools, PAT, inside and outside, reading the translation table"
+            }
+          }
+        },
+        "security": {
+          "title": "Security",
+          "items": {
+            "device-access": {
+              "title": "Securing access to devices",
+              "topics": "Local users, SSH, restricting VTY lines, AAA with RADIUS and TACACS+"
+            },
+            "standard-acl": {
+              "title": "Access lists",
+              "topics": "Read from the top, the unwritten last deny, wildcards, numbered and named, where to apply"
+            },
+            "extended-acl": {
+              "title": "Extended access lists",
+              "topics": "Matching destination and port, editing lines, return traffic, counting matches"
+            },
+            "port-security": {
+              "title": "Port security and storm control",
+              "topics": "Limiting who may connect, sticky addresses, violation modes, storm control"
+            },
+            "snooping": {
+              "title": "Stopping false servers",
+              "topics": "DHCP snooping, trusted ports, dynamic ARP inspection, RA guard"
+            },
+            "vpn": {
+              "title": "IPsec VPNs",
+              "topics": "Site-to-site and remote access, IKE, ESP and AH, tunnel and transport mode"
+            }
+          }
+        },
+        "operations": {
+          "title": "Operations",
+          "items": {
+            "troubleshooting": {
+              "title": "Finding the cause",
+              "topics": "Working up the layers, extended ping, traceroute, reading a capture"
+            },
+            "clients": {
+              "title": "Checking a computer",
+              "topics": "Address, gateway and DNS on Windows, macOS and Linux, and common mistakes"
+            },
+            "files": {
+              "title": "Configuration and software files",
+              "topics": "Copying with SCP and SFTP, backups, checking with MD5, before a reload"
+            },
+            "monitoring": {
+              "title": "Logs and SNMP",
+              "topics": "Syslog format, severity and facility, sending logs, what SNMP does and its versions"
+            },
+            "automation": {
+              "title": "Ways to manage, and automation",
+              "topics": "Device by device, cloud, controller, infrastructure as code, reading an Ansible playbook"
+            },
+            "ai": {
+              "title": "AI in network operations",
+              "topics": "What an AI agent does and what people check, writing a prompt, what may be shared"
+            },
+            "virtualization": {
+              "title": "Virtual machines and containers",
+              "topics": "Two types of hypervisor, virtual machines and containers, virtual switches"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -121,7 +121,7 @@ jobs:
           echo "Shared checks: ${catalog:-none}; flows: ${tools:-none}"
           export CHECK_SHARD="${{ matrix.shard }}/3" CHECK_BROWSER_BASE_URL=http://localhost:3003
           # The checks that are not per tool run once, in the first shard.
-          if [ "${{ matrix.shard }}" = 1 ]; then CHECK_TOOLS="" npm run e2e -- linux smoke quiz-browser; fi
+          if [ "${{ matrix.shard }}" = 1 ]; then CHECK_TOOLS="" npm run e2e -- linux network smoke quiz-browser; fi
           CHECK_TOOLS="$catalog" npm run e2e -- catalog
           if [ -n "$tools" ]; then CHECK_TOOLS="$tools" npm run e2e -- tools; fi
   # SymPy re-derives every math answer (CPU only, no browser), so it runs beside

@@ -120,7 +120,18 @@ is opened): two imitated computers, Ubuntu 24.04 and AlmaLinux 9, that connect t
 `src/tools/infra/cases/*.json` keep a real Ubuntu's output (`scripts/infra/compare.mjs --record`), and `npm test` compares. The
 guides are `scripts/infra/commands.md` (a command), `write.md` and `review.md` (an item); `scripts/verify_infra.py` checks shape and
 wording, `scripts/infra/verify.mjs [--real]` runs every command that the lessons, labs and problems show. Change a problem through
-`scripts/infra/bank.py`, run both, and have it reviewed blind before it is published. CCNA and AWS books are to go beside it.
+`scripts/infra/bank.py`, run both, and have it reviewed blind before it is published. An AWS book is to go beside it.
+
+## Network practice
+
+`/infra/network` (`src/tools/infra/network/`; plan: `docs/plans/network-practice.md`) covers the published CCNA 200-301 v2.0 topics.
+The exam's name is a trademark: never put it, or Cisco's, in the title, address, lessons, labs or problems. Its labs run on a practice
+network in plain TypeScript (`src/tools/infra/net/`: `Topology` in `device.ts`, engine in `net.ts`, IOS-style commands in `cli.ts`,
+`config.ts` and `show.ts`): a device holds only its configuration, everything else is worked out from it at once.
+`src/tools/infra/net/real.json` keeps what FRR and the Linux bridge made of the same networks (`scripts/infra/net/compare/`), and
+`npm test` compares. Guides: `scripts/infra/net/write.md` and `review.md`; try commands with `scripts/infra/net/try.mjs`. After a change
+to the simulator, a lesson, a lab or a problem run `scripts/verify_infra.py --book network` and `node scripts/infra/net/verify.mjs`;
+change a problem through `scripts/infra/bank.py --book network`, and have it reviewed blind before it is published.
 
 ## Workshops
 

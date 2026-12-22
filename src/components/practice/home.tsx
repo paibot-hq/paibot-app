@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import ToolLayout from '../tool-layout';
 import PublicHead from '../public-head';
@@ -16,7 +16,8 @@ import styles from './practice.module.css';
 // highlighted. As on math's list, the set last opened is offered at the top ("Continue", header.tsx), the units are folded at first
 // (the ones opened are remembered in this browser; with an exam chosen, all are open), and the items and units whose playable sets
 // are all finished in this browser are green (lib/practice-progress.ts). A book in the app catalog gets PublicHead in the locales it is indexed in; elsewhere it is noindex, with a bare title.
-export default function PracticeHome({ book, exam, playable }: { book: PracticeBook; exam: string | null; playable: string[] }) {
+// `children`: what a book adds of its own under its description.
+export default function PracticeHome({ book, exam, playable, children }: { book: PracticeBook; exam: string | null; playable: string[]; children?: ReactNode }) {
   const tb = useBookT(book);
   const tp = useTranslations('App.practice');
   const locale = useLocale();
@@ -44,6 +45,7 @@ export default function PracticeHome({ book, exam, playable }: { book: PracticeB
     <ToolLayout title={tb('title')} compact>
       <PracticeHeader book={book} mode="practice" />
       <p className={styles.description}>{tb('description')}</p>
+      {children}
       <nav className={styles.filter} aria-label={tp('examFilter')}>
         <ul className={styles.chips}>
           {filters.map(filter => <li key={filter.key ?? 'all'}>

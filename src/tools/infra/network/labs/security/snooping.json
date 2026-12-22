@@ -1,0 +1,557 @@
+{
+  "topologies": {
+    "floor": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "X1": {
+          "kind": "server",
+          "at": [
+            0,
+            2
+          ],
+          "ip": "192.168.10.200/24",
+          "label": "持ちこみの箱",
+          "locked": true,
+          "pool": {
+            "network": "192.168.10.0/24",
+            "gateway": "192.168.10.200",
+            "dns": "192.168.10.200",
+            "from": "192.168.10.101",
+            "rogue": true
+          }
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 8\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.10.1 255.255.255.0\nno shutdown",
+          "label": "ルーター",
+          "locked": true
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip": "192.168.10.2/24",
+          "gateway": "192.168.10.1",
+          "label": "DHCPサーバー",
+          "locked": true,
+          "pool": {
+            "network": "192.168.10.0/24",
+            "gateway": "192.168.10.1",
+            "dns": "192.168.10.2",
+            "from": "192.168.10.21"
+          }
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "X1 - SW1 g1/0/5",
+        "SW1 g1/0/7 - SV1",
+        "SW1 g1/0/8 - R1 g0/0/0"
+      ]
+    },
+    "printer": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "X1": {
+          "kind": "server",
+          "at": [
+            0,
+            2
+          ],
+          "ip": "192.168.10.200/24",
+          "label": "持ちこみの箱",
+          "locked": true,
+          "pool": {
+            "network": "192.168.10.0/24",
+            "gateway": "192.168.10.200",
+            "dns": "192.168.10.200",
+            "from": "192.168.10.101",
+            "rogue": true
+          }
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "vlan 10\ninterface range g1/0/1 - 8\nswitchport mode access\nswitchport access vlan 10"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 192.168.10.1 255.255.255.0\nno shutdown",
+          "label": "ルーター",
+          "locked": true
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip": "192.168.10.2/24",
+          "gateway": "192.168.10.1",
+          "label": "DHCPサーバー",
+          "locked": true,
+          "pool": {
+            "network": "192.168.10.0/24",
+            "gateway": "192.168.10.1",
+            "dns": "192.168.10.2",
+            "from": "192.168.10.21"
+          }
+        },
+        "PR1": {
+          "kind": "server",
+          "at": [
+            2,
+            2
+          ],
+          "ip": "192.168.10.5/24",
+          "gateway": "192.168.10.1",
+          "label": "プリンター",
+          "locked": true
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "X1 - SW1 g1/0/5",
+        "SW1 g1/0/7 - SV1",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "SW1 g1/0/6 - PR1"
+      ]
+    }
+  },
+  "demos": {
+    "trust": {
+      "title": "にせの出口を、本物に戻す",
+      "topology": "floor",
+      "start": "PC1",
+      "tasks": [
+        {
+          "ask": "`PC1` のアドレスとゲートウェイを見てみましょう。本物の出口は `192.168.10.1` です。",
+          "hint": "`ipconfig` と打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ipconfig"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ipconfig"
+          },
+          "done": "出口が `192.168.10.200` になっています。持ちこみの箱が、自分を出口だと教えたのです。"
+        },
+        {
+          "ask": "`SW1` で、VLAN 10 の DHCPスヌーピングを始めましょう。信頼するのは、本物の DHCPサーバーがいる `g1/0/7` だけです。",
+          "hint": "全体の `ip dhcp snooping`、VLANを決める行、`g1/0/7` の中の `ip dhcp snooping trust` の3つです。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "ip dhcp snooping vlan 10",
+              "ip dhcp snooping",
+              "interface g1/0/7",
+              "ip dhcp snooping trust"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC1",
+              "show": "ipconfig /renew",
+              "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.1$"
+            },
+            {
+              "on": "SW1",
+              "show": "ip dhcp snooping",
+              "has": "GigabitEthernet1/0/7 +yes",
+              "not": "GigabitEthernet1/0/[1-68] +yes"
+            }
+          ],
+          "done": "箱のいる `g1/0/5` から来た返事は、もう捨てられます。"
+        },
+        {
+          "ask": "`PC1` でアドレスをもらい直して、出口を確かめましょう。",
+          "hint": "Windows では `ipconfig /renew` です。",
+          "answer": [
+            [
+              "PC1",
+              "ipconfig /renew"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ipconfig [/-]renew"
+          },
+          "done": "出口が `192.168.10.1` に戻りました。箱はつながったままですが、だれにも届きません。"
+        }
+      ]
+    },
+    "arp": {
+      "title": "ARP の見張りを、転ばずに入れる",
+      "topology": "floor",
+      "start": "PC1",
+      "setup": {
+        "SW1": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface g1/0/7\nip dhcp snooping trust"
+      },
+      "tasks": [
+        {
+          "ask": "控えを作るため、`PC1` と `PC2` の両方でアドレスをもらい直しましょう。",
+          "hint": "それぞれの画面で `ipconfig /renew` を打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ipconfig /renew"
+            ],
+            [
+              "PC2",
+              "ipconfig /renew"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "show": "ip dhcp snooping binding",
+            "has": "Total number of bindings: 2"
+          },
+          "done": "`SW1` の控えに2台が載りました。`show ip dhcp snooping binding` で見られます。"
+        },
+        {
+          "ask": "`SW1` で VLAN 10 の DAI を始めてから、`PC1` から出口の `192.168.10.1` へ `ping` を送ってみましょう。",
+          "hint": "`ip arp inspection vlan 10` は、設定モードで打ちます。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "ip arp inspection vlan 10"
+            ],
+            [
+              "PC1",
+              "ping 192.168.10.1"
+            ]
+          ],
+          "check": [
+            {
+              "config": "SW1",
+              "has": "^ip arp inspection vlan 10$"
+            },
+            {
+              "on": "PC1",
+              "ran": "^ping .*192\\.168\\.10\\.1"
+            }
+          ],
+          "done": "届きません。`SW1` で次の行を打つと、`Gi1/0/8` の ARP を捨てたというログが出ます。ルーターは控えに載っていないからです。"
+        },
+        {
+          "ask": "手で番号を付けたサーバーとルーターの口、`g1/0/7` と `g1/0/8` を、ARP について信頼しましょう。",
+          "hint": "`interface range g1/0/7 - 8` の中で、`ip arp inspection trust` です。",
+          "answer": [
+            [
+              "SW1",
+              "interface range g1/0/7 - 8",
+              "ip arp inspection trust"
+            ]
+          ],
+          "check": [
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.1"
+              ]
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.10.2"
+              ]
+            },
+            {
+              "config": "SW1",
+              "has": "^ip arp inspection vlan 10$"
+            },
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/1",
+              "not": "inspection trust"
+            },
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/5",
+              "not": "inspection trust"
+            }
+          ],
+          "done": "本物の出口には届き、箱の名乗りだけが捨てられるようになりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "「守りは入れてある」と言われた階を調べる",
+    "intro": "`SW1` の先の部屋で、外につながらない人が出ています。本物の出口は `192.168.10.1`、DHCPサーバーは `g1/0/7`、ルーターは `g1/0/8` です。前の担当者からは「にせのサーバーへの備えは入れてある」と聞いています。`g1/0/5` には、だれかが持ってきた箱がつながっています。",
+    "topology": "floor",
+    "start": "PC1",
+    "setup": {
+      "SW1": "ip dhcp snooping vlan 10\ninterface g1/0/5\nip dhcp snooping trust"
+    },
+    "tasks": [
+      {
+        "ask": "まず `PC1` が何をもらっているかを見ましょう。ゲートウェイだけでなく、どのサーバーからもらったかも確かめます。",
+        "hint": "くわしく見るには `ipconfig /all` です。",
+        "answer": [
+          [
+            "PC1",
+            "ipconfig /all"
+          ]
+        ],
+        "check": {
+          "on": "PC1",
+          "ran": "^ipconfig [/-]all"
+        },
+        "done": "出口も DHCPサーバーも `192.168.10.200`。箱からもらっています。"
+      },
+      {
+        "ask": "備えは入っているはずです。`SW1` で、DHCPスヌーピングが動いているか、どの口を信頼しているかを見ましょう。",
+        "hint": "`show ip dhcp snooping` の1行めと、最後の表を見ます。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "show ip dhcp snooping"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "show ip dhcp snooping$"
+        },
+        "done": "まちがいは2つ。全体が `disabled` のままで、信頼しているのは箱のいる `g1/0/5` でした。"
+      },
+      {
+        "ask": "2つとも直して、本物のサーバーの口 `g1/0/7` だけを信頼する形にしましょう。",
+        "hint": "`g1/0/5` の行は、頭に `no` を付けて消します。全体を始める1行も忘れずに。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "ip dhcp snooping",
+            "interface g1/0/5",
+            "no ip dhcp snooping trust",
+            "interface g1/0/7",
+            "ip dhcp snooping trust"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "ip dhcp snooping",
+            "has": "GigabitEthernet1/0/7 +yes",
+            "not": "GigabitEthernet1/0/[1-68] +yes"
+          },
+          {
+            "config": "SW1",
+            "has": "^ip dhcp snooping$"
+          },
+          {
+            "on": "PC1",
+            "show": "ipconfig /renew",
+            "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.1$"
+          },
+          {
+            "on": "PC2",
+            "show": "ipconfig /renew",
+            "has": "ゲートウェイ[ .]*: 192\\.168\\.10\\.1$"
+          }
+        ],
+        "done": "返事をしてよいのは、本物のサーバーの口だけになりました。"
+      },
+      {
+        "ask": "`PC1` と `PC2` でアドレスをもらい直し、`SW1` で控えの表を見ましょう。",
+        "hint": "パソコンでは `ipconfig /renew`、`SW1` では `show ip dhcp snooping binding` です。",
+        "answer": [
+          [
+            "PC1",
+            "ipconfig /renew"
+          ],
+          [
+            "PC2",
+            "ipconfig /renew"
+          ],
+          [
+            "SW1",
+            "do show ip dhcp snooping binding"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "ip dhcp snooping binding",
+            "has": "Total number of bindings: 2"
+          },
+          {
+            "on": "SW1",
+            "ran": "show ip dhcp snooping binding"
+          }
+        ],
+        "done": "2台とも本物のアドレスになり、どの口の先にいるかが控えられました。"
+      },
+      {
+        "ask": "控えを使って、VLAN 10 のうその ARP も捨てるようにしましょう。サーバーとルーターは手で番号を付けています。両方のパソコンから出口に届くままにしてください。",
+        "hint": "`ip arp inspection` で始まる行を、VLANに1つ、控えに載らない2台の口に1つずつ書きます。",
+        "answer": [
+          [
+            "SW1",
+            "ip arp inspection vlan 10",
+            "interface range g1/0/7 - 8",
+            "ip arp inspection trust"
+          ]
+        ],
+        "check": [
+          {
+            "config": "SW1",
+            "has": "^ip arp inspection vlan 10$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/7",
+            "has": "^ip arp inspection trust$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^ip arp inspection trust$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/5",
+            "not": "inspection trust"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/1",
+            "not": "inspection trust"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.1"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.10.1"
+            ]
+          }
+        ],
+        "done": "箱が出口を名乗っても、その ARP は `g1/0/5` で捨てられます。"
+      },
+      {
+        "ask": "最後に、`g1/0/1` から `g1/0/6` までの口に2つの守りを足しましょう。`device-role host` の RAガードのポリシー `HOSTS` と、5%を超えるブロードキャストを止めるストーム制御です。",
+        "hint": "先に `ipv6 nd raguard policy HOSTS` を作ります。そのあと `interface range` で6つの口をまとめて開き、`attach-policy` と `storm-control broadcast` の2行を書きます。",
+        "answer": [
+          [
+            "SW1",
+            "ipv6 nd raguard policy HOSTS",
+            "device-role host",
+            "interface range g1/0/1 - 6",
+            "ipv6 nd raguard attach-policy HOSTS",
+            "storm-control broadcast level 5"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "ipv6 nd raguard policy HOSTS",
+            "has": "device-role host[\\s\\S]*Gi1/0/1 [\\s\\S]*Gi1/0/6 ",
+            "not": "Gi1/0/8 "
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/1",
+            "has": "^storm-control broadcast level 5\\.00"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/2",
+            "has": "^storm-control broadcast level 5\\.00"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/3",
+            "has": "^storm-control broadcast level 5\\.00"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/4",
+            "has": "^storm-control broadcast level 5\\.00"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/5",
+            "has": "^storm-control broadcast level 5\\.00"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/6",
+            "has": "^storm-control broadcast level 5\\.00"
+          }
+        ],
+        "done": "IPv6 のにせの出口と、量の多すぎる通信にも備えができました。"
+      }
+    ]
+  }
+}
