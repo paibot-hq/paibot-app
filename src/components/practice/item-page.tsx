@@ -17,11 +17,13 @@ import styles from './practice.module.css';
 // the page, the lesson (./lesson.tsx: つかむ, きっちり, worked examples, summary) if it has passed review, the practice sets
 // (練習1, 2, ...) and the previous and next items of the unit. The lesson, problems and explanations are in Japanese. A book
 // with demos draws them in the lesson's steps through renderDemo.
-export default function PracticeItemPage({ book, unit, item, exams, lesson, neighbors, sets, related, connections, renderDemo }: {
+export default function PracticeItemPage({ book, unit, item, exams, lesson, neighbors, sets, related, connections, check, renderDemo }: {
   book: PracticeBook; unit: string; item: string; exams: readonly string[]; lesson: PracticeLesson | null;
   neighbors: { previous: string | null; next: string | null }; sets: { id: string; ready: boolean }[];
   related?: ReactNode;
   connections?: ReactNode;
+  // Between the lesson and the practice sets (AI and data science: past questions that check the lesson).
+  check?: ReactNode;
   renderDemo?: (id: string) => ReactNode;
 }) {
   const t = useBookT(book);
@@ -57,6 +59,7 @@ export default function PracticeItemPage({ book, unit, item, exams, lesson, neig
       {connections}
       {locale !== 'ja' && <p className={page.description}><small>{t('problemsInJapanese')}</small></p>}
       {lesson && <PracticeLessonView lesson={lesson} renderDemo={renderDemo} />}
+      {check}
       <h2 id="practice" className={page.choose}>{tp('chooseSet')}</h2>
       <ul className={page.sets}>
         {sets.map(set => <li key={set.id}>
