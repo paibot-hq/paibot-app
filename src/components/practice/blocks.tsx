@@ -2,14 +2,16 @@ import MathText from '../math-text';
 import type { PracticeBlock } from '../../lib/practice';
 import styles from './blocks.module.css';
 
-// The programs and tables of a problem or a lesson (lib/practice.ts PracticeBlock). A program is monospaced, scrolls sideways when
-// a line is longer than the column, and has line numbers when it is pseudocode or longer than a few lines, so that the text can
-// say "7行目". A blank to fill in, ［ a ］, is boxed.
+// The programs and tables of a problem or a lesson (lib/practice.ts PracticeBlock). A program is monospaced, and has line numbers when it is pseudocode or longer than a few lines, so that the text can
+// say "7行目". A line longer than the column wraps on a phone when it is numbered; otherwise the program scrolls sideways. A blank to fill in, ［ a ］, is boxed.
 export default function PracticeBlocks({ blocks }: { blocks?: PracticeBlock[] }) {
   return blocks?.map((block, index) => 'code' in block ? <Code key={index} block={block} /> : <Table key={index} block={block} />);
 }
 
 const Caption = ({ text }: { text?: string }) => text ? <figcaption className={styles.caption}><MathText text={text} /></figcaption> : null;
+
+// On a phone a numbered line that is too long goes on below itself, a little right of where it starts.
+const hang = (line: string) => { const at = `${line.length - line.trimStart().length + 2}ch`; return { paddingLeft: at, textIndent: `-${at}` }; };
 
 function Code({ block }: { block: Extract<PracticeBlock, { code: string }> }) {
   const lines = block.code.split('\n');
@@ -19,7 +21,7 @@ function Code({ block }: { block: Extract<PracticeBlock, { code: string }> }) {
     <pre className={styles.code} data-numbered={numbered || undefined} tabIndex={0}><code>
       {lines.map((line, at) => <span key={at} className={styles.line}>
         {numbered && <span className={styles.number} aria-hidden="true">{at + 1}</span>}
-        <span>{line.split(/(［[^［］]{1,5}］)/).map((part, i) => i % 2 ? <b key={i} className={styles.blank}>{part.slice(1, -1).trim()}</b> : part)}{'\n'}</span>
+        <span className={styles.text} style={numbered ? hang(line) : undefined}>{line.split(/(［[^［］]{1,5}］)/).map((part, i) => i % 2 ? <b key={i} className={styles.blank}>{part.slice(1, -1).trim()}</b> : part)}{'\n'}</span>
       </span>)}
     </code></pre>
   </figure>;
