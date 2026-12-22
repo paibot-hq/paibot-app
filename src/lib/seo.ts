@@ -42,17 +42,15 @@ export function isPublicPage(locale: string, path: string) {
   return publicPaths.includes(path) && (pathLocales(path) as readonly string[]).includes(locale);
 }
 
-// x-default is the locale-less URL (e.g. https://paibot.app/), which
-// routes/redirect.ts sends to the visitor's language - what Google recommends
-// for auto-redirecting pages. A page missing from some locales can't use it
-// (the redirect could land on a 404), so it points at a served locale.
+// x-default is the Japanese page (or the first locale served), never the locale-less URL. The locale-less URL
+// (routes/redirect.ts) sends visitors to their language with a 307, and while hreflang named it as x-default Google took
+// it as the canonical page and left every /ja/ page out of the index as its duplicate ("Google chose a different
+// canonical than the user", URL Inspection, 2026-12). Pointing x-default at /ja/ leaves one page for that content.
 export function languageAlternates(origin: string, path: string): Partial<Record<Locale, string>> & { "x-default": string } {
   const available = pathLocales(path);
   return {
     ...Object.fromEntries(available.map(locale => [locale, localizedUrl(origin, locale, path)])),
-    "x-default": available.length === locales.length
-      ? `${origin}${path || "/"}`
-      : localizedUrl(origin, available.includes(defaultLocale) ? defaultLocale : available[0], path),
+    "x-default": localizedUrl(origin, available.includes(defaultLocale) ? defaultLocale : available[0], path),
   };
 }
 
