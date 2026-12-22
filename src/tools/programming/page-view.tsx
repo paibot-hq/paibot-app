@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { OutputItem } from '../../lib/code-runner';
 import { PageDocument, type PageAct, type ViewElement, type ViewNode } from '../../lib/mini-dom';
 import styles from './programming.module.css';
@@ -47,13 +47,15 @@ function Draw({ node, shown }: { node: ViewNode; shown: Shown | null }): ReactNo
 // A field keeps what is being typed itself; the worker's word for its value counts once it has taken in all that was typed.
 function Field({ node, shown, common }: { node: ViewElement; shown: Shown | null; common: object }) {
   const [value, setValue] = useState(node.value ?? '');
-  const [sent, setSent] = useState(0);
+  // How far what was typed has been sent. A ref and not a state: the answer to one letter may be taken in just after the next was typed,
+  // and must not put the field back to what it was before it.
+  const sent = useRef(0);
   const seen = shown?.seen ?? 0;
   // A new run's page counts from nothing again.
   const page = shown?.page;
-  useEffect(() => { setSent(0); }, [page]);
-  useEffect(() => { if (seen >= sent) setValue(node.value ?? ''); }, [seen, sent, node.value]);
-  const send = (act: PageAct) => { if (shown) setSent(shown.page.send(act)); };
+  useEffect(() => { sent.current = 0; }, [page]);
+  useEffect(() => { if (seen >= sent.current) setValue(node.value ?? ''); }, [seen, page, node.value]);
+  const send = (act: PageAct) => { if (shown) sent.current = shown.page.send(act); };
   const { attrs, key } = node;
   const label = attrs['aria-label'] ?? attrs.placeholder ?? '入力';
   if (attrs.type === 'checkbox') return <input {...common} type="checkbox" checked={node.checked ?? false} disabled={'disabled' in attrs} aria-label={label} onChange={() => send({ type: 'click', at: key })} onClick={event => event.stopPropagation()} />;
