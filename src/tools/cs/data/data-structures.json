@@ -1,3 +1,950 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "data-structures-001",
+      "item": "lists",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "要素を順番どおりにしまうデータ構造として、配列と比べた単方向の連結リストの特徴はどれか。",
+      "choices": [
+        "要素番号を使った計算だけで、どの要素の場所もすぐに分かる",
+        "要素が連続した番地に並ぶので、余分な記憶場所を使わない",
+        "最後の要素からも、先頭へ向かって順にたどることができる",
+        "手前の要素の場所が分かれば、ほかの要素を動かさずに挿入できる"
+      ],
+      "answerIndex": 3,
+      "explanation": "連結リストは、各要素が次の要素の場所（ポインタ）を持つ形です。手前の要素が分かっていれば、ポインタを2つ書くだけで挿入できます。番号から場所を計算できることと、連続した番地に並ぶことは、配列の特徴です。単方向リストの矢印は次の要素しか指さないので、逆向きにはたどれません。"
+    },
+    {
+      "id": "data-structures-002",
+      "item": "lists",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "配列 a の a[1] から a[200] に、200個の値が順に入っている。順番を保ったまま、40番目の位置に新しい値を1つ挿入する。a[201] 以降は空いているとき、別の要素番号へ移す値は何個か。",
+      "choices": [
+        "40",
+        "160",
+        "161",
+        "200"
+      ],
+      "answerIndex": 2,
+      "explanation": "a[40] から a[200] までの値を、1つずつ後ろへ移します。個数は $200 - 40 + 1 = 161$ 個です。160 は、もとの40番目の値自身も移ることを忘れて $200 - 40$ とした数え方です。200個すべてが動くのは、先頭に挿入するときです。",
+      "check": {
+        "expr": "array_shifts(200, 40)",
+        "values": [
+          40,
+          160,
+          161,
+          200
+        ]
+      }
+    },
+    {
+      "id": "data-structures-003",
+      "item": "lists",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のプログラムは、単方向リストを2つの配列で表している。i 番目の要素の値は val[i]、次の要素の番号は next[i] であり、next[i] が 0 なら最後の要素である。出力される値を、順に並べたものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "整数型の配列: val ← {9, 4, 6, 2, 7, 5}\n整数型の配列: next ← {4, 3, 1, 0, 2, 0}\n整数型: p\nnext[6] ← next[5]\nnext[5] ← 6\nnext[3] ← next[next[3]]\np ← 5\nwhile (p ≠ 0)\n  val[p] を出力する\n  p ← next[p]\nendwhile",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "7, 5, 4, 6, 2",
+        "7, 4, 6, 9, 2",
+        "7, 5, 4, 6, 9, 2",
+        "7, 5, 4, 9, 2"
+      ],
+      "answerIndex": 0,
+      "explanation": "はじめは、5番目の要素から 7、4、6、9、2 とつながっています。4・5行目は、値 7 の直後に6番目の要素（値 5）を挿入します。6行目は、3番目の要素（値 6）の直後にある値 9 を飛び越えさせます。値 6 自身が消えるのではないので、7、5、4、9、2 にはなりません。",
+      "check": {
+        "kind": "run",
+        "main": ""
+      }
+    },
+    {
+      "id": "data-structures-004",
+      "item": "lists",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "双方向リストの要素 ListElement は、値 val、前の要素を指す prev、次の要素を指す next を持つ。次の手続は、リスト中の要素 p の直後に要素 q を挿入する。空欄 a、b に入れる組合せとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "○insertAfter(ListElement: p, ListElement: q)\n  // p の直後に q を入れる（p の直後の要素は必ずある）\n  q.prev ← p\n  q.next ← p.next\n  ［ a ］\n  ［ b ］",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：p.next ← q、b：p.next.prev ← q",
+        "a：p.next.prev ← p、b：p.next ← q",
+        "a：p.next.prev ← q、b：p.next ← q",
+        "a：p.prev ← q、b：p.next ← q"
+      ],
+      "answerIndex": 2,
+      "explanation": "残っているのは、もとの p の次の要素の prev を q にすることと、p の next を q にすることです。もとの次の要素は p.next でたどるので、p.next を書き換える前に、先に prev を直します。順番を逆にすると p.next はもう q なので、q の prev が q 自身を指してしまいます。p.prev は、挿入では変わりません。",
+      "check": {
+        "kind": "fill",
+        "classes": {
+          "ListElement": [
+            "val",
+            "prev",
+            "next"
+          ]
+        },
+        "fills": [
+          {
+            "a": "p.next ← q",
+            "b": "p.next.prev ← q"
+          },
+          {
+            "a": "p.next.prev ← p",
+            "b": "p.next ← q"
+          },
+          {
+            "a": "p.next.prev ← q",
+            "b": "p.next ← q"
+          },
+          {
+            "a": "p.prev ← q",
+            "b": "p.next ← q"
+          }
+        ],
+        "tests": [
+          {
+            "main": "ListElement: e1 ← ListElement(1)\nListElement: e2 ← ListElement(2)\nListElement: e3 ← ListElement(3)\nListElement: r\ne1.next ← e2\ne2.prev ← e1\ne2.next ← e3\ne3.prev ← e2\ninsertAfter(e1, ListElement(7))\nr ← e1\nwhile (r ≠ 未定義)\n  r.val を出力する\n  r ← r.next\nendwhile",
+            "out": "1, 7, 2, 3"
+          },
+          {
+            "main": "ListElement: e1 ← ListElement(1)\nListElement: e2 ← ListElement(2)\nListElement: e3 ← ListElement(3)\nListElement: r\ne1.next ← e2\ne2.prev ← e1\ne2.next ← e3\ne3.prev ← e2\ninsertAfter(e1, ListElement(7))\nr ← e3\nwhile (r ≠ 未定義)\n  r.val を出力する\n  r ← r.prev\nendwhile",
+            "out": "3, 2, 7, 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-structures-005",
+      "item": "lists",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "単方向の循環リストに、値 1、2、3、4、5 の要素がこの順でつながり、5 の次は 1 に戻る。値 1 の要素を引数にして、次の関数を呼び出した。4行目で出力される値を、順に並べたものはどれか。",
+      "blocks": [
+        {
+          "code": "○整数型: lastOne(ListElement: p)\n  while (p.next ≠ p)\n    p ← p.next\n    p.next.val を出力する\n    p.next ← p.next.next\n  endwhile\n  return p.val",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "2, 4, 1, 5",
+        "3, 5, 2, 1",
+        "3, 1, 5, 2",
+        "3, 5, 1, 2"
+      ],
+      "answerIndex": 1,
+      "explanation": "p を1つ進め、その直後の要素を取り除くことをくり返します。1 から進んだ 2 の直後の 3、次は 4 の直後の 5、次は 1 の直後の 2 が消えます。残りは 1 と 4 で、p は 1 から 4 へ進み、直後の 1 が消えて 4 だけが残ります。3, 1, 5, 2 は、取り除いたあとに p を2つ進めたときの順です。",
+      "check": {
+        "kind": "run",
+        "classes": {
+          "ListElement": [
+            "val",
+            "next"
+          ]
+        },
+        "main": "ListElement: e5 ← ListElement(5)\nListElement: e4 ← ListElement(4, e5)\nListElement: e3 ← ListElement(3, e4)\nListElement: e2 ← ListElement(2, e3)\nListElement: e1 ← ListElement(1, e2)\n整数型: last\ne5.next ← e1\nlast ← lastOne(e1)"
+      }
+    },
+    {
+      "id": "data-structures-006",
+      "item": "stacks-queues",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "文書作成ソフトに、次の2つの機能を作る。それぞれに使うデータ構造の組合せとして、適切なものはどれか。機能ア：行った編集を記録しておき、「元に戻す」を押すたびに、新しい編集から順に取り消す。機能イ：印刷の依頼をためておき、受け付けた順に印刷する。",
+      "choices": [
+        "ア：キュー、イ：キュー",
+        "ア：キュー、イ：スタック",
+        "ア：スタック、イ：スタック",
+        "ア：スタック、イ：キュー"
+      ],
+      "answerIndex": 3,
+      "explanation": "機能アは、最後に記録した編集を最初に取り出すので、後入れ先出しのスタックが合います。機能イは、先に受け付けた依頼を先に取り出すので、先入れ先出しのキューが合います。アをキューにすると最も古い編集から取り消され、イをスタックにすると、早く依頼したものほど後回しになります。"
+    },
+    {
+      "id": "data-structures-007",
+      "item": "stacks-queues",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "式 (A－B)×(C＋D) を逆ポーランド記法（後置記法）で表したものはどれか。",
+      "choices": [
+        "A B C D － ＋ ×",
+        "A B － C D ＋ ×",
+        "× － A B ＋ C D",
+        "A B － C ＋ D ×"
+      ],
+      "answerIndex": 1,
+      "explanation": "最後に計算するのは × なので、左の「A－B」を「A B －」、右の「C＋D」を「C D ＋」に直し、その後ろに × を置きます。「A B C D － ＋ ×」は A×(B＋(C－D)) を、「A B － C ＋ D ×」は ((A－B)＋C)×D を表します。「× － A B ＋ C D」は、演算子を前に置く前置記法です。",
+      "check": {
+        "expr": "to_rpn('(A-B)*(C+D)')"
+      }
+    },
+    {
+      "id": "data-structures-008",
+      "item": "stacks-queues",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "逆ポーランド記法の式「20 8 3 － 2 × －」を、スタックを使って左から順に計算する。計算の結果と、途中でスタックに同時に入っている値の個数の最大値の組合せはどれか。",
+      "choices": [
+        "10、3個",
+        "10、4個",
+        "30、3個",
+        "－10、3個"
+      ],
+      "answerIndex": 0,
+      "explanation": "20、8、3 を積んだところで3個です。最初の － で $8 - 3 = 5$ を積むと2個に減り、2 を積んで再び3個、× で 10 になります。最後の － は、先に取り出した 10 が右側なので $20 - 10 = 10$ で、$-10$ は左右の取り違えです。数は全部で4個ありますが、2 を積む前に計算で1個減るので、4個が同時に入ることはありません。",
+      "check": {
+        "expr": "[rpn_value('20 8 3 - 2 * -'), rpn_depth('20 8 3 - 2 * -')]",
+        "values": [
+          "10, 3",
+          "10, 4",
+          "30, 3",
+          "-10, 3"
+        ]
+      }
+    },
+    {
+      "id": "data-structures-009",
+      "item": "stacks-queues",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のプログラムは、配列 data を輪のように使い、大きさ4のキューを実現する。最後の要素番号の次は、最初の要素番号に戻る。空欄 a に入れる式として正しいものはどれか。ここで、配列の要素番号は1から始まり、空きが無いのに enqueue が、空なのに dequeue が呼び出されることはない。",
+      "blocks": [
+        {
+          "code": "大域: 整数型の配列: data ← {0, 0, 0, 0}\n大域: 整数型: front ← 1  // 次に取り出す番号\n大域: 整数型: rear ← 1  // 次に入れる番号\n\n○enqueue(整数型: x)\n  data[rear] ← x\n  rear ← ［ a ］\n\n○整数型: dequeue()\n  整数型: x ← data[front]\n  if (front ＝ dataの要素数)\n    front ← 1\n  else\n    front ← front ＋ 1\n  endif\n  return x",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "rear ＋ 1",
+        "(rear ＋ 1) mod dataの要素数",
+        "rear mod dataの要素数 ＋ 1",
+        "rear mod (dataの要素数 ＋ 1)"
+      ],
+      "answerIndex": 2,
+      "explanation": "要素数は4なので、rear mod 4 は、rear が 1、2、3、4 のとき 1、2、3、0 です。1を足すと 2、3、4、1 となり、4番の次が1番に戻ります。「(rear ＋ 1) mod dataの要素数」は、rear が 3 のとき、存在しない0番になります。「rear ＋ 1」では4番の次が5番になり、「rear mod (dataの要素数 ＋ 1)」では rear の値が変わらず、先へ進みません。",
+      "check": {
+        "kind": "fill",
+        "tests": [
+          {
+            "main": "整数型: k\nfor (k を 1 から 2 まで 1 ずつ増やす)\n  enqueue(k)\n  enqueue(k × 10)\n  dequeue() を出力する\n  dequeue() を出力する\nendfor",
+            "out": "1, 10, 2, 20"
+          },
+          {
+            "main": "整数型: k\nfor (k を 1 から 5 まで 1 ずつ増やす)\n  enqueue(k)\n  enqueue(k × 10)\n  dequeue() を出力する\n  dequeue() を出力する\nendfor",
+            "out": "1, 10, 2, 20, 3, 30, 4, 40, 5, 50"
+          },
+          {
+            "main": "整数型: t\nenqueue(1)\nenqueue(2)\nenqueue(3)\nt ← dequeue()\nenqueue(4)\nenqueue(5)\ndequeue() を出力する\ndequeue() を出力する\ndequeue() を出力する\ndequeue() を出力する",
+            "out": "2, 3, 4, 5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-structures-010",
+      "item": "stacks-queues",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "空のスタックに、1、2、3、4、5 をこの順で1回ずつ push する。pop は、スタックが空でなければいつ行ってもよく、最後にはすべての値を取り出す。取り出される順として、起こり得ないものはどれか。",
+      "choices": [
+        "3, 2, 5, 4, 1",
+        "4, 5, 2, 3, 1",
+        "2, 4, 3, 5, 1",
+        "1, 4, 3, 2, 5"
+      ],
+      "answerIndex": 1,
+      "explanation": "4 が最初に出た時点で、1、2、3 はすべてスタックの中にあり、上から 3、2、1 の順です。そのため、2 が 3 より先に出ることはなく、「4, 5, 2, 3, 1」は起こりません。ほかの3つは、どの値が出たときも、それより小さい残りの値が大きい順に出ています。たとえば「2, 4, 3, 5, 1」は、1 と 2 を積んで 2 を出し、3 と 4 を積んで 4、3 を出し、5 を積んで 5、1 を出せば作れます。",
+      "check": {
+        "expr": "stack_orders([[3, 2, 5, 4, 1], [4, 5, 2, 3, 1], [2, 4, 3, 5, 1], [1, 4, 3, 2, 5]], 0)"
+      }
+    },
+    {
+      "id": "data-structures-011",
+      "item": "trees",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "木の高さを、根から最も深い葉までにたどる枝の数とする（根だけの木の高さは0）。高さが 5 の二分木が持つことのできる節点の数は、最大で何個か。",
+      "choices": [
+        "31",
+        "32",
+        "63",
+        "64"
+      ],
+      "answerIndex": 2,
+      "explanation": "高さが 5 なら、深さ 0 から 5 までの6段があります。深さ $d$ には最大 $2^d$ 個なので、合計は $1 + 2 + 4 + 8 + 16 + 32 = 2^6 - 1 = 63$ 個です。31個は段の数を5と数えたとき、32個は最も深い段だけの数です。",
+      "check": {
+        "expr": "sum([2**0, 2**1, 2**2, 2**3, 2**4, 2**5])",
+        "values": [
+          31,
+          32,
+          63,
+          64
+        ]
+      }
+    },
+    {
+      "id": "data-structures-012",
+      "item": "trees",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の二分木を中間順（左の部分木、節点自身、右の部分木の順）で走査するとき、節点を訪れる順はどれか。",
+      "blocks": [
+        {
+          "code": "        S\n      /   \\\n     U     L\n    / \\   /\n   P   V N",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "P、U、V、S、N、L",
+        "S、U、P、V、L、N",
+        "P、V、U、N、L、S",
+        "P、U、V、S、L、N"
+      ],
+      "answerIndex": 0,
+      "explanation": "根 S の左の部分木を先に回り、P、U、V と訪れてから S に進みます。右の部分木では、N が L の左の子なので、N、L の順です。「P、U、V、S、L、N」は、N を右の子と見誤ったときの順です。S から始まるものは先行順、S で終わるものは後行順です。",
+      "check": {
+        "expr": "tree_walk(['S', ['U', ['P', 0, 0], ['V', 0, 0]], ['L', ['N', 0, 0], 0]], 'in')"
+      }
+    },
+    {
+      "id": "data-structures-013",
+      "item": "trees",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の二分木は、二分探索木のように見えるが、実は条件を満たしていない。根から始めて、探す値が節点の値より小さければ左の子へ、大きければ右の子へ進む方法で探すとき、木の中にあるのに見つけられない値はどれか。",
+      "blocks": [
+        {
+          "code": "          50\n        /    \\\n      30      70\n     /  \\    /  \\\n   20   55  60   80",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "20",
+        "55",
+        "60",
+        "80"
+      ],
+      "answerIndex": 1,
+      "explanation": "55 は 50 より大きいので、根から右へ進み、70、60 と比べて行き止まりになります。55 は左の部分木にあるので、見つけられません。親の 30 との大小だけなら正しく見えますが、二分探索木では、50 の左の部分木にある値がすべて 50 より小さくなければなりません。ほかの3つは、比べて進む方向と、置かれている場所が合っています。",
+      "check": {
+        "expr": "bst_missed([50, [30, [20, 0, 0], [55, 0, 0]], [70, [60, 0, 0], [80, 0, 0]]])"
+      }
+    },
+    {
+      "id": "data-structures-014",
+      "item": "trees",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "どのフォルダも、中に直接入っているフォルダは2つまでとし、フォルダのつながりを二分木で表す。n 番のフォルダに直接入っているファイルの合計サイズを size[n]、中のフォルダの番号を left[n]、right[n]（無ければ0）とする。関数 total は、n 番のフォルダの、中のフォルダもすべて含めた合計サイズを返し、n が0なら0を返す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "大域: 整数型の配列: size ← {5, 20, 8, 40, 12}\n大域: 整数型の配列: left ← {2, 4, 0, 0, 0}\n大域: 整数型の配列: right ← {3, 0, 5, 0, 0}\n\n○整数型: total(整数型: n)\n  if (n ＝ 0)\n    return ［ a ］\n  endif\n  return ［ b ］",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：size[n]、b：total(left[n]) ＋ total(right[n])",
+        "a：0、b：total(left[n]) ＋ total(right[n])",
+        "a：1、b：size[n] ＋ total(left[n]) ＋ total(right[n])",
+        "a：0、b：size[n] ＋ total(left[n]) ＋ total(right[n])"
+      ],
+      "answerIndex": 3,
+      "explanation": "フォルダが無いとき（n が0）は合計も0です。あるときは、左右の合計を先に求め、そのフォルダに直接入っているファイルのサイズを足します。size[n] を足さないと、どこまで下っても0しか足されません。a が1だと、無いフォルダ1つにつき1ずつ多くなり、a が size[n] だと、存在しない size[0] を読んでしまいます。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "size[n]",
+            "b": "total(left[n]) ＋ total(right[n])"
+          },
+          {
+            "a": "0",
+            "b": "total(left[n]) ＋ total(right[n])"
+          },
+          {
+            "a": "1",
+            "b": "size[n] ＋ total(left[n]) ＋ total(right[n])"
+          },
+          {
+            "a": "0",
+            "b": "size[n] ＋ total(left[n]) ＋ total(right[n])"
+          }
+        ],
+        "tests": [
+          {
+            "main": "total(1) を出力する",
+            "out": "85"
+          },
+          {
+            "main": "total(3) を出力する",
+            "out": "20"
+          },
+          {
+            "main": "total(0) を出力する",
+            "out": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-structures-015",
+      "item": "trees",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "値がすべて異なる二分探索木を先行順（節点自身、左の部分木、右の部分木の順）で走査すると、50、20、10、40、30、70、60 の順に訪れた。この木を後行順（左の部分木、右の部分木、節点自身の順）で走査したとき、訪れる順はどれか。",
+      "choices": [
+        "60、70、30、40、10、20、50",
+        "10、20、30、40、60、70、50",
+        "10、30、40、20、60、70、50",
+        "10、40、30、20、60、70、50"
+      ],
+      "answerIndex": 2,
+      "explanation": "先行順の最初の 50 が根で、二分探索木なので、それより小さい 20、10、40、30 が左の部分木、70、60 が右の部分木です。左の部分木の根は 20 で、左の子が 10、右の子が 40、40 の左の子が 30 です。右の部分木は 70 とその左の子 60 です。後行順では子が親より先なので、30、40、20 の順になり、最後が根の 50 です。",
+      "check": {
+        "expr": "tree_walk(bst_from_pre([50, 20, 10, 40, 30, 70, 60]), 'post')"
+      }
+    },
+    {
+      "id": "data-structures-016",
+      "item": "heaps",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "最小ヒープを配列で表す。根を要素番号1に置き、上の段から順に、同じ段では左から右へ並べる。次の配列のうち、最小ヒープの条件を満たすものはどれか。",
+      "choices": [
+        "{3, 6, 4, 5, 8, 9, 7}",
+        "{4, 3, 5, 6, 7, 8, 9}",
+        "{3, 5, 4, 8, 6, 9, 7}",
+        "{3, 4, 8, 5, 6, 9, 7}"
+      ],
+      "answerIndex": 2,
+      "explanation": "要素番号 $i$ の親は $\\lfloor i/2 \\rfloor$ 番なので、2番から順に親以上かどうかを確かめます。{3, 5, 4, 8, 6, 9, 7} は、5 の子が 8 と 6、4 の子が 9 と 7 で、すべて守れています。ほかは順に、6 の子に 5、根の 4 の子に 3、8 の子に 7 があり、親より小さい子がいます。昇順に近く見えるかどうかは関係ありません。",
+      "check": {
+        "expr": "heap_which([[3, 6, 4, 5, 8, 9, 7], [4, 3, 5, 6, 7, 8, 9], [3, 5, 4, 8, 6, 9, 7], [3, 4, 8, 5, 6, 9, 7]])"
+      }
+    },
+    {
+      "id": "data-structures-017",
+      "item": "heaps",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "50 個の要素を持つヒープを、根の要素番号を1として配列で表した。要素番号 23 の要素について、親の要素番号と左の子の要素番号を、この順に並べたものはどれか。",
+      "choices": [
+        "11, 46",
+        "12, 46",
+        "11, 47",
+        "22, 24"
+      ],
+      "answerIndex": 0,
+      "explanation": "親は $23 \\div 2$ の商で 11 番、左の子は $2 \\times 23 = 46$ 番です。$46 \\le 50$ なので、左の子は実際に存在します。12 は割り算の結果を切り上げた誤り、47 は右の子の番号です。22 と 24 は配列での両どなりで、木の親子ではありません。",
+      "check": {
+        "expr": "[23 // 2, 2 * 23]"
+      }
+    },
+    {
+      "id": "data-structures-018",
+      "item": "heaps",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "配列 heap の要素が {1, 4, 2, 9, 5, 3, 8, 10} のとき、takeMin(heap, 8) を呼び出した。呼出しが終わった後、heap の要素番号1から7までの値を順に並べたものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: takeMin(整数型の配列: heap, 整数型: n)\n  整数型: min, i, c, tmp\n  min ← heap[1]\n  heap[1] ← heap[n]\n  n ← n － 1\n  i ← 1\n  while (i × 2 ≦ n)\n    c ← i × 2\n    if ((c ＋ 1 ≦ n) and (heap[c ＋ 1] ＜ heap[c]))\n      c ← c ＋ 1\n    endif\n    if (heap[i] ≦ heap[c])\n      return min\n    endif\n    tmp ← heap[i]\n    heap[i] ← heap[c]\n    heap[c] ← tmp\n    i ← c\n  endwhile\n  return min",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "2, 3, 4, 5, 8, 9, 10",
+        "2, 4, 10, 9, 5, 3, 8",
+        "4, 9, 2, 10, 5, 3, 8",
+        "2, 4, 3, 9, 5, 10, 8"
+      ],
+      "answerIndex": 3,
+      "explanation": "最後の 10 を根に移すと 10, 4, 2, 9, 5, 3, 8 です。小さいほうの子の 2 と入れ替え、次の子の 3 と 8 のうち小さい 3 とも入れ替えて、2, 4, 3, 9, 5, 10, 8 になります。1回の入れ替えでやめると、10 の下に 3 と 8 が残ります。大きいほうの子を選ぶと根が 4 になり、その下に 2 が残ってしまいます。",
+      "check": {
+        "kind": "run",
+        "main": "整数型の配列: h ← {1, 4, 2, 9, 5, 3, 8, 10}\n整数型: m ← takeMin(h, 8)\n整数型: k\nfor (k を 1 から 7 まで 1 ずつ増やす)\n  h[k] を出力する\nendfor"
+      }
+    },
+    {
+      "id": "data-structures-019",
+      "item": "heaps",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "手続 addHeap は、最小ヒープを表す配列 heap に値 value を追加し、最小ヒープの条件が保たれるようにする。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○addHeap(整数型の配列: heap, 整数型: value)\n  整数型: i, p, tmp\n  heapの末尾に value を追加する\n  i ← heapの要素数\n  while (i ＞ 1)\n    p ← ［ a ］\n    if (［ b ］)\n      return\n    endif\n    tmp ← heap[p]\n    heap[p] ← heap[i]\n    heap[i] ← tmp\n    i ← p\n  endwhile",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：i ÷ 2 の商、b：heap[p] ≧ heap[i]",
+        "a：i ÷ 2 の商、b：heap[p] ≦ heap[i]",
+        "a：(i ＋ 1) ÷ 2 の商、b：heap[p] ≧ heap[i]",
+        "a：(i ＋ 1) ÷ 2 の商、b：heap[p] ≦ heap[i]"
+      ],
+      "answerIndex": 1,
+      "explanation": "p は i の親の番号なので、2 で割った商です。(i ＋ 1) ÷ 2 の商では、3番の親が2番になってしまいます。7行目の条件が成り立つと処理を終えるので、b には親がすでに自分以下であること、つまり heap[p] ≦ heap[i] が入ります。不等号を逆にすると、入れ替えるべきときに終わり、守れているときに入れ替えてしまいます。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "i ÷ 2 の商",
+            "b": "heap[p] ≧ heap[i]"
+          },
+          {
+            "a": "i ÷ 2 の商",
+            "b": "heap[p] ≦ heap[i]"
+          },
+          {
+            "a": "(i ＋ 1) ÷ 2 の商",
+            "b": "heap[p] ≧ heap[i]"
+          },
+          {
+            "a": "(i ＋ 1) ÷ 2 の商",
+            "b": "heap[p] ≦ heap[i]"
+          }
+        ],
+        "tests": [
+          {
+            "main": "整数型の配列: h ← {2, 6, 5}\naddHeap(h, 1)\n整数型: k\nfor (k を 1 から 4 まで 1 ずつ増やす)\n  h[k] を出力する\nendfor",
+            "out": "1, 2, 5, 6"
+          },
+          {
+            "main": "整数型の配列: h ← {2, 6}\naddHeap(h, 4)\n整数型: k\nfor (k を 1 から 3 まで 1 ずつ増やす)\n  h[k] を出力する\nendfor",
+            "out": "2, 6, 4"
+          },
+          {
+            "main": "整数型の配列: h ← {3, 5}\naddHeap(h, 1)\n整数型: k\nfor (k を 1 から 3 まで 1 ずつ増やす)\n  h[k] を出力する\nendfor",
+            "out": "1, 5, 3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-structures-020",
+      "item": "heaps",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "現在地から店までの距離が、100 万件、1件ずつ順に届く。近いほうから 10 件の距離だけを残したいが、一度に覚えておけるのは 10 件までである。最初の 10 件をヒープに入れ、11 件目からは次の規則で処理する。最後に正しい 10 件が残る規則はどれか。ここで、距離はすべて異なり、「根と入れ替える」とは、根を取り出してから届いた距離を追加することをいう。",
+      "choices": [
+        "最小ヒープを使い、届いた距離が根より小さければ、根と入れ替える",
+        "最小ヒープを使い、届いた距離が根より大きければ、根と入れ替える",
+        "最大ヒープを使い、届いた距離が根より小さければ、根と入れ替える",
+        "最大ヒープを使い、届いた距離が根より大きければ、根と入れ替える"
+      ],
+      "answerIndex": 2,
+      "explanation": "次に落とすべきなのは、残した 10 件の中でいちばん遠い距離です。それがいつも根に見えるのは最大ヒープで、届いた距離がそれより近い（小さい）ときだけ入れ替えます。最小ヒープの根はいちばん近い距離なので、小さい値が届くたびに、残すべき最も近いものを捨ててしまいます。最小ヒープで大きいときに入れ替える規則は、遠いほうから 10 件を残すものです。",
+      "check": {
+        "expr": "heap_rule_for_smallest([41, 12, 77, 5, 63, 30, 98, 24, 8, 51, 86, 17, 3, 69, 35, 92, 20, 58, 1, 46], 10)",
+        "values": [
+          "最小ヒープを使い、届いた距離が根より小さければ",
+          "最小ヒープを使い、届いた距離が根より大きければ",
+          "最大ヒープを使い、届いた距離が根より小さければ",
+          "最大ヒープを使い、届いた距離が根より大きければ"
+        ]
+      }
+    },
+    {
+      "id": "data-structures-021",
+      "item": "hashing",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "ハッシュ表に使うハッシュ関数が、必ず備えていなければならない性質はどれか。",
+      "choices": [
+        "異なるキーには、必ず異なる値を返す",
+        "同じキーには、いつも同じ値を返す",
+        "返した値から、元のキーを計算で戻せる",
+        "キーの大小の順が、返す値の順にも保たれる"
+      ],
+      "answerIndex": 1,
+      "explanation": "入れるときと探すときに同じ場所へ着くには、同じキーからいつも同じ値が出る必要があります。異なるキーが同じ値になる衝突は、場所の数よりキーの種類が多ければ避けられず、チェイン法などで対処します。元のキーは表に一緒に入れておくので、値から戻せる必要はありません。大小の順も、散らばらせると失われるのが普通です。"
+    },
+    {
+      "id": "data-structures-022",
+      "item": "hashing",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "整数のキー $k$ の格納場所を、$h(k) = k \\bmod 11$ で決める。キー 58 と衝突するキーはどれか。",
+      "choices": [
+        "25",
+        "48",
+        "59",
+        "85"
+      ],
+      "answerIndex": 0,
+      "explanation": "$58 \\div 11 = 5$ 余り 3 なので、余りが 3 になるキーを選びます。$25 = 11 \\times 2 + 3$ なので 25 です。48 と 59 の余りはどちらも 4、85 の余りは 8 です。数の近さや、同じ数字が使われているかどうかは関係ありません。",
+      "check": {
+        "expr": "hash_same([25, 48, 59, 85], 58, 11)"
+      }
+    },
+    {
+      "id": "data-structures-023",
+      "item": "hashing",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "要素数 7 の配列 table の要素は、すべて 0（空き）である。openInsert(table, key) を、key を 19、33、12、8、28 の順に変えて5回呼び出した。最後の呼出し openInsert(table, 28) の戻り値はどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: openInsert(整数型の配列: table, 整数型: key)\n  整数型: m, pos, i\n  m ← tableの要素数\n  pos ← key mod m ＋ 1\n  for (i を 1 から m まで 1 ずつ増やす)\n    if (table[pos] ＝ 0)\n      table[pos] ← key\n      return pos\n    endif\n    pos ← pos mod m ＋ 1\n  endfor\n  return －1",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answerIndex": 2,
+      "explanation": "7で割った余りに1を足した番号から始めます。19 は6番、33 は6番がふさがっていて7番、12 は6番、7番がふさがっているので1番に戻り、8 は2番に入ります。28 は1番から始まり、1番に 12、2番に 8 がいるので、3番に入ります。1 は本来の場所だけを見て、ふさがっていることを見落とした答えです。",
+      "check": {
+        "kind": "run",
+        "main": "整数型の配列: t ← {0, 0, 0, 0, 0, 0, 0}\n整数型: r, x\nfor ({19, 33, 12, 8, 28} の要素を順に x に代入する)\n  r ← openInsert(t, x)\nendfor\nr を出力する"
+      }
+    },
+    {
+      "id": "data-structures-024",
+      "item": "hashing",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 openSearch は、線形探査法で要素を入れた配列 table からキー key を探し、見つかった要素番号を返す。無ければ －1 を返す。要素を削除したことはなく、値 0 は空きを表す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まり、要素を入れるときも本来の場所から番号の増える向きに空きを探し、最後の次は1番に戻る。",
+      "blocks": [
+        {
+          "code": "○整数型: openSearch(整数型の配列: table, 整数型: key)\n  整数型: m, pos, i\n  m ← tableの要素数\n  pos ← key mod m ＋ 1\n  for (i を 1 から m まで 1 ずつ増やす)\n    if (table[pos] ＝ key)\n      return pos\n    elseif (［ a ］)\n      return －1\n    endif\n    pos ← ［ b ］\n  endfor\n  return －1",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：table[pos] ＝ 0、b：(pos ＋ 1) mod m",
+        "a：table[pos] ≠ 0、b：pos mod m ＋ 1",
+        "a：table[pos] ≠ 0、b：(pos ＋ 1) mod m",
+        "a：table[pos] ＝ 0、b：pos mod m ＋ 1"
+      ],
+      "answerIndex": 3,
+      "explanation": "空きに着いたら、その先には無いと分かるので －1 を返します。使用中の場所で終わると、となりへずれて入ったキーを見落とします。となりの番号は pos mod m ＋ 1 で、pos が m のとき1番に戻ります。(pos ＋ 1) mod m は番号を0から始めるときの式で、ここでは pos が m － 1 のときに、存在しない0番になってしまいます。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "table[pos] ＝ 0",
+            "b": "(pos ＋ 1) mod m"
+          },
+          {
+            "a": "table[pos] ≠ 0",
+            "b": "pos mod m ＋ 1"
+          },
+          {
+            "a": "table[pos] ≠ 0",
+            "b": "(pos ＋ 1) mod m"
+          },
+          {
+            "a": "table[pos] ＝ 0",
+            "b": "pos mod m ＋ 1"
+          }
+        ],
+        "tests": [
+          {
+            "main": "openSearch({28, 8, 0, 0, 0, 19, 33}, 28) を出力する",
+            "out": "1"
+          },
+          {
+            "main": "openSearch({12, 8, 28, 0, 0, 19, 33}, 12) を出力する",
+            "out": "1"
+          },
+          {
+            "main": "openSearch({12, 8, 28, 0, 0, 19, 33}, 28) を出力する",
+            "out": "3"
+          },
+          {
+            "main": "openSearch({12, 8, 28, 0, 0, 19, 33}, 5) を出力する",
+            "out": "-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-structures-025",
+      "item": "hashing",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "線形探査法のハッシュ表がある。要素数は 7、キー $k$ の本来の要素番号は $k \\bmod 7 + 1$ で、ふさがっていれば次の番号へ進み、7番の次は1番に戻る。空の表に 17、5、24、38、13 をこの順に入れた後、24 を削除したが、「削除済み」の印を残さず、その場所を単なる空きに戻してしまった。このあと探索すると、表に残っているのに「無い」と判定されるキーはどれか。",
+      "choices": [
+        "5",
+        "13",
+        "17",
+        "38"
+      ],
+      "answerIndex": 3,
+      "explanation": "17 は4番、5 は6番、24 は4番がふさがっていて5番に入ります。38 は4番、5番、6番がふさがっているので7番、13 は7番がふさがっているので1番に入ります。24 を消すと5番が空くので、38 の探索は4番の次の5番で止まり、「無い」と判定されます。13 もずれて入っていますが、7番から1番へ進む道に空きはできていないので、正しく見つかります。",
+      "check": {
+        "kind": "run",
+        "code": "○整数型: openInsert(整数型の配列: table, 整数型: key)\n  整数型: m, pos, i\n  m ← tableの要素数\n  pos ← key mod m ＋ 1\n  for (i を 1 から m まで 1 ずつ増やす)\n    if (table[pos] ＝ 0)\n      table[pos] ← key\n      return pos\n    endif\n    pos ← pos mod m ＋ 1\n  endfor\n  return －1\n○整数型: openSearch(整数型の配列: table, 整数型: key)\n  整数型: m, pos, i\n  m ← tableの要素数\n  pos ← key mod m ＋ 1\n  for (i を 1 から m まで 1 ずつ増やす)\n    if (table[pos] ＝ key)\n      return pos\n    elseif (table[pos] ＝ 0)\n      return －1\n    endif\n    pos ← pos mod m ＋ 1\n  endfor\n  return －1",
+        "main": "整数型の配列: t ← {0, 0, 0, 0, 0, 0, 0}\n整数型: r, x\nfor ({17, 5, 24, 38, 13} の要素を順に x に代入する)\n  r ← openInsert(t, x)\nendfor\nt[openSearch(t, 24)] ← 0\nfor ({5, 13, 17, 38} の要素を順に x に代入する)\n  if (openSearch(t, x) ＝ －1)\n    x を出力する\n  endif\nendfor"
+      }
+    },
+    {
+      "id": "data-structures-026",
+      "item": "graph-representation",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の表は、頂点が5つある無向グラフの隣接行列である。このグラフの辺は何本か。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            [
+              "1",
+              "0",
+              "1",
+              "0",
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "1",
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "3",
+              "0",
+              "1",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "4",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "5",
+              "1",
+              "1",
+              "1",
+              "0",
+              "0"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "5",
+        "6",
+        "7",
+        "12"
+      ],
+      "answerIndex": 1,
+      "explanation": "無向グラフでは、1本の辺が $i$ 行 $j$ 列と $j$ 行 $i$ 列の2か所に1として現れます。表の1は12個なので、辺は $12 \\div 2 = 6$ 本です。12 は両方を別々の辺として数えた誤りです。対角線より右上だけを数えても6個になります。",
+      "check": {
+        "expr": "graph_edges([[0, 1, 0, 1, 1], [1, 0, 1, 0, 1], [0, 1, 0, 0, 1], [1, 0, 0, 0, 0], [1, 1, 1, 0, 0]])"
+      }
+    },
+    {
+      "id": "data-structures-027",
+      "item": "graph-representation",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "有向グラフを隣接行列 $A$ で表す。頂点 $i$ から頂点 $j$ への辺があるとき $a_{ij} = 1$、ないとき $a_{ij} = 0$ とする。$j$ 列にある1の個数が表すものはどれか。",
+      "choices": [
+        "頂点 $j$ から出る辺の数",
+        "頂点 $j$ を途中で通る経路の数",
+        "グラフ全体の辺の数",
+        "頂点 $j$ に入る辺の数"
+      ],
+      "answerIndex": 3,
+      "explanation": "$j$ 列には $a_{1j}, a_{2j}, \\ldots$ が並びます。どれも行き先が $j$ の辺なので、1の個数は $j$ に入る辺の数（入次数）です。$j$ から出る辺の数（出次数）は、$j$ 行の1の個数です。グラフ全体の辺の数は、行列全体の1の個数になります。"
+    },
+    {
+      "id": "data-structures-028",
+      "item": "graph-representation",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数を convert({{2, 3}, {4}, {2, 4}, {1}}) として呼び出したときの戻り値はどれか。引数は、頂点1から4までの有向グラフの隣接リストで、i 番目の要素は、頂点 i から辺が出ている先の頂点の番号を並べた配列である。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型配列の配列: convert(整数型配列の配列: list)\n  整数型配列の配列: result ← {}\n  整数型: i, j\n  for (i を 1 から listの要素数 まで 1 ずつ増やす)\n    resultの末尾に {} を追加する\n  endfor\n  for (i を 1 から listの要素数 まで 1 ずつ増やす)\n    for (j を 1 から list[i]の要素数 まで 1 ずつ増やす)\n      result[list[i][j]]の末尾に i を追加する\n    endfor\n  endfor\n  return result",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "{{2, 3}, {4}, {2, 4}, {1}}",
+        "{{3, 2}, {4}, {4, 2}, {1}}",
+        "{{4}, {1, 3}, {1}, {2, 3}}",
+        "{{2, 3, 4}, {1, 3, 4}, {1, 2, 4}, {1, 2, 3}}"
+      ],
+      "answerIndex": 2,
+      "explanation": "9行目は、辺 i → list[i][j] を見つけるたびに、行き先のリストへ出発点の i を加えます。つまり、すべての辺の向きを逆にした隣接リストができます。1に入る辺は 4 から、2 に入る辺は 1 と 3 から、3 に入る辺は 1 から、4 に入る辺は 2 と 3 からです。元の向きの辺も残すわけではないので、無向グラフのリストにはなりません。",
+      "check": {
+        "kind": "run",
+        "main": "convert({{2, 3}, {4}, {2, 4}, {1}}) を出力する"
+      }
+    },
+    {
+      "id": "data-structures-029",
+      "item": "graph-representation",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 buildList は、頂点の数 n と辺の一覧 edges から、無向グラフの隣接リストを作って返す。edges の各要素は、辺が結ぶ2つの頂点の番号の組で、同じ辺は1度しか現れない。空欄 a に入れるものとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型配列の配列: buildList(整数型: n, 整数型配列の配列: edges)\n  整数型配列の配列: list ← {}\n  整数型: i, k, u, v\n  for (i を 1 から n まで 1 ずつ増やす)\n    listの末尾に {} を追加する\n  endfor\n  for (k を 1 から edgesの要素数 まで 1 ずつ増やす)\n    u ← edges[k][1]\n    v ← edges[k][2]\n    list[u]の末尾に v を追加する\n    ［ a ］\n  endfor\n  return list",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "list[v]の末尾に v を追加する",
+        "list[v]の末尾に u を追加する",
+        "list[u]の末尾に u を追加する",
+        "list[k]の末尾に u を追加する"
+      ],
+      "answerIndex": 1,
+      "explanation": "無向グラフでは、u の隣に v があるなら、v の隣にも u があります。10行目で u のリストに v を加えたので、11行目では v のリストに u を加えます。この行がなければ、u から v への有向グラフのリストになります。k は辺の番号で、頂点の番号ではないので、list[k] に入れるのは誤りです。",
+      "check": {
+        "kind": "fill",
+        "tests": [
+          {
+            "main": "buildList(4, {{1, 2}, {3, 1}, {3, 4}}) を出力する",
+            "out": "{{2, 3}, {1}, {1, 4}, {3}}"
+          },
+          {
+            "main": "buildList(3, {{2, 3}}) を出力する",
+            "out": "{{}, {3}, {2}}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-structures-030",
+      "item": "graph-representation",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "頂点が 2,000 個ある無向グラフを表すのに、隣接行列は1つの要素に1バイトを使い、対称な部分も省かずにすべて持つ。隣接リストは、並べる頂点番号1つに8バイト、さらに頂点ごとにリストの先頭を示す8バイトを使う。両者の大きさがちょうど等しくなるのは、辺が何本のときか。",
+      "choices": [
+        "249000",
+        "250000",
+        "498000",
+        "500000"
+      ],
+      "answerIndex": 0,
+      "explanation": "隣接行列は $2000^2 = 4000000$ バイトです。辺が $E$ 本のとき、リストには番号が $2E$ 個並ぶので、隣接リストは $8 \\times 2E + 8 \\times 2000 = 16E + 16000$ バイトです。等しいとおくと $E = 3984000 \\div 16 = 249000$ となり、これより少なければ隣接リストのほうが小さくなります。498000 は1本の辺が2回現れることを、250000 は先頭を示す分を忘れた値です。",
+      "check": {
+        "expr": "graph_break_even(2000, 1, 8)"
+      }
+    }
+  ]
 }

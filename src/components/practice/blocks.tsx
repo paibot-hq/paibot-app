@@ -25,14 +25,17 @@ function Code({ block }: { block: Extract<PracticeBlock, { code: string }> }) {
   </figure>;
 }
 
+// A cell of a few letters or a number stays on one line; a longer one wraps, but not to a column one letter wide (the table scrolls).
+const isLong = (cell: string) => !cell.includes('$') && [...cell].reduce((width, c) => width + (c.charCodeAt(0) > 255 ? 2 : 1), 0) > 10 || undefined;
+
 function Table({ block }: { block: Extract<PracticeBlock, { table: string[][] }> }) {
   const head = block.head === false ? null : block.table[0];
   const rows = head ? block.table.slice(1) : block.table;
   return <figure className={styles.block}>
     <Caption text={block.caption} />
     <div className={styles.scroll} tabIndex={0}><table className={styles.table}>
-      {head && <thead><tr>{head.map((cell, at) => <th key={at} scope="col"><MathText text={cell} /></th>)}</tr></thead>}
-      <tbody>{rows.map((row, at) => <tr key={at}>{row.map((cell, i) => <td key={i}><MathText text={cell} /></td>)}</tr>)}</tbody>
+      {head && <thead><tr>{head.map((cell, at) => <th key={at} scope="col" data-long={isLong(cell)}><MathText text={cell} /></th>)}</tr></thead>}
+      <tbody>{rows.map((row, at) => <tr key={at}>{row.map((cell, i) => <td key={i} data-long={isLong(cell)}><MathText text={cell} /></td>)}</tr>)}</tbody>
     </table></div>
   </figure>;
 }

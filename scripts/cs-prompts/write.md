@@ -30,8 +30,9 @@ AIを学びたいが、数学や基礎に自信のない大人。スマホで読
 
 授業の step・formal・example と問題は `blocks` を持てる: `{"code": "...", "lang": "pseudo", "caption"?}` か `{"table": [["見出し", ...], ["値", ...]], "head"?: false, "caption"?}`。lang は pseudo / sql / text / asm / c / python / java / html / bnf / shell。1行は半角76字まで（全角は2字）。スマホなので短いほどよい。文章に出す短いコードは「」で囲んでそのまま書く。
 - プログラムは擬似言語（IPA の書き方）で書く。`←` `＋` `－` `×` `÷` `mod` `＝` `≠` `＜` `≦` `≧` `○整数型: f(整数型: n)` `if (…)`〜`endif` `for (i を 1 から n まで 1 ずつ増やす)`。商は「a ÷ b の商」。字下げは半角2字。`scripts/pseudo.py` で本当に動く形にする。配列の要素番号は1から（問題文にもそう書く）。
+- step の `blocks` は、図と同じく最初の段落のすぐ後に描かれる（全部の段落の後ではない）。表は360pxで読むので3列まで（数だけの短いマスなら6列まで）。横に長い表は縦横を入れ替える。
 - 空欄は `［ a ］`。画面では枠になる。
-- 行番号は画面に自動で付く（1行目から）。本文で「5行目」と書くときは数え間違えない。
+- 行番号は、擬似言語なら2行以上、ほかの言語なら5行以上のとき画面に自動で付く（1行目から）。本文で「5行目」と書くときは数え間違えない。
 
 ## 練習問題（5問）
 
@@ -47,7 +48,7 @@ AIを学びたいが、数学や基礎に自信のない大人。スマホで読
 
 ## 動く図
 
-- `kit.tsx` の部品で組む: `DemoCard` `Segments` `usePlayer`+`PlayerButtons` `Cells` `Bits` `GraphView` `treeGraph` `TimeChart` `ProgramView` `MiniTable` `Status` `Note` `DemoStepper` `DemoMetrics`。足りない見た目だけを自分で SVG や CSS 変数（`var(--accent)` など）で描く。色を直接書かない。明暗どちらの画面でも読めること。CSS ファイルは増やさない。
+- `kit.tsx` の部品で組む: `DemoCard` `Segments` `usePlayer`+`PlayerButtons` `Cells` `Bits` `PressGrid`（押せる表） `GraphView`（`badgeAt` で添え字の場所を選べる） `treeGraph` `TimeChart` `ProgramView` `MiniTable` `Status` `Note` `DemoStepper` `DemoMetrics`。足りない見た目だけを自分で SVG や CSS 変数（`var(--accent)` など）で描く。色を直接書かない。明暗どちらの画面でも読めること。CSS ファイルは増やさない。
 - 見て分かるだけでなく、触ると「なるほど」が起きるもの。1手ずつ進む実行、2つの方法の比較、条件を変えると結果が変わる、わざと失敗させる、など。画面の下に状況を日本語の1文で出す（`Status`）。
 - 幅360pxのスマホに収まる。ボタンは44px以上（kit のものはそうなっている）。
 - 計算・手順の列は `-math.ts` に純粋な関数で書き、テストで授業の数値と照らし合わせる。`-math.ts` からの import は相対パスに `.ts` を付ける（node がそのまま動かす）。enum・namespace など、型を消すだけでは動かない書き方は使わない。TypeScript は strict。未使用の変数を残さない。`any` を使わない。
@@ -64,8 +65,10 @@ AIを学びたいが、数学や基礎に自信のない大人。スマホで読
 
 1. `python3 scripts/verify_cs.py <unit>/<item> ...` が PASS
 2. `node --test src/tools/cs/<自分のテスト>` が PASS
-3. 自分で5問を解き直し、行番号・手順の途中の値・例題の数を、プログラムを動かして確かめる（`python3` から `scripts/pseudo.py` を使える）
-4. 授業だけを読んで5問が解けるか、topics に抜けがないかを見る
+3. `node --test src/tools/cs/lessons.test.mjs` で数式が全部描ける（「was reviewed」と、ほかの人の書きかけによる失敗は無視してよい）。`npx tsc --noEmit | grep <自分の項目>` に何も出ない（cloudflare: の失敗は関係ない）
+4. 画面を見る: 部品を並べて見せる手元のサーバが動いていれば `cd /home/claude/shot && node look.mjs <unit>/<item>`（360px で開き、図のボタンをでたらめに160回押して、エラーとはみ出しを報告する。絵は `/home/claude/shot/out/<unit>_<item>-{demos,pressed,dark,quiz}.png` と、授業を区切って撮った `-lesson1.png` `-lesson2.png` …）。demos・pressed と授業の絵を Read で見て、重なり・はみ出し・分かりにくさを直す
+5. 自分で5問を解き直し、行番号・手順の途中の値・例題の数を、プログラムを動かして確かめる（`python3` から `scripts/pseudo.py` を使える）
+6. 授業だけを読んで5問が解けるか、topics に抜けがないかを見る
 
 ほかの人が同時に別の項目を書いている。自分の項目のファイル以外は変えない（kit や verify_cs.py に足りないもの・誤りがあれば、変えずに報告に書く）。git のコマンドで変更を加えない（commit・stash・checkout をしない）。`mcp__hearthbot__` で始まるツールを使わない。パッケージを入れない。
 

@@ -17,10 +17,12 @@
 
 本文と spec の言うとおりに動くか、最初と最後の状態、境目の値、プリセットの切り替えで壊れないか、状況の文が正しいか、360px に収まるか。React の間違い（key、フックの順番、描画中の setState）、型の誤り（strict、未使用の変数）も見る。
 
+画面も見る: `cd /home/claude/shot && node look.mjs <unit>/<item>`（360px で開き、図のボタンをでたらめに160回押して、エラーとはみ出しを報告する）。そのあと `/home/claude/shot/out/<unit>_<item>-demos.png`、`-pressed.png`、`-dark.png`、`-quiz.png`、授業を区切って撮った `-lesson1.png` … を Read で見る。文字の重なり、欠け、読めない色、意味の伝わらない初期状態は直す。
+
 ## 4. 直して、通す
 
 - 見つけた誤りは直接直す。問題は `.cs-work/<unit>/<item>.json` を直して `python3 scripts/cs_bank.py put <unit>/<item>`。約束（文字、長さ、check）は `scripts/cs-prompts/write.md` にある。好みだけの書き換えはしない。check は、答えを写しただけでなく条件から計算し直しているかも見る。
-- `python3 scripts/verify_cs.py <unit>/<item> ...` と、その単元のテスト `node --test src/tools/cs/<unit>*-demos.test.mjs` が PASS。
+- `python3 scripts/verify_cs.py <unit>/<item> ...` と、その単元のテスト `node --test src/tools/cs/<unit>*-demos.test.mjs` が PASS。`node --test src/tools/cs/lessons.test.mjs` で数式が全部描ける（ほかの項目の失敗は無視）。`npx tsc --noEmit | grep tools/cs` に自分の項目が出ない。
 - 公開してよいと判断した項目だけ `python3 scripts/cs_bank.py publish <unit>/<item> ...`。直しきれない項目は publish せず、理由を報告する。
 
 自分が見る項目のファイル以外は変えない。git のコマンドで変更を加えない。`mcp__hearthbot__` で始まるツールを使わない。パッケージを入れない。

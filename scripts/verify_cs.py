@@ -62,7 +62,7 @@ def load_functions():
 
 
 FUNCTIONS, LOAD_ERRORS = load_functions()
-ALLOWED = (*verify_ds.ALLOWED, ast.Compare, ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Slice)
+ALLOWED = (*verify_ds.ALLOWED, ast.Compare, ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Slice, ast.Dict)
 
 
 def compute(expr):
