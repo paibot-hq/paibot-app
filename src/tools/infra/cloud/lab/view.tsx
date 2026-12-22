@@ -103,7 +103,7 @@ function Model({ lab, finish }: { lab: AnyModelLab; finish: () => void }) {
 const NOTES: Record<AnyModelLab['kind'], string> = {
   policy: 'このページの中だけで動く練習用の判定です。本物のアカウントにはつながりません。',
   vpc: 'このページの中だけで動く練習用のネットワークです。本物のクラウドにはつながらず、料金もかかりません。',
-  cost: '値段は、計算の練習のために作ったきりのよい数字です。本物の料金は、リージョンや時期で変わります。',
+  cost: '数字は、計算の練習のために作ったきりのよいものです。本物の料金は、リージョンや時期で変わります。',
   capacity: 'このページの中だけで動く練習用の計算です。台数がすぐに切りかわるなど、本物より単純にしてあります。',
   queue: 'このページの中だけで動く練習用のキューです。1分ごとに区切って数えるなど、本物より単純にしてあります。',
 };
@@ -151,10 +151,10 @@ const Acl = ({ rules }: { rules: NonNullable<VpcState['subnets'][string]['acl']>
 
 const amount = (value: number) => value.toLocaleString('ja-JP', { maximumFractionDigits: 4 });
 function Cost({ state }: { state: CostState }) {
-  const money = state.money ?? 'ドル', lines = amounts(state), months = state.months ?? 1;
+  const money = state.money ?? 'ドル', bill = /ドル|円/.test(money), lines = amounts(state), months = state.months ?? 1;
   return <>
-    <h4>請求の見込み</h4>
-    <div className={styles.bill}><table><thead><tr><th scope="col">項目</th><th scope="col">量 × 値段</th><th scope="col">金額</th></tr></thead>
+    <h4>{bill ? '請求の見込み' : '計算の結果'}</h4>
+    <div className={styles.bill}><table><thead><tr><th scope="col">項目</th><th scope="col">{bill ? '量 × 値段' : '量 × 1つあたり'}</th><th scope="col">{bill ? '金額' : money}</th></tr></thead>
       <tbody>{lines.map(l => <tr key={l.id}><th scope="row">{l.label}</th><td>{amount(l.qty)}{l.unit} × {amount(l.price)}</td><td>{amount(l.amount)}</td></tr>)}</tbody>
       <tfoot><tr><th scope="row" colSpan={2}>合計{months > 1 ? `（${months}か月）` : ''}</th><td>{amount(total(state))}{money}</td></tr></tfoot></table></div>
     {state.traits && <dl className={styles.traits}>{Object.entries(state.traits).map(([id, t]) => <div key={id}><dt>{t.label}</dt><dd>{t.value}</dd></div>)}</dl>}

@@ -1,0 +1,390 @@
+{
+  "demos": {
+    "s3": {
+      "kind": "sort",
+      "title": "S3 の暗号化を、条件から選ぶ",
+      "intro": "どの方法でも、保管中のデータは暗号化されます。違うのは、鍵の持ち方です。",
+      "bins": [
+        "SSE-S3",
+        "SSE-KMS",
+        "SSE-C"
+      ],
+      "cards": [
+        {
+          "text": "鍵を使える人をファイルの許可とは別に決め、使った記録も見たい",
+          "bin": 1,
+          "why": "カスタマー管理キーなら、キーポリシーで使う人を決め、使った記録も見られます。"
+        },
+        {
+          "text": "会社の決まりは「保管中は暗号化する」だけ。手間も、鍵の料金も増やしたくない",
+          "bin": 0,
+          "why": "何もしなくても暗号化されます。鍵の設定は要りません。"
+        },
+        {
+          "text": "鍵は AWS に残さない決まり。読み書きのたびに、自分で持つ鍵を送る",
+          "bin": 2,
+          "why": "S3 は、送られた鍵で暗号化し、鍵そのものは残しません。"
+        },
+        {
+          "text": "別のアカウントの監査の人にも読ませ、契約が終わったら、鍵のほうから止めたい",
+          "bin": 1,
+          "why": "カスタマー管理キーのキーポリシーで、相手を許したり外したりします。"
+        },
+        {
+          "text": "だれが見てもよい、店のチラシの画像。鍵を別に管理する理由はない",
+          "bin": 0,
+          "why": "鍵の使い手を分ける必要がないので、いちばん手間のない方法で足ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "決算書の鍵を、使う人と管理する人に分ける",
+    "intro": "決算書は、カスタマー管理キーで SSE-KMS にしてあります。S3 の側の許可は全員済んでいて、残るのは鍵だけです。IAM では、担当の森さんに `kms:Decrypt`、管理者の岡さんに全部が許されています。",
+    "state": {
+      "people": {
+        "森": {
+          "account": "会計"
+        },
+        "岡": {
+          "account": "会計"
+        },
+        "集計ロール": {
+          "account": "会計"
+        },
+        "監査法人": {
+          "account": "監査法人"
+        }
+      },
+      "policies": {
+        "森さんの IAM": {
+          "to": "森",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "kms:Decrypt",
+              "Resource": "*"
+            }
+          ]
+        },
+        "岡さんの IAM": {
+          "to": "岡",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "キーポリシー：使う人の文": {
+          "to": "resource",
+          "principal": [
+            "森"
+          ],
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "kms:Decrypt",
+              "Resource": "*"
+            }
+          ]
+        },
+        "キーポリシー：管理する人の文": {
+          "to": "resource",
+          "principal": [
+            "岡"
+          ],
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "kms:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "キーポリシー：集計ロールの文": {
+          "to": "resource",
+          "principal": [
+            "集計ロール"
+          ],
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "kms:GenerateDataKey",
+              "Resource": "*"
+            }
+          ]
+        },
+        "キーポリシー：監査法人の文": {
+          "to": "resource",
+          "principal": [
+            "監査法人"
+          ],
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "kms:Decrypt",
+              "Resource": "*"
+            }
+          ]
+        },
+        "監査法人の側の IAM": {
+          "to": "監査法人",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "kms:Decrypt",
+              "Resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books"
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "森",
+          "action": "kms:Decrypt",
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "text": "森さんが、決算書を開くために鍵を使う",
+          "account": "会計",
+          "mustAllow": true
+        },
+        {
+          "who": "岡",
+          "action": "kms:Decrypt",
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "text": "岡さんが、決算書を開くために鍵を使う",
+          "account": "会計",
+          "mustAllow": true
+        },
+        {
+          "who": "岡",
+          "action": "kms:PutKeyPolicy",
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "text": "岡さんが、キーポリシーを書き直す",
+          "account": "会計",
+          "mustAllow": true
+        },
+        {
+          "who": "集計ロール",
+          "action": "kms:GenerateDataKey",
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "text": "集計ロールが、新しい集計表を暗号化して置く",
+          "account": "会計",
+          "mustAllow": true
+        },
+        {
+          "who": "集計ロール",
+          "action": "kms:Decrypt",
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "text": "集計ロールが、決算書を開くために鍵を使う",
+          "account": "会計",
+          "mustAllow": true
+        },
+        {
+          "who": "監査法人",
+          "action": "kms:Decrypt",
+          "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+          "text": "別のアカウントの監査法人が、決算書を開くために鍵を使う",
+          "account": "会計",
+          "mustAllow": true
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "use",
+        "label": "キーポリシー：開ける操作を許す相手",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.キーポリシー：使う人の文.on": false,
+              "policies.キーポリシー：使う人の文.principal": [
+                "森"
+              ]
+            }
+          },
+          {
+            "label": "IAM に任せる（IAM で許された2人に効く）",
+            "set": {
+              "policies.キーポリシー：使う人の文.on": true,
+              "policies.キーポリシー：使う人の文.principal": [
+                "森",
+                "岡"
+              ]
+            }
+          },
+          {
+            "label": "森さんを名指し",
+            "set": {
+              "policies.キーポリシー：使う人の文.on": true,
+              "policies.キーポリシー：使う人の文.principal": [
+                "森"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "admin",
+        "label": "キーポリシー：岡さんに許す操作",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.キーポリシー：管理する人の文.on": false,
+              "policies.キーポリシー：管理する人の文.statements.0.Action": [
+                "kms:PutKeyPolicy",
+                "kms:EnableKeyRotation",
+                "kms:DisableKey",
+                "kms:DescribeKey"
+              ]
+            }
+          },
+          {
+            "label": "`kms:*`（全部）",
+            "set": {
+              "policies.キーポリシー：管理する人の文.on": true,
+              "policies.キーポリシー：管理する人の文.statements.0.Action": "kms:*"
+            }
+          },
+          {
+            "label": "設定の管理だけ",
+            "set": {
+              "policies.キーポリシー：管理する人の文.on": true,
+              "policies.キーポリシー：管理する人の文.statements.0.Action": [
+                "kms:PutKeyPolicy",
+                "kms:EnableKeyRotation",
+                "kms:DisableKey",
+                "kms:DescribeKey"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "job",
+        "label": "キーポリシー：集計ロールに許す操作",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.キーポリシー：集計ロールの文.on": false,
+              "policies.キーポリシー：集計ロールの文.statements.0.Action": "kms:GenerateDataKey"
+            }
+          },
+          {
+            "label": "`kms:Decrypt`",
+            "set": {
+              "policies.キーポリシー：集計ロールの文.on": true,
+              "policies.キーポリシー：集計ロールの文.statements.0.Action": "kms:Decrypt"
+            }
+          },
+          {
+            "label": "`kms:GenerateDataKey`",
+            "set": {
+              "policies.キーポリシー：集計ロールの文.on": true,
+              "policies.キーポリシー：集計ロールの文.statements.0.Action": "kms:GenerateDataKey"
+            }
+          }
+        ]
+      },
+      {
+        "id": "audit",
+        "label": "監査法人への `kms:Decrypt` の許可",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.キーポリシー：監査法人の文.on": false,
+              "policies.監査法人の側の IAM.on": false
+            }
+          },
+          {
+            "label": "キーポリシーだけ",
+            "set": {
+              "policies.キーポリシー：監査法人の文.on": true,
+              "policies.監査法人の側の IAM.on": false
+            }
+          },
+          {
+            "label": "監査法人の側の IAM だけ",
+            "set": {
+              "policies.キーポリシー：監査法人の文.on": false,
+              "policies.監査法人の側の IAM.on": true
+            }
+          },
+          {
+            "label": "両方",
+            "set": {
+              "policies.キーポリシー：監査法人の文.on": true,
+              "policies.監査法人の側の IAM.on": true
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "森さんは IAM で許されているのに、決算書を開けません。森さんだけが開けるようにしてください。",
+        "hint": "キーポリシーの側の許可が要ります。IAM に任せると、だれまで開けるようになるでしょう。",
+        "answer": {
+          "use": 2
+        },
+        "want": {
+          "0": "allow",
+          "1": "none"
+        },
+        "done": "名指しにしたので、IAM で全部を許された岡さんでも開けません。"
+      },
+      {
+        "ask": "いまのままでは、キーポリシーを直せる人がいません。岡さんに任せてください。決算書は、開けないままにします。",
+        "hint": "全部を許すと、開ける操作まで入ってしまいます。",
+        "answer": {
+          "admin": 2
+        },
+        "want": {
+          "0": "allow",
+          "1": "none",
+          "2": "allow"
+        },
+        "done": "仕組みを見る人と、中身を見る人が分かれました。"
+      },
+      {
+        "ask": "夜の集計ロールが、集計表を暗号化して置けるようにしてください。決算書は開けないようにします。",
+        "hint": "置くときに要るのは、データキーを作ってもらう操作です。",
+        "answer": {
+          "job": 2
+        },
+        "want": {
+          "3": "allow",
+          "4": "none"
+        },
+        "done": "置けるけれど開けない、という渡し方ができました。"
+      },
+      {
+        "ask": "別のアカウントの監査法人が、決算書を開けるようにしてください。",
+        "hint": "アカウントをまたぐときは、どちらの側の許可が要るでしょう。",
+        "answer": {
+          "audit": 3
+        },
+        "want": {
+          "1": "none",
+          "5": "allow"
+        },
+        "done": "鍵の側と、頼む人の側がそろって通りました。契約が終われば、キーポリシーの1か所を消すだけで止まります。"
+      }
+    ]
+  }
+}

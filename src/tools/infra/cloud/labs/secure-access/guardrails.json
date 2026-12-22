@@ -1,0 +1,504 @@
+{
+  "demos": {
+    "boundary": {
+      "kind": "policy",
+      "title": "許可と、外枠の重なり",
+      "intro": "予約プログラムが使うロールがあります。付ける許可と、外枠（アクセス許可の境界）を切りかえます。",
+      "state": {
+        "people": {
+          "予約ロール": {}
+        },
+        "policies": {
+          "予約ロールの許可": {
+            "to": "予約ロール",
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          },
+          "外枠": {
+            "to": "boundary:予約ロール",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:*",
+                  "logs:*"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "who": "予約ロール",
+            "action": "s3:GetObject",
+            "resource": "arn:aws:s3:::lesson-files/a.pdf",
+            "text": "予約ロールが S3 の教材を読む"
+          },
+          {
+            "who": "予約ロール",
+            "action": "iam:CreateUser",
+            "resource": "*",
+            "text": "予約ロールが新しいIAMユーザーを作る"
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "perm",
+          "label": "ロールに付ける許可",
+          "options": [
+            {
+              "label": "何でも",
+              "set": {
+                "policies.予約ロールの許可.on": true
+              }
+            },
+            {
+              "label": "なし",
+              "set": {
+                "policies.予約ロールの許可.on": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "edge",
+          "label": "外枠",
+          "options": [
+            {
+              "label": "なし",
+              "set": {
+                "policies.外枠.on": false
+              }
+            },
+            {
+              "label": "S3 と記録の書き込みまで",
+              "set": {
+                "policies.外枠.on": true
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "許可は「何でも」のまま、IAMユーザーを作れないようにしてください。教材は読めるままにします。",
+          "hint": "許可を直さずに、上限のほうを付けます。",
+          "answer": {
+            "edge": 1
+          },
+          "want": {
+            "0": "allow",
+            "1": "none"
+          },
+          "done": "許可と外枠の重なる所だけになりました。"
+        },
+        {
+          "ask": "外枠を付けたまま、ロールの許可をなくしてみてください。",
+          "hint": "外枠に書いてある S3 は、使えるままでしょうか。",
+          "answer": {
+            "perm": 1
+          },
+          "want": {
+            "0": "none",
+            "1": "none"
+          },
+          "done": "S3 も通らなくなりました。外枠は上限を決めるだけで、許可は与えません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "音楽教室の30アカウントに、柵を立てる",
+    "intro": "組織には、開発と本番の OU、そして記録用と監査用のアカウントがあります。青木さんは開発の人、井上さんは本番の運用担当で、2人とも自分のアカウントでは EC2・S3・RDS と記録の設定を許されています。",
+    "state": {
+      "people": {
+        "青木": {
+          "account": "開発",
+          "levels": [
+            "org",
+            "org:開発のOU"
+          ]
+        },
+        "井上": {
+          "account": "本番",
+          "levels": [
+            "org",
+            "org:本番のOU"
+          ]
+        },
+        "監査の担当": {
+          "account": "監査",
+          "levels": [
+            "org"
+          ]
+        }
+      },
+      "policies": {
+        "ルートのFullAWSAccess": {
+          "to": "org",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "開発のOUのSCP": {
+          "to": "org:開発のOU",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "本番のOUのFullAWSAccess": {
+          "to": "org:本番のOU",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "記録を止めさせないSCP": {
+          "to": "org",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Deny",
+              "Action": "cloudtrail:StopLogging",
+              "Resource": "*"
+            }
+          ]
+        },
+        "青木さんの許可": {
+          "to": "青木",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "ec2:*",
+                "s3:*",
+                "rds:*",
+                "cloudtrail:*"
+              ],
+              "Resource": "*"
+            }
+          ]
+        },
+        "井上さんの許可": {
+          "to": "井上",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "ec2:*",
+                "s3:*",
+                "rds:*",
+                "cloudtrail:*"
+              ],
+              "Resource": "*"
+            }
+          ]
+        },
+        "青木さんのロール作成の許可": {
+          "to": "青木",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "iam:CreateRole",
+              "Resource": "*"
+            }
+          ]
+        },
+        "監査の担当の許可": {
+          "to": "監査の担当",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "記録のバケットポリシー": {
+          "to": "resource",
+          "principal": [
+            "監査の担当"
+          ],
+          "resource": "arn:aws:s3:::all-logs/*",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::all-logs/*"
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "青木",
+          "action": "cloudtrail:StopLogging",
+          "resource": "*",
+          "text": "青木さんが、開発の操作の記録を止める"
+        },
+        {
+          "who": "井上",
+          "action": "cloudtrail:StopLogging",
+          "resource": "*",
+          "text": "井上さんが、本番の操作の記録を止める"
+        },
+        {
+          "who": "青木",
+          "action": "ec2:RunInstances",
+          "resource": "*",
+          "text": "青木さんが、開発でサーバーを作る"
+        },
+        {
+          "who": "青木",
+          "action": "rds:CreateDBInstance",
+          "resource": "*",
+          "text": "青木さんが、開発でデータベースを作る"
+        },
+        {
+          "who": "井上",
+          "action": "rds:CreateDBInstance",
+          "resource": "*",
+          "text": "井上さんが、本番でデータベースを作る"
+        },
+        {
+          "who": "青木",
+          "action": "iam:CreateRole",
+          "resource": "arn:aws:iam::111122223333:role/new-app",
+          "text": "青木さんが、外枠を付けたロールを作る",
+          "context": {
+            "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/app-limit"
+          }
+        },
+        {
+          "who": "青木",
+          "action": "iam:CreateRole",
+          "resource": "arn:aws:iam::111122223333:role/new-app",
+          "text": "青木さんが、外枠のないロールを作る"
+        },
+        {
+          "who": "監査の担当",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::all-logs/0401.gz",
+          "text": "監査の担当が、記録用のアカウントの記録を読む",
+          "account": "記録"
+        },
+        {
+          "who": "監査の担当",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::all-logs/0401.gz",
+          "text": "監査の担当が、記録用のアカウントの記録を消す",
+          "account": "記録"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "trail",
+        "label": "「記録を止める操作を拒否する」SCP を付ける場所",
+        "options": [
+          {
+            "label": "付けない",
+            "set": {
+              "policies.記録を止めさせないSCP.on": false,
+              "policies.記録を止めさせないSCP.to": "org"
+            }
+          },
+          {
+            "label": "開発の OU",
+            "set": {
+              "policies.記録を止めさせないSCP.on": true,
+              "policies.記録を止めさせないSCP.to": "org:開発のOU"
+            }
+          },
+          {
+            "label": "ルート",
+            "set": {
+              "policies.記録を止めさせないSCP.on": true,
+              "policies.記録を止めさせないSCP.to": "org"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dev",
+        "label": "開発の OU に付ける SCP",
+        "options": [
+          {
+            "label": "`FullAWSAccess`",
+            "set": {
+              "policies.開発のOUのSCP.statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          {
+            "label": "`FullAWSAccess` を外し、RDS の拒否だけにする",
+            "set": {
+              "policies.開発のOUのSCP.statements": [
+                {
+                  "Effect": "Deny",
+                  "Action": "rds:*",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          {
+            "label": "`FullAWSAccess` に、RDS の拒否を足す",
+            "set": {
+              "policies.開発のOUのSCP.statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "rds:*",
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "role",
+        "label": "青木さんに許すロールの作成",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.青木さんのロール作成の許可.on": false,
+              "policies.青木さんのロール作成の許可.statements.0.Condition": {}
+            }
+          },
+          {
+            "label": "条件なしで許す",
+            "set": {
+              "policies.青木さんのロール作成の許可.on": true,
+              "policies.青木さんのロール作成の許可.statements.0.Condition": {}
+            }
+          },
+          {
+            "label": "決めた外枠を付けることを条件に許す",
+            "set": {
+              "policies.青木さんのロール作成の許可.on": true,
+              "policies.青木さんのロール作成の許可.statements.0.Condition": {
+                "StringEquals": {
+                  "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/app-limit"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "logs",
+        "label": "記録のバケットが、監査の担当に許す操作",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.記録のバケットポリシー.on": false,
+              "policies.記録のバケットポリシー.statements.0.Action": "s3:GetObject"
+            }
+          },
+          {
+            "label": "全部",
+            "set": {
+              "policies.記録のバケットポリシー.on": true,
+              "policies.記録のバケットポリシー.statements.0.Action": "s3:*"
+            }
+          },
+          {
+            "label": "読むだけ",
+            "set": {
+              "policies.記録のバケットポリシー.on": true,
+              "policies.記録のバケットポリシー.statements.0.Action": "s3:GetObject"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "操作の記録を、開発でも本番でも止められないようにしてください。これから増える OU にも効かせます。",
+        "hint": "全員に守らせる拒否は、どの段に置くと1回で済むでしょう。",
+        "answer": {
+          "trail": 2
+        },
+        "want": {
+          "0": "deny",
+          "1": "deny"
+        },
+        "done": "ルートの拒否が、下の全部のアカウントに効きました。"
+      },
+      {
+        "ask": "開発では、データベース（RDS）を作れないようにしてください。開発のサーバーと、本番のデータベースは、いままでどおり作れるようにします。",
+        "hint": "拒否だけの SCP に入れかえると、許す SCP がなくなります。",
+        "answer": {
+          "dev": 2
+        },
+        "want": {
+          "2": "allow",
+          "3": "deny",
+          "4": "allow"
+        },
+        "done": "許す SCP を残したまま、止めたい操作だけを拒否しました。"
+      },
+      {
+        "ask": "青木さんが、プログラム用のロールを自分で作れるようにしてください。ただし、管理者が決めた外枠のないロールは作らせません。",
+        "hint": "条件なしで許すと、何でもできるロールまで作れてしまいます。",
+        "answer": {
+          "role": 2
+        },
+        "want": {
+          "2": "allow",
+          "5": "allow",
+          "6": "none"
+        },
+        "done": "外枠を付けたロールだけを、待たずに作れるようになりました。"
+      },
+      {
+        "ask": "監査の担当が、記録用のアカウントの記録を読めるようにしてください。消すことはできないままにします。",
+        "hint": "別のアカウントなので、バケットの側でも許します。",
+        "answer": {
+          "logs": 2
+        },
+        "want": {
+          "1": "deny",
+          "7": "allow",
+          "8": "none"
+        },
+        "done": "調べる人は読むだけ、記録を持つアカウントは別、という形になりました。"
+      }
+    ]
+  }
+}

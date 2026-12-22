@@ -1,3 +1,837 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "secure-data-001",
+      "item": "key-policies",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "検査会社のカスタマー管理キーのキーポリシーには、大野さんと西村さんに `kms:Decrypt` を許す文だけがある。IAM に任せる文はない。キーは検査会社のアカウントにある。グラントは使っていない。このキーで開ける操作ができるのはだれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "人（アカウント）",
+              "IAM のポリシー"
+            ],
+            [
+              "今井さん（検査会社）",
+              "全部を許可"
+            ],
+            [
+              "大野さん（検査会社）",
+              "`s3:GetObject` を許可"
+            ],
+            [
+              "川口さん（検査会社）",
+              "`s3:GetObject` と `kms:Decrypt` を許可"
+            ],
+            [
+              "西村さん（取引先）",
+              "`s3:GetObject` を許可"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "今井さん",
+        "大野さん",
+        "川口さん",
+        "西村さん"
+      ],
+      "answerIndex": 1,
+      "explanation": "同じアカウントの大野さんは、キーポリシーに名前があるだけで開けます。今井さんと川口さんは IAM で許されていますが、キーポリシーが許していないので開けません。西村さんは別のアカウントなので、自分の側の IAM にも `kms:Decrypt` が要ります。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "今井": {
+              "account": "1"
+            },
+            "大野": {
+              "account": "1"
+            },
+            "川口": {
+              "account": "1"
+            },
+            "西村": {
+              "account": "2"
+            }
+          },
+          "policies": {
+            "鍵": {
+              "to": "resource",
+              "principal": [
+                "大野",
+                "西村"
+              ],
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "kms:Decrypt",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "今井": {
+              "to": "今井",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "大野": {
+              "to": "大野",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "川口": {
+              "to": "川口",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "kms:Decrypt"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            },
+            "西村": {
+              "to": "西村",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "今井",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            },
+            {
+              "who": "大野",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            },
+            {
+              "who": "川口",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            },
+            {
+              "who": "西村",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "1": "allow"
+          },
+          {
+            "2": "allow"
+          },
+          {
+            "3": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secure-data-002",
+      "item": "key-policies",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "保険の代理店が、申込書を S3 に置く。条件は3つある。ファイルを読む許可とは別に、鍵を使える人を自分で決めること、鍵を使った記録を見られること、鍵そのものを自分で保管したり送ったりしないことである。どの暗号化を選ぶか。",
+      "choices": [
+        "SSE-S3",
+        "SSE-KMS で、AWS マネージドキーを使う",
+        "SSE-C",
+        "SSE-KMS で、カスタマー管理キーを使う"
+      ],
+      "answerIndex": 3,
+      "explanation": "鍵を使える人をキーポリシーで決められるのは、カスタマー管理キーです。AWS マネージドキーは、使った記録は見られますが、キーポリシーを直せません。SSE-S3 には、自分で決める所がありません。SSE-C は、鍵を自分で保管し、読み書きのたびに送ります。"
+    },
+    {
+      "id": "secure-data-003",
+      "item": "key-policies",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "予約サイトのプログラムが、東京リージョンで、カルテを KMS のデータキーで暗号化してからデータベースに書いている。暗号文は、そのまま大阪リージョンにも写している。東京リージョンの全体が止まっても、大阪だけでカルテを開きたい。暗号化のやり直しはしない。はじめから作るなら、どのキーを使うか。",
+      "choices": [
+        "東京に作った、ふつうのカスタマー管理キー1つ",
+        "東京と大阪に1つずつ作った、別々のカスタマー管理キー",
+        "東京と大阪に置いた、関連するマルチリージョンキー",
+        "東京の AWS マネージドキー"
+      ],
+      "answerIndex": 2,
+      "explanation": "関連するマルチリージョンキーは、キーの番号と中身が同じなので、東京で暗号化したデータを大阪のキーで開けます。東京のキーだけでは、東京が止まると頼む先がありません。別々に作ったキーは中身が違うので、東京の暗号文を大阪で開けません。"
+    },
+    {
+      "id": "secure-data-004",
+      "item": "key-policies",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "市役所が、アンケートのファイルを S3 の `survey` に置いている。SSE-KMS で、カスタマー管理キーを使っている。別のアカウントの分析会社は、バケットポリシーと自分の側の IAM の両方で `s3:GetObject` を許されているのに、ファイルを開けない。キーポリシーには、市役所の人だけが書かれている。開けるようにするには、何をすればよいか。",
+      "choices": [
+        "キーポリシーと、分析会社の側の IAM の両方で、`kms:Decrypt` を許す",
+        "キーポリシーでだけ、分析会社に `kms:Decrypt` を許す",
+        "分析会社の側の IAM でだけ、`kms:Decrypt` を許す",
+        "バケットポリシーで、分析会社に `s3:*` を許す"
+      ],
+      "answerIndex": 0,
+      "explanation": "SSE-KMS のファイルを読むには、`s3:GetObject` とは別に、キーの `kms:Decrypt` が要ります。別のアカウントから使うときは、キーポリシーと、頼む人の側の IAM の両方の許可が要ります。S3 の許可を広げても、鍵は開きません。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "分析": {
+              "account": "2"
+            }
+          },
+          "policies": {
+            "鍵": {
+              "to": "resource",
+              "principal": [
+                "分析"
+              ],
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "kms:Decrypt",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "側": {
+              "to": "分析",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:ListBucket",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "バケット": {
+              "to": "resource",
+              "principal": [
+                "分析"
+              ],
+              "resource": "arn:aws:s3:::survey/*",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::survey/*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "分析",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            },
+            {
+              "who": "分析",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::survey/1.csv",
+              "text": "",
+              "account": "1"
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.鍵.on": true,
+            "policies.側.statements.1": {
+              "Effect": "Allow",
+              "Action": "kms:Decrypt",
+              "Resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books"
+            }
+          },
+          {
+            "policies.鍵.on": true
+          },
+          {
+            "policies.側.statements.1": {
+              "Effect": "Allow",
+              "Action": "kms:Decrypt",
+              "Resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books"
+            }
+          },
+          {
+            "policies.バケット.statements.0.Action": "s3:*"
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "allow"
+        }
+      }
+    },
+    {
+      "id": "secure-data-005",
+      "item": "key-policies",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "人事部の評価のファイルを、カスタマー管理キーで SSE-KMS にして置く。IAM では、人事の担当者に `s3:GetObject` と `kms:Decrypt` を、運用の管理者に全部の操作を許している。条件は、担当者は開けること、運用の管理者はそのキーポリシーのままでは開けないこと、担当者が辞めてもキーポリシーを直せる人がいることである。グラントは使わない。キーポリシーには何を書くか。",
+      "choices": [
+        "このアカウントの IAM に任せる文だけを書く",
+        "担当者に、開ける操作を許す文だけを書く",
+        "担当者に開ける操作、運用の管理者に設定を管理する操作を許す",
+        "担当者に開ける操作、運用の管理者に `kms:*` を許す"
+      ],
+      "answerIndex": 2,
+      "explanation": "IAM に任せると、全部を許された運用の管理者も開けてしまいます。`kms:*` にも `kms:Decrypt` が入っています。担当者だけを書くと、キーポリシーを直せる人がいなくなります。使う人と管理する人を分ければ、3つの条件がそろいます。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "担当": {
+              "account": "1"
+            },
+            "運用": {
+              "account": "1"
+            }
+          },
+          "policies": {
+            "担当の IAM": {
+              "to": "担当",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "kms:Decrypt"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            },
+            "運用の IAM": {
+              "to": "運用",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "使う": {
+              "to": "resource",
+              "principal": [
+                "担当"
+              ],
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "kms:Decrypt",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "管理": {
+              "to": "resource",
+              "principal": [
+                "運用"
+              ],
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "kms:PutKeyPolicy",
+                    "kms:EnableKeyRotation",
+                    "kms:DisableKey",
+                    "kms:DescribeKey"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "担当",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            },
+            {
+              "who": "運用",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            },
+            {
+              "who": "運用",
+              "action": "kms:PutKeyPolicy",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/books",
+              "text": "",
+              "account": "1",
+              "mustAllow": true
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.使う.principal": [
+              "担当",
+              "運用"
+            ],
+            "policies.使う.statements.0.Action": "kms:*"
+          },
+          {},
+          {
+            "policies.管理.on": true
+          },
+          {
+            "policies.管理.on": true,
+            "policies.管理.statements.0.Action": "kms:*"
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "none",
+          "2": "allow"
+        }
+      }
+    },
+    {
+      "id": "secure-data-006",
+      "item": "tls",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "東京の出版社が、CloudFront に `books.example` という独自の名前で HTTPS を付ける。証明書は ACM で申し込む。どのリージョンの ACM で申し込むか。",
+      "choices": [
+        "本社に近い、東京リージョン",
+        "読者のいる、すべてのリージョン",
+        "オリジンの S3 バケットがあるリージョン",
+        "米国東部（バージニア北部）リージョン"
+      ],
+      "answerIndex": 3,
+      "explanation": "CloudFront に付ける ACM の証明書は、米国東部（バージニア北部）に置くと決まっています。会社やオリジンの場所、読者のいる場所では変わりません。同じリージョンの証明書を付けるのは、ロードバランサーのほうです。"
+    },
+    {
+      "id": "secure-data-007",
+      "item": "tls",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "ワイン店のサイトは、2つの証明書を ACM で管理し、それぞれ別の ALB に付けている。期限の日、片方だけが切れた。切れた理由として正しいものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "店のサイト（切れた）",
+              "会員のサイト"
+            ],
+            [
+              "証明書の出どころ",
+              "ほかの会社で購入",
+              "ACM が発行"
+            ],
+            [
+              "持ち主の検証",
+              "購入先で実施",
+              "DNS の記録（残っている）"
+            ],
+            [
+              "付けた所",
+              "ALB",
+              "ALB"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "店のほうは、ほかの会社で買って取り込んだ証明書だから",
+        "店のほうは、ALB に付けて使っている証明書だから",
+        "会員のほうが、先に更新の枠を使い切ったから",
+        "会員のほうは、暗号化の方式が古い証明書だから"
+      ],
+      "answerIndex": 0,
+      "explanation": "取り込んだ証明書は、ACM の自動更新の対象になりません。自分で新しいものを取り込み直します。ALB に付けて使っていることは、むしろ自動更新の条件の1つです。更新に「枠」のようなものはありません。"
+    },
+    {
+      "id": "secure-data-008",
+      "item": "tls",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "健康診断の会社が、端末から仮想サーバーまでの通信について「途中の設備で復号しないこと」と求められた。サーバーは2つの AZ にあり、通信は両方に振り分けたい。URL による送り分けは要らない。どうするか。",
+      "choices": [
+        "ALB の HTTPS リスナーで受け、サーバーへも HTTPS で送る",
+        "NLB の TCP リスナーで受け、証明書はサーバーに置く",
+        "NLB の TLS リスナーで受け、ACM の証明書を付ける",
+        "CloudFront で受け、サーバーへは HTTPS だけで送る"
+      ],
+      "answerIndex": 1,
+      "explanation": "NLB の TCP リスナーは、暗号化されたままの通信をサーバーへ振り分けます。ほかの3つは、区間ごとには暗号化されていても、ロードバランサーか CloudFront で一度復号されます。NLB でも、TLS リスナーを選ぶとそこで終端します。"
+    },
+    {
+      "id": "secure-data-009",
+      "item": "tls",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "印刷会社の本社は、1Gbps の Direct Connect で VPC とつながっている。社内の古いアプリは暗号化に対応しておらず、直せない。監査で、本社から VPC までの通信を暗号化するよう求められた。回線は替えずに満たすには、どうするか。",
+      "choices": [
+        "専用の線は公衆のインターネットを通らないので、そのままにする",
+        "アプリのサーバーの前に ALB を置き、ACM の証明書を付ける",
+        "Direct Connect の上に、Site-to-Site VPN を張る",
+        "Direct Connect で MACsec を有効にする"
+      ],
+      "answerIndex": 2,
+      "explanation": "Direct Connect は、そのままでは暗号化されません。VPN を重ねれば、アプリを直さずに IPsec で守れます。MACsec は10Gbps 以上の対応する接続で使うもので、この回線では使えません。ALB で HTTPS を受けても、古いアプリの側が HTTPS で話せません。"
+    },
+    {
+      "id": "secure-data-010",
+      "item": "tls",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "イベントの申し込みサイトを、次の4つの条件をすべて満たすように作り直す。どれを選ぶか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "条件"
+            ],
+            [
+              "AWS WAF で、要求の中身を調べる"
+            ],
+            [
+              "パスごとに、別のサーバーへ送り分ける"
+            ],
+            [
+              "ロードバランサーからサーバーまでも暗号化する"
+            ],
+            [
+              "お客さんに見せる証明書は、自動で更新される"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "ALB の HTTPS リスナーに ACM の証明書を付け、サーバーへは HTTP で送る",
+        "NLB の TCP リスナーで通し、サーバーに同じ証明書を1枚ずつ置く",
+        "ALB の HTTPS リスナーに ACM の証明書を付け、サーバーへも HTTPS で送る",
+        "ALB の HTTPS リスナーに、購入した証明書を取り込んで付け、サーバーへも HTTPS で送る"
+      ],
+      "answerIndex": 2,
+      "explanation": "WAF とパスごとの送り分けには、ALB での復号が要ります。サーバーまで暗号化するには、ターゲットへも HTTPS で送ります。HTTP で送る作りは最後の区間が平文です。NLB で通す作りは中身を見られず、取り込んだ証明書は自動で更新されません。"
+    },
+    {
+      "id": "secure-data-011",
+      "item": "retention",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "電力の会社が、点検の記録を S3 に置く。社内の決まりは「10年の間は、アカウントのルートユーザーを含めて、だれも消せないこと」である。どうするか。",
+      "choices": [
+        "バージョニングだけを有効にし、消しても戻せるようにする",
+        "全員の IAM ポリシーから、`s3:DeleteObject` の許可を外す",
+        "オブジェクトロックのコンプライアンスモードで、10年を設定する",
+        "オブジェクトロックのガバナンスモードで、10年を設定する"
+      ],
+      "answerIndex": 2,
+      "explanation": "ルートユーザーでも期限まで消せないのは、コンプライアンスモードです。ガバナンスモードは、特別な許可のある人なら外せます。バージョニングだけでは版を指定した削除を止められず、許可を外す方法では、あとで許可を付け直せば消せてしまいます。"
+    },
+    {
+      "id": "secure-data-012",
+      "item": "retention",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "写真コンテストの会社が、落選した作品を「結果の発表から60日で消します」と約束している。作品は S3 の `rakusen/` に、発表の日に移している。バージョニングは使っていない。人の作業をなくすには、どうするか。",
+      "choices": [
+        "S3 レプリケーションで、60日ごとに別のバケットへ写す",
+        "S3 のライフサイクルで、`rakusen/` の有効期限を60日にする",
+        "オブジェクトロックで、`rakusen/` に60日の期間を設定する",
+        "Amazon Macie で、`rakusen/` を60日ごとに調べる"
+      ],
+      "answerIndex": 1,
+      "explanation": "ライフサイクルの有効期限は、置いてからの日数で自動で消します。オブジェクトロックは、期間の間は消せなくする仕組みで、期限が来ても自動では消しません。Macie は中身を調べて知らせるだけです。"
+    },
+    {
+      "id": "secure-data-013",
+      "item": "retention",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "旅行の会社は、RDS と Amazon EFS の控えを AWS Backup で毎日取り、90日残している。監査で、次の2つを求められた。どうするか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "監査で求められたこと"
+            ],
+            [
+              "設定してから1週間後には、管理者もロックを外せない"
+            ],
+            [
+              "90日より短く残す控えは、作れない"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "控えのボールトに、コンプライアンスモードのボールトロックをかける",
+        "控えのボールトに、ガバナンスモードのボールトロックをかける",
+        "RDS と EFS のデータを S3 に写し、バージョニングを有効にする",
+        "控えの計画の保存期間を、90日から180日に延ばす"
+      ],
+      "answerIndex": 0,
+      "explanation": "コンプライアンスモードは、猶予の時間が過ぎると、管理者にもロックを外せません。下限を90日にすれば、短い控えも作れません。ガバナンスモードは、許可のある管理者が外せます。保存期間を延ばすだけでは、控えを消す操作は止まりません。"
+    },
+    {
+      "id": "secure-data-014",
+      "item": "retention",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "路線図の会社が、20GBの地図のファイルを毎日1回、S3 にまるごと上書きしている。バージョニングが有効で、「非現行バージョンは14日で消す」というライフサイクルの決まりがある。何か月か続けたころ、保存している量はおよそどれだけか。期限になった版は、すぐ消えるものとする。",
+      "choices": [
+        "20GB",
+        "280GB",
+        "600GB",
+        "300GB"
+      ],
+      "answerIndex": 3,
+      "explanation": "いまの版が1つと、古くなって14日以内の版が14個で、15個になります。15 × 20GB で300GBです。280GBは、いま使っている版を数え忘れた値です。上書きのたびに、違いの分ではなく1個分がまるごと増えます。",
+      "check": {
+        "kind": "calc",
+        "expr": "20 * (1 + 14)"
+      }
+    },
+    {
+      "id": "secure-data-015",
+      "item": "retention",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "研究所が、東京リージョンの S3 のバケットに、3年前から観測の記録をためている。これからも毎日増える。次の3つを、すべて満たす作りはどれか。どのバケットもバージョニングは有効にする。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "条件"
+            ],
+            [
+              "東京リージョン全体が使えなくなっても、記録が残る"
+            ],
+            [
+              "3年分のいまある記録も、これから増える記録も、写しを持つ"
+            ],
+            [
+              "写し先では、1年の間、どの管理者も記録を消せない"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "大阪へのレプリケーションを設定し、写し先はコンプライアンスモードにする",
+        "大阪へのレプリケーションとバッチレプリケーションを使い、写し先はガバナンスモードにする",
+        "東京の別のアカウントへのレプリケーションとバッチレプリケーションを使い、写し先はコンプライアンスモードにする",
+        "大阪へのレプリケーションとバッチレプリケーションを使い、写し先はコンプライアンスモードにする"
+      ],
+      "answerIndex": 3,
+      "explanation": "レプリケーションで自動で写るのは、有効にしたあとに置いた物だけです。3年分は S3 バッチレプリケーションで写します。ガバナンスモードは、許可のある管理者が外せます。同じ東京に写すと、リージョン全体の障害に備えられません。"
+    },
+    {
+      "id": "secure-data-016",
+      "item": "audit",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "スーパーの会社は、40のアカウントを AWS Organizations でまとめている。どのアカウントの操作の記録も残し、各アカウントの管理者にも記録を止めさせたくない。来月増える5つのアカウントにも、作業なしで広げたい。どうするか。",
+      "choices": [
+        "各アカウントの管理者に、証跡を1つずつ作ってもらう",
+        "各アカウントのイベント履歴を、月に1回書き出す",
+        "管理アカウントから、組織の証跡を作る",
+        "各アカウントで、VPC フローログを有効にする"
+      ],
+      "answerIndex": 2,
+      "explanation": "組織の証跡は、メンバーアカウントから止めたり変えたりできず、新しく加わったアカウントでも自動で記録が始まります。1つずつ作る方法では、そのアカウントの管理者が止められます。VPC フローログに残るのは通信で、だれの操作かは分かりません。"
+    },
+    {
+      "id": "secure-data-017",
+      "item": "audit",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "ある会社のサーバーに、午前2時ごろ、外から何度も接続が試された形跡がある。送信元の IPアドレスと、その通信が許可されたか拒否されたかを調べたい。次の4つは、どれも先月から有効にしてある。どれを見るか。",
+      "choices": [
+        "VPC フローログ",
+        "AWS Config の設定の履歴",
+        "CloudTrail の管理イベント",
+        "Security Hub CSPM の点検の結果"
+      ],
+      "answerIndex": 0,
+      "explanation": "VPC フローログには、送信元と宛先の番号、ポート、許可か拒否かが残ります。CloudTrail は AWS への操作、Config は設定の移り変わりの記録です。サーバーに届いた1つ1つの接続は残りません。"
+    },
+    {
+      "id": "secure-data-018",
+      "item": "audit",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "設計事務所の会社は、「S3 のバケットは公開しない」と決めている。次の3つを満たす作りはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "条件"
+            ],
+            [
+              "すでに公開になっているバケットも見つける"
+            ],
+            [
+              "見つけたら、人の作業を待たずに閉じる"
+            ],
+            [
+              "どのバケットが違反したかの記録が残る"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "公開にする操作を SCP で禁止し、ほかは何もしない",
+        "AWS Config のルールで調べ、自動の修復で公開を閉じる",
+        "GuardDuty の検出結果を、担当者にメールで送る",
+        "CloudTrail の記録を、担当者が毎週月曜に読む"
+      ],
+      "answerIndex": 1,
+      "explanation": "Config のルールは、いまあるバケットも、変わったバケットも調べます。自動の修復を付ければ、人を待たずに閉じられます。SCP はこれからの操作を断りますが、もう公開されているバケットは変わりません。メールや週1回の確認は、人を待つ作りです。"
+    },
+    {
+      "id": "secure-data-019",
+      "item": "audit",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "動画の会社が GuardDuty を有効にしている。サーバーが怪しい相手と通信しているという、重大度の高い検出結果が出たときだけ、数分のうちに、そのサーバーを通信できないセキュリティグループに替えたい。どう作るか。",
+      "choices": [
+        "GuardDuty の設定で、検出したサーバーを自動で隔離する機能を選ぶ",
+        "Security Hub で点数の低い順に並べ、担当者が上から替える",
+        "Config のルールで、通信の相手が怪しいサーバーを非準拠にする",
+        "EventBridge のルールで重大度をしぼり、Lambda の関数で替える"
+      ],
+      "answerIndex": 3,
+      "explanation": "GuardDuty の検出結果は EventBridge に届くので、重大度や種類でしぼって、替える処理を動かせます。GuardDuty は見つけて知らせるところまでの役です。Config が調べるのは設定で、通信の相手が怪しいかは見ません。担当者が替える作りでは、夜中の数分に間に合いません。"
+    },
+    {
+      "id": "secure-data-020",
+      "item": "audit",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "通販の会社は、組織の証跡で管理イベントだけを記録用のアカウントに集めている。顧客の名簿は `kokyaku-meibo` というバケットにあり、ほかに写真のバケットが300個、1日に何億回も読まれている。次の条件をすべて満たす変更はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "条件"
+            ],
+            [
+              "名簿のファイルを、だれがいつ読んだかが分かる"
+            ],
+            [
+              "名簿のあるアカウントの管理者にも、記録を止められない"
+            ],
+            [
+              "記録の料金は、できるだけ抑える"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "組織の証跡で、`kokyaku-meibo` のデータイベントだけを足して記録する",
+        "組織の証跡で、全部のバケットのデータイベントを足して記録する",
+        "名簿のあるアカウントの管理者が、データイベントの証跡を自分で作る",
+        "AWS Config で `kokyaku-meibo` の設定の変化を記録し、1年残す"
+      ],
+      "answerIndex": 0,
+      "explanation": "ファイルを読む操作はデータイベントで、記録するバケットをしぼれます。全部のバケットを記録すると、写真の何億回分まで料金がかかります。アカウントの中に作った証跡は、その管理者が止められます。Config に残るのは設定の変化で、だれが読んだかは残りません。"
+    }
+  ]
 }

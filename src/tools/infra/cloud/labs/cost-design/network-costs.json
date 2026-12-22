@@ -1,0 +1,495 @@
+{
+  "demos": {
+    "nat": {
+      "kind": "cost",
+      "title": "中継役を、1つにする？ AZ ごとに置く？",
+      "intro": "2つの AZ のサーバーが、同じ量ずつ外へ出ます。1か月720時間。通した量の料金は、どちらの置き方でも同じなので省いています。",
+      "state": {
+        "money": "円",
+        "factors": {
+          "cross": 300,
+          "on": 1
+        },
+        "lines": {
+          "nat": {
+            "label": "NATゲートウェイの時間",
+            "qty": 720,
+            "unit": "時間",
+            "price": 10
+          },
+          "az": {
+            "label": "AZ をまたぐ通信",
+            "qty": "cross * on",
+            "unit": "GB",
+            "price": 3
+          }
+        },
+        "traits": {
+          "vol": {
+            "label": "またぐ量",
+            "value": "少ない"
+          },
+          "safe": {
+            "label": "片方の AZ が止まったら",
+            "value": "両方とも出られないことがある"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "vol",
+          "label": "片方の AZ から外へ出る量",
+          "options": [
+            {
+              "label": "月に300GB",
+              "set": {
+                "factors.cross": 300,
+                "traits.vol.value": "少ない"
+              }
+            },
+            {
+              "label": "月に6,000GB",
+              "set": {
+                "factors.cross": 6000,
+                "traits.vol.value": "多い"
+              }
+            }
+          ]
+        },
+        {
+          "id": "place",
+          "label": "NATゲートウェイの置き方",
+          "options": [
+            {
+              "label": "1つの AZ にだけ",
+              "set": {
+                "factors.on": 1,
+                "lines.nat.qty": 720,
+                "traits.safe.value": "両方とも出られないことがある"
+              }
+            },
+            {
+              "label": "AZ ごとに1つずつ",
+              "set": {
+                "factors.on": 0,
+                "lines.nat.qty": 1440,
+                "traits.safe.value": "残った AZ は出られる"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "月に300GBの本番です。片方の AZ が止まっても、残った AZ から外へ出られるようにしてください。",
+          "hint": "費用は上がります。いくら上がるかを見てください。",
+          "answer": {
+            "vol": 0,
+            "place": 1
+          },
+          "want": {
+            "traits": {
+              "vol": "少ない",
+              "safe": "残った AZ は出られる"
+            }
+          },
+          "done": "8,100円が14,400円になりました。月6,300円は、止まりにくさを買う値段です。"
+        },
+        {
+          "ask": "1つの AZ から出る量が、月に6,000GBになりました。1つにまとめると安くなるかを試してください。",
+          "hint": "またぐ量の行が、時間の料金より大きくなるかを見ます。",
+          "answer": {
+            "vol": 1,
+            "place": 0
+          },
+          "want": {
+            "min": 25000,
+            "traits": {
+              "vol": "多い"
+            }
+          },
+          "done": "25,200円になりました。AZ ごとに置く14,400円より高く、しかも止まりやすい置き方です。"
+        },
+        {
+          "ask": "月に6,000GBのまま、合計を15,000円以下に戻してください。",
+          "hint": "またぐ量を0にします。",
+          "answer": {
+            "place": 1
+          },
+          "want": {
+            "max": 15000,
+            "traits": {
+              "vol": "多い"
+            }
+          },
+          "done": "分かれ目は $7200 \\div 3 = 2400$ GBでした。それより多くまたぐなら、AZ ごとに置くほうが、費用でも得です。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "映像の会社の、通信の費用を見直す",
+    "intro": "1か月720時間、合わせて908,700円です。5つの線を、条件を守りながら直します。値段は練習用で、無料の分は考えません。",
+    "state": {
+      "money": "円",
+      "factors": {
+        "view": 30000
+      },
+      "lines": {
+        "s3": {
+          "label": "S3 から読む分が通る NAT",
+          "qty": 20000,
+          "unit": "GB",
+          "price": 10
+        },
+        "s3h": null,
+        "nat": {
+          "label": "NATゲートウェイの時間 1つ",
+          "qty": 720,
+          "unit": "時間",
+          "price": 10
+        },
+        "natgb": {
+          "label": "外のサービスへ出る分が通る NAT",
+          "qty": 1000,
+          "unit": "GB",
+          "price": 10
+        },
+        "az": {
+          "label": "NAT へ行くために AZ をまたぐ分",
+          "qty": 500,
+          "unit": "GB",
+          "price": 3
+        },
+        "view": {
+          "label": "見る人へ配る（直接）",
+          "qty": "view",
+          "unit": "GB",
+          "price": 15
+        },
+        "osaka": {
+          "label": "大阪へ写す",
+          "qty": 10000,
+          "unit": "GB",
+          "price": 12
+        },
+        "dx": null,
+        "office": {
+          "label": "本社へ送る（VPN）",
+          "qty": 8000,
+          "unit": "GB",
+          "price": 15
+        }
+      },
+      "traits": {
+        "s3": {
+          "label": "S3 への道",
+          "value": "NATゲートウェイ"
+        },
+        "safe": {
+          "label": "AZ が1つ止まったら",
+          "value": "外へ出られないことがある"
+        },
+        "view": {
+          "label": "配り方",
+          "value": "直接・元のまま"
+        },
+        "osaka": {
+          "label": "大阪にある物",
+          "value": "全部"
+        },
+        "office": {
+          "label": "本社への線",
+          "value": "VPN"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "s3",
+        "label": "変換のサーバーが S3 から読む道（月20,000GB）",
+        "options": [
+          {
+            "label": "NATゲートウェイ",
+            "set": {
+              "lines.s3": {
+                "label": "S3 から読む分が通る NAT",
+                "qty": 20000,
+                "unit": "GB",
+                "price": 10
+              },
+              "lines.s3h": null,
+              "traits.s3.value": "NATゲートウェイ"
+            }
+          },
+          {
+            "label": "インターフェイスエンドポイント（2つの AZ）",
+            "set": {
+              "lines.s3": {
+                "label": "S3 から読む分が通るエンドポイント",
+                "qty": 20000,
+                "unit": "GB",
+                "price": 1.5
+              },
+              "lines.s3h": {
+                "label": "エンドポイントの時間",
+                "qty": 1440,
+                "unit": "時間",
+                "price": 2
+              },
+              "traits.s3.value": "エンドポイント"
+            }
+          },
+          {
+            "label": "ゲートウェイエンドポイント",
+            "set": {
+              "lines.s3": {
+                "label": "S3 から読む分が通るエンドポイント",
+                "qty": 20000,
+                "unit": "GB",
+                "price": 0
+              },
+              "lines.s3h": null,
+              "traits.s3.value": "エンドポイント"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nat",
+        "label": "外のサービスへ出る NATゲートウェイ",
+        "options": [
+          {
+            "label": "1つの AZ にだけ",
+            "set": {
+              "lines.nat": {
+                "label": "NATゲートウェイの時間 1つ",
+                "qty": 720,
+                "unit": "時間",
+                "price": 10
+              },
+              "lines.az": {
+                "label": "NAT へ行くために AZ をまたぐ分",
+                "qty": 500,
+                "unit": "GB",
+                "price": 3
+              },
+              "traits.safe.value": "外へ出られないことがある"
+            }
+          },
+          {
+            "label": "AZ ごとに1つ",
+            "set": {
+              "lines.nat": {
+                "label": "NATゲートウェイの時間 2つ",
+                "qty": 1440,
+                "unit": "時間",
+                "price": 10
+              },
+              "lines.az": null,
+              "traits.safe.value": "残った AZ は出られる"
+            }
+          },
+          {
+            "label": "AZ ごとに2つ",
+            "set": {
+              "lines.nat": {
+                "label": "NATゲートウェイの時間 4つ",
+                "qty": 2880,
+                "unit": "時間",
+                "price": 10
+              },
+              "lines.az": null,
+              "traits.safe.value": "残った AZ は出られる"
+            }
+          }
+        ]
+      },
+      {
+        "id": "view",
+        "label": "見る人への配り方",
+        "options": [
+          {
+            "label": "S3 から直接",
+            "set": {
+              "factors.view": 30000,
+              "lines.view": {
+                "label": "見る人へ配る（直接）",
+                "qty": "view",
+                "unit": "GB",
+                "price": 15
+              },
+              "traits.view.value": "直接・元のまま"
+            }
+          },
+          {
+            "label": "CloudFront",
+            "set": {
+              "factors.view": 30000,
+              "lines.view": {
+                "label": "見る人へ配る（CloudFront）",
+                "qty": "view",
+                "unit": "GB",
+                "price": 14
+              },
+              "traits.view.value": "CloudFront・元のまま"
+            }
+          },
+          {
+            "label": "CloudFront と、軽い形式",
+            "set": {
+              "factors.view": 18000,
+              "lines.view": {
+                "label": "見る人へ配る（CloudFront）",
+                "qty": "view",
+                "unit": "GB",
+                "price": 14
+              },
+              "traits.view.value": "CloudFront・軽い形式"
+            }
+          }
+        ]
+      },
+      {
+        "id": "osaka",
+        "label": "大阪のリージョンへ写す物",
+        "options": [
+          {
+            "label": "素材も完成品も全部",
+            "set": {
+              "lines.osaka": {
+                "label": "大阪へ写す",
+                "qty": 10000,
+                "unit": "GB",
+                "price": 12
+              },
+              "traits.osaka.value": "全部"
+            }
+          },
+          {
+            "label": "完成品だけ",
+            "set": {
+              "lines.osaka": {
+                "label": "大阪へ写す",
+                "qty": 2000,
+                "unit": "GB",
+                "price": 12
+              },
+              "traits.osaka.value": "完成品"
+            }
+          },
+          {
+            "label": "写さない",
+            "set": {
+              "lines.osaka": null,
+              "traits.osaka.value": "なし"
+            }
+          }
+        ]
+      },
+      {
+        "id": "office",
+        "label": "本社へ送り返す線（毎月8,000GB、これからも続く）",
+        "options": [
+          {
+            "label": "VPN",
+            "set": {
+              "lines.dx": null,
+              "lines.office": {
+                "label": "本社へ送る（VPN）",
+                "qty": 8000,
+                "unit": "GB",
+                "price": 15
+              },
+              "traits.office.value": "VPN"
+            }
+          },
+          {
+            "label": "Direct Connect",
+            "set": {
+              "lines.dx": {
+                "label": "ポートと回線の決まった費用",
+                "qty": 1,
+                "unit": "か月",
+                "price": 42400
+              },
+              "lines.office": {
+                "label": "本社へ送る（Direct Connect）",
+                "qty": 8000,
+                "unit": "GB",
+                "price": 6
+              },
+              "traits.office.value": "Direct Connect"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "変換のサーバーが S3 から読む線の費用を、いちばん安くしてください。S3 は同じリージョンにあります。",
+        "hint": "エンドポイントには2種類あります。S3 だから使えるほうを選びます。",
+        "answer": {
+          "s3": 2
+        },
+        "want": {
+          "max": 709000,
+          "traits": {
+            "s3": "エンドポイント"
+          }
+        },
+        "done": "20万円の行が0円になりました。変えたのはルートテーブルの行き先だけで、サーバーのプログラムは直していません。"
+      },
+      {
+        "ask": "変換は本番の仕事です。AZ が1つ止まっても、残ったサーバーが外のサービスへ出られるようにしてください。増える費用は、できるだけ小さくします。",
+        "hint": "ゾーナルの NATゲートウェイは、置いた AZ と一緒に止まります。",
+        "answer": {
+          "nat": 1
+        },
+        "want": {
+          "max": 714500,
+          "traits": {
+            "s3": "エンドポイント",
+            "safe": "残った AZ は出られる"
+          }
+        },
+        "done": "5,700円増えました。費用の見直しは、減らすだけではありません。前の作業で浮いた分から、要る所へ回せます。"
+      },
+      {
+        "ask": "見る人への配り方を見直して、合計を520,000円以下にしてください。",
+        "hint": "出口の値段を下げるだけでは足りません。届ける量のほうも減らします。",
+        "answer": {
+          "view": 2
+        },
+        "want": {
+          "max": 520000,
+          "traits": {
+            "s3": "エンドポイント",
+            "safe": "残った AZ は出られる",
+            "view": "CloudFront・軽い形式"
+          }
+        },
+        "done": "450,000円が252,000円になりました。効いたのは、おもに量です。CloudFront は値段を少し下げ、元のサーバーも楽にします。"
+      },
+      {
+        "ask": "災害のとき、完成した動画だけは大阪から出せる必要があります。本社への線も見直して、合計を400,000円以下にしてください。",
+        "hint": "素材は、完成品があれば写さなくてよい物です。本社への線は、決まった費用と、1GBあたり浮く額を比べます。",
+        "answer": {
+          "osaka": 1,
+          "office": 1
+        },
+        "want": {
+          "max": 400000,
+          "traits": {
+            "safe": "残った AZ は出られる",
+            "view": "CloudFront・軽い形式",
+            "osaka": "完成品",
+            "office": "Direct Connect"
+          }
+        },
+        "done": "合計は390,800円です。専用の線は、月に約4,700GBより多く送り返すから得になりました。"
+      }
+    ]
+  }
+}

@@ -1,3 +1,1669 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "secure-access-001",
+      "item": "cross-account",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "経理用のアカウントに、請求書を読むだけのロールがある。信頼ポリシーは、開発用のアカウント全体を信頼している。ところが、開発用のアカウントの田中さんが引き受けようとすると断られた。拒否のポリシーはどこにもない。何をすればよいか。",
+      "choices": [
+        "経理用のアカウントのだれかに、`sts:AssumeRole` を許す",
+        "田中さんに、このロールへの `sts:AssumeRole` を許す",
+        "ロールの許可ポリシーを、請求書への全操作に広げる",
+        "信頼ポリシーから、開発用のアカウントを外す"
+      ],
+      "answerIndex": 1,
+      "explanation": "アカウントをまたぐ引き受けには、ロールの信頼ポリシーと、頼む人の側の許可の両方が要ります。信頼はもうあるので、足りないのは田中さんの側です。ロールの許可ポリシーが決めるのは、引き受けたあとにできることです。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "田中": {
+              "account": "開発"
+            }
+          },
+          "policies": {
+            "信頼": {
+              "to": "resource",
+              "principal": [
+                "田中"
+              ],
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "ロールの許可": {
+              "to": "ロール",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "田中の許可": {
+              "to": "田中",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "経理の人の許可": {
+              "to": "佐々木",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "田中",
+              "action": "sts:AssumeRole",
+              "resource": "arn:aws:iam::222233334444:role/bill-read",
+              "text": "",
+              "account": "経理"
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.経理の人の許可.on": true
+          },
+          {
+            "policies.田中の許可.on": true
+          },
+          {
+            "policies.ロールの許可.statements.0.Action": "s3:*"
+          },
+          {
+            "policies.信頼.on": false
+          }
+        ],
+        "want": {
+          "0": "allow"
+        }
+      }
+    },
+    {
+      "id": "secure-access-002",
+      "item": "cross-account",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "高橋さんは、開発用のアカウントでは何でもできる管理者である。本番用のアカウントの、注文の記録 `prod-orders` を読むだけのロールに切りかえた。`dev-work` は開発用のアカウントのバケットで、バケットポリシーは付いていない。切りかえている間にできることはどれか。",
+      "choices": [
+        "`dev-work` に、作業のファイルを置く",
+        "`prod-orders` の、古い記録を消す",
+        "`dev-work` の、作業のファイルを読む",
+        "`prod-orders` の、注文の記録を読む"
+      ],
+      "answerIndex": 3,
+      "explanation": "ロールに切りかえている間は、元の権限を使えず、ロールの許可だけになります。だから、いつもは自由に使える `dev-work` も読み書きできません。切りかえを終えると、元の権限に戻ります。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "本番の閲覧ロール": {
+              "account": "本番"
+            },
+            "高橋": {
+              "account": "開発"
+            }
+          },
+          "policies": {
+            "高橋": {
+              "to": "高橋",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "閲覧": {
+              "to": "本番の閲覧ロール",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::prod-orders/*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "本番の閲覧ロール",
+              "action": "s3:PutObject",
+              "resource": "arn:aws:s3:::dev-work/a.csv",
+              "text": "",
+              "account": "開発"
+            },
+            {
+              "who": "本番の閲覧ロール",
+              "action": "s3:DeleteObject",
+              "resource": "arn:aws:s3:::prod-orders/a.csv",
+              "text": ""
+            },
+            {
+              "who": "本番の閲覧ロール",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::dev-work/a.csv",
+              "text": "",
+              "account": "開発"
+            },
+            {
+              "who": "本番の閲覧ロール",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::prod-orders/a.csv",
+              "text": ""
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "1": "allow"
+          },
+          {
+            "2": "allow"
+          },
+          {
+            "3": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secure-access-003",
+      "item": "cross-account",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "小さな宿が、部屋の空きの記録を清掃会社のシステムに読ませたい。清掃会社は、多くの宿を客に持つ。条件は、長く使える鍵を渡さないことと、ほかの宿の頼みで自分の記録を読まれないことである。清掃会社は、この宿に `inn-07` という番号を割り当てている。どの作りがよいか。",
+      "choices": [
+        "清掃会社のアカウントを信頼し、外部ID `inn-07` を条件にしたロールを作る",
+        "どのアカウントも信頼し、外部ID `inn-07` を条件にしたロールを作る",
+        "清掃会社のアカウントを信頼し、条件を付けないロールを作る",
+        "記録を読むだけのIAMユーザーを作り、アクセスキーを清掃会社に渡す"
+      ],
+      "answerIndex": 0,
+      "explanation": "外部IDの条件があると、清掃会社がほかの宿の番号を添えて来たときに通りません。条件がなければ、ほかの宿がこのロールの名前を登録するだけで読めてしまいます。外部IDは秘密ではないので、どのアカウントも信頼すると、番号を知った他人が直接引き受けられます。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "清掃": {
+              "account": "清掃"
+            },
+            "他人": {
+              "account": "他人"
+            }
+          },
+          "policies": {
+            "清掃の側": {
+              "to": "清掃",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "他人の側": {
+              "to": "他人",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "信頼": {
+              "to": "resource",
+              "principal": [
+                "清掃"
+              ],
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "清掃",
+              "action": "sts:AssumeRole",
+              "resource": "role/clean",
+              "text": "",
+              "context": {
+                "sts:ExternalId": "inn-07"
+              },
+              "account": "宿"
+            },
+            {
+              "who": "清掃",
+              "action": "sts:AssumeRole",
+              "resource": "role/clean",
+              "text": "",
+              "context": {
+                "sts:ExternalId": "inn-55"
+              },
+              "account": "宿"
+            },
+            {
+              "who": "他人",
+              "action": "sts:AssumeRole",
+              "resource": "role/clean",
+              "text": "",
+              "context": {
+                "sts:ExternalId": "inn-07"
+              },
+              "account": "宿"
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.信頼.statements.0.Condition": {
+              "StringEquals": {
+                "sts:ExternalId": "inn-07"
+              }
+            }
+          },
+          {
+            "policies.信頼.statements.0.Condition": {
+              "StringEquals": {
+                "sts:ExternalId": "inn-07"
+              }
+            },
+            "policies.信頼.principal": [
+              "*"
+            ]
+          },
+          {},
+          {
+            "policies.信頼.on": false
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "none",
+          "2": "none"
+        }
+      }
+    },
+    {
+      "id": "secure-access-004",
+      "item": "cross-account",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "データの写しを作るプログラムが、ロールAの認証情報を使って、別のアカウントのロールBを引き受ける。写しには、ロールBの権限で続けて5時間かかる。ロールAの最大セッション時間は12時間、ロールBは8時間にしてある。ロールBの認証情報は、はじめの1回を含めて、少なくとも何回受け取ることになるか。",
+      "choices": [
+        "1回",
+        "2回",
+        "5回",
+        "20回"
+      ],
+      "answerIndex": 2,
+      "explanation": "ロールの認証情報で別のロールを引き受けるのは、ロールの連鎖です。連鎖で受け取る認証情報の期限は、ロールBの最大セッション時間が8時間でも、最大1時間です。5時間続けるには、切れる前に取り直して、少なくとも5回要ります。20回は、いちばん短い15分を選んだときの数です。",
+      "check": {
+        "kind": "calc",
+        "expr": "ceil(5 * 60 / min(8 * 60, 60))"
+      }
+    },
+    {
+      "id": "secure-access-005",
+      "item": "cross-account",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "本番用のアカウント `222233334444` に、在庫を直すロールがある。信頼ポリシーの文は次のとおりで、`111122223333` は開発用のアカウントである。拒否のポリシーはどこにもない。4人のうち、このロールを引き受けられるのはだれか。",
+      "blocks": [
+        {
+          "code": "{\n  \"Effect\": \"Allow\",\n  \"Principal\": {\n    \"AWS\": \"arn:aws:iam::111122223333:root\"\n  },\n  \"Action\": \"sts:AssumeRole\",\n  \"Condition\": { \"Bool\": {\n    \"aws:MultiFactorAuthPresent\": \"true\"\n  } }\n}",
+          "lang": "json"
+        },
+        {
+          "table": [
+            [
+              "人（いるアカウント）",
+              "付いている許可",
+              "MFA"
+            ],
+            [
+              "伊藤さん（開発用）",
+              "`sts:AssumeRole`",
+              "使っていない"
+            ],
+            [
+              "加藤さん（開発用）",
+              "`s3:*`",
+              "使った"
+            ],
+            [
+              "渡辺さん（本番用）",
+              "`*`（管理者）",
+              "使った"
+            ],
+            [
+              "小林さん（開発用）",
+              "`sts:AssumeRole`",
+              "使った"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "伊藤さん",
+        "加藤さん",
+        "渡辺さん",
+        "小林さん"
+      ],
+      "answerIndex": 3,
+      "explanation": "信頼ポリシーが求めるのは、開発用のアカウントの人で、MFA を使って入っていることです。そのうえ、頼む人の側にも `sts:AssumeRole` の許可が要ります。伊藤さんは MFA がなく、加藤さんは自分の側の許可がありません。渡辺さんは本番用の管理者ですが、信頼ポリシーにあてはまりません。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "伊藤": {
+              "account": "1"
+            },
+            "加藤": {
+              "account": "1"
+            },
+            "渡辺": {
+              "account": "本番"
+            },
+            "小林": {
+              "account": "1"
+            }
+          },
+          "policies": {
+            "信頼": {
+              "to": "resource",
+              "principal": [
+                "伊藤",
+                "加藤",
+                "小林"
+              ],
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*",
+                  "Condition": {
+                    "Bool": {
+                      "aws:MultiFactorAuthPresent": "true"
+                    }
+                  }
+                }
+              ]
+            },
+            "伊藤": {
+              "to": "伊藤",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "渡辺": {
+              "to": "渡辺",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "加藤": {
+              "to": "加藤",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "小林": {
+              "to": "小林",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sts:AssumeRole",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "伊藤",
+              "action": "sts:AssumeRole",
+              "resource": "arn:aws:iam::222233334444:role/stock-admin",
+              "text": "",
+              "context": {
+                "aws:MultiFactorAuthPresent": "false"
+              },
+              "account": "本番",
+              "mustAllow": true
+            },
+            {
+              "who": "加藤",
+              "action": "sts:AssumeRole",
+              "resource": "arn:aws:iam::222233334444:role/stock-admin",
+              "text": "",
+              "context": {
+                "aws:MultiFactorAuthPresent": "true"
+              },
+              "account": "本番",
+              "mustAllow": true
+            },
+            {
+              "who": "渡辺",
+              "action": "sts:AssumeRole",
+              "resource": "arn:aws:iam::222233334444:role/stock-admin",
+              "text": "",
+              "context": {
+                "aws:MultiFactorAuthPresent": "true"
+              },
+              "account": "本番",
+              "mustAllow": true
+            },
+            {
+              "who": "小林",
+              "action": "sts:AssumeRole",
+              "resource": "arn:aws:iam::222233334444:role/stock-admin",
+              "text": "",
+              "context": {
+                "aws:MultiFactorAuthPresent": "true"
+              },
+              "account": "本番",
+              "mustAllow": true
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "1": "allow"
+          },
+          {
+            "2": "allow"
+          },
+          {
+            "3": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secure-access-006",
+      "item": "resource-policies",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "病院グループの書類のバケット `clinic-docs` には、次のバケットポリシーだけが付いている。`o-clinic6789` は病院グループの組織である。頼む人は、だれもバケットとは別のアカウントにいて、自分の側では S3 の全操作を許されている。できるのはどれか。",
+      "blocks": [
+        {
+          "code": "{\n  \"Effect\": \"Allow\",\n  \"Principal\": \"*\",\n  \"Action\": \"s3:GetObject\",\n  \"Resource\": \"arn:aws:s3:::clinic-docs/forms/*\",\n  \"Condition\": { \"StringEquals\": {\n    \"aws:PrincipalOrgID\": \"o-clinic6789\"\n  } }\n}",
+          "lang": "json"
+        }
+      ],
+      "choices": [
+        "組織の外の会社の人が、`forms/` のファイルを読む",
+        "組織の中の病院の人が、`forms/` にファイルを置く",
+        "組織の中の病院の人が、`forms/` のファイルを読む",
+        "組織の中の病院の人が、`staff/` のファイルを読む"
+      ],
+      "answerIndex": 2,
+      "explanation": "この文が許すのは、`forms/` の中を読む操作だけで、しかも頼む人が決まった組織にいるときだけです。`Principal` が `*` でも、条件に合わない外の会社は通りません。アカウントをまたぐので、頼む側に全部の許可があっても、バケットの側で許されていない操作はできません。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "組織の別アカウントの人": {
+              "account": "b"
+            },
+            "管理": {
+              "account": "a"
+            },
+            "外": {
+              "account": "z"
+            }
+          },
+          "policies": {
+            "b": {
+              "to": "組織の別アカウントの人",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "z": {
+              "to": "外",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "r": {
+              "to": "resource",
+              "principal": [
+                "*"
+              ],
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::clinic-docs/forms/*",
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:PrincipalOrgID": "o-clinic6789"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "組織の別アカウントの人",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::clinic-docs/forms/a.pdf",
+              "text": "",
+              "context": {
+                "aws:PrincipalOrgID": "o-clinic6789"
+              },
+              "account": "a"
+            },
+            {
+              "who": "組織の別アカウントの人",
+              "action": "s3:PutObject",
+              "resource": "arn:aws:s3:::clinic-docs/forms/a.pdf",
+              "text": "",
+              "context": {
+                "aws:PrincipalOrgID": "o-clinic6789"
+              },
+              "account": "a"
+            },
+            {
+              "who": "外",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::clinic-docs/forms/a.pdf",
+              "text": "",
+              "context": {
+                "aws:PrincipalOrgID": "o-other00000"
+              },
+              "account": "a"
+            },
+            {
+              "who": "組織の別アカウントの人",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::clinic-docs/staff/a.pdf",
+              "text": "",
+              "context": {
+                "aws:PrincipalOrgID": "o-clinic6789"
+              },
+              "account": "a"
+            }
+          ]
+        },
+        "wants": [
+          {
+            "2": "allow"
+          },
+          {
+            "1": "allow"
+          },
+          {
+            "0": "allow"
+          },
+          {
+            "3": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secure-access-007",
+      "item": "resource-policies",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "ある会社の組織には40のアカウントがあり、どこも自分たちで S3 のバケットを作る。公開してよいバケットは1つもない。これから増えるアカウントも含めて、だれかが公開の設定をしても公開されないようにしたい。いちばん手間が少ないのはどれか。",
+      "choices": [
+        "公開されたバケットの一覧を毎朝作り、見つけたら持ち主に連絡する",
+        "組織全体で、S3 のパブリックアクセスのブロックを有効にする",
+        "40のアカウントで1つずつ、パブリックアクセスのブロックを有効にする",
+        "すべてのバケットに、HTTPS でない通信を拒否するポリシーを付ける"
+      ],
+      "answerIndex": 1,
+      "explanation": "組織の段でブロックを有効にすると、下のバケットの設定が無効でも、厳しいほうが効きます。1つずつ設定する方法は、増えたアカウントで漏れます。一覧で見つける方法は、気づくまで公開されたままです。HTTPS の決まりは通信の暗号化の話で、公開は止まりません。"
+    },
+    {
+      "id": "secure-access-008",
+      "item": "resource-policies",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "水道の検針データのバケットを、検針グループの人が読み書きしている。グループの IAM のポリシーは、S3 の全操作を許している。「暗号化しない HTTP の通信は断り、HTTPS ではいままでどおり使える」ようにしたい。このバケットのバケットポリシーに、どの文を書けばよいか。",
+      "choices": [
+        "`aws:SecureTransport` が `true` なら、全操作を `Allow` する文",
+        "`aws:SecureTransport` が `true` なら、全操作を `Deny` する文",
+        "条件を付けずに、読む操作だけを `Allow` する文",
+        "`aws:SecureTransport` が `false` なら、全操作を `Deny` する文"
+      ],
+      "answerIndex": 3,
+      "explanation": "検針グループは IAM のポリシーで許されているので、`Allow` の文をいくら足しても HTTP の通信は止まりません。「暗号化していなければ拒否する」と書けば、ほかの許可に関係なく止まります。`true` のときに拒否すると、逆に HTTPS のほうが止まります。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "検針": {
+              "account": "a"
+            }
+          },
+          "policies": {
+            "検針": {
+              "to": "検針",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "r": {
+              "to": "resource",
+              "principal": [
+                "*"
+              ],
+              "statements": [
+                {
+                  "Effect": "Deny",
+                  "Action": "s3:*",
+                  "Resource": "arn:aws:s3:::meter-data/none/*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "検針",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::meter-data/1.csv",
+              "text": "",
+              "context": {
+                "aws:SecureTransport": "true"
+              },
+              "account": "a"
+            },
+            {
+              "who": "検針",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::meter-data/1.csv",
+              "text": "",
+              "context": {
+                "aws:SecureTransport": "false"
+              },
+              "account": "a"
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.r.statements.0": {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "arn:aws:s3:::meter-data/*",
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "true"
+                }
+              }
+            }
+          },
+          {
+            "policies.r.statements.0": {
+              "Effect": "Deny",
+              "Action": "s3:*",
+              "Resource": "arn:aws:s3:::meter-data/*",
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "true"
+                }
+              }
+            }
+          },
+          {
+            "policies.r.statements.0": {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::meter-data/*"
+            }
+          },
+          {
+            "policies.r.statements.0": {
+              "Effect": "Deny",
+              "Action": "s3:*",
+              "Resource": "arn:aws:s3:::meter-data/*",
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "deny"
+        }
+      }
+    },
+    {
+      "id": "secure-access-009",
+      "item": "resource-policies",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "大学が、研究データを1つのバケットに置き、同じアカウントで働く30の研究室に使わせている。研究室ごとに見せる場所が違い、バケットポリシーは長くなって、直すたびに別の研究室が止まる。条件は、データを写して増やさないことと、ある研究室の決まりの直しが、ほかの研究室の決まりに触れないことである。どれを選ぶか。",
+      "choices": [
+        "研究室ごとに S3 アクセスポイントを作り、それぞれにポリシーを付ける",
+        "研究室ごとにバケットを作り、元のバケットからレプリケーションで写す",
+        "バケットポリシーの文を、研究室の番号の順に並べ直す",
+        "研究室ごとに、パブリックアクセスのブロックの設定を変える"
+      ],
+      "answerIndex": 0,
+      "explanation": "アクセスポイントは、1つのバケットに付ける別々の入口で、決まりを入口ごとに持てます。データは写しません。バケットを分けて写すと、データが増えます。並べ直しても1枚の文書のままなので、直しが響く心配は残ります。"
+    },
+    {
+      "id": "secure-access-010",
+      "item": "resource-policies",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "建設会社の図面のバケット `plan-docs` のバケットポリシーには、社員と協力会社に読むことを許す文と、次の文がある。`203.0.113.0/24` は社内の、`o-build2468` は自社の組織の番号である。決まりは「自社の組織の人が、社内から読むときだけ通す」だが、社員が自宅から読めてしまった。どう直せばよいか。",
+      "blocks": [
+        {
+          "code": "{\n  \"Effect\": \"Deny\",\n  \"Principal\": \"*\",\n  \"Action\": \"s3:*\",\n  \"Resource\": \"arn:aws:s3:::plan-docs/*\",\n  \"Condition\": {\n    \"StringNotEquals\": { \"aws:PrincipalOrgID\": \"o-build2468\" },\n    \"NotIpAddress\": { \"aws:SourceIp\": \"203.0.113.0/24\" }\n  }\n}",
+          "lang": "json"
+        }
+      ],
+      "choices": [
+        "`Deny` を `Allow` に変える",
+        "`NotIpAddress` を `IpAddress` に変える",
+        "`Deny` の文を、条件ごとに2つに分ける",
+        "`StringNotEquals` の条件を消して、IP アドレスの条件だけにする"
+      ],
+      "answerIndex": 2,
+      "explanation": "1つの文の `Condition` に並べた条件は、全部がそろったときに働きます。いまの文が止めるのは「組織の外の人が、社外から来たとき」だけで、社員の自宅からの通信も、社内にいる協力会社の通信も通ります。2つの文に分ければ、どちらか1つにあてはまるだけで止まります。IP アドレスの条件だけにすると、社内にいる組織の外の人が通ります。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "社員": {
+              "account": "a"
+            },
+            "協力会社": {
+              "account": "z"
+            }
+          },
+          "policies": {
+            "社員": {
+              "to": "社員",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "協力会社": {
+              "to": "協力会社",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "r": {
+              "to": "resource",
+              "principal": [
+                "社員",
+                "協力会社"
+              ],
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::plan-docs/*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "s3:*",
+                  "Resource": "arn:aws:s3:::plan-docs/*",
+                  "Condition": {
+                    "StringNotEquals": {
+                      "aws:PrincipalOrgID": "o-build2468"
+                    },
+                    "NotIpAddress": {
+                      "aws:SourceIp": "203.0.113.0/24"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "社員",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::plan-docs/a.pdf",
+              "text": "",
+              "context": {
+                "aws:PrincipalOrgID": "o-build2468",
+                "aws:SourceIp": "203.0.113.20"
+              },
+              "account": "h"
+            },
+            {
+              "who": "社員",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::plan-docs/a.pdf",
+              "text": "",
+              "context": {
+                "aws:PrincipalOrgID": "o-build2468",
+                "aws:SourceIp": "198.51.100.8"
+              },
+              "account": "h"
+            },
+            {
+              "who": "協力会社",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::plan-docs/a.pdf",
+              "text": "",
+              "context": {
+                "aws:PrincipalOrgID": "o-other00000",
+                "aws:SourceIp": "203.0.113.30"
+              },
+              "account": "h"
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.r.statements.1.Effect": "Allow"
+          },
+          {
+            "policies.r.statements.1.Condition": {
+              "StringNotEquals": {
+                "aws:PrincipalOrgID": "o-build2468"
+              },
+              "IpAddress": {
+                "aws:SourceIp": "203.0.113.0/24"
+              }
+            }
+          },
+          {
+            "policies.r.statements": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::plan-docs/*"
+              },
+              {
+                "Effect": "Deny",
+                "Action": "s3:*",
+                "Resource": "arn:aws:s3:::plan-docs/*",
+                "Condition": {
+                  "StringNotEquals": {
+                    "aws:PrincipalOrgID": "o-build2468"
+                  }
+                }
+              },
+              {
+                "Effect": "Deny",
+                "Action": "s3:*",
+                "Resource": "arn:aws:s3:::plan-docs/*",
+                "Condition": {
+                  "NotIpAddress": {
+                    "aws:SourceIp": "203.0.113.0/24"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "policies.r.statements.1.Condition": {
+              "NotIpAddress": {
+                "aws:SourceIp": "203.0.113.0/24"
+              }
+            }
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "deny",
+          "2": "deny"
+        }
+      }
+    },
+    {
+      "id": "secure-access-011",
+      "item": "guardrails",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "店舗用のアカウントに、次のとおり SCP と IAM のポリシーが付いている。拒否はどこにもない。このアカウントの担当者ができる操作はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "付いている所",
+              "許しているもの"
+            ],
+            [
+              "ルートの SCP",
+              "全部"
+            ],
+            [
+              "店舗の OU の SCP",
+              "EC2 と S3 の全操作"
+            ],
+            [
+              "アカウントの SCP",
+              "全部"
+            ],
+            [
+              "担当者の IAM のポリシー",
+              "S3 と RDS の全操作"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Amazon EC2 のサーバーを作る",
+        "Amazon RDS のデータベースを作る",
+        "Amazon S3 にファイルを置く",
+        "Amazon SQS のキューに送る"
+      ],
+      "answerIndex": 2,
+      "explanation": "SCP の許可は、ルート、OU、アカウントの全部の段に要ります。店舗の OU が許すのは EC2 と S3 だけなので、RDS と SQS は通りません。EC2 は SCP の範囲の中ですが、担当者の IAM のポリシーが許していません。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "担当": {}
+          },
+          "policies": {
+            "root": {
+              "to": "org",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "ou": {
+              "to": "org:店舗のOU",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:*",
+                    "s3:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            },
+            "acc": {
+              "to": "org:アカウント",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "iam": {
+              "to": "担当",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:*",
+                    "rds:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "担当",
+              "action": "ec2:RunInstances",
+              "resource": "*",
+              "text": ""
+            },
+            {
+              "who": "担当",
+              "action": "rds:CreateDBInstance",
+              "resource": "*",
+              "text": ""
+            },
+            {
+              "who": "担当",
+              "action": "s3:PutObject",
+              "resource": "*",
+              "text": ""
+            },
+            {
+              "who": "担当",
+              "action": "sqs:SendMessage",
+              "resource": "*",
+              "text": ""
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "1": "allow"
+          },
+          {
+            "2": "allow"
+          },
+          {
+            "3": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secure-access-012",
+      "item": "guardrails",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "検査会社が、いくつもの AWS アカウントの操作の記録を残している。条件は、本番のアカウントの管理者の権限が悪用されても過去の記録を消されないことと、監査の担当が全部のアカウントの記録を1か所で読めることである。記録の置き方として、いちばん合うものはどれか。",
+      "choices": [
+        "それぞれのアカウントのバケットに置き、監査の担当に全アカウントの管理者の権限を渡す",
+        "記録専用のアカウントのバケットに集め、監査の担当には読むことだけを許す",
+        "本番のアカウントのバケットに集め、本番の管理者には消さないよう約束してもらう",
+        "組織の管理アカウントのバケットに集め、本番の管理者にも管理アカウントの権限を渡す"
+      ],
+      "answerIndex": 1,
+      "explanation": "記録を別のアカウントに集めれば、本番の管理者の権限では消せません。監査の担当は、1か所を読むだけで済みます。それぞれのアカウントや本番のアカウントに置くと、そこの管理者の力が記録にまで及びます。"
+    },
+    {
+      "id": "secure-access-013",
+      "item": "guardrails",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "集計プログラムのロールに、次のポリシーが付いている。アカウントまでのどの段にも、全部を許す SCP がある。このロールができる操作はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "種類",
+              "中身"
+            ],
+            [
+              "許可ポリシー",
+              "`s3:*` と `dynamodb:*` を許可"
+            ],
+            [
+              "アクセス許可の境界",
+              "`s3:*` と `logs:*` を許可"
+            ],
+            [
+              "ルートに足した SCP",
+              "`s3:DeleteBucket` を拒否"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`dynamodb:GetItem`",
+        "`logs:PutLogEvents`",
+        "`s3:DeleteBucket`",
+        "`s3:PutObject`"
+      ],
+      "answerIndex": 3,
+      "explanation": "使えるのは、許可ポリシーと境界の重なる所だけで、ここでは S3 です。そのうち `s3:DeleteBucket` は、SCP の拒否で止まります。`dynamodb:GetItem` は境界の外、`logs:PutLogEvents` は境界にあっても許可がありません。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "集計": {}
+          },
+          "policies": {
+            "full": {
+              "to": "org",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "s3:DeleteBucket",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "iam": {
+              "to": "集計",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:*",
+                    "dynamodb:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            },
+            "b": {
+              "to": "boundary:集計",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:*",
+                    "logs:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "集計",
+              "action": "dynamodb:GetItem",
+              "resource": "*",
+              "text": ""
+            },
+            {
+              "who": "集計",
+              "action": "s3:PutObject",
+              "resource": "*",
+              "text": ""
+            },
+            {
+              "who": "集計",
+              "action": "logs:PutLogEvents",
+              "resource": "*",
+              "text": ""
+            },
+            {
+              "who": "集計",
+              "action": "s3:DeleteBucket",
+              "resource": "*",
+              "text": ""
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "2": "allow"
+          },
+          {
+            "3": "allow"
+          },
+          {
+            "1": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secure-access-014",
+      "item": "guardrails",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "本番の OU のアカウントが、勝手に組織を抜けられないようにしたい。担当者は、本番の OU に付いていた `FullAWSAccess` を外し、`organizations:LeaveOrganization` を拒否する文だけの SCP に入れかえた。すると、本番のすべてのアカウントで、管理者まで何もできなくなった。組織を抜けられないことは保ったまま、ほかの操作を元に戻すには、どうすればよいか。",
+      "choices": [
+        "本番の OU に、`FullAWSAccess` も付ける",
+        "本番の管理者の IAM に、全操作の許可を付け直す",
+        "ルートに、`FullAWSAccess` をもう1つ付ける",
+        "本番の OU の SCP を、`FullAWSAccess` だけに戻す"
+      ],
+      "answerIndex": 0,
+      "explanation": "SCP の許可は、全部の段に要ります。本番の OU の段に許す SCP がなくなったことが原因なので、その段に足します。拒否の SCP はそのまま残り、組織を抜ける操作だけが止まります。`FullAWSAccess` だけに戻すと、組織を抜けられるようになってしまいます。IAM やほかの段に許可を足しても、欠けた段は埋まりません。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "管理者": {}
+          },
+          "policies": {
+            "root": {
+              "to": "org",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "ou": {
+              "to": "org:本番のOU",
+              "statements": [
+                {
+                  "Effect": "Deny",
+                  "Action": "organizations:LeaveOrganization",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "iam": {
+              "to": "管理者",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "管理者",
+              "action": "ec2:RunInstances",
+              "resource": "*",
+              "text": ""
+            },
+            {
+              "who": "管理者",
+              "action": "organizations:LeaveOrganization",
+              "resource": "*",
+              "text": ""
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.ou.statements": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              },
+              {
+                "Effect": "Deny",
+                "Action": "organizations:LeaveOrganization",
+                "Resource": "*"
+              }
+            ]
+          },
+          {
+            "policies.iam.statements": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          },
+          {
+            "policies.root.statements": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          },
+          {
+            "policies.ou.statements": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "deny"
+        }
+      }
+    },
+    {
+      "id": "secure-access-015",
+      "item": "guardrails",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "開発者が、プログラム用のロールを自分で作れるようにしたい。条件は3つある。新しいロールは S3 と AWS Lambda のほかを使えないこと、同じアカウントで IAM のロールを直している管理者の夜間作業は止めないこと、ロールごとの承認をなくすことである。S3 と Lambda だけを許す外枠のポリシーは用意してある。どうするか。",
+      "choices": [
+        "アカウントの SCP で、S3 と Lambda とロールの作成のほかを使えなくし、開発者にロールの作成を許す",
+        "開発者本人に外枠を付け、ロールの作成を条件なしで許す",
+        "新しいロールに外枠を付けることを条件に、開発者にロールの作成を許す",
+        "開発者の書いたポリシーを管理者が確かめてから、管理者がロールを作る"
+      ],
+      "answerIndex": 2,
+      "explanation": "条件に `iam:PermissionsBoundary` を書けば、外枠のないロールは作れません。作ったロールにどんな許可を付けても、外枠を越えません。開発者本人に外枠を付けても、作られたロールには引き継がれません。SCP はアカウントの全員に効くので、管理者の夜間作業まで止まります。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "開発者": {},
+            "夜間作業": {}
+          },
+          "policies": {
+            "root": {
+              "to": "org",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "scp": {
+              "to": "org:アカウント",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "開発者": {
+              "to": "開発者",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:*",
+                    "lambda:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            },
+            "作成": {
+              "to": "開発者",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateRole",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "開発者の境界": {
+              "to": "boundary:開発者",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:*",
+                    "lambda:*",
+                    "iam:CreateRole"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            },
+            "夜間": {
+              "to": "夜間作業",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "開発者",
+              "action": "iam:CreateRole",
+              "resource": "arn:aws:iam::111122223333:role/new-app",
+              "text": "",
+              "context": {
+                "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/lab-limit"
+              }
+            },
+            {
+              "who": "開発者",
+              "action": "iam:CreateRole",
+              "resource": "arn:aws:iam::111122223333:role/new-app",
+              "text": ""
+            },
+            {
+              "who": "夜間作業",
+              "action": "iam:UpdateRole",
+              "resource": "arn:aws:iam::111122223333:role/new-app",
+              "text": ""
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.scp.statements": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:*",
+                  "lambda:*",
+                  "iam:CreateRole"
+                ],
+                "Resource": "*"
+              }
+            ],
+            "policies.作成.on": true
+          },
+          {
+            "policies.開発者の境界.on": true,
+            "policies.作成.on": true
+          },
+          {
+            "policies.作成.on": true,
+            "policies.作成.statements.0.Condition": {
+              "StringEquals": {
+                "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/lab-limit"
+              }
+            }
+          },
+          {}
+        ],
+        "want": {
+          "0": "allow",
+          "1": "none",
+          "2": "allow"
+        }
+      }
+    },
+    {
+      "id": "secure-access-016",
+      "item": "federation",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "学習塾の会社が、社員350人に18の AWS アカウントの画面を使わせる。会社には SAML 2.0 に対応した ID プロバイダーがある。条件は、新しいパスワードを増やさないことと、だれがどのアカウントで何をできるかを1か所で決めることである。どれがよいか。",
+      "choices": [
+        "18のアカウントの IAM に、会社の ID プロバイダーを1つずつ登録する",
+        "Amazon Cognito のユーザープールに、社員350人を登録する",
+        "社員の人数分のIAMユーザーを、1つのアカウントに作る",
+        "IAM Identity Center を、会社の ID プロバイダーとつなぐ"
+      ],
+      "answerIndex": 3,
+      "explanation": "Identity Center なら、会社の名簿とは1回つなぐだけで、18のアカウントへの割り当てを1か所で決められます。アカウントごとに登録する方法でも入れますが、直す場所が18に分かれます。Cognito は、アプリの利用者のためのものです。"
+    },
+    {
+      "id": "secure-access-017",
+      "item": "federation",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "出版社が、外のサービスの上で動く配備の仕組みから、AWS にプログラムを配りたい。このサービスは OIDC の証明を出せる。条件は、長く使える鍵を外に置かないことと、自社のプログラムから来たときだけ通すことである。どうするか。",
+      "choices": [
+        "IAMユーザーを作り、アクセスキーを配備のサービスに登録する",
+        "証明を信じるロールを IAM に作り、証明の `sub` に条件を付ける",
+        "証明を信じるロールを IAM に作り、条件は付けずに使う",
+        "配備のサービスを、IAM Identity Center の名簿に社員として足す"
+      ],
+      "answerIndex": 1,
+      "explanation": "OIDC の証明を信じるロールなら、毎回、期限のある認証情報を受け取るので、鍵を預けずに済みます。同じ配備のサービスはよその会社も使うので、`sub` の条件で自社のプログラムだけに絞ります。"
+    },
+    {
+      "id": "secure-access-018",
+      "item": "federation",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "印刷会社が、Active Directory がないと動かない見積もりソフトを AWS に移す。本社の AD は、事務所の引っ越しに合わせて来月閉じ、本社との回線もなくなる。条件は、ソフトがそのあとも動くことと、AD のサーバーへの修正の適用や控えを自分でしないことである。どれを選ぶか。",
+      "choices": [
+        "AWS Managed Microsoft AD",
+        "AD Connector",
+        "仮想サーバーに自分で入れた AD",
+        "Amazon Cognito のユーザープール"
+      ],
+      "answerIndex": 0,
+      "explanation": "AWS の上に本物の AD を置き、運用を任せられるのは AWS Managed Microsoft AD です。AD Connector は本社の AD に取り次ぐだけなので、本社の AD がなくなると使えません。自分で入れた AD は、修正の適用も控えも自分の仕事になります。Cognito は AD の代わりになりません。"
+    },
+    {
+      "id": "secure-access-019",
+      "item": "federation",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "健康の記録アプリで、一般の利用者が登録し、サインインする。食事の写真は、アプリから自分の場所の S3 へ、サーバーを通さずに直接置かせたい。長く使える AWS の鍵は、アプリに入れない。どの組み合わせがよいか。",
+      "choices": [
+        "Cognito のユーザープールだけを使う",
+        "IAM Identity Center と、利用者ごとの権限のひな形を使う",
+        "Cognito のユーザープールと、ID プールを使う",
+        "Cognito のユーザープールと、アプリに入れた1つのアクセスキーを使う"
+      ],
+      "answerIndex": 2,
+      "explanation": "登録とサインインはユーザープール、AWS の期限のある認証情報への引きかえは ID プールの仕事です。ユーザープールだけでは、受け取るのはアプリ用の証明までで、S3 を直接は使えません。アクセスキーをアプリに入れると、取り出されたときに長く使われてしまいます。"
+    },
+    {
+      "id": "secure-access-020",
+      "item": "federation",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "映像の制作会社には60の作品のチームがあり、毎月いくつか増える。社員は会社の名簿でサインインし、名簿には担当の作品が書いてある。サーバーには作品のタグが付いている。条件は、担当の作品のサーバーだけを止められること、作品が増えてもポリシーを足さないこと、担当が変わったら名簿の直しだけで済むことである。どうするか。",
+      "choices": [
+        "作品ごとに権限のひな形を作り、担当のチームに割り当てる",
+        "全員に全サーバーの停止を許し、操作の記録を毎週見直す",
+        "作品ごとに OU を作り、ほかの作品の操作を SCP で拒否する",
+        "名簿の担当作品をタグとして渡し、サーバーのタグと同じなら許す"
+      ],
+      "answerIndex": 3,
+      "explanation": "人のタグとリソースのタグを比べる ABAC なら、ポリシーは1つのままで、作品が増えても値が増えるだけです。担当の変更は、名簿を直して入り直せば効きます。作品ごとのひな形や OU は、作品が増えるたびに足す仕事が出ます。全員に許すと、担当のサーバーだけという条件を守れません。"
+    }
+  ]
 }

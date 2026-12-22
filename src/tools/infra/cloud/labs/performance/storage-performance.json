@@ -1,0 +1,354 @@
+{
+  "demos": {
+    "which-limit": {
+      "kind": "sort",
+      "title": "先に足りなくなるのは？",
+      "intro": "どれもディスクの読み書きが追いつかない場面です。回数（IOPS）と量（スループット）の、どちらが先に足りなくなるでしょう。",
+      "bins": [
+        "回数（IOPS）",
+        "量（スループット）"
+      ],
+      "cards": [
+        {
+          "text": "会員 50万人の中から1人ずつ、16KiB のデータをあちこちから拾う",
+          "bin": 0,
+          "why": "1回は小さく、飛び飛びに何度も読みます。運ぶ量は少しでも、回数が先に足りなくなります。"
+        },
+        {
+          "text": "4K の撮影データを、1MiB ずつ頭から順に書き出す",
+          "bin": 1,
+          "why": "1回が大きいので、少ない回数で大量に運びます。量の上限に先に当たります。"
+        },
+        {
+          "text": "1日分のアクセスの記録 3TiB を、夜中に頭から読んで集計する",
+          "bin": 1,
+          "why": "大きなファイルを順に読むだけなので、効くのは量です。"
+        },
+        {
+          "text": "在庫の表を、注文のたびに 8KiB ずつ書きかえる。1秒に 7,000件",
+          "bin": 0,
+          "why": "量にすると毎秒 55MiB ほどですが、回数は 7,000回にもなります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "3つの仕事のディスクを選び直す",
+    "intro": "通販会社の3つの仕事です。1か月の費用の見込みと、速さが足りるかを見ながら選びます。値段は練習用に作ったもので、本物とは違います。",
+    "state": {
+      "money": "円",
+      "lines": {
+        "db": {
+          "label": "注文データベース（gp3）",
+          "qty": 500,
+          "unit": "GiB",
+          "price": 10
+        },
+        "dbio": null,
+        "dbth": null,
+        "log": {
+          "label": "記録の集計（gp3）",
+          "qty": 12000,
+          "unit": "GiB",
+          "price": 10
+        },
+        "logth": {
+          "label": "足した量",
+          "qty": 275,
+          "unit": "MiB/秒",
+          "price": 4
+        },
+        "tmp": {
+          "label": "変換の途中（io2）",
+          "qty": 500,
+          "unit": "GiB",
+          "price": 20
+        },
+        "tmpio": {
+          "label": "頼んだ回数",
+          "qty": 100000,
+          "unit": "回/秒",
+          "price": 5
+        }
+      },
+      "traits": {
+        "db": {
+          "label": "注文データベース（16KiB で毎秒 9,000回）",
+          "value": "足りない。3,000回で頭打ち"
+        },
+        "log": {
+          "label": "記録の集計（順に毎秒 400MiB）",
+          "value": "足りる"
+        },
+        "tmp": {
+          "label": "変換の途中（毎秒 10万回。消えてよい）",
+          "value": "足りる。止めても残る"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "db",
+        "label": "注文データベース 500GiB",
+        "options": [
+          {
+            "label": "gp3 のまま",
+            "set": {
+              "lines.db": {
+                "label": "注文データベース（gp3）",
+                "qty": 500,
+                "unit": "GiB",
+                "price": 10
+              },
+              "lines.dbio": null,
+              "lines.dbth": null,
+              "traits.db.value": "足りない。3,000回で頭打ち"
+            }
+          },
+          {
+            "label": "gp2 を 3,000GiB に大きくする",
+            "set": {
+              "lines.db": {
+                "label": "注文データベース（gp2）",
+                "qty": 3000,
+                "unit": "GiB",
+                "price": 12
+              },
+              "lines.dbio": null,
+              "lines.dbth": null,
+              "traits.db.value": "足りる"
+            }
+          },
+          {
+            "label": "gp3 で回数だけ 9,000回に",
+            "set": {
+              "lines.db": {
+                "label": "注文データベース（gp3）",
+                "qty": 500,
+                "unit": "GiB",
+                "price": 10
+              },
+              "lines.dbio": {
+                "label": "足した回数",
+                "qty": 6000,
+                "unit": "回/秒",
+                "price": 1
+              },
+              "lines.dbth": null,
+              "traits.db.value": "足りない。125MiB で頭打ち（要るのは約141MiB）"
+            }
+          },
+          {
+            "label": "gp3 で 9,000回と 150MiB に",
+            "set": {
+              "lines.db": {
+                "label": "注文データベース（gp3）",
+                "qty": 500,
+                "unit": "GiB",
+                "price": 10
+              },
+              "lines.dbio": {
+                "label": "足した回数",
+                "qty": 6000,
+                "unit": "回/秒",
+                "price": 1
+              },
+              "lines.dbth": {
+                "label": "足した量",
+                "qty": 25,
+                "unit": "MiB/秒",
+                "price": 4
+              },
+              "traits.db.value": "足りる"
+            }
+          },
+          {
+            "label": "io2 で 9,000回",
+            "set": {
+              "lines.db": {
+                "label": "注文データベース（io2）",
+                "qty": 500,
+                "unit": "GiB",
+                "price": 20
+              },
+              "lines.dbio": {
+                "label": "頼んだ回数",
+                "qty": 9000,
+                "unit": "回/秒",
+                "price": 5
+              },
+              "lines.dbth": null,
+              "traits.db.value": "足りる"
+            }
+          }
+        ]
+      },
+      {
+        "id": "log",
+        "label": "記録の集計 12,000GiB",
+        "options": [
+          {
+            "label": "gp3 で 400MiB に",
+            "set": {
+              "lines.log": {
+                "label": "記録の集計（gp3）",
+                "qty": 12000,
+                "unit": "GiB",
+                "price": 10
+              },
+              "lines.logth": {
+                "label": "足した量",
+                "qty": 275,
+                "unit": "MiB/秒",
+                "price": 4
+              },
+              "traits.log.value": "足りる"
+            }
+          },
+          {
+            "label": "st1",
+            "set": {
+              "lines.log": {
+                "label": "記録の集計（st1）",
+                "qty": 12000,
+                "unit": "GiB",
+                "price": 5
+              },
+              "lines.logth": null,
+              "traits.log.value": "足りる"
+            }
+          },
+          {
+            "label": "sc1",
+            "set": {
+              "lines.log": {
+                "label": "記録の集計（sc1）",
+                "qty": 12000,
+                "unit": "GiB",
+                "price": 2
+              },
+              "lines.logth": null,
+              "traits.log.value": "足りない。上限が 250MiB"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tmp",
+        "label": "変換の途中のファイル 500GiB",
+        "options": [
+          {
+            "label": "io2 で 10万回",
+            "set": {
+              "lines.tmp": {
+                "label": "変換の途中（io2）",
+                "qty": 500,
+                "unit": "GiB",
+                "price": 20
+              },
+              "lines.tmpio": {
+                "label": "頼んだ回数",
+                "qty": 100000,
+                "unit": "回/秒",
+                "price": 5
+              },
+              "traits.tmp.value": "足りる。止めても残る"
+            }
+          },
+          {
+            "label": "gp3 で上限の 8万回",
+            "set": {
+              "lines.tmp": {
+                "label": "変換の途中（gp3）",
+                "qty": 500,
+                "unit": "GiB",
+                "price": 10
+              },
+              "lines.tmpio": {
+                "label": "足した回数",
+                "qty": 77000,
+                "unit": "回/秒",
+                "price": 1
+              },
+              "traits.tmp.value": "足りない。8万回で頭打ち"
+            }
+          },
+          {
+            "label": "インスタンスストア",
+            "set": {
+              "lines.tmp": {
+                "label": "変換の途中（サーバーの料金に込み）",
+                "qty": 500,
+                "unit": "GiB",
+                "price": 0
+              },
+              "lines.tmpio": null,
+              "traits.tmp.value": "足りる。止めると消える"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "注文データベースは回数が足りません。まず、gp3 の回数だけを要る分まで足してみてください。",
+        "hint": "大きさは変えずに、回数だけを 9,000回にします。",
+        "answer": {
+          "db": 2
+        },
+        "want": {
+          "traits": {
+            "db": "足りない。125MiB で頭打ち（要るのは約141MiB）"
+          }
+        },
+        "done": "回数は足りたのに、今度は量で止まりました。16KiB × 9,000回は毎秒 約141MiB で、はじめから付いている 125MiB を超えるからです。"
+      },
+      {
+        "ask": "注文データベースを、いちばん安く足りるようにしてください。",
+        "hint": "足りないのは2つです。合計も見比べます。",
+        "answer": {
+          "db": 3
+        },
+        "want": {
+          "max": 643000,
+          "traits": {
+            "db": "足りる"
+          }
+        },
+        "done": "大きさはそのままで、足りない分だけを足しました。gp2 を大きくする方法や io2 でも足りますが、費用は何倍にもなります。"
+      },
+      {
+        "ask": "記録の集計は、頭から順に読むだけです。毎秒 400MiB を保ったまま、費用を下げてください。",
+        "hint": "順に読む仕事なら、磁気ディスクでも量が出ます。安いほうの HDD では、上限を見てください。",
+        "answer": {
+          "log": 1
+        },
+        "want": {
+          "max": 582000,
+          "traits": {
+            "db": "足りる",
+            "log": "足りる"
+          }
+        },
+        "done": "st1 なら量は足り、費用は半分ほどです。sc1 はもっと安くても、1本で 250MiB までしか出ません。"
+      },
+      {
+        "ask": "変換の途中のファイルは、消えても作り直せます。毎秒 10万回を保ったまま、費用を下げてください。",
+        "hint": "「止めても残る」ことに払っていませんか。",
+        "answer": {
+          "tmp": 2
+        },
+        "want": {
+          "max": 72000,
+          "traits": {
+            "db": "足りる",
+            "log": "足りる",
+            "tmp": "足りる。止めると消える"
+          }
+        },
+        "done": "残らなくてよいと決めたので、機械に付いたディスクで足りました。残す必要が出てきたら、io2 に戻す理由になります。"
+      }
+    ]
+  }
+}

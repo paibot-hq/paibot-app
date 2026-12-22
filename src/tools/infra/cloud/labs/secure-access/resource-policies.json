@@ -1,0 +1,515 @@
+{
+  "demos": {
+    "copy": {
+      "kind": "policy",
+      "title": "自分のバケットから、相手のバケットへ写す",
+      "intro": "編集の山口さんは、自分のアカウントの `edit-work` から、別のアカウントの `book-share` へ原稿を写します。読むのと置くのと、両方が要ります。",
+      "state": {
+        "people": {
+          "山口": {
+            "account": "編集"
+          },
+          "原稿を置くロール": {
+            "account": "集まり"
+          }
+        },
+        "policies": {
+          "山口さんの許可": {
+            "to": "山口",
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:*",
+                "Resource": "*"
+              }
+            ]
+          },
+          "ロールの許可ポリシー": {
+            "to": "原稿を置くロール",
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:PutObject",
+                "Resource": "arn:aws:s3:::book-share/*"
+              }
+            ]
+          },
+          "book-share のバケットポリシー": {
+            "to": "resource",
+            "principal": [
+              "山口"
+            ],
+            "resource": "arn:aws:s3:::book-share/*",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:PutObject",
+                "Resource": "arn:aws:s3:::book-share/*"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "who": "山口",
+            "action": "s3:GetObject",
+            "resource": "arn:aws:s3:::edit-work/01.docx",
+            "text": "自分のバケット `edit-work` から読む",
+            "account": "編集"
+          },
+          {
+            "who": "山口",
+            "action": "s3:PutObject",
+            "resource": "arn:aws:s3:::book-share/01.docx",
+            "text": "相手のバケット `book-share` に置く",
+            "account": "集まり"
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "way",
+          "label": "相手のバケットを使う道",
+          "options": [
+            {
+              "label": "何もしない",
+              "set": {
+                "requests.0.who": "山口",
+                "requests.1.who": "山口",
+                "policies.book-share のバケットポリシー.on": false
+              }
+            },
+            {
+              "label": "相手のロールに切りかえる",
+              "set": {
+                "requests.0.who": "原稿を置くロール",
+                "requests.1.who": "原稿を置くロール",
+                "policies.book-share のバケットポリシー.on": false
+              }
+            },
+            {
+              "label": "相手のバケットポリシーで、山口さんを許してもらう",
+              "set": {
+                "requests.0.who": "山口",
+                "requests.1.who": "山口",
+                "policies.book-share のバケットポリシー.on": true
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "まず、相手のロールに切りかえてみてください。",
+          "hint": "切りかえると、何ができて、何ができなくなるかを見ます。",
+          "answer": {
+            "way": 1
+          },
+          "want": {
+            "0": "refused",
+            "1": "allow"
+          },
+          "done": "相手のバケットには置けますが、自分のバケットが読めなくなりました。写すには、途中で切りかえ直すことになります。"
+        },
+        {
+          "ask": "読むのと置くのが、同時に通るようにしてください。",
+          "hint": "自分の権限を手放さない道を選びます。",
+          "answer": {
+            "way": 2
+          },
+          "want": {
+            "0": "allow",
+            "1": "allow"
+          },
+          "done": "自分の権限のまま、相手のバケットにも置けました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "原稿のバケットに、過不足のないポリシーを付ける",
+    "intro": "`book-share` は出版社の集まりのアカウントにあります。読みに来るのは、同じ組織の編集者、同じアカウントの管理者、外の印刷会社、そして無関係の人です。自分の側の許可は、全員が持っています。バケットポリシーの文を切りかえます。",
+    "state": {
+      "people": {
+        "編集者": {
+          "account": "編集"
+        },
+        "管理者": {
+          "account": "集まり"
+        },
+        "印刷会社": {
+          "account": "印刷"
+        },
+        "無関係の人": {
+          "account": "よそ"
+        }
+      },
+      "policies": {
+        "編集者の側の許可": {
+          "to": "編集者",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "管理者の側の許可": {
+          "to": "管理者",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "印刷会社の側の許可": {
+          "to": "印刷会社",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "無関係の人の側の許可": {
+          "to": "無関係の人",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "組織に見せる文": {
+          "to": "resource",
+          "principal": [
+            "*"
+          ],
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::book-share/*"
+            }
+          ]
+        },
+        "HTTPS の文": {
+          "to": "resource",
+          "principal": [
+            "*"
+          ],
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::book-share/*"
+            }
+          ]
+        },
+        "印刷会社の文": {
+          "to": "resource",
+          "principal": [
+            "印刷会社"
+          ],
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::book-share/*"
+            }
+          ]
+        },
+        "下書きの文": {
+          "to": "resource",
+          "principal": [
+            "*"
+          ],
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Deny",
+              "Action": "s3:*",
+              "Resource": "arn:aws:s3:::book-share/draft/*",
+              "Condition": {
+                "StringNotEquals": {
+                  "aws:SourceVpce": "vpce-0a1b"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "編集者",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::book-share/draft/01.docx",
+          "text": "編集者が、社内のネットワークから下書きを読む",
+          "context": {
+            "aws:PrincipalOrgID": "o-books12345",
+            "aws:SecureTransport": "true",
+            "aws:SourceVpce": "vpce-0a1b"
+          },
+          "account": "集まり"
+        },
+        {
+          "who": "編集者",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::book-share/draft/01.docx",
+          "text": "編集者が、自宅から下書きを読む",
+          "context": {
+            "aws:PrincipalOrgID": "o-books12345",
+            "aws:SecureTransport": "true"
+          },
+          "account": "集まり"
+        },
+        {
+          "who": "管理者",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::book-share/print/01.pdf",
+          "text": "管理者が、暗号化しない HTTP で印刷用のファイルを読む",
+          "context": {
+            "aws:PrincipalOrgID": "o-books12345",
+            "aws:SecureTransport": "false"
+          },
+          "account": "集まり"
+        },
+        {
+          "who": "印刷会社",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::book-share/print/01.pdf",
+          "text": "印刷会社が、印刷用のファイルを読む",
+          "context": {
+            "aws:SecureTransport": "true"
+          },
+          "account": "集まり"
+        },
+        {
+          "who": "印刷会社",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::book-share/draft/01.docx",
+          "text": "印刷会社が、下書きを読む",
+          "context": {
+            "aws:SecureTransport": "true"
+          },
+          "account": "集まり"
+        },
+        {
+          "who": "無関係の人",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::book-share/print/01.pdf",
+          "text": "無関係の人が、印刷用のファイルを読む",
+          "context": {
+            "aws:SecureTransport": "true"
+          },
+          "account": "集まり"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "org",
+        "label": "読むことを許す相手",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.組織に見せる文.on": false,
+              "policies.組織に見せる文.statements.0.Condition": {}
+            }
+          },
+          {
+            "label": "だれでも",
+            "set": {
+              "policies.組織に見せる文.on": true,
+              "policies.組織に見せる文.statements.0.Condition": {}
+            }
+          },
+          {
+            "label": "同じ組織の人（`aws:PrincipalOrgID`）",
+            "set": {
+              "policies.組織に見せる文.on": true,
+              "policies.組織に見せる文.statements.0.Condition": {
+                "StringEquals": {
+                  "aws:PrincipalOrgID": "o-books12345"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "tls",
+        "label": "HTTPS についての文",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.HTTPS の文.on": false,
+              "policies.HTTPS の文.statements.0": {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::book-share/*"
+              }
+            }
+          },
+          {
+            "label": "組織の人が HTTPS で来たら、許可",
+            "set": {
+              "policies.HTTPS の文.on": true,
+              "policies.HTTPS の文.statements.0": {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::book-share/*",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:PrincipalOrgID": "o-books12345"
+                  },
+                  "Bool": {
+                    "aws:SecureTransport": "true"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "label": "HTTPS でなければ、拒否",
+            "set": {
+              "policies.HTTPS の文.on": true,
+              "policies.HTTPS の文.statements.0": {
+                "Effect": "Deny",
+                "Action": "s3:*",
+                "Resource": [
+                  "arn:aws:s3:::book-share",
+                  "arn:aws:s3:::book-share/*"
+                ],
+                "Condition": {
+                  "Bool": {
+                    "aws:SecureTransport": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "print",
+        "label": "印刷会社に許す場所",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.印刷会社の文.on": false,
+              "policies.印刷会社の文.statements.0.Resource": "arn:aws:s3:::book-share/*"
+            }
+          },
+          {
+            "label": "バケット全体",
+            "set": {
+              "policies.印刷会社の文.on": true,
+              "policies.印刷会社の文.statements.0.Resource": "arn:aws:s3:::book-share/*"
+            }
+          },
+          {
+            "label": "`print/` の中だけ",
+            "set": {
+              "policies.印刷会社の文.on": true,
+              "policies.印刷会社の文.statements.0.Resource": "arn:aws:s3:::book-share/print/*"
+            }
+          }
+        ]
+      },
+      {
+        "id": "draft",
+        "label": "社内の VPCエンドポイントを通らなければ拒否する場所",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.下書きの文.on": false,
+              "policies.下書きの文.statements.0.Resource": "arn:aws:s3:::book-share/draft/*"
+            }
+          },
+          {
+            "label": "`draft/` の中だけ",
+            "set": {
+              "policies.下書きの文.on": true,
+              "policies.下書きの文.statements.0.Resource": "arn:aws:s3:::book-share/draft/*"
+            }
+          },
+          {
+            "label": "バケット全体",
+            "set": {
+              "policies.下書きの文.on": true,
+              "policies.下書きの文.statements.0.Resource": "arn:aws:s3:::book-share/*"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "組織の編集者が読めるようにしてください。無関係の人は通しません。",
+        "hint": "`Principal` は `*` でも、条件で相手を限れます。まず「だれでも」を試して、困る所を見てもよいです。",
+        "answer": {
+          "org": 2
+        },
+        "want": {
+          "0": "allow",
+          "5": "none"
+        },
+        "done": "組織の番号で限りました。部署が増えても、この文は書き直さずに済みます。"
+      },
+      {
+        "ask": "暗号化しない通信を、だれが来ても断るようにしてください。管理者は、自分に付いた許可だけで読めてしまっています。",
+        "hint": "許可に条件を足しても、ほかの許可は止まりません。",
+        "answer": {
+          "tls": 2
+        },
+        "want": {
+          "0": "allow",
+          "2": "deny"
+        },
+        "done": "管理者にはどんな許可があっても、拒否が勝ちました。"
+      },
+      {
+        "ask": "外の印刷会社に、印刷用のファイルだけを見せてください。下書きは見せません。",
+        "hint": "組織の外の相手なので、名指しで許します。場所もしぼります。",
+        "answer": {
+          "print": 2
+        },
+        "want": {
+          "2": "deny",
+          "3": "allow",
+          "4": "none",
+          "5": "none"
+        },
+        "done": "相手と場所の両方をしぼりました。"
+      },
+      {
+        "ask": "下書きは、社内のネットワークから来たときだけ読めるようにしてください。印刷会社は、社外からいままでどおり印刷用のファイルを読みます。",
+        "hint": "拒否をバケット全体に付けると、だれが困るでしょう。",
+        "answer": {
+          "draft": 1
+        },
+        "want": {
+          "0": "allow",
+          "1": "deny",
+          "3": "allow"
+        },
+        "done": "自宅からは、編集者でも下書きを読めなくなりました。印刷会社の仕事は止まっていません。"
+      }
+    ]
+  }
+}

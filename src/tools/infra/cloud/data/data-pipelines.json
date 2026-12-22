@@ -1,3 +1,313 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "data-pipelines-001",
+      "item": "streaming",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "スマートフォンのアプリから、毎秒2,500件、1件2KBの記録が届く。Kinesis Data Streams のプロビジョンドのストリームに書き込むために、シャードは最低いくつ要るか。1シャードの書き込みは毎秒1,000件、かつ毎秒1MBまで。1MBは1,000KBとする。",
+      "choices": [
+        "3",
+        "5",
+        "8",
+        "10"
+      ],
+      "answerIndex": 1,
+      "explanation": "件数からは2.5で3つ、量は毎秒5MBなので5つです。両方を満たす、大きいほうの5つが要ります。8は2つを足した答えですが、同じ記録を件数と量の両方で見ているだけなので、足す必要はありません。",
+      "check": {
+        "kind": "calc",
+        "expr": "max(ceil(2500 / 1000), ceil(2500 * 2 / 1000))"
+      }
+    },
+    {
+      "id": "data-pipelines-002",
+      "item": "streaming",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "広告の会社が、表示の記録を Amazon S3 に集めたい。使うのは翌日の集計だけで、5分ほど遅れてもよい。受け取るためのプログラムは書かず、シャードの数も考えたくない。どれを選ぶか。",
+      "choices": [
+        "Kinesis Data Streams のプロビジョンド",
+        "Amazon MSK のプロビジョンド",
+        "Managed Service for Apache Flink",
+        "Amazon Data Firehose"
+      ],
+      "answerIndex": 3,
+      "explanation": "届け先は S3 だけで遅れもよいので、ためて届ける仕事を丸ごと任せられる Data Firehose が合います。Kinesis Data Streams と MSK では、S3 に書く係を用意し、受け口の数や大きさも決めます。Flink は流れの中で計算するためのもので、受け取って届けるだけの仕事には大げさです。"
+    },
+    {
+      "id": "data-pipelines-003",
+      "item": "streaming",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "毎秒3,000件、毎秒4MBの流れを、5つのプログラムが全部読む。いまは読み取りを分け合い、シャードを10個用意している。5つとも拡張ファンアウトに変えると、シャードは最低いくつで足りるか。1シャードの上限は、書き込みが毎秒1,000件かつ1MB、読み取りが毎秒2MBとする。",
+      "choices": [
+        "4",
+        "2",
+        "3",
+        "5"
+      ],
+      "answerIndex": 0,
+      "explanation": "分け合うときは 4MB × 5 ÷ 2 で10個でした。拡張ファンアウトでは、プログラムごとに1シャード毎秒2MBを使えるので、読み取りからは2個で足ります。残るのは書き込みで、件数から3個、量から4個。大きいほうの4個です。",
+      "check": {
+        "kind": "calc",
+        "expr": "max(ceil(3000 / 1000), ceil(4 / 1), ceil(4 / 2))"
+      }
+    },
+    {
+      "id": "data-pipelines-004",
+      "item": "streaming",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "通販の「注文・入金・取り消し」の記録を、Kinesis Data Streams に毎秒8,000件送る。1つの注文の中では、起きた順に処理しなければならない。注文どうしの順番は問わない。パーティションキーを何にするか。",
+      "choices": [
+        "どの記録も同じ、決まった1つの値",
+        "毎回変わる乱数",
+        "注文番号",
+        "記録の種類（注文・入金・取り消し）"
+      ],
+      "answerIndex": 2,
+      "explanation": "同じキーの記録は同じシャードに入り、その中で順番が保たれます。注文番号なら、1つの注文は順番どおりで、全体は多くのシャードに散らばります。決まった1つの値では、1シャードの毎秒1,000件を超えます。乱数や記録の種類では、1つの注文が別々のシャードに分かれ、順番が崩れます。"
+    },
+    {
+      "id": "data-pipelines-005",
+      "item": "streaming",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "料金所の記録が毎秒2,200件、1件0.5KBで届く。2つのチームのプログラムが、道を分け合って、それぞれ全部を読む。条件は、書き込みが断られないこと、計算の誤りに3日後に気づいても流れを読み直せること、費用をいちばん低くすること。どれを選ぶか。1シャードの上限は、書き込みが毎秒1,000件かつ1MB、読み取りが毎秒2MBとする。",
+      "choices": [
+        "Kinesis Data Streams。シャード3個、保存期間24時間",
+        "Kinesis Data Streams。シャード2個、保存期間7日",
+        "Kinesis Data Streams。シャード5個、保存期間7日",
+        "Kinesis Data Streams。シャード3個、保存期間7日"
+      ],
+      "answerIndex": 3,
+      "explanation": "件数からは2.2で3個、量は毎秒1.1MBで2個、読み取りは2チーム分の2.2MBで2個。いちばん大きい3個が要ります。3日前まで戻るには、既定の24時間では足りないので、保存期間を延ばします。5個は足し算をした数で、余ります。2個では、件数の上限を超えて断られます。",
+      "check": {
+        "kind": "calc",
+        "expr": "max(ceil(2200 / 1000), ceil(2200 * 0.5 / 1000), ceil(2 * 2200 * 0.5 / 1000 / 2)) + '-' + (3 * 24 > 24 ? 7 * 24 : 24)",
+        "values": [
+          "3-24",
+          "2-168",
+          "5-168",
+          "3-168"
+        ]
+      }
+    },
+    {
+      "id": "data-pipelines-006",
+      "item": "data-lake",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "駐車場の会社が、出入りの記録を CSV で1日40GBずつ S3 に置き、日付ごとのパーティションに分けている。いまは2年分ある。Athena で、日付の条件を付けて直近30日の売上を集計すると、読む量はどれだけか。ファイルは圧縮していない。",
+      "choices": [
+        "40GB",
+        "400GB",
+        "1,200GB",
+        "29,200GB"
+      ],
+      "answerIndex": 2,
+      "explanation": "日付で分けてあり、質問にも日付の条件があるので、読むのは30日分だけです。40GB × 30 = 1,200GB です。29,200GBは2年分の全部で、分けていないときや、日付の条件を書き忘れたときの量です。CSV なので、列をしぼっても読む量は減りません。",
+      "check": {
+        "kind": "calc",
+        "expr": "40 * 30"
+      }
+    },
+    {
+      "id": "data-pipelines-007",
+      "item": "data-lake",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "60店が、列の名前も日付の書き方も違う CSV を、毎晩 S3 に置く。朝までに形をそろえて Parquet にし、Athena で聞けるように表の目録も作りたい。サーバーの世話はしたくない。中心に使うのはどれか。",
+      "choices": [
+        "AWS Glue",
+        "AWS Lake Formation",
+        "AWS Quick Sight",
+        "AWS DataSync"
+      ],
+      "answerIndex": 0,
+      "explanation": "形をそろえるジョブと、表の目録（データカタログ）の両方を、サーバーを持たずに受け持つのが AWS Glue です。Lake Formation は目録の表にだれが触れるかを決めるもの、Quick Sight はグラフで見せるもの、DataSync はファイルを運ぶもので、列をそろえる仕事はしません。"
+    },
+    {
+      "id": "data-pipelines-008",
+      "item": "data-lake",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "通信の記録の表は、CSV で6,000GB、12か月分ある。20列がどれも同じ大きさで、よくある質問は「ある3か月の、2列だけ」。月ごとのパーティションに分け、Parquet に変えると、1回に読む量はどれだけになるか。圧縮で縮む分は考えない。",
+      "choices": [
+        "75GB",
+        "150GB",
+        "600GB",
+        "1,500GB"
+      ],
+      "answerIndex": 1,
+      "explanation": "3か月分に絞ると 6,000 × 3 ÷ 12 = 1,500GB。さらに20列のうち2列だけを読むので、10分の1の150GBです。600GBは列だけ、1,500GBは月だけを絞ったときの量です。",
+      "check": {
+        "kind": "calc",
+        "expr": "6000 * 3 / 12 * 2 / 20"
+      }
+    },
+    {
+      "id": "data-pipelines-009",
+      "item": "data-lake",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "通販の注文の表を、2つの部が Athena で調べる。販売部には電話番号の列を見せず、地域の担当者には自分の地域の行だけを見せる。条件は、写しのファイルを作らないことと、Athena で直接聞かれても守られること。どうするか。",
+      "choices": [
+        "バケットポリシーで、電話番号の列と、ほかの地域の行を拒む",
+        "地域ごとに表を分けて複製し、IAM で表を割り当てる",
+        "Quick Sight の画面で、電話番号の列を出さないようにする",
+        "Lake Formation で、部ごとに見せる列と行を決める"
+      ],
+      "answerIndex": 3,
+      "explanation": "Lake Formation は、目録の表の列と行の単位で許可でき、Athena で聞いた答えにも効きます。S3 のバケットポリシーは、ファイルの中の列や行を区別しません。複製は条件に合いません。Quick Sight の画面から消しても、Athena で直接聞けば見えてしまいます。"
+    },
+    {
+      "id": "data-pipelines-010",
+      "item": "data-lake",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "日付で分けた CSV に、Athena で月に何度も同じ質問をしている。CSV のままだと1回に50GB、Parquet にすると1回に2GBを読む。Parquet を作るジョブに月900円、両方を残すための保管に月300円が増える。練習用の値段で、読む量1GBあたり1円とすると、ひと月の質問が何回を超えると、変換したほうが安くなるか。",
+      "choices": [
+        "19回",
+        "24回",
+        "25回",
+        "600回"
+      ],
+      "answerIndex": 2,
+      "explanation": "1回の質問で減るのは 50 − 2 = 48円です。増えるのは、ジョブの900円と保管の300円を合わせた1,200円。1,200 ÷ 48 = 25回で並び、それを超えると変換が得です。19回は保管の300円を忘れた数、24回は Parquet を読む分の料金を忘れた数です。",
+      "check": {
+        "kind": "calc",
+        "expr": "(900 + 300) / (50 - 2)"
+      }
+    },
+    {
+      "id": "data-pipelines-011",
+      "item": "transfer",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "建設会社が、図面と写真の40TBを Amazon S3 へ送る。回線は1Gbps で、そのうち8割を使ってよい。およそ何日かかるか。1TBは1,000GB、1バイトは8ビットとする。",
+      "choices": [
+        "約半日",
+        "約4日",
+        "約5日",
+        "約37日"
+      ],
+      "answerIndex": 2,
+      "explanation": "40TBは8をかけて320,000ギガビット。使える速さは0.8Gbps なので、400,000秒です。1日の86,400秒で割ると約4.6日で、およそ5日です。約半日は8をかけ忘れた答え、約4日は回線を全部使えるとした答えです。",
+      "check": {
+        "kind": "calc",
+        "expr": "round(40 * 8000 / 0.8 / 86400)",
+        "values": [
+          "0.6",
+          "4",
+          "5",
+          "37"
+        ]
+      }
+    },
+    {
+      "id": "data-pipelines-012",
+      "item": "transfer",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "旅行の会社に、ホテル80軒が毎晩、SFTP で空き室のファイルを送ってくる。ホテルの側のソフトと送り方は変えられない。受け取ったファイルは Amazon S3 に置き、受け取り用のサーバーの世話はしたくない。どれを使うか。",
+      "choices": [
+        "AWS DataSync",
+        "AWS Storage Gateway",
+        "AWS DMS",
+        "AWS Transfer Family"
+      ],
+      "answerIndex": 3,
+      "explanation": "Transfer Family は、SFTP の受け口をサーバーの世話なしで用意し、届いたファイルを S3 に入れます。DataSync は、自分たちの保管庫からまとめて写す道具で、相手が送ってくる受け口にはなりません。Storage Gateway は手元から共有フォルダーなどとして使うため、DMS はデータベースのためのものです。"
+    },
+    {
+      "id": "data-pipelines-013",
+      "item": "transfer",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "新しく AWS を使い始める研究所に、500TBの観測データがある。回線は100Mbps で、増やす予定はない。30日以内に Amazon S3 に入れたい。エンタープライズのサポートを契約し、東京まで物を運ぶ人手もある。どうするか。",
+      "choices": [
+        "ディスクに写し、AWS Data Transfer Terminal に持ち込んで送る",
+        "AWS Snowball Edge を注文し、データを入れて送り返す",
+        "AWS DataSync のエージェントを置き、回線を全部使って送る",
+        "S3 File Gateway を置き、共有フォルダーにすべてを移す"
+      ],
+      "answerIndex": 0,
+      "explanation": "回線を全部使っても、500TBには460日あまりかかります。DataSync も File Gateway も同じ回線を通るので、間に合いません。Snowball Edge は、2025年11月から新しい利用者は使えません。残るのは、拠点へディスクを持ち込む Data Transfer Terminal です。",
+      "check": {
+        "kind": "calc",
+        "expr": "500 * 8000 / 0.1 / 86400 > 30 ? 'terminal' : 'datasync'",
+        "values": [
+          "terminal",
+          "snowball",
+          "datasync",
+          "gateway"
+        ]
+      }
+    },
+    {
+      "id": "data-pipelines-014",
+      "item": "transfer",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "病院が、画像200TBを30日で Amazon S3 へ送りたい。回線は1Gbps。毎日同じ割合で使い続けるとして、回線の少なくとも何%を使えればよいか。1TBは1,000GB、1バイトは8ビットとする。",
+      "choices": [
+        "8%",
+        "62%",
+        "77%",
+        "93%"
+      ],
+      "answerIndex": 1,
+      "explanation": "200TBは1,600,000ギガビットです。30日は2,592,000秒なので、1秒に約0.617ギガビットを送ればよく、1Gbps の62%にあたります。8%は8をかけ忘れた答えです。これより少ししか使えないなら、量を減らすか、物で運ぶ道を考えます。",
+      "check": {
+        "kind": "calc",
+        "expr": "ceil(200 * 8000 / (30 * 86400) * 100)"
+      }
+    },
+    {
+      "id": "data-pipelines-015",
+      "item": "transfer",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "設計事務所の共有フォルダーに80TBがある。これを Amazon S3 へ移す。条件は3つ。移している間も、社員は書き続ける。その間に書かれた物も失わない。移したあとも、社内のソフトから共有フォルダーとして開ける。回線では15日ほどで送れる。どう進めるか。",
+      "choices": [
+        "DataSync で1回写し、終わったらすぐに S3 File Gateway へ切りかえる",
+        "DataSync で写し、最後に差分を送ってから S3 File Gateway へ切りかえる",
+        "DMS で写して変更を追いかけ、S3 File Gateway へ切りかえる",
+        "DataSync で写し、最後に差分を送ってから Transfer Family へ切りかえる"
+      ],
+      "answerIndex": 1,
+      "explanation": "写している15日の間に書かれた物は、最後にもう一度 DataSync を動かし、差分として送ります。1回だけでは、その分が抜けます。DMS はデータベースのためのもので、ファイルの変更は追いかけません。Transfer Family は SFTP などの受け口で、社内のソフトが共有フォルダーとして開くことはできません。"
+    }
+  ]
 }

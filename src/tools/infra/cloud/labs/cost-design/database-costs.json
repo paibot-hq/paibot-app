@@ -1,0 +1,528 @@
+{
+  "demos": {
+    "serverless": {
+      "kind": "cost",
+      "title": "決めて借りる？ 伸び縮みさせる？",
+      "intro": "1か月720時間です。決まった大きさは 8 ACU にあたり、1時間40円。Serverless は 1 ACU が1時間15円です。",
+      "state": {
+        "money": "円",
+        "factors": {
+          "hours": 720,
+          "acu": 1.5
+        },
+        "lines": {
+          "db": {
+            "label": "決まった大きさ",
+            "qty": "hours",
+            "unit": "時間",
+            "price": 40
+          }
+        },
+        "traits": {
+          "load": {
+            "label": "忙しさ",
+            "value": "夕方だけ混む"
+          },
+          "mode": {
+            "label": "借り方",
+            "value": "決まった大きさ"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "load",
+          "label": "ならした忙しさ",
+          "options": [
+            {
+              "label": "夕方だけ混む：平均 1.5 ACU",
+              "set": {
+                "factors.acu": 1.5,
+                "traits.load.value": "夕方だけ混む"
+              }
+            },
+            {
+              "label": "一日じゅう忙しい：平均 6 ACU",
+              "set": {
+                "factors.acu": 6,
+                "traits.load.value": "一日じゅう忙しい"
+              }
+            },
+            {
+              "label": "開発用：平均 0.1 ACU（ほとんど停止）",
+              "set": {
+                "factors.acu": 0.1,
+                "traits.load.value": "ほとんど停止"
+              }
+            }
+          ]
+        },
+        {
+          "id": "mode",
+          "label": "借り方",
+          "options": [
+            {
+              "label": "決まった大きさ",
+              "set": {
+                "lines.db": {
+                  "label": "決まった大きさ",
+                  "qty": "hours",
+                  "unit": "時間",
+                  "price": 40
+                },
+                "traits.mode.value": "決まった大きさ"
+              }
+            },
+            {
+              "label": "Aurora Serverless",
+              "set": {
+                "lines.db": {
+                  "label": "Aurora Serverless",
+                  "qty": "hours * acu",
+                  "unit": "ACU時",
+                  "price": 15
+                },
+                "traits.mode.value": "Serverless"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "夕方だけ混むデータベースを、安いほうの借り方にしてください。",
+          "hint": "決まった大きさは、すいている時間も同じだけ払います。",
+          "answer": {
+            "load": 0,
+            "mode": 1
+          },
+          "want": {
+            "max": 17000,
+            "traits": {
+              "load": "夕方だけ混む"
+            }
+          },
+          "done": "28,800円が16,200円になりました。すいている時間は小さくなって、その分だけ払うからです。"
+        },
+        {
+          "ask": "同じ借り方のまま、一日じゅう忙しいデータベースに使うとどうなるか、試してください。",
+          "hint": "忙しさのほうを切りかえます。",
+          "answer": {
+            "load": 1,
+            "mode": 1
+          },
+          "want": {
+            "min": 60000,
+            "traits": {
+              "load": "一日じゅう忙しい",
+              "mode": "Serverless"
+            }
+          },
+          "done": "64,800円になり、決まった大きさの2倍を超えました。はじめの話の会社で起きたことです。"
+        },
+        {
+          "ask": "一日じゅう忙しいデータベースを、30,000円以下に直してください。",
+          "hint": "平均が分かれ目の約2.7 ACU を超えているときの借り方です。",
+          "answer": {
+            "load": 1,
+            "mode": 0
+          },
+          "want": {
+            "max": 30000,
+            "traits": {
+              "load": "一日じゅう忙しい"
+            }
+          },
+          "done": "忙しさが続くなら、決まった大きさのほうが安くなります。この先も続くなら、さらに1年の約束で下げられます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "紹介の会社の、データベースの費用を見直す",
+    "intro": "1か月720時間、合わせて260,000円です。6つの項目を、条件を守りながら見直します。値段は練習用です。",
+    "state": {
+      "money": "円",
+      "lines": {
+        "main": {
+          "label": "予約の本番 2台",
+          "qty": 1440,
+          "unit": "台時",
+          "price": 40
+        },
+        "rank": {
+          "label": "人気の一覧の読み取り（レプリカ2台）",
+          "qty": 1440,
+          "unit": "台時",
+          "price": 40
+        },
+        "dev": {
+          "label": "開発用 1台",
+          "qty": 720,
+          "unit": "台時",
+          "price": 40
+        },
+        "sess": {
+          "label": "ログイン状態の表（オンデマンド）",
+          "qty": 200,
+          "unit": "百万回",
+          "price": 100
+        },
+        "lot": {
+          "label": "抽選の表（毎秒500回分を用意）",
+          "qty": 360000,
+          "unit": "WCU時",
+          "price": 0.1
+        },
+        "bak": {
+          "label": "無料の枠を超えた控え",
+          "qty": 4000,
+          "unit": "GB",
+          "price": 15
+        }
+      },
+      "traits": {
+        "main": {
+          "label": "本番の大きさ",
+          "value": "足りる・約束なし"
+        },
+        "rank": {
+          "label": "一覧が混むとき",
+          "value": "足りる"
+        },
+        "dev": {
+          "label": "開発用",
+          "value": "いつでもすぐ"
+        },
+        "sess": {
+          "label": "ログイン状態",
+          "value": "足りる"
+        },
+        "lot": {
+          "label": "抽選の1時間",
+          "value": "足りる"
+        },
+        "bak": {
+          "label": "戻せる時点",
+          "value": "35日前まで"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "main",
+        "label": "予約の本番（一日じゅう平均 5 ACU、来年も同じ）",
+        "options": [
+          {
+            "label": "決まった大きさ",
+            "set": {
+              "lines.main": {
+                "label": "予約の本番 2台",
+                "qty": 1440,
+                "unit": "台時",
+                "price": 40
+              },
+              "traits.main.value": "足りる・約束なし"
+            }
+          },
+          {
+            "label": "Aurora Serverless",
+            "set": {
+              "lines.main": {
+                "label": "予約の本番 2台 × 平均 5 ACU",
+                "qty": 7200,
+                "unit": "ACU時",
+                "price": 15
+              },
+              "traits.main.value": "足りる・伸び縮み"
+            }
+          },
+          {
+            "label": "決まった大きさを1年の約束",
+            "set": {
+              "lines.main": {
+                "label": "予約の本番 2台（約束）",
+                "qty": 1440,
+                "unit": "台時",
+                "price": 28
+              },
+              "traits.main.value": "足りる・約束あり"
+            }
+          }
+        ]
+      },
+      {
+        "id": "rank",
+        "label": "人気の一覧（9割が同じ答え、5分古くてよい）",
+        "options": [
+          {
+            "label": "レプリカ2台",
+            "set": {
+              "lines.rank": {
+                "label": "人気の一覧の読み取り（レプリカ2台）",
+                "qty": 1440,
+                "unit": "台時",
+                "price": 40
+              },
+              "traits.rank.value": "足りる"
+            }
+          },
+          {
+            "label": "レプリカ1台",
+            "set": {
+              "lines.rank": {
+                "label": "人気の一覧の読み取り（レプリカ1台）",
+                "qty": 720,
+                "unit": "台時",
+                "price": 40
+              },
+              "traits.rank.value": "混むと遅い"
+            }
+          },
+          {
+            "label": "キャッシュ2台",
+            "set": {
+              "lines.rank": {
+                "label": "人気の一覧の読み取り（キャッシュ2台）",
+                "qty": 1440,
+                "unit": "台時",
+                "price": 10
+              },
+              "traits.rank.value": "足りる"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dev",
+        "label": "開発用（月に100時間、30秒なら待てる）",
+        "options": [
+          {
+            "label": "動かし続ける",
+            "set": {
+              "lines.dev": {
+                "label": "開発用 1台",
+                "qty": 720,
+                "unit": "台時",
+                "price": 40
+              },
+              "traits.dev.value": "いつでもすぐ"
+            }
+          },
+          {
+            "label": "最小 2 ACU の Serverless",
+            "set": {
+              "lines.dev": {
+                "label": "開発用（いつも 2 ACU）",
+                "qty": 1440,
+                "unit": "ACU時",
+                "price": 15
+              },
+              "traits.dev.value": "いつでもすぐ"
+            }
+          },
+          {
+            "label": "最小 0 ACU の Serverless",
+            "set": {
+              "lines.dev": {
+                "label": "開発用（100時間 × 2 ACU）",
+                "qty": 200,
+                "unit": "ACU時",
+                "price": 15
+              },
+              "traits.dev.value": "はじめに少し待つ"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sess",
+        "label": "ログイン状態の表（一日じゅう毎秒80回ほど）",
+        "options": [
+          {
+            "label": "オンデマンド",
+            "set": {
+              "lines.sess": {
+                "label": "ログイン状態の表（オンデマンド）",
+                "qty": 200,
+                "unit": "百万回",
+                "price": 100
+              },
+              "traits.sess.value": "足りる"
+            }
+          },
+          {
+            "label": "毎秒100回分を用意",
+            "set": {
+              "lines.sess": {
+                "label": "ログイン状態の表（毎秒100回分を用意）",
+                "qty": 72000,
+                "unit": "WCU時",
+                "price": 0.1
+              },
+              "traits.sess.value": "足りる"
+            }
+          },
+          {
+            "label": "毎秒50回分を用意",
+            "set": {
+              "lines.sess": {
+                "label": "ログイン状態の表（毎秒50回分を用意）",
+                "qty": 36000,
+                "unit": "WCU時",
+                "price": 0.1
+              },
+              "traits.sess.value": "断られる"
+            }
+          }
+        ]
+      },
+      {
+        "id": "lot",
+        "label": "抽選の表（月に1回、10時間だけ毎秒500回）",
+        "options": [
+          {
+            "label": "毎秒500回分を用意し続ける",
+            "set": {
+              "lines.lot": {
+                "label": "抽選の表（毎秒500回分を用意）",
+                "qty": 360000,
+                "unit": "WCU時",
+                "price": 0.1
+              },
+              "traits.lot.value": "足りる"
+            }
+          },
+          {
+            "label": "平均の毎秒7回分を用意",
+            "set": {
+              "lines.lot": {
+                "label": "抽選の表（毎秒7回分を用意）",
+                "qty": 5040,
+                "unit": "WCU時",
+                "price": 0.1
+              },
+              "traits.lot.value": "断られる"
+            }
+          },
+          {
+            "label": "オンデマンド",
+            "set": {
+              "lines.lot": {
+                "label": "抽選の表（オンデマンド）",
+                "qty": 18,
+                "unit": "百万回",
+                "price": 100
+              },
+              "traits.lot.value": "足りる"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bak",
+        "label": "控え（約束は「14日前までの好きな時点へ戻せる」）",
+        "options": [
+          {
+            "label": "35日分と、手で取った分を全部",
+            "set": {
+              "lines.bak": {
+                "label": "無料の枠を超えた控え",
+                "qty": 4000,
+                "unit": "GB",
+                "price": 15
+              },
+              "traits.bak.value": "35日前まで"
+            }
+          },
+          {
+            "label": "14日分だけ。手で取った古い分は消す",
+            "set": {
+              "lines.bak": {
+                "label": "無料の枠を超えた控え",
+                "qty": 200,
+                "unit": "GB",
+                "price": 15
+              },
+              "traits.bak.value": "14日前まで"
+            }
+          },
+          {
+            "label": "1日分だけ",
+            "set": {
+              "lines.bak": null,
+              "traits.bak.value": "1日前まで"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "予約の本番は、来年も同じ大きさで忙しい見込みです。いちばん安い借り方にしてください。",
+        "hint": "平均 5 ACU は、分かれ目の約2.7 ACU より忙しい使い方です。",
+        "answer": {
+          "main": 2
+        },
+        "want": {
+          "max": 243000,
+          "traits": {
+            "main": "足りる・約束あり"
+          }
+        },
+        "done": "57,600円が40,320円になりました。Serverless にすると108,000円で、はじめの話と同じ失敗になります。"
+      },
+      {
+        "ask": "人気の一覧と、開発用を見直して、合計を175,000円以下にしてください。混む時間に遅くしてはいけません。",
+        "hint": "同じ答えを何度も作り直さない方法と、使わない時間に0まで下がる形です。",
+        "answer": {
+          "rank": 2,
+          "dev": 2
+        },
+        "want": {
+          "max": 175000,
+          "traits": {
+            "main": "足りる・約束あり",
+            "rank": "足りる",
+            "dev": "はじめに少し待つ"
+          }
+        },
+        "done": "一覧は小さなキャッシュで足り、開発用は使った100時間の分だけになりました。"
+      },
+      {
+        "ask": "DynamoDB の2つの表を、書き込みが断られない形のまま、いちばん安くしてください。",
+        "hint": "なだらかな表と、月に1回だけ山が来る表です。払い方は表ごとに決められます。",
+        "answer": {
+          "sess": 1,
+          "lot": 2
+        },
+        "want": {
+          "max": 127000,
+          "traits": {
+            "sess": "足りる",
+            "lot": "足りる",
+            "rank": "足りる"
+          }
+        },
+        "done": "同じ DynamoDB でも、なだらかな表は用意する形、山のある表はオンデマンドと、答えが逆になりました。"
+      },
+      {
+        "ask": "控えを、約束を守れる形でいちばん安くしてください。",
+        "hint": "約束は14日前までです。短くしすぎると守れません。",
+        "answer": {
+          "bak": 1
+        },
+        "want": {
+          "max": 70000,
+          "traits": {
+            "bak": "14日前まで",
+            "sess": "足りる",
+            "lot": "足りる"
+          }
+        },
+        "done": "260,000円が69,720円になりました。消す前に、手で取った控えを残す約束がないかを確かめるのも忘れずに。"
+      }
+    ]
+  }
+}

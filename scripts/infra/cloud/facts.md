@@ -32,3 +32,40 @@
 - 別リージョンへの転送の値段は送り元と送り先の組み合わせで変わる。「AZ の間よりいつも高い」は誤り。
 - AZ の名前と実際の場所の対応がアカウントで違うのは、2025年11月より前に作ったアカウントの、東京など一部のリージョンだけ。
 - Amazon EC2 Auto Scaling が見るヘルスチェックは、はじめは EC2 のものだけ。ロードバランサーのヘルスチェックは、使うように設定する。
+
+## 設計編を書く途中で見つかったもの（2026-12-23。公式ページの要約で確認）
+
+**権限・データ**
+- S3 の SSE-C は、2026年4月から新しい汎用バケットでは既定で無効。S3 のパブリックアクセスのブロックは組織全体でも設定できる。
+- IAM Identity Center は外部の ID プロバイダーを同時に3つまで。Control Tower はランディングゾーン 4.0 からセキュリティ OU が必須ではない。ロールの連鎖は最大1時間。
+- KMS の自動ローテーションは90〜2,560日（既定365日）。取り込んだキーは自動ではできない。AWS マネージドキーは約365日ごと。
+- ACM の公開証明書の期間は198日。ALB は HTTPS のターゲットの証明書を検証しない。
+- Secrets Manager のマネージドローテーション（Lambda 不要）は RDS・Aurora・DocumentDB・Redshift など。Parameter Store の標準は1万個・4KB。
+- CloudFront の VPC オリジンは ALB・NLB・EC2。OAI は legacy で、OAC が推奨。
+- S3 オブジェクトロックは既存のバケットでも有効にできる。Backup のボールトロック（コンプライアンス）の猶予は3日以上。
+
+**つなぎ・止まりにくさ**
+- SQS は1件最大1MiB。可視性タイムアウトは既定30秒・最長12時間。FIFO は毎秒300回、まとめて3,000件（高スループットで増やせる）。Lambda が受けるときは関数の6倍以上が推奨。
+- Step Functions の Express は最長5分。EventBridge のルールの送り先は5つまで。
+- API Gateway は、REST が最長29秒（リージョンとプライベートは引き上げを頼める）、HTTP API は30秒。全体で毎秒10,000回、バースト5,000。
+- ELB の登録解除の遅延は既定300秒。クロスゾーンは ALB がいつも有効、NLB・GWLB ははじめは無効。
+- RDS マルチAZ の切りかわりは60〜120秒、DBクラスターは35秒未満、Aurora（レプリカあり）は60秒未満。
+- DynamoDB グローバルテーブルに強い整合性のモード（リージョンはちょうど3つ）。
+- Route 53 のヘルスチェックの間隔は30秒か10秒。Resolver の今の名前は Route 53 VPC Resolver。
+
+**速さ・データ・ネットワーク**
+- EBS gp3 は1本 80,000 IOPS・2,000MiB/秒・64TiB まで（込みは 3,000・125）。古い 16,000・1,000・16TiB は誤り。io2 は 256,000 IOPS・4,000MiB/秒・64TiB。
+- S3 は1プレフィックスで毎秒 GET 11,000・PUT 3,500 以上（GET の古い数字は 5,500）。
+- EFS の推奨のスループットモードはエラスティック。「最大I/O」は前の世代。
+- CloudFront Functions は、登録したオリジンへ1回だけ通信できるようになった。
+- Aurora Serverless は 0〜384 ACU。0 からの再開は約15秒（24時間を超えて止まると30秒以上）。RDS Proxy があると止まらない。
+- DynamoDB は書き込み1KB・読み取り4KBで1ユニット、1パーティション毎秒3,000読み取り・1,000書き込み。オンデマンドが既定で推奨。
+- Kinesis の1シャードは書き込み毎秒1MB・1,000件、読み取り毎秒2MB。1件は設定で10MiBまで。
+- AWS Data Exchange は 2028-02-28 で終了（新規は 2027-01-15 まで）。Snow の機器は、新しい利用者は注文できない（代わりに AWS Data Transfer Terminal、DataSync）。Kinesis Data Analytics for SQL、DMS Fleet Advisor、DataSync Discovery は終了した。
+- VPC の CIDR は、はじめ5つまで。`10.` の VPC に `172.16.0.0/12`・`192.168.0.0/16` は足せない。
+- Site-to-Site VPN のトンネルは標準1.25Gbps、Transit Gateway か Cloud WAN なら5Gbpsまでのものもある。MACsec は10・100・400Gbps の専用接続だけ。
+- S3 のゲートウェイ型エンドポイントは、オンプレミス・Transit Gateway・ピアリングの先からは使えない。
+
+**費用**
+- Compute Savings Plans は最大66%、EC2 Instance Savings Plans は最大72%。Database Savings Plans は最大35%。Fargate Spot は最大70%引き。
+- 128KB より小さい物は、はじめの設定ではライフサイクルで移らない。EBS のスナップショットのアーカイブは最低90日。RDS の手動停止は7日まで。
