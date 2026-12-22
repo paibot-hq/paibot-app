@@ -66,6 +66,13 @@ nothing they read changed). A few tools are checked in one job; more are split b
 - Authenticate/authorize in each protected loader/action using Clerk's server API;
   merely nesting a route does not protect it.
 
+## Scenery and background sound
+
+`/fuji` (`src/tools/fuji/`): Mount Fuji over Lake Kawaguchi, drawn with WebGL 2 and no pictures. The camera never moves, so the land is worked
+out once as a panorama (`HEIGHTS`, `GROUND` in `shaders.ts`) and only relit; clouds are redrawn a strip per frame (`scene.client.ts`).
+`sky.ts` holds the sun, moon and exposure, `weather.ts` the weather, seasons and what is heard. `/ambient-noise` mixes synthesised loops.
+Both play through `src/lib/ambient/` (`synth.ts`: the loops, tested by the mixer's tests; `player.client.ts`: Web Audio, only after a press).
+
 ## Government FAQ data
 
 The FAQ search (`src/tools/govfaq/`) works on a snapshot of the Ministry of Internal Affairs and Communications' Govbot FAQ:

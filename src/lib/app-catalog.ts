@@ -110,6 +110,8 @@ export const APP_CATALOG = [
   { slug: "code-draw", href: "/code-draw", tags: ["art", "learn"], status: "published", messageKey: "codeDraw" },
   { slug: "number-merge", href: "/number-merge", tags: ["game", "math"], status: "published", messageKey: "numberMerge" },
   { slug: "fireworks", href: "/fireworks", tags: ["art"], status: "published", messageKey: "fireworks" },
+  { slug: "fuji", href: "/fuji", tags: ["art", "science"], status: "published", messageKey: "fuji" },
+  { slug: "ambient-noise", href: "/ambient-noise", tags: ["sound"], status: "published", messageKey: "ambientNoise", localOnly: true },
   { slug: "clock", href: "/clock", tags: ["time"], status: "published", messageKey: "clock" },
   { slug: "heart-rate", href: "/heart-rate", tags: ["science"], status: "published", messageKey: "heartRate", localOnly: true },
   { slug: "diary", href: "/diary", tags: ["text", "time"], status: "published", messageKey: "diary", private: true },

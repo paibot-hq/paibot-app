@@ -29,6 +29,6 @@ export const HOME_GROUPS = {
   play: [
     { id: 'games', apps: ['puchi', 'crane-game', 'fruit-merge', 'pinball', 'number-merge', 'goldfish-escape', 'balls', 'circle', 'reaction', 'timing', 'typing', 'color-trick', 'dice', 'roulette'] },
     { id: 'quizzesAndFortune', apps: ['quiz', 'iq-test', 'personality', 'birthday-fortune', 'omikuji'] },
-    { id: 'watchAndRelax', apps: ['goldfish', 'fireworks', 'random-video'] },
+    { id: 'watchAndRelax', apps: ['fuji', 'ambient-noise', 'goldfish', 'fireworks', 'random-video'] },
   ],
 } as const satisfies Record<HomeSection, readonly { id: string; apps: readonly AppSlug[] }[]>;
