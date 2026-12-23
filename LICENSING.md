@@ -24,6 +24,8 @@ These keep their own terms and are not covered by the licenses above:
 - The shares of households by income in `src/tools/workshop-stats/labs/income-math.ts` are from the Ministry of Health, Labour and
   Welfare's 2025 Comprehensive Survey of Living Conditions (厚生労働省「2025（令和7）年 国民生活基礎調査の概況」), and the four data sets in
   `study-math.ts` there from F. J. Anscombe, "Graphs in Statistical Analysis" (1973).
+- The cat walking game's models, textures, sounds and three.js: see `public/cat-walk/NOTICE.md`. Its code (`public/cat-walk/js/`,
+  `public/cat-walk/game.html`) is MIT, like the rest of the code.
 - npm dependencies: each package's own license (`package-lock.json`).
 
 ## 日本語の要約
@@ -32,4 +34,4 @@ These keep their own terms and are not covered by the licenses above:
 - 問題・解説・事故一覧などのデータ、サイトの文章、画像、文書は CC BY-NC 4.0 です。出典(「PAIBOT.app」とリンク)を示せば、
   非営利の目的で自由に共有・改変できます。広告・課金・販売で収益を得るサイトやアプリでの利用には許可が必要です。
 - 「PAIBOT」の名前とロゴは、どちらのライセンスの対象でもありません。
-- 総務省の FAQ データ、Linux 端末の素材、手書き数字の画像（UCI、CC BY 4.0）、「作って学ぶ統計」の所得の分布（厚生労働省）とアンスコムのデータ、npm の依存パッケージは、それぞれ元の条件に従います。
+- 総務省の FAQ データ、Linux 端末の素材、手書き数字の画像（UCI、CC BY 4.0）、「作って学ぶ統計」の所得の分布（厚生労働省）とアンスコムのデータ、猫の散歩ゲームの模型・写真・音、npm の依存パッケージは、それぞれ元の条件に従います。
