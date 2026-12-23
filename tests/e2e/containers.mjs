@@ -23,8 +23,9 @@ try {
   const type = async line => { await input.fill(line); await input.press('Enter'); };
   await type('kubectl run hello --image=nginx:1.29');
   await lab.getByText('1 / 3 できました').waitFor();
-  // The practice clock goes with the real one here: a few seconds until it runs.
-  await type('sleep 3; kubectl get pods');
+  // The practice clock goes with the real one here: the pod needs a few seconds until it runs.
+  await phone.waitForTimeout(5000);
+  await type('kubectl get pods');
   await lab.getByText('2 / 3 できました').waitFor();
   await type('kubectl get pods -o wide');
   await lab.getByText('全部できました').waitFor();
