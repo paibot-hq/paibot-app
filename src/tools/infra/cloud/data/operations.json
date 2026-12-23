@@ -1,0 +1,618 @@
+{
+  "problems": [
+    {
+      "id": "operations-001",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "写真館の仮想サーバー（EC2）が、ときどきメモリ不足で止まる。Amazon CloudWatch の画面には CPU の使用率は出ているが、メモリの使用率が見当たらない。メモリの使用率も CloudWatch で見るには、何をするか。",
+      "choices": [
+        "詳細モニタリングにして、1分ごとに測る",
+        "AWS CloudTrail の証跡を作る",
+        "AWS X-Ray をアプリに組み込む",
+        "CloudWatch エージェントをサーバーに入れる"
+      ],
+      "answerIndex": 3,
+      "explanation": "メモリの使用率は、サーバーの中で測って送る必要があり、その役目をするのが CloudWatch エージェントです。詳細モニタリングにすると CPU などの数字が1分ごとに届きますが、数字の種類にメモリは増えません。CloudTrail は操作の記録、X-Ray は要求の道のりの記録です。"
+    },
+    {
+      "id": "operations-002",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "英会話教室のサイトでは、予約のボタンを押すと、5つの小さなプログラムが順に呼ばれる。返事に8秒かかるようになったが、どのプログラムで時間を使っているのか分からない。1件の予約が通った道と、区間ごとの時間を見るにはどれを使うか。",
+      "choices": [
+        "AWS X-Ray",
+        "AWS CloudTrail",
+        "AWS Health Dashboard",
+        "AWS Config"
+      ],
+      "answerIndex": 0,
+      "explanation": "X-Ray は、1件の要求が通ったサービスと、それぞれでかかった時間を記録し、遅い区間を図で見せます。CloudTrail に残るのは、AWS に対してだれが何をしたかです。Health Dashboard は AWS の側の不調、Config は設定の移り変わりを見るものです。"
+    },
+    {
+      "id": "operations-003",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "文房具の卸の会社は、仮想サーバーの CPU の使用率を5分ごとに測り、「3回続けて80%を超えたら」担当者にメールを送る CloudWatch のアラームを作った。ある日の記録が次のとき、メールが送られるきっかけになるのは何時の値か。始めの状態は `OK` とする。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "時刻",
+              "CPU の使用率"
+            ],
+            [
+              "13:00",
+              "62%"
+            ],
+            [
+              "13:05",
+              "84%"
+            ],
+            [
+              "13:10",
+              "91%"
+            ],
+            [
+              "13:15",
+              "76%"
+            ],
+            [
+              "13:20",
+              "82%"
+            ],
+            [
+              "13:25",
+              "88%"
+            ],
+            [
+              "13:30",
+              "93%"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "13:05",
+        "13:15",
+        "13:25",
+        "13:30"
+      ],
+      "answerIndex": 3,
+      "explanation": "13:05 と 13:10 は続けて超えましたが、13:15 に76%へ下がったので、続いた回数は数え直しになります。13:20、13:25、13:30 の3回が続けて超えたので、13:30 の値で `ALARM` に変わり、メールが送られます。",
+      "check": {
+        "kind": "calc",
+        "expr": "['13:00','13:05','13:10','13:15','13:20','13:25','13:30'][[62,84,91,76,82,88,93].findIndex((v,i,a) => i >= 2 && a[i] > 80 && a[i-1] > 80 && a[i-2] > 80)]"
+      }
+    },
+    {
+      "id": "operations-004",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "旅行会社の係が、予約サイトのデータベースについて「AWS が来月予定している手入れの日時と、影響を受ける自社のデータベースの名前」を確かめたい。どこを見るか。",
+      "choices": [
+        "CloudWatch のメトリクスのグラフ",
+        "CloudTrail のイベント履歴",
+        "ログインして見る AWS Health Dashboard",
+        "ログインせずに見られるサービスの状態のページ"
+      ],
+      "answerIndex": 2,
+      "explanation": "自分のアカウントの物に関わる予定は、ログインして見る Health Dashboard に、関わる物の名前とともに届きます。ログインせずに見られるページは、全体に公開された不調だけを示すもので、自社のデータベースの名前は出ません。"
+    },
+    {
+      "id": "operations-005",
+      "item": "monitoring",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "弁当の配達サービスのアプリは、支払いに失敗すると「PAYMENT FAILED」という行をログに書く。ログはすでに CloudWatch Logs に届いている。この行が5分間に10回を超えたら、担当者にメールで知らせたい。サーバーやプログラムは足さずに済ませるには、どうするか。",
+      "choices": [
+        "CloudTrail の証跡を作り、支払いに失敗した利用者の操作を S3 に送って通知につなぐ",
+        "メトリクスフィルターでその行の回数を数え、アラームを付けて Amazon SNS につなぐ",
+        "Health Dashboard の知らせを、Amazon EventBridge で受けてメールにつなぐ",
+        "EC2 の詳細モニタリングを有効にし、CPU の使用率のアラームを SNS につなぐ"
+      ],
+      "answerIndex": 1,
+      "explanation": "ログの中の決まった言葉の回数は、メトリクスフィルターで数字に変えられます。数字になればアラームを付けられ、SNS からメールを送れます。CloudTrail は AWS への操作の記録で、アプリの支払いの失敗は残りません。CPU の使用率は、支払いの失敗の回数とは別の数字です。"
+    },
+    {
+      "id": "operations-006",
+      "item": "organizations",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "音楽教室の会社は、組織の「教室」の OU に、全部の操作を許す `FullAWSAccess` の SCP だけを付けている。教室のアカウントに中村さんの IAM ユーザーを作ったが、IAM のポリシーはまだ何も付けておらず、グループにも入れていない。中村さんが S3 のバケットを作ろうとすると、どうなるか。",
+      "choices": [
+        "通る。SCP が全部の操作を許しているから",
+        "通る。新しいユーザーには作る権限が始めからあるから",
+        "通らない。IAM の許可がどこにもないから",
+        "通らない。SCP がこの操作をはっきり拒否しているから"
+      ],
+      "answerIndex": 2,
+      "explanation": "SCP は使える範囲の上限を決めるだけで、許可は与えません。`FullAWSAccess` があっても、IAM の許可がなければ通りません。この SCP に `Deny` はないので、はっきり拒否されたのではなく、許すと書いたものがないための拒否です。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "中村": {}
+          },
+          "policies": {
+            "FullAWSAccess": {
+              "to": "org",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "中村",
+              "action": "s3:CreateBucket",
+              "resource": "*",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "ap-northeast-1"
+              }
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "0": "allow"
+          },
+          {
+            "0": "none"
+          },
+          {
+            "0": "deny"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-007",
+      "item": "organizations",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "介護施設を運営する会社は、これから毎月、施設ごとの AWS アカウントを増やす。記録の集め方やログインの入口を手で組み立てずに、AWS のよいやり方に沿った土台を用意し、決まりの付いたアカウントを作って、外れたものを1つの画面で見たい。どれを使うか。",
+      "choices": [
+        "AWS Control Tower",
+        "AWS License Manager",
+        "AWS Resource Access Manager",
+        "Service Quotas"
+      ],
+      "answerIndex": 0,
+      "explanation": "複数のアカウントを使う土台を、よいやり方に沿ってまとめて用意し、決まり（コントロール）を付けて見守るのが Control Tower です。License Manager はライセンスの数、Resource Access Manager はリソースの共有、Service Quotas は使える数の上限を扱います。"
+    },
+    {
+      "id": "operations-008",
+      "item": "organizations",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "研究用の OU には、`FullAWSAccess` の代わりに次の SCP だけが付いている。OU の上の段と、アカウント自身に付いた SCP は、全部の操作を許している。このアカウントの伊藤さんには、`s3:*` と `rds:*` を許す IAM のポリシーだけが付いている。伊藤さんができる操作はどれか。",
+      "blocks": [
+        {
+          "code": "{ \"Statement\": [\n  { \"Effect\": \"Allow\",\n    \"Action\": [\"ec2:*\", \"s3:*\"],\n    \"Resource\": \"*\" },\n  { \"Effect\": \"Deny\",\n    \"Action\": \"s3:DeleteBucket\",\n    \"Resource\": \"*\" }\n] }",
+          "lang": "json",
+          "caption": "研究用の OU に付いた SCP"
+        }
+      ],
+      "choices": [
+        "EC2 のインスタンスを起動する",
+        "RDS のデータベースを作る",
+        "S3 のバケットを消す",
+        "S3 にファイルを置く"
+      ],
+      "answerIndex": 3,
+      "explanation": "通るには、SCP の許可と IAM の許可の両方が要り、拒否がないことも必要です。S3 にファイルを置く操作は、この条件を満たします。EC2 は IAM の許可がなく、RDS は SCP の許す範囲の外です。バケットを消す操作は、SCP の `Deny` にあたります。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "伊藤": {}
+          },
+          "policies": {
+            "研究のSCP": {
+              "to": "org",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:*",
+                    "s3:*"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "s3:DeleteBucket",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "伊藤": {
+              "to": "伊藤",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:*",
+                    "rds:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "伊藤",
+              "action": "ec2:RunInstances",
+              "resource": "*",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "ap-northeast-1"
+              }
+            },
+            {
+              "who": "伊藤",
+              "action": "rds:CreateDBInstance",
+              "resource": "*",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "ap-northeast-1"
+              }
+            },
+            {
+              "who": "伊藤",
+              "action": "s3:DeleteBucket",
+              "resource": "arn:aws:s3:::lab",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "ap-northeast-1"
+              }
+            },
+            {
+              "who": "伊藤",
+              "action": "s3:PutObject",
+              "resource": "arn:aws:s3:::lab/a.csv",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "ap-northeast-1"
+              }
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "1": "allow"
+          },
+          {
+            "2": "allow"
+          },
+          {
+            "3": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operations-009",
+      "item": "organizations",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "出版社が、40の AWS アカウントを1つの組織にまとめている。次の3つの困りごとに合うサービスの組み合わせはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "困りごと"
+            ],
+            [
+              "ア",
+              "大きな催しの前に、同時に使える仮想サーバーの上限を引き上げてほしい"
+            ],
+            [
+              "イ",
+              "30本だけ買った組版ソフトを、全アカウントで30本を越えて使わないようにしたい"
+            ],
+            [
+              "ウ",
+              "会社が認めたサーバーの構成を、編集部の人が自分で選んで作れるようにしたい"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "ア: Service Quotas、イ: Service Catalog、ウ: License Manager",
+        "ア: Service Quotas、イ: License Manager、ウ: Service Catalog",
+        "ア: AWS RAM、イ: License Manager、ウ: Service Quotas",
+        "ア: Service Catalog、イ: AWS RAM、ウ: License Manager"
+      ],
+      "answerIndex": 1,
+      "explanation": "上限（クォータ）を見て引き上げを頼むのは Service Quotas、ライセンスの数を数えて越えないようにするのは License Manager です。認めた構成を選んで作れるようにするのは Service Catalog です。AWS RAM は1つのリソースをほかのアカウントと共有するもので、どの困りごとにも合いません。"
+    },
+    {
+      "id": "operations-010",
+      "item": "organizations",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "専門学校が、「実習」の OU に入った全部のメンバーアカウントで、EC2 のインスタンスの起動を東京リージョンだけに限りたい。相手には、管理者の権限を持つ人も、各アカウントのルートユーザーも含む。東京では今までどおり起動できるようにする。いまは、OU に `FullAWSAccess` の SCP だけが付いている。次の文を使って、どう設定すればよいか。",
+      "blocks": [
+        {
+          "code": "{\n  \"Effect\": \"Deny\",\n  \"Action\": \"ec2:RunInstances\",\n  \"Resource\": \"*\",\n  \"Condition\": { \"StringNotEquals\": {\n    \"aws:RequestedRegion\": \"ap-northeast-1\"\n  } }\n}",
+          "lang": "json",
+          "caption": "`ap-northeast-1` は東京リージョン"
+        }
+      ],
+      "choices": [
+        "この文を、各アカウントの管理者の IAM ポリシーに足す",
+        "`FullAWSAccess` を外し、この文だけの SCP を OU に付ける",
+        "`FullAWSAccess` を残し、この文の SCP を OU に足す",
+        "`Deny` を `Allow` に変えた SCP を OU に足し、`FullAWSAccess` を残す"
+      ],
+      "answerIndex": 2,
+      "explanation": "`FullAWSAccess` を残して拒否の SCP を足せば、東京では通り、ほかでは管理者もルートユーザーも止まります。IAM のポリシーに足しても、ルートユーザーには効きません。`FullAWSAccess` を外すと許す SCP がなくなり、東京でも起動できません。`Allow` の文を足しても、全部を許す SCP が残っているので何も止まりません。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "管理者": {},
+            "ルート": {
+              "root": true
+            }
+          },
+          "policies": {
+            "FullAWSAccess": {
+              "to": "org",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "SCP": {
+              "to": "org",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Deny",
+                  "Action": "ec2:RunInstances",
+                  "Resource": "*",
+                  "Condition": {
+                    "StringNotEquals": {
+                      "aws:RequestedRegion": "ap-northeast-1"
+                    }
+                  }
+                }
+              ]
+            },
+            "管理者": {
+              "to": "管理者",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "*",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "IAMの拒否": {
+              "to": "管理者",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Deny",
+                  "Action": "ec2:RunInstances",
+                  "Resource": "*",
+                  "Condition": {
+                    "StringNotEquals": {
+                      "aws:RequestedRegion": "ap-northeast-1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "管理者",
+              "action": "ec2:RunInstances",
+              "resource": "*",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "ap-northeast-1"
+              }
+            },
+            {
+              "who": "管理者",
+              "action": "ec2:RunInstances",
+              "resource": "*",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "us-east-1"
+              }
+            },
+            {
+              "who": "ルート",
+              "action": "ec2:RunInstances",
+              "resource": "*",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "ap-northeast-1"
+              }
+            },
+            {
+              "who": "ルート",
+              "action": "ec2:RunInstances",
+              "resource": "*",
+              "text": "",
+              "context": {
+                "aws:RequestedRegion": "us-east-1"
+              }
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.IAMの拒否.on": true
+          },
+          {
+            "policies.FullAWSAccess.on": false,
+            "policies.SCP.on": true
+          },
+          {
+            "policies.SCP.on": true
+          },
+          {
+            "policies.SCP.on": true,
+            "policies.SCP.statements.0.Effect": "Allow"
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "refused",
+          "2": "allow",
+          "3": "refused"
+        }
+      }
+    },
+    {
+      "id": "operations-011",
+      "item": "automation",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "研修会社が、週に3回、サーバー5台とネットワークの練習環境を朝に作り、夕方に全部消している。毎回同じ形にして、作るのも消すのも手間を減らしたい。どれが合うか。",
+      "choices": [
+        "作り方を写真入りの手順書にして、当番を2人に増やす",
+        "構成をテンプレートに書き、AWS CloudFormation のスタックとして作り、消す",
+        "AWS Systems Manager の Patch Manager で、毎朝サーバーに更新を当てる",
+        "AWS CloudTrail で操作を記録し、前回の記録を見ながら作る"
+      ],
+      "answerIndex": 1,
+      "explanation": "環境の形をテンプレートに書けば、毎回同じスタックができ、消すときもスタックごと片づきます。手順書や操作の記録を見ながらの作業では、手間も写し間違いも残ります。Patch Manager は、すでにあるサーバーに更新を当てる道具です。"
+    },
+    {
+      "id": "operations-012",
+      "item": "automation",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "スーパーの会社が、EC2 のサーバー300台と、店に置いたサーバー60台を使っている。月に一度、同じ安全のための更新を、1台ずつ入らずに当て、当たっていない台を一覧で知りたい。どのサービスを使うか。",
+      "choices": [
+        "AWS CodePipeline",
+        "AWS CloudFormation",
+        "AWS CodeBuild",
+        "AWS Systems Manager"
+      ],
+      "answerIndex": 3,
+      "explanation": "Systems Manager は、EC2 も店のサーバーもマネージドノードとしてまとめ、更新を当てて結果を示せます。CloudFormation は環境の形を作るもの、CodeBuild と CodePipeline は自分たちのプログラムを組み立てて届けるものです。"
+    },
+    {
+      "id": "operations-013",
+      "item": "automation",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "保険会社の本番のデータベースを含むスタックがある。担当者はテンプレートを書きかえたが、更新でデータベースが作り直しにならないか心配している。本番に何の変更も加えずに、それを前もって知る方法はどれか。",
+      "choices": [
+        "ドリフトを検出して、いまの実物とテンプレートのずれを見る",
+        "そのまま更新し、失敗したら前の状態に戻るのを待つ",
+        "新しいテンプレートで変更セットを作り、部品ごとの予告を読む",
+        "スタックをいったん消し、新しいテンプレートで作り直す"
+      ],
+      "answerIndex": 2,
+      "explanation": "変更セットは、更新したら何が増え、変わり、消えるかを示し、実行するまで本番は変わりません。ドリフトの検出で分かるのは、すでに起きたずれで、これからの変更の影響ではありません。更新が成功すれば戻らないので、作り直しになってから気づくことになります。"
+    },
+    {
+      "id": "operations-014",
+      "item": "automation",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "地図アプリの開発で、直しを保管場所に送ると、AWS CodeBuild がビルドと検査をするところまではできている。このあと「試す環境に置く、責任者が承認する、本番に置く」までを決まった順でつなぎ、検査に落ちた直しは止めたい。足すものはどれか。",
+      "choices": [
+        "AWS CodePipeline",
+        "AWS Systems Manager の Run Command",
+        "CodeBuild の2つ目の設定",
+        "AWS CloudFormation の変更セット"
+      ],
+      "answerIndex": 0,
+      "explanation": "段階を順につなぎ、承認を挟み、失敗したら先へ進めないのが CodePipeline です。すでにある CodeBuild の設定は、その中の1つの段階として使えます。CodeBuild を増やしても、ビルドと検査が増えるだけで、承認や配置の順番は管理されません。"
+    },
+    {
+      "id": "operations-015",
+      "item": "automation",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "宿の予約サイトは CloudFormation で作られている。混んだ夜、当番がコンソールでサーバーを大きい種類に変え、遅さは直った。翌月、同じテンプレートで別のリージョンに2組目を作ると、混む時間にまた遅くなった。原因と、これからの手の打ち方の組み合わせで正しいものはどれか。",
+      "choices": [
+        "テンプレートはリージョンをまたいで使えない。2組目からはコンソールで作る",
+        "自動のロールバックが働いた。ロールバックを切ってから作り直す",
+        "ドリフトの検出を動かしていないので、テンプレートが書きかわらなかった。毎晩検出する",
+        "コンソールでの変更がテンプレートに入っていない。テンプレートを直し、次からはそこから変える"
+      ],
+      "answerIndex": 3,
+      "explanation": "実物だけを直したため、テンプレートには古い種類が残り、2組目は古い形で作られました。ドリフトの検出は、ずれを知らせるだけで、テンプレートを書きかえません。2組目は作れているので、リージョンの違いや、失敗したときに働くロールバックが原因ではありません。"
+    }
+  ]
+}

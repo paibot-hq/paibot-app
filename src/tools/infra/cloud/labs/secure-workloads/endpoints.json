@@ -1,0 +1,512 @@
+{
+  "demos": {
+    "path": {
+      "kind": "cost",
+      "title": "S3 への道を選ぶ",
+      "intro": "VPC の中から月に4,000GB、本社から月に500GBを S3 とやり取りします。NATゲートウェイは、ほかの用で残すので、時間の料金は数えません。",
+      "state": {
+        "lines": {
+          "nat": {
+            "label": "NATゲートウェイで処理した量",
+            "qty": 4000,
+            "unit": "GB",
+            "price": 0.05
+          },
+          "eh": null,
+          "ev": null,
+          "eo": null
+        },
+        "traits": {
+          "o": {
+            "label": "本社から専用の線で S3 へ",
+            "value": "使えない"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "path",
+          "label": "S3 への道",
+          "options": [
+            {
+              "label": "NATゲートウェイを通す",
+              "set": {
+                "lines.nat": {
+                  "label": "NATゲートウェイで処理した量",
+                  "qty": 4000,
+                  "unit": "GB",
+                  "price": 0.05
+                },
+                "lines.eh": null,
+                "lines.ev": null,
+                "lines.eo": null,
+                "traits.o.value": "使えない"
+              }
+            },
+            {
+              "label": "ゲートウェイ型",
+              "set": {
+                "lines.nat": null,
+                "lines.eh": null,
+                "lines.ev": null,
+                "lines.eo": null,
+                "traits.o.value": "使えない"
+              }
+            },
+            {
+              "label": "インターフェイス型",
+              "set": {
+                "lines.nat": null,
+                "lines.eh": {
+                  "label": "入り口の時間の料金（AZ 2つ分）",
+                  "qty": 2,
+                  "unit": "つ",
+                  "price": 10
+                },
+                "lines.ev": {
+                  "label": "入り口で処理した量（VPC の中から）",
+                  "qty": 4000,
+                  "unit": "GB",
+                  "price": 0.01
+                },
+                "lines.eo": {
+                  "label": "入り口で処理した量（本社から）",
+                  "qty": 500,
+                  "unit": "GB",
+                  "price": 0.01
+                },
+                "traits.o.value": "使える"
+              }
+            },
+            {
+              "label": "VPC の中はゲートウェイ型、本社はインターフェイス型",
+              "set": {
+                "lines.nat": null,
+                "lines.eh": {
+                  "label": "入り口の時間の料金（AZ 2つ分）",
+                  "qty": 2,
+                  "unit": "つ",
+                  "price": 10
+                },
+                "lines.ev": null,
+                "lines.eo": {
+                  "label": "入り口で処理した量（本社から）",
+                  "qty": 500,
+                  "unit": "GB",
+                  "price": 0.01
+                },
+                "traits.o.value": "使える"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "VPC の中から使うだけなら、いちばん安い道はどれですか。",
+          "hint": "追加の料金がかからない型があります。",
+          "answer": {
+            "path": 1
+          },
+          "want": {
+            "max": 0
+          },
+          "done": "4,000GBを運んでも、道の料金は0になりました。ただし、本社からは使えません。"
+        },
+        {
+          "ask": "本社からも使えるようにしてください。合計は25ドルまでです。",
+          "hint": "本社から届くのは片方の型だけです。VPC の中の4,000GBまで、そちらに通す必要はありません。",
+          "answer": {
+            "path": 3
+          },
+          "want": {
+            "max": 25,
+            "traits": {
+              "o": "使える"
+            }
+          },
+          "done": "量の多い VPC の中は料金のかからない道へ、本社の分だけをインターフェイス型へ通しました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "vpc",
+    "title": "画像の解析サーバーから、外への道をなくす",
+    "intro": "病院の画像を解析するサーバーです。使うのは S3 と Secrets Manager だけなのに、NATゲートウェイから外のどこへでも出られます。画像が知らない相手へ送られる道をなくし、要る2つだけを残してください。",
+    "state": {
+      "cidr": "10.0.0.0/16",
+      "igw": true,
+      "subnets": {
+        "pub": {
+          "label": "パブリックサブネット",
+          "cidr": "10.0.1.0/24",
+          "routes": [
+            {
+              "to": "0.0.0.0/0",
+              "via": "igw"
+            }
+          ]
+        },
+        "a": {
+          "label": "解析用サブネット",
+          "cidr": "10.0.11.0/24",
+          "routes": [
+            {
+              "to": "0.0.0.0/0",
+              "via": "nat:pub"
+            }
+          ]
+        },
+        "b": {
+          "label": "奥のサブネット",
+          "cidr": "10.0.21.0/24",
+          "routes": []
+        }
+      },
+      "hosts": {
+        "an": {
+          "label": "解析サーバー",
+          "subnet": "a",
+          "ip": "10.0.11.20",
+          "publicIp": null,
+          "groups": [
+            "解析用"
+          ]
+        },
+        "ac": {
+          "label": "会計のサーバー",
+          "subnet": "b",
+          "ip": "10.0.21.30",
+          "publicIp": null,
+          "groups": [
+            "会計用"
+          ],
+          "listens": [
+            443
+          ]
+        }
+      },
+      "groups": {
+        "解析用": {
+          "in": []
+        },
+        "会計用": {
+          "in": [
+            {
+              "port": 443,
+              "cidr": "10.0.0.0/16"
+            }
+          ]
+        },
+        "入り口用": {
+          "in": []
+        }
+      },
+      "outside": {
+        "S3": "192.0.2.100",
+        "Secrets Manager": "192.0.2.150",
+        "知らない相手": "198.51.100.200"
+      },
+      "tests": [
+        {
+          "from": "an",
+          "to": "S3",
+          "port": 443,
+          "text": "解析サーバーが、画像を S3 から読む"
+        },
+        {
+          "from": "an",
+          "to": "Secrets Manager",
+          "port": 443,
+          "text": "解析サーバーが、パスワードを Secrets Manager から受け取る"
+        },
+        {
+          "from": "an",
+          "to": "知らない相手",
+          "port": 443,
+          "text": "解析サーバーから、インターネットの知らない相手へ送る"
+        },
+        {
+          "from": "an",
+          "to": "ac",
+          "port": 443,
+          "text": "解析サーバーから、用のない会計のサーバーへつなぐ"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "out",
+        "label": "解析用サブネットの、VPC の外への道",
+        "options": [
+          {
+            "label": "NATゲートウェイだけ",
+            "set": {
+              "subnets.a.routes": [
+                {
+                  "to": "0.0.0.0/0",
+                  "via": "nat:pub"
+                }
+              ]
+            }
+          },
+          {
+            "label": "NATゲートウェイと、S3 のゲートウェイ型",
+            "set": {
+              "subnets.a.routes": [
+                {
+                  "to": "0.0.0.0/0",
+                  "via": "nat:pub"
+                },
+                {
+                  "to": "S3",
+                  "via": "endpoint"
+                }
+              ]
+            }
+          },
+          {
+            "label": "S3 のゲートウェイ型だけ",
+            "set": {
+              "subnets.a.routes": [
+                {
+                  "to": "S3",
+                  "via": "endpoint"
+                }
+              ]
+            }
+          },
+          {
+            "label": "なし",
+            "set": {
+              "subnets.a.routes": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "sm",
+        "label": "Secrets Manager のインターフェイス型の入り口",
+        "options": [
+          {
+            "label": "作らない",
+            "set": {
+              "hosts": {
+                "an": {
+                  "label": "解析サーバー",
+                  "subnet": "a",
+                  "ip": "10.0.11.20",
+                  "publicIp": null,
+                  "groups": [
+                    "解析用"
+                  ]
+                },
+                "ac": {
+                  "label": "会計のサーバー",
+                  "subnet": "b",
+                  "ip": "10.0.21.30",
+                  "publicIp": null,
+                  "groups": [
+                    "会計用"
+                  ],
+                  "listens": [
+                    443
+                  ]
+                }
+              },
+              "tests.1.to": "Secrets Manager",
+              "groups.入り口用.in": []
+            }
+          },
+          {
+            "label": "作る。入り口のルールは空",
+            "set": {
+              "hosts": {
+                "an": {
+                  "label": "解析サーバー",
+                  "subnet": "a",
+                  "ip": "10.0.11.20",
+                  "publicIp": null,
+                  "groups": [
+                    "解析用"
+                  ]
+                },
+                "ac": {
+                  "label": "会計のサーバー",
+                  "subnet": "b",
+                  "ip": "10.0.21.30",
+                  "publicIp": null,
+                  "groups": [
+                    "会計用"
+                  ],
+                  "listens": [
+                    443
+                  ]
+                },
+                "ep": {
+                  "label": "Secrets Manager の入り口",
+                  "subnet": "b",
+                  "ip": "10.0.21.50",
+                  "publicIp": null,
+                  "groups": [
+                    "入り口用"
+                  ],
+                  "listens": [
+                    443
+                  ]
+                }
+              },
+              "tests.1.to": "ep",
+              "groups.入り口用.in": []
+            }
+          },
+          {
+            "label": "作る。443番を解析用グループから",
+            "set": {
+              "hosts": {
+                "an": {
+                  "label": "解析サーバー",
+                  "subnet": "a",
+                  "ip": "10.0.11.20",
+                  "publicIp": null,
+                  "groups": [
+                    "解析用"
+                  ]
+                },
+                "ac": {
+                  "label": "会計のサーバー",
+                  "subnet": "b",
+                  "ip": "10.0.21.30",
+                  "publicIp": null,
+                  "groups": [
+                    "会計用"
+                  ],
+                  "listens": [
+                    443
+                  ]
+                },
+                "ep": {
+                  "label": "Secrets Manager の入り口",
+                  "subnet": "b",
+                  "ip": "10.0.21.50",
+                  "publicIp": null,
+                  "groups": [
+                    "入り口用"
+                  ],
+                  "listens": [
+                    443
+                  ]
+                }
+              },
+              "tests.1.to": "ep",
+              "groups.入り口用.in": [
+                {
+                  "port": 443,
+                  "cidr": "解析用"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sg",
+        "label": "解析用のセキュリティグループ（出ていく側）",
+        "options": [
+          {
+            "label": "全部許す",
+            "set": {
+              "groups.解析用.out": [
+                {
+                  "port": "all",
+                  "cidr": "0.0.0.0/0"
+                }
+              ]
+            }
+          },
+          {
+            "label": "443番を、入り口用グループへだけ",
+            "set": {
+              "groups.解析用.out": [
+                {
+                  "port": 443,
+                  "cidr": "入り口用"
+                }
+              ]
+            }
+          },
+          {
+            "label": "443番を、入り口用グループと S3 の番号へ",
+            "set": {
+              "groups.解析用.out": [
+                {
+                  "port": 443,
+                  "cidr": "入り口用"
+                },
+                {
+                  "port": 443,
+                  "cidr": "192.0.2.100/32"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "まず、VPC の外への道を全部なくして、何が止まるかを見てください。",
+        "hint": "サブネットの外への道を「なし」にします。",
+        "answer": {
+          "out": 3
+        },
+        "want": {
+          "0": "no",
+          "1": "no",
+          "2": "no"
+        },
+        "done": "知らない相手へは送れなくなりました。でも、S3 と Secrets Manager も止まりました。どちらも、ふつうは VPC の外にある窓口だからです。"
+      },
+      {
+        "ask": "外への道は開けずに、S3 だけを読めるようにしてください。",
+        "hint": "S3 には、ルートテーブルに行き先を足す型の入り口があります。",
+        "answer": {
+          "out": 2
+        },
+        "want": {
+          "0": "ok",
+          "2": "no"
+        },
+        "done": "S3 あての通信だけに、専用の道ができました。知らない相手への道はないままです。"
+      },
+      {
+        "ask": "Secrets Manager も使えるようにしてください。外への道は開けません。",
+        "hint": "こちらは VPC の中に番号を持つ入り口を作ります。作るだけでなく、入り口の側のルールも要ります。",
+        "answer": {
+          "sm": 2
+        },
+        "want": {
+          "0": "ok",
+          "1": "ok",
+          "2": "no"
+        },
+        "done": "VPC の中の番号に話しかけて、Secrets Manager に届きました。入り口にも、ふつうのサーバーと同じようにセキュリティグループが付きます。"
+      },
+      {
+        "ask": "最後に、解析サーバーが会計のサーバーへつなげないように、出ていく側を絞ってください。S3 と Secrets Manager は使えるままにします。",
+        "hint": "ゲートウェイ型を通るときも、S3 のあて先は VPC の外の番号のままです。それも許す必要があります。",
+        "answer": {
+          "sg": 2
+        },
+        "want": {
+          "0": "ok",
+          "1": "ok",
+          "2": "no",
+          "3": "no"
+        },
+        "done": "使う2つだけに絞れました。S3 の番号を書き忘れると、道があっても S3 へ出られません。"
+      }
+    ]
+  }
+}

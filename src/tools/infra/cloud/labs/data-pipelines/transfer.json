@@ -1,0 +1,245 @@
+{
+  "demos": {
+    "tools": {
+      "kind": "sort",
+      "title": "どの道具で運ぶ？",
+      "intro": "運ぶ物は何か、1回きりか続くかを見ます。",
+      "bins": [
+        "DataSync",
+        "Transfer Family",
+        "Storage Gateway",
+        "DMS"
+      ],
+      "cards": [
+        {
+          "text": "社内のファイルサーバーの50TBを、来月までに Amazon S3 へ移す。社内のサーバーは片づける",
+          "bin": 0,
+          "why": "まとまったファイルの引っ越しです。届いた中身の確かめと、差分だけの送り直しもできます。"
+        },
+        {
+          "text": "部品の会社15社が、いまの SFTP のソフトのまま、図面を毎日送ってくる",
+          "bin": 1,
+          "why": "外の相手のやり方を変えずに受ける、SFTP の受け口です。"
+        },
+        {
+          "text": "止められない在庫のデータベースを、注文を受けたままクラウドへ移す",
+          "bin": 3,
+          "why": "全体を写したあと、変更を追いかけられます。"
+        },
+        {
+          "text": "検査の機械は共有フォルダーにしか書けない。本体は S3 に置き、これからも毎日書き続ける",
+          "bin": 2,
+          "why": "見た目は共有フォルダーのまま、裏で S3 に置きます。"
+        },
+        {
+          "text": "Amazon EFS にある共有のファイルを、毎晩、別のリージョンの S3 へ写す",
+          "bin": 0,
+          "why": "AWS のサービスの間でも、決まった時刻に、変わった分だけを写せます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "写真の引っ越しを計画する",
+    "intro": "移し終わるまで、古い保管庫の賃料が1日ごとにかかります。運ぶ日数は「量 × 1TBあたりの日数」で決まります。値段と日数は、練習用のきりのよい数です。",
+    "state": {
+      "money": "円",
+      "factors": {
+        "tb": 240,
+        "d": 0.4,
+        "on": 1
+      },
+      "lines": {
+        "wait": {
+          "label": "準備の間の賃料",
+          "qty": 0,
+          "unit": "日",
+          "price": 10000
+        },
+        "rent": {
+          "label": "運ぶ間の賃料",
+          "qty": "tb * d",
+          "unit": "日",
+          "price": 10000
+        },
+        "sync": {
+          "label": "DataSync で運ぶ量",
+          "qty": "tb * on",
+          "unit": "TB",
+          "price": 1000
+        },
+        "line": {
+          "label": "専用線の工事と契約",
+          "qty": 0,
+          "unit": "式",
+          "price": 1500000
+        },
+        "carry": {
+          "label": "ディスクと持ち込みの手配",
+          "qty": 0,
+          "unit": "回",
+          "price": 800000
+        }
+      },
+      "traits": {
+        "amount": {
+          "label": "運ぶ量",
+          "value": "240TB"
+        },
+        "office": {
+          "label": "昼の社員の回線",
+          "value": "影響なし"
+        },
+        "after": {
+          "label": "移したあとに送れる量",
+          "value": "1日2.5TBまで"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "way",
+        "label": "運び方",
+        "options": [
+          {
+            "label": "いまの回線・夜だけ（1日2.5TB）",
+            "set": {
+              "factors.d": 0.4,
+              "factors.on": 1,
+              "lines.wait.qty": 0,
+              "lines.line.qty": 0,
+              "lines.carry.qty": 0,
+              "traits.office.value": "影響なし",
+              "traits.after.value": "1日2.5TBまで"
+            }
+          },
+          {
+            "label": "いまの回線・昼も半分（1日5TB）",
+            "set": {
+              "factors.d": 0.2,
+              "factors.on": 1,
+              "lines.wait.qty": 0,
+              "lines.line.qty": 0,
+              "lines.carry.qty": 0,
+              "traits.office.value": "半分になる",
+              "traits.after.value": "1日5TBまで"
+            }
+          },
+          {
+            "label": "専用線を引く（準備60日、1日50TB）",
+            "set": {
+              "factors.d": 0.02,
+              "factors.on": 1,
+              "lines.wait.qty": 60,
+              "lines.line.qty": 1,
+              "lines.carry.qty": 0,
+              "traits.office.value": "影響なし",
+              "traits.after.value": "1日50TBまで"
+            }
+          },
+          {
+            "label": "拠点へディスクを持ち込む（準備10日、作業1日）",
+            "set": {
+              "factors.d": 0,
+              "factors.on": 0,
+              "lines.wait.qty": 11,
+              "lines.line.qty": 0,
+              "lines.carry.qty": 1,
+              "traits.office.value": "影響なし",
+              "traits.after.value": "持ち込んだ1回だけ"
+            }
+          }
+        ]
+      },
+      {
+        "id": "amount",
+        "label": "運ぶ量",
+        "options": [
+          {
+            "label": "そのまま（240TB）",
+            "set": {
+              "factors.tb": 240,
+              "traits.amount.value": "240TB"
+            }
+          },
+          {
+            "label": "要らない物を消す（90TB）",
+            "set": {
+              "factors.tb": 90,
+              "traits.amount.value": "90TB"
+            }
+          },
+          {
+            "label": "支社の分も集める（900TB）",
+            "set": {
+              "factors.tb": 900,
+              "traits.amount.value": "900TB"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "いまの計画では96日かかり、賃料がかさみます。量はそのままで、合計を80万円以内にしてください。昼の回線を使ってもかまいません。",
+        "hint": "日数が半分になれば、賃料も半分です。工事や手配の費用が増えない道を探します。",
+        "answer": {
+          "way": 1
+        },
+        "want": {
+          "max": 800000,
+          "traits": {
+            "amount": "240TB"
+          }
+        },
+        "done": "48日に縮まり、合計は72万円です。その代わり、昼の社員の回線は半分になります。"
+      },
+      {
+        "ask": "社員から「昼の回線が遅い」と苦情が来ました。昼への影響をなくし、合計は50万円以内にしてください。",
+        "hint": "運び方を戻すだけでは足りません。運ぶ物のほうを見直します。",
+        "answer": {
+          "way": 0,
+          "amount": 1
+        },
+        "want": {
+          "max": 500000,
+          "traits": {
+            "office": "影響なし"
+          }
+        },
+        "done": "夜だけでも、90TBなら36日です。運ぶ前に減らすのが、いちばん安い工夫でした。"
+      },
+      {
+        "ask": "支社の分も集めることになり、900TBに増えました。昼の回線は空けたまま、100万円以内で移してください。",
+        "hint": "夜だけだと360日かかります。物で運べば、量が増えても日数はほとんど変わりません。",
+        "answer": {
+          "amount": 2,
+          "way": 3
+        },
+        "want": {
+          "max": 1000000,
+          "traits": {
+            "amount": "900TB",
+            "office": "影響なし"
+          }
+        },
+        "done": "11日で終わり、91万円です。本物の拠点を使うには、サポートの契約の条件があります。"
+      },
+      {
+        "ask": "移したあとも、毎日10TBずつ新しい写真が増えると分かりました。900TBを移し、そのあとも毎日送り続けられる運び方に変えてください。",
+        "hint": "1日に送れる量が、増える量より多くなければ、たまる一方です。",
+        "answer": {
+          "way": 2
+        },
+        "want": {
+          "traits": {
+            "amount": "900TB",
+            "after": "1日50TBまで"
+          }
+        },
+        "done": "費用はいちばん高くなりましたが、続けて送れるのはこの道だけです。条件が1つ増えて、答えが変わりました。"
+      }
+    ]
+  }
+}

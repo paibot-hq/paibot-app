@@ -1,0 +1,186 @@
+{
+  "demos": {
+    "https-only": {
+      "kind": "policy",
+      "title": "暗号化しない通り道を閉じる",
+      "intro": "受付の人が、検査の結果を2つの通り道で読みます。バケットに付けるポリシーを切りかえて、結果を見てください。",
+      "state": {
+        "people": {
+          "受付": {}
+        },
+        "policies": {
+          "受付のポリシー": {
+            "to": "受付",
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::clinic-results/*"
+              }
+            ]
+          },
+          "バケットのポリシー": {
+            "to": "resource",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Deny",
+                "Action": "s3:*",
+                "Resource": "arn:aws:s3:::clinic-results/*",
+                "Condition": {
+                  "Bool": {
+                    "aws:SecureTransport": "false"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "who": "受付",
+            "action": "s3:GetObject",
+            "resource": "arn:aws:s3:::clinic-results/001.pdf",
+            "text": "受付の人が、HTTPS（暗号化あり）で結果を読む",
+            "context": {
+              "aws:SecureTransport": "true"
+            }
+          },
+          {
+            "who": "受付",
+            "action": "s3:GetObject",
+            "resource": "arn:aws:s3:::clinic-results/001.pdf",
+            "text": "受付の人が、HTTP（暗号化なし）で結果を読む",
+            "context": {
+              "aws:SecureTransport": "false"
+            }
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "bucket",
+          "label": "バケットに付ける拒否の文",
+          "options": [
+            {
+              "label": "なし",
+              "set": {
+                "policies.バケットのポリシー.on": false,
+                "policies.バケットのポリシー.statements": [
+                  {
+                    "Effect": "Deny",
+                    "Action": "s3:*",
+                    "Resource": "arn:aws:s3:::clinic-results/*",
+                    "Condition": {
+                      "Bool": {
+                        "aws:SecureTransport": "false"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "label": "どの通信でも拒む",
+              "set": {
+                "policies.バケットのポリシー.on": true,
+                "policies.バケットのポリシー.statements": [
+                  {
+                    "Effect": "Deny",
+                    "Action": "s3:*",
+                    "Resource": "arn:aws:s3:::clinic-results/*"
+                  }
+                ]
+              }
+            },
+            {
+              "label": "暗号化していない通信だけ拒む",
+              "set": {
+                "policies.バケットのポリシー.on": true,
+                "policies.バケットのポリシー.statements": [
+                  {
+                    "Effect": "Deny",
+                    "Action": "s3:*",
+                    "Resource": "arn:aws:s3:::clinic-results/*",
+                    "Condition": {
+                      "Bool": {
+                        "aws:SecureTransport": "false"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "いまは、暗号化していない通信でも読めています。HTTPS で読めるまま、HTTP だけを止めてください。",
+          "hint": "全部を拒むと、HTTPS まで止まります。`aws:SecureTransport` が `\"false\"` のときだけ拒む文を選びます。",
+          "answer": {
+            "bucket": 2
+          },
+          "want": {
+            "0": "allow",
+            "1": "deny"
+          },
+          "done": "同じ人の同じ操作でも、暗号化していない通り道だけが止まりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "診療所の守り方を選ぶ",
+    "intro": "診療所と取引先の困りごとです。何を守りたいのか、鍵をどこまで自分で持ちたいのかを読んで分けてください。",
+    "bins": [
+      "ACM",
+      "S3 の既定",
+      "KMS の自分の鍵",
+      "CloudHSM"
+    ],
+    "cards": [
+      {
+        "text": "予約サイトの証明書の期限切れで、画面に警告が出た。発行と更新を任せたい",
+        "bin": 0,
+        "why": "HTTPS の証明書を用意し、更新するのは ACM です。"
+      },
+      {
+        "text": "検査の結果のファイルを、鍵を使える人まで自分で決めて守る。使った記録も見たい",
+        "bin": 2,
+        "why": "使える人を決められるのは、カスタマー管理キーです。"
+      },
+      {
+        "text": "院内の行事の写真を S3 に置く。保管中の暗号化は要るが、鍵の管理は一切したくない",
+        "bin": 1,
+        "why": "新しく置くファイルは、何もしなくても S3 の鍵で暗号化されます。"
+      },
+      {
+        "text": "決まりで、鍵を置く HSM をほかの会社と共用できない。HSM の利用者も自社で管理する",
+        "bin": 3,
+        "why": "専有の HSM を自分で管理するのは CloudHSM です。"
+      },
+      {
+        "text": "患者さんのブラウザとロードバランサーの間を HTTPS にしたい",
+        "bin": 0,
+        "why": "ロードバランサーに ACM の証明書を付けて、転送中を守ります。"
+      },
+      {
+        "text": "委託が終わったら、その会社に見せていたデータの鍵を自分で無効にしたい。HSM の専有は要らない",
+        "bin": 2,
+        "why": "自分で無効にできるのは、カスタマー管理キーです。"
+      },
+      {
+        "text": "専有の HSM の中で書類に電子署名せよ、と監督する役所に求められた",
+        "bin": 3,
+        "why": "専有の HSM という条件があるので、CloudHSM です。"
+      },
+      {
+        "text": "公開済みの案内のちらしを S3 に置く。設定を足さずに、保管中の暗号化だけされていればよい",
+        "bin": 1,
+        "why": "S3 の既定の暗号化で足ります。"
+      }
+    ]
+  }
+}

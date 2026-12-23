@@ -1,0 +1,220 @@
+{
+  "problems": [
+    {
+      "id": "database-001",
+      "item": "relational",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "保育園が、園内のパソコンで動かしてきた MySQL の名簿システムをクラウドに移す。園にデータベースの専門の人はいない。表と SQL はそのまま使い、OS と MySQL の更新やバックアップの手間をいちばん少なくしたい。どれを選ぶとよいか。",
+      "choices": [
+        "Amazon EC2 に MySQL を入れ、更新の手順書を作って当番で行う",
+        "Amazon RDS で MySQL を選び、名簿のデータを移す",
+        "Amazon Redshift に名簿の表を移し、集計用の SQL に書き直す",
+        "Amazon EC2 に MySQL を入れ、サーバーを2台に増やす"
+      ],
+      "answerIndex": 1,
+      "explanation": "RDS なら MySQL を選べるので、表と SQL を使い続けられ、OS や MySQL の更新とバックアップは AWS に任せられます。EC2 に入れると、それらはすべて園の仕事になり、台数を増やせば世話も増えます。Redshift は、大量のデータを集計するためのものです。"
+    },
+    {
+      "id": "database-002",
+      "item": "relational",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "通信講座の会社が、MySQL 用に作ったアプリをほとんど変えずに、データベースを移したい。データの写しは標準で3つの AZ に置かれ、データが増えたら置き場所が自動で伸びるものがよい。合うものはどれか。",
+      "choices": [
+        "Amazon S3 のバケット",
+        "Amazon Redshift",
+        "Amazon EC2 1台に入れた MySQL",
+        "Amazon Aurora の MySQL 互換のもの"
+      ],
+      "answerIndex": 3,
+      "explanation": "Aurora は MySQL か PostgreSQL と互換で、データを3つの AZ に分けて持ち、置き場所も自動で伸びます。Redshift は集計のためのデータウェアハウスで、MySQL 互換ではありません。EC2 1台に入れた MySQL では、写しも容量の追加も自分で用意します。S3 はファイルの置き場所で、MySQL としてつなぐことはできません。"
+    },
+    {
+      "id": "database-003",
+      "item": "relational",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "市民ホールの座席予約が、発売日だけ遅い。調べると、空席を見るだけの読み取りが、データベースの力のほとんどを使っていた。担当者は、待機が1台のマルチAZに変えたが、速さは変わらなかった。理由として正しいものはどれか。",
+      "choices": [
+        "待機は読み取りに答えず、読み取りはすべて主に向かうままだから",
+        "待機への写しが遅れていて、古い空席を返しているから",
+        "マルチAZは、読み取り用の写しを別に作ってから使うものだから",
+        "待機が動き出すのは、設定してから数日後だから"
+      ],
+      "answerIndex": 0,
+      "explanation": "待機が1台のマルチAZは、主が止まったときの備えです。待機はふだんの読み取りに使えないので、主の忙しさは変わりません。読み取りを分けるには、リードレプリカを作り、アプリの空席を見る問い合わせをそちらに向けます。待機への写しは同時に行われるので、遅れが理由ではありません。"
+    },
+    {
+      "id": "database-004",
+      "item": "relational",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "路線案内のアプリで、時刻表を読む問い合わせが、朝のいちばん混むときに毎秒1,500件来る。リードレプリカは1台で毎秒400件まで答えられるとする。主は書き込みだけに使い、読み取りはすべてリードレプリカに回す。混むときにも足りるようにするには、リードレプリカは最低何台要るか。",
+      "choices": [
+        "3台",
+        "5台",
+        "4台",
+        "2台"
+      ],
+      "answerIndex": 2,
+      "explanation": "$1500 \\div 400 = 3.75$ なので、切り上げて4台です。3台では毎秒1,200件までしか答えられず、300件分が足りません。4台なら1,600件まで答えられます。主は読み取りを受けないので、台数の計算には入れません。",
+      "check": {
+        "kind": "calc",
+        "expr": "ceil(1500 / 400)"
+      }
+    },
+    {
+      "id": "database-005",
+      "item": "relational",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "検査会社が、結果を Amazon RDS for PostgreSQL に入れている。望みは2つある。1つは、AZ が1つ止まったら、人が操作しなくても別の AZ で書き込みを続けられること。もう1つは、医師が過去の結果を見る大量の読み取りを、主から外すこと。結果の表示は数秒遅れてもよい。どの作りがよいか。",
+      "choices": [
+        "待機が1台のマルチAZにし、別にリードレプリカを作って、読み取りをそちらに向ける",
+        "待機が1台のマルチAZにし、読み取りは待機に向ける",
+        "別の AZ にリードレプリカを1台作り、読み取りを向ける。主が止まったときも、それに任せる",
+        "同じ AZ にリードレプリカを2台作り、読み取りと待機に1台ずつ使う"
+      ],
+      "answerIndex": 0,
+      "explanation": "自動で切りかわって書き込みを続けるのはマルチAZ、読み取りを引き受けるのはリードレプリカの役目です。2つは一緒に使えます。待機が1台の形では、待機に読み取りを向けられません。RDS for PostgreSQL のリードレプリカは、主が止まっても自動では主に代わらず、人が独立させる操作をします。"
+    },
+    {
+      "id": "database-006",
+      "item": "nosql",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "自転車の貸し出しサービスが、鍵の番号ごとに「いま、どこの駐輪場にあるか」を保存したい。読み書きはいつも鍵の番号で1台分ずつ行う。記録は消えては困り、サーバーの台数や大きさを選ぶ作業はしたくない。どれが合うか。",
+      "choices": [
+        "Amazon RDS",
+        "Amazon Neptune",
+        "Amazon ElastiCache の Memcached",
+        "Amazon DynamoDB"
+      ],
+      "answerIndex": 3,
+      "explanation": "鍵の番号をキーにして1件を引く使い方で、台数や大きさを選ばずに済むのは DynamoDB です。RDS は動かすインスタンスの大きさを選びます。Memcached は書いた記録を守り続ける仕組みを持たない一時置き場なので、消えて困る記録には合いません。Neptune はつながりをたどるためのものです。"
+    },
+    {
+      "id": "database-007",
+      "item": "nosql",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "チケット販売のサイトは、公演の一覧を Amazon RDS から毎回作っている。一覧は5分に1回しか変わらないのに、1分に何千回も読まれ、RDS が重い。注文のデータは RDS に置いたまま、一覧の読み取りを軽くしたい。何をするか。",
+      "choices": [
+        "RDS の手前に ElastiCache を置き、作った一覧を5分だけ残す",
+        "RDS の手前に DynamoDB Accelerator（DAX）を置く",
+        "公演どうしの関係を、Neptune に登録する",
+        "注文のデータを RDS から消し、キャッシュだけに置く"
+      ],
+      "answerIndex": 0,
+      "explanation": "同じ答えが何度も読まれ、少し古くてもよいので、キャッシュに向いています。DAX は DynamoDB 専用で、RDS の手前には置けません。注文のデータは RDS に残す条件なので、消して移すのは誤りです。"
+    },
+    {
+      "id": "database-008",
+      "item": "nosql",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "ある店の一覧は、1時間に60000回読まれる。手前のキャッシュで済む割合は90%だった。残しておく時間を延ばしたところ、98%になった。データベースに届く読み取りの回数は、前と比べてどうなったか。",
+      "choices": [
+        "8%だけ減った",
+        "半分になった",
+        "5分の1になった",
+        "10分の1になった"
+      ],
+      "answerIndex": 2,
+      "explanation": "データベースに届くのは、キャッシュで済まなかった分です。90%のときは10%の6000回、98%のときは2%の1200回なので、5分の1です。キャッシュで済む割合の差は8ポイントでも、データベースの仕事は大きく減ります。",
+      "check": {
+        "kind": "calc",
+        "expr": "round(60000 * (1 - 0.9)) / round(60000 * (1 - 0.98))",
+        "values": [
+          "1.08",
+          "2",
+          "5",
+          "10"
+        ]
+      }
+    },
+    {
+      "id": "database-009",
+      "item": "nosql",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "保険会社が、事故の届け出を調べている。別々の契約者が、同じ修理工場、同じ電話番号、同じ同乗者を通して、何段階も先でつながっていないかを、すばやくたどりたい。中心になるデータベースとして合うのはどれか。",
+      "choices": [
+        "Amazon DocumentDB",
+        "Amazon Neptune",
+        "Amazon DynamoDB",
+        "Amazon ElastiCache"
+      ],
+      "answerIndex": 1,
+      "explanation": "知りたいのは、人や電話番号を結ぶ線を何段階もたどった先です。点と線で持つグラフ型の Neptune が合います。DynamoDB はキーで1件を引く使い方、DocumentDB は書類の中身で探す使い方が得意で、どちらも線を何段階もたどるための型ではありません。"
+    },
+    {
+      "id": "database-010",
+      "item": "nosql",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "旅行の予約サイトが、3種類のデータの置き場所を、データの使い方に合わせて選んでいる。使い方は表のとおり。組み合わせとして合うものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "データ",
+              "使い方"
+            ],
+            [
+              "A 見ている途中の旅程",
+              "会員番号で、1人分を出し入れする"
+            ],
+            [
+              "B 宿の紹介",
+              "宿ごとに形が違う書類を、設備の項目で探す。いまは MongoDB 用のプログラム"
+            ],
+            [
+              "C 予約と支払い",
+              "何枚もの表をつなぎ、月末に集計する"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "A は DocumentDB、B は RDS、C は DynamoDB",
+        "A は RDS、B は DynamoDB、C は DocumentDB",
+        "A は DynamoDB、B は RDS、C は DocumentDB",
+        "A は DynamoDB、B は DocumentDB、C は RDS"
+      ],
+      "answerIndex": 3,
+      "explanation": "A は会員番号がキーなので DynamoDB、B は形の違う書類を中身で探し、MongoDB との互換性も生かせるので DocumentDB です。C は表の結合と集計が中心なので RDS が合います。DynamoDB は結合ができないので、C には向きません。"
+    }
+  ]
+}

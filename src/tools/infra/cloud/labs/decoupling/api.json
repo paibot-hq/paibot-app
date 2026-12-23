@@ -1,0 +1,223 @@
+{
+  "demos": {},
+  "drill": {
+    "kind": "cost",
+    "title": "予約サービスの API を組み直す",
+    "intro": "1か月に1億回（100百万回）呼ばれる API です。1回の処理は1GBの関数で0.2秒。入口、メモリ、長い処理の受け方を選び、条件を満たしながら費用を抑えます。値段は練習用です。",
+    "state": {
+      "factors": {
+        "calls": 100,
+        "miss": 1,
+        "seconds": 0.2
+      },
+      "lines": {
+        "entry": {
+          "label": "API の入口",
+          "qty": "calls",
+          "unit": "百万回",
+          "price": 1
+        },
+        "run": {
+          "label": "Lambda の関数",
+          "qty": "calls * miss * seconds",
+          "unit": "百万GB秒",
+          "price": 20
+        },
+        "cache": null,
+        "warm": null
+      },
+      "traits": {
+        "limit": {
+          "label": "提携先ごとの上限",
+          "value": "かけられない"
+        },
+        "fresh": {
+          "label": "空き状況の新しさ",
+          "value": "いつも最新"
+        },
+        "report": {
+          "label": "4分かかる成績表",
+          "value": "途中で切れて届かない"
+        },
+        "first": {
+          "label": "データベースへの同時の接続",
+          "value": "上限いっぱいまで増える"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "entry",
+        "label": "入口の形",
+        "options": [
+          {
+            "label": "HTTP API",
+            "set": {
+              "lines.entry.price": 1,
+              "traits.limit.value": "かけられない"
+            }
+          },
+          {
+            "label": "REST API",
+            "set": {
+              "lines.entry.price": 4,
+              "traits.limit.value": "かけられる"
+            }
+          },
+          {
+            "label": "REST API＋キャッシュ1分",
+            "set": {
+              "lines.entry.price": 4,
+              "traits.limit.value": "かけられる",
+              "factors.miss": 0.25,
+              "traits.fresh.value": "最大1分前",
+              "lines.cache": {
+                "label": "キャッシュ",
+                "qty": 730,
+                "unit": "時間",
+                "price": 0.1
+              }
+            }
+          },
+          {
+            "label": "REST API＋キャッシュ1時間",
+            "set": {
+              "lines.entry.price": 4,
+              "traits.limit.value": "かけられる",
+              "factors.miss": 0.05,
+              "traits.fresh.value": "最大1時間前",
+              "lines.cache": {
+                "label": "キャッシュ",
+                "qty": 730,
+                "unit": "時間",
+                "price": 0.1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "report",
+        "label": "4分かかる成績表の受け方",
+        "options": [
+          {
+            "label": "関数が終わるまで画面が待つ",
+            "set": {
+              "traits.report.value": "途中で切れて届かない"
+            }
+          },
+          {
+            "label": "関数のタイムアウトを10分にして待つ",
+            "set": {
+              "traits.report.value": "入口が先に切れて届かない"
+            }
+          },
+          {
+            "label": "受付番号を返し、キューで裏に回す",
+            "set": {
+              "traits.report.value": "あとで受け取れる"
+            }
+          }
+        ]
+      },
+      {
+        "id": "guard",
+        "label": "関数の同時実行数",
+        "options": [
+          {
+            "label": "何も決めない",
+            "set": {
+              "traits.first.value": "上限いっぱいまで増える"
+            }
+          },
+          {
+            "label": "50を予約する",
+            "set": {
+              "traits.first.value": "50まで"
+            }
+          },
+          {
+            "label": "50をプロビジョニングする",
+            "set": {
+              "traits.first.value": "50を超えて増える",
+              "lines.warm": {
+                "label": "用意しておく実行環境",
+                "qty": 730,
+                "unit": "時間",
+                "price": 0.5
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "提携先の1社が呼びすぎても、その会社だけを断れるようにしてください。空き状況は、いつも最新のままにします。",
+        "hint": "API キーと使用量プランがあるのは、どの形でしょうか。",
+        "answer": {
+          "entry": 1
+        },
+        "want": {
+          "traits": {
+            "limit": "かけられる",
+            "fresh": "いつも最新"
+          }
+        },
+        "done": "相手ごとの上限がかけられるようになりました。機能が多い分、入口の費用は増えています。"
+      },
+      {
+        "ask": "「空き状況は1分前のものでよい」と決まりました。それより古くはせずに、合計を600ドルまでに下げてください。提携先ごとの上限は残します。",
+        "hint": "入口で同じ答えを返せば、関数に届く回数が減ります。覚えておく時間に気をつけてください。",
+        "answer": {
+          "entry": 2
+        },
+        "want": {
+          "max": 600,
+          "traits": {
+            "limit": "かけられる",
+            "fresh": [
+              "いつも最新",
+              "最大1分前"
+            ]
+          }
+        },
+        "done": "関数に届くのは4回に1回だけになりました。キャッシュの料金を足しても、合計は下がっています。1時間にすればもっと安くなりますが、古すぎます。"
+      },
+      {
+        "ask": "4分かかる成績表が、いつも途中で切れます。受け取れるようにしてください。",
+        "hint": "入口が待つ時間は、30秒ほどです。待たせない受け方にします。",
+        "answer": {
+          "report": 2
+        },
+        "want": {
+          "traits": {
+            "limit": "かけられる",
+            "report": "あとで受け取れる"
+          }
+        },
+        "done": "すぐに受付番号が返り、できあがったら取りに行けます。画面を閉じても仕事は続きます。"
+      },
+      {
+        "ask": "裏のデータベースは、同時に50までしかつなげません。関数がそれを超えて動かないようにしてください。合計は600ドルまでのままです。",
+        "hint": "先に用意しておく設定と、取り分であり上限でもある設定があります。",
+        "answer": {
+          "guard": 1
+        },
+        "want": {
+          "max": 600,
+          "traits": {
+            "limit": "かけられる",
+            "fresh": [
+              "いつも最新",
+              "最大1分前"
+            ],
+            "report": "あとで受け取れる",
+            "first": "50まで"
+          }
+        },
+        "done": "予約された同時実行数は、上限としても働きます。50を超えた呼び出しは断られるので、呼ぶ側は少し待ってやり直します。"
+      }
+    ]
+  }
+}

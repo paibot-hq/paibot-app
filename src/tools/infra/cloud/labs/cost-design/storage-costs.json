@@ -1,0 +1,559 @@
+{
+  "demos": {
+    "payback": {
+      "kind": "cost",
+      "title": "移すと得？ 損？",
+      "intro": "S3 にある1,000GBを、標準のまま置くか、Glacier Deep Archive へ移すかを比べます。取り出しはしません。1件ごとに付く管理用のデータの分は省いています。",
+      "state": {
+        "money": "円",
+        "factors": {
+          "gb": 1000,
+          "months": 60,
+          "thousands": 200
+        },
+        "lines": {
+          "store": {
+            "label": "置く料金（全期間）",
+            "qty": "gb * months",
+            "unit": "GB月",
+            "price": 4
+          },
+          "move": null
+        },
+        "traits": {
+          "files": {
+            "label": "中身",
+            "value": "写真 20万件"
+          },
+          "keep": {
+            "label": "置く期間",
+            "value": "5年"
+          },
+          "cls": {
+            "label": "クラス",
+            "value": "標準"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "files",
+          "label": "中身（どちらも合計1,000GB）",
+          "options": [
+            {
+              "label": "写真 20万件",
+              "set": {
+                "factors.thousands": 200,
+                "traits.files.value": "写真 20万件"
+              }
+            },
+            {
+              "label": "細かい記録 500万件",
+              "set": {
+                "factors.thousands": 5000,
+                "traits.files.value": "細かい記録 500万件"
+              }
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "label": "あと何か月置くか",
+          "options": [
+            {
+              "label": "5年残す",
+              "set": {
+                "factors.months": 60,
+                "traits.keep.value": "5年"
+              }
+            },
+            {
+              "label": "6か月で消す",
+              "set": {
+                "factors.months": 6,
+                "traits.keep.value": "6か月"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cls",
+          "label": "ストレージクラス",
+          "options": [
+            {
+              "label": "標準のまま",
+              "set": {
+                "lines.store.price": 4,
+                "lines.move": null,
+                "traits.cls.value": "標準"
+              }
+            },
+            {
+              "label": "Deep Archive へ移す",
+              "set": {
+                "lines.store.price": 0.2,
+                "lines.move": {
+                  "label": "移す料金",
+                  "qty": "thousands",
+                  "unit": "千件",
+                  "price": 8
+                },
+                "traits.cls.value": "Deep Archive"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "写真20万件を5年残します。全期間の合計を14,000円以下にしてください。",
+          "hint": "標準のままだと24万円です。長く置くので、置く値段の差が効きます。",
+          "answer": {
+            "cls": 1
+          },
+          "want": {
+            "max": 14000,
+            "traits": {
+              "files": "写真 20万件",
+              "keep": "5年"
+            }
+          },
+          "done": "移す料金1,600円は、あっという間に取り戻せました。大きめのファイルを長く置くときの、いちばん分かりやすい得です。"
+        },
+        {
+          "ask": "こんどは、細かい記録500万件で、6か月で消す場合です。同じように Deep Archive へ移すとどうなるか、試してください。",
+          "hint": "中身と置く期間を切りかえて、移す料金の行を見ます。",
+          "answer": {
+            "files": 1,
+            "keep": 1,
+            "cls": 1
+          },
+          "want": {
+            "min": 41000,
+            "traits": {
+              "files": "細かい記録 500万件",
+              "keep": "6か月",
+              "cls": "Deep Archive"
+            }
+          },
+          "done": "移す料金だけで40,000円かかり、合計は41,200円になりました。浮く前に消してしまうからです。"
+        },
+        {
+          "ask": "中身と期間はそのままで、合計を25,000円以下に直してください。",
+          "hint": "移さない場合と比べます。",
+          "answer": {
+            "cls": 0
+          },
+          "want": {
+            "max": 25000,
+            "traits": {
+              "files": "細かい記録 500万件",
+              "keep": "6か月"
+            }
+          },
+          "done": "標準のままなら24,000円です。件数が多く早く消す物は、動かさないのがいちばん安い答えでした。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "点検会社の、しまう費用を見直す",
+    "intro": "月に142,000円かかっている5つの置き場所を、使い方の条件を守りながら見直します。値段は練習用で、EFS IA から読む分は小さいので省いています。",
+    "state": {
+      "money": "円",
+      "lines": {
+        "photo": {
+          "label": "終わった橋の写真（標準）",
+          "qty": 10000,
+          "unit": "GB",
+          "price": 4
+        },
+        "photoGet": null,
+        "disk": {
+          "label": "解析サーバーのディスク（gp2）",
+          "qty": 1000,
+          "unit": "GB",
+          "price": 20
+        },
+        "snap": {
+          "label": "スナップショット",
+          "qty": 3000,
+          "unit": "GB",
+          "price": 8
+        },
+        "snapOld": null,
+        "efs": {
+          "label": "共有フォルダー（標準）",
+          "qty": 1000,
+          "unit": "GB",
+          "price": 50
+        },
+        "efsIa": null,
+        "mpu": {
+          "label": "途中で切れたアップロード",
+          "qty": 2000,
+          "unit": "GB",
+          "price": 4
+        }
+      },
+      "traits": {
+        "photo": {
+          "label": "写真が開くまで",
+          "value": "すぐ"
+        },
+        "pcls": {
+          "label": "写真のクラス",
+          "value": "標準"
+        },
+        "disk": {
+          "label": "ディスク",
+          "value": "起動用・余り850GB"
+        },
+        "snap": {
+          "label": "戻せる時点",
+          "value": "3年前まで毎日"
+        },
+        "efs": {
+          "label": "解析のソフト",
+          "value": "そのまま動く"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "photo",
+        "label": "終わった橋の写真 10,000GB（月に100GB取り出す）",
+        "options": [
+          {
+            "label": "S3 標準",
+            "set": {
+              "lines.photo": {
+                "label": "終わった橋の写真（標準）",
+                "qty": 10000,
+                "unit": "GB",
+                "price": 4
+              },
+              "lines.photoGet": null,
+              "traits.photo.value": "すぐ",
+              "traits.pcls.value": "標準"
+            }
+          },
+          {
+            "label": "S3 標準-IA",
+            "set": {
+              "lines.photo": {
+                "label": "終わった橋の写真（標準-IA）",
+                "qty": 10000,
+                "unit": "GB",
+                "price": 2
+              },
+              "lines.photoGet": {
+                "label": "写真の取り出し",
+                "qty": 100,
+                "unit": "GB",
+                "price": 2
+              },
+              "traits.photo.value": "すぐ",
+              "traits.pcls.value": "標準-IA"
+            }
+          },
+          {
+            "label": "Glacier Instant",
+            "set": {
+              "lines.photo": {
+                "label": "終わった橋の写真（Glacier Instant）",
+                "qty": 10000,
+                "unit": "GB",
+                "price": 0.8
+              },
+              "lines.photoGet": {
+                "label": "写真の取り出し",
+                "qty": 100,
+                "unit": "GB",
+                "price": 5
+              },
+              "traits.photo.value": "すぐ",
+              "traits.pcls.value": "Glacier Instant"
+            }
+          },
+          {
+            "label": "Glacier Deep Archive",
+            "set": {
+              "lines.photo": {
+                "label": "終わった橋の写真（Deep Archive）",
+                "qty": 10000,
+                "unit": "GB",
+                "price": 0.2
+              },
+              "lines.photoGet": {
+                "label": "写真の取り出し",
+                "qty": 100,
+                "unit": "GB",
+                "price": 4
+              },
+              "traits.photo.value": "12時間以内",
+              "traits.pcls.value": "Glacier Deep Archive"
+            }
+          }
+        ]
+      },
+      {
+        "id": "disk",
+        "label": "解析サーバーの起動用ディスク（中身は150GB）",
+        "options": [
+          {
+            "label": "gp2 1,000GB",
+            "set": {
+              "lines.disk": {
+                "label": "解析サーバーのディスク（gp2）",
+                "qty": 1000,
+                "unit": "GB",
+                "price": 20
+              },
+              "traits.disk.value": "起動用・余り850GB"
+            }
+          },
+          {
+            "label": "gp3 1,000GB",
+            "set": {
+              "lines.disk": {
+                "label": "解析サーバーのディスク（gp3）",
+                "qty": 1000,
+                "unit": "GB",
+                "price": 16
+              },
+              "traits.disk.value": "起動用・余り850GB"
+            }
+          },
+          {
+            "label": "gp3 200GBに作り直す",
+            "set": {
+              "lines.disk": {
+                "label": "解析サーバーのディスク（gp3）",
+                "qty": 200,
+                "unit": "GB",
+                "price": 16
+              },
+              "traits.disk.value": "起動用・余り50GB"
+            }
+          },
+          {
+            "label": "st1 200GBに作り直す",
+            "set": {
+              "lines.disk": {
+                "label": "解析サーバーのディスク（st1）",
+                "qty": 200,
+                "unit": "GB",
+                "price": 9
+              },
+              "traits.disk.value": "起動できない"
+            }
+          }
+        ]
+      },
+      {
+        "id": "snap",
+        "label": "スナップショット（いまは毎日、3年分）",
+        "options": [
+          {
+            "label": "3年分を残す",
+            "set": {
+              "lines.snap": {
+                "label": "スナップショット",
+                "qty": 3000,
+                "unit": "GB",
+                "price": 8
+              },
+              "lines.snapOld": null,
+              "traits.snap.value": "3年前まで毎日"
+            }
+          },
+          {
+            "label": "全部をアーカイブへ（1つずつ丸ごとになる）",
+            "set": {
+              "lines.snap": {
+                "label": "アーカイブの控え 1,000個",
+                "qty": 150000,
+                "unit": "GB",
+                "price": 2
+              },
+              "lines.snapOld": null,
+              "traits.snap.value": "3年前まで毎日"
+            }
+          },
+          {
+            "label": "14日分だけ残す",
+            "set": {
+              "lines.snap": {
+                "label": "スナップショット 14日分",
+                "qty": 400,
+                "unit": "GB",
+                "price": 8
+              },
+              "lines.snapOld": null,
+              "traits.snap.value": "14日前まで"
+            }
+          },
+          {
+            "label": "14日分と、月末の分12個をアーカイブ",
+            "set": {
+              "lines.snap": {
+                "label": "スナップショット 14日分",
+                "qty": 400,
+                "unit": "GB",
+                "price": 8
+              },
+              "lines.snapOld": {
+                "label": "アーカイブの控え 12個",
+                "qty": 1800,
+                "unit": "GB",
+                "price": 2
+              },
+              "traits.snap.value": "14日前まで毎日、1年前まで月末"
+            }
+          }
+        ]
+      },
+      {
+        "id": "efs",
+        "label": "共有フォルダー 1,000GB（最近開いたのは100GB）",
+        "options": [
+          {
+            "label": "EFS 標準のまま",
+            "set": {
+              "lines.efs": {
+                "label": "共有フォルダー（標準）",
+                "qty": 1000,
+                "unit": "GB",
+                "price": 50
+              },
+              "lines.efsIa": null,
+              "traits.efs.value": "そのまま動く"
+            }
+          },
+          {
+            "label": "30日開かなければ EFS IA へ",
+            "set": {
+              "lines.efs": {
+                "label": "共有フォルダー（標準）",
+                "qty": 100,
+                "unit": "GB",
+                "price": 50
+              },
+              "lines.efsIa": {
+                "label": "共有フォルダー（IA）",
+                "qty": 900,
+                "unit": "GB",
+                "price": 4
+              },
+              "traits.efs.value": "そのまま動く"
+            }
+          },
+          {
+            "label": "全部を S3 標準へ移す",
+            "set": {
+              "lines.efs": {
+                "label": "S3 標準へ移した分",
+                "qty": 1000,
+                "unit": "GB",
+                "price": 4
+              },
+              "lines.efsIa": null,
+              "traits.efs.value": "作り直しが要る"
+            }
+          }
+        ]
+      },
+      {
+        "id": "mpu",
+        "label": "途中で切れたアップロード",
+        "options": [
+          {
+            "label": "そのまま",
+            "set": {
+              "lines.mpu": {
+                "label": "途中で切れたアップロード",
+                "qty": 2000,
+                "unit": "GB",
+                "price": 4
+              }
+            }
+          },
+          {
+            "label": "7日で中止する決まりを書く",
+            "set": {
+              "lines.mpu": null
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "写真は、お客さまと電話で話しながら開くことがあります。すぐ開けるまま、写真の費用をいちばん安くしてください。",
+        "hint": "「写真が開くまで」が「すぐ」のクラスの中で比べます。取り出しは月に100GBだけです。",
+        "answer": {
+          "photo": 2
+        },
+        "want": {
+          "max": 111000,
+          "traits": {
+            "photo": "すぐ",
+            "pcls": "Glacier Instant"
+          }
+        },
+        "done": "置く値段が大きく下がり、取り出しの500円を足しても月8,500円になりました。Deep Archive はもっと安くても、電話の途中では開けません。"
+      },
+      {
+        "ask": "解析サーバーは、月に1回止めて作業できます。起動用として使えるまま、ディスクの費用をいちばん安くしてください。",
+        "hint": "種類を変えるだけでなく、余っている大きさも減らせます。安い HDD の種類には、できないことがあります。",
+        "answer": {
+          "disk": 2
+        },
+        "want": {
+          "max": 94000,
+          "traits": {
+            "photo": "すぐ",
+            "disk": "起動用・余り50GB"
+          }
+        },
+        "done": "20,000円が3,200円になりました。小さくするには、作り直して中身を写す手間がかかります。"
+      },
+      {
+        "ask": "控えの決まりは「14日前までは毎日、1年前までは月末に戻せること」です。この決まりを満たす形で、いちばん安くしてください。",
+        "hint": "全部アーカイブへ移す案も試して、量の欄を見てください。",
+        "answer": {
+          "snap": 3
+        },
+        "want": {
+          "max": 77000,
+          "traits": {
+            "photo": "すぐ",
+            "disk": "起動用・余り50GB",
+            "snap": "14日前まで毎日、1年前まで月末"
+          }
+        },
+        "done": "毎日の分は標準に短く、長く残す分だけをアーカイブに置きました。全部をアーカイブへ移すと、丸ごとの控えが1,000個になり、30万円かかります。"
+      },
+      {
+        "ask": "残りの2つを片づけて、合計を27,500円以下にしてください。解析のソフトは直せません。",
+        "hint": "フォルダーとして開ける形は残します。一覧に見えない残りも忘れずに。",
+        "answer": {
+          "efs": 1,
+          "mpu": 1
+        },
+        "want": {
+          "max": 27100,
+          "traits": {
+            "photo": "すぐ",
+            "disk": "起動用・余り50GB",
+            "snap": "14日前まで毎日、1年前まで月末",
+            "efs": "そのまま動く"
+          }
+        },
+        "done": "142,000円が27,100円になりました。何かをあきらめたのではなく、条件に合う棚へ置き直しただけです。"
+      }
+    ]
+  }
+}

@@ -10231,6 +10231,448 @@
           }
         }
       }
+    },
+    "infraCloud": {
+      "title": "云计算题库",
+      "description": "以 AWS 为例，通过分类、切换设置并观察结果来学习云计算。从入门到兼顾安全、韧性、性能与成本的设计篇，每个项目都有课程、动手练习和四选一练习题。无需账户，也不产生费用。",
+      "exams": {
+        "c1": "云概念",
+        "c2": "安全",
+        "c3": "技术与服务",
+        "c4": "费用与支持",
+        "s1": "设计：安全",
+        "s2": "设计：韧性",
+        "s3": "设计：性能",
+        "s4": "设计：成本"
+      },
+      "problemsInJapanese": "课程、动手练习和题目均为日语。",
+      "examNote": "范围参考了 Amazon Web Services 公开的 AWS Certified Cloud Practitioner（CLF-C02）以及设计篇的 AWS Certified Solutions Architect - Associate（SAA-C03）认证考试指南（2026年12月阅读）。Amazon Web Services、AWS 及各服务名称是 Amazon.com, Inc. 或其关联公司的商标。本页面为非官方页面，与 Amazon 无关，也未获其认可。未使用真实考题或市售教材。服务名称与价格可能变化。",
+      "exam": {
+        "heading": "对应的考试",
+        "scope": {
+          "clf": "前{items}个项目对应该考试的范围。",
+          "saa": "“设计篇”的{items}个项目对应该考试的范围。"
+        },
+        "take": "参加测试：{count}题，{minutes}分钟",
+        "unofficial": "依据公开的考试指南编写的非官方教材。"
+      },
+      "units": {
+        "concepts": {
+          "title": "云的基础",
+          "items": {
+            "cloud": {
+              "title": "什么是云",
+              "topics": "按需租用、弹性、敏捷性、高可用性、云的六大优势、IaaS、PaaS、SaaS"
+            },
+            "economics": {
+              "title": "成本观念的变化",
+              "topics": "固定成本与可变成本、自建设备的成本、合理调整规模、自带许可（BYOL）、规模经济、自动化"
+            },
+            "well-architected": {
+              "title": "良好设计的六大支柱",
+              "topics": "卓越运营、安全性、可靠性、性能效率、成本优化、可持续性及其区别"
+            },
+            "migration": {
+              "title": "迁移到云",
+              "topics": "七种迁移策略、云采用框架（CAF）的六个视角、服务器迁移（MGN）、数据库迁移（DMS、SCT）"
+            }
+          }
+        },
+        "foundation": {
+          "title": "全球基础设施与使用入口",
+          "items": {
+            "regions": {
+              "title": "区域与可用区",
+              "topics": "区域、可用区与边缘站点的关系、用多个可用区提高可用性、使用多个区域的理由、如何选择区域"
+            },
+            "access": {
+              "title": "操作云的四种方法",
+              "topics": "管理控制台、CLI、SDK 与 API、基础设施即代码（CloudFormation）、云、混合与本地部署、AWS Outposts"
+            }
+          }
+        },
+        "compute": {
+          "title": "运行程序",
+          "items": {
+            "ec2": {
+              "title": "租用虚拟服务器（EC2）",
+              "topics": "实例与 AMI、实例类型的读法、通用型、计算优化型、内存优化型、存储优化型、加速计算型"
+            },
+            "scaling": {
+              "title": "随需求扩展与收缩",
+              "topics": "Auto Scaling 的最小、期望与最大容量、负载均衡器与健康检查、横向与纵向扩展、分布到多个可用区"
+            },
+            "containers": {
+              "title": "运行容器（ECS、EKS）",
+              "topics": "容器与虚拟服务器的区别、Amazon ECS 与 Amazon EKS、镜像存放（ECR）、AWS Fargate"
+            },
+            "serverless": {
+              "title": "无需关心服务器的运行方式",
+              "topics": "AWS Lambda 的触发与计费、适合与不适合的工作、Elastic Beanstalk、Lightsail、AWS Batch"
+            }
+          }
+        },
+        "storage": {
+          "title": "存储数据",
+          "items": {
+            "s3": {
+              "title": "存放文件（S3）",
+              "topics": "对象存储的概念、存储桶与键、持久性与可用性、版本控制、阻止公开访问、适用场景"
+            },
+            "storage-classes": {
+              "title": "按使用频率选择存储",
+              "topics": "S3 存储类、取回时间与费用、最短存储期限、生命周期规则、Intelligent-Tiering"
+            },
+            "disks": {
+              "title": "服务器磁盘与共享文件夹",
+              "topics": "块、文件与对象存储的区别、EBS 与快照、实例存储、EFS、FSx"
+            },
+            "backup": {
+              "title": "备份与连接本地存储",
+              "topics": "AWS Backup、恢复目标（RPO、RTO）、AWS Elastic Disaster Recovery、AWS Storage Gateway 的三种类型"
+            }
+          }
+        },
+        "network": {
+          "title": "连接",
+          "items": {
+            "vpc": {
+              "title": "专属网络（VPC）",
+              "topics": "VPC 与子网、路由表、互联网网关、公有与私有、NAT 网关"
+            },
+            "firewalls": {
+              "title": "两道守卫",
+              "topics": "安全组与网络 ACL、有状态与无状态、允许与拒绝、连接失败时的排查"
+            },
+            "delivery": {
+              "title": "就近快速分发",
+              "topics": "Amazon Route 53 的作用与路由策略、Amazon CloudFront 与边缘站点、与 AWS Global Accelerator 的区别"
+            },
+            "connections": {
+              "title": "连接办公室与其他 VPC",
+              "topics": "AWS Site-to-Site VPN 与 Client VPN、AWS Direct Connect、AWS Transit Gateway、AWS PrivateLink、Amazon API Gateway"
+            }
+          }
+        },
+        "database": {
+          "title": "数据库",
+          "items": {
+            "relational": {
+              "title": "关系数据库（RDS、Aurora）",
+              "topics": "自行安装还是托管、Amazon RDS 负责的工作、多可用区与只读副本的区别、Amazon Aurora、与 Amazon Redshift 的取舍"
+            },
+            "nosql": {
+              "title": "非关系数据库",
+              "topics": "按键查询的 DynamoDB、内存中的 ElastiCache、文档型 DocumentDB、图数据库 Neptune、按用途选择"
+            }
+          }
+        },
+        "security": {
+          "title": "安全",
+          "items": {
+            "responsibility": {
+              "title": "责任的分界",
+              "topics": "责任共担模型、AWS 与客户的责任、随服务变化的边界（EC2、RDS、Lambda、S3）、共同控制"
+            },
+            "iam": {
+              "title": "谁可以做什么（IAM）",
+              "topics": "用户、组、角色与策略、策略的读法、拒绝优先、最小权限、托管策略与自定义策略"
+            },
+            "root": {
+              "title": "保护根用户与密钥",
+              "topics": "只有根用户能做的事、多重身份验证（MFA）、访问密钥的管理、密码策略、机密的存放（Secrets Manager、Parameter Store）"
+            },
+            "sign-in": {
+              "title": "让员工与应用用户登录",
+              "topics": "AWS IAM Identity Center、联合身份、跨账户角色、Amazon Cognito、AWS Directory Service"
+            },
+            "encryption": {
+              "title": "加密与密钥",
+              "topics": "静态加密与传输加密、AWS KMS、AWS CloudHSM、AWS Certificate Manager、谁持有密钥"
+            },
+            "protection": {
+              "title": "在入口阻止攻击",
+              "topics": "AWS Shield 与 DDoS、AWS WAF、AWS Firewall Manager、Marketplace 的第三方产品、攻击与工具的对应"
+            },
+            "detection": {
+              "title": "发现危险迹象",
+              "topics": "Amazon GuardDuty、Amazon Inspector、Amazon Macie、Amazon Detective、AWS Security Hub 的分工"
+            },
+            "compliance": {
+              "title": "证明合规",
+              "topics": "AWS Artifact、因国家与行业而异的要求、记录与变更历史（AWS CloudTrail、AWS Config）、安全信息的查找"
+            }
+          }
+        },
+        "operations": {
+          "title": "监控、统筹与自动化",
+          "items": {
+            "monitoring": {
+              "title": "监控运行情况",
+              "topics": "Amazon CloudWatch 的指标、日志与告警、与 AWS CloudTrail 的区别、AWS X-Ray、AWS Health Dashboard"
+            },
+            "organizations": {
+              "title": "统一管理多个账户",
+              "topics": "AWS Organizations 与 SCP、AWS Control Tower、AWS Service Catalog、AWS License Manager、AWS RAM、Service Quotas"
+            },
+            "automation": {
+              "title": "不重复劳动",
+              "topics": "AWS CloudFormation、AWS Systems Manager、AWS CodeBuild 与 AWS CodePipeline、一次性与可重复的工作"
+            }
+          }
+        },
+        "services": {
+          "title": "组合服务",
+          "items": {
+            "messaging": {
+              "title": "传递任务",
+              "topics": "队列 Amazon SQS、通知 Amazon SNS、事件 Amazon EventBridge、流程 AWS Step Functions、松耦合"
+            },
+            "analytics": {
+              "title": "收集与分析数据",
+              "topics": "Amazon Athena、AWS Glue、Amazon Kinesis、Amazon Redshift、Amazon EMR、Amazon OpenSearch Service、可视化 AWS Quick Sight"
+            },
+            "ai": {
+              "title": "使用现成的 AI",
+              "topics": "文本、语音与图像 AI 服务（Comprehend、Translate、Transcribe、Polly、Lex、Rekognition、Textract）、Amazon SageMaker AI、Amazon Q"
+            },
+            "applications": {
+              "title": "办公工具、桌面与物联网",
+              "topics": "Amazon Connect、Amazon SES、Amazon WorkSpaces 系列、AWS Amplify、AWS IoT Core"
+            }
+          }
+        },
+        "billing": {
+          "title": "费用与支持",
+          "items": {
+            "purchasing": {
+              "title": "服务器的购买方式",
+              "topics": "按需、预留实例、Savings Plans、Spot、专用主机与专用实例、容量预留"
+            },
+            "charges": {
+              "title": "费用由什么构成",
+              "topics": "运行时间、存储量、流出数据、流入与流出、跨可用区与区域的流量、免费范围"
+            },
+            "cost-tools": {
+              "title": "及时发现超支",
+              "topics": "AWS Pricing Calculator、AWS Budgets、AWS Cost Explorer、成本分配标签、使用情况报告、合并账单"
+            },
+            "support": {
+              "title": "遇到问题时的求助渠道",
+              "topics": "支持计划的区别（Basic、Business Support+、Enterprise、Unified Operations）、响应时间、技术客户经理（TAM）、AWS Trusted Advisor、AWS Compute Optimizer"
+            },
+            "resources": {
+              "title": "查询、委托与举报",
+              "topics": "官方文档、AWS re:Post、知识中心、规范性指导、AWS Marketplace、合作伙伴与专家、举报滥用"
+            }
+          }
+        },
+        "secure-access": {
+          "title": "设计篇：权限设计",
+          "items": {
+            "cross-account": {
+              "title": "跨账户授权",
+              "topics": "IAM 角色与信任策略、AWS STS 临时凭证、切换角色、外部 ID、混淆代理问题"
+            },
+            "resource-policies": {
+              "title": "附加在资源上的策略",
+              "topics": "存储桶策略、条件键（来源、组织、加密、HTTPS）、阻止公开访问、接入点、资源策略与角色的取舍"
+            },
+            "guardrails": {
+              "title": "为多个账户设置护栏",
+              "topics": "拆分账户的理由、OU 与 SCP 的叠加、权限边界、AWS Control Tower 控制项、日志与审计账户"
+            },
+            "federation": {
+              "title": "使用现有目录登录",
+              "topics": "SAML 与 OIDC、IAM Identity Center 与企业目录、AWS Directory Service 的选择、Cognito 用户池与身份池、基于属性的访问控制"
+            }
+          }
+        },
+        "secure-workloads": {
+          "title": "设计篇：保护通信与应用",
+          "items": {
+            "segmentation": {
+              "title": "分层网络",
+              "topics": "Web、应用、数据三层、安全组相互引用、NAT 网关的布置、无需堡垒机的管理（Session Manager）、网络 ACL 的用处"
+            },
+            "endpoints": {
+              "title": "不经互联网使用服务",
+              "topics": "网关型与接口型 VPC 终端节点、通过 AWS PrivateLink 发布服务、终端节点策略、费用与可达范围"
+            },
+            "edge-protection": {
+              "title": "分层抵御外部攻击",
+              "topics": "AWS WAF 与 AWS Shield Advanced 的位置、隐藏 CloudFront 源站（OAC）、AWS Network Firewall、AWS Firewall Manager、按攻击类型选择"
+            },
+            "app-secrets": {
+              "title": "让应用不保存机密",
+              "topics": "Secrets Manager 自动轮换、与 Parameter Store 的取舍、数据库的 IAM 认证、为服务器、容器与 Lambda 授予角色"
+            }
+          }
+        },
+        "secure-data": {
+          "title": "设计篇：保护数据",
+          "items": {
+            "key-policies": {
+              "title": "密钥的保管与授权",
+              "topics": "密钥策略、三类 KMS 密钥、信封加密、密钥轮换、多区域密钥、S3 加密的选择（SSE-S3、SSE-KMS、SSE-C）"
+            },
+            "tls": {
+              "title": "传输加密与证书",
+              "topics": "ACM 证书的使用位置、自动续期条件、在负载均衡器终止或透传 TLS、CloudFront 证书所在区域、AWS Private CA、专线上的加密"
+            },
+            "retention": {
+              "title": "防止误删与过度保留",
+              "topics": "S3 版本控制与对象锁定、复制、生命周期删除、AWS Backup 文件库锁定、数据分类（Macie）与保存期限"
+            },
+            "audit": {
+              "title": "发现问题并自动修复",
+              "topics": "组织级 CloudTrail、AWS Config 规则与修复、用 EventBridge 响应 GuardDuty 发现、在 Security Hub 汇总、不同记录回答不同问题"
+            }
+          }
+        },
+        "decoupling": {
+          "title": "设计篇：松耦合",
+          "items": {
+            "queues": {
+              "title": "用队列削峰",
+              "topics": "标准队列与 FIFO 队列、可见性超时、死信队列、长轮询、按积压量扩展、重复处理也无碍的设计"
+            },
+            "events": {
+              "title": "用事件连接",
+              "topics": "SNS 与队列的扇出、EventBridge 规则、Step Functions 标准与 Express 工作流、Amazon MQ、Amazon AppFlow、队列与流的区别"
+            },
+            "api": {
+              "title": "构建 API 入口",
+              "topics": "API Gateway 的类型（REST、HTTP、WebSocket）、限流与配额、缓存、授权方式、Lambda 并发、长任务的接收"
+            },
+            "stateless": {
+              "title": "让服务器不保存状态",
+              "topics": "无状态与有状态、会话的存放、粘性会话的弱点、文件的存放、微服务与多层架构"
+            },
+            "containers-or-functions": {
+              "title": "容器还是函数",
+              "topics": "Lambda、Fargate 与 EC2 的选择、ECS 与 EKS、迁移现有应用、ECS Anywhere 与 EKS Anywhere、混用 Spot、按运行时间与形态判断"
+            }
+          }
+        },
+        "resilience": {
+          "title": "设计篇：提高韧性",
+          "items": {
+            "multi-az": {
+              "title": "一个可用区故障也够用",
+              "topics": "所需台数的确定、可用区数量与冗余、查找单点故障、Auto Scaling 最小容量、可用性计算"
+            },
+            "load-balancers": {
+              "title": "选择负载均衡器",
+              "topics": "ALB、NLB 与 GWLB 的区别、按路径与主机路由、健康检查、跨可用区负载均衡、需要固定 IP 时、注销延迟"
+            },
+            "dns-failover": {
+              "title": "用 DNS 切换",
+              "topics": "Route 53 路由策略、健康检查与故障转移、TTL 与切换时间、别名记录、按权重逐步切换"
+            },
+            "database-availability": {
+              "title": "让数据库不中断",
+              "topics": "多可用区与只读副本的不同目的、Aurora 的机制与全球数据库、DynamoDB 全局表、RDS Proxy、故障切换期间发生的事"
+            },
+            "disaster-recovery": {
+              "title": "灾难准备到什么程度",
+              "topics": "四种策略（备份与恢复、试点灯、热备、多站点）、按 RPO 与 RTO 选择、与成本的平衡、跨区域副本"
+            },
+            "operability": {
+              "title": "安全变更与发现故障",
+              "topics": "不可变基础设施、CloudFormation 偏差、服务配额与备用环境的额度、重试与退避、监控哪些指标、X-Ray、保护无法修改的旧应用"
+            }
+          }
+        },
+        "performance": {
+          "title": "设计篇：提升性能",
+          "items": {
+            "storage-performance": {
+              "title": "磁盘与文件的速度",
+              "topics": "IOPS 与吞吐量、EBS 类型（gp3、io2、st1、sc1）、实例存储、EFS 模式、FSx 类型、S3 并行读写"
+            },
+            "compute-performance": {
+              "title": "匹配计算能力",
+              "topics": "实例系列的选择、置放群组、四种扩展策略、Lambda 内存与时间、AWS Batch 与 Amazon EMR 的适用场景"
+            },
+            "database-choice": {
+              "title": "选择数据库",
+              "topics": "按读写方式选择、Aurora 与 RDS 引擎、Aurora Serverless、Redshift、DocumentDB、Neptune 与 Keyspaces、同构与异构迁移"
+            },
+            "dynamodb": {
+              "title": "设计 DynamoDB",
+              "topics": "分区键的选择与热点、容量单位的计算、按需与预置、全局二级索引、DAX、TTL 与流"
+            },
+            "caching": {
+              "title": "用缓存快速响应",
+              "topics": "缓存位置（CloudFront、API Gateway、ElastiCache、DAX）、惰性加载与直写、TTL 与陈旧、命中率计算、清除缓存"
+            },
+            "global-delivery": {
+              "title": "贴近全球用户",
+              "topics": "CloudFront 与 Global Accelerator 的选择、S3 Transfer Acceleration、边缘计算、按位置与延迟路由、受限内容（签名 URL 与 Cookie）"
+            }
+          }
+        },
+        "network-design": {
+          "title": "设计篇：网络设计",
+          "items": {
+            "address-plan": {
+              "title": "规划地址",
+              "topics": "VPC 的大小、子网中不可用的五个地址、按可用区与层分配、避免重叠、日后扩充、IPv6 与仅出口互联网网关"
+            },
+            "vpc-connectivity": {
+              "title": "连接多个 VPC",
+              "topics": "VPC 对等连接及其不可传递性、AWS Transit Gateway、与 PrivateLink 的取舍、共享子网（AWS RAM）、连接数量与费用"
+            },
+            "hybrid": {
+              "title": "连接企业与云",
+              "topics": "VPN 与 Direct Connect 的选择、以 VPN 作备份、Direct Connect 网关、冗余、Route 53 Resolver 域名解析、专线加密"
+            }
+          }
+        },
+        "data-pipelines": {
+          "title": "设计篇：数据管道",
+          "items": {
+            "streaming": {
+              "title": "接收流式数据",
+              "topics": "Kinesis Data Streams 分片计算、与 Amazon Data Firehose 的区别、Amazon MSK、Managed Service for Apache Flink、顺序与重读、Kinesis Video Streams"
+            },
+            "data-lake": {
+              "title": "构建并保护数据湖",
+              "topics": "以 S3 为中心的架构、AWS Glue 目录与转换、用列式格式（Parquet）与分区减少读取量、AWS Lake Formation 权限、AWS Quick Sight"
+            },
+            "transfer": {
+              "title": "搬运大量数据",
+              "topics": "传输时间计算、AWS DataSync、AWS Transfer Family、AWS Storage Gateway、实体搬运的现状、AWS DMS 持续复制、在线还是实体"
+            }
+          }
+        },
+        "cost-design": {
+          "title": "设计篇：控制成本",
+          "items": {
+            "storage-costs": {
+              "title": "降低存储费用",
+              "topics": "按访问方式选择存储类、生命周期规则的损益计算、检查 EBS（类型、闲置、快照）、EFS 低频访问、清理未完成的上传"
+            },
+            "compute-costs": {
+              "title": "降低计算费用",
+              "topics": "稳定、波动与可中断负载的分别采购、使用 Spot、Graviton、闲时停机、调整规格、Lambda、Fargate 与 EC2 的盈亏平衡点"
+            },
+            "database-costs": {
+              "title": "降低数据库费用",
+              "topics": "Aurora Serverless 与固定规格的比较、DynamoDB 按需与预置、只读副本还是缓存、备份保留期、闲置时间"
+            },
+            "network-costs": {
+              "title": "降低网络费用",
+              "topics": "NAT 网关费用与终端节点的节省、每个可用区一个还是共用、跨可用区与区域流量、通过 CloudFront 分发、专线的损益"
+            },
+            "cost-governance": {
+              "title": "发现并改善成本的机制",
+              "topics": "标签与 Cost Categories、AWS Budgets 操作、Cost Explorer 与使用情况报告、成本异常检测、Compute Optimizer 与 Trusted Advisor 的分工"
+            }
+          }
+        }
+      }
     }
   }
 }

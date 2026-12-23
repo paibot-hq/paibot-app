@@ -1,0 +1,424 @@
+{
+  "demos": {
+    "deputy": {
+      "kind": "policy",
+      "title": "だれの頼みで来たのかを確かめる",
+      "intro": "監視会社は、2社のお客の頼みで動きます。監視会社の側の許可は、もう付いています。自転車の会社の信頼ポリシーを切りかえます。",
+      "state": {
+        "people": {
+          "監視会社": {
+            "account": "監視会社"
+          }
+        },
+        "policies": {
+          "監視会社の側の許可": {
+            "to": "監視会社",
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "*"
+              }
+            ]
+          },
+          "見張り用ロールの信頼ポリシー": {
+            "to": "resource",
+            "principal": [
+              "監視会社"
+            ],
+            "resource": "arn:aws:iam::222233334444:role/watch",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::222233334444:role/watch"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "who": "監視会社",
+            "action": "sts:AssumeRole",
+            "resource": "arn:aws:iam::222233334444:role/watch",
+            "text": "監視会社が、自転車の会社の頼みでロールを引き受ける（番号 `cus-81f3`）",
+            "context": {
+              "sts:ExternalId": "cus-81f3"
+            },
+            "account": "自転車の会社"
+          },
+          {
+            "who": "監視会社",
+            "action": "sts:AssumeRole",
+            "resource": "arn:aws:iam::222233334444:role/watch",
+            "text": "監視会社が、悪いお客の頼みで同じロールを引き受ける（番号 `cus-4406`）",
+            "context": {
+              "sts:ExternalId": "cus-4406"
+            },
+            "account": "自転車の会社"
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "trust",
+          "label": "見張り用ロールの信頼ポリシー",
+          "options": [
+            {
+              "label": "だれも信頼しない",
+              "set": {
+                "policies.見張り用ロールの信頼ポリシー.on": false,
+                "policies.見張り用ロールの信頼ポリシー.statements.0.Condition": {}
+              }
+            },
+            {
+              "label": "監視会社を信頼する",
+              "set": {
+                "policies.見張り用ロールの信頼ポリシー.on": true,
+                "policies.見張り用ロールの信頼ポリシー.statements.0.Condition": {}
+              }
+            },
+            {
+              "label": "監視会社を信頼し、番号 `cus-81f3` を条件にする",
+              "set": {
+                "policies.見張り用ロールの信頼ポリシー.on": true,
+                "policies.見張り用ロールの信頼ポリシー.statements.0.Condition": {
+                  "StringEquals": {
+                    "sts:ExternalId": "cus-81f3"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "まず条件を付けずに信頼して、2つの頼みがどうなるかを見てください。",
+          "hint": "監視会社のアカウントを信頼するだけにします。",
+          "answer": {
+            "trust": 1
+          },
+          "want": {
+            "0": "allow",
+            "1": "allow"
+          },
+          "done": "悪いお客の頼みまで通りました。来たのは、どちらも同じ監視会社だからです。"
+        },
+        {
+          "ask": "自転車の会社の頼みだけが通るようにしてください。",
+          "hint": "どのお客の頼みかは、添えられた番号で分かります。",
+          "answer": {
+            "trust": 2
+          },
+          "want": {
+            "0": "allow",
+            "1": "none"
+          },
+          "done": "番号が違うので、悪いお客の頼みは通らなくなりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "本番のアカウントに、必要な人だけを入れる",
+    "intro": "開発用のアカウントに鈴木さんと新人の佐藤さん、外に監視会社がいます。本番のアカウントに置いた2つのロールと、開発用の側の許可を切りかえます。",
+    "state": {
+      "people": {
+        "鈴木": {
+          "groups": [
+            "開発"
+          ],
+          "account": "開発"
+        },
+        "佐藤": {
+          "groups": [
+            "開発"
+          ],
+          "account": "開発"
+        },
+        "監視会社": {
+          "account": "監視会社"
+        },
+        "調査ロール": {
+          "account": "本番"
+        }
+      },
+      "policies": {
+        "本番の調査ロールの信頼ポリシー": {
+          "to": "resource",
+          "principal": [
+            "鈴木",
+            "佐藤"
+          ],
+          "resource": "arn:aws:iam::222233334444:role/prod-read",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Resource": "arn:aws:iam::222233334444:role/prod-read"
+            }
+          ]
+        },
+        "開発用の側の許可": {
+          "to": "鈴木",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Resource": "arn:aws:iam::222233334444:role/prod-read"
+            }
+          ]
+        },
+        "調査ロールの許可ポリシー": {
+          "to": "調査ロール",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "arn:aws:s3:::prod-logs/*"
+            }
+          ]
+        },
+        "監視会社の側の許可": {
+          "to": "監視会社",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Resource": "*"
+            }
+          ]
+        },
+        "見張り用ロールの信頼ポリシー": {
+          "to": "resource",
+          "principal": [
+            "監視会社"
+          ],
+          "resource": "arn:aws:iam::222233334444:role/watch",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Resource": "arn:aws:iam::222233334444:role/watch"
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "鈴木",
+          "action": "sts:AssumeRole",
+          "resource": "arn:aws:iam::222233334444:role/prod-read",
+          "text": "鈴木さんが調査ロールを引き受ける",
+          "account": "本番"
+        },
+        {
+          "who": "佐藤",
+          "action": "sts:AssumeRole",
+          "resource": "arn:aws:iam::222233334444:role/prod-read",
+          "text": "佐藤さんが調査ロールを引き受ける",
+          "account": "本番"
+        },
+        {
+          "who": "調査ロール",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::prod-logs/0401.log",
+          "text": "調査ロールを引き受けた人が、本番の記録を読む"
+        },
+        {
+          "who": "調査ロール",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::prod-logs/0401.log",
+          "text": "調査ロールを引き受けた人が、本番の記録を消す"
+        },
+        {
+          "who": "監視会社",
+          "action": "sts:AssumeRole",
+          "resource": "arn:aws:iam::222233334444:role/watch",
+          "text": "監視会社が、この会社の頼みで見張り用ロールを引き受ける",
+          "context": {
+            "sts:ExternalId": "cus-81f3"
+          },
+          "account": "本番"
+        },
+        {
+          "who": "監視会社",
+          "action": "sts:AssumeRole",
+          "resource": "arn:aws:iam::222233334444:role/watch",
+          "text": "監視会社が、よその客の頼みで見張り用ロールを引き受ける",
+          "context": {
+            "sts:ExternalId": "cus-4406"
+          },
+          "account": "本番"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "trust",
+        "label": "本番の側：調査ロールが信頼する相手",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.本番の調査ロールの信頼ポリシー.on": false
+            }
+          },
+          {
+            "label": "開発用のアカウント全体",
+            "set": {
+              "policies.本番の調査ロールの信頼ポリシー.on": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "side",
+        "label": "開発用の側：調査ロールへの `sts:AssumeRole`",
+        "options": [
+          {
+            "label": "だれにも許さない",
+            "set": {
+              "policies.開発用の側の許可.on": false,
+              "policies.開発用の側の許可.to": "鈴木"
+            }
+          },
+          {
+            "label": "開発グループの全員に許す",
+            "set": {
+              "policies.開発用の側の許可.on": true,
+              "policies.開発用の側の許可.to": "開発"
+            }
+          },
+          {
+            "label": "鈴木さんだけに許す",
+            "set": {
+              "policies.開発用の側の許可.on": true,
+              "policies.開発用の側の許可.to": "鈴木"
+            }
+          }
+        ]
+      },
+      {
+        "id": "perm",
+        "label": "調査ロールの許可ポリシー",
+        "options": [
+          {
+            "label": "記録に何でもできる",
+            "set": {
+              "policies.調査ロールの許可ポリシー.statements.0.Action": "s3:*"
+            }
+          },
+          {
+            "label": "記録を読むだけ",
+            "set": {
+              "policies.調査ロールの許可ポリシー.statements.0.Action": "s3:GetObject"
+            }
+          }
+        ]
+      },
+      {
+        "id": "watch",
+        "label": "本番の側：見張り用ロールの信頼ポリシー",
+        "options": [
+          {
+            "label": "信頼しない",
+            "set": {
+              "policies.見張り用ロールの信頼ポリシー.on": false,
+              "policies.見張り用ロールの信頼ポリシー.statements.0.Condition": {}
+            }
+          },
+          {
+            "label": "監視会社を、条件なしで信頼する",
+            "set": {
+              "policies.見張り用ロールの信頼ポリシー.on": true,
+              "policies.見張り用ロールの信頼ポリシー.statements.0.Condition": {}
+            }
+          },
+          {
+            "label": "監視会社を、MFA を条件に信頼する",
+            "set": {
+              "policies.見張り用ロールの信頼ポリシー.on": true,
+              "policies.見張り用ロールの信頼ポリシー.statements.0.Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "true"
+                }
+              }
+            }
+          },
+          {
+            "label": "監視会社を、外部ID `cus-81f3` を条件に信頼する",
+            "set": {
+              "policies.見張り用ロールの信頼ポリシー.on": true,
+              "policies.見張り用ロールの信頼ポリシー.statements.0.Condition": {
+                "StringEquals": {
+                  "sts:ExternalId": "cus-81f3"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "鈴木さんだけが、本番の調査ロールを引き受けられるようにしてください。佐藤さんは通しません。",
+        "hint": "本番の側と、開発用の側の、2か所の許可が要ります。だれに行かせるかを決めるのは、開発用の側です。",
+        "answer": {
+          "trust": 1,
+          "side": 2
+        },
+        "want": {
+          "0": "allow",
+          "1": "none"
+        },
+        "done": "本番はアカウント全体を信頼していますが、開発用の側で許されたのは鈴木さんだけです。"
+      },
+      {
+        "ask": "いまのロールでは、記録を消すことまで通ります。読むことだけにしてください。",
+        "hint": "引き受けたあとに何ができるかは、信頼ポリシーではなく、ロールの許可ポリシーで決まります。",
+        "answer": {
+          "perm": 1
+        },
+        "want": {
+          "0": "allow",
+          "1": "none",
+          "2": "allow",
+          "3": "none"
+        },
+        "done": "だれが引き受けても、本番でできるのは読むことだけになりました。"
+      },
+      {
+        "ask": "監視会社のプログラムが、見張り用ロールを引き受けられるようにしてください。ただし、よその客の頼みでは通しません。監視会社は、この会社に `cus-81f3` を割り当てています。",
+        "hint": "まず条件なしで信頼してみて、だれの頼みまで通るかを見ます。プログラムは MFA の機器を使えません。",
+        "answer": {
+          "watch": 3
+        },
+        "want": {
+          "4": "allow",
+          "5": "none"
+        },
+        "done": "同じ監視会社からの引き受けでも、よその客の番号が添えられていると通らなくなりました。"
+      },
+      {
+        "ask": "監視会社との契約が終わりました。監視会社だけを、本番のアカウントの側から止めてください。鈴木さんの調査はそのまま続けます。",
+        "hint": "見張り用ロールの信頼を外します。相手から鍵を返してもらう必要はありません。",
+        "answer": {
+          "watch": 0
+        },
+        "want": {
+          "0": "allow",
+          "2": "allow",
+          "4": "none"
+        },
+        "done": "こちらの1か所を変えるだけで、新しく引き受けられなくなりました。アクセスキーを渡していたら、返してもらったかを心配するところです。"
+      }
+    ]
+  }
+}

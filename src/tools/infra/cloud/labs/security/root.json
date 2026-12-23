@@ -1,0 +1,305 @@
+{
+  "demos": {
+    "root-only": {
+      "kind": "sort",
+      "title": "ルートが要る仕事はどれ？",
+      "intro": "組織に入っていない、ルートユーザーのある AWS アカウントです。仕事ごとに、だれで入ればよいかを分けてください。",
+      "bins": [
+        "ルートだけ",
+        "管理者でよい"
+      ],
+      "cards": [
+        {
+          "text": "通販をやめるので、AWS アカウントを閉じる",
+          "bin": 0,
+          "why": "1つだけのアカウントを閉じるには、ルートユーザーで入ります。"
+        },
+        {
+          "text": "新しいアルバイトの IAMユーザーを作る",
+          "bin": 1,
+          "why": "権限のある管理者ができます。"
+        },
+        {
+          "text": "写真を置くバケットを1つ増やす",
+          "bin": 1,
+          "why": "ふだんの仕事です。ルートは要りません。"
+        },
+        {
+          "text": "ルートユーザーのメールアドレスを、新しいものに変える",
+          "bin": 0,
+          "why": "ルートユーザー自身の入口の変更です。"
+        },
+        {
+          "text": "ただ1人の管理者が自分の権限を全部外してしまったので、戻す",
+          "bin": 0,
+          "why": "直せる人がほかにいないので、ルートユーザーの出番です。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "喫茶店の入口を守る",
+    "intro": "店長の鈴木さん、注文の集計プログラム、ルートユーザーがいます。入り方の違う同じ操作が、通るか止まるかを見ながら整えます。いちばん下の行のルートユーザーは、人やプログラムに付けるポリシーをどう変えても止まらないことにも注目してください。",
+    "state": {
+      "people": {
+        "鈴木": {},
+        "集計プログラム": {},
+        "ルート": {
+          "root": true
+        }
+      },
+      "policies": {
+        "管理者のポリシー": {
+          "to": "鈴木",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "MFAがなければ拒否": {
+          "to": "鈴木",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Deny",
+              "Action": "s3:DeleteObject",
+              "Resource": "*",
+              "Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "false"
+                }
+              }
+            }
+          ]
+        },
+        "集計用のロール": {
+          "to": "集計プログラム",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::shop-books/*"
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "鈴木",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::shop-books/2025.csv",
+          "text": "鈴木さんが MFA で入り、古い帳簿を消す",
+          "context": {
+            "aws:MultiFactorAuthPresent": "true"
+          }
+        },
+        {
+          "who": "鈴木",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::shop-books/2025.csv",
+          "text": "鈴木さんが MFA なしで入り、古い帳簿を消す",
+          "context": {
+            "aws:MultiFactorAuthPresent": "false"
+          }
+        },
+        {
+          "who": "鈴木",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::shop-books/2025.csv",
+          "text": "鈴木さんのアクセスキーで、古い帳簿を消す"
+        },
+        {
+          "who": "鈴木",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::shop-books/2026.csv",
+          "text": "鈴木さんが MFA なしで入り、帳簿を読む",
+          "context": {
+            "aws:MultiFactorAuthPresent": "false"
+          }
+        },
+        {
+          "who": "集計プログラム",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::shop-books/2026.csv",
+          "text": "集計プログラムが帳簿を読む"
+        },
+        {
+          "who": "集計プログラム",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::shop-books/2026.csv",
+          "text": "集計プログラムが帳簿を消す"
+        },
+        {
+          "who": "ルート",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::shop-books/2026.csv",
+          "text": "ルートユーザーが帳簿を消す"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "admin",
+        "label": "鈴木さんに付ける権限",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.管理者のポリシー.on": false
+            }
+          },
+          {
+            "label": "管理者（何でも許す）",
+            "set": {
+              "policies.管理者のポリシー.on": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "mfa",
+        "label": "「MFA がなければ拒否」の条件",
+        "options": [
+          {
+            "label": "付けない",
+            "set": {
+              "policies.MFAがなければ拒否.on": false,
+              "policies.MFAがなければ拒否.statements.0.Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "false"
+                }
+              }
+            }
+          },
+          {
+            "label": "Bool で \"false\"",
+            "set": {
+              "policies.MFAがなければ拒否.on": true,
+              "policies.MFAがなければ拒否.statements.0.Condition": {
+                "Bool": {
+                  "aws:MultiFactorAuthPresent": "false"
+                }
+              }
+            }
+          },
+          {
+            "label": "BoolIfExists で \"false\"",
+            "set": {
+              "policies.MFAがなければ拒否.on": true,
+              "policies.MFAがなければ拒否.statements.0.Condition": {
+                "BoolIfExists": {
+                  "aws:MultiFactorAuthPresent": "false"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "what",
+        "label": "MFA がないときに拒む操作",
+        "options": [
+          {
+            "label": "消すことだけ",
+            "set": {
+              "policies.MFAがなければ拒否.statements.0.Action": "s3:DeleteObject"
+            }
+          },
+          {
+            "label": "S3 の全部",
+            "set": {
+              "policies.MFAがなければ拒否.statements.0.Action": "s3:*"
+            }
+          }
+        ]
+      },
+      {
+        "id": "program",
+        "label": "集計プログラムに付けるロール",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.集計用のロール.on": false,
+              "policies.集計用のロール.statements.0.Action": "s3:GetObject"
+            }
+          },
+          {
+            "label": "S3 の全部を許すロール",
+            "set": {
+              "policies.集計用のロール.on": true,
+              "policies.集計用のロール.statements.0.Action": "s3:*"
+            }
+          },
+          {
+            "label": "帳簿を読むだけのロール",
+            "set": {
+              "policies.集計用のロール.on": true,
+              "policies.集計用のロール.statements.0.Action": "s3:GetObject"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "ふだんの仕事をルートユーザーでしなくて済むように、鈴木さんが MFA で入って帳簿を消せるようにしてください。",
+        "hint": "鈴木さんには、まだ何も許していません。",
+        "answer": {
+          "admin": 1
+        },
+        "want": {
+          "0": "allow"
+        },
+        "done": "ルートをしまえるようになりました。ただし、MFA なしで入っても、アクセスキーでも消せてしまいます。"
+      },
+      {
+        "ask": "画面から MFA なしで入ったときは、帳簿を消せないようにしてください。MFA で入ったときは消せるまま、MFA なしで読むことも残します。",
+        "hint": "拒否の条件を付けます。拒むのは、消すことだけです。",
+        "answer": {
+          "mfa": 1,
+          "what": 0
+        },
+        "want": {
+          "0": "allow",
+          "1": "deny",
+          "3": "allow"
+        },
+        "done": "MFA のない画面からは消せなくなりました。次は、アクセスキーの行も見てみましょう。`Bool` を選んだときは、まだ通っています。"
+      },
+      {
+        "ask": "アクセスキーを使っても、帳簿を消せないようにしてください。",
+        "hint": "アクセスキーには、MFA の印そのものが付きません。印がないときもあてはまる書き方を選びます。",
+        "answer": {
+          "mfa": 2
+        },
+        "want": {
+          "0": "allow",
+          "1": "deny",
+          "2": "deny",
+          "3": "allow"
+        },
+        "done": "印がない操作にも拒否が効きました。消せるのは、MFA で入ったときだけです。"
+      },
+      {
+        "ask": "集計プログラムが、鍵を書かずに帳簿を読めるようにしてください。消すことは許しません。",
+        "hint": "プログラムには、仕事に要る分だけのロールを付けます。",
+        "answer": {
+          "program": 2
+        },
+        "want": {
+          "2": "deny",
+          "4": "allow",
+          "5": "none"
+        },
+        "done": "プログラムは仮の鍵で読めるようになりました。ルートユーザーの行だけは、最後まで通ったままです。だから MFA で守り、ふだんは使わないようにします。"
+      }
+    ]
+  }
+}

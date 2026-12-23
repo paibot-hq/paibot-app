@@ -1,0 +1,340 @@
+{
+  "demos": {
+    "memory": {
+      "kind": "cost",
+      "title": "メモリを変えると、料金と待ち時間はどうなる？",
+      "intro": "月に100万回呼ばれる、計算の多い関数です。メモリを増やすと、CPU の力も増えて早く終わります。値段は練習用です。",
+      "state": {
+        "lines": {
+          "run": {
+            "label": "動いた量",
+            "qty": 100,
+            "unit": "万GB秒",
+            "price": 0.2
+          },
+          "count": {
+            "label": "呼ばれた回数",
+            "qty": 1,
+            "unit": "百万回",
+            "price": 1
+          }
+        },
+        "traits": {
+          "mem": {
+            "label": "決めたメモリ",
+            "value": "1GB"
+          },
+          "wait": {
+            "label": "1回の時間",
+            "value": "1秒"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "mem",
+          "label": "メモリ（その下は1回の時間）",
+          "options": [
+            {
+              "label": "1GB・1秒",
+              "set": {
+                "lines.run.qty": 100,
+                "traits.mem.value": "1GB",
+                "traits.wait.value": "1秒"
+              }
+            },
+            {
+              "label": "0.5GB・2.4秒",
+              "set": {
+                "lines.run.qty": 120,
+                "traits.mem.value": "0.5GB",
+                "traits.wait.value": "2.4秒"
+              }
+            },
+            {
+              "label": "2GB・0.5秒",
+              "set": {
+                "lines.run.qty": 100,
+                "traits.mem.value": "2GB",
+                "traits.wait.value": "0.5秒"
+              }
+            },
+            {
+              "label": "4GB・0.4秒",
+              "set": {
+                "lines.run.qty": 160,
+                "traits.mem.value": "4GB",
+                "traits.wait.value": "0.4秒"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "節約のつもりで、メモリを半分の0.5GBにしてみてください。料金は下がるでしょうか。",
+          "hint": "メモリの選択肢を替えて、合計の行を見ます。",
+          "answer": {
+            "mem": 1
+          },
+          "want": {
+            "traits": {
+              "mem": "0.5GB"
+            }
+          },
+          "done": "かえって高くなりました。CPU の力も減って、時間が2倍より長くかかったためです。"
+        },
+        {
+          "ask": "はじめ（合計21ドル）と同じ料金のまま、待ち時間を半分にしてください。",
+          "hint": "時間が半分になるなら、メモリは何倍にできますか。",
+          "answer": {
+            "mem": 2
+          },
+          "want": {
+            "max": 21,
+            "traits": {
+              "wait": "0.5秒"
+            }
+          },
+          "done": "メモリが2倍、時間が半分なので、GB秒は変わりません。4GBまで増やすと、時間があまり縮まず、料金だけが増えます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "市の体育館の3つの仕事を、動かし方から選び直す",
+    "intro": "市内の体育館の予約を、まとめて受け付けることになりました。いまは、確認書を作る・毎晩3時間の集計・いつも混んでいる予約サイトの3つを、どれも1か月借りっぱなしのサーバーで動かしています。1か月は720時間とし、値段は練習用です。",
+    "state": {
+      "lines": {
+        "pdf": {
+          "label": "確認書: サーバー1台",
+          "qty": 720,
+          "unit": "時間",
+          "price": 0.1
+        },
+        "pdfCount": null,
+        "night": {
+          "label": "集計: サーバー1台",
+          "qty": 720,
+          "unit": "時間",
+          "price": 0.1
+        },
+        "site": {
+          "label": "サイト: サーバー3台",
+          "qty": 2160,
+          "unit": "時間",
+          "price": 0.1
+        },
+        "siteCount": null
+      },
+      "traits": {
+        "pdf": {
+          "label": "確認書",
+          "value": "いつでも作れる。1日のほとんどは待っているだけ"
+        },
+        "night": {
+          "label": "夜の集計",
+          "value": "終わる。昼は待っているだけ"
+        },
+        "site": {
+          "label": "サイトの組み立てと見守り",
+          "value": "自分でする"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "pdf",
+        "label": "確認書（月3万回、1回2秒、0.5GB）",
+        "options": [
+          {
+            "label": "サーバーを借りておく",
+            "set": {
+              "lines.pdf": {
+                "label": "確認書: サーバー1台",
+                "qty": 720,
+                "unit": "時間",
+                "price": 0.1
+              },
+              "lines.pdfCount": null,
+              "traits.pdf.value": "いつでも作れる。1日のほとんどは待っているだけ"
+            }
+          },
+          {
+            "label": "Lambda",
+            "set": {
+              "lines.pdf": {
+                "label": "確認書: 動いた量",
+                "qty": 3,
+                "unit": "万GB秒",
+                "price": 0.2
+              },
+              "lines.pdfCount": {
+                "label": "確認書: 回数",
+                "qty": 0.03,
+                "unit": "百万回",
+                "price": 1
+              },
+              "traits.pdf.value": "いつでも作れる。動いた分だけ払う"
+            }
+          }
+        ]
+      },
+      {
+        "id": "night",
+        "label": "夜の集計（毎晩3時間、分けられない）",
+        "options": [
+          {
+            "label": "サーバーを借りておく",
+            "set": {
+              "lines.night": {
+                "label": "集計: サーバー1台",
+                "qty": 720,
+                "unit": "時間",
+                "price": 0.1
+              },
+              "traits.night.value": "終わる。昼は待っているだけ"
+            }
+          },
+          {
+            "label": "Lambda（4GB）",
+            "set": {
+              "lines.night": {
+                "label": "集計: 動いた量",
+                "qty": 21.6,
+                "unit": "万GB秒",
+                "price": 0.2
+              },
+              "traits.night.value": "30分で打ち切られ、終わらない"
+            }
+          },
+          {
+            "label": "Batch",
+            "set": {
+              "lines.night": {
+                "label": "集計: 動いたサーバー",
+                "qty": 90,
+                "unit": "時間",
+                "price": 0.1
+              },
+              "traits.night.value": "終わる。動く間だけサーバーがある"
+            }
+          }
+        ]
+      },
+      {
+        "id": "site",
+        "label": "予約サイト（月1億回、1回0.2秒、1GB）",
+        "options": [
+          {
+            "label": "サーバー3台を自分で",
+            "set": {
+              "lines.site": {
+                "label": "サイト: サーバー3台",
+                "qty": 2160,
+                "unit": "時間",
+                "price": 0.1
+              },
+              "lines.siteCount": null,
+              "traits.site.value": "自分でする"
+            }
+          },
+          {
+            "label": "Elastic Beanstalk（3台）",
+            "set": {
+              "lines.site": {
+                "label": "サイト: サーバー3台",
+                "qty": 2160,
+                "unit": "時間",
+                "price": 0.1
+              },
+              "lines.siteCount": null,
+              "traits.site.value": "Elastic Beanstalk に任せる"
+            }
+          },
+          {
+            "label": "Lambda",
+            "set": {
+              "lines.site": {
+                "label": "サイト: 動いた量",
+                "qty": 2000,
+                "unit": "万GB秒",
+                "price": 0.2
+              },
+              "lines.siteCount": {
+                "label": "サイト: 回数",
+                "qty": 100,
+                "unit": "百万回",
+                "price": 1
+              },
+              "traits.site.value": "AWS に任せる"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "確認書を作る仕事を、動いた分だけ払う形に替えてください。",
+        "hint": "1回2秒で、出来事のたびに動く処理です。",
+        "answer": {
+          "pdf": 1
+        },
+        "want": {
+          "traits": {
+            "pdf": "いつでも作れる。動いた分だけ払う"
+          }
+        },
+        "done": "72ドルが0.63ドルになりました。1日のほとんどが、待っているだけの時間だったからです。"
+      },
+      {
+        "ask": "それなら夜の集計も Lambda に、と替えてみてください。どうなるでしょう。",
+        "hint": "金額だけでなく、金額の下の「夜の集計」の行も見ます。",
+        "answer": {
+          "night": 1
+        },
+        "want": {
+          "traits": {
+            "night": "30分で打ち切られ、終わらない"
+          }
+        },
+        "done": "金額は下がりましたが、仕事が終わりません。1回の時間の上限を超えています。"
+      },
+      {
+        "ask": "集計が最後まで終わり、使わない昼の料金はかからない形にしてください。",
+        "hint": "長い仕事を列に並べて、動く間だけサーバーを用意してくれるサービスがあります。",
+        "answer": {
+          "night": 2
+        },
+        "want": {
+          "max": 300,
+          "traits": {
+            "pdf": "いつでも作れる。動いた分だけ払う",
+            "night": "終わる。動く間だけサーバーがある"
+          }
+        },
+        "done": "毎晩3時間の30日分、90時間だけの料金で、最後まで終わります。"
+      },
+      {
+        "ask": "最後は予約サイトです。合計を230ドル以下に保ったまま、サーバーの組み立てと見守りを任せてください。",
+        "hint": "いつも混んでいるサイトです。Lambda にすると、合計はどうなりますか。",
+        "answer": {
+          "site": 1
+        },
+        "want": {
+          "max": 230,
+          "traits": {
+            "pdf": "いつでも作れる。動いた分だけ払う",
+            "night": "終わる。動く間だけサーバーがある",
+            "site": [
+              "Elastic Beanstalk に任せる",
+              "AWS に任せる"
+            ]
+          }
+        },
+        "done": "サーバー3台の料金のまま、組み立てと見守りを任せられました。この値段では、休みなく呼ばれるサイトを Lambda にすると、かえって高くなります。"
+      }
+    ]
+  }
+}

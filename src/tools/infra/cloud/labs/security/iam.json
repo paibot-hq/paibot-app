@@ -1,0 +1,353 @@
+{
+  "demos": {
+    "deny-wins": {
+      "kind": "policy",
+      "title": "広い許可に、拒否を重ねる",
+      "intro": "佐藤さんに付けるポリシーを切りかえて、2つの操作が通るかを見ます。",
+      "state": {
+        "people": {
+          "佐藤": {}
+        },
+        "policies": {
+          "S3なら何でも": {
+            "to": "佐藤",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:*",
+                "Resource": "*"
+              }
+            ]
+          },
+          "消すのは禁止": {
+            "to": "佐藤",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Deny",
+                "Action": "s3:DeleteObject",
+                "Resource": "*"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "who": "佐藤",
+            "action": "s3:GetObject",
+            "resource": "arn:aws:s3:::shop-photos/cup.jpg",
+            "text": "佐藤さんが写真を読む"
+          },
+          {
+            "who": "佐藤",
+            "action": "s3:DeleteObject",
+            "resource": "arn:aws:s3:::shop-photos/cup.jpg",
+            "text": "佐藤さんが写真を消す"
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "wide",
+          "label": "S3なら何でも（許可）",
+          "options": [
+            {
+              "label": "付けない",
+              "set": {
+                "policies.S3なら何でも.on": false
+              }
+            },
+            {
+              "label": "付ける",
+              "set": {
+                "policies.S3なら何でも.on": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "deny",
+          "label": "消すのは禁止（拒否）",
+          "options": [
+            {
+              "label": "付けない",
+              "set": {
+                "policies.消すのは禁止.on": false
+              }
+            },
+            {
+              "label": "付ける",
+              "set": {
+                "policies.消すのは禁止.on": true
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "佐藤さんが写真を読めるようにしてください。",
+          "hint": "いまは許可が1つもありません。許可するほうのポリシーを付けます。",
+          "answer": {
+            "wide": 1,
+            "deny": 0
+          },
+          "want": {
+            "0": "allow",
+            "1": "allow"
+          },
+          "done": "読めるようになりましたが、消すことまで通っています。広すぎる許可の困った所です。"
+        },
+        {
+          "ask": "いまの許可は外さずに、消すことだけを止めてください。",
+          "hint": "拒むと書いたポリシーを重ねます。",
+          "answer": {
+            "deny": 1
+          },
+          "want": {
+            "0": "allow",
+            "1": "deny"
+          },
+          "done": "許可が残っていても、拒否が勝ちました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "ネットショップの権限を整える",
+    "intro": "写真係の佐藤さん、店長の鈴木さん、写真を縮めるプログラムがいます。だれに何を付けるかを切りかえて、仕事に要ることだけが通るようにします。",
+    "state": {
+      "people": {
+        "佐藤": {
+          "groups": [
+            "写真係"
+          ]
+        },
+        "鈴木": {
+          "groups": [
+            "店長"
+          ]
+        },
+        "縮小プログラム": {}
+      },
+      "policies": {
+        "写真係のポリシー": {
+          "to": "写真係",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "店長のポリシー": {
+          "to": "店長",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "縮小用のロール": {
+          "to": "縮小プログラム",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject"
+              ],
+              "Resource": "arn:aws:s3:::shop-photos/*"
+            }
+          ]
+        },
+        "帳簿を消さない": {
+          "to": "resource",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Deny",
+              "Action": "s3:DeleteObject",
+              "Resource": "arn:aws:s3:::shop-books/*"
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "佐藤",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::shop-photos/cup.jpg",
+          "text": "佐藤さんが商品の写真を読む"
+        },
+        {
+          "who": "佐藤",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::shop-photos/cup.jpg",
+          "text": "佐藤さんが商品の写真を消す"
+        },
+        {
+          "who": "佐藤",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::shop-books/2026.csv",
+          "text": "佐藤さんが帳簿を読む"
+        },
+        {
+          "who": "縮小プログラム",
+          "action": "s3:PutObject",
+          "resource": "arn:aws:s3:::shop-photos/cup-small.jpg",
+          "text": "縮小プログラムが小さい写真を置く"
+        },
+        {
+          "who": "鈴木",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::shop-books/2026.csv",
+          "text": "店長の鈴木さんが帳簿を消す"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "action",
+        "label": "写真係に許す操作（`Action`）",
+        "options": [
+          {
+            "label": "S3の全部",
+            "set": {
+              "policies.写真係のポリシー.statements.0.Action": "s3:*"
+            }
+          },
+          {
+            "label": "読むだけ",
+            "set": {
+              "policies.写真係のポリシー.statements.0.Action": "s3:GetObject"
+            }
+          },
+          {
+            "label": "消すだけ",
+            "set": {
+              "policies.写真係のポリシー.statements.0.Action": "s3:DeleteObject"
+            }
+          }
+        ]
+      },
+      {
+        "id": "resource",
+        "label": "写真係に許す相手（`Resource`）",
+        "options": [
+          {
+            "label": "全部",
+            "set": {
+              "policies.写真係のポリシー.statements.0.Resource": "*"
+            }
+          },
+          {
+            "label": "写真の置き場所だけ",
+            "set": {
+              "policies.写真係のポリシー.statements.0.Resource": "arn:aws:s3:::shop-photos/*"
+            }
+          },
+          {
+            "label": "帳簿の置き場所だけ",
+            "set": {
+              "policies.写真係のポリシー.statements.0.Resource": "arn:aws:s3:::shop-books/*"
+            }
+          }
+        ]
+      },
+      {
+        "id": "role",
+        "label": "縮小プログラムに付けるロール",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.縮小用のロール.on": false
+            }
+          },
+          {
+            "label": "写真を読む・置くロール",
+            "set": {
+              "policies.縮小用のロール.on": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "books",
+        "label": "帳簿のバケットに付けるポリシー",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.帳簿を消さない.on": false
+            }
+          },
+          {
+            "label": "消すのは全員禁止",
+            "set": {
+              "policies.帳簿を消さない.on": true
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "佐藤さんは写真を読むだけの係です。写真を消せないようにしてください。読むことは残します。",
+        "hint": "許す操作を、仕事に要る1つに狭めます。",
+        "answer": {
+          "action": 1
+        },
+        "want": {
+          "0": "allow",
+          "1": "none"
+        },
+        "done": "消す操作は、どこにも許すと書かれていないので通らなくなりました。"
+      },
+      {
+        "ask": "佐藤さんは、まだ帳簿も読めてしまいます。写真だけを読めるようにしてください。",
+        "hint": "何をするかは狭めました。次は、どれに対してかを狭めます。",
+        "answer": {
+          "resource": 1
+        },
+        "want": {
+          "0": "allow",
+          "1": "none",
+          "2": "none"
+        },
+        "done": "操作と相手の両方を狭めて、最小権限になりました。"
+      },
+      {
+        "ask": "縮小プログラムが、小さい写真を置けるようにしてください。鍵をプログラムに書いてはいけません。",
+        "hint": "人ではなくプログラムに渡すときの、仮の鍵を受け取る仕組みを使います。",
+        "answer": {
+          "role": 1
+        },
+        "want": {
+          "2": "none",
+          "3": "allow"
+        },
+        "done": "ロールを引き受けて、一時的な認証の情報で置けるようになりました。"
+      },
+      {
+        "ask": "帳簿は、何でもできる店長でも消せないようにしてください。店長の許可はそのままにします。",
+        "hint": "物のほうに付けるポリシーでも、拒否はだれの許可よりも優先されます。",
+        "answer": {
+          "books": 1
+        },
+        "want": {
+          "3": "allow",
+          "4": "deny"
+        },
+        "done": "店長には全部の許可がありますが、バケットの側の拒否が勝ちました。"
+      }
+    ]
+  }
+}

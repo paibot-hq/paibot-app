@@ -1,0 +1,243 @@
+{
+  "demos": {
+    "filters": {
+      "kind": "sort",
+      "title": "どこを隠す？",
+      "intro": "乗車の記録の表があります。1行が1回の乗車で、会社・路線・金額・会員番号などの列があります。",
+      "bins": [
+        "列を隠す",
+        "行をしぼる",
+        "表ごと見せない"
+      ],
+      "cards": [
+        {
+          "text": "経理は4社全部の売上を見るが、会員番号は見てはいけない",
+          "bin": 0,
+          "why": "どの行も必要で、会員番号の列だけが余分です。"
+        },
+        {
+          "text": "南バスの担当者は、南バスの乗車だけを、すべての列で見る",
+          "bin": 1,
+          "why": "会社の列が「南バス」の行だけを許します。"
+        },
+        {
+          "text": "車両を直す係は、部品の表だけを使う。乗車の記録は、仕事に1つも要らない",
+          "bin": 2,
+          "why": "要らない物は、表への許可そのものを渡しません。"
+        },
+        {
+          "text": "路線を考える係は、全部の乗車を見る。運転手の名前だけは伏せる",
+          "bin": 0,
+          "why": "伏せるのは1つの列です。行はしぼりません。"
+        },
+        {
+          "text": "市の職員は、市の補助がある路線の乗車だけを見る",
+          "bin": 1,
+          "why": "路線の値で、見せる行を決めます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "バス会社のデータレイクを安くする",
+    "intro": "CSV が1日10GB、360日分あります。よくある質問は「4社をまとめて、先週の路線ごとの売上」です。値段は練習用です。",
+    "state": {
+      "money": "円",
+      "factors": {
+        "days": 360,
+        "gb": 10,
+        "cols": 1,
+        "asks": 30
+      },
+      "lines": {
+        "scan": {
+          "label": "Athena が読む量",
+          "qty": "days * gb * cols * asks",
+          "unit": "GB",
+          "price": 1
+        },
+        "job": {
+          "label": "Glue の変換（毎晩）",
+          "qty": 0,
+          "unit": "回",
+          "price": 20
+        },
+        "store": {
+          "label": "S3 に置く量",
+          "qty": 3600,
+          "unit": "GB",
+          "price": 2
+        }
+      },
+      "traits": {
+        "part": {
+          "label": "先週を聞くと読む範囲",
+          "value": "360日分"
+        },
+        "asks": {
+          "label": "質問の数",
+          "value": "月30回"
+        },
+        "form": {
+          "label": "読むファイル",
+          "value": "元の CSV"
+        },
+        "who": {
+          "label": "会員番号の列",
+          "value": "聞く人全員に見える"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "part",
+        "label": "置き場所の分け方",
+        "options": [
+          {
+            "label": "1か所に全部",
+            "set": {
+              "factors.days": 360,
+              "traits.part.value": "360日分"
+            }
+          },
+          {
+            "label": "会社ごと",
+            "set": {
+              "factors.days": 360,
+              "traits.part.value": "360日分（4社とも読む）"
+            }
+          },
+          {
+            "label": "日付ごと",
+            "set": {
+              "factors.days": 7,
+              "traits.part.value": "7日分"
+            }
+          }
+        ]
+      },
+      {
+        "id": "form",
+        "label": "読むファイルの形",
+        "options": [
+          {
+            "label": "元の CSV",
+            "set": {
+              "factors.gb": 10,
+              "factors.cols": 1,
+              "lines.job.qty": 0,
+              "lines.store.qty": 3600,
+              "traits.form.value": "元の CSV"
+            }
+          },
+          {
+            "label": "gzip で縮めた CSV も作る",
+            "set": {
+              "factors.gb": 2.5,
+              "factors.cols": 1,
+              "lines.job.qty": 30,
+              "lines.store.qty": 4500,
+              "traits.form.value": "縮めた CSV"
+            }
+          },
+          {
+            "label": "Parquet も作る（要る列は大きさの2割）",
+            "set": {
+              "factors.gb": 2.5,
+              "factors.cols": 0.2,
+              "lines.job.qty": 30,
+              "lines.store.qty": 4500,
+              "traits.form.value": "Parquet"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asks",
+        "label": "質問の数",
+        "options": [
+          {
+            "label": "担当者だけ（月30回）",
+            "set": {
+              "factors.asks": 30,
+              "traits.asks.value": "月30回"
+            }
+          },
+          {
+            "label": "全営業所の画面（月3,000回）",
+            "set": {
+              "factors.asks": 3000,
+              "traits.asks.value": "月3,000回"
+            }
+          }
+        ]
+      },
+      {
+        "id": "who",
+        "label": "見せ分け",
+        "options": [
+          {
+            "label": "全員に全部の列",
+            "set": {
+              "traits.who.value": "聞く人全員に見える"
+            }
+          },
+          {
+            "label": "Lake Formation で列を隠す",
+            "set": {
+              "traits.who.value": "許した人だけに見える"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "読むファイルは元の CSV のままで、合計をひと月10,000円以内にしてください。",
+        "hint": "質問は、いつも4社まとめて1週間分です。どう分けると、読まなくてよい所ができるでしょう。",
+        "answer": {
+          "part": 2
+        },
+        "want": {
+          "max": 10000,
+          "traits": {
+            "form": "元の CSV",
+            "asks": "月30回"
+          }
+        },
+        "done": "7日分だけを読むようになり、108,000GBが2,100GBに減りました。会社ごとに分けても、4社とも読むので減りません。"
+      },
+      {
+        "ask": "全営業所の画面で使うことになり、質問が月3,000回に増えます。その数に切りかえ、合計を25,000円以内に収めてください。",
+        "hint": "縮めるだけでは足りません。30列のうち、要るのは少しだけです。",
+        "answer": {
+          "asks": 1,
+          "form": 2
+        },
+        "want": {
+          "max": 25000,
+          "traits": {
+            "asks": "月3,000回"
+          }
+        },
+        "done": "必要な列だけを読んで、質問の料金が210,000円から10,500円になりました。変換と置き場所に増えた2,400円は、質問が多いのですぐに取り返せます。"
+      },
+      {
+        "ask": "会員番号の列は、許した人だけに見えるようにしてください。ファイルの写しは増やしません。",
+        "hint": "ファイルではなく、目録の表に対して許します。",
+        "answer": {
+          "who": 1
+        },
+        "want": {
+          "max": 25000,
+          "traits": {
+            "asks": "月3,000回",
+            "who": "許した人だけに見える"
+          }
+        },
+        "done": "写しを作らず、置く量もそのままで、見せる列を人ごとに分けられました。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,521 @@
+{
+  "demos": {
+    "commit": {
+      "kind": "cost",
+      "title": "何台分を約束する？",
+      "intro": "いつも4台、混む12時間だけ10台が動きます。1か月720時間のうち、約束した台数を超えた分は、その下の借り方で払います。",
+      "state": {
+        "money": "円",
+        "lines": {
+          "sp": null,
+          "rest": {
+            "label": "約束していない分",
+            "qty": 5040,
+            "unit": "台時",
+            "price": 20
+          }
+        },
+        "traits": {
+          "n": {
+            "label": "約束",
+            "value": "なし"
+          },
+          "stop": {
+            "label": "波の分",
+            "value": "止められない"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "sp",
+          "label": "約束する台数",
+          "options": [
+            {
+              "label": "なし",
+              "set": {
+                "lines.sp": null,
+                "lines.rest.qty": 5040,
+                "traits.n.value": "なし"
+              }
+            },
+            {
+              "label": "4台分",
+              "set": {
+                "lines.sp": {
+                  "label": "約束した分（使わなくても払う）",
+                  "qty": 2880,
+                  "unit": "台時",
+                  "price": 12
+                },
+                "lines.rest.qty": 2160,
+                "traits.n.value": "4台"
+              }
+            },
+            {
+              "label": "7台分",
+              "set": {
+                "lines.sp": {
+                  "label": "約束した分（使わなくても払う）",
+                  "qty": 5040,
+                  "unit": "台時",
+                  "price": 12
+                },
+                "lines.rest.qty": 1080,
+                "traits.n.value": "7台"
+              }
+            },
+            {
+              "label": "10台分",
+              "set": {
+                "lines.sp": {
+                  "label": "約束した分（使わなくても払う）",
+                  "qty": 7200,
+                  "unit": "台時",
+                  "price": 12
+                },
+                "lines.rest.qty": 0,
+                "traits.n.value": "10台"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "label": "約束していない分の借り方",
+          "options": [
+            {
+              "label": "オンデマンド",
+              "set": {
+                "lines.rest.price": 20,
+                "traits.stop.value": "止められない"
+              }
+            },
+            {
+              "label": "スポット",
+              "set": {
+                "lines.rest.price": 6,
+                "traits.stop.value": "止められることがある"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "途中で止められない借り方のまま、合計をいちばん安くしてください。",
+          "hint": "約束する台数を1つずつ試します。多く約束するほど安い、とは限りません。",
+          "answer": {
+            "sp": 1,
+            "rest": 0
+          },
+          "want": {
+            "max": 78000,
+            "traits": {
+              "stop": "止められない"
+            }
+          },
+          "done": "いつも動く4台だけを約束した77,760円が、いちばん安くなりました。7台分では、混まない12時間の3台分がむだになります。"
+        },
+        {
+          "ask": "波の6台は、ときどき減っても残りで受けられる作りに直しました。いつもの4台は止められないようにしたまま、合計を50,000円以下にしてください。",
+          "hint": "約束の台数は、いつも動く分のまま。波の分の借り方を変えます。",
+          "answer": {
+            "sp": 1,
+            "rest": 1
+          },
+          "want": {
+            "max": 50000,
+            "traits": {
+              "n": "4台",
+              "stop": "止められることがある"
+            }
+          },
+          "done": "47,520円になりました。安くなった理由は、値段だけでなく「減っても困らない作り」に直したことです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "模擬テストの会社の、動かす費用を見直す",
+    "intro": "1か月720時間、合わせて211,200円です。5つの仕事の動かし方を、条件を守りながら見直します。値段は練習用です。",
+    "state": {
+      "money": "円",
+      "factors": {
+        "size": 1
+      },
+      "lines": {
+        "base": {
+          "label": "受験サイト いつもの4台",
+          "qty": 2880,
+          "unit": "台時",
+          "price": "size * 20"
+        },
+        "wave": {
+          "label": "受験サイト 混む時の6台",
+          "qty": 2160,
+          "unit": "台時",
+          "price": "size * 20"
+        },
+        "waveSpot": null,
+        "batch": {
+          "label": "夜の採点 20台×60時間",
+          "qty": 1200,
+          "unit": "台時",
+          "price": 20
+        },
+        "dev": {
+          "label": "開発の5台",
+          "qty": 3600,
+          "unit": "台時",
+          "price": 20
+        },
+        "pdf": {
+          "label": "受験票の PDF 用の1台",
+          "qty": 720,
+          "unit": "台時",
+          "price": 20
+        }
+      },
+      "traits": {
+        "size": {
+          "label": "サイトの1台",
+          "value": "いまの大きさ"
+        },
+        "base": {
+          "label": "いつもの4台",
+          "value": "止まらない・約束なし"
+        },
+        "wave": {
+          "label": "混む時の6台",
+          "value": "6台とも必ずいる"
+        },
+        "batch": {
+          "label": "夜の採点",
+          "value": "止まらない"
+        },
+        "dev": {
+          "label": "開発",
+          "value": "一日じゅう使える"
+        },
+        "pdf": {
+          "label": "受験票",
+          "value": "いつでも作れる"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "size",
+        "label": "サイトの1台の大きさ（最大で CPU 20%・メモリ30%）",
+        "options": [
+          {
+            "label": "いまのまま",
+            "set": {
+              "factors.size": 1,
+              "traits.size.value": "いまの大きさ"
+            }
+          },
+          {
+            "label": "半分の大きさ",
+            "set": {
+              "factors.size": 0.5,
+              "traits.size.value": "半分"
+            }
+          },
+          {
+            "label": "半分の大きさの Graviton",
+            "set": {
+              "factors.size": 0.4,
+              "traits.size.value": "半分・Graviton"
+            }
+          }
+        ]
+      },
+      {
+        "id": "base",
+        "label": "いつもの4台",
+        "options": [
+          {
+            "label": "オンデマンド",
+            "set": {
+              "lines.base.price": "size * 20",
+              "traits.base.value": "止まらない・約束なし"
+            }
+          },
+          {
+            "label": "1年の約束",
+            "set": {
+              "lines.base.price": "size * 12",
+              "traits.base.value": "止まらない・約束あり"
+            }
+          },
+          {
+            "label": "スポット",
+            "set": {
+              "lines.base.price": "size * 6",
+              "traits.base.value": "止められることがある"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wave",
+        "label": "混む12時間に足す6台",
+        "options": [
+          {
+            "label": "オンデマンド",
+            "set": {
+              "lines.wave": {
+                "label": "受験サイト 混む時の6台",
+                "qty": 2160,
+                "unit": "台時",
+                "price": "size * 20"
+              },
+              "lines.waveSpot": null,
+              "traits.wave.value": "6台とも必ずいる"
+            }
+          },
+          {
+            "label": "6台とも1年の約束",
+            "set": {
+              "lines.wave": {
+                "label": "受験サイト 6台（休みの分も）",
+                "qty": 4320,
+                "unit": "台時",
+                "price": "size * 12"
+              },
+              "lines.waveSpot": null,
+              "traits.wave.value": "6台とも必ずいる"
+            }
+          },
+          {
+            "label": "半分をスポット",
+            "set": {
+              "lines.wave": {
+                "label": "混む時の3台（オンデマンド）",
+                "qty": 1080,
+                "unit": "台時",
+                "price": "size * 20"
+              },
+              "lines.waveSpot": {
+                "label": "混む時の3台（スポット）",
+                "qty": 1080,
+                "unit": "台時",
+                "price": "size * 6"
+              },
+              "traits.wave.value": "3台は必ずいる"
+            }
+          },
+          {
+            "label": "全部をスポット",
+            "set": {
+              "lines.wave": null,
+              "lines.waveSpot": {
+                "label": "混む時の6台（スポット）",
+                "qty": 2160,
+                "unit": "台時",
+                "price": "size * 6"
+              },
+              "traits.wave.value": "0台になることもある"
+            }
+          }
+        ]
+      },
+      {
+        "id": "batch",
+        "label": "夜の採点（止まっても続きから）",
+        "options": [
+          {
+            "label": "オンデマンド",
+            "set": {
+              "lines.batch": {
+                "label": "夜の採点 20台×60時間",
+                "qty": 1200,
+                "unit": "台時",
+                "price": 20
+              },
+              "traits.batch.value": "止まらない"
+            }
+          },
+          {
+            "label": "1年の約束",
+            "set": {
+              "lines.batch": {
+                "label": "夜の採点 20台（休みの分も）",
+                "qty": 14400,
+                "unit": "台時",
+                "price": 12
+              },
+              "traits.batch.value": "止まらない"
+            }
+          },
+          {
+            "label": "スポット",
+            "set": {
+              "lines.batch": {
+                "label": "夜の採点 20台×60時間",
+                "qty": 1200,
+                "unit": "台時",
+                "price": 6
+              },
+              "traits.batch.value": "止まったら続きから"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dev",
+        "label": "開発の5台（使うのは平日の昼、月200時間）",
+        "options": [
+          {
+            "label": "一日じゅう動かす",
+            "set": {
+              "lines.dev": {
+                "label": "開発の5台",
+                "qty": 3600,
+                "unit": "台時",
+                "price": 20
+              },
+              "traits.dev.value": "一日じゅう使える"
+            }
+          },
+          {
+            "label": "1年の約束",
+            "set": {
+              "lines.dev": {
+                "label": "開発の5台（約束）",
+                "qty": 3600,
+                "unit": "台時",
+                "price": 12
+              },
+              "traits.dev.value": "一日じゅう使える"
+            }
+          },
+          {
+            "label": "平日の昼だけ動かす",
+            "set": {
+              "lines.dev": {
+                "label": "開発の5台",
+                "qty": 1000,
+                "unit": "台時",
+                "price": 20
+              },
+              "traits.dev.value": "平日の昼に使える"
+            }
+          }
+        ]
+      },
+      {
+        "id": "pdf",
+        "label": "受験票の PDF（月20万回、1回1GB×2秒）",
+        "options": [
+          {
+            "label": "1台を借り続ける",
+            "set": {
+              "lines.pdf": {
+                "label": "受験票の PDF 用の1台",
+                "qty": 720,
+                "unit": "台時",
+                "price": 20
+              }
+            }
+          },
+          {
+            "label": "小さなコンテナ1つを Fargate で動かし続ける",
+            "set": {
+              "lines.pdf": {
+                "label": "受験票の PDF（Fargate）",
+                "qty": 720,
+                "unit": "時間",
+                "price": 5
+              }
+            }
+          },
+          {
+            "label": "Lambda",
+            "set": {
+              "lines.pdf": {
+                "label": "受験票の PDF（Lambda）",
+                "qty": 400000,
+                "unit": "GB秒",
+                "price": 0.0025
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "約束をする前に、サイトの1台の大きさを合わせます。ソフトは Arm でも動くと確かめました。いちばん安い1台にしてください。",
+        "hint": "半分の大きさにしても、最大で CPU 40%・メモリ60%です。CPU の方式も選べます。",
+        "answer": {
+          "size": 2
+        },
+        "want": {
+          "max": 151000,
+          "traits": {
+            "size": "半分・Graviton"
+          }
+        },
+        "done": "サイトの10台の1時間が、どれも安くなりました。先に大きさを決めたので、このあとの約束も小さくて済みます。"
+      },
+      {
+        "ask": "いつもの4台は止められると困ります。混む時の6台は、最低3台が必ずいれば足ります。この条件で、サイトの費用をいちばん安くしてください。",
+        "hint": "いつも動く分と、波の分を別々に考えます。波の分まで約束すると、休みの分も払います。",
+        "answer": {
+          "base": 1,
+          "wave": 2
+        },
+        "want": {
+          "max": 136000,
+          "traits": {
+            "size": "半分・Graviton",
+            "base": "止まらない・約束あり",
+            "wave": "3台は必ずいる"
+          }
+        },
+        "done": "約束は4台分だけ、波は半分をスポットにしました。スポットが全部止められても、7台が残ります。"
+      },
+      {
+        "ask": "夜の採点と、開発の5台を見直して、合計を67,000円以下にしてください。開発の人が使うのは平日の昼だけです。",
+        "hint": "採点は止まっても続きから。開発は、安く借りるより、使わない時間に止めるほうが効きます。",
+        "answer": {
+          "batch": 2,
+          "dev": 2
+        },
+        "want": {
+          "max": 67000,
+          "traits": {
+            "size": "半分・Graviton",
+            "base": "止まらない・約束あり",
+            "wave": "3台は必ずいる",
+            "batch": "止まったら続きから",
+            "dev": "平日の昼に使える"
+          }
+        },
+        "done": "開発の72,000円は20,000円に、採点の24,000円は7,200円になりました。月に60時間の仕事を約束すると、休みの分まで払って17万円を超えます。"
+      },
+      {
+        "ask": "受験票の PDF は、月に20万回しか作りません。いちばん安い動かし方にしてください。",
+        "hint": "動いた分だけ払うと何円になるか、量の欄を見てください。",
+        "answer": {
+          "pdf": 2
+        },
+        "want": {
+          "max": 53500,
+          "traits": {
+            "size": "半分・Graviton",
+            "base": "止まらない・約束あり",
+            "wave": "3台は必ずいる",
+            "batch": "止まったら続きから",
+            "dev": "平日の昼に使える"
+          }
+        },
+        "done": "14,400円が1,000円になり、合計は53,256円です。回数がずっと増えたら、Fargate に戻すかをもう一度計算します。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "demos": {
+    "units": {
+      "kind": "cost",
+      "title": "1件の大きさと、読み方で変わる",
+      "intro": "曲の紹介を毎秒200回読みます。要る読み取りのユニットの数を数えます。",
+      "state": {
+        "money": "ユニット",
+        "factors": {
+          "size": 3,
+          "mode": 1
+        },
+        "lines": {
+          "read": {
+            "label": "読み取り（毎秒200回）",
+            "qty": "200 * size * mode",
+            "unit": "ユニット",
+            "price": 1
+          }
+        },
+        "traits": {
+          "fresh": {
+            "label": "読める内容",
+            "value": "必ず最新"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "size",
+          "label": "1件の大きさ",
+          "options": [
+            {
+              "label": "9KB（小さな画像も入れる）",
+              "set": {
+                "factors.size": 3
+              }
+            },
+            {
+              "label": "5KB（画像を小さくする）",
+              "set": {
+                "factors.size": 2
+              }
+            },
+            {
+              "label": "4KB（画像は S3 に置く）",
+              "set": {
+                "factors.size": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "mode",
+          "label": "読み方",
+          "options": [
+            {
+              "label": "強力な整合性",
+              "set": {
+                "factors.mode": 1,
+                "traits.fresh.value": "必ず最新"
+              }
+            },
+            {
+              "label": "結果整合性",
+              "set": {
+                "factors.mode": 0.5,
+                "traits.fresh.value": "少し前のことがある"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "必ず最新が読めるまま、要るユニットを200まで減らしてください。",
+          "hint": "4KBを少しでも超えると、もう1ユニット要ります。",
+          "answer": {
+            "size": 2
+          },
+          "want": {
+            "max": 200,
+            "traits": {
+              "fresh": "必ず最新"
+            }
+          },
+          "done": "9KBは3ユニット、5KBでも2ユニット。4KBに収めて、やっと1ユニットです。"
+        },
+        {
+          "ask": "少し前の内容が見えてもよいことになりました。ユニットを、さらに半分にしてください。",
+          "hint": "読み方を変えます。",
+          "answer": {
+            "mode": 1
+          },
+          "want": {
+            "max": 100,
+            "traits": {
+              "fresh": "少し前のことがある"
+            }
+          },
+          "done": "結果整合性にすると、同じ1ユニットで毎秒2回読めます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "投票アプリの表を組み直す",
+    "intro": "曲の紹介を毎秒1,000回読み、票（1件3KB）を毎秒200件書く、プロビジョンドの表です。量の列は、用意するユニットの数。値段は練習用です。",
+    "state": {
+      "money": "円",
+      "factors": {
+        "size": 3,
+        "mode": 1,
+        "reads": 1000,
+        "copy": 0
+      },
+      "lines": {
+        "read": {
+          "label": "紹介の読み取り",
+          "qty": "reads * size * mode",
+          "unit": "ユニット",
+          "price": 2
+        },
+        "write": {
+          "label": "票の書き込み",
+          "qty": "200 * 3",
+          "unit": "ユニット",
+          "price": 10
+        },
+        "index": {
+          "label": "索引への書き込み",
+          "qty": "200 * copy",
+          "unit": "ユニット",
+          "price": 10
+        },
+        "dax": {
+          "label": "DAX",
+          "qty": 0,
+          "unit": "台",
+          "price": 1000
+        }
+      },
+      "traits": {
+        "fresh": {
+          "label": "紹介の内容",
+          "value": "必ず最新"
+        },
+        "list": {
+          "label": "曲ごとの票の一覧",
+          "value": "全部の行を読む"
+        },
+        "day": {
+          "label": "紹介の読まれ方",
+          "value": "毎秒1,000回"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "size",
+        "label": "紹介1件の大きさ",
+        "options": [
+          {
+            "label": "9KB（画像も入れる）",
+            "set": {
+              "factors.size": 3
+            }
+          },
+          {
+            "label": "4KB（画像は S3 に置く）",
+            "set": {
+              "factors.size": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "label": "紹介の読み方",
+        "options": [
+          {
+            "label": "強力な整合性",
+            "set": {
+              "factors.mode": 1,
+              "lines.dax.qty": 0,
+              "traits.fresh.value": "必ず最新"
+            }
+          },
+          {
+            "label": "結果整合性",
+            "set": {
+              "factors.mode": 0.5,
+              "lines.dax.qty": 0,
+              "traits.fresh.value": "少し前のことがある"
+            }
+          },
+          {
+            "label": "結果整合性＋DAX 3台（9割が DAX で済む）",
+            "set": {
+              "factors.mode": 0.05,
+              "lines.dax.qty": 3,
+              "traits.fresh.value": "少し前のことがある"
+            }
+          }
+        ]
+      },
+      {
+        "id": "index",
+        "label": "曲の番号で引く索引（GSI）",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "factors.copy": 0,
+              "traits.list.value": "全部の行を読む"
+            }
+          },
+          {
+            "label": "全部の項目を写す（1件3KB）",
+            "set": {
+              "factors.copy": 3,
+              "traits.list.value": "索引で引ける"
+            }
+          },
+          {
+            "label": "要る項目だけ写す（1件1KBまで）",
+            "set": {
+              "factors.copy": 1,
+              "traits.list.value": "索引で引ける"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day",
+        "label": "紹介の読まれ方",
+        "options": [
+          {
+            "label": "ふだん（毎秒1,000回）",
+            "set": {
+              "factors.reads": 1000,
+              "traits.day.value": "毎秒1,000回"
+            }
+          },
+          {
+            "label": "決勝の日（毎秒20,000回）",
+            "set": {
+              "factors.reads": 20000,
+              "traits.day.value": "毎秒20,000回"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "紹介の読み取りが3,000ユニットもあります。必ず最新を読めるまま、これを1,000ユニットに減らしてください。",
+        "hint": "1回読むのに何ユニット使っているかを見ます。4KBが境目です。",
+        "answer": {
+          "size": 1
+        },
+        "want": {
+          "max": 8000,
+          "traits": {
+            "fresh": "必ず最新"
+          }
+        },
+        "done": "画像を S3 に移して4KBに収め、1回3ユニットが1ユニットになりました。"
+      },
+      {
+        "ask": "紹介は、書きかえた直後に少し前の内容が見えてもかまいません。DAX は使わずに、読み取りを500ユニットにしてください。",
+        "hint": "毎回、必ず最新を頼む必要はなくなりました。",
+        "answer": {
+          "mode": 1
+        },
+        "want": {
+          "max": 7000,
+          "traits": {
+            "fresh": "少し前のことがある"
+          }
+        },
+        "done": "結果整合性の読み取りは、強力な整合性の半分のユニットで済みます。"
+      },
+      {
+        "ask": "「この曲の票を新しい順に」を索引で引けるようにしてください。増える料金は、ひと月2,000円までにします。",
+        "hint": "写す項目が多いほど、票を1件書くたびに索引でもユニットを使います。",
+        "answer": {
+          "index": 2
+        },
+        "want": {
+          "max": 9000,
+          "traits": {
+            "list": "索引で引ける"
+          }
+        },
+        "done": "全部を写すと600ユニット増えますが、要る項目だけなら200ユニットの増加で済みます。"
+      },
+      {
+        "ask": "決勝の日は、紹介の読み取りが20倍になります。その日の読まれ方に切りかえ、合計を15,000円以内に収めてください。索引は残します。",
+        "hint": "同じ紹介が何度も読まれます。表の手前で返せれば、表の読み取りは増えません。",
+        "answer": {
+          "day": 1,
+          "mode": 2
+        },
+        "want": {
+          "max": 15000,
+          "traits": {
+            "list": "索引で引ける",
+            "day": "毎秒20,000回"
+          }
+        },
+        "done": "9割を DAX が返し、表まで届くのは毎秒2,000回分、1,000ユニットです。ふだんの日なら、DAX の3台分のほうが高くつきました。"
+      }
+    ]
+  }
+}

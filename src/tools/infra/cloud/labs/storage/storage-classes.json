@@ -1,0 +1,228 @@
+{
+  "demos": {
+    "wait": {
+      "kind": "sort",
+      "title": "どれだけ待てる？",
+      "intro": "どれも、めったに見ない物です。困らない範囲で、いちばん長く待てる箱に入れてください。",
+      "bins": [
+        "すぐ開く",
+        "数時間なら待つ",
+        "半日待てる"
+      ],
+      "cards": [
+        {
+          "text": "診察中に、前回の検査画像をその場で開く。開くのは年に数回",
+          "bin": 0,
+          "why": "患者さんの前で待てないので、Glacier Instant Retrieval が向きます。"
+        },
+        {
+          "text": "10年残す決まりの伝票。出すときは3日前に連絡が来る",
+          "bin": 2,
+          "why": "3日あれば十分に間に合うので、Glacier Deep Archive で足ります。"
+        },
+        {
+          "text": "昨年の番組の素材。朝に頼んで、その日の午後の編集に使いたい",
+          "bin": 1,
+          "why": "3〜5時間で出せる Glacier Flexible Retrieval なら午後に間に合います。12時間かかると、その日には使えません。"
+        },
+        {
+          "text": "写真アプリの古いアルバム。お客さまが押したら、すぐ表示したい",
+          "bin": 0,
+          "why": "画面の前で待たせられません。めったに見ないなら Glacier Instant Retrieval です。"
+        },
+        {
+          "text": "研究の生データ。論文が出たあとは、来年の見直しまで開かない予定",
+          "bin": 2,
+          "why": "開く日が前もって分かっているので、半日待っても困りません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "授業の録画1,000GBを、どこに置く？",
+    "intro": "録画の見られ方と、ストレージクラスを切りかえて、ひと月の料金を見比べます。",
+    "state": {
+      "money": "円",
+      "lines": {
+        "store": {
+          "label": "置く料金",
+          "qty": 1000,
+          "unit": "GB",
+          "price": 4
+        },
+        "get": {
+          "label": "取り出す料金",
+          "qty": 2000,
+          "unit": "GB",
+          "price": 0
+        }
+      },
+      "traits": {
+        "cls": {
+          "label": "クラス",
+          "value": "標準"
+        },
+        "use": {
+          "label": "見られ方",
+          "value": "毎日"
+        },
+        "wait": {
+          "label": "開くまで",
+          "value": "すぐ"
+        },
+        "min": {
+          "label": "最低の保存期間",
+          "value": "なし"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "use",
+        "label": "録画の見られ方（ひと月に取り出す量）",
+        "options": [
+          {
+            "label": "開講中：2,000GB",
+            "set": {
+              "lines.get.qty": 2000,
+              "traits.use.value": "毎日"
+            }
+          },
+          {
+            "label": "終わった講座：100GB",
+            "set": {
+              "lines.get.qty": 100,
+              "traits.use.value": "ときどき"
+            }
+          },
+          {
+            "label": "昔の講座：0GB",
+            "set": {
+              "lines.get.qty": 0,
+              "traits.use.value": "ほぼなし"
+            }
+          }
+        ]
+      },
+      {
+        "id": "cls",
+        "label": "ストレージクラス",
+        "options": [
+          {
+            "label": "標準",
+            "set": {
+              "lines.store.price": 4,
+              "lines.get.price": 0,
+              "traits.cls.value": "標準",
+              "traits.wait.value": "すぐ",
+              "traits.min.value": "なし"
+            }
+          },
+          {
+            "label": "標準-IA",
+            "set": {
+              "lines.store.price": 2,
+              "lines.get.price": 2,
+              "traits.cls.value": "標準-IA",
+              "traits.wait.value": "すぐ",
+              "traits.min.value": "30日"
+            }
+          },
+          {
+            "label": "Glacier Instant",
+            "set": {
+              "lines.store.price": 0.8,
+              "lines.get.price": 5,
+              "traits.cls.value": "Glacier Instant",
+              "traits.wait.value": "すぐ",
+              "traits.min.value": "90日"
+            }
+          },
+          {
+            "label": "Glacier Flexible",
+            "set": {
+              "lines.store.price": 0.6,
+              "lines.get.price": 2,
+              "traits.cls.value": "Glacier Flexible",
+              "traits.wait.value": "3〜5時間",
+              "traits.min.value": "90日"
+            }
+          },
+          {
+            "label": "Glacier Deep Archive",
+            "set": {
+              "lines.store.price": 0.2,
+              "lines.get.price": 4,
+              "traits.cls.value": "Glacier Deep Archive",
+              "traits.wait.value": "12時間以内",
+              "traits.min.value": "180日"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "開講中の録画は、ひと月に2,000GB見られています。「置く料金が半分だから」と、標準-IA に移すとどうなるか試してください。",
+        "hint": "見られ方はそのまま、クラスだけを変えます。",
+        "answer": {
+          "use": 0,
+          "cls": 1
+        },
+        "want": {
+          "traits": {
+            "use": "毎日",
+            "cls": "標準-IA"
+          }
+        },
+        "done": "置く料金は半分になったのに、取り出す料金が付いて、合計は4,000円から6,000円に増えました。"
+      },
+      {
+        "ask": "開講中の録画を、いちばん安い置き方に直してください。",
+        "hint": "取り出す量が多いときに、取り出す料金の付かないクラスはどれでしょう。",
+        "answer": {
+          "cls": 0
+        },
+        "want": {
+          "max": 4000,
+          "traits": {
+            "use": "毎日"
+          }
+        },
+        "done": "よく見られる物は標準がいちばん安く済みます。"
+      },
+      {
+        "ask": "講座が終わり、見られるのは月に100GBだけになりました。それでも、押したらすぐ再生できる必要があります。いちばん安い置き方にしてください。",
+        "hint": "見られ方も切りかえます。「開くまで」が「すぐ」のクラスの中で、合計を比べます。",
+        "answer": {
+          "use": 1,
+          "cls": 2
+        },
+        "want": {
+          "max": 1300,
+          "traits": {
+            "use": "ときどき",
+            "wait": "すぐ"
+          }
+        },
+        "done": "Glacier でも Instant Retrieval なら待ちません。取り出しが少なければ、1GBあたりの取り出しが高くても合計は下がります。"
+      },
+      {
+        "ask": "昔の講座は、契約で7年残すだけです。見たいと言われたら、翌日に渡せば足ります。いちばん安くしてください。",
+        "hint": "長く置くと決まっていて、待てるなら、いちばん奥の棚が使えます。",
+        "answer": {
+          "use": 2,
+          "cls": 4
+        },
+        "want": {
+          "max": 200,
+          "traits": {
+            "use": "ほぼなし"
+          }
+        },
+        "done": "標準の4,000円が200円になりました。最低の保存期間は180日ですが、7年置く物なら問題になりません。"
+      }
+    ]
+  }
+}

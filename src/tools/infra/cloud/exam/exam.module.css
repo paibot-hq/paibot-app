@@ -1,0 +1,105 @@
+/* The full-length tests (./exam.tsx) and what the book covers (./list.tsx). Phone first (360px). */
+.exams { width: min(100%, 720px); margin: 1rem auto 0; line-height: 1.6; }
+.exams h2 { margin: 0; font-size: 1rem; }
+.exams ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .6rem; margin: .5rem 0 0; padding: 0; }
+.exams li { display: flex; flex-direction: column; gap: .3rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.exams p { margin: 0; }
+.examName strong { display: block; font-size: 1.15rem; }
+.examName span { color: var(--muted); font-size: .88rem; }
+.examScope { color: var(--muted); font-size: .88rem; }
+.exams > .examScope { margin-top: .4rem; }
+.examLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; color: var(--accent); font-weight: 700; }
+.examLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.page { width: min(100%, 720px); margin: .6rem auto 0; line-height: 1.8; text-align: left; overflow-wrap: anywhere; scroll-margin-top: 4.5rem; }
+.page p { margin: .6rem 0 0; }
+.page :global(.katex) { font-size: 1em; }
+.page > ul { margin-top: 1rem; }
+.heading { margin: 2rem 0 0; font-size: 1.15rem; }
+.facts { margin: .4rem 0 0; padding-left: 1.3rem; }
+.facts li { margin: .3rem 0 0; }
+
+.primary, .secondary, .mode { box-sizing: border-box; min-height: 48px; padding: .6rem 1.1rem; border: 1px solid var(--accent); border-radius: var(--radius); font: inherit; cursor: pointer; }
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-align: center; text-decoration: none; }
+.primary { background: var(--accent); color: var(--bg); }
+.secondary { border-color: var(--line); background: var(--surface); color: var(--text); }
+.secondary:hover:not(:disabled), .mode:hover:not(:disabled) { border-color: var(--accent); }
+.primary:disabled, .mode:disabled, .secondary:disabled { opacity: .45; cursor: default; }
+.page button:focus-visible, .page a:focus-visible, .page summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.page > .secondary { margin-top: 1rem; }
+.resume { margin: 1rem 0 0; padding: .9rem 1rem; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.resume p { margin: 0 0 .7rem; }
+.modes { display: grid; gap: .7rem; margin: .7rem 0 0; }
+.mode { display: grid; gap: .15rem; width: 100%; padding: .9rem 1.1rem; border-color: var(--line); background: var(--surface); color: var(--text); text-align: left; line-height: 1.6; }
+.mode strong { font-size: 1.05rem; }
+.mode span { color: var(--muted); font-size: .92rem; }
+
+/* While solving: where one is and the time left. */
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; }
+.number { margin: 0; font-size: 1.5rem; line-height: 1.3; font-variant-numeric: tabular-nums; scroll-margin-top: 4.5rem; }
+.number:focus { outline: none; }
+.number small { color: var(--muted); font-size: .95rem; font-weight: 400; }
+.clock { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.clock[data-over] { color: var(--error); }
+.leave { min-height: 44px; margin-left: auto; padding: 0 .3rem; border: 0; background: none; color: var(--muted); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+
+.question { margin: .5rem 0 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+
+.page .body { margin: 0; white-space: pre-line; }
+.choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; margin: 1rem 0 0; }
+.choice { display: flex; align-items: baseline; gap: .8rem; width: 100%; min-height: 48px; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--text); font: inherit; line-height: 1.65; text-align: left; cursor: pointer; }
+/* KaTeX draws boxes that reach out of the button they are in. */
+.choice * { pointer-events: none; }
+.choice:hover:not(:disabled) { border-color: var(--accent); }
+.choice:disabled { cursor: default; opacity: 1; }
+.choice[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice[data-state='right'] { border-color: var(--success); box-shadow: inset 3px 0 0 var(--success); }
+.choice[data-state='wrong'] { border-color: var(--error); box-shadow: inset 3px 0 0 var(--error); }
+.choice > :last-child { min-width: 0; }
+.label { flex: 0 0 auto; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.explanation { margin: 1.1rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--line); }
+.explanation .verdict { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.verdict[data-state='right'] { color: var(--success); }
+.verdict[data-state='wrong'] { color: var(--error); }
+.lesson a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0 0; }
+.actions > * { flex: 1 1 9rem; }
+.resume .actions { margin: 0; }
+.flag { min-height: 44px; margin: .5rem 0 0; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .92rem; cursor: pointer; }
+.flag[aria-pressed='true'] { color: var(--accent); font-weight: 600; }
+.palette { margin: .6rem 0 0; }
+.palette summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: .92rem; cursor: pointer; }
+.palette ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: .4rem; margin: 0 0 .8rem; padding: 0; }
+.palette li button { position: relative; width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit;
+  font-variant-numeric: tabular-nums; cursor: pointer; }
+.palette button[data-state='answered'] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.palette button[data-state='right'] { background: color-mix(in srgb, var(--success) 18%, var(--surface)); }
+.palette button[data-state='wrong'] { background: color-mix(in srgb, var(--error) 18%, var(--surface)); }
+.palette button[aria-current='step'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.palette li span { position: absolute; top: 0; right: 3px; color: var(--accent); font-size: .75rem; }
+
+.page .score { margin: 0; font-size: 1.15rem; font-weight: 600; }
+.score strong { font-size: 2.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.page .time { margin: 0; color: var(--muted); }
+.bars { width: 100%; margin: 1rem 0 0; border-collapse: collapse; font-size: .95rem; }
+.bars caption { text-align: left; color: var(--muted); font-size: .88rem; }
+.bars th { padding: .25rem .8rem .25rem 0; font-weight: 500; text-align: left; white-space: nowrap; }
+.bars td:last-child { padding-left: .8rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.barCell { width: 100%; }
+.barCell::before { content: none; }
+.barCell span { display: block; height: .6rem; min-width: 2px; border-radius: 999px; background: var(--accent); }
+.filter { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+.filter input { width: 1.1rem; height: 1.1rem; }
+.review { list-style: none; margin: .5rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.review > li { border-bottom: 1px solid var(--line); }
+.review summary { display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: .3rem 0; cursor: pointer; }
+.review details[open] { padding-bottom: 1.4rem; }
+.review details[open] > summary { margin-bottom: .6rem; font-weight: 700; }
+.mark { flex: none; color: var(--error); font-weight: 700; }
+.mark[data-right] { color: var(--success); }
+@media (max-width: 480px) {
+  .question { padding: .85rem; }
+}
