@@ -1,7 +1,70 @@
 {
- "asOf": "2026-12-22",
+ "asOf": "2026-12-23",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "smtb-dc-lifeguide",
+   "date": "2026-12-22",
+   "name": "三井住友信託銀行(確定拠出年金の案内システム「三井住友信託ライフガイド」ほか)",
+   "type": "leak",
+   "count": 3600000,
+   "countNote": "確定拠出年金の加入者 約360万人分の情報が流出した可能性(うち約21万人は給付金額・振込先口座番号も)。積立申込者約17万件(うち850人はキャッシュカード暗証番号の可能性)",
+   "data": "加入者: 氏名・生年月日・基礎年金番号。約21万人は給付金額・振込先口座番号。積立申込者: 氏名・生年月日・積立金額、850人は暗証番号",
+   "cause": "システムが侵害された。手口・侵入経路は未公表。12月18日に侵入を把握",
+   "note": "日付はSecurity NEXTの掲載日(12月22日)で、銀行自身の発表日は記事に書かれていない。銀行の発表と独立した第2の報道は見つかっていない(同行の12月分の発表は検索で見つからなかった)。公式か第2の報道が見つかれば上げる。件数の「約360万」は記事の表記。",
+   "verification": "single",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "Security NEXT(12月22日)",
+     "url": "https://www.security-next.com/194537",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "resona-apartment-transfer-approval",
+   "date": "2026-12-22",
+   "name": "りそな銀行(マンション管理向け振込承認サービス)",
+   "type": "leak",
+   "count": 30000,
+   "countNote": "支払関連情報 約3万件が第三者に参照されたおそれ(管理会社10社、管理組合4,077組合)",
+   "data": "管理会社・管理組合の担当者の氏名・メールアドレス・電話番号、管理組合の登録口座情報。支払先金融機関名・支店名・口座番号・口座名義・支払金額",
+   "cause": "12月10日の第三者によるアクセス。11日にサービスを停止。原因は調査中",
+   "note": "日付はSecurity NEXTの掲載日(12月22日)で、銀行自身の発表日は記事に書かれていない。独立した第2の報道・公式ページは未確認。",
+   "verification": "single",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "Security NEXT(12月22日)",
+     "url": "https://www.security-next.com/194336",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "ehon-tohan-members",
+   "date": "2026-12-22",
+   "name": "全国書店ネットワーク「e-hon」(運営はトーハン)",
+   "type": "leak",
+   "count": 3000000,
+   "countNote": "会員約300万人の個人情報が流出した可能性",
+   "data": "氏名・住所・電話番号・生年月日・性別・メールアドレス・ログインパスワード",
+   "cause": "第三者にアクセスされ、会員情報が書き出された痕跡を確認。侵害の原因と影響範囲は調査中",
+   "note": "日付はSecurity NEXTの掲載日(12月22日)。公式発表は見つけられず、独立した第2の報道も未確認。ログインパスワードは記事の表記どおり。",
+   "verification": "single",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "Security NEXT(12月22日)",
+     "url": "https://www.security-next.com/194548",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "lacoste-japan-online-store",
    "date": "2026-12-21",
@@ -24,21 +87,109 @@
    "origin": "attack"
   },
   {
-   "id": "konami-style",
+   "id": "nojima-data-analysis-system",
    "date": "2026-12-18",
+   "name": "ノジマ(データ分析用システム、ノジマモバイル会員ほか)",
+   "type": "leak",
+   "count": 18480000,
+   "countNote": "ノジマモバイル会員の情報 最大約1,848万件(従業員は398名分)",
+   "data": "会員: メールアドレス・生年月日・性別・郵便番号と町域までの住所・ポイントカード番号。従業員: 氏名・販売員コード・所属店舗・社内メールアドレス・暗号化されたパスワード。会員の氏名・電話番号・番地以降の住所・クレジットカード情報・ログインパスワードは含まれないとしている",
+   "cause": "社内のデータ分析用システムへの第三者による不正アクセス。12月16日に検知して遮断、17日の調査で漏えいを確認。原因は調査中",
+   "note": "公式発表(nojima.co.jp のPDF)は本文を読めず、ScanNetSecurity(12月23日掲載)とビジネスネットワーク(sbbit、12月19日掲載)の報道による。11月2日公表の「ノジマオンライン」等の事案(nojima-online-members)とは別のシステム。公式が読めたら official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57139.html",
+     "kind": "press"
+    },
+    {
+     "name": "ビジネスネットワーク(sbbit、12月19日)",
+     "url": "https://www.sbbit.jp/article/cont1/189464",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "ppih-majica-inquiry-records",
+   "date": "2026-12-18",
+   "name": "パン・パシフィック・インターナショナルホールディングス(電子マネー「majica」の問い合わせ記録)",
+   "type": "leak",
+   "count": 748515,
+   "countNote": "問い合わせ記録の対象顧客 748,515名(約74.9万名)。ほかに取引先645社の担当者情報",
+   "data": "問い合わせ記録の電話番号・氏名・majica番号・メールアドレス・住所・生年月日、クレジットカード番号547件・銀行口座番号582件・パスポート番号169件・VISAプリペイド番号1,212件(内訳は重複あり。カード番号にセキュリティコードと有効期限は含まれない)。キャンペーン管理システムのmajica番号36件、取引先645社の担当者の氏名・電話番号・メールアドレス",
+   "cause": "12月16日に不正アクセスを検知しサーバーを停止。現時点では脆弱性を利用してサーバーに侵入され、複数のシステムにアクセスされたと判断。原因と被害範囲は調査中",
+   "note": "公式発表(ppih.co.jp のPDF、12月18日)は本文を読めず、ScanNetSecurity(12月23日掲載)とビジネスネットワーク(sbbit、12月19日掲載)の報道による。公式が読めたら official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57140.html",
+     "kind": "press"
+    },
+    {
+     "name": "ビジネスネットワーク(sbbit、12月19日)",
+     "url": "https://www.sbbit.jp/article/cont1/189463",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "premium-bandai-event-pickup",
+   "date": "2026-12-17",
+   "name": "BANDAI SPIRITS(「プレミアムバンダイ」イベント会場受取機能の委託先イベント管理サービス)",
+   "type": "leak",
+   "count": 41807,
+   "countNote": "最大41,807人(2017年11月以降のイベントで会場受取機能を利用した人)",
+   "data": "プレミアムバンダイ会員ID・生年月日・性別・CLUB TAMASHII MEMBERS会員番号(人により項目は異なる)。氏名・住所・電話番号・メールアドレス・ログインパスワード・クレジットカード番号は対象外",
+   "cause": "委託先のイベント管理サービスへの第三者による不正アクセス。委託先の調査では11月28日〜30日にアクセスされ、30日に遮断。プレミアムバンダイ本体への不正アクセスは確認されていない",
+   "note": "公式発表(bandai-a.akamaihd.net のPDF)は本文を読めず、ScanNetSecurity(12月23日掲載)とGameBusiness.jp(12月18日掲載)の報道による。委託先から不審な動きの報告を受けたのは12月7日(GameBusiness.jp)。",
+   "verification": "reported",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57136.html",
+     "kind": "press"
+    },
+    {
+     "name": "GameBusiness.jp(12月18日)",
+     "url": "https://www.gamebusiness.jp/article/2026/12/18/29225.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "konami-style",
+   "date": "2026-12-17",
    "name": "コナミデジタルエンタテインメント(通販サイト「コナミスタイル」)",
    "type": "leak",
    "count": 2240000,
-   "countNote": "登録者情報 最大約224万件(配送先情報は最大約600万件で、登録者情報と重複する可能性がある)",
-   "data": "登録者: 氏名・住所・電話番号・生年月日・メールアドレス・購入履歴・ログインID。配送先: 氏名・住所・電話番号",
-   "cause": "原因・範囲は調査中。12月16日に把握し、外部からのアクセスを遮断してサービスを停止。12月17日に個人情報保護委員会へ報告",
-   "note": "日付はSecurity NEXTの掲載日(12月18日)。コナミ自身の発表ページは見つけられず、独立した報道ももう1つ見つかっていない。公式の本文か第2の報道が見つかれば上げる。",
-   "verification": "single",
-   "checkedAt": "2026-12-19",
+   "countNote": "登録情報 最大約224万件の可能性(2003年7月24日〜2026年12月16日)。配送情報は延べ最大約600万件の可能性で、登録情報と対象者が重複し得る",
+   "data": "登録情報: 氏名・生年月日・電話番号・住所・メールアドレス・購入履歴・ログインID(パスワードは含まれない)。配送情報: 氏名・電話番号・住所。販売済みを含むゲームのデジタルコード(PC用・追加ダウンロードコンテンツ用)の一部が流出した可能性。クレジットカード情報の流出はなし",
+   "cause": "12月16日の第三者による不正アクセス。原因と影響範囲は調査中",
+   "note": "日付はコナミの発表日(12月17日19時30分)。当初はSecurity NEXTの掲載日(12月18日)を日付としていたが、公式を読んで改めた。ScanNetSecurity(12月23日掲載)も最大約224万件と報じている。",
+   "verification": "official",
+   "checkedAt": "2026-12-23",
    "sources": [
+    {
+     "name": "コナミデジタルエンタテインメント(12月17日)",
+     "url": "https://www.konami.com/games/corporate/ja/news/notice/20261217/",
+     "kind": "official"
+    },
     {
      "name": "Security NEXT(12月18日)",
      "url": "https://www.security-next.com/194414",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57138.html",
      "kind": "press"
     }
    ],
@@ -174,6 +325,84 @@
     {
      "name": "Security NEXT(12月14日)",
      "url": "https://www.security-next.com/194015",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "gakken-id",
+   "date": "2026-12-10",
+   "name": "学研ホールディングス(共通会員IDサービス「Gakken ID」、運営は学研プロダクツサポート)",
+   "type": "leak",
+   "count": 2625279,
+   "countNote": "最大2,625,279件の利用者情報",
+   "data": "Gakken ID・氏名・生年月日・性別・住所・電話番号・メールアドレス。ログインパスワード・クレジットカード情報・要配慮個人情報・マイナンバー・免許証情報は含まれないとしている",
+   "cause": "システム上の脆弱性を突いた第三者による不正アクセス。12月9日に判明",
+   "note": "ScanNetSecurity(12月23日掲載)は見出しで最大262万5,279件と報じ、公式の件数と一致。",
+   "verification": "official",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "学研ホールディングス(12月10日第1報)",
+     "url": "https://www.gakken.co.jp/ja/news/20269370289940480.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57135.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "cainz-members",
+   "date": "2026-12-10",
+   "name": "カインズ(会員情報・ECサイト利用情報)",
+   "type": "leak",
+   "count": 1758036,
+   "countNote": "会員情報 最大1,758,036件(2025年5月17日以降に退会された132,244件を含む)。ECサイト利用情報(主に非会員)は最大17,344件",
+   "data": "会員: 会員番号・氏名・郵便番号・住所・電話番号・メールアドレス・誕生年月・性別・職業・職種のいずれかまたは複数。EC利用者(主に非会員): 氏名・住所・電話番号・メールアドレス・購入商品・購入金額。クレジットカード情報とログインパスワードは漏えいなし",
+   "cause": "システムの脆弱性を狙った不正アクセス。12月6日〜8日に国内外から行われた可能性が高いとし、12月8日に経路を遮断",
+   "note": "日付は第一報(12月10日)。件数は12月21日の第三報の値。ScanNetSecurity(12月23日掲載)も同じ件数を報じている。",
+   "verification": "official",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "カインズ(12月10日第一報、12月21日第三報)",
+     "url": "https://www.cainz.co.jp/news/19400/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57141.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "rakuten-securities-karte-dec",
+   "date": "2026-12-10",
+   "name": "楽天証券(委託先プレイド「KARTE」経由、追加の漏えい確認)",
+   "type": "leak",
+   "count": 1568000,
+   "countNote": "年代・年齢・性別・生年月などの情報 最大約156.8万件(ハッシュ化された部店・お客様コードは最大約6.4万件)",
+   "data": "ハッシュ化された部店・お客様コード、年代・年齢・性別・生年月、登録情報の最終変更日。連絡先情報は漏えいしていないとしている",
+   "cause": "委託先プレイド「KARTE」への第三者による不正アクセス。11月13日にプレイドから報告を受け、12月10日に漏えいした情報を確認。侵入経路等はプレイドが調査中",
+   "note": "11月17日公表の楽天証券の別件(rakuten-securities、テスト環境からの漏えい)とは別。プレイド「KARTE」の事案(plaid-karte)の委託先分としての追加公表。ScanNetSecurity(12月23日掲載)も同じ件数を報じている。",
+   "verification": "official",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "楽天証券(12月10日)",
+     "url": "https://www.rakuten-sec.co.jp/web/info/info20261210-02.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57134.html",
      "kind": "press"
     }
    ],
@@ -429,6 +658,32 @@
     {
      "name": "Security NEXT(複数の臨床研究関連システムで侵害、個人情報流出の可能性)",
      "url": "https://www.security-next.com/193894",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "osakagas-my-osakagas",
+   "date": "2026-12-04",
+   "name": "大阪ガス(「マイ大阪ガス」「Hello OG!」ほか9サービス)",
+   "type": "outage",
+   "count": null,
+   "countNote": "件数の公表なし(情報漏えいの有無を調査中)",
+   "data": "漏えいの有無は未確定。家庭向け「マイ大阪ガス」「スマイLINK」「スマぴこ」設定画面「Daigasオンラインストア」、業務・産業用向け「Hello OG!」とポータル、「エコーライン+」「ekul」「スカイリモート」「エネフレックスプレミアム」の計9サービスを停止。都市ガス・電気の供給に影響なし",
+   "cause": "12月3日に判明した第三者による自社システムへの不正アクセス。手口は未公表。12月8日に第2報",
+   "note": "公式の第2報(osakagas.co.jp、12月8日)は403で読めず、ScanNetSecurity(12月21日掲載)とビジネスネットワーク(sbbit、12月4日掲載)の報道による。公式が読めたら official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-23",
+   "sources": [
+    {
+     "name": "ビジネスネットワーク(sbbit、12月4日)",
+     "url": "https://www.sbbit.jp/article/cont1/189041",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(12月21日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/21/57110.html",
      "kind": "press"
     }
    ],
@@ -1950,13 +2205,18 @@
    "countNote": "最大350万件(顧客情報が影響を受けた可能性)",
    "data": "氏名、住所、電話番号、リフォーム実施履歴、見積データなどの営業記録",
    "cause": "リフォーム管理システムへの不正アクセス(11月12日に確認、外部からのアクセスを遮断)。原因は調査中",
-   "note": "公式の発表PDF(yamada-denki.jp/information/pdf/261113_1.pdf)は確認時に接続を拒否され、本文を読めなかったため、ScanNetSecurityの記事1件のみを出典とする。公式が読めたら official に上げる。",
+   "note": "公式の発表PDF(yamada-denki.jp/information/pdf/261113_1.pdf)は確認時に接続を拒否され、本文を読めなかったため、ScanNetSecurityの記事1件のみを出典とする。公式が読めたら official に上げる。 12月9日の第2報(公式PDF yamada-denki.jp/information/pdf/261209_1.pdf は読めず、ScanNetSecurity 12月23日掲載の記事による)では、見積サーバのみデータが持ち出された可能性があるとし、対象は最大99万9,557件のリフォーム見積データ。氏名・住所・電話番号・メールアドレス・見積データ・見積作成の写真や図面を含む。第1報の最大350万件との差は未確認のため、件数は第1報のまま残す。",
    "verification": "single",
-   "checkedAt": "2026-11-27",
+   "checkedAt": "2026-12-23",
    "sources": [
     {
      "name": "ScanNetSecurity",
      "url": "https://scan.netsecurity.ne.jp/article/2026/11/25/56893.html",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(12月23日、第2報)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57132.html",
      "kind": "press"
     }
    ],
@@ -2702,18 +2962,28 @@
    "date": "2026-10-18",
    "name": "日本サッカー協会(JFA Passport)",
    "type": "other",
-   "count": null,
-   "countNote": "影響範囲は調査中。一部機能を停止",
-   "data": "個人情報を含む利用者情報への影響は調査中",
-   "cause": "10月17日3時25分頃〜19時頃、公式アプリに第三者による不正アクセス",
-   "note": "検知後に侵入経路を遮断するなどの対策を実施。他のJFAシステムへの影響は確認されていない(10月18日の発表)。",
+   "count": 2500000,
+   "countNote": "約250万件(JFA Passportを使っていないJFA ID会員も含む)",
+   "data": "全対象者: 氏名(漢字・ローマ字)・生年月日・都道府県・KICKOFFの審判・指導者・監督の資格・登録情報。アプリ利用者はさらに会員証の顔写真・クーポン等の利用履歴・選手登録情報・KICKOFFの顔写真。クレジットカード情報・JFA IDのメールアドレス・ログインパスワードは含まれない",
+   "cause": "10月17日の不正アクセス。第三者が何らかの手段でJFA Passportの認証情報等を窃取し、JFA ID会員の個人情報を取得できる状態だったことが原因。閲覧・取得されていないと立証できず、漏えいのおそれを否定できないと判断",
+   "note": "12月9日の第4報で件数と項目が公表された(初報は影響範囲調査中)。ScanNetSecurity(12月23日掲載)も同じ内容。漏えいは「おそれ」で確定ではない。最初の公表日は10月18日のまま。",
    "verification": "official",
-   "checkedAt": "2026-11-02",
+   "checkedAt": "2026-12-23",
    "sources": [
     {
      "name": "日本サッカー協会(10月18日発表)",
      "url": "https://jfa.jp/news/00036934/",
      "kind": "official"
+    },
+    {
+     "name": "日本サッカー協会(12月9日第4報)",
+     "url": "https://www.jfa.jp/news/00037132/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月23日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57131.html",
+     "kind": "press"
     }
    ],
    "origin": "attack"
