@@ -1,6 +1,6 @@
 // Needs: a running preview.
 // The cloud book (/infra/cloud, not a registered tool yet): the models answer at once and mark the tasks, the sorting game brings back
-// what was put in a wrong bin, and every item's page fits a phone.
+// what was put in a wrong bin, a full-length test can be left, gone on with and marked, and every item's page fits a phone.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { browser, drawn, errors, fits, load, open } from './lib/lab-pages.mjs';
@@ -44,9 +44,50 @@ try {
   await game.getByText('全部仕分けられました').waitFor();
   await drawn(game, `${key}, sorted`);
   await fits(phone, `${key}, sorted`);
+  // A full-length test against the clock: no answer is given away, and ending early asks first. Then one with the answers at once, left and gone on with.
+  await load(phone, '/ja/infra/cloud/test');
+  await fits(phone, 'the tests');
+  await phone.locator('[data-cloud-exam=clf]').click();
+  const view = phone.locator('[data-exam-view]'), at = n => phone.locator(`[data-exam-number="${n}"]`).waitFor();
+  await phone.locator('[data-exam-start=exam]:enabled').waitFor();
+  await drawn(view, 'a test, its start');
+  await fits(phone, 'a test, its start');
+  await phone.locator('[data-exam-start=exam]').click();
+  await at(1);
+  await phone.locator('[data-choice="2"]').click();
+  await phone.locator('[data-choice="2"][aria-pressed=true]').waitFor();
+  assert.equal(await phone.locator('[data-choice][data-state]').count(), 0, 'the answer waits for the end');
+  await drawn(view, 'a test, a problem');
+  await fits(phone, 'a test, a problem');
+  await phone.locator('[data-exam-next]').click();
+  await at(2);
+  await phone.getByText('問題の一覧').click();
+  await drawn(view, 'a test, the list of problems');
+  await phone.locator('[data-exam-end]').click();
+  await phone.getByText('まだ答えていない問題が64問あります').waitFor();
+  await phone.locator('[data-exam-finish-anyway]').click();
+  assert.match(await phone.locator('[data-exam-score]').textContent(), /^[01] \/ 65問 正解/);
+  await phone.locator('[data-exam-view=result] ol details summary').first().click();
+  await drawn(view, 'a test, its result');
+  await fits(phone, 'a test, its result');
+  await load(phone, '/ja/infra/cloud/exam/saa');
+  await phone.locator('[data-exam-start=study]:enabled').click();
+  await at(1);
+  const asked = await phone.locator('[data-exam-problem]').getAttribute('data-exam-problem');
+  await phone.locator('[data-choice="1"]').click();
+  await phone.locator('[data-choice][data-state=right]').waitFor();
+  await drawn(view, 'a test with the answers at once');
+  await phone.locator('[data-exam-next]').click();
+  await at(2);
+  await load(phone, '/ja/infra/cloud/exam/saa');
+  await phone.locator('[data-exam-resume]:enabled').click();
+  await at(2);
+  await phone.getByRole('button', { name: '← 前へ' }).click();
+  await at(1);
+  assert.equal(await phone.locator('[data-exam-problem]').getAttribute('data-exam-problem'), asked, 'the same paper');
   // Every item's page on a phone, its labs as they stand, and every model solved.
   const pages = await Promise.all([1, 2, 3].map(() => open({ width: 360, height: 780 })));
-  const paths = ['/ja/infra/cloud', '/en/infra/cloud', '/ja/infra/cloud/test', ...CLOUD_CATALOG.flatMap(unit => unit.items.flatMap(item => [`/ja/infra/cloud/${unit.id}/${item.id}`, `/ja/infra/cloud/${unit.id}/${item.id}/1`]))];
+  const paths = ['/ja/infra/cloud', '/en/infra/cloud', '/ja/infra/cloud/test', '/en/infra/cloud/test', '/en/infra/cloud/exam/saa', ...CLOUD_CATALOG.flatMap(unit => unit.items.flatMap(item => [`/ja/infra/cloud/${unit.id}/${item.id}`, `/ja/infra/cloud/${unit.id}/${item.id}/1`]))];
   await Promise.all(pages.map(async page => {
     for (let path = paths.shift(); path; path = paths.shift()) {
       await load(page, path);

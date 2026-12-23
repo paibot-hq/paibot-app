@@ -63,6 +63,7 @@ export default [
     route('infra/cloud', 'tools/infra/cloud/route.tsx'),
     route('infra/cloud/test', 'tools/infra/cloud/tests.tsx'),
     route('infra/cloud/test/:test', 'tools/infra/cloud/test.tsx'),
+    route('infra/cloud/exam/:exam', 'tools/infra/cloud/exam/exam.tsx'),
     route('infra/cloud/:unit/:item', 'tools/infra/cloud/item.tsx'),
     route('infra/cloud/:unit/:item/:set', 'tools/infra/cloud/set.tsx'),
     // Workshops (src/tools/workshop/catalog.ts): a trial, not in the app catalog either.
