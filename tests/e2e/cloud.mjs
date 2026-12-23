@@ -94,7 +94,7 @@ try {
       await fits(page, path);
       for (const part of await page.locator('[data-cloud]').all()) await drawn(part, path);
       const item = /cloud\/([a-z0-9-]+\/[a-z0-9-]+)$/.exec(path)?.[1];
-      if (!item || item.startsWith('test')) continue;
+      if (!item || item.startsWith('test') || item.startsWith('exam/')) continue;
       const labs = labsOf(item);
       if (labs.drill.kind !== 'sort') { await solve(page, page.locator('#drill [data-cloud]'), labs.drill, path); await fits(page, `${path}, solved`); }
     }
