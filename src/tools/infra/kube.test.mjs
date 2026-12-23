@@ -74,3 +74,10 @@ test('a manifest with a mistake is refused, in the words of the real one', async
   assert.match(await apply('apps/v1', 'v1'), /no matches for kind "Deployment" in version "v1"/);
   assert.match(await apply('name: a', 'name:a'), /yaml: line 16: mapping values are not allowed in this context$/);
 });
+
+test('several names, short options and too many names', async () => {
+  const out = await type('kubectl create deployment web --image=nginx:1.29 -r 2', 'kubectl create deployment a b --image=nginx:1.29', 'kubectl get deployment nope web', 'kubectl events --for deploy/web');
+  assert.equal(out[1], 'error: exactly one NAME is required, got 2\n');
+  assert.match(out[2], /web +\d\/2 [\s\S]*Error from server \(NotFound\): deployments\.apps "nope" not found\n$/);
+  assert.match(out[3], /ScalingReplicaSet +deployment\/web/);
+});

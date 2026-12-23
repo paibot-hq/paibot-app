@@ -47,7 +47,7 @@
           "hint": "`kubectl describe pod` のあとに名前を書きます。",
           "answer": "kubectl describe pod shop",
           "check": {
-            "ran": "^kubectl\\s+describe\\s+(po|pods?)[ /]+shop\\b"
+            "ran": "^kubectl\\s+describe\\s+(po|pods?)(\\s*$|\\b.*\\bshop\\b)"
           },
           "done": "`nginx:1.92` が見つからない（`not found`）と出ています。`1.29` の打ち間違いでした。"
         },
@@ -110,7 +110,7 @@
         "hint": "`Events` を見せるコマンドです。",
         "answer": "kubectl describe pod img",
         "check": {
-          "ran": "^kubectl\\s+(describe\\s+(po|pods?)[ /]+img\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          "ran": "^kubectl\\s+(describe\\s+(po|pods?)(\\s*$|\\b.*\\bimg\\b)|events?\\b|get\\s+(ev|events?)\\b)"
         },
         "done": "イメージの名前が `ngimx` になっています。`nginx` の打ち間違いです。"
       },

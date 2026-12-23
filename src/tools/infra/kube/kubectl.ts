@@ -27,7 +27,7 @@ function parse(args: string[]): Args {
       else throw unknown(word);
     } else if (/^-\w/.test(word)) {
       for (let j = 1; j < word.length; j++) {
-        const name = word[j] === 'f' && ['logs'].includes(out.words[0]) ? 'follow' : SHORT[word[j]];
+        const name = word[j] === 'f' && out.words[0] === 'logs' ? 'follow' : word[j] === 'r' && out.words[0] === 'create' ? 'replicas' : SHORT[word[j]];
         if (!name) throw unknown(`-${word[j]}`);
         if (ALONE.has(name)) { set(name, 'true'); continue; }
         const value = word.slice(j + 1).replace(/^=/, '') || args[++i];
@@ -41,7 +41,9 @@ function parse(args: string[]): Args {
 class Unknown extends Error {}
 const unknown = (word: string) => new Unknown(`${word}: このオプションは練習用の環境では使えません`);
 
-interface Call extends Args { ctx: Ctx; k: Cluster; ns: string; flag: (name: string) => string | undefined; on: (name: string) => boolean }
+interface Call extends Args { ctx: Ctx; k: Cluster; ns: string; flag: (name: string) => string | undefined; on: (name: string) => boolean;
+  // Set by `get`, which shows what there is and then tells what is not.
+  missing?: string[] }
 const notFound = (kind: Kind, name: string) => new Refused(`Error from server (NotFound): ${kind.plural}${kind.group ? `.${kind.group}` : ''} "${name}" not found`);
 const kindFor = (word: string): Kind => {
   const kind = findKind(word);
@@ -64,7 +66,12 @@ async function named(c: Call, words: string[], { every = false } = {}): Promise<
   const get = (kind: Kind, name: string) => { const t = allOf(k, kind, ns).find(one => one.metadata.name === name || (kind.kind === 'EndpointSlice' && one.metadata.labels?.['kubernetes.io/service-name'] === name)); if (!t) throw notFound(kind, name); return t; };
   if (words[0].includes('/')) return words.map(word => { const [type, name] = word.split('/'); if (!name) throw new Refused('error: arguments in resource/name form must have a single resource and name'); const kind = kindFor(type); return { kind, things: [get(kind, name)], asked: true }; });
   const kinds = words[0] === 'all' ? ['Pod', 'Service', 'Deployment', 'ReplicaSet'].map(name => KINDS.find(one => one.kind === name)!) : words[0].split(',').map(kindFor), names = words.slice(1), selector = c.flag('selector');
-  if (names.length) return [{ kind: kinds[0], things: names.map(name => get(kinds[0], name)), asked: true }];
+  if (names.length) {
+    const things: Thing[] = [];
+    for (const name of names) { try { things.push(get(kinds[0], name)); } catch (error) { if (!c.missing || !(error instanceof Refused) || names.length === 1) throw error; c.missing.push(error.message); } }
+    if (!things.length) throw new Refused(c.missing!.join('\n'));
+    return [{ kind: kinds[0], things, asked: true }];
+  }
   if (every && !selector && !c.on('all') && words[0] !== 'all') throw new Refused('error: resource(s) were provided, but no name was specified');
   return kinds.map(kind => ({ kind, things: allOf(k, kind, scope).filter(selector ? selectorOf(selector) : () => true), asked: false }));
 }
@@ -136,9 +143,11 @@ const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
     if (c.flags.filename) { print(c, await named(c, [])); return; }
     if (!c.on('watch')) {
       let groups;
+      c.missing = [];
       try { groups = await named(c, c.words); } catch (error) { if (c.on('ignore-not-found')) return; throw error; }
-      if (c.words.length > 1 && c.words[0].includes('/')) { print(c, groups); return; }
-      print(c, groups); return;
+      print(c, groups);
+      if (c.missing.length) throw new Refused(c.missing.join('\n'));
+      return;
     }
     // One line for each change, until Ctrl+C.
     const seen = new Map<string, string>();
@@ -148,6 +157,10 @@ const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
       const changed = things.filter(t => { const line = show(t).replace(/\s\S+$/, '').replace(/\(.*?\)/, ''), had = seen.get(t.metadata.name); seen.set(t.metadata.name, line); return had !== line; });
       if (changed.length) { const text = getTable(k, kind, changed, { wide: c.flag('output') === 'wide' }); ctx.out(header ? text : text.slice(text.indexOf('\n') + 1)); header = false; }
     }
+  },
+  async events(c) {
+    const about = c.flag('for')?.replace(/^(po|pods)\//, 'pod/').replace(/^(deploy|deployments)\//, 'deployment/').replace(/^(svc|services)\//, 'service/'), text = eventTable(c.k, c.on('all-namespaces') ? undefined : c.ns, about);
+    if (text) c.ctx.out(text); else c.ctx.err(`No events found in ${c.ns} namespace.\n`);
   },
   async describe(c) {
     if (c.words.length === 1 && !c.words[0].includes('/')) { const kind = kindFor(c.words[0]), things = allOf(c.k, kind, c.ns).filter(c.flag('selector') ? selectorOf(c.flag('selector')!) : () => true); if (!things.length) { c.ctx.err(`No resources found in ${c.ns} namespace.\n`); return; } c.ctx.out(things.map(t => describe(c.k, t)).join('\n\n')); return; }
@@ -164,7 +177,8 @@ const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
     const [type, ...words] = c.words, name = words.at(-1);
     if (!type) throw new Refused('error: must specify one of -f and -k');
     if (!name) throw new Refused('error: exactly one NAME is required, got 0');
-    const { ctx } = c;
+    const { ctx } = c, most = /^(secret|svc|service)$/.test(type) ? 2 : 1;
+    if (words.length > most) throw new Refused(`error: exactly one NAME is required, got ${words.length - most + 1}`);
     if (/^deploy(ment)?s?$/.test(type)) {
       const image = c.flag('image');
       if (!image) throw new Refused('error: required flag(s) "image" not set');

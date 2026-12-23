@@ -94,7 +94,7 @@
         "hint": "`Endpoints` が見えるのは `describe` です。",
         "answer": "kubectl describe service stock",
         "check": {
-          "ran": "^kubectl\\s+(describe\\s+(svc|services?)[ /]+stock\\b|get\\s+(ep|endpoints?|endpointslices?)\\b)"
+          "ran": "^kubectl\\s+(describe\\s+(svc|services?)(\\s*$|\\b.*\\bstock\\b)|get\\s+(ep|endpoints?|endpointslices?)\\b)"
         },
         "done": "つなぎ先は入っています。でも番号が 80 で、アプリの 8080 と違います。"
       },

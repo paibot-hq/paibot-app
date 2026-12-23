@@ -297,7 +297,7 @@
       "prompt": "`READY` が `2/3` の Deployment がある。どこを見れば理由が分かるか。",
       "steps": [
         "Deployment の行からは、3つのうち1つが使えない、としか分かりません。",
-        "`kubectl get pods` で、`Running` でない Pod の名前を見つけます。",
+        "`kubectl get pods` で、`READY` が `0/1` の Pod の名前を見つけます。`Running` と出ていても、準備ができていないことがあります。",
         "あとは Pod のときと同じです。`describe` の `Events` と `logs` で、その Pod の事情を読みます。"
       ],
       "answer": "使えない Pod を `get pods` で見つけ、その Pod を `describe` する"
@@ -307,5 +307,6 @@
     "Deployment に渡すのは「Pod がいくつある状態か」。減れば作り足され、数は `kubectl scale` で変えられる。",
     "数を保つのは ReplicaSet、版を管理するのが Deployment。Pod の名前には、作った側の名前が入っている。",
     "自分の Pod はラベルで見分けるので、`selector` と `template` の `labels` は必ずそろえる。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }
