@@ -1,0 +1,14 @@
+import * as THREE from 'three';
+import { U, SH } from './shade.js';
+export class Shadows {
+  constructor(r) { this.r = r; const mk = (s) => { const t = new THREE.WebGLRenderTarget(s, s, { depthBuffer: true, format: THREE.RedFormat, type: THREE.UnsignedByteType, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); const d = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; t.depthTexture = d; return t; };
+    this.st = mk(SH); this.ct = mk(1024); this.nt = mk(2048); U.uShN.value = this.nt.depthTexture; this.ncam = new THREE.OrthographicCamera(-13, 13, 13, -13, 1, 160); U.uSh.value = this.st.depthTexture; U.uShC.value = this.ct.depthTexture; this.staticScene = new THREE.Scene(); this.catScene = new THREE.Scene(); this.staticScene.matrixWorldAutoUpdate = true;
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 160); this.ccam = new THREE.OrthographicCamera(-.8, .8, .8, -.8, 1, 60); }
+  // while people are about, the moving shadows cover a wider patch
+  wide(on, list = []) { this.half = on ? 5.5 : .8; if (this.big !== on) { this.big = on; const n = on ? 2048 : 1024; this.ct.setSize(n, n); } for (const d of this.ppl || []) this.catScene.remove(d); this.ppl = list; for (const d of list) this.catScene.add(d); U.uShW.value = on ? 2048 : 1024; }
+  aim(cam, c, half, dist) { const d = U.uSunDir.value; cam.left = -half.x; cam.right = half.x; cam.top = half.y; cam.bottom = -half.y; cam.position.copy(c).addScaledVector(d, dist); cam.up.set(0, 1, 0); cam.lookAt(c); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); }
+  renderStatic(center, half, dist) { const r = this.r, a = r.autoClear; this.aim(this.cam, center, half, dist); r.setRenderTarget(this.st); r.autoClear = true; r.setClearColor(0xffffff, 1); r.clear(); r.render(this.staticScene, this.cam); r.setRenderTarget(null); r.autoClear = a; U.uShM.value.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse); }
+  // a sharper map of the street around the cat, drawn again when it has walked on
+  renderNear(p) { const r = this.r, a = r.autoClear; (this.np ||= new THREE.Vector3()).copy(p); this.aim(this.ncam, this.np, { x: 13, y: 13 }, 72); r.setRenderTarget(this.nt); r.autoClear = true; r.setClearColor(0xffffff, 1); r.clear(); r.render(this.staticScene, this.ncam); r.setRenderTarget(null); r.autoClear = a; U.uShNM.value.multiplyMatrices(this.ncam.projectionMatrix, this.ncam.matrixWorldInverse); }
+  renderCat(p) { const r = this.r; this.aim(this.ccam, p, { x: this.half || .8, y: this.half || .8 }, 30); r.setRenderTarget(this.ct); r.clear(); r.render(this.catScene, this.ccam); r.setRenderTarget(null); U.uShCM.value.multiplyMatrices(this.ccam.projectionMatrix, this.ccam.matrixWorldInverse); }
+}

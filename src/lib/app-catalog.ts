@@ -107,6 +107,7 @@ export const APP_CATALOG = [
   { slug: "fruit-merge", href: "/fruit-merge", tags: ["game"], status: "published", messageKey: "fruitMerge" },
   { slug: "goldfish", href: "/goldfish", tags: ["art", "science"], status: "published", messageKey: "goldfish" },
   { slug: "goldfish-escape", href: "/goldfish-escape", tags: ["game"], status: "published", messageKey: "goldfishEscape" },
+  { slug: "cat-walk", href: "/cat-walk", tags: ["game", "art"], status: "published", messageKey: "catWalk" },
   { slug: "code-draw", href: "/code-draw", tags: ["art", "learn"], status: "published", messageKey: "codeDraw" },
   { slug: "number-merge", href: "/number-merge", tags: ["game", "math"], status: "published", messageKey: "numberMerge" },
   { slug: "fireworks", href: "/fireworks", tags: ["art"], status: "published", messageKey: "fireworks" },

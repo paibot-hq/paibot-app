@@ -1,0 +1,10 @@
+.lead { margin: 0; color: var(--muted); text-align: center; line-height: 1.7; }
+.stage { position: relative; display: block; width: min(860px, 100%); margin: 1rem auto .6rem; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #15130f; }
+.stage img { display: block; width: 100%; height: auto; transition: transform .6s ease; }
+.stage:hover img { transform: scale(1.02); }
+.stage:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* On the picture, so its colours do not follow the theme. */
+.start { position: absolute; left: 50%; bottom: clamp(.8rem, 5%, 2rem); transform: translateX(-50%); padding: .75rem 2rem; border-radius: 999px; background: #e9a24b; color: #1b150c; font-size: 1.05rem; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 14px rgb(0 0 0 / .4); }
+.note { margin: 0 auto; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
+.howto { width: min(600px, 100%); margin: 1rem auto 0; padding-left: 1.2rem; color: var(--text); line-height: 1.8; box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) { .stage img { transition: none; } .stage:hover img { transform: none; } }
