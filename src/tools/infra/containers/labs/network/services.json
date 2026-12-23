@@ -1,0 +1,124 @@
+{
+  "demos": {
+    "call": {
+      "title": "名前で呼ぶ",
+      "cluster": true,
+      "intro": "`web` という Deployment の Pod が3つ、8080 番で待っています。",
+      "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3",
+      "tasks": [
+        {
+          "ask": "`web` の前に Service を作りましょう。呼ぶ番号は 80、Pod の番号は 8080 です。",
+          "hint": "`kubectl expose deployment web` に、`--port` と `--target-port` を付けます。",
+          "answer": "kubectl expose deployment web --port=80 --target-port=8080",
+          "check": {
+            "state": "[ \"$(kubectl get service web -o jsonpath='{.spec.ports[0].port} {.spec.ports[0].targetPort}')\" = '80 8080' ]"
+          },
+          "done": "名前も `web` になりました。"
+        },
+        {
+          "ask": "一時的な Pod の中から、`http://web` を開いてみましょう。何度かくり返すと、答える Pod が替わります。",
+          "hint": "`kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 --` のあとに、`wget -qO- http://web` と書きます。",
+          "answer": "kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- http://web",
+          "check": {
+            "ran": "^kubectl\\s+(run|exec)\\s.*\\b(wget|curl)\\b.*\\bweb\\b"
+          },
+          "done": "Pod のアドレスを1つも知らずに、答えが返ってきました。`--rm` が付いているので、一時的な Pod は自動で消えます。"
+        }
+      ]
+    },
+    "empty": {
+      "title": "つなぎ先が空っぽ",
+      "cluster": true,
+      "intro": "`web.yaml` で作った Service があります。Pod は動いているのに、呼んでもつながりません。",
+      "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3; cat > /home/student/web.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: web\nspec:\n  selector:\n    app: wev\n  ports:\n  - port: 80\n    targetPort: 8080\nY\nchown student: /home/student/web.yaml; kubectl apply -f /home/student/web.yaml >/dev/null",
+      "tasks": [
+        {
+          "ask": "Service `web` の `Endpoints` を見ましょう。",
+          "hint": "`kubectl describe service` です。",
+          "answer": "kubectl describe service web",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(svc|services?)|get\\s+(ep|endpoints?|endpointslices?))\\b"
+          },
+          "done": "`Endpoints` が空です。`Selector` は `app=wev` になっています。"
+        },
+        {
+          "ask": "Pod に付いている目印を見て、見比べましょう。",
+          "hint": "`kubectl get pods` に `--show-labels` を付けます。",
+          "answer": "kubectl get pods --show-labels",
+          "check": {
+            "ran": "^kubectl\\s+(get\\s+.*--show-labels|describe\\s+(po|pods?|deploy|deployments?))"
+          },
+          "done": "Pod の目印は `app=web` です。1文字違っていました。"
+        },
+        {
+          "ask": "`web.yaml` の `selector` を直して、`apply` しましょう。",
+          "hint": "`vi web.yaml` で `wev` を `web` に直し、`kubectl apply -f web.yaml` です。",
+          "answer": [
+            "sed -i 's/wev/web/' web.yaml",
+            "kubectl apply -f web.yaml"
+          ],
+          "check": {
+            "state": "kubectl describe service web | grep -q 'Endpoints:.*:8080'"
+          },
+          "done": "つなぎ先に3つの Pod が入りました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "注文の受付を、店の画面につなぐ",
+    "cluster": true,
+    "intro": "店の画面を出すアプリから、注文を受けるアプリ `order` を呼べるようにします。`order` の Pod は 8080 番で待っています。",
+    "setup": "kubectl create deployment order --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; kubectl create deployment stock --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 3; kubectl create service clusterip stock --tcp=80:80 >/dev/null",
+    "tasks": [
+      {
+        "ask": "`order` の前に、`order` という名前の Service を作ってください。呼ぶ側の番号は 80 です。",
+        "hint": "Pod の番号は、呼ぶ側の番号と違います。",
+        "answer": "kubectl expose deployment order --port=80 --target-port=8080",
+        "check": {
+          "state": "[ \"$(kubectl get service order -o jsonpath='{.spec.ports[0].port} {.spec.ports[0].targetPort} {.spec.selector.app}')\" = '80 8080 order' ]"
+        },
+        "done": "クラスタの中から `http://order` で呼べるようになりました。"
+      },
+      {
+        "ask": "一時的な Pod を動かして、中から `http://order` の返事を確かめてください。",
+        "hint": "`kubectl run` に `--rm -it --restart=Never` を付け、`--` のあとに `wget -qO- http://order` と書きます。イメージは `busybox:1.37` です。",
+        "answer": "kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- http://order",
+        "check": {
+          "ran": "^kubectl\\s+(run|exec)\\s.*\\b(wget|curl)\\b.*\\border\\b"
+        },
+        "done": "`order` の Pod が答えました。"
+      },
+      {
+        "ask": "在庫のアプリの Service `stock` は、呼んでもつながらないそうです。つなぎ先の一覧が見える形で、`stock` を調べてください。",
+        "hint": "`Endpoints` が見えるのは `describe` です。",
+        "answer": "kubectl describe service stock",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(svc|services?)[ /]+stock\\b|get\\s+(ep|endpoints?|endpointslices?)\\b)"
+        },
+        "done": "つなぎ先は入っています。でも番号が 80 で、アプリの 8080 と違います。"
+      },
+      {
+        "ask": "`stock` が 8080 番の Pod へ届くように直してください。消して作り直しても、`kubectl edit service stock` で直してもかまいません。",
+        "hint": "作り直すなら、`kubectl delete service stock` のあとに `expose` です。",
+        "answer": [
+          "kubectl delete service stock",
+          "kubectl expose deployment stock --port=80 --target-port=8080"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get service stock -o jsonpath='{.spec.ports[0].port} {.spec.ports[0].targetPort}')\" = '80 8080' ] && kubectl describe service stock | grep -q 'Endpoints:.*:8080'"
+        },
+        "done": "`http://stock` も答えるようになりました。"
+      },
+      {
+        "ask": "混み合ってきました。`order` の Pod を4つに増やしてください。",
+        "hint": "Service には触りません。",
+        "answer": "kubectl scale deployment order --replicas=4",
+        "check": {
+          "state": "[ \"$(kubectl get deployment order -o jsonpath='{.spec.replicas}')\" = 4 ]"
+        },
+        "done": "新しい Pod も、準備ができしだい、つなぎ先に加わります。"
+      }
+    ]
+  }
+}

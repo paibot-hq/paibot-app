@@ -147,6 +147,17 @@ against demand, `queue.ts` a queue between two services). Nothing reaches a real
 `scripts/verify_infra.py --book cloud` and `node scripts/infra/cloud/verify.mjs`; change a problem through `scripts/infra/bank.py --book cloud`,
 and have it reviewed blind before it is published.
 
+## Containers practice
+
+`/infra/containers` (`src/tools/infra/containers/`; plan: `docs/plans/containers-practice.md`) teaches containers and Kubernetes over the published scopes
+of two exams: an entry-level one (areas k1-k4) and, in the units named 運用編, a hands-on one for administrators (a1-a5). It is being written:
+items without problems show as not ready. "Kubernetes" and the exams' names are the Linux Foundation's marks: keep them out of the title and address, and exam names out
+of lessons, labs and problems. Its labs are the Linux book's terminals with `"cluster": true`, which puts `kubectl` and a small model of a cluster
+(`src/tools/infra/kube/`) behind the practice computer; it was not compared with a real cluster. Try commands with
+`scripts/infra/try.mjs --cluster`. Guides: `scripts/infra/containers/write.md` and `review.md`. After a change run
+`scripts/verify_infra.py --book containers` and `node scripts/infra/verify.mjs --book containers`; change a problem through
+`scripts/infra/bank.py --book containers`, and have it reviewed blind before it is published.
+
 ## Workshops
 
 「作って学ぶAI」: `/workshop` (`home.tsx`, the list: workshops that exist, then 課題2-8 as 準備中 from `WORKSHOPS_PLANNED`),

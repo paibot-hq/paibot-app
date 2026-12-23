@@ -1,3 +1,126 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "basics-006",
+      "item": "pods",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Kubernetes の Pod の説明として正しいものはどれか。",
+      "choices": [
+        "クラスタを作っているコンピューター1台のこと",
+        "コンテナのイメージを保管しておく場所のこと",
+        "コンテナを1つ以上まとめて入れた、動かすときのいちばん小さな単位",
+        "コンテナの数を見張り、減ったら作り直すしくみ"
+      ],
+      "answerIndex": 2,
+      "explanation": "Pod は、コンテナを入れて動かすいちばん小さな単位で、中のコンテナは同じノードにいっしょに置かれます。コンピューター1台はノード、イメージの保管場所はレジストリです。数を見張って作り直すのは Deployment などの役目で、Pod 自身はしません。"
+    },
+    {
+      "id": "basics-007",
+      "item": "pods",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Pod `api` のコンテナは動き出したが、中のアプリがエラーの文を書き出しているという。その文を読むコマンドはどれか。",
+      "choices": [
+        "`kubectl logs api`",
+        "`kubectl describe pod api`",
+        "`kubectl get pod api -o wide`",
+        "`kubectl get events`"
+      ],
+      "answerIndex": 0,
+      "explanation": "アプリが書き出した文字を見せるのは `logs` です。`describe` と `get events` に出るのは、ノードを決めた、イメージを取った、といったクラスタの側の出来事です。`-o wide` は、一覧にノードやアドレスを足すだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl run api --image=busybox:1.37 -- sh -c 'echo ERROR: no database; sleep 3600' >/dev/null; sleep 4",
+        "out": "ERROR: no database"
+      }
+    },
+    {
+      "id": "basics-008",
+      "item": "pods",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "次のように打った。10秒後、`kubectl get pods` の `STATUS` の列に出るものはどれか。なお、`nginx` に `7.0` という版はない。",
+      "blocks": [
+        {
+          "code": "$ kubectl run cart --image=nginx:7.0\npod/cart created",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "choices": [
+        "`Running`",
+        "`ImagePullBackOff`",
+        "`CrashLoopBackOff`",
+        "`Completed`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`created` は受け付けたという返事で、イメージがあるかはまだ確かめていません。取ってこられないと `ErrImagePull` になり、間をあけて試し直す間は `ImagePullBackOff` です。`CrashLoopBackOff` は、コンテナが動き出したあとで何度も落ちているときに出ます。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "kubectl run cart --image=nginx:7.0",
+          "sleep 10"
+        ],
+        "run": "kubectl get pods --no-headers | awk '{print $3}'"
+      }
+    },
+    {
+      "id": "basics-009",
+      "item": "pods",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "Pod `job1` の `STATUS` が `CrashLoopBackOff`、`RESTARTS` が `4` になっている。このことから言えるものはどれか。",
+      "choices": [
+        "クラスタが Pod を4回作り直し、名前が4回変わった",
+        "置けるノードが見つからず、4回探し直した",
+        "イメージを4回取りに行って、全部失敗した",
+        "同じ Pod の中で、コンテナが落ちては始まるのをくり返している"
+      ],
+      "answerIndex": 3,
+      "explanation": "`RESTARTS` は、同じ Pod の中でコンテナを始め直した回数です。Pod の名前もノードも変わりません。ノードが見つからないなら `Pending`、イメージを取れないなら `ImagePullBackOff` になり、どちらもコンテナは一度も始まっていないので、始め直しの回数は増えません。"
+    },
+    {
+      "id": "basics-010",
+      "item": "pods",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "次は、動かない Pod の `kubectl describe` の一部である。この Pod について正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "Type     Reason     From               Message\nNormal   Scheduled  default-scheduler  Successfully assigned default/pay…\nNormal   Pulling    kubelet            Pulling image \"shop/pay:2.1\"\nWarning  Failed     kubelet            Failed to pull image \"shop/pay:2.1\":\n                                       …: not found",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "ノードは決まっているので、イメージの名前か、取ってくるための許しを確かめる",
+        "CPU かメモリの空きが足りないので、ノードを増やす",
+        "アプリが始まってすぐ落ちているので、`kubectl logs -p` で前回の出力を読む",
+        "まだスケジューラーが動いていないので、しばらく待てば自然に動き出す"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Scheduled` があるので、置き場所はもう決まっています。止まっているのは次のイメージを取る所で、`Failed` の文にも `not found` とあります。空きが足りないときは `FailedScheduling` が出て、`Scheduled` は出ません。コンテナは一度も始まっていないので、アプリの出力もありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run pay --image=shop/pay:2.1 >/dev/null; sleep 5",
+        "run": "kubectl describe pod pay | grep -c -e FailedScheduling -e Started; kubectl get pod pay -o jsonpath='{.spec.nodeName}' | grep -c node",
+        "values": [
+          "0 1",
+          "1 0",
+          "1 1",
+          "0 0"
+        ]
+      }
+    }
+  ]
 }

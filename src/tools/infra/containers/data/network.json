@@ -1,3 +1,134 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "network-001",
+      "item": "services",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Service の役目の説明として正しいものはどれか。",
+      "choices": [
+        "Pod の数を見張り、減ったら作り直す",
+        "コンテナのイメージを保管し、ノードに配る",
+        "Pod が動くノードを選んで割り当てる",
+        "入れ替わる Pod の前に立ち、変わらない名前とアドレスで通信を届ける"
+      ],
+      "answerIndex": 3,
+      "explanation": "Service は、ラベルで選んだ Pod の集まりに、変わらない名前とアドレスを付けて通信を届けます。数を保つのは ReplicaSet、イメージの保管はレジストリ、ノードを選ぶのはスケジューラーの役目です。"
+    },
+    {
+      "id": "network-002",
+      "item": "services",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "名前空間 `default` に Service `api`（`port: 80`）がある。同じ名前空間の Pod から、この Service を呼ぶ書き方はどれか。",
+      "choices": [
+        "`http://api`",
+        "`http://default.api`",
+        "`http://api:NodePort`",
+        "`http://deployment/api`"
+      ],
+      "answerIndex": 0,
+      "explanation": "同じ名前空間の中なら、Service の名前だけで呼べます。名前空間まで書くときは、`api.default` のように Service の名前が先です。`NodePort` は Service の種類の名前で、アドレスの一部ではありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create deployment api --image=registry.example.com/hello:1.0 >/dev/null; sleep 3; kubectl expose deployment api --port=80 --target-port=8080 >/dev/null",
+        "commands": [
+          "kubectl run t --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- http://api | grep -c \"^hello\"",
+          "kubectl run t --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- http://default.api | grep -c \"^hello\"",
+          "kubectl run t --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- http://api:NodePort | grep -c \"^hello\"",
+          "kubectl run t --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- http://deployment/api | grep -c \"^hello\""
+        ],
+        "out": "1"
+      }
+    },
+    {
+      "id": "network-003",
+      "item": "services",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "Pod の中のアプリは 5000 番で待っている。Service `pay` を作り、ほかの Pod から `http://pay` で呼べるようにしたい。`ports` の書き方として正しいものはどれか。",
+      "choices": [
+        "`port: 5000`、`targetPort: 80`",
+        "`port: 5000` だけ",
+        "`port: 80`、`targetPort: 5000`",
+        "`port: 80` だけ"
+      ],
+      "answerIndex": 2,
+      "explanation": "`http://pay` は 80 番を呼ぶので `port` は 80、アプリの待つ番号は `targetPort` に書きます。`targetPort` を省くと `port` と同じ番号になるので、`port: 80` だけではアプリに届きません。`port: 5000` だけなら届きますが、`http://pay:5000` と番号を付けて呼ぶことになります。"
+    },
+    {
+      "id": "network-004",
+      "item": "services",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "Service `web` は、`app=web` の Pod 3つにつながっている。そのうち1つの Pod のラベルを `app=test` に書きかえた。Deployment はなく、Pod は1つずつ作ったものである。`web` のつなぎ先はいくつになるか。",
+      "choices": [
+        "3つ（一度つないだ相手は変わらない）",
+        "2つ",
+        "0（目印が食い違ったので全部外れる）",
+        "1つ（書きかえた Pod だけになる）"
+      ],
+      "answerIndex": 1,
+      "explanation": "つなぎ先は、いまラベルが `selector` に合っている Pod です。1つが合わなくなったので外れ、2つになります。外れた Pod は動いたままですが、`web` あての通信は届きません。Deployment がないので、代わりの Pod も作られません。",
+      "check": {
+        "kind": "out",
+        "setup": "for n in a b c; do kubectl run $n --image=registry.example.com/hello:1.0 --labels=app=web >/dev/null; done; sleep 4; kubectl expose pod a --name=web --port=80 --target-port=8080 >/dev/null",
+        "lines": [
+          "kubectl label pod b app=test --overwrite > /dev/null"
+        ],
+        "run": "kubectl get endpointslices -l kubernetes.io/service-name=web --no-headers | awk '{print $4}' | tr ',' '\\n' | wc -l",
+        "values": [
+          "3",
+          "2",
+          "0",
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "network-005",
+      "item": "services",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`http://web` がつながらないので調べたところ、次の結果だった。Pod は3つとも `1/1`、`Running` である。最初に直す所はどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl describe service web | grep -E \"Selector|TargetPort|Endpoints\"\nSelector:                 app=website\nTargetPort:               8080/TCP\nEndpoints:\n$ kubectl get pods --show-labels --no-headers | awk '{print $6}' | cut -d, -f1\napp=web\napp=web\napp=web",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3; printf 'apiVersion: v1\\nkind: Service\\nmetadata:\\n  name: web\\nspec:\\n  selector:\\n    app: website\\n  ports:\\n  - port: 80\\n    targetPort: 8080\\n' | kubectl apply -f - >/dev/null"
+          }
+        }
+      ],
+      "choices": [
+        "Service の `selector` を、Pod に付いているラベルに合わせる",
+        "Service の `targetPort` を、アプリが待つ番号に合わせる",
+        "Deployment の `replicas` を増やす",
+        "Service の `type` を `NodePort` に変える"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Endpoints` が空なのは、合う Pod が1つもないということです。Pod のラベルは `app=web` で、Service が探しているのは `app=website` でした。番号の間違いなら、`Endpoints` には Pod が入ります。数を増やしても、付くラベルは同じなので空のままです。種類を変えても、つなぎ先の選び方は変わりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3; printf 'apiVersion: v1\\nkind: Service\\nmetadata:\\n  name: web\\nspec:\\n  selector:\\n    app: website\\n  ports:\\n  - port: 80\\n    targetPort: 8080\\n' | kubectl apply -f - >/dev/null",
+        "commands": [
+          "kubectl get service web -o yaml | sed 's/app: website/app: web/' | kubectl apply -f -",
+          "kubectl get service web -o yaml | sed 's/targetPort: 8080/targetPort: 80/' | kubectl apply -f -",
+          "kubectl scale deployment web --replicas=6",
+          "kubectl get service web -o yaml | sed 's/type: ClusterIP/type: NodePort/' | kubectl apply -f -"
+        ],
+        "test": "kubectl describe service web | grep -q 'Endpoints:.*:'"
+      }
+    }
+  ]
 }

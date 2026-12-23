@@ -386,7 +386,9 @@ async function inside(c: Call, pod: Thing, words: string[]): Promise<number> {
       if (!url) return ctx.fail('URL を書いてください', 1);
       const image = pod.spec.containers[0].image;
       if (curl === /busybox/.test(image)) { ctx.err(`error: Internal error occurred: error executing command in container: exec: "${name}": executable file not found in $PATH\n`); return 1; }
-      const m = /^(?:http:\/\/)?([^/:]+)(?::(\d+))?/.exec(url)!, port = Number(m[2] ?? 80), got = fetchPage(k, /^(localhost|127\.0\.0\.1)$/.test(m[1]) ? pod.status.podIP! : m[1], port, ns);
+      const m = /^(?:http:\/\/)?([^/:]+)(?::(\d+))?(?:\/.*)?$/.exec(url);
+      if (!m) { ctx.err(curl ? 'curl: (3) URL rejected: Port number was not a decimal number between 0 and 65535\n' : `wget: bad port '${url.replace(/^.*:/, '')}'\n`); return curl ? 3 : 1; }
+      const port = Number(m[2] ?? 80), got = fetchPage(k, /^(localhost|127\.0\.0\.1)$/.test(m[1]) ? pod.status.podIP! : m[1], port, ns);
       if ('page' in got) { ctx.out(got.page); return 0; }
       if (got.error === 'timeout') await ctx.sh.wait(5);
       if (curl) { ctx.err(got.error === 'name' ? `curl: (6) Could not resolve host: ${m[1]}\n` : got.error === 'refused' ? `curl: (7) Failed to connect to ${m[1]} port ${port} after 0 ms: Could not connect to server\n` : `curl: (28) Connection timed out after 5001 milliseconds\n`); return got.error === 'name' ? 6 : got.error === 'refused' ? 7 : 28; }

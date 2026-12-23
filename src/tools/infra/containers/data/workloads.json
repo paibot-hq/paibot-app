@@ -1,3 +1,156 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "workloads-001",
+      "item": "deployments",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Deployment `web` は Pod を3つ保っている。そのうち1つを `kubectl delete pod` で消した。しばらくすると、どうなるか。",
+      "choices": [
+        "2つのまま動きつづける",
+        "消したのと同じ名前の Pod が、同じノードに戻る",
+        "新しい名前の Pod が作られ、また3つになる",
+        "残りの2つも消えて、3つとも作り直される"
+      ],
+      "answerIndex": 2,
+      "explanation": "目標の3つより少なくなったので、足りない1つが新しく作られます。元の Pod を直すのではなく別の Pod を作るので、名前もアドレスも変わり、置かれるノードも同じとはかぎりません。残りの2つには何も起きません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment web --image=nginx:1.29 --replicas=3 >/dev/null; sleep 3; kubectl get pods -o name | sort > /tmp/before",
+        "lines": [
+          "kubectl delete $(kubectl get pods -o name | head -1) > /dev/null",
+          "sleep 4"
+        ],
+        "run": "echo $(kubectl get pods -o name | wc -l) $(kubectl get pods -o name | sort | comm -12 - /tmp/before | wc -l)",
+        "values": [
+          "2 2",
+          "3 3",
+          "3 2",
+          "3 0"
+        ]
+      }
+    },
+    {
+      "id": "workloads-002",
+      "item": "deployments",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Deployment `api` の Pod は、いま4つある。`kubectl scale deployment api --replicas=6` を実行すると、Pod はいくつになるか。",
+      "choices": [
+        "6つ",
+        "10個",
+        "2つ",
+        "4つ（次に作り直すときから6つ）"
+      ],
+      "answerIndex": 0,
+      "explanation": "`--replicas` に書くのは増やす数ではなく、目標の数です。いまの4つに2つが足されて、6つになります。反映はすぐに始まり、ほかの操作を待つ必要はありません。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "kubectl create deployment api --image=nginx:1.29 --replicas=4",
+          "sleep 3",
+          "kubectl scale deployment api --replicas=6",
+          "sleep 3"
+        ],
+        "run": "kubectl get pods --no-headers | wc -l",
+        "values": [
+          "6",
+          "10",
+          "2",
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "workloads-003",
+      "item": "deployments",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`kubectl get all` で、`pod/cart-6f9c7d5b48-tq7wz` という行が見えた。この Pod を直接作り、数を保っているものはどれか。",
+      "choices": [
+        "Deployment `cart`",
+        "ReplicaSet `cart-6f9c7d5b48`",
+        "Service `cart`",
+        "ノードの上の kubelet"
+      ],
+      "answerIndex": 1,
+      "explanation": "Deployment は ReplicaSet を作り、その ReplicaSet が Pod を作って数を保ちます。Pod の名前は、ReplicaSet の名前に5文字を足したものです。Service は通信を届ける役、kubelet は割り当てられた Pod のコンテナを動かす役で、どちらも Pod の数は決めません。"
+    },
+    {
+      "id": "workloads-004",
+      "item": "deployments",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "次の `spec` を持つ Deployment `api` を `apply` した。結果として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "spec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n        team: blue\n    spec:\n      containers:\n      - name: api\n        image: nginx:1.29",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`selector` に `team: blue` がないので、エラーになる",
+        "2つの Pod が作られ、どちらにも `app: api` と `team: blue` のラベルが付く",
+        "`team: blue` のラベルは無視され、`app: api` だけが付いた Pod が2つ作られる",
+        "`app: api` の Pod と `team: blue` の Pod が、1つずつ作られる"
+      ],
+      "answerIndex": 1,
+      "explanation": "`selector` の目印が、ひな形の `labels` に全部含まれていれば受け付けられます。ひな形のほうに余分なラベルがあるのはかまいません。Pod は同じひな形から作られるので、2つとも両方のラベルを持ちます。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /home/student/api.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n        team: blue\n    spec:\n      containers:\n      - name: api\n        image: nginx:1.29\nY\nchown student: /home/student/api.yaml",
+        "lines": [
+          "kubectl apply -f api.yaml > /dev/null 2>&1",
+          "sleep 3"
+        ],
+        "run": "echo $(kubectl get pods --no-headers -l app=api | wc -l) $(kubectl get pods --no-headers -l app=api,team=blue | wc -l)",
+        "values": [
+          "0 0",
+          "2 2",
+          "2 0",
+          "1 0"
+        ]
+      }
+    },
+    {
+      "id": "workloads-005",
+      "item": "deployments",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "Deployment `front`（`replicas: 3`、セレクターは `app=front`）の Pod のうち1つのラベルを、`kubectl label pod … app=debug --overwrite` で書きかえた。1分後の Pod のようすとして正しいものはどれか。",
+      "choices": [
+        "ラベルを変えた Pod は消され、`app=front` の Pod が3つある",
+        "`app=front` の Pod が2つ、`app=debug` の Pod が1つある",
+        "ラベルが自動で `app=front` に戻され、Pod は3つのままである",
+        "`app=front` の Pod が3つ、`app=debug` の Pod が1つ、合わせて4つある"
+      ],
+      "answerIndex": 3,
+      "explanation": "ReplicaSet は、セレクターに合うラベルの Pod を数えます。1つが外れて2つに見えるので、新しく1つを作って3つに戻します。外れた Pod は、だれの持ち物でもなくなりますが、消されずに動きつづけます。ラベルを元に戻すしくみはありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment front --image=nginx:1.29 --replicas=3 >/dev/null; sleep 3",
+        "lines": [
+          "kubectl label $(kubectl get pods -o name | head -1) app=debug --overwrite > /dev/null",
+          "sleep 60"
+        ],
+        "run": "echo $(kubectl get pods --no-headers -l app=front | wc -l) $(kubectl get pods --no-headers -l app=debug | wc -l)",
+        "values": [
+          "3 0",
+          "2 1",
+          "3 0 ",
+          "3 1"
+        ]
+      }
+    }
+  ]
 }

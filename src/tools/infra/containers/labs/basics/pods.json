@@ -1,0 +1,140 @@
+{
+  "demos": {
+    "first": {
+      "title": "はじめての Pod",
+      "cluster": true,
+      "tasks": [
+        {
+          "ask": "`hello` という名前の Pod を、イメージ `nginx:1.29` で作りましょう。",
+          "hint": "`kubectl run 名前 --image=イメージ` の形です。",
+          "answer": "kubectl run hello --image=nginx:1.29",
+          "check": {
+            "state": "[ \"$(kubectl get pod hello -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ]"
+          },
+          "done": "受け付けられました。いま、ノードを決めてイメージを取っているところです。"
+        },
+        {
+          "ask": "Pod の一覧を見ましょう。`Running` になるまで、少し待って何度か打ってもかまいません。",
+          "hint": "`kubectl get pods` です。",
+          "answer": [
+            "sleep 3",
+            "kubectl get pods"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+get\\s+(po|pods?)\\b",
+            "state": "kubectl get pod hello | grep -q Running"
+          },
+          "done": "`READY` が `1/1`、`STATUS` が `Running` になりました。"
+        },
+        {
+          "ask": "どのノードに置かれたかを、一覧に出しましょう。",
+          "hint": "`get` に `-o wide` を付けます。",
+          "answer": "kubectl get pods -o wide",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*(-o\\s*=?|--output[= ])wide"
+          },
+          "done": "`NODE` の列が置き場所です。自分で選んだのではなく、スケジューラーが決めました。"
+        }
+      ]
+    },
+    "broken": {
+      "title": "動かない Pod を作り直す",
+      "cluster": true,
+      "setup": "kubectl run shop --image=nginx:1.92 >/dev/null; sleep 20",
+      "tasks": [
+        {
+          "ask": "Pod `shop` が動いていません。`Events` を読んで、理由を確かめましょう。",
+          "hint": "`kubectl describe pod` のあとに名前を書きます。",
+          "answer": "kubectl describe pod shop",
+          "check": {
+            "ran": "^kubectl\\s+describe\\s+(po|pods?)[ /]+shop\\b"
+          },
+          "done": "`nginx:1.92` が見つからない（`not found`）と出ています。`1.29` の打ち間違いでした。"
+        },
+        {
+          "ask": "`shop` を消しましょう。",
+          "hint": "`kubectl delete pod` です。",
+          "answer": "kubectl delete pod shop",
+          "check": {
+            "state": "! kubectl get pod shop"
+          },
+          "done": "消えました。だれも作り直しません。"
+        },
+        {
+          "ask": "同じ名前で、正しい版 `nginx:1.29` を使って作り直しましょう。",
+          "hint": "はじめに作ったときと同じ `run` です。",
+          "answer": "kubectl run shop --image=nginx:1.29",
+          "check": {
+            "state": "[ \"$(kubectl get pod shop -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ]"
+          },
+          "done": "今度は動き出します。`kubectl get pods` で確かめてみてください。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだクラスタの Pod を片づける",
+    "intro": "前の担当者から、小さなクラスタを引き継ぎました。いくつかの Pod のうち、動いていないものがあるようです。調べて片づけてください。",
+    "cluster": true,
+    "setup": "kubectl run front --image=nginx:1.29 >/dev/null; kubectl run batch --image=busybox:1.37 -- sh -c 'echo cannot open /data/list.csv; exit 1' >/dev/null; kubectl run img --image=ngimx:1.29 >/dev/null; sleep 40",
+    "tasks": [
+      {
+        "ask": "まず、いまある Pod の一覧を見てください。",
+        "hint": "一覧は `get` です。",
+        "answer": "kubectl get pods",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+(po|pods?|all)\\b"
+        },
+        "done": "動いているのは `front` だけです。あとの2つは、止まり方が違います。"
+      },
+      {
+        "ask": "`batch` は、始まっては落ちるのをくり返しています。アプリが最後に何を書き出したかを読んでください。",
+        "hint": "クラスタの側の話ではなく、アプリの側の声です。",
+        "answer": "kubectl logs batch",
+        "check": {
+          "out": true
+        },
+        "done": "`/data/list.csv` を開けないと言っています。アプリに渡すはずのファイルがないようです。"
+      },
+      {
+        "ask": "`batch` はもう使わないと分かりました。消してください。",
+        "hint": "`delete` のあとに、種類と名前を書きます。",
+        "answer": "kubectl delete pod batch",
+        "check": {
+          "state": "! kubectl get pod batch && kubectl get pod front && kubectl get pod img"
+        },
+        "done": "やり直しも止まりました。"
+      },
+      {
+        "ask": "`img` が動かない理由を、クラスタの側の記録から確かめてください。",
+        "hint": "`Events` を見せるコマンドです。",
+        "answer": "kubectl describe pod img",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(po|pods?)[ /]+img\\b|events?\\b|get\\s+(ev|events?)\\b)"
+        },
+        "done": "イメージの名前が `ngimx` になっています。`nginx` の打ち間違いです。"
+      },
+      {
+        "ask": "`img` を消し、代わりに `img2` という名前の Pod を、イメージ `nginx:1.29` で作ってください。",
+        "hint": "消すのと作るのを、1行ずつ打ちます。",
+        "answer": [
+          "kubectl delete pod img",
+          "kubectl run img2 --image=nginx:1.29"
+        ],
+        "check": {
+          "state": "! kubectl get pod img && [ \"$(kubectl get pod img2 -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ]"
+        },
+        "done": "動かない Pod は、直すより作り直すのが早道です。"
+      },
+      {
+        "ask": "最後に、`img2` が置かれたノードが分かる形で、一覧を出してください。",
+        "hint": "一覧の形を変える `-o` を使います。",
+        "answer": "kubectl get pods -o wide",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+.*(-o\\s*=?|--output[= ])wide"
+        },
+        "done": "全部が動いていれば、引き継ぎは完了です。"
+      }
+    ]
+  }
+}
