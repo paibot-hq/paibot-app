@@ -8,6 +8,8 @@ export default async function ({ page, main, go }) {
   await main.getByText('Move along the top of the box and release or tap to drop a fruit.', { exact: false }).waitFor();
   const box = main.locator('[data-fruit="box"]');
   const drops = async () => Number(await box.getAttribute('data-drops'));
+  // The physics engine is loaded after the page; until then no key drops anything, and the sound button waits with it.
+  await main.locator('[data-fruit="box"] ~ button[aria-pressed]:enabled').waitFor();
   await page.clock.runFor(500);
   assert.equal(await drops(), 0);
 

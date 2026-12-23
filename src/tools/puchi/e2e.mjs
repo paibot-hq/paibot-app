@@ -34,7 +34,8 @@ export default async function ({ page, main, go }) {
   assert.ok(await read('score') >= 300, 'a combo builds the score');
   const left = async () => Number(await main.locator('[data-puchi="time"]').innerText());
   const t1 = await left();
-  await page.clock.runFor(1000);
+  // Long enough for a new sheet to come, should a rainbow bubble have cleared this one (up to 1.4 s).
+  await page.clock.runFor(2000);
   assert.ok(t1 - await left() > 0.5, 'the time runs');
 
   // The keyboard pops one bubble at a time.
