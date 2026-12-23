@@ -2,7 +2,10 @@
 // lessons, and the problems' checks. On the practice shell, and with --real on a real Ubuntu too, a new container for each run
 // (docker build -t linux-real scripts/infra/real), whose output must be the same.
 //
-//   node scripts/infra/verify.mjs [--real] [unit | unit/item ...]
+//   node scripts/infra/verify.mjs [--book containers] [--real] [unit | unit/item ...]
+//
+// The containers book (src/tools/infra/containers) is checked the same way, with the practice cluster (src/tools/infra/kube) behind the computer;
+// there is no real cluster to compare with, so --real is not for it.
 //
 // A lab (labs/<unit>/<item>.json; src/tools/infra/lab-types.ts): each task must not count as done before its answer, and must after
 // the answer's last line. `unreal`: why it is not tried on the real one; `ignore`: regular expressions of what may differ there.
@@ -20,15 +23,19 @@
 //       same shell instead
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
-import { asRoot, judge, linesOf, newWorld, openLab, twin } from '../../src/tools/infra/lab.ts';
+import { asRoot, clusterWorld, judge, linesOf, newWorld as plainWorld, openLab, twin } from '../../src/tools/infra/lab.ts';
 import { openScript, runLines, ScriptHost } from '../../src/tools/infra/shell/driver.ts';
+import { CONTAINERS_CATALOG } from '../../src/tools/infra/containers/catalog.ts';
 import { LINUX_CATALOG } from '../../src/tools/infra/linux/catalog.ts';
 import { normal } from './normal.mjs';
 
 const argv = process.argv.slice(2);
+const name = argv[0] === '--book' ? argv.splice(0, 2)[1] : 'linux', kube = name === 'containers';
+if (kube && argv.includes('--real')) throw new Error('--real is for the Linux book');
+const newWorld = async () => kube ? await clusterWorld() : plainWorld();
 const real = argv[0] === '--real' && !!argv.shift();
 const wanted = (unit, item) => !argv.length || argv.includes(unit) || argv.includes(`${unit}/${item}`);
-const book = new URL('../../src/tools/infra/linux/', import.meta.url);
+const book = new URL(`../../src/tools/infra/${name}/`, import.meta.url);
 const read = path => { const url = new URL(path, book); return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null; };
 const errors = [];
 const count = { labs: 0, tasks: 0, blocks: 0, checks: 0, real: 0 };
@@ -84,10 +91,11 @@ const realOf = part => real && !part.unreal && (part.machine ?? 'pc01') === 'pc0
 
 async function lab(where, l, most) {
   count.labs++;
-  for (const field of Object.keys(l)) if (!['title', 'intro', 'machine', 'user', 'cwd', 'login', 'setup', 'tasks', 'clock', 'unreal', 'ignore'].includes(field)) bad(where, `unknown field ${field}`);
+  for (const field of Object.keys(l)) if (!['title', 'intro', 'machine', 'user', 'cwd', 'login', 'setup', 'tasks', 'clock', 'cluster', 'unreal', 'ignore'].includes(field)) bad(where, `unknown field ${field}`);
   if (!l.title || !Array.isArray(l.tasks) || !l.tasks.length || l.tasks.length > most) { bad(where, `needs a title and 1-${most} tasks`); return; }
   if ((l.machine === 'server01' || (l.setup && typeof l.setup !== 'string')) && !l.unreal) bad(where, 'a lab on server01 or on two computers says why it is not tried on the real Ubuntu (unreal)');
-  if (l.setup) for (const [machine, script] of Object.entries(typeof l.setup === 'string' ? { [l.machine ?? 'pc01']: l.setup } : l.setup)) { const { out } = await asRoot(newWorld(), script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); }
+  if (kube && !l.cluster && !l.unreal) bad(where, 'a lab of this book has "cluster": true (or says in `unreal` why not)');
+  if (l.setup) for (const [machine, script] of Object.entries(typeof l.setup === 'string' ? { [l.machine ?? 'pc01']: l.setup } : l.setup)) { const { out } = await asRoot(await newWorld(), script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); }
   const host = new ScriptHost();
   const run = await openLab(l, host);
   const outputs = [];
@@ -157,7 +165,7 @@ async function blocks(where, list) {
   }
 }
 async function play(where, part, lines) {
-  const world = newWorld();
+  const world = await newWorld();
   if (part.setup) for (const [machine, script] of Object.entries(typeof part.setup === 'string' ? { [part.machine ?? 'pc01']: part.setup } : part.setup)) { const { out } = await asRoot(world, script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); }
   const { sh, host } = await openScript(world, part);
   const results = await runLines(sh, host, lines);
@@ -204,7 +212,7 @@ async function check(where, c, choices, answer) {
   } else bad(where, `unknown check.kind ${c.kind}`);
 }
 
-for (const unit of LINUX_CATALOG) {
+for (const unit of kube ? CONTAINERS_CATALOG : LINUX_CATALOG) {
   const problems = read(`data/${unit.id}.json`)?.problems ?? [];
   for (const { id } of unit.items) {
     if (!wanted(unit.id, id)) continue;

@@ -26,6 +26,8 @@ export interface Lab {
   // pc01: Ubuntu 24.04. server01: AlmaLinux 9.
   machine?: 'pc01' | 'server01';
   user?: string; cwd?: string; login?: boolean;
+  // kubectl and a cluster behind the computer (./kube).
+  cluster?: true;
   // Run by root before the learner starts: a script, or one for each computer.
   setup?: string | Record<string, string>;
   tasks: LabTask[];

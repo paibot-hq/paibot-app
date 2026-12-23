@@ -41,7 +41,7 @@ export default function LabTerminal({ lab, mark }: { lab: Lab; mark?: { book: st
     {phase === 'failed' && <p role="alert" className={styles.note}>端末を読み込めませんでした。通信を確かめて、もう一度開いてください。</p>}
     {open && <Terminal key={round} lab={lab} onTask={finished} onOpen={() => setPhase('open')} onEnd={() => setPhase('ended')} onFail={() => setPhase('failed')} onReset={start} ended={phase === 'ended'} />}
     <p className={styles.note}>
-      このページの中だけで動く練習用の{lab.machine === 'server01' ? 'AlmaLinux 9' : 'Ubuntu 24.04'}のまねです。何を消しても大丈夫です。本物の小さなLinuxは<Link href="/linux">Linuxターミナル</Link>で動かせます。
+      {lab.cluster ? 'このページの中だけで動く、練習用のクラスタのまねです（ノード3台）。何を消しても大丈夫です。' : <>このページの中だけで動く練習用の{lab.machine === 'server01' ? 'AlmaLinux 9' : 'Ubuntu 24.04'}のまねです。何を消しても大丈夫です。本物の小さなLinuxは<Link href="/linux">Linuxターミナル</Link>で動かせます。</>}
     </p>
   </section>;
 }
