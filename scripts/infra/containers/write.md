@@ -6,7 +6,7 @@ paibot.app の「コンテナ問題集」（/infra/containers）の学習項目�
 2. 実技 `src/tools/infra/containers/labs/<unit>/<item>.json`
 3. 問題5問の下書き `.infra-work/containers/<unit>/<item>.json` → `python3 scripts/infra/bank.py --book containers put <unit>/<item>`（`data/*.json` は直接さわらない）
 
-先に読むもの: 見本 `lessons/workloads/deployments.json`・`labs/workloads/deployments.json`・`data/workloads.json`。そして **`scripts/infra/write.md`（Linux 版の手引き）をそのまま守る**。ここには違う所だけを書く。扱う内容（topics）は `messages/ja.json` の `App.infraContainers.units.<unit>.items.<item>`、対応する範囲の番号は `catalog.ts` と `docs/plans/containers-practice.md`。`messages/en.json` と `zh.json` の topics はまだ日本語なので、担当の項目を訳す。
+先に読むもの: 見本 `lessons/workloads/deployments.json`・`labs/workloads/deployments.json`・`data/workloads.json`。そして **`scripts/infra/write.md`（Linux 版の手引き）をそのまま守る**。ここには違う所だけを書く。扱う内容（topics）は `messages/ja.json` の `App.infraContainers.units.<unit>.items.<item>`、対応する範囲の番号は `catalog.ts` と `docs/plans/containers-practice.md`。`messages/en.json` と `zh.json` の topics はまだ日本語なので、担当の項目の訳を `.infra-work/containers/names/<unit>__<item>.json` に `{"en": "…", "zh": "…"}` で書く（messages は直接さわらない。`python3 scripts/infra/containers/names.py` がまとめて入れる）。
 
 ## 読者
 
