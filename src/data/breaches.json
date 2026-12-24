@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-23",
+ "asOf": "2026-12-24",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
   {
@@ -60,6 +60,68 @@
     {
      "name": "Security NEXT(12月22日)",
      "url": "https://www.security-next.com/194548",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "nhk-one-account-system",
+   "date": "2026-12-22",
+   "name": "NHK(インターネットサービス「NHK ONE」のアカウントシステム)",
+   "type": "leak",
+   "count": 1871,
+   "countNote": "個人情報が漏えいしたアカウント 1,871件。パスワードが不正に再設定されたアカウントは1,937件(1,871件を含む)",
+   "data": "全員: メールアドレスと視聴した番組などのURL。設定していた人のみ: ログインID・電話番号・お気に入り番組。氏名・住所を持つ受信料関係のシステムへの侵入・漏えいは確認されていない",
+   "cause": "12月21日夜から特定のIPアドレスからアカウント管理システムへのアクセスが急増し、第三者がパスワードを不正に再設定。原因は調査中",
+   "note": "日付はNHKの発表日(12月22日、ITmediaによる)。NHKは該当アカウントを削除し、利用者に新規登録を求める。パスワード再設定とメールアドレス変更の機能を停止中。NHKの発表ページ自体は読めていない。",
+   "verification": "reported",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ITmedia NEWS(12月23日)",
+     "url": "https://www.itmedia.co.jp/news/article/2612/23/2000004318/",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月23日)",
+     "url": "https://www.security-next.com/194595",
+     "kind": "press"
+    },
+    {
+     "name": "NHK NEWS WEB(12月22日)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261222de95967",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "digital-agency-mynaportal-dec",
+   "date": "2026-12-22",
+   "name": "デジタル庁(マイナポータル経由の「自治体への電子申請システム」「法人設立ワンストップサービス」)",
+   "type": "outage",
+   "count": null,
+   "countNote": "",
+   "data": "個人情報の漏えいの有無は未公表(影響範囲は調査中)",
+   "cause": "12月19日に不正アクセスを検知し、同日中に両システムを停止して外部との通信を遮断。原因は未公表",
+   "note": "日付は古川デジタル大臣の記者会見(12月22日)。引っ越し関連の申請、公金受取口座の登録・変更などが停止中で、復旧時期は調査結果を踏まえて判断するとしている。9月の別件(digital-agency)とは別。",
+   "verification": "official",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "デジタル庁(大臣記者会見、12月22日)",
+     "url": "https://www.digital.go.jp/speech/minister-261222-01",
+     "kind": "official"
+    },
+    {
+     "name": "ITmedia NEWS(12月22日)",
+     "url": "https://www.itmedia.co.jp/news/article/2612/22/2000004286/",
+     "kind": "press"
+    },
+    {
+     "name": "@IT(12月22日)",
+     "url": "https://atmarkit.itmedia.co.jp/ait/spv/2612/22/news082.html",
      "kind": "press"
     }
    ],
@@ -331,6 +393,58 @@
    "origin": "attack"
   },
   {
+   "id": "showa-womens-univ-ransomware",
+   "date": "2026-12-11",
+   "name": "昭和女子大学(学校法人昭和女子大学の情報システム基盤)",
+   "type": "ransomware",
+   "count": null,
+   "countNote": "",
+   "data": "個人情報などが漏えいした可能性があるが、漏えいは未確認(持ち出し・消失・改ざんの有無を調査中)。種類は未公表",
+   "cause": "12月9日午前1時ごろにシステム障害を確認。調査の結果、ランサムウェアによる被害と不正アクセスの疑い(第一報では「疑い」)",
+   "note": "日付は第一報(12月11日)。swu.ac.jpのDNS、認証・ファイル・業務・教育ICTの基盤が対象。公式サイト・学内ポータル・メールは復旧済みで、残りは安全確認のうえ順次復旧。",
+   "verification": "official",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "昭和女子大学(第1報、12月11日)",
+     "url": "https://office.swu.ac.jp/news/nid00012097.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月24日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/24/57154.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "soumu-e-micro",
+   "date": "2026-12-11",
+   "name": "総務省(統計センターが運用する「e-Micro」ミクロデータ利用電子申出窓口)",
+   "type": "leak",
+   "count": 2274,
+   "countNote": "アカウント情報 2,274件(うち2件は申出情報も)",
+   "data": "アカウント情報: 氏名・メールアドレス・所属。2件は住所・生年月日・電話番号も。パスワードの漏えいはなし。調査票情報は同システムで扱わないため漏えいなし",
+   "cause": "11月18〜22日、認証ソフトウェアの脆弱性を悪用した第三者の不正アクセス。12月1日に統計センターから報告を受け、同日サービスを停止",
+   "note": "総務省・統計局の公表PDF(soumu.go.jp/main_content/001105835.pdf、stat.go.jp ho261211.pdf)は本文を読めず、内容は報道による。公式を読めたら official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月24日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/24/57155.html",
+     "kind": "press"
+    },
+    {
+     "name": "sbbit(12月12日)",
+     "url": "https://www.sbbit.jp/article/cont1/189233",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "gakken-id",
    "date": "2026-12-10",
    "name": "学研ホールディングス(共通会員IDサービス「Gakken ID」、運営は学研プロダクツサポート)",
@@ -365,9 +479,9 @@
    "countNote": "会員情報 最大1,758,036件(2025年5月17日以降に退会された132,244件を含む)。ECサイト利用情報(主に非会員)は最大17,344件",
    "data": "会員: 会員番号・氏名・郵便番号・住所・電話番号・メールアドレス・誕生年月・性別・職業・職種のいずれかまたは複数。EC利用者(主に非会員): 氏名・住所・電話番号・メールアドレス・購入商品・購入金額。クレジットカード情報とログインパスワードは漏えいなし",
    "cause": "システムの脆弱性を狙った不正アクセス。12月6日〜8日に国内外から行われた可能性が高いとし、12月8日に経路を遮断",
-   "note": "日付は第一報(12月10日)。件数は12月21日の第三報の値。ScanNetSecurity(12月23日掲載)も同じ件数を報じている。",
+   "note": "日付は第一報(12月10日)。件数は12月21日の第三報の値。ScanNetSecurity(12月23日掲載)も同じ件数を報じている。 12月13日の第二報で、会員管理システムへの別の不正アクセス(12月6〜8日、12月11日判明)が判明: 会員番号のみ387,647件、会員番号とポイント履歴472件、氏名・住所・電話番号・メールアドレスなどを含む16件。同じ攻撃者の可能性が高いとされるが、1,758,036件との重複の有無は公式に書かれておらず、件数は合算していない。ECサイト利用情報(最大17,344件)とは別に、カインズリフォームのサイトでも17,127件(12月5〜7日)。",
    "verification": "official",
-   "checkedAt": "2026-12-23",
+   "checkedAt": "2026-12-24",
    "sources": [
     {
      "name": "カインズ(12月10日第一報、12月21日第三報)",
@@ -375,8 +489,13 @@
      "kind": "official"
     },
     {
-     "name": "ScanNetSecurity(12月23日)",
-     "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57141.html",
+     "name": "カインズ(12月13日第二報)",
+     "url": "https://www.cainz.co.jp/news/19318/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月24日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/24/57152.html",
      "kind": "press"
     }
    ],
@@ -512,6 +631,58 @@
     {
      "name": "ScanNetSecurity(12月22日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/22/57123.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "aoba-bbt-aircampus",
+   "date": "2026-12-10",
+   "name": "Aoba-BBT(AirCampusなどのクラウド環境。グループのAoba-BBT Globalの英会話サービスも)",
+   "type": "leak",
+   "count": null,
+   "countNote": "",
+   "data": "顧客(AirCampus関連データベース): ログインID・氏名・メールアドレス。一部は会社名と旧システムのパスワード。従業員: 氏名・部署・メールアドレス。社内システムの管理用認証情報も持ち出された。クレジットカード情報は保有していない",
+   "cause": "12月9日深夜、第三者がクラウドサーバー環境に不正アクセス。侵入口は特定して閉鎖。ランサムウェア感染は確認されていない",
+   "note": "日付は第一報(12月10日)。件数は未確定で、ログ調査が進むと増える可能性があるとしている(12月14日第三報)。AirCampus、AirSearch、受講申込のカートなどが停止中。Aoba-BBT Globalの子ども向けオンライン英会話「ハッチリンクジュニア」も同じ攻撃元から不正アクセスを受けた。",
+   "verification": "official",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "Aoba-BBT(12月14日第三報)",
+     "url": "https://aoba-bbt.com/news/topics/6378/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月24日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/24/57153.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "afb-for-it",
+   "date": "2026-12-10",
+   "name": "フォーイット(アフィリエイトサービス「afb」)",
+   "type": "leak",
+   "count": 480000,
+   "countNote": "パートナー 最大約48万件、クライアント 最大約1万件(12月10日の第一報の値)",
+   "data": "パートナー: 氏名・住所・電話番号・メールアドレス・生年月日・ログインID・ハッシュ化パスワード・銀行口座情報・成果/支払情報。クライアント: 名称・担当者名・住所・電話番号・メールアドレス・ログインID・ハッシュ化パスワード・成果/請求情報。12月17日の続報では、ダウンロードの痕跡があるのは基本登録情報・ログインID・口座情報・一部の取引情報で、生年月日・ハッシュ化パスワードなどは漏えいを否定できないとする",
+   "cause": "12月5〜6日、afbシステムの脆弱性を突いた第三者がデータベースにアクセス(12月7日に監視で検知)",
+   "note": "件数は最大値でScanNetSecurity(12月22日)の記載。公式の続報(12月17日)は件数を記載せず、漏えいのおそれのある範囲は第一報から変わらないとしている。トラッキングや成果計測などの主要機能に影響は確認されず、サービスは継続。",
+   "verification": "official",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "フォーイット(12月17日続報)",
+     "url": "https://www.for-it.co.jp/pressroom/news/20261217/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月22日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/22/57121.html",
      "kind": "press"
     }
    ],
@@ -664,6 +835,37 @@
    "origin": "attack"
   },
   {
+   "id": "united-arrows-online-store",
+   "date": "2026-12-07",
+   "name": "ユナイテッドアローズ(公式オンラインストアの管理・分析システム)",
+   "type": "leak",
+   "count": 5420000,
+   "countNote": "約542万人(管理システムのみ約131万人、分析システムのみ約275万人、両方約136万人。退会者の一部を含む)。12月22日の第二報で確定",
+   "data": "管理システム: 会員番号・ID情報・氏名・住所・電話番号・フリガナ・メールアドレス・生年月日・性別・ハッシュ化パスワード・マイル数・従業員ID、カード名義・カード番号の先頭6桁と末尾2桁・有効期限(全桁とセキュリティコードは保有せず)。旧ストア(2022年まで)の問い合わせ履歴569人分。分析システム: 会員ID情報・閲覧履歴・購入履歴・端末/OS/ブラウザ情報・サイト内操作データ",
+   "cause": "12月5〜6日、第三者が不正な手段で業務システムのアクセス制限を回避して侵入。システムを管理する外部企業からの報告で判明",
+   "note": "日付は第一報(12月7日)。件数は12月22日の第二報の値で、公式ページの3区分(約131万・約275万・約136万)の合計は約542万(Security NEXT・sbbitも約542万人と報じる)。公式オンラインストアとアプリは別システムで営業を継続。",
+   "verification": "official",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ユナイテッドアローズ(12月22日第二報)",
+     "url": "https://www.united-arrows.co.jp/news/16762/",
+     "kind": "official"
+    },
+    {
+     "name": "Security NEXT(12月23日)",
+     "url": "https://www.security-next.com/194600",
+     "kind": "press"
+    },
+    {
+     "name": "sbbit",
+     "url": "https://www.sbbit.jp/article/cont1/189556",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "osakagas-my-osakagas",
    "date": "2026-12-04",
    "name": "大阪ガス(「マイ大阪ガス」「Hello OG!」ほか9サービス)",
@@ -804,6 +1006,27 @@
     {
      "name": "Security NEXT(12月7日)",
      "url": "https://www.security-next.com/193813",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "m3-point-club-vendor",
+   "date": "2026-12-04",
+   "name": "エムスリー(「m3.com」ポイント交換サービス「Point Club」の委託先)",
+   "type": "leak",
+   "count": 61650,
+   "countNote": "61,650人",
+   "data": "氏名・メールアドレス・住所・電話番号・注文番号・注文日時・会員識別コード",
+   "cause": "委託先(景品の発送を担当する会社)のシステムへの第三者による不正アクセス。12月2日に委託先から報告",
+   "note": "日付はエムスリーの発表日(12月4日、ScanNetSecurityによる)。公式PDFは本文を読めず、内容はScanNetSecurityの記載による。公式を読めたら official に上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月17日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/17/57078.html",
      "kind": "press"
     }
    ],
@@ -1003,6 +1226,32 @@
    "origin": "attack"
   },
   {
+   "id": "cbt-solutions-exam-system",
+   "date": "2026-12-02",
+   "name": "シー・ビー・ティ・ソリューションズ(試験申込・受験システム。ニュース時事能力検定ほか9サービス)",
+   "type": "leak",
+   "count": null,
+   "countNote": "ログインID・パスワードが改ざんされマイページを閲覧されたのは約53万件(ニュース時事能力検定)、改ざんのみは8サービスで約68万件",
+   "data": "受験者のログインID・パスワードが改ざんされ、N検では第三者がマイページ情報を閲覧。決済情報・試験問題データは対象外",
+   "cause": "11月28日、第三者が受験システムに不正なリクエストを送り、ID・パスワードを改ざんして不正ログイン。手口の詳細は未公表",
+   "note": "日付は最初のお知らせ(12月2日)。12月22日更新の最終報で件数は初報から変わらず。公式は合計を示していない。",
+   "verification": "official",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "シー・ビー・ティ・ソリューションズ(最終報、12月22日更新)",
+     "url": "https://cbt-s.com/examinee/news/detail/9474.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月17日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/17/57075.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "kanken-group-book-order-site",
    "date": "2026-12-01",
    "name": "日本漢字能力検定協会(団体向けWeb書籍注文サイト、委託先フライトソリューションズの管理サイト経由)",
@@ -1054,6 +1303,48 @@
     {
      "name": "ScanNetSecurity(12月16日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57071.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "surutto-qrtto",
+   "date": "2026-12-01",
+   "name": "スルッとKANSAI(デジタル乗車券「スルッとQRtto」基盤。提供はウェルネット)",
+   "type": "leak",
+   "count": 6,
+   "countNote": "会員6名",
+   "data": "氏名(漢字・ローマ字)・メールアドレス・電話番号・生年・性別・都道府県市区町村コード・国/地域",
+   "cause": "基盤への第三者による不正アクセス。11月26日にウェルネットから報告。手口は未公表",
+   "note": "日付はスルッとKANSAIの発表日(12月1日、ScanNetSecurityによる)。公式ページは読めておらず、公式を読めたら official に上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月14日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/14/57031.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "mori-hospitality-arkhills-club",
+   "date": "2026-12-01",
+   "name": "森ビルホスピタリティコーポレーション(アークヒルズクラブ会員専用ページ)",
+   "type": "leak",
+   "count": 1200,
+   "countNote": "最大1,200名(11月27日時点で会員専用IDが発行されていた人)",
+   "data": "氏名・メールアドレス・パスワード・会員番号",
+   "cause": "会員専用ページへの第三者による不正アクセス(11月27日に判明)。手口は未公表",
+   "note": "日付は公式発表日(12月1日、ScanNetSecurityによる)。公式ページは読めておらず、公式を読めたら official に上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月14日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/14/57030.html",
      "kind": "press"
     }
    ],
@@ -2562,6 +2853,32 @@
    "origin": "attack"
   },
   {
+   "id": "ntt-smile-energy-ecomegane",
+   "date": "2026-10",
+   "name": "NTTスマイルエナジー(太陽光発電遠隔監視サービス「エコめがね」)",
+   "type": "leak",
+   "count": null,
+   "countNote": "法人PPAサービスの情報 数十件、そのほかの取引先・問い合わせ情報 最大数百件",
+   "data": "会社名・氏名・住所・電話番号・メールアドレス・問い合わせ内容、一部の取引先の口座情報。ポイントサービス「スマイルeポイント」でデジタルギフトコードの大量の不正交換も判明。主要な顧客データベースからの個人情報の漏えいは確認されていない",
+   "cause": "ソフトウェアの脆弱性を突いた第三者がサーバーに侵入し、外部クラウドサービスにも不正にアクセス。10月28日に痕跡を確認、翌29日に外部通信を遮断",
+   "note": "最初の発表日は読めた出典に書かれておらず、月のみ。内容は11月27日の第4報による。一部サービスは12月上旬、全量・余剰売電向けは2027年2月上旬までに復旧の見込み。",
+   "verification": "official",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "NTTスマイルエナジー(第4報、11月27日)",
+     "url": "https://nttse.com/news/pressrelease/2026/11-27/3314/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月15日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/15/57046.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "mofa-external-network",
    "date": "2026-10-30",
    "name": "外務省(外部とのやり取りが可能なネットワーク)",
@@ -2906,6 +3223,27 @@
      "name": "泉大津市(ふるさとチョイスへの不正アクセスについて)",
      "url": "https://www.city.izumiotsu.lg.jp/kakuka/koushitsu/hishokoho/tantougyoumu/16500.html",
      "kind": "official"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "youji-katsudo-kenkyukai",
+   "date": "2026-10-20",
+   "name": "幼児活動研究会",
+   "type": "other",
+   "count": null,
+   "countNote": "",
+   "data": "端末情報の取得の痕跡を確認。取得された範囲や個人情報の有無は未公表",
+   "cause": "VPN機器のアカウントを悪用して社内ネットワークに侵入し、認証サーバー(AD)から管理者の認証情報を窃取する「環境寄生型攻撃」。10月14日に不審なアクセスの痕跡を確認",
+   "note": "日付は第一報(10月20日)。第二報は11月27日(TDnetと同社サイトのPDFは読めず、内容はScanNetSecurityによる)。",
+   "verification": "single",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月15日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/15/57047.html",
+     "kind": "press"
     }
    ],
    "origin": "attack"
@@ -4781,9 +5119,14 @@
      "name": "セキュリティ対策Lab",
      "url": "https://rocket-boys.co.jp/security-measures-lab/ryomo-systems-ransomware-supply-chain-impact-summary-2026/",
      "kind": "aggregator"
+    },
+    {
+     "name": "ScanNetSecurity(10月15日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/10/15/56461.html",
+     "kind": "press"
     }
    ],
-   "checkedAt": "2026-10-09",
+   "checkedAt": "2026-12-24",
    "origin": "attack"
   },
   {
@@ -5938,6 +6281,27 @@
     {
      "name": "ScanNetSecurity",
      "url": "https://scan.netsecurity.ne.jp/article/2026/08/18/55948.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "harada-sangyo-beer-engawa",
+   "date": "2026-08-18",
+   "name": "原田産業(ECサイト「ビールの縁側」)",
+   "type": "leak",
+   "count": 14,
+   "countNote": "14名(決済未完了分を含む)のカード情報",
+   "data": "クレジットカード情報",
+   "cause": "EC-CUBE用Amazon Payプラグインの脆弱性を悪用され、不正な管理者アカウントが作られ、注文確認画面で動く不正コードが仕込まれた。8月14日にEC-CUBE提供元から連絡があり、同日サイトを閉鎖",
+   "note": "日付は最初の公表(8月18日)。12月1日に最終報(調査結果)を公表。公式の最終報PDFは読めず、内容はScanNetSecurity(12月16日)による。",
+   "verification": "single",
+   "checkedAt": "2026-12-24",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月16日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57064.html",
      "kind": "press"
     }
    ],
