@@ -716,7 +716,7 @@ export class Shell {
         const always = !c.until && c.cond.length === 1 && /^(:|true)$/.test(c.cond[0].src.trim());
         while (await this.condition(c.cond) !== c.until) {
           await this.breathe();
-          if (always && (this.host.instant || this.theJob()?.behind) && ++this.turns > 5000) await this.spin();
+          if (always && (this.host.instant || this.theJob()?.behind || (this.work && this.m.parts.has('container'))) && ++this.turns > 5000) await this.spin();
           const jump = await this.body(c.body);
           status = this.status;
           if (jump === 'break') break;
@@ -1191,7 +1191,7 @@ export class Shell {
     }
     if (!shell || signal === 2 || signal === 13) return;
     if (shell.interactive) this.host.write(`${signalText(signal)}\n`);
-    else if (signal === 15) this.stderr('Terminated\n');
+    else if (signal === 15 || (shell.dash && this.m.parts.has('container'))) this.stderr(`${signalText(signal)}\n`);
     else this.stderr(`${shell.prefix()}${String(p.pid).padStart(5)} ${signalText(signal).padEnd(23)} ${p.args}\n`);
   }
   // The same shell in all but where it stands: what it runs, as whom, with which files.
@@ -1448,11 +1448,11 @@ export class Shell {
   prompt(name = 'PS1'): string {
     const ps = this.get(name) ?? '';
     const home = this.get('HOME') ?? '';
-    const cwd = home && (this.cwd === home || this.cwd.startsWith(`${home}/`)) ? `~${this.cwd.slice(home.length)}` : this.cwd;
+    const cwd = home.length > 1 && (this.cwd === home || this.cwd.startsWith(`${home}/`)) ? `~${this.cwd.slice(home.length)}` : this.cwd;
     const t = new Date(this.m.now() + 9 * 3600_000).toISOString();
     return ps.replace(/\\\[|\\\]/g, '').replace(/\\([uhHwWd$tTAnsv!#\\]|\d{3})/g, (_, c: string) => {
       switch (c) {
-        case 'u': return this.user; case 'h': return this.m.hostname.split('.')[0]; case 'H': return this.m.hostname;
+        case 'u': return this.m.user(this.cred.uid)?.name ?? 'I have no name!'; case 'h': return this.m.hostname.split('.')[0]; case 'H': return this.m.hostname;
         case 'w': return cwd; case 'W': return cwd === '~' || cwd === '/' ? cwd : cwd.split('/').pop()!;
         case '$': return this.cred.uid === 0 ? '#' : '$'; case 't': return t.slice(11, 19); case 'A': return t.slice(11, 16); case 'T': return t.slice(11, 19);
         case 'd': return new Date(this.m.now()).toDateString().slice(0, 10); case 'n': return '\n'; case 's': return this.name.replace(/^-|.*\//g, ''); case 'v': return this.m.distro === 'ubuntu' ? '5.2' : '5.1';

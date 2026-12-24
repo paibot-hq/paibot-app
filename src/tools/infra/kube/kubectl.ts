@@ -3,16 +3,18 @@
 import { Input, Killed, type Ctx } from '../shell/shell.ts';
 import { FsError } from '../shell/vfs.ts';
 import { all, apiDown, apiVersion, cluster, endpoints, envOf, fetchPage, find, findKind, isReady, KINDS, matches, remove, resolve, revision, step, VERSION, type Box, type Cluster, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
-import { plainThing, put, readThing, Refused, WARNED, type Read } from './manifest.ts';
+import { checkLabels, count, labelValue, LAST, plainThing, put, readThing, Refused, WARNED, type Read } from './manifest.ts';
+import { copy, isMap, strategic } from './merge.ts';
 import { bytesOf } from './files.ts';
 import { versionOn } from './apt.ts';
 import { boxesOf, Interrupted, outside, session, type Io } from './pod-shell.ts';
+import { meets, readSelector } from './selector.ts';
 import { describe, eventTable, eventThing, getTable, jsonPath, kindOf, refOf, slices, table } from './print.ts';
 import { readYaml, writeYaml, YamlError, type Obj, type Value } from './yaml.ts';
 
 const SHORT: Record<string, string> = { n: 'namespace', A: 'all-namespaces', o: 'output', l: 'selector', f: 'filename', w: 'watch', c: 'container', p: 'previous', i: 'stdin', t: 'tty', r: 'recursive', L: 'label-columns', k: 'kustomize' };
 // Options that take a value; the others stand alone.
-export const VALUED = new Set('namespace output selector filename container image port replicas type name target-port node-port labels env restart timeout for tail to-revision revision dry-run cascade grace-period from-literal from-file context current-replicas sort-by command-text record-text tcp clusterip field-selector since requests limits overrides'.split(' '));
+export const VALUED = new Set('namespace output selector filename container image port replicas type name target-port node-port labels env restart timeout for tail to-revision revision dry-run cascade grace-period from-literal from-file context current-replicas sort-by command-text record-text tcp clusterip field-selector since requests limits overrides override-type'.split(' '));
 export const ALONE = new Set('all-namespaces watch previous stdin tty rm all show-labels no-headers force wait now overwrite follow command save-config recursive record current help list client short quiet server-side ignore-not-found'.split(' '));
 interface Args { words: string[]; flags: Record<string, string[]>; rest: string[] | null }
 function parse(args: string[]): Args {
@@ -71,12 +73,8 @@ export const kindFor = (word: string): Kind => {
   if (/^(sts|statefulsets?|ds|daemonsets?|jobs?|cj|cronjobs?|pvc?|persistentvolume(claim)?s?|sc|storageclass(es)?|hpa)$/.test(word)) throw new Refused(`${word}: この種類は、練習用の環境ではまだ使えません`);
   throw new Refused(`error: the server doesn't have a resource type "${word}"`);
 };
-const allOf = (k: Cluster, kind: Kind, namespace?: string) => (kind.kind === 'EndpointSlice' ? slices(k, namespace) : kind.kind === 'Event' ? k.events.filter(e => !namespace || e.namespace === namespace).map(eventThing) : all(k, kind.kind, namespace)).sort((a, b) => (a.metadata.namespace ?? '').localeCompare(b.metadata.namespace ?? '') || (a.metadata.name < b.metadata.name ? -1 : 1));
-const selectorOf = (text: string) => (t: Thing) => text.split(',').every(part => {
-  const m = /^([^=!]+)(==|=|!=)(.*)$/.exec(part.trim()), { labels = {} } = t.metadata;
-  if (!m) return part.startsWith('!') ? !(part.slice(1) in labels) : part in labels;
-  return m[2] === '!=' ? labels[m[1]] !== m[3] : labels[m[1]] === m[3];
-});
+export const allOf = (k: Cluster, kind: Kind, namespace?: string) => (kind.kind === 'EndpointSlice' ? slices(k, namespace) : kind.kind === 'Event' ? k.events.filter(e => !namespace || e.namespace === namespace).map(eventThing) : all(k, kind.kind, namespace)).sort((a, b) => (a.metadata.namespace ?? '').localeCompare(b.metadata.namespace ?? '') || (a.metadata.name < b.metadata.name ? -1 : 1));
+export const selectorOf = (text: string) => { const list = readSelector(text); return (t: Thing) => meets(t.metadata.labels, list); };
 // The objects that words name: "pods", "pod a b", "deploy/web svc/web", "pods,svc", with -l, --all, -f.
 export async function named(c: Call, words: string[], { every = false } = {}): Promise<{ kind: Kind; things: Thing[]; asked: boolean }[]> {
   const { k, ns } = c, scope = c.on('all-namespaces') ? undefined : ns;
@@ -144,6 +142,7 @@ export function place(c: Call, read: Read, how: 'apply' | 'create' | 'replace', 
   if (how === 'apply') try { c.may('get', kind, at); } catch (error) { throw about(error, `error when retrieving current configuration of:\nResource: "${apiVersion(kind)}, Resource=${kind.plural}", GroupVersionKind: "${apiVersion(kind)}, Kind=${kind.kind}"\nName: "${at.name}", Namespace: "${at.ns ?? ''}"\nfrom server for: "${file}": `); }
   try {
     c.may(how === 'replace' ? 'update' : how === 'apply' && had ? 'patch' : 'create', kind, how === 'apply' && !had || how === 'create' ? { ns: at.ns } : at);
+    if (how !== 'apply' && c.on('save-config')) thing.metadata.annotations = { ...thing.metadata.annotations, [LAST]: JSON.stringify(thing) };
     c.stamp?.(thing);
     const what = put(c.k, read, how, dry);
     for (const word of WARNED.splice(0)) c.ctx.err(`Warning: ${word}\n`);
@@ -219,12 +218,53 @@ function eventsWhere(selector: string | undefined) {
 }
 // `kubectl get --raw`: the page at a path of the API server.
 export const RAW: Record<string, (k: Cluster) => string> = {};
+// The others, with what is asked behind the `?` (./explain.ts); null: there is none.
+export const PAGES: { at: (c: Call, path: string, asked: string) => string | null } = { at: () => null };
 // `kubectl rollout` for a kind that a family adds: the action, and the object.
 export const ROLLOUTS: Record<string, (c: Call, what: string, t: Thing) => Promise<void>> = {};
+// Takes an object away; `grace`: the seconds a pod is given.
+function discard(k: Cluster, t: Thing, grace?: number | string | undefined) { remove(k, t); if (t.kind === 'Pod' && t.run && grace !== undefined && grace !== '') t.run.gone = k.at + Number(grace) * 1000; }
+// `apply --force`: what may not be changed is taken away and made anew.
+async function forced(c: Call, read: Read) {
+  const { kind, thing } = read, had = find(c.k, kind.kind, thing.metadata.name, thing.metadata.namespace), said = copy(thing);
+  try { return place(c, read, 'apply'); } catch (error) {
+    if (!had || !(error instanceof Refused) || !/ is invalid: /.test(error.message)) throw error;
+    c.may('delete', kind, { name: thing.metadata.name, ns: thing.metadata.namespace });
+    discard(c.k, had);
+    if (!await until(c, 300, () => !c.k.things.includes(had))) throw new Refused('error: timed out waiting for the condition');
+    read.thing = said;
+    place(c, read, 'apply');
+    return 'configured';
+  }
+}
+// Puts a changed copy of an object in its place, for the parts of `set`: nothing is said when nothing has changed.
+export function change(c: Call, t: Thing, edit: (next: Thing) => void, said: string) {
+  const now = plainThing(t), next = copy(now), dry = c.flag('dry-run') ?? 'none', how = c.flag('output');
+  edit(next as unknown as Thing);
+  if (JSON.stringify(next) === JSON.stringify(now)) return;
+  delete next.status;
+  const read = readThing(next, 'STDIN', c.ns); delete read.from; read.kind = kindOf(t);
+  c.stamp?.(read.thing);
+  if (dry !== 'client') put(c.k, read, 'replace', dry !== 'none');
+  for (const word of WARNED.splice(0)) c.ctx.err(`Warning: ${word}\n`);
+  if (how) print(c, [{ kind: read.kind, things: [dry === 'none' ? t : read.thing], asked: true }]); else c.ctx.out(`${refOf(t)} ${said}${dry === 'none' ? '' : dry === 'server' ? ' (server dry run)' : ' (dry run)'}\n`);
+}
+// --overrides, laid over what `run` or `expose` would make.
+function overridden(c: Call, thing: Obj): Obj {
+  const text = c.flag('overrides'), how = c.flag('override-type') ?? 'merge';
+  if (text === undefined) return thing;
+  if (how === 'json') throw new Refused('--override-type=json: 練習用の環境では使えません（merge、strategic が使えます）');
+  if (how !== 'merge' && how !== 'strategic') throw new Refused(`error: invalid override type: ${how}`);
+  let over: Value;
+  try { over = JSON.parse(text) as Value; } catch { throw new Refused('error: Invalid JSON Patch'); }
+  if (!isMap(over)) throw new Refused('error: Invalid JSON Patch');
+  // What is left out counts as not said, not as nothing.
+  return strategic(JSON.parse(JSON.stringify(thing)) as Obj, over, { lists: how === 'strategic' }) as Obj;
+}
 export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
   async get(c) {
     const { ctx, k } = c, [first] = c.words;
-    if (c.flag('raw')) { const page = RAW[c.flag('raw')!.replace(/\?.*$/, '')]; if (!page) throw new Refused('Error from server (NotFound): the server could not find the requested resource'); ctx.out(page(k)); return; }
+    if (c.flag('raw')) { const [path, asked = ''] = c.flag('raw')!.split('?'), known = Object.hasOwn(RAW, path), page = known ? RAW[path](k) : PAGES.at(c, path, asked); if (known && asked) throw new Refused(`${path}?${asked}: ? から後ろは、練習用の環境では使えません`); if (page === null) throw new Refused('Error from server (NotFound): the server could not find the requested resource'); ctx.out(page); return; }
     if (first && /^(ev|events?)$/.test(first) && !c.flag('output')) { c.may('list', kindFor('ev'), { ns: c.on('all-namespaces') ? undefined : c.ns }); const text = eventTable(k, c.on('all-namespaces') ? undefined : c.ns, undefined, eventsWhere(c.flag('field-selector')), { order: c.flag('sort-by'), header: !c.on('no-headers') }); if (text) ctx.out(text); else ctx.err(`No resources found in ${c.ns} namespace.\n`); return; }
     if (first && /^(ep|endpoints?)$/.test(first)) {
       c.may('list', { ...kindFor('pod'), kind: 'Endpoints', plural: 'endpoints' }, { ns: c.ns });
@@ -265,10 +305,20 @@ export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
     if (!c.flags.filename && !c.flags.kustomize) throw new Refused('error: must specify one of -f and -k');
     const dry = c.flag('dry-run') ?? 'none', faults: string[] = [];
     // One object that is refused does not keep the others out.
-    for (const read of await manifests(c, faults)) try { const what = place(c, read, 'apply', dry !== 'none'); if (c.flag('output')) print(c, [{ kind: read.kind, things: [read.thing], asked: true }]); else c.ctx.out(`${refOf(read.thing)} ${c.on('server-side') ? 'serverside-applied' : what}${dry === 'none' ? '' : dry === 'server' ? ' (server dry run)' : ' (dry run)'}\n`); } catch (error) { if (!(error instanceof Refused)) throw error; faults.push(error.message); }
+    for (const read of await manifests(c, faults)) try { const got = c.on('force') && dry === 'none' ? await forced(c, read) : place(c, read, 'apply', dry !== 'none'), what = dry === 'client' && got === 'unchanged' ? 'configured' : got; if (c.flag('output')) print(c, [{ kind: read.kind, things: [read.thing], asked: true }]); else c.ctx.out(`${refOf(read.thing)} ${c.on('server-side') ? 'serverside-applied' : what}${dry === 'none' ? '' : dry === 'server' ? ' (server dry run)' : ' (dry run)'}\n`); } catch (error) { if (!(error instanceof Refused)) throw error; faults.push(error.message); }
     if (faults.length) throw new Refused(faults.join('\n'));
   },
-  async replace(c) { for (const read of await manifests(c)) { if (!find(c.k, read.kind.kind, read.thing.metadata.name, read.thing.metadata.namespace)) throw notFound(read.kind, read.thing.metadata.name); place(c, read, 'replace'); c.ctx.out(`${refOf(read.thing)} replaced\n`); } },
+  async replace(c) {
+    if (!c.flags.filename && !c.flags.kustomize) throw new Refused('error: must specify one of -f and -k');
+    const { k, ctx } = c, reads = await manifests(c), dry = c.flag('dry-run') ?? 'none', done = dry === 'none' ? '' : dry === 'server' ? ' (server dry run)' : ' (dry run)', there = ({ kind, thing }: Read) => find(k, kind.kind, thing.metadata.name, thing.metadata.namespace);
+    if (!c.on('force')) { if (c.flag('grace-period')) throw new Refused('error: --grace-period must have --force specified'); for (const read of reads) { if (!there(read)) throw notFound(read.kind, read.thing.metadata.name); place(c, read, 'replace', dry !== 'none'); ctx.out(`${refOf(read.thing)} replaced${done}\n`); } return; }
+    if (done) throw new Refused('replace --force と --dry-run は、練習用の環境ではいっしょに使えません');
+    // All of them go first, and are made anew when the last is gone.
+    const old = reads.flatMap(read => there(read) ?? []);
+    for (const t of old) { c.may('delete', kindOf(t), { name: t.metadata.name, ns: t.metadata.namespace }); discard(k, t, c.flag('grace-period') && Math.max(1, Number(c.flag('grace-period')))); ctx.out(`${refOf(t).replace('/', ' "')}" deleted${t.metadata.namespace ? ` from ${t.metadata.namespace} namespace` : ''}\n`); }
+    if (!await until(c, seconds(c.flag('timeout'), 300), () => !old.some(t => k.things.includes(t)))) throw new Refused('error: timed out waiting for the condition');
+    for (const read of reads) { place(c, read, 'create'); ctx.out(`${refOf(read.thing)} replaced\n`); }
+  },
   async create(c) {
     if (c.flags.filename || c.flags.kustomize) {
       const faults: string[] = [], dry = c.flag('dry-run') ?? 'none';
@@ -308,10 +358,12 @@ export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
     if (!image) throw new Refused('error: required flag(s) "image" not set');
     const given = c.rest ?? more, words = c.on('stdin') && !given.length ? ['sh'] : given, port = c.flag('port'), restart = c.flag('restart') ?? 'Always';
     const box: Obj = { image, name, resources: {}, ...(port && { ports: [{ containerPort: Number(port) }] }), ...(c.flags.env && { env: Object.entries(pairs(c.flags.env)).map(([key, value]) => ({ name: key, value })) }), ...(words.length && { [c.on('command') ? 'command' : 'args']: words }) };
-    const thing: Obj = { apiVersion: 'v1', kind: 'Pod', metadata: { labels: c.flags.labels ? pairs(c.flags.labels) : { run: name }, name }, spec: { containers: [box], dnsPolicy: 'ClusterFirst', restartPolicy: restart }, status: {} };
+    const thing: Obj = overridden(c, { apiVersion: 'v1', kind: 'Pod', metadata: { labels: c.flags.labels ? pairs(c.flags.labels) : { run: name }, name }, spec: { containers: [box], dnsPolicy: 'ClusterFirst', restartPolicy: restart }, status: {} });
     if (!c.on('stdin')) { make(c, thing); return; }
     // Attached: what the command prints comes here, and with --rm the pod goes away after it.
-    const read = readThing({ ...thing, spec: { ...(thing.spec as Obj), containers: [{ ...box, args: ['sleep', '3600'], command: undefined as never }] } }, 'STDIN', c.ns);
+    const asked = thing.spec as Obj, [first, ...others] = (Array.isArray(asked?.containers) && isMap(asked.containers[0]) ? asked.containers : [box]) as Obj[];
+    if (c.flag('overrides')) { Object.assign(box, first); const all_ = [...(first.command ?? []) as string[], ...(first.args ?? []) as string[]]; if (all_.length) words.splice(0, words.length, ...all_); }
+    const read = readThing({ ...thing, spec: { ...asked, containers: [{ ...first, args: ['sleep', '3600'], command: undefined as never }, ...others] } }, 'STDIN', c.ns);
     place(c, read, 'create');
     const up = await until(c, 60, () => isReady(read.thing));
     if (up && c.on('tty') && /^(\/bin\/)?(ba|a)?sh$/.test(words[0]) && words.length === 1) ctx.err("If you don't see a command prompt, try pressing enter.\n");
@@ -332,7 +384,7 @@ export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
     const selector = c.flag('selector') ? pairs([c.flag('selector')!]) : kind.kind === 'Pod' ? t.metadata.labels : kind.kind === 'Service' ? t.spec.selector : t.spec.selector.matchLabels, target = c.flag('target-port');
     if (!selector || !Object.keys(selector).length) throw new Refused("error: couldn't retrieve selectors via --selector flag or introspection: the pod has no labels and cannot be exposed\nSee 'kubectl expose -h' for help and examples");
     const name = c.flag('name') ?? t.metadata.name, type = c.flag('type'), labels = c.flags.labels ? pairs(c.flags.labels) : t.metadata.labels;
-    make(c, { apiVersion: 'v1', kind: 'Service', metadata: { ...(labels && { labels }), name }, spec: { ...(c.flag('cluster-ip') && { clusterIP: c.flag('cluster-ip')! }), ports: list.map(({ port, protocol }, i) => ({ ...(list.length > 1 && { name: `port-${i + 1}` }), port, protocol: protocol ?? 'TCP', targetPort: target === undefined ? port : /^\d+$/.test(target) ? Number(target) : target })), selector: selector as Obj, ...(c.flag('session-affinity') && { sessionAffinity: c.flag('session-affinity')! }), ...(type && { type }) } }, 'exposed');
+    make(c, overridden(c, { apiVersion: 'v1', kind: 'Service', metadata: { ...(labels && { labels }), name }, spec: { ...(c.flag('cluster-ip') && { clusterIP: c.flag('cluster-ip')! }), ports: list.map(({ port, protocol }, i) => ({ ...(list.length > 1 && { name: `port-${i + 1}` }), port, protocol: protocol ?? 'TCP', targetPort: target === undefined ? port : /^\d+$/.test(target) ? Number(target) : target })), selector: selector as Obj, ...(c.flag('session-affinity') && { sessionAffinity: c.flag('session-affinity')! }), ...(type && { type }) } }), 'exposed');
   },
   async scale(c) {
     const to = c.flag('replicas');
@@ -341,18 +393,14 @@ export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
   },
   async set(c) {
     const [what, ...words] = c.words;
-    if (what !== 'image') throw new Refused(`set ${what ?? ''}: 練習用の環境では set image、set env、set resources が使えます`);
+    if (what !== 'image') throw new Refused(`set ${what ?? ''}: 練習用の環境では set image、set env、set resources、set selector、set serviceaccount が使えます`);
     const at = words.findIndex(word => word.includes('=')), images = pairs(words.slice(at));
-    if (at < 1) throw new Refused('error: at least one image update is required');
-    for (const { kind, things } of await named(c, words.slice(0, at))) for (const t of things) {
-      const spec = kind.kind === 'Pod' ? t.spec : (t.spec as Spec & { jobTemplate?: { spec: Spec } }).jobTemplate?.spec.template.spec ?? t.spec.template?.spec, before = JSON.stringify(spec);
+    if (at < 0 || (!at && !c.flags.filename)) throw new Refused('error: at least one image update is required');
+    for (const { kind, things } of await named(c, words.slice(0, at))) for (const t of things) change(c, t, next => {
+      const spec = kind.kind === 'Pod' ? next.spec : (next.spec as Spec & { jobTemplate?: { spec: Spec } })?.jobTemplate?.spec.template.spec ?? next.spec?.template?.spec;
       if (!spec?.containers) throw new Refused(`error: ${refOf(t)} にはコンテナがありません`);
-      for (const [name, image] of Object.entries(images)) { const box = spec.containers.filter(one => one.name === name || name === '*'); if (!box.length) throw new Refused(`error: unable to find container named "${name}"`); for (const one of box) one.image = image; }
-      if (JSON.stringify(spec) === before) continue;
-      if (kind.kind === 'Pod') for (const box of t.run?.containers ?? []) Object.assign(box, { state: 'waiting', reason: 'ContainerCreating', since: c.k.at, exit: undefined, ready: false });
-      step(c.k);
-      c.ctx.out(`${refOf(t)} image updated\n`);
-    }
+      for (const [name, image] of Object.entries(images)) { const box = [...spec.initContainers ?? [], ...spec.containers].filter(one => one.name === name || name === '*'); if (!box.length) throw new Refused(`error: unable to find container named "${name}"`); for (const one of box) one.image = image; }
+    }, 'image updated');
   },
   async rollout(c) {
     const { ctx, k } = c, [what, ...words] = c.words;
@@ -449,6 +497,13 @@ export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
   async label(c) {
     const at = c.words.findIndex((word, i) => i > 0 && (word.includes('=') || word.endsWith('-'))), changes = c.words.slice(at);
     if (at < 1) throw new Refused('error: at least one label update is required');
+    for (const change of changes) {
+      const parts = change.split('='), why = parts.length > 1 ? labelValue(parts[1]) : null;
+      if (parts.length > 2) throw new Refused(`error: invalid label spec: ${change}`);
+      if (why) throw new Refused(`error: invalid label value: "${change}": ${why}`);
+      if (parts.length < 2 && !change.endsWith('-')) throw new Refused(`error: unknown label spec: ${change}`);
+      if (parts.length < 2 && changes.some(other => other.startsWith(`${change.slice(0, -1)}=`))) throw new Refused('error: can not both modify and remove a label in the same command');
+    }
     for (const { things } of await named(c, c.words.slice(0, at), { every: true })) for (const t of things) {
       const labels = { ...t.metadata.labels };
       for (const change of changes) {
@@ -457,6 +512,9 @@ export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
         if (key in labels && labels[key] !== value && !c.on('overwrite')) throw new Refused(`error: '${key}' already has a value (${labels[key]}), and --overwrite is false`);
         labels[key] = value;
       }
+      const faults: string[] = [];
+      checkLabels(labels, 'metadata.labels', faults);
+      if (faults.length) throw new Refused(`The ${t.kind} "${t.metadata.name}" is invalid: ${faults.length > 1 ? `\n${faults.map(f => `* ${f}`).join('\n')}` : faults[0]}`);
       const off = changes.every(change => !change.includes('=')), same = JSON.stringify(labels) === JSON.stringify(t.metadata.labels ?? {}), dry = c.flag('dry-run') ?? 'none';
       for (const word of LABELED.flatMap(ask => ask(c.k, t, labels))) c.ctx.err(`Warning: ${word}\n`);
       if (dry === 'none') { t.metadata.labels = labels; step(c.k); }
@@ -547,6 +605,7 @@ export async function kubectl(ctx: Ctx, args: string[]): Promise<number> {
     const parsed = parse(args), [name, ...words] = parsed.words, flag = (key: string) => parsed.flags[key]?.at(-1), on = (key: string) => flag(key) === 'true';
     if (!name || on('help')) { ctx.out('練習用の kubectl で使えるもの: ' + Object.keys(COMMANDS).join('、') + '\n'); return 0; }
     const run = COMMANDS[name];
+    for (const t of k.things) count(t);
     if (!run) { ctx.err(`${name}: このサブコマンドは、練習用の環境ではまだ使えません（使えるもの: ${Object.keys(COMMANDS).join('、')}）\n`); return 2; }
     return await run({ ...parsed, words, ctx, k, flag, on, what: name, ...SESSION.open(ctx, k, name, words, parsed.flags) }) ?? 0;
   } catch (error) {

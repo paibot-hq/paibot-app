@@ -278,3 +278,23 @@ test('changing objects in place: patch, annotate, environment, resources', async
   assert.match(out[8], /MODE=test/); assert.doesNotMatch(out[10], /MODE/);
   assert.deepEqual(JSON.parse(out[12]), { cpu: '200m', memory: '64Mi' });
 });
+
+test('the annotations of a template are on its pods, and those of the lessons count', async () => {
+  const files = { a: deploy('a', one()).replace(/template: \{metadata: \{/, "template: {metadata: {annotations: {practice.example.com/cpu: 300m, team: blue}, ") };
+  const out = await play(files, 'kubectl apply -f a.yaml', 'sleep 60', "kubectl get pods -o jsonpath='{.items[0].metadata.annotations.team}'", 'kubectl top pods --no-headers');
+  assert.equal(out[2], 'blue'); assert.match(out[3], /^a-\S+ +300m /);
+});
+
+test('two servers on one port in a pod: the later one falls', async () => {
+  const two = (name, image) => `apiVersion: v1\nkind: Pod\nmetadata: {name: ${name}}\nspec: {containers: [{name: n, image: 'nginx:1.29'}, {name: h, image: '${image}'}]}`;
+  const out = await play({ a: two('a', 'httpd:2.4'), b: two('b', 'nginx:1.28'), c: two('c', `${HELLO}:1.0`) }, 'kubectl apply -f a.yaml -f b.yaml -f c.yaml', 'sleep 12', 'kubectl get pods --no-headers', 'kubectl logs a -c h', 'kubectl logs b -c h -p');
+  assert.match(out[2], /^a +1\/2 +CrashLoopBackOff[^\n]*\nb +1\/2 +(CrashLoopBackOff|Error)[^\n]*\nc +2\/2 +Running/);
+  assert.match(out[3], /^\(98\)Address already in use: AH00072: make_sock: could not bind to address \[::\]:80\n/);
+  assert.match(out[4], /\[emerg\] 1#1: bind\(\) to 0\.0\.0\.0:80 failed \(98: Address already in use\)\n/);
+});
+
+test('ps from beside a server shows its processes', async () => {
+  const out = await type('kubectl run a --image=nginx:1.29', 'kubectl run b --image=httpd:2.4', 'sleep 4', 'kubectl debug -it a --image=busybox:1.37 --target=a -- ps', 'kubectl debug -it b --image=busybox:1.37 --target=b -- ps');
+  assert.match(out[3], / 1 root +0:00 nginx: master process nginx -g daemon off;\n +\d+ 101 +0:00 nginx: worker process\n/);
+  assert.match(out[4], / 1 root +0:00 httpd -DFOREGROUND\n/);
+});

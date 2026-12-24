@@ -1,9 +1,12 @@
 // kubectl explain, api-resources and api-versions, and the few pages of `get --raw`. The descriptions are short ones of our own; which fields there are
 // follows ./manifest.ts (SHAPES), and a kind made by a CustomResourceDefinition brings its own.
-import { all, apiVersion, findKind, KINDS, VERSION, type Cluster, type Kind } from './cluster.ts';
-import { ALONE, COMMANDS, RAW, VALUED } from './kubectl.ts';
-import { Refused, SHAPES, type Shape } from './manifest.ts';
+import { apiVersion, findKind, KINDS, VERSION, type Cluster, type Kind, type Thing } from './cluster.ts';
+import { ALONE, allOf, COMMANDS, notFound, PAGES, RAW, VALUED } from './kubectl.ts';
+import { plainThing, Refused, SHAPES, TYPES, type Shape } from './manifest.ts';
+import { isMap } from './merge.ts';
+import { canonical } from './quantity.ts';
 import { table } from './print.ts';
+import { meets, readSelector } from './selector.ts';
 import type { Obj, Value } from './yaml.ts';
 
 VALUED.add('raw'); VALUED.add('types'); VALUED.add('api-group'); VALUED.add('verbs'); VALUED.add('api-version'); VALUED.add('namespaced'); ALONE.add('api-resources namespaced'); ALONE.add('cached');
@@ -748,6 +751,48 @@ const typeOf = (name: string): Type | undefined => {
   const top = /^# (.*)\n/.exec(doc), body = (top ? COMMON + doc.slice(top[0].length) : doc).split('\n'), fields = body.map(line => { const m = /^(\S+) ([^\s!]+)(!?)(?: \{([^}]*)\})? (.*)$/.exec(line)!; return { name: m[1], type: m[2], must: !!m[3], choice: m[4], text: m[5] }; });
   return { text: top?.[1] ?? '', fields: [...new Map(fields.map(f => [f.name, f])).values()].sort((a, b) => a.name < b.name ? -1 : 1) };
 };
+// The types of a type's fields, read once.
+const kept = new Map<string, Map<string, string>>();
+const typesIn = (name: string) => { let got = kept.get(name); if (!got) kept.set(name, got = new Map(typeOf(name)?.fields.map(f => [f.name, f.type]))); return got; };
+// What stands in a manifest where the server's reader wants another type. In the order of the names, as kubectl sends them.
+const LONG = new Set('terminationGracePeriodSeconds activeDeadlineSeconds tolerationSeconds runAsUser runAsGroup fsGroup supplementalGroups generation startingDeadlineSeconds seconds'.split(' ')), BYTES = new Set(['Secret.data', 'ConfigMap.binaryData', 'CertificateSigningRequestSpec.spec.request']);
+const jsonType = (value: Value) => Array.isArray(value) ? 'array' : typeof value === 'object' ? 'object' : typeof value === 'boolean' ? 'bool' : typeof value;
+function goType(type: string, name: string, version: string): string {
+  const [, before, own] = /^((?:\[\]|map\[string\])*)(.+)$/.exec(type)!;
+  return before + ({ string: 'string', boolean: 'bool', integer: LONG.has(name) ? 'int64' : 'int32', Quantity: 'resource.Quantity', IntOrString: 'intstr.IntOrString' }[own] ?? `${version}.${own}`);
+}
+TYPES.wrong = (kind, value) => {
+  if (!DOCS[kind.kind]) return null;
+  const look = (one: Value, type: string, holder: string, name: string, path: string): string | null => {
+    if (one === null || one === undefined || type.endsWith('Object')) return null;
+    const as = BYTES.has(`${holder}.${path}`) ? type.replace('string', '[]uint8').replace('map[[]uint8]', 'map[string]') : goType(type, name, kind.version), not = () => `json: cannot unmarshal ${typeof one === 'number' && !Number.isInteger(one) && type === 'integer' ? `number ${one}` : jsonType(one)} into Go struct field ${holder}.${path} of type ${as}`;
+    if (type.startsWith('[]')) { if (!Array.isArray(one)) return not(); for (const each of one) { const got = look(each, type.slice(2), holder, name, path); if (got) return got; } return null; }
+    if (type.startsWith('map[string]')) { if (!isMap(one)) return not(); for (const key of Object.keys(one).sort()) { const got = look(one[key], type.slice(11), holder, name, path); if (got) return got; } return null; }
+    if (type === 'string') return typeof one === 'string' ? null : not();
+    if (type === 'boolean') return typeof one === 'boolean' ? null : not();
+    if (type === 'integer') return typeof one === 'number' && Number.isInteger(one) ? null : not();
+    if (type === 'Quantity' || type === 'IntOrString') return null;
+    return isMap(one) ? into(one, type, path) : not();
+  };
+  const into = (map: Obj, type: string, path: string): string | null => {
+    const types = typesIn(type);
+    for (const key of Object.keys(map).sort()) { const its = types.get(key), got = its && !(type === kind.kind && key === 'status') ? look(map[key], its, type, key, path ? `${path}.${key}` : key) : null; if (got) return got; }
+    return null;
+  };
+  return into(value, kind.kind, '');
+};
+TYPES.tidy = (kind, thing) => {
+  const walk = (map: Obj, type: string) => {
+    for (const [name, its] of typesIn(type)) {
+      const one = map[name], own = fold(its);
+      if (one === undefined || one === null || typeof one !== 'object' && own !== 'Quantity') continue;
+      if (its === 'Quantity') map[name] = canonical(one) ?? one;
+      else if (its === 'map[string]Quantity') { if (isMap(one)) for (const key of Object.keys(one)) one[key] = canonical(one[key]) ?? one[key]; }
+      else if (DOCS[own]) for (const inner of Array.isArray(one) ? one : its.startsWith('map') ? Object.values(one) : [one]) if (isMap(inner)) walk(inner, own);
+    }
+  };
+  if (DOCS[kind.kind]) walk(thing as unknown as Obj, kind.kind);
+};
 export const documented = (kind: string) => !!DOCS[kind];
 export const fieldsOfType = (name: string) => typeOf(name)?.fields;
 export const innerType = fold;
@@ -819,7 +864,28 @@ RAW['/healthz'] = () => 'ok'; RAW['/livez'] = () => 'ok'; RAW['/readyz'] = () =>
 RAW['/version'] = k => { const version = k.version ?? VERSION, [major, minor] = version.slice(1).split('.'); return JSON.stringify({ major, minor, gitVersion: version, gitTreeState: 'clean', goVersion: 'go1.26.0', compiler: 'gc', platform: 'linux/amd64' }, null, 2); };
 RAW['/api'] = () => json({ kind: 'APIVersions', versions: ['v1'], serverAddressByClientCIDRs: [{ clientCIDR: '0.0.0.0/0', serverAddress: '192.168.1.30:6443' }] });
 RAW['/apis'] = () => json({ kind: 'APIGroupList', apiVersion: 'v1', groups: [...new Set(KINDS.map(k => k.group).filter(Boolean))].map(name => { const versions = [...new Set(KINDS.filter(k => k.group === name).map(k => k.version))].map(version => ({ groupVersion: `${name}/${version}`, version })); return { name, versions, preferredVersion: versions[0] }; }) });
-RAW['/api/v1/namespaces'] = k => json({ kind: 'NamespaceList', apiVersion: 'v1', metadata: {}, items: all(k, 'Namespace').map(n => ({ metadata: { name: n.metadata.name, uid: n.metadata.uid, creationTimestamp: n.metadata.creationTimestamp }, status: { phase: 'Active' } })) });
+const VERBS = LISTED.split(','), SCALED = ['Deployment', 'ReplicaSet', 'StatefulSet'];
+// The lists and the single objects of the API, and what each version of a group holds; null: there is nothing at the path.
+PAGES.at = (c, path, asked) => {
+  const m = /^\/(?:api|apis\/([^/]+))\/(v\w+)(?:\/(.+?))?\/?$/.exec(path), group = /^\/apis\/([^/]+)\/?$/.exec(path)?.[1], later = () => new Refused(`${path}: この場所は、練習用の環境では見られません`);
+  if (/^\/($|(metrics|openapi|logs|debug|healthz|livez|readyz|apis\/metrics\.k8s\.io|\.well-known)(\/|$))/.test(path)) throw later();
+  if (group) { const versions = [...new Set(KINDS.filter(k => k.group === group).map(k => k.version))].map(version => ({ groupVersion: `${group}/${version}`, version })); return versions.length ? `${json({ kind: 'APIGroup', apiVersion: 'v1', name: group, versions, preferredVersion: versions[0] })}\n` : null; }
+  const kinds = m ? KINDS.filter(k => k.group === (m[1] ?? '') && k.version === m[2]) : [];
+  if (!m || !kinds.length) return null;
+  if (!m[3]) {
+    const resources = kinds.flatMap(k => [{ name: k.plural, singularName: k.kind.toLowerCase(), namespaced: k.namespaced, kind: k.kind, verbs: VERBS, ...(k.short.length && { shortNames: k.short }) }, ...(SCALED.includes(k.kind) ? [{ name: `${k.plural}/scale`, singularName: '', namespaced: true, group: 'autoscaling', version: 'v1', kind: 'Scale', verbs: ['get', 'patch', 'update'] }] : [])]).sort((a, b) => a.name < b.name ? -1 : 1);
+    return `${json({ kind: 'APIResourceList', ...(m[1] && { apiVersion: 'v1' }), groupVersion: m[1] ? `${m[1]}/${m[2]}` : m[2], resources: resources as unknown as Value })}\n`;
+  }
+  const parts = m[3].split('/'), ns = parts[0] === 'namespaces' && parts.length > 2 ? parts[1] : undefined, [plural, name, sub] = ns ? parts.slice(2) : parts, kind = kinds.find(k => k.plural === plural);
+  if (!kind || (ns && !kind.namespaced) || (name && kind.namespaced && !ns)) return null;
+  if (sub) throw later();
+  const bare = (t: Thing): Obj => { const { apiVersion: _, kind: _k, ...rest } = plainThing(t); return rest; }, whole = (what: string, rest: Obj) => `${json({ kind: what, apiVersion: apiVersion(kind), ...rest })}\n`;
+  if (name) { c.may('get', kind, { name, ns }); const one = allOf(c.k, kind, ns).find(t => t.metadata.name === name); if (!one) throw notFound(kind, name); return whole(kind.kind, bare(one)); }
+  c.may('list', kind, { ns });
+  const query = new URLSearchParams(asked), want = readSelector(query.get('labelSelector') ?? '');
+  for (const key of query.keys()) if (key !== 'labelSelector') throw new Refused(`${key}: 練習用の環境の get --raw では、labelSelector だけが使えます`);
+  return whole(`${kind.kind}List`, { metadata: {}, items: allOf(c.k, kind, ns).filter(t => meets(t.metadata.labels, want)).map(bare) });
+};
 
 // Fields that a kind of this cluster takes and that have no description yet, for the tests.
 export function undocumented(): string[] {

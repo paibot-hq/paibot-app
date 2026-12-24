@@ -6,7 +6,7 @@ import { randomBytes } from '../shell/commands/ssh-lib.ts';
 import type { Machine } from '../shell/machine.ts';
 import { lookup } from '../shell/state.ts';
 import { embed, keyPem, PKI, pemOf, readCert, readKey, sign, type Cert } from './certs.ts';
-import { add, addKind, all, apiVersion, BOOT, CONTROLLERS, FAILURES, find, findKind, IMAGES, imageOf, iso, KINDS, matches, MISFITS, pushedOf, REFUSALS, type Cluster, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
+import { add, addKind, all, apiVersion, BOOT, CONTROLLERS, FAILURES, find, findKind, IMAGES, imageOf, iso, KINDS, matches, MISFITS, pushedOf, REFUSALS, taggedOf, type Cluster, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
 import { numberOf } from './build.ts';
 import { ALONE, COMMANDS, CREATE, GATES, inside, LABELED, make, named, notFound, place, podOf, SESSION, until, VALUED, type Call } from './kubectl.ts';
 import { ADMISSION, COMPLETE, names, POD, readThing, Refused, SHAPES, TOP, WARNED } from './manifest.ts';
@@ -647,7 +647,7 @@ MISFITS.push((_k, pod, c) => {
 // The web servers write to a few places of their image when they start: without the right to, they end at once.
 IMAGES['nginxinc/nginx-unprivileged'] = { ...IMAGES.nginx, user: 101, serve: { ...IMAGES.nginx.serve!, port: 8080 } };
 FAILURES.push((_k, pod, c) => {
-  const name = /^(?:docker\.io\/)?(?:library\/)?(nginx|httpd)(:|$)/.exec(c.image)?.[1], own = securityOf(c);
+  const name = /^(?:docker\.io\/)?(?:library\/)?(nginx|httpd)(:|$)/.exec(taggedOf(c.image))?.[1], own = securityOf(c);
   if (!name || c.command || c.args) return null;
   const user_ = own.runAsUser ?? securityOf(pod.spec).runAsUser ?? 0, laid = (path: string) => mountsOf(c).some(m => path === m.mountPath || path.startsWith(`${m.mountPath.replace(/\/$/, '')}/`)), day = iso(_k.at).slice(0, 19).replace('T', ' ').replace(/-/g, '/');
   const barred = (path: string) => laid(path) ? '' : own.readOnlyRootFilesystem ? '30: Read-only file system' : user_ ? '13: Permission denied' : '', fail = (words: string) => ({ exit: 1, says: [words] });

@@ -3,8 +3,9 @@
 // containers and works on them is in ./pod-shell.ts, how claims get their volumes in ./storage.ts.
 import type { Machine } from '../shell/machine.ts';
 import { bin, ROOT, unbin, type Inode } from '../shell/vfs.ts';
-import { WORLDS, find, iso, pushedOf, memoryOf, type Box, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
+import { WORLDS, find, iso, pushedOf, taggedOf, memoryOf, type Box, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
 import { resolvConf } from './dns.ts';
+import { amountOf } from './quantity.ts';
 import type { Obj, Value } from './yaml.ts';
 
 // `t`: a file, a directory or a link (its target in `d`). `n`: the size of a file whose content is not kept (dd). `u`, `g`: the owner when not root.
@@ -26,8 +27,7 @@ export const securityOf = (from: Container | Spec) => (from as unknown as { secu
 export const enc64 = (text: string) => btoa(bin(text));
 export const dec64 = (data: string) => { try { return unbin(atob(data.replace(/\s/g, ''))); } catch { return ''; } };
 // A quantity ("10Gi", "500M") as a number; what is none is NaN.
-const BYTES: Record<string, number> = { '': 1, k: 1e3, M: 1e6, G: 1e9, T: 1e12, P: 1e15, Ki: 2 ** 10, Mi: 2 ** 20, Gi: 2 ** 30, Ti: 2 ** 40, Pi: 2 ** 50 };
-export const bytesOf = (value: Value | undefined) => { const m = /^([\d.]+)([A-Za-z]*)$/.exec(String(value ?? 0)); return m ? Number(m[1]) * (BYTES[m[2]] ?? NaN) : NaN; };
+export const bytesOf = amountOf;
 export const sizeOf = (file: File) => file.t === 'd' ? 4096 : file.n ?? bin(file.d ?? '').length;
 export const weight = (tree: Tree) => Object.values(tree).reduce((n, file) => n + (file.t === 'f' ? sizeOf(file) : 0), 0);
 
@@ -149,7 +149,7 @@ const FAMILY: Record<string, { dirs: string; files: Record<string, string>; os: 
   alpine: { dirs: 'bin dev etc home lib media mnt opt proc run sbin srv sys usr var usr/bin usr/local usr/share var/log var/lib', os: 'NAME="Alpine Linux"\nID=alpine\nVERSION_ID=3.22.2\nPRETTY_NAME="Alpine Linux v3.22"\n', files: { 'etc/passwd': 'root:x:0:0:root:/root:/bin/sh\nnobody:x:65534:65534:nobody:/:/sbin/nologin\n' } },
 };
 // What is under an image that was pushed: its base counts as the image, and its own files lie over that one's (./build.ts).
-const baseUnder = (image: string) => pushedOf(image)?.base ?? image;
+const baseUnder = (image: string) => pushedOf(image)?.base ?? taggedOf(image);
 export const imageName = (image: string) => baseUnder(image).replace(/^(docker\.io\/)?(library\/)?/, '').replace(/[:@][^/]*$/, '').replace(/^nginxinc\/nginx-unprivileged$/, 'nginx');
 export const familyOf = (image: string): 'busybox' | 'debian' | 'alpine' => { const name = imageName(image); return name === 'busybox' || name === 'scratch' || name.startsWith('registry.') ? 'busybox' : /alpine/.test(baseUnder(image)) ? 'alpine' : 'debian'; };
 function imageTree(image: string): Tree {

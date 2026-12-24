@@ -166,6 +166,19 @@ test('docker build in stages; what is pushed the cluster can run', async () => {
   assert.match(out[15], /^hello\n/); assert.match(out[16], /APP_VERSION=7/); assert.match(out[17], /Downloaded newer image[^]*"app"/);
 });
 
+test('an image by its digest; a user by name is no proof of not being root', async () => {
+  const A = 'registry.example.com/a', build = (n, more) => `mkdir -p a; printf 'FROM alpine:3.22\nRUN adduser -D app\nRUN echo ${n} > /n\nUSER app\nCMD ["sleep","3600"]\n' > a/Dockerfile; docker build -q -t ${A}:1 a > /dev/null; ${more}`;
+  const sure = where => `printf 'apiVersion: v1\nkind: Pod\nmetadata: {name: ${where}}\nspec:\n${where === 'pod' ? '  securityContext: {runAsNonRoot: true}\n' : ''}  containers:\n  - name: a\n    image: ${A}:1\n${where === 'box' ? '    securityContext: {runAsNonRoot: true}\n' : ''}' | kubectl apply -f -`;
+  const out = await type(true, DOCKER, `D=$(docker pull nginx:1.29 | awk '/^Digest/ {print $2}')`, build('one', `P=$(docker push ${A}:1 | awk '/digest/ {print $3}')`), build('two', `docker push ${A}:1 > /dev/null`), 'kubectl run n --image=nginx@$D; kubectl run old --image=registry.example.com/a@$P; kubectl run none --image=nginx@${D%?????}00000', sure('pod'), sure('box'), 'sleep 6', "kubectl get pods --no-headers | awk '{print $1, $3}'", 'kubectl exec old -- cat /n', 'kubectl describe pod pod | grep -c "image has non-numeric user (app), cannot verify user is non-root"', 'kubectl exec n -- nginx -v');
+  assert.equal(out[8], 'box CreateContainerConfigError\nn Running\nnone ImagePullBackOff\nold Running\npod CreateContainerConfigError\n');
+  assert.equal(out[9], 'one\n'); assert.equal(out[10], '1\n'); assert.match(out[11], /nginx\/1\.29/);
+});
+
+test('what the parts of the cluster ask for shows on the nodes', async () => {
+  const text = await last('kubectl describe node node01; kubectl -n kube-system get deploy coredns -o jsonpath={.spec.template.spec.containers[0].resources}');
+  assert.match(text, /coredns-\S+ +100m \(5%\) +70Mi \(1%\)/); assert.match(text, /\{"limits":\{"memory":"170Mi"\},"requests":\{"cpu":"100m","memory":"70Mi"\}\}$/);
+});
+
 test('a lab may set up each of the computers, and begin on one of them', async () => {
   const host = new ScriptHost(), run = await openLab({ title: '-', cluster: 'nodes', machine: 'cp01', setup: { pc01: 'kubectl create ns shop > /dev/null', cp01: `mv ${MANIFEST}/kube-scheduler.yaml /root/`, node01: 'systemctl stop kubelet' }, tasks: [{ ask: '-', hint: '-', answer: 'sudo mv /root/kube-scheduler.yaml /etc/kubernetes/manifests/', check: { state: `test -f ${MANIFEST}/kube-scheduler.yaml`, on: 'cp01' }, done: '-' }] }, host);
   run.before(run.sh);

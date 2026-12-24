@@ -11,6 +11,7 @@ interface Line { n: number; indent: number; text: string }
 export function readYaml(text: string): Value[] {
   const raw = text.replace(/\r/g, '').split('\n'), docs: Value[] = [];
   let from = 0;
+  if (!raw.at(-1)) raw.pop();
   for (let at = 0; at <= raw.length; at++) {
     if (at < raw.length && !/^---(\s|$)/.test(raw[at])) continue;
     const value = new Reader(raw.slice(from, at), from).read();
@@ -76,8 +77,8 @@ class Reader {
   }
   // A value on the same line as its key or dash, with the lines further in that belong to it.
   private scalar(text: string, line: Line, indent: number): Value {
-    const block = /^([|>])([+-]?)\d*([+-]?)$/.exec(text);
-    if (block) return this.literal(line, indent, block[1], block[2] || block[3]);
+    const block = /^([|>])([+-]?)(\d?)([+-]?)$/.exec(text);
+    if (block) return this.literal(line, indent, block[1], block[2] || block[4], Number(block[3]));
     if (!/^[[{"']/.test(text) && KEY.test(text)) throw this.fault('mapping values are not allowed in this context', line);
     let whole = text;
     const open = (s: string) => (s.match(/[[{]/g)?.length ?? 0) > (s.match(/[\]}]/g)?.length ?? 0);
@@ -88,9 +89,9 @@ class Reader {
     }
     return this.inline(whole, line);
   }
-  private literal(line: Line, indent: number, style: string, chomp: string): string {
+  private literal(line: Line, indent: number, style: string, chomp: string, said: number): string {
     const taken: string[] = [];
-    let inner = 0, n = line.n + 1;
+    let inner = said && indent + said, n = line.n + 1;
     for (; n < this.raw.length; n++) {
       const text = this.raw[n], depth = text.length - text.trimStart().length;
       if (!text.trim()) { taken.push(''); continue; }
@@ -165,17 +166,19 @@ function plain(text: string): Value {
 // As kubectl prints: keys in alphabetical order, lists not indented under their key, words quoted only when they would read as something else.
 export function writeYaml(value: Value, indent = 0): string {
   const pad = ' '.repeat(indent);
-  if (Array.isArray(value)) return value.length ? value.map(one => simple(one) ? `${pad}- ${word(one)}\n` : `${pad}- ${writeYaml(one, indent + 2).slice(indent + 2)}`).join('') : `${pad}[]\n`;
+  if (Array.isArray(value)) return value.length ? value.map(one => typeof one === 'string' && one.includes('\n') ? `${pad}- ${lines(one, pad)}` : simple(one) ? `${pad}- ${word(one)}\n` : `${pad}- ${writeYaml(one, indent + 2).slice(indent + 2)}`).join('') : `${pad}[]\n`;
   if (value && typeof value === 'object') {
     return Object.keys(value).filter(key => value[key] !== undefined).sort().map(key => {
       const one = value[key], name = word(key);
-      if (typeof one === 'string' && one.includes('\n')) return `${pad}${name}: |${one.endsWith('\n') ? '' : '-'}\n${one.replace(/\n$/, '').split('\n').map(line => line && `${pad}  ${line}`).join('\n')}\n`;
+      if (typeof one === 'string' && one.includes('\n')) return `${pad}${name}: ${lines(one, pad)}`;
       if (simple(one)) return `${pad}${name}: ${word(one)}\n`;
       return `${pad}${name}:\n${writeYaml(one, Array.isArray(one) ? indent : indent + 2)}`;
     }).join('');
   }
   return `${pad}${word(value)}\n`;
 }
+// A text of several lines, two further in than what it belongs to. One that begins with a space or an empty line says how far that is; spaces at the end of a line would be lost to the eye.
+const lines = (text: string, pad: string) => / \n| $|\t|\r/.test(text) || !text.trim() ? `${JSON.stringify(text)}\n` : `|${/^[ \n]/.test(text) ? '2' : ''}${/\n\n$/.test(text) ? '+' : text.endsWith('\n') ? '' : '-'}\n${text.replace(/\n$/, '').split('\n').map(line => line && `${pad}  ${line}`).join('\n')}\n`;
 const simple = (value: Value) => value === null || typeof value !== 'object' || !Object.keys(value).length;
 function word(value: Value): string {
   if (value !== null && typeof value === 'object') return Array.isArray(value) ? '[]' : '{}';

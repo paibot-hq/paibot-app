@@ -26,7 +26,7 @@ export class Life {
     this.p = p; this.parent = parent; this.job = job; this.m = sh?.m ?? null;
     this.ignores = new Set(parent?.ignores);
     if (sh) this.inherit(sh);
-    if (p) p.signal = signal => this.receive(signal);
+    if (p) p.signal = (signal, force) => { if (p.pid !== 1 || force || this.heeds(signal)) this.receive(signal); };
     if (job) (job.lives ??= new Set()).add(this);
   }
   // What the shell that starts it ignores, it ignores too.
@@ -35,6 +35,8 @@ export class Life {
     if (sh.noHup) this.ignores.add(1);
   }
   end() { this.job?.lives?.delete(this); if (this.p) this.p.signal = undefined; }
+  // The first process of a container gets only the signals that it has a use for: the kernel drops the others, KILL too.
+  private heeds(signal: number) { return signal > 64 || Boolean(this.owner?.traps.get(SIGNALS[signal])) || Boolean(this.owner?.interactive && signal < 3); }
   wake() { for (const fn of [...this.wakes]) fn(); }
 
   receive(signal: number) {

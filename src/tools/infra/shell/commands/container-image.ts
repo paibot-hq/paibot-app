@@ -108,7 +108,12 @@ export const IMAGES: Image[] = [
 export const ABSENT = new Set('python node golang ruby php java openjdk rust redis postgres mysql mongo wordpress busybox fedora centos rockylinux registry traefik caddy memcached rabbitmq elasticsearch jenkins gitlab grafana prom prometheus haproxy perl amazonlinux archlinux tomcat maven gradle'.split(' '));
 
 // `nginx`, `docker.io/library/nginx:latest`: the image's name and tag.
-export const refOf = (text: string) => { const plain = text.replace(/^(docker\.io\/)?(library\/)?/, '').replace(/@sha256:.*/, ''), at = plain.lastIndexOf(':'); return at > plain.lastIndexOf('/') ? { name: plain.slice(0, at), tag: plain.slice(at + 1) } : { name: plain, tag: 'latest' }; };
+// `digest`: what follows an @, which then says which image it is, whatever the tag.
+export interface Ref { name: string; tag: string; digest?: string }
+export const refOf = (text: string): Ref => { const [plain, digest] = text.replace(/^(docker\.io\/)?(library\/)?/, '').split('@'), at = plain.lastIndexOf(':'); return { ...(at > plain.lastIndexOf('/') ? { name: plain.slice(0, at), tag: plain.slice(at + 1) } : { name: plain, tag: 'latest' }), ...(digest !== undefined && { digest }) }; };
+export const wordOf = ({ name, tag, digest }: Ref) => digest === undefined ? `${name}:${tag}` : `${name}@${digest}`;
+// The one that Docker Hub has under a name.
+export const hubImage = ({ name, tag, digest }: Ref) => digest === undefined ? imageFor(name, tag) : IMAGES.find(one => one.name === name && `sha256:${one.digest}` === digest);
 export const imageFor = (name: string, tag: string) => IMAGES.find(one => one.name === name && one.tags.includes(tag));
 
 // The container's own computer.

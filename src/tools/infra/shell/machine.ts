@@ -12,7 +12,8 @@ export interface Process {
   pid: number; ppid: number; pgid: number; sid: number; uid: number; tty: string; stat: string; start: number; cpu: number;
   comm: string; args: string; vsz: number; rss: number; nice: number;
   // Set while the practice shell runs it: how a signal reaches it. Processes of the system have none and just end.
-  signal?: (signal: number) => void;
+  // `force`: as the kernel does it, which nothing can turn away.
+  signal?: (signal: number, force?: boolean) => void;
   // Signals that came while it stood stopped.
   held?: number[];
   // The service it belongs to.
@@ -20,6 +21,9 @@ export interface Process {
   look?: () => Held;
 }
 export const SIGNALS: readonly string[] = ['EXIT', 'HUP', 'INT', 'QUIT', 'ILL', 'TRAP', 'ABRT', 'BUS', 'FPE', 'KILL', 'USR1', 'SEGV', 'USR2', 'PIPE', 'ALRM', 'TERM', 'STKFLT', 'CHLD', 'CONT', 'STOP', 'TSTP', 'TTIN', 'TTOU', 'URG', 'XCPU', 'XFSZ', 'VTALRM', 'PROF', 'WINCH', 'IO', 'PWR', 'SYS'];
+
+// How the first process of a container takes a signal (./commands/container.ts); true: that is all of it.
+export const FIRST: { kill?: (m: Machine, process: Process, signal: number) => boolean } = {};
 
 export class Machine {
   // What a lesson calls it (pc01), whatever its hostname has become.
@@ -116,7 +120,7 @@ export class Machine {
   kill(pid: number, signal: number): boolean {
     const process = this.procs.get(pid);
     if (!process) return false;
-    if (signal === 0) return true;
+    if (signal === 0 || FIRST.kill?.(this, process, signal)) return true;
     if (process.signal) { process.signal(signal); return true; }
     if (signal === 19 || signal === 20) { process.stat = 'T'; return true; }
     if (signal === 18) {

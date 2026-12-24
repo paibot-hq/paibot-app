@@ -2,9 +2,10 @@
 // ResourceQuota). Also `kubectl set resources` and `set env`. The numbers themselves are made up in ./usage.ts.
 import { addKind, all, asks, BOOT, CONTROLLERS, cpuOf, find, IMAGES, iso, isReady, memoryOf, REFUSALS, remove, setConditions, TAINT, tell, type Cluster, type Condition, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
 import { ADMISSION, COMPLETE, names, put, readThing, Refused, SHAPES, TOP, type Shape } from './manifest.ts';
-import { ALONE, COMMANDS, CREATE, kindFor, make, named, pairs, VALUED } from './kubectl.ts';
+import { ALONE, change, COMMANDS, CREATE, kindFor, make, named, pairs, VALUED } from './kubectl.ts';
 import { deployment, seed, settle, wait } from './network.ts';
 import { AGE, eventsOf, field, kindOf, lines, NAME, notes, plain as plainTable, refOf, REPORTS, table, TABLES, when, type Column } from './print.ts';
+import { asSelector, readSelector } from './selector.ts';
 import { SWITCHES } from './switches.ts';
 import { measured, nodeUsage, usageOf } from './usage.ts';
 import { templateOf, without } from './workloads.ts';
@@ -19,7 +20,7 @@ const METRICS = 'metrics-server';
 IMAGES['registry.k8s.io/metrics-server/metrics-server'] = { tags: /^v0\.\d+\.\d+$/, log: () => ['"Generated self-signed cert" cert="/tmp/apiserver.crt" key="/tmp/apiserver.key"', '"Serving securely" address="[::]:10250"'] };
 IMAGES['registry.example.com/hog'] = { tags: /^1\.0$/, log: () => ['hog 1.0: using what MEMORY and CPU say'] };
 // On the control plane's node, so that the others stand empty for the lessons.
-const METER = () => deployment(METRICS, 'kube-system', { 'k8s-app': METRICS }, 1, { containers: [{ args: ['--cert-dir=/tmp', '--secure-port=10250', '--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname', '--kubelet-use-node-status-port', '--metric-resolution=15s', '--kubelet-insecure-tls'], image: 'registry.k8s.io/metrics-server/metrics-server:v0.9.0', name: METRICS, ports: [{ containerPort: 10250, name: 'https' }] }], nodeSelector: { [TAINT]: '' }, priorityClassName: 'system-cluster-critical', tolerations: [{ effect: 'NoSchedule', key: TAINT, operator: 'Exists' }] });
+const METER = () => deployment(METRICS, 'kube-system', { 'k8s-app': METRICS }, 1, { containers: [{ args: ['--cert-dir=/tmp', '--secure-port=10250', '--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname', '--kubelet-use-node-status-port', '--metric-resolution=15s', '--kubelet-insecure-tls'], image: 'registry.k8s.io/metrics-server/metrics-server:v0.9.0', name: METRICS, ports: [{ containerPort: 10250, name: 'https' }], resources: { requests: { cpu: '100m', memory: '200Mi' } } }], nodeSelector: { [TAINT]: '' }, priorityClassName: 'system-cluster-critical', tolerations: [{ effect: 'NoSchedule', key: TAINT, operator: 'Exists' }] });
 BOOT.push((k, born) => settle(k, born, () => seed(k, METER(), born)));
 SWITCHES[METRICS] = { help: 'on（始めから）| off（metrics-server が無い。`kubectl top` と HPA が値を取れない）', run: (k, [to]) => {
   if (!['on', 'off'].includes(to)) throw new Refused('metrics-server: on か off を書いてください');
@@ -285,28 +286,38 @@ REPORTS.ResourceQuota = (_, t) => { const keys = Object.keys(hardOf(t)).sort(), 
 CREATE.quota = CREATE.resourcequota = (c, [name]) => { if (c.flag('scopes')) throw new Refused('--scopes: 練習用の環境では使えません'); make(c, { apiVersion: 'v1', kind: 'ResourceQuota', metadata: { name }, spec: { hard: Object.fromEntries(Object.entries(pairs(c.flags.hard)).map(([key, one]) => [key, one])) } }); };
 
 // kubectl set resources, set env
+// Where a variable comes from, as `set env --list` says it.
+const sourceOf = (from: NonNullable<NonNullable<Container['env']>[number]['valueFrom']>) => from.configMapKeyRef ? `configmap ${from.configMapKeyRef.name}, key ${from.configMapKeyRef.key}` : from.secretKeyRef ? `secret ${from.secretKeyRef.name}, key ${from.secretKeyRef.key}` : from.fieldRef ? `field path ${from.fieldRef.fieldPath}` : `resource field ${from.resourceFieldRef?.containerName ? `${from.resourceFieldRef.containerName}/` : ''}${from.resourceFieldRef?.resource ?? ''}`;
 const setImage = COMMANDS.set;
 COMMANDS.set = async c => {
   const [what, ...words] = c.words;
+  if (what === 'selector') {
+    const list = readSelector(words.at(-1) ?? '', 'error: '), odd = list.find(one => one.operator !== '=');
+    if (words.length < 2 && !c.flags.filename) throw new Refused('error: one or more resources must be specified as <resource> <name> or <resource>/<name>');
+    if (odd) throw new Refused(`error: match expression ${JSON.stringify(asSelector([odd]).matchExpressions)} not supported on this object`);
+    for (const { kind, things } of await named(c, words.slice(0, -1), { every: true })) for (const t of things) { if (kind.kind !== 'Service') throw new Refused('error: setting a selector is only supported for Services'); change(c, t, next => { as<Obj>(next.spec).selector = Object.fromEntries(list.map(one => [one.key, one.values[0]])); }, 'selector updated'); }
+    return;
+  }
+  if (what === 'serviceaccount' || what === 'sa') {
+    const name = words.at(-1);
+    if (!name || (words.length < 2 && !c.flags.filename)) throw new Refused('error: serviceaccount is required');
+    for (const { things } of await named(c, words.slice(0, -1), { every: true })) for (const t of things) change(c, t, next => { const spec = templateOf(next)?.spec; if (!spec?.containers) throw new Refused(`error: ${refOf(t)} にはコンテナがありません`); Object.assign(spec, { serviceAccount: name, serviceAccountName: name }); }, 'serviceaccount updated');
+    return;
+  }
   if (what !== 'resources' && what !== 'env') { await setImage(c); return; }
   const from = words.findIndex((word, i) => /=/.test(word) || (i > 0 && /[^/]-$/.test(word))), changes = what === 'env' && from >= 0 ? words.slice(from) : [], only = c.flag('container');
   if (what === 'resources' && !c.flags.requests && !c.flags.limits) throw new Refused('error: you must specify an update to requests or limits (in the form of --requests/--limits)');
   if (what === 'env' && !changes.length && !c.on('list') && !c.flag('from')) throw new Refused('error: at least one environment variable must be provided');
   for (const { things } of await named(c, from >= 0 && what === 'env' ? words.slice(0, from) : words, { every: true })) for (const t of things) {
-    const next = structuredClone(t), spec: Spec | undefined = templateOf(next)?.spec, boxes: Container[] = (spec?.containers ?? []).filter(one => !only || only === '*' || one.name === only), before = JSON.stringify(next.spec);
-    if (!spec) throw new Refused(`error: ${refOf(t)} にはコンテナがありません`);
+    const boxesIn = (one: Thing): Container[] => (templateOf(one)?.spec?.containers ?? []).filter(box => !only || only === '*' || box.name === only), boxes = boxesIn(t);
+    if (!templateOf(t)?.spec?.containers) throw new Refused(`error: ${refOf(t)} にはコンテナがありません`);
     if (!boxes.length) throw new Refused(`error: unable to find container named "${only}"`);
-    if (c.on('list')) { c.ctx.out(boxes.map(one => `# ${refOf(t)}, container ${one.name}\n${(one.env ?? []).map(e => `${e.valueFrom ? '# ' : ''}${e.name}${e.valueFrom ? ' from a source' : `=${e.value ?? ''}`}\n`).join('')}`).join('')); continue; }
-    for (const one of boxes) {
+    if (c.on('list')) { c.ctx.out(boxes.map(one => `# ${kindOf(t).plural} ${t.metadata.name}, container ${one.name}\n${(one.env ?? []).map(e => e.valueFrom ? `# ${e.name} from ${sourceOf(e.valueFrom)}\n` : `${e.name}=${e.value ?? ''}\n`).join('')}`).join('')); continue; }
+    change(c, t, next => { for (const one of boxesIn(next)) {
       if (what === 'resources') for (const which of ['requests', 'limits'] as const) if (c.flags[which]) one.resources = { ...one.resources, [which]: { ...one.resources?.[which], ...pairs(c.flags[which]) } };
       for (const change of changes) { const i = change.indexOf('='), key = i < 0 ? change.slice(0, -1) : change.slice(0, i), list = (one.env ?? []).filter(e => i >= 0 || e.name !== key), had = list.find(e => e.name === key); if (i >= 0) { if (had) { had.value = change.slice(i + 1); delete had.valueFrom; } else list.push({ name: key, value: change.slice(i + 1) }); } if (list.length) one.env = list; else delete one.env; }
       if (what === 'env' && c.flag('from')) { const [type, id] = c.flag('from')!.split('/'), kind = kindFor(type), source = find(c.k, kind.kind, id, c.ns); if (!source) throw new Refused(`Error from server (NotFound): ${kind.plural} "${id}" not found`); for (const key of Object.keys(source.data ?? {})) { const name = key.toUpperCase().replace(/[^A-Z0-9_]/g, '_'); one.env = [...(one.env ?? []).filter(e => e.name !== name), { name, valueFrom: { [kind.kind === 'Secret' ? 'secretKeyRef' : 'configMapKeyRef']: { key, name: id } } }]; } }
-    }
-    if (JSON.stringify(next.spec) === before) continue;
-    delete next.run; delete next.aside; delete as<Partial<Thing>>(next).status;
-    const read = { ...readThing(as<Value>(JSON.parse(JSON.stringify(next))), 'STDIN', c.ns) }; delete read.from;
-    put(c.k, read, 'replace');
-    c.ctx.out(`${refOf(t)} ${what === 'env' ? 'env' : 'resource requirements'} updated\n`);
+    } }, what === 'env' ? 'env updated' : 'resource requirements updated');
   }
 };
 

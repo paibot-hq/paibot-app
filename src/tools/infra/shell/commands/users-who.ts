@@ -28,7 +28,7 @@ function id(ctx: Ctx, args: string[]): number {
     if (user === undefined) { ctx.err(`id: ‘${name}’: no such user\n`); status = 1; continue; }
     const uid = user ? user.uid : callerId(ctx), gid = user ? user.gid : sh.cred.gid, groups = user ? [...m.cred(user).groups] : groupCred(sh.cred);
     const u = (n: number) => { const known = m.user(n)?.name; return known === undefined ? String(n) : `${n}(${known})`; }, g = (n: number) => { const known = m.group(n)?.name; return known === undefined ? String(n) : `${n}(${known})`; };
-    const word = (n: number, of: { name: string } | undefined) => { if (!has('n')) return String(n); if (!of) { ctx.err(`id: cannot find name for ${what[0] === 'u' ? 'user' : 'group'} ID ${n}\n`); status = 1; } return of?.name ?? String(n); };
+    const word = (n: number, of: { name: string } | undefined) => { if (!has('n')) return String(n); if (!of) { ctx.err(m.fs.has('/etc/alpine-release') ? `id: unknown ID ${n}\n` : `id: cannot find name for ${what[0] === 'u' ? 'user' : 'group'} ID ${n}\n`); status = 1; } return of?.name ?? String(n); };
     const shown = user || has('r') ? uid : sh.cred.uid;
     if (has('u')) ctx.out(word(shown, m.user(shown)) + end);
     else if (has('g')) ctx.out(word(gid, m.group(gid)) + end);
@@ -203,7 +203,11 @@ function getent(ctx: Ctx, args: string[]): number {
 
 programs({
   id, groups, who, w, last, lastb: last, lastlog, getent,
-  whoami: (ctx, args) => simple(ctx, args, ctx.m.userName(ctx.sh.cred.uid)),
+  whoami(ctx, args) {
+    const { uid } = ctx.sh.cred, name = ctx.m.user(uid)?.name;
+    if (name === undefined && !args.length) { ctx.err(ctx.m.fs.has('/etc/alpine-release') ? `whoami: unknown uid ${uid}\n` : `whoami: cannot find name for user ID ${uid}\n`); return 1; }
+    return simple(ctx, args, name ?? '');
+  },
   // The name the session began with, whoever one has become since.
   logname(ctx, args) { const session = sessions(ctx.m).find(s => s.tty === ctx.sh.tty); if (!session && !args.length) return ctx.fail('no login name', 1); return simple(ctx, args, session?.user ?? ''); },
   users(ctx) { ctx.out(`${sessions(ctx.m).map(s => s.user).sort().join(' ')}\n`); },

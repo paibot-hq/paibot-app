@@ -51,7 +51,7 @@ export function meminfo(m: Machine): [string, number][] {
 }
 
 // `Process.cpu` is a percentage of one CPU, held since the process started: from it come the time it has used and the load.
-export const cpuSeconds = (m: Machine, p: Process) => p.cpu > 0 ? (m.now() - p.start) / 1000 * p.cpu / 100 : p.pid === 1 ? 1.62 : p.unit ? 0.06 : 0;
+export const cpuSeconds = (m: Machine, p: Process) => p.cpu > 0 ? (m.now() - p.start) / 1000 * p.cpu / 100 : p.pid === 1 ? m.parts.has('container') ? 0 : 1.62 : p.unit ? 0.06 : 0;
 export const uptimeSeconds = (m: Machine) => Math.max(0, (m.now() - m.bootedAt) / 1000);
 export function load(m: Machine): [number, number, number] {
   const at = (minutes: number, base: number) => {

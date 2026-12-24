@@ -139,8 +139,9 @@ change a problem through `scripts/infra/bank.py --book network`, and have it rev
 published exam guides of AWS's entry-level certification (the first ten units) and its associate-level one for architects (the design units:
 read the conditions, choose a design). AWS's marks may not be part of a product's name: keep them, and any exam's name,
 out of the title and address, and exam names out of lessons, labs and problems. `exam/` has the full-length tests (`/infra/cloud/exam/clf`, `saa`):
-65 problems drawn in the shares of the exam's areas; the paper's name in the address redraws the same ones, so changing which problems are
-published changes the papers under way. Its labs (`lab/types.ts`, drawn by `lab/view.tsx`) are data: a
+65 problems drawn in the shares of the exam's areas. Their page, drawing and saved runs are shared with the containers book
+(`src/tools/infra/exam/`: `page.tsx`, `exams.ts`, `progress.ts`); a book gives the exam's numbers and what is said of the real one. The paper's
+name in the address redraws the same problems, so changing which are published changes the papers under way. Its labs (`lab/types.ts`, drawn by `lab/view.tsx`) are data: a
 sorting game, or a small model with controls (`policy.ts` who may do what, `vpc.ts` what connects, `cost.ts` a bill, `capacity.ts` servers
 against demand, `queue.ts` a queue between two services). Nothing reaches a real cloud, and prices are made up. Guides: `scripts/infra/cloud/write.md`, `review.md` and `facts.md`
 (what changes often: support plans, free tier, renamed and closed services; look there first when a fact seems old). After a change run
@@ -151,7 +152,9 @@ and have it reviewed blind before it is published.
 
 `/infra/containers` (`src/tools/infra/containers/`; plan: `docs/plans/containers-practice.md`) teaches containers and Kubernetes over the published scopes
 of two exams: an entry-level one (areas k1-k4) and, in the units named 運用編, a hands-on one for administrators (a1-a5). It is being written:
-items without problems show as not ready. "Kubernetes" and the exams' names are the Linux Foundation's marks: keep them out of the title and address, and exam names out
+items without problems show as not ready. `exam/` has the entry-level one's full-length test (`/infra/containers/exam/kcna`, 60 problems in 90
+minutes, marked in per cent; made of `src/tools/infra/exam/`), which opens by itself once each area has enough published problems (`canDraw`).
+"Kubernetes" and the exams' names are the Linux Foundation's marks: keep them out of the title and address, and exam names out
 of lessons, labs and problems. Its labs are the Linux book's terminals with `"cluster": true` (or `"nodes"`, `"bare"`, `"old"`: the nodes are computers to
 `ssh` into), which puts `kubectl` and a small model of a cluster (`src/tools/infra/kube/`, one file per family of kinds, registered in `index.ts`; guide:
 `scripts/infra/containers/model.md`) behind the practice computer; it was not compared with a real cluster. What it can do is listed in

@@ -13,7 +13,7 @@ import { newHostKeys, serverKeys } from '../shell/commands/ssh-server.ts';
 import { systemd, reloadQuietly } from '../shell/commands/systemd.ts';
 import { EFFECTS } from '../shell/commands/packages-effects.ts';
 import { certAt, DAY, kubeconfig, makePki, pemOf, keyPem, PKI, readCert, readConfig, sign } from './certs.ts';
-import { addNode, advance, all, apiDown, find, iso, step, tell, type Box, type Cluster, type Container, type Health, type Thing } from './cluster.ts';
+import { addNode, advance, all, apiDown, find, iso, step, taggedOf, tell, type Box, type Cluster, type Container, type Health, type Thing } from './cluster.ts';
 import { offer, stock, versionOn } from './apt.ts';
 import { GATES } from './kubectl.ts';
 import { judge, klog, MANIFESTS, manifestOf, partOf, PARTS, podOfStatic, PRACTICE, readStatic, staticOf, told, type Plane, type Static } from './static.ts';
@@ -287,7 +287,7 @@ export const boxesOf = (pod: Thing): { c: Container; box: Box; init: boolean }[]
 const COMMANDS: Record<string, string> = { nginx: 'nginx: master process nginx -g daemon off;', httpd: 'httpd -DFOREGROUND', redis: 'redis-server *:6379', hello: '/hello', coredns: '/coredns -conf /etc/coredns/Corefile', 'kube-proxy': '/usr/local/bin/kube-proxy --config=/var/lib/kube-proxy/config.conf --hostname-override={node}', busybox: 'sh', node: 'calico-node -felix', 'kube-controllers': '/usr/bin/kube-controllers' };
 const RSS: Record<string, number> = { 'kube-apiserver': 262_000, etcd: 58_000, 'kube-controller-manager': 96_000, 'kube-scheduler': 52_000, 'kube-proxy': 41_000, coredns: 36_000 };
 const PORTS: Record<string, { port: number; addr?: string }[]> = { 'kube-controller-manager': [{ port: 10257, addr: '127.0.0.1' }], 'kube-scheduler': [{ port: 10259, addr: '127.0.0.1' }], etcd: [{ port: 2379, addr: '127.0.0.1' }, { port: 2379, addr: CP }, { port: 2380, addr: CP }, { port: 2381, addr: '127.0.0.1' }], 'kube-proxy': [{ port: 10249, addr: '127.0.0.1' }, { port: 10256 }] };
-const nameOfImage = (c: Container) => c.image.replace(/^.*\//, '').replace(/:.*$/, '');
+const nameOfImage = (c: Container) => taggedOf(c.image).replace(/^.*\//, '').replace(/:.*$/, '');
 
 // The containers of a node as processes, with the ports of the cluster's own; one that was killed there has ended.
 function processes(m: Machine, k: Cluster): boolean {

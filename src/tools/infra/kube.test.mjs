@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clusterWorld, newWorld } from './lab.ts';
+import { canonical } from './kube/quantity.ts';
 import { readYaml, writeYaml } from './kube/yaml.ts';
 import { openScript, runLines } from './shell/driver.ts';
 
@@ -80,4 +81,91 @@ test('several names, short options and too many names', async () => {
   assert.equal(out[1], 'error: exactly one NAME is required, got 2\n');
   assert.match(out[2], /web +\d\/2 [\s\S]*Error from server \(NotFound\): deployments\.apps "nope" not found\n$/);
   assert.match(out[3], /ScalingReplicaSet +deployment\/web/);
+});
+
+const NOTE = `cat > note.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: note\n  labels:\n    app: note\n    env: dev\nspec:\n  containers:\n  - name: note\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 0.5\n        memory: 0.5Gi\nY`;
+test('selectors: in, notin, a key alone and !key, for every command that takes -l', async () => {
+  const pods = ['kubectl run a --image=nginx:1.29 -l app=a,env=dev', 'kubectl run web --image=nginx:1.29 -l app=web,env=prod', 'kubectl run z --image=nginx:1.29 -l x=1', 'sleep 3'];
+  const names = async text => (await last(...pods, `kubectl get pods -l '${text}' -o name`)).replace(/pod\//g, '').split('\n').join(' ');
+  for (const [text, want] of [['app in (a,web)', 'a web'], ['env notin (dev)', 'web z'], ['env in (dev,prod),app=a', 'a'], ['env in (dev, prod), app!=a', 'web'], ['!app', 'z'], ['app', 'a web'], ['app,env!=dev', 'web'], ['x>0', 'z']]) assert.equal(await names(text), want, text);
+  const out = await type(...pods, "kubectl label pods -l 'app in (a)' new=1", "kubectl logs -l 'app notin (web),app' --tail=1", "kubectl delete pods -l '!app'", "kubectl get pods -l 'app in a'", "kubectl get pods -l 'app in (b)'", "kubectl create pdb p --selector='app in (a,web)' --min-available=1", 'kubectl get pdb p -o jsonpath={.spec.selector}');
+  assert.deepEqual(out.slice(4), ['pod/a labeled\n', 'start worker processes\n', 'pod "z" deleted from default namespace\n', "Error from server (BadRequest): unable to parse requirement: found 'a' expected: '('\n", 'No resources found in default namespace.\n', 'poddisruptionbudget.policy/p created\n', '{"matchExpressions":[{"key":"app","operator":"In","values":["a","web"]}]}']);
+});
+
+test('apply a second time: a pod is unchanged, or gets its new image and labels; the rest may not change, unless by force', async () => {
+  const swap = (from, to) => `sed -i 's/${from}/${to}/' note.yaml`, apply = 'kubectl apply -f note.yaml';
+  const out = await type(NOTE, swap('0.5Gi', '512Mi'), swap('cpu: 0.5', 'cpu: 500m'), apply, apply, 'sleep 4', apply, 'kubectl diff -f note.yaml', 'kubectl label pod note keep=me', swap('nginx:1.29', 'nginx:1.28'), swap('env: dev', 'tier: x'), 'kubectl diff -f note.yaml', apply, 'sleep 4', 'kubectl get pod note --show-labels --no-headers', apply, swap('500m', '600m'), apply, 'kubectl diff -f note.yaml', 'kubectl replace --force -f note.yaml', "kubectl get pod note -o jsonpath='{.spec.containers[0].resources.requests.cpu} {.status.qosClass}'", apply, swap('600m', '700m'), 'kubectl apply --force -f note.yaml');
+  assert.deepEqual([3, 4, 6, 7].map(i => out[i]), ['pod/note created\n', 'pod/note unchanged\n', 'pod/note unchanged\n', '']);
+  assert.match(out[11], /-  generation: 1\n\+  generation: 2\n[\s\S]*-    env: dev\n[\s\S]*\+    tier: x\n[\s\S]*-  - image: nginx:1\.29\n\+  - image: nginx:1\.28\n/);
+  assert.equal(out[12], 'pod/note configured\n');
+  assert.match(out[14], /^note +1\/1 +Running +1 \(\d+s ago\) +\S+ +app=note,keep=me,tier=x\n$/);
+  assert.equal(out[15], 'pod/note unchanged\n');
+  for (const i of [17, 18]) assert.match(out[i], /^The Pod "note" is invalid: spec: Forbidden: pod updates may not change fields/);
+  assert.equal(out[19], 'pod "note" deleted from default namespace\npod/note replaced\n');
+  assert.equal(out[20], '600m Burstable');
+  assert.match(out[21], /^Warning: resource pods\/note is missing the kubectl\.kubernetes\.io\/last-applied-configuration annotation[^\n]*\npod\/note configured\n$/);
+  assert.equal(out[23], 'pod/note configured\n');
+});
+
+test('quantities are kept in their usual form, and a pod that waits has its class', async () => {
+  assert.deepEqual([0.5, '0.5', '1000m', '1024Mi', '1.5Gi', '0.1Gi', '1000Mi', '0.5Ki', '1000M', '1e3', '0', 'x', '64MiB'].map(canonical), ['500m', '500m', '1', '1Gi', '1536Mi', '107374182400m', '1000Mi', '512', '1G', '1e3', '0', null, null]);
+  const get = "kubectl get pod note -o jsonpath='{.spec.containers[0].resources.requests} {.status.qosClass}'";
+  assert.equal(await last(NOTE, 'kubectl apply -f note.yaml', get), '{"cpu":"500m","memory":"512Mi"} Burstable');
+  // As with the real one: what stands in the file is not what is kept, so it is never "unchanged".
+  assert.equal(await last(NOTE, 'kubectl apply -f note.yaml', 'kubectl apply -f note.yaml'), 'pod/note configured');
+  assert.equal(await last(NOTE, "sed -i 's/0.5Gi/900Gi/' note.yaml", 'kubectl apply -f note.yaml', 'sleep 2', "kubectl get pod note -o jsonpath='{.status.phase} {.status.qosClass}'"), 'Pending Burstable');
+});
+
+test('labels and types are checked as the server does', async () => {
+  const say = async (from, to) => last(NOTE, `sed -i 's/${from}/${to}/' note.yaml`, 'kubectl apply -f note.yaml'), type_ = (what, path, want) => new RegExp(`cannot be handled as a Pod: json: cannot unmarshal ${what} into Go struct field ${path} of type ${want}$`);
+  assert.match(await say('app: note', 'app: 1'), type_('number', 'ObjectMeta\\.metadata\\.labels', 'string'));
+  assert.match(await say('image: nginx:1.29', 'image: nginx:1.29\\n    ports: [{containerPort: "80"}]'), type_('string', 'ContainerPort\\.spec\\.containers\\.ports\\.containerPort', 'int32'));
+  assert.match(await say('image: nginx:1.29', 'image: nginx:1.29\\n    args: [sleep, 5]'), type_('number', 'Container\\.spec\\.containers\\.args', 'string'));
+  assert.match(await say('app: note', 'app: a b'), /^The Pod "note" is invalid: metadata\.labels: Invalid value: "a b": a valid label must be an empty string or consist of/);
+  const out = await type(NOTE, 'kubectl apply -f note.yaml', 'kubectl label pod note "memo=hello world"', "kubectl label pod note 'a b=1'", 'kubectl get pod note --show-labels --no-headers');
+  assert.match(out[2], /^error: invalid label value: "memo=hello world": a valid label must/);
+  assert.match(out[3], /^The Pod "note" is invalid: metadata\.labels: Invalid value: "a b": name part must consist of/);
+  assert.match(out[4], /app=note,env=dev\n$/);
+});
+
+test('set selector and serviceaccount, set env --list, and set --dry-run', async () => {
+  const env = `'{"spec":{"template":{"spec":{"containers":[{"name":"hello","env":[{"name":"A","value":"x"},{"name":"PHONE","valueFrom":{"configMapKeyRef":{"name":"guide","key":"PHONE"}}},{"name":"P","valueFrom":{"secretKeyRef":{"name":"s","key":"p"}}},{"name":"N","valueFrom":{"fieldRef":{"fieldPath":"metadata.name"}}}]}]}}}}'`;
+  const out = await type(`kubectl create deployment web --image=${HELLO}:1.0`, 'kubectl expose deployment web --port=80 --target-port=8080', 'kubectl set selector service web app=web-green', "kubectl get svc web -o jsonpath='{.spec.selector}'", 'kubectl create sa board', 'kubectl set serviceaccount deployment/web board', "kubectl get deploy web -o jsonpath='{.spec.template.spec.serviceAccountName}'", `kubectl patch deployment web -p ${env}`, 'kubectl set env deployment/web --list', `kubectl set image deployment/web hello=${HELLO}:2.0 --dry-run=client`, "kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[0].image}'", 'kubectl set selector deployment web a=b');
+  assert.equal(out[2], 'service/web selector updated\n'); assert.equal(out[3], '{"app":"web-green"}');
+  assert.equal(out[5], 'deployment.apps/web serviceaccount updated\n'); assert.equal(out[6], 'board');
+  assert.match(out[8], /container hello\nA=x\n# PHONE from configmap guide, key PHONE\n# P from secret s, key p\n# N from field path metadata\.name\n$/);
+  assert.equal(out[9], 'deployment.apps/web image updated (dry run)\n'); assert.equal(out[10], `${HELLO}:1.0`);
+  assert.equal(out[11], 'error: setting a selector is only supported for Services\n');
+});
+
+test('run --overrides lies over what run makes; what is no JSON is refused', async () => {
+  const run = (over, more = '') => `kubectl run d --image=nginx:1.29 --overrides='${over}' ${more}`;
+  assert.equal(await last(run('{"spec":{"nodeSelector":{"disk":"ssd"}}}'), 'sleep 1', "kubectl get pod d -o jsonpath='{.spec.nodeSelector.disk} {.spec.containers[0].image} {.status.phase}'"), 'ssd nginx:1.29 Pending');
+  assert.match(await last(run('{"spec":{"containers":[{"name":"d"}]}}')), /spec\.containers\[0\]\.image: Required value/);
+  assert.equal(await last(run('{"spec":{"containers":[{"name":"d","workingDir":"/tmp"}]}}', '--override-type=strategic'), "kubectl get pod d -o jsonpath='{.spec.containers[0].image} {.spec.containers[0].workingDir}'"), 'nginx:1.29 /tmp');
+  assert.equal(await last(run('{')), 'error: Invalid JSON Patch');
+});
+
+test('text of several lines in a list is written with |, and can be edited', async () => {
+  for (const text of ['one\ntwo\n', 'one\ntwo', '  one\ntwo\n', 'one\n\n', '\none\n', 'a \nb\n']) assert.deepEqual(readYaml(writeYaml({ a: [text, { b: text }], c: text })), [{ a: [text, { b: text }], c: text }], JSON.stringify(text));
+  const out = await type("kubectl create deployment web --image=busybox:1.37 -- sh -c 'echo one\nsleep 1000\n'", "kubectl get deploy web -o yaml | sed -n '/- -c/,+3p'", { run: 'kubectl edit deployment web', type: ['/replicas: 1<Enter>A<Backspace>2<Esc>:wq<Enter>'] }, "kubectl get deploy web -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].command[2]}'");
+  assert.equal(out[1], '        - -c\n        - |\n          echo one\n          sleep 1000\n');
+  assert.equal(out[2], 'deployment.apps/web edited\n'); assert.equal(out[3], '2 echo one\nsleep 1000\n');
+});
+
+test('get --raw: what a group holds, lists, single objects', async () => {
+  const out = await type('kubectl run a --image=nginx:1.29', 'kubectl run b --image=nginx:1.29', 'kubectl get --raw /apis/apps/v1', "kubectl get --raw '/api/v1/namespaces/default/pods?labelSelector=run%3Da'", 'kubectl get --raw /api/v1/namespaces/default/pods/b', 'kubectl get --raw /apis/none/v1', 'kubectl get --raw /metrics');
+  const [group, list, one] = out.slice(2, 5).map(text => JSON.parse(text));
+  assert.deepEqual([group.kind, group.groupVersion, group.resources.find(r => r.name === 'deployments').shortNames], ['APIResourceList', 'apps/v1', ['deploy']]);
+  assert.deepEqual([list.kind, list.items.map(p => p.metadata.name), list.items[0].kind], ['PodList', ['a'], undefined]);
+  assert.deepEqual([one.kind, one.metadata.name], ['Pod', 'b']);
+  assert.match(out[5], /NotFound/); assert.match(out[6], /練習用の環境では見られません/);
+});
+
+test('diff: the generation counts up, the revision stays; a Secret is masked', async () => {
+  const web = `kubectl create deployment web --image=${HELLO}:1.0 --dry-run=client -o yaml > web.yaml`;
+  const text = await last(web, 'kubectl apply -f web.yaml', "sed -i 's/hello:1.0/hello:2.0/' web.yaml", 'kubectl diff -f web.yaml');
+  assert.match(text, /\n-  generation: 1\n\+  generation: 2\n/); assert.doesNotMatch(text, /[-+] +deployment\.kubernetes\.io\/revision/);
+  const secret = pass => `kubectl create secret generic s --from-literal=p=${pass} --dry-run=client -o yaml > s.yaml`;
+  assert.match(await last(secret('one'), 'kubectl apply -f s.yaml', secret('two'), 'kubectl diff -f s.yaml'), /-  p: '\*\*\* \(before\)'\n\+  p: '\*\*\* \(after\)'/);
 });

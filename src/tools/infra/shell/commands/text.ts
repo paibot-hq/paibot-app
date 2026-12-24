@@ -102,6 +102,17 @@ async function head(ctx: Ctx, args: string[]) {
   return status;
 }
 
+// In a container with a limit (docker run -m), what never ends fills its memory until the kernel stops it.
+async function hoard(ctx: Ctx, box: { memory?: number; oom?: boolean }): Promise<number> {
+  const p = ctx.sh.running;
+  if (!box.memory || !p?.signal) { ctx.err('tail: 終わりのない /dev/zero を読むのは、練習用の環境では、メモリの上限（docker run の -m）を付けたコンテナの中だけで使えます\n'); return 2; }
+  p.rss = Math.round(box.memory / 1024 * 0.98); p.cpu = 60;
+  await ctx.sh.wait(box.memory / 400e6);
+  box.oom = true;
+  p.signal(9, true);
+  await ctx.sh.wait(0);
+  return 137;
+}
 async function tail(ctx: Ctx, args: string[]) {
   if (/^\+\d+$/.test(args[0] ?? '')) args = ['-n', args[0], ...args.slice(1)];
   const old = /^-(\d+)([a-zA-Z])/.exec(args[0] ?? '');
@@ -117,6 +128,8 @@ async function tail(ctx: Ctx, args: string[]) {
     const all = [...lines.map(line => line + end), ...(rest ? [rest] : [])];
     return (plus ? all.slice(Math.max(0, n - 1)) : n ? all.slice(-n) : []).join('');
   };
+  const box = ctx.m.parts.get('container');
+  if (box && kind?.[0] !== 'c' && names.some(name => ctx.m.fs.has(name, ctx.sh.cred, ctx.sh.cwd)?.rdev?.join() === '1,5')) return hoard(ctx, box);
   const byName = o.has('F') || o.get('follow') === 'name', follow = byName || o.has('f') || o.has('follow'), retry = o.has('F') || o.has('retry');
   interface Followed { name: string; ino: number | null; seen: number }
   const followed: Followed[] = [];

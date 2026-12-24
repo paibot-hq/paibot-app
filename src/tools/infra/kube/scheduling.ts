@@ -2,8 +2,9 @@
 // what clears a node: cordon, taint, drain, and the budgets (PodDisruptionBudget) that hold a drain back.
 import { add, addKind, alive, all, BOOT, cluster, CONTROLLERS, drop, FILTERS, find, iso, isReady, livesOn, REFUSALS, SCORES, setConditions, share, step, tolerates, type Cluster, type Spec, type Taint, type Thing } from './cluster.ts';
 import { ADMISSION, COMPLETE, names, POD, PODS, Refused, SHAPES, TOP, type Shape } from './manifest.ts';
-import { ALONE, COMMANDS, CREATE, make, named, seconds, VALUED, type Call } from './kubectl.ts';
+import { ALONE, COMMANDS, CREATE, make, named, seconds, selectorOf, VALUED, type Call } from './kubectl.ts';
 import { age, AGE, eventsOf, field, NAME, notes, refOf, REPORTS, TABLES } from './print.ts';
+import { asSelector, readSelector } from './selector.ts';
 import { chooses, selectorText, WANTS, without, type LabelSelector } from './workloads.ts';
 import type { Obj } from './yaml.ts';
 
@@ -204,7 +205,7 @@ CREATE.poddisruptionbudget = CREATE.pdb = (c, [name]) => {
   if (!selector) throw new Refused('error: a selector must be specified');
   if (min === undefined && max === undefined) throw new Refused('error: one of min-available or max-unavailable must be specified');
   if (min !== undefined && max !== undefined) throw new Refused('error: min-available and max-unavailable cannot be both specified');
-  make(c, { apiVersion: 'policy/v1', kind: 'PodDisruptionBudget', metadata: { name }, spec: { ...(min !== undefined ? { minAvailable: number(min) } : { maxUnavailable: number(max!) }), selector: { matchLabels: Object.fromEntries(selector.split(',').map(part => part.split(/==?/) as [string, string])) } } });
+  make(c, { apiVersion: 'policy/v1', kind: 'PodDisruptionBudget', metadata: { name }, spec: { ...(min !== undefined ? { minAvailable: number(min) } : { maxUnavailable: number(max!) }), selector: asSelector(readSelector(selector, 'error: ')) as Obj } });
 };
 
 // kubectl taint
@@ -243,7 +244,7 @@ COMMANDS.drain = async c => {
   for (const node of nodes) mark(c, node, true);
   for (const node of nodes) {
     const faults = new Map<string, string[]>(), warns = new Map<string, string[]>(), go: Thing[] = [], note = (map: Map<string, string[]>, key: string, p: Thing) => map.set(key, [...map.get(key) ?? [], id(p)]);
-    for (const p of all(k, 'Pod').filter(one => one.spec.nodeName === node.metadata.name && (!only || only.split(',').every(part => { const [key, value] = part.split(/==?/); return one.metadata.labels?.[key] === value; })))) {
+    for (const p of all(k, 'Pod').filter(one => one.spec.nodeName === node.metadata.name && (!only || selectorOf(only)(one)))) {
       const owner = p.metadata.ownerReferences?.[0], over = p.status.phase === 'Succeeded' || p.status.phase === 'Failed', local = !over && !!(p.spec as Placed).volumes?.some(v => v.emptyDir);
       if (p.metadata.annotations?.['kubernetes.io/config.mirror'] || owner?.kind === 'Node') continue;
       if (owner?.kind === 'DaemonSet' && !over) { note(c.on('ignore-daemonsets') ? warns : faults, c.on('ignore-daemonsets') ? WARN.daemon : FATAL.daemon, p); continue; }

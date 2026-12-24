@@ -5,7 +5,7 @@ import { arithmetic, globRegex, hasGlob, quoteRegex } from '../shell/expand.ts';
 import { parse, SyntaxFault, type Command, type Pipeline, type Redirect, type Script, type Word } from '../shell/parse.ts';
 import { bin } from '../shell/vfs.ts';
 import { ask as network } from './clients.ts';
-import { envOf, imageOf, pushedOf, type Box, type Cluster, type Container, type Thing } from './cluster.ts';
+import { envOf, imageOf, pushedOf, taggedOf, type Box, type Cluster, type Container, type Thing } from './cluster.ts';
 import { clean, dec64, enc64, familyOf, filesOf, imageName, lastOf, sizeOf, topOf, Trouble, unpack, whoIs, type File, type Files } from './files.ts';
 
 // What a server answers with: files under `root`, a text of its own (`say`), or what the image itself says.
@@ -98,6 +98,8 @@ const MANY = 5000;
 // Runs scripts in one container, for as long as one command takes.
 class Runner {
   k: Cluster; pod: Thing; c: Container; box: Box; now: number; busy: boolean; shell = 'sh'; steps = 0; line: (text: string) => void;
+  // Whether something in the pod listens on a port already: its containers have one address between them.
+  taken(port: number) { return boxesOf(this.pod).some(([, box]) => box?.state === 'running' && box.procs?.some(proc => !proc.done && proc.sites?.some(site => site.port === port))); }
   constructor(k: Cluster, pod: Thing, c: Container, box: Box, now: number, line: (text: string) => void) { this.k = k; this.pod = pod; this.c = c; this.box = box; this.now = now; this.busy = familyOf(c.image) !== 'debian'; this.line = line; }
   get files(): Files { const files = filesOf(this.k, this.pod, this.c, this.box); files.now = this.now; return files; }
   // How the shell begins what it complains of.
@@ -576,7 +578,20 @@ const TOOLS: Record<string, Tool> = {
   *nc(args) { if (!args.some(one => /^-\w*l/.test(one))) return 1; const port = Number(args[args.findIndex(one => /^-\w*p$/.test(one)) + 1] || args.at(-1)); yield { sites: [{ port, places: [{ path: '/', say: '' }], by: 'nc' }] }; return 0; },
   nproc(_, io) { io.out('2\n'); return 0; },
   *timeout(args, io, proc) { const { rest } = split(args.slice(0, 2)), limit = lengthOf([args[0]]); if (typeof limit === 'string' || rest.length < 2) return few(io, 'timeout'); let left = limit; const run = this.invoke(args.slice(1), proc, io); for (let got = run.next(); ;) { if (got.done) return got.value; if ('sleep' in got.value) { if (got.value.sleep > left) { yield { sleep: left }; return this.busy ? 143 : 124; } left -= got.value.sleep; } else if ('follow' in got.value || 'sites' in got.value || 'hang' in got.value) { yield { sleep: left }; return this.busy ? 143 : 124; } got = run.next(yield got.value); } },
-  ps(_, io) { const to = (this.c as { targetContainerName?: string }).targetContainerName, at = to ? this.pod.spec.containers.findIndex(one => one.name === to) : -1, c = this.pod.spec.containers[at] ?? this.c, box = this.pod.run?.containers[at] ?? this.box; const main = (box.procs ?? []).map((proc, i) => `${String(i ? i + 6 : 1).padStart(5)} root      0:00 ${i ? proc.src.slice(0, 60) : wordsOf(this.k, this.pod, c, box.env ?? []).join(' ').slice(0, 60)}\n`).join(''); io.out(`PID   USER     TIME  COMMAND\n${main}   42 root      0:00 ps\n`); return 0; },
+  ps(_, io) {
+    const to = (this.c as { targetContainerName?: string }).targetContainerName, at = to ? this.pod.spec.containers.findIndex(one => one.name === to) : -1, c = this.pod.spec.containers[at] ?? this.c, box = this.pod.run?.containers[at] ?? this.box;
+    const { user } = whoIs(this.pod, c), who = (id: number) => id ? /^nginx/.test(imageName(this.c.image)) && id === 101 ? 'nginx' : id === 33 && this.files.has('/etc/passwd') && /^www-data:/m.test(this.files.read('/etc/passwd')) ? 'www-data' : String(id) : 'root', line = (pid: number, id: number, text: string) => `${String(pid).padStart(5)} ${who(id).padEnd(8)}  0:00 ${text.slice(0, 80)}\n`;
+    const main = (box.procs ?? []).flatMap((proc, i) => {
+      // A server has taken the place of the script that started it, and has others work for it.
+      const words = wordsOf(this.k, this.pod, c, box.env ?? []), by = proc.sites?.[0]?.by, one = imageName(c.image);
+      if (!i && by === 'nginx') return [line(1, user, `nginx: master process ${words.slice(words.findIndex(word => lastOf(word) === 'nginx')).join(' ')}`), ...[29, 30].map(pid => line(pid, user || 101, 'nginx: worker process'))];
+      if (!i && by === 'Apache') return [1, 8, 9, 10].map(pid => line(pid, pid > 1 && !user ? 33 : user, 'httpd -DFOREGROUND'));
+      if (!i && by === 'own' && one === 'redis') return [line(1, user || 999, 'redis-server *:6379')];
+      return [line(i ? i + 6 : 1, user, i ? proc.src : words.join(' '))];
+    });
+    io.out(`PID   USER     TIME  COMMAND\n${main.join('')}${line(42, whoIs(this.pod, this.c).user, 'ps')}`);
+    return 0;
+  },
   *kill(args, io) {
     const signal = Number(/^-(\d+)$/.exec(args[0])?.[1] ?? ({ '-KILL': 9, '-HUP': 1, '-QUIT': 3, '-INT': 2 } as Record<string, number>)[args[0]?.replace('SIG', '')] ?? 15), target = args.at(-1);
     if (target !== '1') { io.err(this.busy ? `sh: can't kill pid ${target}: No such process\n` : `sh: 1: kill: No such process\n`); return 1; }
@@ -586,27 +601,32 @@ const TOOLS: Record<string, Tool> = {
     return 0;
   },
   *nginx(args, io) {
+    const say = (text: string) => { const at = new Date(this.now).toISOString().slice(0, 19).replace('T', ' ').replace(/-/g, '/'); io.err(`${at} [emerg] 1#1: ${text}\nnginx: [emerg] ${text}\n`); };
     const conf = nginxConf(this), told = args.includes('-t'), how = args[args.indexOf('-s') + 1], main = this.box.procs?.find(proc => proc.sites);
     if (args.includes('-v') || args.includes('-V')) { io.err(`nginx version: nginx/${versionOf(this.c.image)}\n`); return 0; }
     if (typeof conf === 'string') { io.err(`${told ? '' : `${new Date(this.now).toISOString().slice(0, 19).replace('T', ' ').replace(/-/g, '/')} [emerg] 1#1: ${conf}\n`}nginx: [emerg] ${conf}\n${told ? 'nginx: configuration file /etc/nginx/nginx.conf test failed\n' : ''}`); return 1; }
     if (told) { io.err('nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful\n'); return 0; }
     if (args.includes('-s')) { if (!main) { io.err('nginx: [error] open() "/run/nginx.pid" failed (2: No such file or directory)\n'); return 1; } if (how === 'reload') main.sites = conf; else yield { end: 0, signal: 15 }; return 0; }
+    // It asks five times for a port that another has.
+    const taken = conf.find(site => this.taken(site.port));
+    if (taken) { for (let n = 0; n < 5; n++) { say(`bind() to 0.0.0.0:${taken.port} failed (98: Address already in use)`); yield { sleep: 0.5 }; } say('still could not bind()'); return 1; }
     if (args.join(' ').replace(/['"]/g, '').includes('daemon off')) { yield { sites: conf }; return 0; }
     yield { sites: conf, behind: true }; return 0;
   },
   *httpd(args, io, proc, name) {
     if (imageName(this.c.image) === 'busybox' || (this.busy && imageName(this.c.image) !== 'httpd')) { const { on, set } = split(args, 'ph'), site: Site = { port: Number((set.p ?? '80').replace(/^.*:/, '')), root: clean(set.h ?? '.', proc.cwd), by: 'busybox' }; yield on.has('f') ? { sites: [site] } : { sites: [site], behind: true }; return 0; }
     const text = this.files.has('/usr/local/apache2/conf/httpd.conf') ? this.files.read('/usr/local/apache2/conf/httpd.conf') : '', site: Site = { port: Number(/^\s*Listen\s+(?:\S*:)?(\d+)/m.exec(text)?.[1] ?? 80), root: /^\s*DocumentRoot\s+"?([^"\n]+)/m.exec(text)?.[1] ?? '/usr/local/apache2/htdocs', by: 'Apache' };
+    if (this.taken(site.port)) { io.err(`${['[::]', '0.0.0.0'].map(host => `(98)Address already in use: AH00072: make_sock: could not bind to address ${host}:${site.port}\n`).join('')}no listening sockets available, shutting down\nAH00015: Unable to open logs\n`); return 1; }
     yield name === 'httpd-foreground' || args.includes('FOREGROUND') || args.includes('-DFOREGROUND') ? { sites: [site] } : { sites: [site], behind: true }; return 0;
   },
-  *entrypoint() { const { serve } = imageOf(this.c.image)?.image ?? {}; yield { sites: serve ? [{ port: serve.port, own: true, by: 'own' }] : [] }; return 0; },
+  *entrypoint(_, io) { const { serve } = imageOf(this.c.image)?.image ?? {}; if (serve && this.taken(serve.port)) { io.err(imageName(this.c.image) === 'redis' ? `# Warning: Could not create server TCP listening socket *:${serve.port}: bind: Address already in use\n# Failed listening on port ${serve.port} (tcp), aborting.\n` : `listen tcp :${serve.port}: bind: address already in use\n`); return 1; } yield { sites: serve ? [{ port: serve.port, own: true, by: 'own' }] : [] }; return 0; },
   'redis-cli': (args, io) => { io.out(/ping/i.test(args.at(-1) ?? '') ? 'PONG\n' : 'OK\n'); return 0; },
   // nginx's and redis' own way in only starts what it is told to.
   *'docker-entrypoint.sh'(args, io, proc) { return args.length ? yield* this.invoke(args, proc, io) : 0; },
 };
 Object.assign(TOOLS, { 'redis-server': TOOLS.entrypoint, pidof: TOOLS.pgrep, ash: TOOLS.sh, dash: TOOLS.sh, bash: TOOLS.sh, mv: TOOLS.cp, '[': TOOLS.test, printenv: TOOLS.env, egrep: TOOLS.grep, fgrep: TOOLS.grep, 'httpd-foreground': TOOLS.httpd, realpath: function (this: Runner, args, io, proc) { return TOOLS.readlink.call(this, ['-f', ...args], io, proc, 'readlink'); } } satisfies Record<string, Tool>);
 
-const versionOf = (image: string) => { const tag = /:([\d.]+)/.exec(image)?.[1]; return !tag ? '1.29.0' : /^\d+\.\d+$/.test(tag) ? `${tag}.0` : tag; };
+const versionOf = (image: string) => { const tag = /:([\d.]+)/.exec(taggedOf(image))?.[1]; return !tag ? '1.29.0' : /^\d+\.\d+$/.test(tag) ? `${tag}.0` : tag; };
 // What nginx reads out of its files: where it listens and what stands there, or what is wrong with them.
 const DIRECTIVES = new Set('user worker_processes error_log pid events worker_connections http include default_type access_log sendfile keepalive_timeout server listen server_name location root alias index error_page return try_files add_header proxy_pass proxy_set_header rewrite log_format gzip gzip_types client_max_body_size upstream autoindex expires tcp_nopush tcp_nodelay types charset resolver deny allow set if server_tokens proxy_http_version stub_status auth_basic auth_basic_user_file proxy_read_timeout proxy_connect_timeout ssl_certificate ssl_certificate_key ssl_protocols ssl_ciphers daemon'.split(' '));
 interface Block { words: string[]; inner?: Block[] }

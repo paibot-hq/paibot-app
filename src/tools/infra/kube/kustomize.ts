@@ -2,9 +2,10 @@
 import type { Ctx } from '../shell/shell.ts';
 import { bin, FsError, normalize } from '../shell/vfs.ts';
 import { sha256 } from '../shell/commands/text-digest.ts';
-import { find, KINDS, step, type Thing } from './cluster.ts';
+import { add, find, KINDS, step, type Thing } from './cluster.ts';
 import { ALONE, COMMANDS, KUSTOMIZE, manifests, named, place, REMOTE, VALUED, VERBS } from './kubectl.ts';
 import { plainThing, put, readThing, Refused, WARNED } from './manifest.ts';
+import { copy, isMap, strategic } from './merge.ts';
 import { refOf } from './print.ts';
 import { readYaml, writeYaml, YamlError, type Obj, type Value } from './yaml.ts';
 
@@ -12,38 +13,9 @@ for (const name of ['kustomize', 'patch', 'patch-file', 'load-restrictor']) VALU
 ALONE.add('list');
 VERBS.patch = ['patch']; VERBS.annotate = ['patch'];
 
-const isMap = (value: unknown): value is Obj => !!value && typeof value === 'object' && !Array.isArray(value);
 const same = (a: Value | undefined, b: Value | undefined) => JSON.stringify(a) === JSON.stringify(b);
-const copy = <T>(value: T): T => structuredClone(value);
 
 // ---- Patches ----
-// Lists of the built-in kinds that are merged entry by entry, and the field that tells the entries apart.
-const KEYS: Record<string, string[]> = { containers: ['name'], initContainers: ['name'], ephemeralContainers: ['name'], env: ['name'], volumes: ['name'], volumeMounts: ['mountPath'], imagePullSecrets: ['name'], ports: ['containerPort', 'port'], topologySpreadConstraints: ['topologyKey'], hostAliases: ['ip'], ownerReferences: ['uid'], conditions: ['type'], secrets: ['name'], sources: [] };
-export function strategic(to: Value | undefined, patch: Value, { first = false, lists = true } = {}): Value | undefined {
-  if (!isMap(patch)) return copy(patch);
-  if (patch.$patch === 'delete') return undefined;
-  if (patch.$patch === 'replace') { const { $patch: _, ...rest } = patch; return copy(rest); }
-  const out: Obj = isMap(to) ? copy(to) : {};
-  for (const [key, value] of Object.entries(patch)) {
-    if (/^\$(retainKeys|setElementOrder|patch)/.test(key)) continue;
-    const drop = /^\$deleteFromPrimitiveList\/(.+)$/.exec(key);
-    if (drop) { if (Array.isArray(out[drop[1]])) out[drop[1]] = (out[drop[1]] as Value[]).filter(one => !(value as Value[]).includes(one)); continue; }
-    if (value === null) { delete out[key]; continue; }
-    const by = lists && Array.isArray(value) && value.every(isMap) ? KEYS[key]?.find(name => (value as Obj[]).some(one => name in one)) : undefined;
-    if (by && Array.isArray(out[key])) {
-      if ((value as Obj[]).some(one => one.$patch === 'replace')) { out[key] = copy((value as Obj[]).filter(one => one.$patch !== 'replace')); continue; }
-      let list = out[key] as Obj[];
-      const added: Obj[] = [];
-      for (const one of value as Obj[]) {
-        const at = list.findIndex(had => same(had[by], one[by]) && (by !== 'containerPort' || (had.protocol ?? 'TCP') === (one.protocol ?? 'TCP')));
-        if (one.$patch === 'delete') list = list.filter((_, i) => i !== at);
-        else if (at < 0) added.push(strategic({}, one, { first, lists }) as Obj); else list = list.map((had, i) => i === at ? strategic(had, one, { first, lists }) as Obj : had);
-      }
-      out[key] = first ? [...added, ...list] : [...list, ...added];
-    } else if (isMap(value)) { const inner = strategic(out[key], value, { first, lists }); if (inner === undefined) delete out[key]; else out[key] = inner; } else out[key] = copy(value);
-  }
-  return out;
-}
 interface Op { op: string; path: string; value?: Value; from?: string }
 // JSON Patch (RFC 6902). Throws Error with the words of the library that kubectl and kustomize use.
 export function json6902(doc: Value, ops: Op[]): Value {
@@ -272,18 +244,27 @@ COMMANDS.annotate = async c => {
     c.ctx.out(`${refOf(t)} annotated${dry === 'none' ? '' : dry === 'server' ? ' (server dry run)' : ' (dry run)'}\n`);
   }
 };
+// What a Secret holds is not shown, only whether it changes.
+function mask(was: Obj | undefined, will: Obj) {
+  const [a, b] = [was?.data, will.data];
+  for (const key of new Set([...Object.keys(isMap(a) ? a : {}), ...Object.keys(isMap(b) ? b : {})])) { const both = isMap(a) && isMap(b) && key in a && key in b, differ = both && a[key] !== b[key]; if (isMap(a) && key in a) a[key] = differ ? '*** (before)' : '***'; if (isMap(b) && key in b) b[key] = differ ? '*** (after)' : '***'; }
+}
 // What applying would change, as `diff -u` shows it: status 1 when there is something.
 COMMANDS.diff = async c => {
   if (!c.flags.filename && !c.flags.kustomize) throw new Refused('error: must specify one of -f and -k');
   const { ctx, k } = c, after = structuredClone(k), n = ctx.m.world.random().toString().slice(2, 12), [live, merged] = [`/tmp/LIVE-${n}`, `/tmp/MERGED-${n}`], { fs } = ctx.m;
-  const tidy = (t: Thing | undefined) => { if (!t) return ''; const doc = plainThing(t), notes = metaOf(doc).annotations as Obj | undefined; delete doc.status; if (notes) { delete notes['kubectl.kubernetes.io/last-applied-configuration']; if (!Object.keys(notes).length) delete metaOf(doc).annotations; } return writeYaml(doc); };
+  const tidy = (doc: Obj | undefined) => { if (!doc) return ''; const notes = metaOf(doc).annotations as Obj | undefined; delete doc.status; if (notes) { delete notes['kubectl.kubernetes.io/last-applied-configuration']; if (!Object.keys(notes).length) delete metaOf(doc).annotations; } return writeYaml(doc); };
   let status = 0;
   for (const dir of [live, merged]) fs.mkdir(dir, 0o700, ctx.sh.cred);
   try {
     for (const read of await manifests(c)) {
-      const { name, namespace } = read.thing.metadata, had = find(k, read.kind.kind, name, namespace), file = `${read.kind.group ? `${read.kind.group}.` : ''}${read.kind.version}.${read.kind.kind}.${namespace ?? ''}.${name}`, before = tidy(had);
-      place({ ...c, k: after }, read, 'apply');
-      const now = tidy(find(after, read.kind.kind, name, namespace));
+      const { name, namespace } = read.thing.metadata, had = find(k, read.kind.kind, name, namespace), file = `${read.kind.group ? `${read.kind.group}.` : ''}${read.kind.version}.${read.kind.kind}.${namespace ?? ''}.${name}`;
+      // As the server would take it; what the controllers make of it afterwards is not in it.
+      place({ ...c, k: after }, read, 'apply', true);
+      if (!had) add(after, read.thing);
+      const [was, will] = [had && plainThing(had), plainThing(read.thing)];
+      if (read.kind.kind === 'Secret') mask(was, will);
+      const before = tidy(was), now = tidy(will);
       if (before === now) continue;
       status = 1;
       if (had) fs.write(`${live}/${file}`, before, ctx.sh.cred);

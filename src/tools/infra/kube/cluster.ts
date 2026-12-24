@@ -2,12 +2,13 @@
 // passes (deployments and replica sets, the scheduler, the kubelets, endpoints). Plain data on the computer (`m.part`), moved forward to
 // the present whenever something looks at it, so that a copied World needs nothing carried over. A small model of Kubernetes 1.37 made for the
 // lessons, not compared with a real cluster yet; what is left out is told in docs/plans/containers-practice.md.
-import { pushedIn, type Pushed } from './build.ts';
+import { pushedIn, tagged, type Pushed } from './build.ts';
 import type { Machine } from '../shell/machine.ts';
 import type { Static } from './static.ts';
 import { deaf, probe } from './probes.ts';
 import { dec64, fieldText, resourceText, subPathMissing, type Tree } from './files.ts';
 import { begin, go, runIn, type Proc } from './pod-shell.ts';
+import { amountOf } from './quantity.ts';
 import { memoryUse } from './usage.ts';
 import type { Obj, Value } from './yaml.ts';
 
@@ -119,9 +120,11 @@ export const IMAGES: Record<string, Image> = {
 const splitImage = (image: string) => { const m = /^(.*?)(?::([^/:]+))?$/.exec(image)!; return { name: m[1].replace(/^(docker\.io\/)?(library\/)?/, ''), tag: m[2] ?? 'latest' }; };
 // The world that is being looked at: images that were pushed to its registry count too (./build.ts).
 let here: Machine['world'] | undefined;
-export const pushedOf = (image: string): Pushed | undefined => pushedIn(here, image);
+export const pushedOf = (image: string): Pushed | undefined => pushedIn(here, taggedOf(image));
+// The image by its tag, where a pod names it by its digest.
+export const taggedOf = (image: string) => image.includes('@') ? tagged(here, image) : image;
 export const imageOf = (image: string): { image: Image; tag: string } | null => {
-  const { name, tag } = splitImage(image), found = IMAGES[name];
+  const { name, tag } = splitImage(taggedOf(image)), found = IMAGES[name];
   if (found?.tags.test(tag)) return { image: found, tag };
   const pushed = pushedOf(image);
   if (!pushed) return null;
@@ -129,7 +132,7 @@ export const imageOf = (image: string): { image: Image; tag: string } | null => 
   return { image: { tags: /./, ...(user && { user: /^\d+$/.test(user) ? Number(user) : user }), ...(usual ? { serve: under.serve, log: under.log } : app?.port ? { serve: { port: app.port, page: () => app.says } } : {}) }, tag };
 };
 const usualWords = (base: string) => ({ nginx: '/docker-entrypoint.sh nginx -g daemon off;', httpd: 'httpd-foreground' })[splitImage(base).name];
-export const fullImage = (image: string) => { const { name, tag } = splitImage(image); return `${/^[^/]+\.[^/]+\//.test(name) ? '' : name.includes('/') ? 'docker.io/' : 'docker.io/library/'}${name}:${tag}`; };
+export const fullImage = (image: string) => { const [, digest] = image.split('@'), { name, tag } = splitImage(digest ? image.replace(/(:[^/:@]+)?@.*$/, '') : image); return `${/^[^/]+\.[^/]+\//.test(name) ? '' : name.includes('/') ? 'docker.io/' : 'docker.io/library/'}${name}${digest ? `@${digest}` : `:${tag}`}`; };
 
 const NODES = [['cp01', '192.168.1.30', true], ['node01', '192.168.1.31', false], ['node02', '192.168.1.32', false]] as const;
 export const TAINT = 'node-role.kubernetes.io/control-plane';
@@ -236,7 +239,7 @@ export function step(k: Cluster): boolean {
   }
   // Those of the highest priority are found a place first.
   if (scheduled) for (const pod of all(k, 'Pod').filter(p => !p.spec.nodeName).sort((a, b) => (b.spec.priority ?? 0) - (a.spec.priority ?? 0))) if (!pod.metadata.deletionTimestamp && (pod.spec.schedulerName ?? 'default-scheduler') === 'default-scheduler') schedule(k, pod);
-  for (const pod of all(k, 'Pod')) { pod.status ??= { phase: 'Pending' }; if (pod.spec.nodeName) moved = kubelet(k, pod) || moved; }
+  for (const pod of all(k, 'Pod')) { pod.status ??= { phase: 'Pending' }; pod.status.qosClass ??= qosOf(pod); if (pod.spec.nodeName) moved = kubelet(k, pod) || moved; }
   // Events are kept for an hour.
   if (k.events.length > 300) k.events = k.events.filter(e => e.at > k.at - 3_600_000);
   return moved || before !== JSON.stringify([k.things.length, k.events.length]);
@@ -316,7 +319,7 @@ function replicaSet(k: Cluster, rs: Thing) {
   for (const p of mine) if (!matches(p.metadata.labels, rs.spec.selector.matchLabels)) { delete p.metadata.ownerReferences; mine.splice(mine.indexOf(p), 1); }
   for (const p of all(k, 'Pod', rs.metadata.namespace)) if (!p.metadata.ownerReferences && alive(p) && matches(p.metadata.labels, rs.spec.selector.matchLabels)) { p.metadata.ownerReferences = own(rs); mine.push(p); }
   for (let n = mine.length; n < rs.spec.replicas; n++) {
-    const base = rs.metadata.name, pod = add(k, { apiVersion: 'v1', kind: 'Pod', metadata: { name: `${base}-${suffix(k, 5)}`, namespace: rs.metadata.namespace, labels: { ...rs.spec.template.metadata?.labels }, ownerReferences: own(rs) }, spec: structuredClone(rs.spec.template.spec) });
+    const base = rs.metadata.name, pod = add(k, { apiVersion: 'v1', kind: 'Pod', metadata: { name: `${base}-${suffix(k, 5)}`, namespace: rs.metadata.namespace, labels: { ...rs.spec.template.metadata?.labels }, ...(rs.spec.template.metadata?.annotations && { annotations: { ...rs.spec.template.metadata.annotations } }), ownerReferences: own(rs) }, spec: structuredClone(rs.spec.template.spec) });
     if (!admitted(k, rs, pod, 'replicaset-controller')) break;
     tell(k, rs, 'SuccessfulCreate', `Created pod: ${pod.metadata.name}`, 'replicaset-controller');
   }
@@ -328,9 +331,9 @@ function replicaSet(k: Cluster, rs: Thing) {
   rs.status = { replicas: left.length, readyReplicas: left.filter(isReady).length };
 }
 
-export const cpuOf = (v: Value | undefined) => v === undefined || v === null ? 0 : typeof v === 'string' && v.endsWith('m') ? parseInt(v) : Number(v) * 1000;
-const UNITS: Record<string, number> = { '': 1 / 1048576, k: 1000 / 1048576, K: 1000 / 1048576, M: 1e6 / 1048576, G: 1e9 / 1048576, Ki: 1 / 1024, Mi: 1, Gi: 1024 };
-export const memoryOf = (v: Value | undefined) => { if (v === undefined || v === null) return 0; const m = /^([\d.]+)(\w*)$/.exec(String(v)); return m ? Number(m[1]) * (UNITS[m[2]] ?? 0) : 0; };
+// Millicores and MiB.
+export const cpuOf = (v: Value | undefined) => v === undefined || v === null ? 0 : typeof v === 'string' && v.endsWith('m') ? parseFloat(v) : amountOf(v) * 1000 || 0;
+export const memoryOf = (v: Value | undefined) => v === undefined || v === null ? 0 : amountOf(v) / 1048576 || 0;
 // What a pod asks for: its containers and sidecars together, or the most that an init container asks for with the sidecars before it, if that is more.
 export const asks = (pod: Thing) => {
   const of = (what: 'cpu' | 'memory') => {
@@ -457,7 +460,6 @@ function kubelet(k: Cluster, pod: Thing): boolean {
   if (well !== (run.ready !== undefined)) { if (well) run.ready = k.at; else delete run.ready; moved = true; }
   pod.status = { ...pod.status, phase, podIP: pod.status?.podIP ?? ([...run.init ?? [], ...boxes].some(b => b.state !== 'waiting' || b.reason === 'CreateContainerConfigError' || b.reason === 'ErrImagePull') ? ipFor(k, pod) : undefined) };
   pod.status.conditions = conditionsOf(k, pod, well);
-  pod.status.qosClass = qosOf(pod);
   return moved;
 }
 function conditionsOf(k: Cluster, pod: Thing, ready: boolean): Condition[] {
@@ -535,6 +537,19 @@ function start(k: Cluster, pod: Thing, c: Container, box: Box, from: string) {
   // More memory than its limit: the kernel ends it.
   const most = memoryOf(c.resources?.limits?.memory);
   if (most && memoryUse(pod, c, box.env) > most) { box.until = k.at + 1000; box.dying = { exit: 137, reason: 'OOMKilled' }; }
+}
+// The containers of a pod whose image has been changed are ended and begun anew. `was`: the images they had.
+export function swap(k: Cluster, pod: Thing, was: Spec) {
+  const { run } = pod;
+  if (!run || run.told.over) return;
+  for (const [list, boxes, tag] of [[pod.spec.containers, run.containers, ''], [pod.spec.initContainers ?? [], run.init ?? [], 'init']] as const) for (const [i, c] of list.entries()) {
+    const box = boxes[i];
+    if (!box || (tag ? was.initContainers : was.containers)?.[i]?.image === c.image || (tag && run.up && c.restartPolicy !== 'Always') || (box.state === 'terminated' && !again(pod.spec.restartPolicy ?? 'Always', box))) continue;
+    if (box.state === 'running') { tell(k, pod, 'Killing', `Container ${c.name} definition changed, will be restarted`, 'kubelet'); ended(k, box, 0, k.at); }
+    if (box.last) box.restarts++;
+    delete run.told[`pull${tag}${i}`]; delete run.told[`have${tag}${i}`];
+    Object.assign(box, { state: 'waiting', reason: 'ContainerCreating', message: undefined, since: k.at, until: undefined, exit: undefined, ready: false });
+  }
 }
 function ended(k: Cluster, box: Box, exit: number, at: number, reason = exit ? 'Error' : 'Completed') {
   Object.assign(box, { last: { exit, reason, from: box.since, to: at }, state: 'terminated', reason, since: k.at, until: undefined, exit, ready: false, started: false });

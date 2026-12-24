@@ -3,7 +3,7 @@
 import { OUTSIDE, type Outside } from '../shell/state.ts';
 import { addressesOf, COMPANY, lookup, ROUTER } from './dns.ts';
 import { inPod } from './script.ts';
-import { all, apiDown, BARRIERS, imageOf, isReady, matches, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
+import { all, apiDown, BARRIERS, imageOf, isReady, matches, taggedOf, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
 
 // What the network family keeps of a cluster, not shown. `wired`: the nodes on which the CNI plugin has been put to work. `loaded`: the Corefile each CoreDNS pod runs with, by its uid. `turn`: counted up at every
 // choice among several, for what is chance in a real cluster. `forwards`: the port-forwards that run, with the process of each.
@@ -121,7 +121,7 @@ export const API: { page: (k: Cluster, from: Thing | null, asked: Asked) => Page
   page: (k, _, { path }) => /^\/(healthz|livez|readyz)$/.test(path) ? { status: 200, body: 'ok' } : path === '/version' ? { status: 200, type: 'application/json', body: '{\n  "major": "1",\n  "minor": "37",\n  "gitVersion": "v1.37.0"\n}' }
     : { status: 403, type: 'application/json', body: `{\n  "kind": "Status",\n  "apiVersion": "v1",\n  "metadata": {},\n  "status": "Failure",\n  "message": "forbidden: User \\"system:anonymous\\" cannot get path \\"${path}\\"",\n  "reason": "Forbidden",\n  "details": {},\n  "code": 403\n}\n` },
 };
-const nameOf = (c: Container) => c.image.replace(/:[^/:]*$/, '');
+const nameOf = (c: Container) => taggedOf(c.image).replace(/:[^/:]*$/, '');
 const listens = (c: Container): number[] => { const { serve } = imageOf(c.image)?.image ?? {}; return serve && !c.command ? [serve.port] : []; };
 // The page a pod gives on a port, or null when nothing listens there.
 export function pageAt(k: Cluster, pod: Thing, port: number, asked: Asked): Page | null {

@@ -261,7 +261,7 @@ function toggle(kind: 'site' | 'mod' | 'conf', on: boolean) {
 }
 
 async function nginx(ctx: Ctx, args: string[]): Promise<number> {
-  const { m } = ctx, version = m.distro === 'ubuntu' ? 'nginx/1.24.0 (Ubuntu)' : 'nginx/1.20.1', main = '/etc/nginx/nginx.conf';
+  const { m } = ctx, box = m.parts.has('container'), version = (box && findUnit(m, 'nginx.service')?.server) || (m.distro === 'ubuntu' ? 'nginx/1.24.0 (Ubuntu)' : 'nginx/1.20.1'), main = '/etc/nginx/nginx.conf';
   const [flag, value] = args;
   if (flag === '-v' || flag === '-V') { ctx.err(`nginx version: ${version}\n`); return 0; }
   if (flag === '-t' || flag === '-T') {
@@ -281,10 +281,16 @@ async function nginx(ctx: Ctx, args: string[]): Promise<number> {
     if (!['reload', 'stop', 'quit', 'reopen'].includes(value ?? '')) { ctx.err(value ? `nginx: invalid option: "-s ${value}"\n` : 'nginx: option "-s" requires parameter\n'); return 1; }
     if (!running) { ctx.err(`${clock(ctx)} [error] 1#1: open() "/run/nginx.pid" failed (2: No such file or directory)\n`.replace(/1#1/, () => { const pid = ctx.sh.running?.pid ?? 1; return `${pid}#${pid}`; })); return 1; }
     if (ctx.sh.cred.uid !== 0) { ctx.err('nginx: [alert] kill(1, 1) failed (1: Operation not permitted)\n'); return 1; }
+    if (box) {
+      if (value === 'reload' || value === 'reopen') { ctx.err(`nginx: -s ${value}: 練習用の環境のコンテナでは使えません（設定を変えたら docker restart で始め直してください）\n`); return 2; }
+      const pid = ctx.sh.running?.pid ?? 1;
+      ctx.err(`${clock(ctx)} [notice] ${pid}#${pid}: signal process started\n`); m.kill(1, value === 'stop' ? 15 : 3); return 0;
+    }
     return value === 'reopen' ? 0 : control(ctx, value === 'reload' ? 'reload' : 'stop', 'nginx');
   }
   if (flag === undefined) {
     if (running) { const first = readNginx(m).ports[0] ?? { addr: '0.0.0.0', port: 80 }; for (let i = 0; i < 5; i++) ctx.err(`nginx: [emerg] bind() to ${first.addr}:${first.port} failed (98: Address already in use)\n`); ctx.err('nginx: [emerg] still could not bind()\n'); return 1; }
+    if (box) { ctx.err('nginx: コンテナの中で手で始めることは、練習用の環境ではできません（docker run で始めてください）\n'); return 2; }
     return control(ctx, 'start', 'nginx');
   }
   ctx.err(/^-[?hcgpqe]/.test(flag) ? `nginx: ${flag}: このオプションは練習用の環境では使えません\n` : `nginx: invalid option: "${flag}"\n`);

@@ -10,9 +10,19 @@ export interface Pushed { base: string; puts: Put[]; gone: string[]; words: { en
 const GO = 'practice-go-program ', known = new WeakMap<Built, Pushed>();
 // Its user as a number: from the /etc/passwd that the image brings, or one that the images all have.
 export const numberOf = (p: Pushed): number => /^\d+$/.test(p.user) ? Number(p.user) : Number(new RegExp(`^${p.user}:[^:]*:(\\d+):`, 'm').exec(p.puts.findLast(put => put.p === '/etc/passwd')?.d ?? '')?.[1] ?? ({ nginx: 101, 'www-data': 33, nobody: 65534 } as Record<string, number>)[p.user] ?? 0);
+const imagesIn = (world: World | undefined) => (world?.machines.find(m => m.parts.has('registry'))?.parts.get('registry') as { images: Record<string, Built> } | undefined)?.images ?? {};
+// An image that is asked for by its digest (nginx@sha256:…), under the tag it has: one that docker can fetch here, or one that was pushed. As it is when there is none.
+export function tagged(world: World | undefined, image: string): string {
+  const m = /^(.+?)(?::[^/:@]+)?@sha256:([\da-f]{64})$/.exec(image);
+  if (!m) return image;
+  const name = m[1].replace(/^(docker\.io\/)?(library\/)?/, ''), known = DOCKER.find(one => one.name === name && one.digest === m[2]);
+  if (known) return `${name}:${known.tags.find(tag => tag !== 'latest') ?? 'latest'}`;
+  // What was pushed is kept by its digest too.
+  return `${name}@sha256:${m[2]}` in imagesIn(world) ? `${name}@sha256:${m[2]}` : image;
+}
 export function pushedIn(world: World | undefined, image: string): Pushed | undefined {
   if (!image.startsWith('registry.example.com/')) return undefined;
-  const images = (world?.machines.find(m => m.parts.has('registry'))?.parts.get('registry') as { images: Record<string, Built> } | undefined)?.images, built = images?.[/:[^/]+$/.test(image) ? image : `${image}:latest`];
+  const built = imagesIn(world)[/:[^/]+$/.test(image) ? image : `${image}:latest`];
   if (!built) return undefined;
   const had = known.get(built);
   if (had) return had;

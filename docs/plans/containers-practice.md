@@ -79,10 +79,14 @@
 
 1. 済み: 本の枠、練習用クラスタ、見本3項目（`basics/pods`・`workloads/deployments`・`network/services`）。
 2. 入門編の残り27項目。模型に足すもの: Dockerfile を読むための `docker build` のまね、Job・CronJob・DaemonSet・StatefulSet、プローブ、ボリュームと PV・PVC・StorageClass、Role・RoleBinding・ServiceAccount と `kubectl auth can-i`、NetworkPolicy、Ingress・HTTPRoute、`explain`・`top`・`debug`・`port-forward`。
-3. KCNA の通しのテスト（90分、分野の割合で。`src/tools/infra/cloud/exam/` の作りを使う）。
+3. KCNA の通しのテスト（下の節）。作りは済み。問題がそろうと自動で開く。
 4. 運用編28項目。ノードに `ssh` で入り、`systemctl`・`journalctl`・`/etc/kubernetes/manifests`・`kubeadm`・`etcdctl`・`crictl` を触れるようにする（Linux の本の練習用のコンピューターを土台にする）。Helm と Kustomize。
 5. CKA に合わせた、時間を計る通しの実技（分野の割合で、作業を続けて解き、結果で採点する）。
 6. 書いた人とは別の目で全項目を解き直す。
+
+## 通しのテスト
+
+`/infra/containers/exam/kcna`。60問を90分で、自作の問題から受けるたびに選び直す。分野ごとの数は 26・17・10・7（44・28・16・12% × 60）。合格の目安は75%で、点は百分率で見せる。問題の数は公式のページで見つからなかったので、非公式の資料にある60問とし、ページにもそう書いた。作りはクラウド問題集と共有（`src/tools/infra/exam/`）。選ぶのはレビュー済みの問題だけで、どの分野も足りるようになるまでは入り口を出さず、開いても「準備中」と出す（`canDraw`）。CKA は実技の試験なので、別の作りにする（上の「進みぐあいと順番」の5）。
 
 ## 名前
 

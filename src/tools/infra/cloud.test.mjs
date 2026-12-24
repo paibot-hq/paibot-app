@@ -4,13 +4,14 @@ import test from 'node:test';
 import katex from 'katex';
 import { isUnpublishedInfraPath } from './linux/catalog.ts';
 import { CLOUD_AREAS, CLOUD_CATALOG, findCloudItem } from './cloud/catalog.ts';
-import { CLOUD_EXAMS, drawExam, examItems, EXAM_SIZE, isPaper, newPaper } from './cloud/exam/exams.ts';
-import { EMPTY_STATE, finishRun, newRun, parseState } from './cloud/exam/progress.ts';
+import { CLOUD_EXAM_BOOK, CLOUD_EXAMS } from './cloud/exam/exams.ts';
 import { run } from './cloud/lab/capacity.ts';
 import { costHolds, total } from './cloud/lab/cost.ts';
 import { decide } from './cloud/lab/policy.ts';
 import { flow } from './cloud/lab/queue.ts';
 import { trace } from './cloud/lab/vpc.ts';
+import { canDraw, drawExam, examItems, examPath, examSize, isPaper, newPaper } from './exam/exams.ts';
+import { EMPTY_STATE, finishRun, newRun, parseState } from './exam/progress.ts';
 
 // The cloud book's models, and its names, lessons, labs and problems as the pages use them. Wording is checked by
 // scripts/verify_infra.py, the labs and calculations by scripts/infra/cloud/verify.mjs.
@@ -173,19 +174,22 @@ test('every formula renders', () => {
 test('a full-length test has 65 different problems in the shares of its exam, the same for the same paper', () => {
   const pool = Object.entries(banks).flatMap(([unit, problems]) => problems.map(p => ({ unit, item: p.item, question: p })));
   const share = { c1: 24, c2: 30, c3: 34, c4: 12, s1: 30, s2: 26, s3: 24, s4: 20 };
+  // The addresses, and where the runs are kept in the browser: another name would lose the tests under way.
+  assert.deepEqual([CLOUD_EXAM_BOOK.storage, ...CLOUD_EXAMS.map(exam => examPath(CLOUD_EXAM_BOOK, exam.id))], ['cloud-exam:v1', '/infra/cloud/exam/clf', '/infra/cloud/exam/saa']);
   for (const exam of CLOUD_EXAMS) {
-    assert.equal(Object.values(exam.areas).reduce((sum, count) => sum + count, 0), EXAM_SIZE);
-    for (const [area, count] of Object.entries(exam.areas)) assert.ok(Math.abs(count - EXAM_SIZE * share[area] / 100) < 1, `${exam.id}: ${area}`);
-    assert.equal(examItems(exam).length, 40);
+    assert.equal(examSize(exam), 65);
+    assert.ok(canDraw(exam, CLOUD_CATALOG, pool));
+    for (const [area, count] of Object.entries(exam.areas)) assert.ok(Math.abs(count - 65 * share[area] / 100) < 1, `${exam.id}: ${area}`);
+    assert.equal(examItems(CLOUD_EXAM_BOOK, exam).length, 40);
     const orders = new Set();
     for (let i = 0; i < 200; i++) {
       const paper = newPaper();
       assert.ok(isPaper(paper), paper);
-      const drawn = drawExam(exam, paper, pool);
-      assert.equal(new Set(drawn.map(p => p.question.id)).size, EXAM_SIZE, `${exam.id} ${paper}`);
+      const drawn = drawExam(exam, paper, CLOUD_CATALOG, pool);
+      assert.equal(new Set(drawn.map(p => p.question.id)).size, 65, `${exam.id} ${paper}`);
       for (const [area, count] of Object.entries(exam.areas)) assert.equal(drawn.filter(p => p.area === area).length, count, `${exam.id} ${paper}: ${area}`);
       for (const p of drawn) assert.ok(findCloudItem(p.unit, p.item).exams.includes(p.area), p.question.id);
-      assert.deepEqual(drawExam(exam, paper, [...pool].reverse()), drawn);
+      assert.deepEqual(drawExam(exam, paper, CLOUD_CATALOG, [...pool].reverse()), drawn);
       orders.add(drawn.map(p => p.question.id).join());
     }
     assert.equal(orders.size, 200, 'each paper is another one');
@@ -193,14 +197,14 @@ test('a full-length test has 65 different problems in the shares of its exam, th
 });
 
 test('a stored test comes back as it was, anything else is dropped, and only a whole one leaves a result', () => {
-  const run = { ...newRun('abc123', 'exam'), at: 2, seconds: 61, flags: [4] };
+  const run = { ...newRun('abc123', 'exam', 65), at: 2, seconds: 61, flags: [4] };
   run.answers[4] = 3;
-  assert.deepEqual(parseState(JSON.stringify({ run, result: null })), { run, result: null });
-  for (const text of [null, '', '{', '[]', '"x"', '{"run":1}']) assert.deepEqual(parseState(text), EMPTY_STATE, String(text));
-  for (const wrong of [{ at: 65 }, { answers: [9] }, { paper: '../x' }, { order: [1, 1] }, { seconds: -1 }]) assert.equal(parseState(JSON.stringify({ run: { ...run, ...wrong }, result: null })).run, null, JSON.stringify(wrong));
+  assert.deepEqual(parseState(JSON.stringify({ run, result: null }), 65), { run, result: null });
+  for (const text of [null, '', '{', '[]', '"x"', '{"run":1}']) assert.deepEqual(parseState(text, 65), EMPTY_STATE, String(text));
+  for (const wrong of [{ at: 65 }, { answers: [9] }, { paper: '../x' }, { order: [1, 1] }, { seconds: -1 }]) assert.equal(parseState(JSON.stringify({ run: { ...run, ...wrong }, result: null }), 65).run, null, JSON.stringify(wrong));
   const { result } = finishRun({ run, result: null });
   assert.deepEqual([result.paper, result.answers[4], result.seconds], ['abc123', 3, 61]);
-  assert.deepEqual(finishRun({ run: newRun('abc123', 'study', [0, 4]), result }), { run: null, result });
+  assert.deepEqual(finishRun({ run: newRun('abc123', 'study', 65, [0, 4]), result }), { run: null, result });
 });
 
 test('the pages stay out of search results until they are published', () => {

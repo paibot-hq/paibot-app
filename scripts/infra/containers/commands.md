@@ -2,6 +2,18 @@
 
 授業を書く人のための一覧。土台は `scripts/infra/containers/write.md`。家族ごとに節がある。
 
+## どの種類にも共通（kubectl.ts・manifest.ts・merge.ts・selector.ts・quantity.ts）
+
+- `-l`: `=`・`==`・`!=`・`in (…)`・`notin (…)`・`key`・`!key`・`>`・`<` をコンマでつなぐ。`get`・`describe`・`logs`・`label`・`delete`・`set`・`drain --pod-selector` など全部同じ。書き方の間違いは `unable to parse requirement: …`
+- `apply` は「前に書いたもの・今のファイル・実物」の3つを見比べる。ファイルから消した項目とラベルは消え、手で足したラベルや `scale` した数（ファイルに書いていないとき）は残る。同じファイルなら `unchanged`。`run`・`create` で作った物への最初の `apply` には、`last-applied-configuration annotation` が無いという Warning が出る（本物と同じ）
+- Pod は、`apply`・`edit`・`patch`・`set image` でイメージとラベルだけ変えられる。イメージを変えるとコンテナが作り直されて `RESTARTS` が1増える（取得できずに待っていたものは0のまま）。ほかの項目は `spec: Forbidden: pod updates may not change fields…`。`replace --force -f`・`apply --force -f` は消して作り直す（`sleep` だけの Pod は消えるまで30秒）
+- 量は本物の形に直って入る: `0.5`→`500m`、`1000m`→`1`、`1024Mi`→`1Gi`、`1.5Gi`→`1536Mi`。だからファイルに `0.5` と書いてあると、2回目の `apply` も `configured` になる（本物と同じ）。`check.state` では直った形とくらべる
+- 型の間違いは断る: ラベル・`args`・`env` の `value`・ConfigMap の `data` に数や true/false、`containerPort: "80"`（`json: cannot unmarshal number into Go struct field …`）。ラベルの値の空白や日本語も断る
+- `kubectl run`・`expose` の `--overrides='JSON'`（`--override-type=merge|strategic`。merge では `containers` が丸ごと置きかわる）。`metadata.generation` は `spec` が変わるたびに増える
+- 1つの Pod で同じポートを使うサーバーが2つあると、あとから始まったほうが `Address already in use` で落ちる（`CrashLoopBackOff`）。`kubectl debug --target` の `ps` には nginx の master と worker、httpd の4つが出る
+- イメージはダイジェスト（`nginx@sha256:…`、`registry.example.com/…@sha256:…`）でも指定できる。クラスタだけにあるイメージ（hello・redis など）はタグだけ
+- 使えないと断るもの: `set subject`・`set env --resolve`、`--override-type=json`、`get --raw` の `/metrics`・`?verbose`・`pods/名前/log` など
+
 ## ネットワーク（network）
 
 ファイルは `kube/network.ts`（Service・CNI・CoreDNS・port-forward）、`gateway.ts`（Ingress・Gateway API）、`policy.ts`、`dns.ts`、`traffic.ts`（通信の道すじ）、`clients.ts`（Pod の中の curl など）、`switches.ts`。
@@ -74,7 +86,7 @@
 
 - Job（completions・parallelism・completionMode Indexed・backoffLimit・activeDeadlineSeconds・ttlSecondsAfterFinished・suspend）、`kubectl create job a --image=busybox:1.37 -- sh -c '…'`、`create job a --from=cronjob/b`。CronJob（schedule・timeZone・suspend・concurrencyPolicy・startingDeadlineSeconds・履歴の数）、`create cronjob a --image=… --schedule='*/5 * * * *' -- コマンド`
 - DaemonSet（RollingUpdate の maxUnavailable・OnDelete）、StatefulSet（`web-0` からの順番・Parallel・serviceName・volumeClaimTemplates・partition・OnDelete）。StatefulSet の `web-0.web` は、ヘッドレスの Service があれば引ける
-- Deployment: maxSurge・maxUnavailable・minReadySeconds・progressDeadlineSeconds・revisionHistoryLimit・Recreate。`kubectl rollout status|history(--revision)|undo(--to-revision)|restart|pause|resume`、`set image|resources|env`、`scale`、`autoscale`、`wait --for=condition=…|jsonpath=…|delete`、`delete --cascade=orphan`
+- Deployment: maxSurge・maxUnavailable・minReadySeconds・progressDeadlineSeconds・revisionHistoryLimit・Recreate。`kubectl rollout status|history(--revision)|undo(--to-revision)|restart|pause|resume`、`set image|resources|env（--list も）|serviceaccount|selector（Service だけ）`（どれも `--dry-run` が効く）、`scale`、`autoscale`、`wait --for=condition=…|jsonpath=…|delete`、`delete --cascade=orphan`
 - Pod: いくつものコンテナ、initContainers、サイドカー（initContainers の `restartPolicy: Always`）、startup・readiness・liveness の httpGet・tcpSocket・exec、lifecycle の preStop、terminationGracePeriodSeconds、requests と limits、QoS
 - 置き場所: nodeName・nodeSelector・nodeAffinity・podAffinity・podAntiAffinity・topologySpreadConstraints・tolerations・hostPort・PriorityClass（追い出しも）。`kubectl taint nodes node01 a=b:NoSchedule`（外すのは最後に `-`）、`cordon`・`uncordon`・`drain`（`--ignore-daemonsets`・`--delete-emptydir-data`・`--force`・`--grace-period`・`--timeout`・`--pod-selector`・`--disable-eviction`）、`create priorityclass|pdb|quota`
 - `kubectl top nodes|pods`（`-A`・`-l`・`--containers`・`--sort-by=cpu|memory`）、HPA（autoscaling/v2、Resource の cpu・memory、`behavior`）、LimitRange、ResourceQuota、PodDisruptionBudget
@@ -85,10 +97,10 @@
 - `registry.example.com/hello:1.0`・`2.0`・`3.0`（8080番。`/`・`/healthz`・`/readyz` に答え、ほかは 404）。`2.1` はいつまでも準備ができない（`/readyz` が 503）。`3.1` は20秒たつと `/healthz` が 500。どちらも、それを見る probe を書かなければ「動いている」ように見える
 - hello の環境変数: `START_DELAY=30`（聞きはじめるまでの秒数。startupProbe の話に）、`HEALTHY_FOR=60`（元気でいる秒数）、`READY=false`
 - `registry.example.com/hog:1.0`: `MEMORY=200Mi` と `CPU=700m` のとおりに使う。limits より多いメモリで `OOMKilled`
-- どのイメージでも、Pod の注釈 `practice.example.com/cpu: 300m`・`practice.example.com/memory: 100Mi` で、最初のコンテナの使用量を決められる（setup 用。授業の文には書かない）
+- どのイメージでも、Pod（または Deployment のひな形）の注釈 `practice.example.com/cpu: 300m`・`practice.example.com/memory: 100Mi` で、最初のコンテナの使用量を決められる（setup 用。授業の文には書かない）
 - 負荷: `kubectl run load --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://web; done'`。1つの Pod が Service に聞きつづけると、うしろの Pod 全部で 390m 分の仕事になる（Pod が2つなら195m ずつ）。requests が cpu 100m、目標50% なら、1〜2分で増え、load を消して5分ほどで減る
 - metrics-server は始めから cp01 で動いている（kubeadm で作った `bare` を除く）。`practice-cluster metrics-server off`（setup だけ）で無くなり、`top` はエラー、HPA は `<unknown>` になる
-- ノードは node01 と node02 が 2 CPU・4Gi ずつ。cp01 には NoSchedule の taint
+- ノードは node01 と node02 が 2 CPU・4Gi ずつ。それぞれ CoreDNS が cpu 100m・memory 70Mi を予約しているので、置けるのは cpu 1900m まで（calico-node の予約は、本物の 250m と違って 0）。cp01 には NoSchedule の taint
 
 **実技で壊すとき**
 
@@ -121,8 +133,8 @@
 
 ### 調べる・差分・直す
 
-- `kubectl explain 種類.フィールド`（`--recursive`。説明は教材で書いた短い英語）、`api-resources`（`--namespaced` `--verbs` `--api-group` `-o name|wide`）、`api-versions`、`get --raw /healthz|/livez|/readyz|/version|/api|/apis`。
-- `get` の `-L ラベル` `--field-selector` `--sort-by` `-o custom-columns=`、`get events --sort-by`、`kubectl events --for --types`。`kubectl diff -f|-k`（違いがあると終了ステータス1）、`patch`（`--type strategic|merge|json` `--patch-file`）、`annotate`。
+- `kubectl explain 種類.フィールド`（`--recursive`。説明は教材で書いた短い英語）、`api-resources`（`--namespaced` `--verbs` `--api-group` `-o name|wide`）、`api-versions`、`get --raw /healthz|/livez|/readyz|/version|/api|/apis|/api/v1|/apis/apps/v1` と、一覧・1つの物（`/api/v1/namespaces/default/pods[/名前]`、`?labelSelector=` だけ）。
+- `get` の `-L ラベル` `--field-selector` `--sort-by` `-o custom-columns=`、`get events --sort-by`、`kubectl events --for --types`。`kubectl diff -f|-k`（違いがあると終了ステータス1。`generation` の行も変わる。Secret の値は `***`）、`patch`（`--type strategic|merge|json` `--patch-file`）、`annotate`。
 - `kubectl kustomize ディレクトリ`、`apply|delete|diff -k`。使えるフィールド: resources・namespace・namePrefix・nameSuffix・labels（includeSelectors・includeTemplates）・commonAnnotations・images・replicas・patches（strategic と JSON 6902、target）・configMapGenerator・secretGenerator・generatorOptions。名前に付くハッシュの値は、本物と違うことがある（教材にハッシュの値そのものは書かない）。components・replacements・helmCharts は使えない。
 
 ### Helm（4.3.3 の形）
@@ -177,4 +189,10 @@ setup は `apt-get update -qq; apt-get install -y -qq docker.io; usermod -aG doc
 - 土台のイメージ: nginx:1.29・httpd:2.4・alpine:3.22・debian:12・ubuntu:24.04・almalinux:9・busybox:1.37・golang:1.26-alpine・scratch。python や node は無い。`apk add` は curl・bash・jq・git・tree・ca-certificates・tzdata・vim・openssl・bind-tools・rsync・make、`apt-get install` は Linux の本と同じ
 - 段を分ける例は Go で書く: `RUN go build -o /out/app .` は main.go の `ListenAndServe(":8080"…)` の番号と、最初の `Fprintln(w, "…")` の文だけを読み、`/` にその文を返すプログラムを作る（go.mod が要る）。golang の約360MB が alpine なら約20MB、scratch なら約8MB になる
 - push できるのは `registry.example.com/…` だけ（ログイン不要）。push したものは `kubectl run|create deployment --image=…` で動く。push を忘れると `ImagePullBackOff`。ENV・USER・WORKDIR・ENTRYPOINT・CMD・中のファイルがそのまま効き、Pod の `command`・`args` で置きかわる
+- `docker pull`: 手もとのほかのイメージと同じ層は `Already exists`。`docker pull|run 名前@sha256:…` も使え、レジストリでタグを貼りかえたあとも、前のダイジェストで前のイメージが届く（クラスタの `--image=registry.example.com/…@sha256:…` も）。ダイジェストは `docker push` の終わりの行、`docker images --no-trunc -q 名前`、`docker inspect -f '{{.RepoDigests}}'` で分かる。タグの無いイメージは `docker images -a` にだけ出る
+- `-u 1000`・`-u 1000:2000`・`-u 名前`（`run` と `exec`）。alpine・busybox・golang の `ps` は busybox の形で、`-o` は user,group,comm,args,pid,ppid,pgid,time,stat だけ。debian・nginx・httpd のイメージに `ps` は無い（本物と同じ）
+- 合図: コンテナの PID 1 には、受け取る用意のある合図だけが届く。`sleep` やふつうのシェルは、`docker exec 名前 kill 1`（`-9` も）、外からの `sudo kill 番号`、`docker kill -s TERM` では止まらず、`docker stop` は10秒待って 137。外からの `sudo kill -9 番号` と `docker kill` なら 137 で終わる。`trap '…; exit 0' TERM` を書いたシェルは、すぐ止まる。nginx・httpd は 0、go で作ったサーバーは 2 で終わる。`docker run --init` は使えない
+- 上限: `docker run -m 64m`（`--memory`。6m 以上、mariadb は 256m 以上）、`--cpus 0.5`（2 まで）。`docker stats --no-stream` の `LIMIT`・`MEM %`・`CPU %`、`docker inspect` の `.HostConfig.Memory`・`.MemorySwap`・`.NanoCpus`、中の `/sys/fs/cgroup/memory.max`・`cpu.max` に出る。CPU を使いつづける例は `sh -c 'while true; do :; done'`（`--cpus 0.5` なら 50.00%。付けなければ 99.20%）
+- メモリの上限で止まる例は `docker run -d --name hog -m 64m alpine:3.22 tail /dev/zero` だけ（1秒ほどで終了 137、`docker inspect -f '{{.State.OOMKilled}}' hog` は `true`）。ほかの方法でメモリを使っても止まらない。`-m` が無いと使えないと言う。`--memory-swap`・`--pids-limit`・`--cpu-shares`・`docker update` も使えない
+- コンテナの中の nginx: `-v`・`-t`・`-s stop|quit` は使える。`-s reload` は使えないと言う
 - 本物と違う所: Ubuntu の docker.io だけでも BuildKit の表示になる（本物は docker-buildx も要る）。秒数・大きさ・ダイジェストは作りもの。表示の「[+] Building」は終わってから一度に出る

@@ -4,7 +4,7 @@ import type { Machine, World } from '../machine.ts';
 import { ExitShell, Input, PROGRAMS, programs, Shell, type Ctx, type Output } from '../shell.ts';
 import { net, packages, services } from '../state.ts';
 import { FsError, normalize, ROOT, type Inode, type Vfs } from '../vfs.ts';
-import { ABSENT, build as makeBox, hashOf, IMAGES, imageFor, MAKER, refOf, type Image } from './container-image.ts';
+import { ABSENT, build as makeBox, hashOf, hubImage, IMAGES, imageFor, MAKER, refOf, wordOf, type Image } from './container-image.ts';
 import { unreachable } from './packages-source.ts';
 
 // One file as a layer leaves it. `b`: the program it is (./index.ts); `s`: the size it says it has.
@@ -275,7 +275,7 @@ async function solve(ctx: Ctx, store: Store, o: { args: string[]; labels: string
   screen.step(`[internal] load build definition from ${name}`, 0, { more: [`transferring dockerfile: ${text.length}B`] });
   const outside = [...new Set(order.filter(plan => !planOf(plan.from) || planOf(plan.from) === plan).map(plan => plan.from).concat(order.flatMap(plan => plan.body.map(fromOf).filter((from): from is string => !!from && !planOf(from)))))].filter(from => from !== 'scratch'), images = new Map<string, Image>();
   for (const from of outside) {
-    const ref = refOf(from), full = ref.name.startsWith(`${REGISTRY}/`) ? `${ref.name}:${ref.tag}` : `docker.io/${ref.name.includes('/') ? '' : 'library/'}${ref.name}:${ref.tag}`, got = find(from) ?? pushedImage(m.world, from) ?? imageFor(ref.name, ref.tag), line = order.find(plan => plan.from === from)?.line ?? order.flatMap(plan => plan.body).find(one => fromOf(one) === from)!;
+    const ref = refOf(from), full = `${ref.name.startsWith(`${REGISTRY}/`) ? '' : ref.name.includes('/') ? 'docker.io/' : 'docker.io/library/'}${wordOf(ref)}`, got = find(from) ?? pushedImage(m.world, from) ?? hubImage(ref), line = order.find(plan => plan.from === from)?.line ?? order.flatMap(plan => plan.body).find(one => fromOf(one) === from)!;
     if (!find(from)) { const why = unreachable(m, 'registry-1.docker.io', 443); if (why) throw wrong(line, `${from}: failed to resolve source metadata for ${full}: failed to do request: Head "https://registry-1.docker.io/v2/": dial tcp: ${why}`); await ctx.sh.wait(0.8); }
     if (!got) { if (ABSENT.has(ref.name)) throw new Stop(`docker build: ${ref.name}: このイメージは練習用の環境にはありません（あるのは ${IMAGES.map(one => `${one.name}:${one.tags[0]}`).join('、')}、scratch）`, 2); throw wrong(line, `${from}: failed to resolve source metadata for ${full}: ${IMAGES.some(one => one.name === ref.name) || ref.name.startsWith(REGISTRY) ? `${full}: not found` : 'pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed'}`, `------\n > [internal] load metadata for ${full}:\n------\n`); }
     images.set(from, got);
@@ -289,7 +289,7 @@ async function solve(ctx: Ctx, store: Store, o: { args: string[]; labels: string
     const stage: Stage = before ? { ...structuredClone({ cmd: before.cmd, entry: before.entry, env: before.env, user: before.user, dir: before.dir, ports: before.ports, labels: before.labels }), name: plan.name, base: before.base, layers: [...before.layers], key: before.key, own: before.own, steps: [...before.steps] } : { ...asSettings(base), name: plan.name, base: built ? baseOf(built) : base, layers: [...built?.layers ?? []], key: base.id, own: built?.own, steps: [...built?.steps ?? []] };
     stages.set(plan, stage);
     const counted = plan.body.filter(line => /^(RUN|COPY|ADD|WORKDIR)$/.test(line.word)), of = counted.length + 1, tag = (n: number) => `[${single ? '' : `${/^\d+$/.test(plan.name) ? `stage-${plan.name}` : plan.name} `}${String(n).padStart(String(of).length)}/${of}]`;
-    if (plan.from !== 'scratch') { const image = images.get(plan.from), ref = refOf(plan.from); screen.step(`${tag(1)} FROM ${image ? `${ref.name.startsWith(REGISTRY) ? '' : ref.name.includes('/') ? 'docker.io/' : 'docker.io/library/'}${ref.name}:${ref.tag}@sha256:${image.digest}` : plan.from}`, image && !store.cache?.[`base ${image.id}`] ? Math.min(6, image.packed / 25) : 0); if (image && !store.cache?.[`base ${image.id}`]) { await ctx.sh.wait(Math.min(6, image.packed / 25)); store.cache = { ...store.cache, [`base ${image.id}`]: { id: image.id, mb: 0, puts: [], gone: [] } }; } }
+    if (plan.from !== 'scratch') { const image = images.get(plan.from), ref = refOf(plan.from); screen.step(`${tag(1)} FROM ${image ? `${ref.name.startsWith(REGISTRY) ? '' : ref.name.includes('/') ? 'docker.io/' : 'docker.io/library/'}${ref.name}${ref.digest === undefined ? `:${ref.tag}` : ''}@sha256:${image.digest}` : plan.from}`, image && !store.cache?.[`base ${image.id}`] ? Math.min(6, image.packed / 25) : 0); if (image && !store.cache?.[`base ${image.id}`]) { await ctx.sh.wait(Math.min(6, image.packed / 25)); store.cache = { ...store.cache, [`base ${image.id}`]: { id: image.id, mb: 0, puts: [], gone: [] } }; } }
     const args: Record<string, string> = {};
     let n = 1;
     for (const line of plan.body) {
@@ -412,7 +412,7 @@ export function history(ctx: Ctx, image: Image, ago: (ms: number) => string, { w
   const cells = [['IMAGE', 'CREATED', 'CREATED BY', 'SIZE', 'COMMENT'], ...rows.map((row, i) => [id(i), `${ago(m.now() - row.at)} ago`, cut(row.by), sizeText(row.mb), row.note])], wide = cells[0].map((_, i) => Math.max(...cells.map(row => row[i].length)) + 3);
   ctx.out(cells.map(row => `${row.map((cell, i) => i === row.length - 1 ? cell : cell.padEnd(wide[i])).join('')}\n`).join(''));
 }
-export const pushedImage = (world: World, word: string): Image | undefined => { const { name, tag } = refOf(word), built = registryOf(world)?.images[`${name}:${tag}`]; return built && revive(built); };
+export const pushedImage = (world: World, word: string): Image | undefined => { const built = registryOf(world)?.images[wordOf(refOf(word))]; return built && revive(built); };
 export async function push(ctx: Ctx, image: Image, word: string, { quiet = false } = {}): Promise<string | null> {
   const { m } = ctx, { name, tag } = refOf(word), full = name.startsWith(`${REGISTRY}/`);
   if (!quiet) ctx.out(`The push refers to repository [${full ? name : `docker.io/${name.includes('/') ? '' : 'library/'}${name}`}]\n`);
@@ -420,7 +420,8 @@ export async function push(ctx: Ctx, image: Image, word: string, { quiet = false
   if (!full) return 'push access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed';
   const home = m.world.machine('pc01') ?? m, registry = registryOf(m.world) ?? home.part<Registry>('registry', () => ({ images: {}, layers: [] })), built = (image.built as Built | undefined) ?? { ...asSettings(image), id: image.id, digest: image.digest, base: image.id, layers: [], mb: image.mb, packed: image.packed, made: m.now() - image.days * 86400_000, steps: [] };
   for (const layer of [...image.layers].reverse()) { const had = registry.layers.includes(layer); if (!had) { await ctx.sh.wait(0.2); registry.layers.push(layer); } if (!quiet) ctx.out(`${layer}: ${had ? 'Layer already exists' : 'Pushed'}\n`); }
-  registry.images[`${name}:${tag}`] = structuredClone(built);
+  // By its digest too, under which it stays when the tag goes to another.
+  registry.images[`${name}:${tag}`] = registry.images[`${name}@sha256:${image.digest}`] = structuredClone(built);
   ctx.out(quiet ? `${name}:${tag}\n` : `${tag}: digest: sha256:${image.digest} size: ${528 + 157 * image.layers.length}\n`);
   return null;
 }

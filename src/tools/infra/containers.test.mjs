@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import katex from 'katex';
 import { CONTAINERS_AREAS, CONTAINERS_CATALOG, findContainersItem } from './containers/catalog.ts';
+import { CONTAINERS_EXAM_BOOK, CONTAINERS_EXAMS } from './containers/exam/exams.ts';
+import { canDraw, drawExam, examData, examItems, examPath, examSize, newPaper } from './exam/exams.ts';
 import { isUnpublishedInfraPath } from './linux/catalog.ts';
 
 // The containers book's names, lessons, labs and problems as the pages use them. Wording is checked by scripts/verify_infra.py, and
@@ -61,6 +63,37 @@ test('every formula renders', () => {
   for (const problems of Object.values(banks)) for (const p of problems) inline(p.id, p);
 });
 
+// On a made-up bank of the whole book, so that it holds while the book is being written.
+test('the full-length test has 60 different problems in the shares of its exam, only from its own items', () => {
+  const [kcna] = CONTAINERS_EXAMS, share = { k1: 44, k2: 28, k3: 16, k4: 12 };
+  const whole = items.flatMap(({ unit, item }) => [1, 2, 3, 4, 5].map(n => ({ unit, item: item.id, question: { id: `${unit}-${item.id}-${n}`, answerIndex: 0 } })));
+  assert.equal(CONTAINERS_EXAMS.length, 1);
+  assert.equal(examPath(CONTAINERS_EXAM_BOOK, kcna.id), '/infra/containers/exam/kcna');
+  assert.deepEqual([examSize(kcna), kcna.minutes, kcna.passPercent], [60, 90, 75]);
+  assert.deepEqual(Object.keys(kcna.areas), Object.keys(share));
+  for (const [area, count] of Object.entries(kcna.areas)) assert.ok(Math.abs(count - 60 * share[area] / 100) < 1, area);
+  assert.equal(examItems(CONTAINERS_EXAM_BOOK, kcna).length, 30);
+  assert.ok(canDraw(kcna, CONTAINERS_CATALOG, whole));
+  const orders = new Set();
+  for (let i = 0; i < 300; i++) {
+    const paper = newPaper(), drawn = drawExam(kcna, paper, CONTAINERS_CATALOG, whole);
+    assert.equal(new Set(drawn.map(p => p.question.id)).size, 60, paper);
+    for (const [area, count] of Object.entries(kcna.areas)) assert.equal(drawn.filter(p => p.area === area).length, count, `${paper}: ${area}`);
+    for (const p of drawn) assert.ok(findContainersItem(p.unit, p.item).exams.includes(p.area), p.question.id);
+    assert.deepEqual(drawExam(kcna, paper, CONTAINERS_CATALOG, [...whole].reverse()), drawn);
+    orders.add(drawn.map(p => p.question.id).join());
+  }
+  assert.equal(orders.size, 300, 'each paper is another one');
+  // Too few problems: said so, and nothing breaks.
+  const few = whole.filter(({ unit }) => unit === 'basics');
+  for (const pool of [[], few, whole.filter(({ unit }) => unit !== 'cloud-native')]) assert.ok(!canDraw(kcna, CONTAINERS_CATALOG, pool));
+  const ask = (id, query = '') => examData(CONTAINERS_EXAM_BOOK, id, new Request(`https://example.test/exam${query}`), few);
+  assert.deepEqual([ask('kcna').paper, ask('kcna').problems, ask('kcna', '?paper=../x').paper], [null, [], null]);
+  assert.ok(ask('kcna', '?paper=abc123').problems.length < 60);
+  for (const id of ['cka', undefined, 'toString']) assert.throws(() => ask(id), error => error.status === 404);
+  for (const [locale, m] of Object.entries(messages)) assert.match(m.exam.count, /\{count\}/, locale);
+});
+
 test('the pages stay out of search results until they are published', () => {
-  for (const path of ['/ja/infra/containers', '/en/infra/containers/basics/pods/1']) assert.ok(isUnpublishedInfraPath(path), path);
+  for (const path of ['/ja/infra/containers', '/en/infra/containers/basics/pods/1', '/ja/infra/containers/exam/kcna']) assert.ok(isUnpublishedInfraPath(path), path);
 });

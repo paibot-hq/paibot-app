@@ -81,7 +81,7 @@ test('exit status and errors', async () => {
   assert.deepEqual(await run('docker inspect nosuch'), { out: '[]\nerror: no such object: nosuch\n', status: 1 });
   assert.deepEqual(await run('docker rmi nosuch'), { out: 'Error response from daemon: No such image: nosuch:latest\n', status: 1 });
   assert.match((await run('docker run nosuchimage')).out, /pull access denied for nosuchimage, repository does not exist or may require 'docker login'/);
-  assert.match((await run('docker run --memory 1g ubuntu ls')).out, /このオプションは練習用の環境では使えません/);
+  for (const flag of ['--memory-swap 1g', '--pids-limit 9', '--init']) assert.match((await run(`docker run ${flag} ubuntu ls`)).out, /このオプションは練習用の環境では使えません/);
   assert.match((await run('docker run --rm -p abc:80 ubuntu ls')).out, /^docker: invalid hostPort: abc\n/);
 });
 
@@ -189,4 +189,89 @@ test('every image can be made and run, and a copied World keeps its containers',
   const [ps, curl] = await runLines(sh, host, ['docker ps', 'curl -s localhost:8080']);
   assert.match(ps.out, /web\n$/);
   assert.match(curl.out, /Welcome to nginx!/);
+});
+
+const ready = `${DOCKER}; for i in alpine:3.22 debian:12 nginx:1.29; do docker pull -q $i; done`;
+test('as whom: numbers that the image does not know, and a group', async () => {
+  const { run } = await open({ setup: ready });
+  for (const image of ['alpine:3.22', 'debian:12']) assert.equal((await run(`docker run --rm -u 1000 ${image} id`)).out, 'uid=1000 gid=0(root) groups=0(root)\n');
+  assert.equal((await run('docker run --rm -u 1000:2000 debian:12 id')).out, 'uid=1000 gid=2000 groups=2000\n');
+  assert.equal((await run('docker run --rm -u nobody alpine:3.22 id -un')).out, 'nobody\n');
+  assert.deepEqual(await run('docker run --rm -u 1000 alpine:3.22 whoami'), { out: 'whoami: unknown uid 1000\n', status: 1 });
+  assert.match((await run('docker run --rm -it -u 1000 debian:12 bash', 'id', 'exit')).out, /I have no name!@[\da-f]{12}:\/\$ .*\nuid=1000 gid=0\(root\) groups=0\(root\)\n/);
+  await run('docker run -d --name nap -u 1000 alpine:3.22 sleep 100');
+  assert.equal((await run('docker exec nap id -u; docker exec -u 0 nap id -u')).out, '1000\n0\n');
+  assert.match((await run('docker run --rm -u 1000:nosuch alpine:3.22 id')).out, /unable to find group nosuch: no matching entries in group file/);
+});
+
+test("the nginx in a container is its image's", async () => {
+  const { run } = await open({ setup: `${ready}; docker run -d --name web nginx:1.29` });
+  assert.equal((await run('docker exec web nginx -v')).out, 'nginx version: nginx/1.29.4\n');
+  assert.match((await run('docker run --rm nginx:1.29 nginx -v')).out, /^\/docker-entrypoint\.sh: [\s\S]*ready for start up\nnginx version: nginx\/1\.29\.4\n$/);
+  assert.match((await run('docker exec web nginx -s reload')).out, /練習用の環境のコンテナでは使えません/);
+  await run('docker exec web nginx -s quit');
+  assert.match((await run('docker ps -a')).out, /Exited \(0\)/);
+});
+
+test('layers that are here already, and images by their digest', async () => {
+  const push = n => `printf 'FROM nginx:1.29\\nRUN echo ${n} > /n\\n' > Dockerfile; docker build -q -t registry.example.com/a . >/dev/null 2>&1; docker push -q registry.example.com/a; docker images -q --no-trunc registry.example.com/a > d${n}`;
+  const { run } = await open({ setup: `${ready}; mkdir /tmp/g; cd /tmp/g; ${push(1)}; ${push(2)}; docker rmi registry.example.com/a` });
+  await run('cd /tmp/g');
+  const first = (await run('docker pull registry.example.com/a')).out;
+  assert.equal(first.match(/: Already exists/g).length, 7); assert.equal(first.match(/: Pull complete/g).length, 1);
+  const old = (await run('docker pull registry.example.com/a@$(cat d1)')).out, digest = (await run('cat d1')).out.trim();
+  assert.ok(old.startsWith(`registry.example.com/a@${digest}: Pulling from a\n`) && old.endsWith(`Digest: ${digest}\nStatus: Downloaded newer image for registry.example.com/a@${digest}\nregistry.example.com/a@${digest}\n`), old);
+  assert.match((await run('docker pull registry.example.com/a@$(cat d1)')).out, /Image is up to date/);
+  assert.equal((await run('docker run --rm registry.example.com/a@$(cat d1) cat /n; docker run --rm registry.example.com/a cat /n')).out, '1\n2\n');
+  // Without a tag it is only among all of them.
+  assert.equal((await run("docker images --format '{{.Tag}}' registry.example.com/a; docker images -a --format '{{.Tag}}' registry.example.com/a")).out, 'latest\n<none>\nlatest\n');
+  assert.match((await run('docker rmi registry.example.com/a@$(cat d1)')).out, /^Untagged: registry\.example\.com\/a@sha256:.*\nDeleted: /);
+  assert.match((await run(`docker pull nginx@sha256:${'0'.repeat(64)}`)).out, /docker\.io\/library\/nginx@sha256:0{64}: not found\n$/);
+  assert.equal((await run('docker pull nginx@sha256:12')).out, 'invalid reference format\n');
+  assert.equal((await run("docker run --rm $(docker inspect -f '{{range .RepoDigests}}{{.}}{{end}}' nginx:1.29) cat /etc/debian_version | wc -l")).out, '1\n');
+});
+
+test("busybox's ps", async () => {
+  const { run } = await open({ setup: `${ready}; docker run -d --name nap alpine:3.22 sleep 100` });
+  for (const args of ['', ' aux', ' -ef']) assert.match((await run(`docker exec nap ps${args}`)).out, new RegExp(`^PID   USER     TIME  COMMAND\\n    1 root      0:00 sleep 100\\n +\\d+ root      0:00 ps${args}\\n$`));
+  assert.match((await run('docker exec nap ps -o pid,comm')).out, /^PID   COMMAND\n    1 sleep\n/);
+  assert.match((await run('docker exec nap ps -p 1')).out, /^ps: unrecognized option: p\n/);
+  assert.match((await run('docker run --rm almalinux ps -o pid 2>/dev/null || ps -o pid')).out, / +PID\n/);
+});
+
+test('a signal to the first process: only one that it has a use for, or KILL from outside', async () => {
+  const { run } = await open({ setup: ready }), up = async name => (await run(`docker ps --format '{{.Names}}' | grep -cx ${name}`)).out === '1\n', how = async name => (await run(`docker inspect -f '{{.State.ExitCode}}' ${name}`)).out;
+  await run('docker run -d --name nap alpine:3.22 sleep 1000');
+  await run("docker run -d --name loop alpine:3.22 sh -c 'while true; do sleep 1; done'");
+  for (const line of ['kill $(pgrep -x sleep)', 'pkill -f "while true"', 'docker exec nap kill 1', 'docker exec nap kill -9 1', 'docker exec loop kill -9 1', 'docker kill -s TERM nap loop']) { await run(line); await run('sleep 2'); assert.ok(await up('nap') && await up('loop'), line); }
+  await run('kill -9 $(pgrep -f "sleep 1000")');
+  assert.equal(await how('nap'), '137\n');
+  await run('docker kill loop');
+  const lines = (await run('docker logs loop | wc -l')).out; await run('sleep 5'); assert.equal((await run('docker logs loop | wc -l')).out, lines);
+  // A trap takes it, so docker stop need not wait.
+  await run(`docker run -d --name trap debian:12 bash -c 'trap "echo bye; exit 3" TERM; while true; do sleep 1; done'`);
+  const before = Number((await run('date +%s')).out); await run('docker stop trap');
+  assert.ok(Number((await run('date +%s')).out) - before < 4);
+  assert.equal(await how('trap'), '3\n'); assert.equal((await run('docker logs trap')).out, 'bye\n');
+  assert.equal((await run("docker run --rm alpine:3.22 sh -c 'kill $$; kill -9 $$; echo alive'")).out, 'alive\n');
+  for (const line of ['kill $(pgrep -f "nginx: master")', 'docker kill -s QUIT web']) { await run('docker rm -f web; docker run -d --name web nginx:1.29'); await run(line); assert.ok(!await up('web'), line); assert.equal(await how('web'), '0\n'); }
+});
+
+test('limits of memory and processors', async () => {
+  const { run } = await open({ setup: ready });
+  await run('docker run -d --name web -m 128m --cpus 1.5 nginx:1.29');
+  assert.equal((await run("docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.HostConfig.NanoCpus}}' web")).out, '134217728 268435456 1500000000\n');
+  assert.match((await run('docker stats --no-stream web')).out, /web +0\.00% +[\d.]+MiB \/ 128MiB +8\.\d\d%/);
+  assert.equal((await run('docker exec web cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max')).out, '134217728\n150000 100000\n');
+  await run('docker run -d --name hog --memory 64m alpine:3.22 tail /dev/zero; sleep 2');
+  assert.equal((await run("docker inspect -f '{{.State.Status}} {{.State.OOMKilled}} {{.State.ExitCode}}' hog web")).out, 'exited true 137\nrunning false 0\n');
+  assert.equal((await run('docker run --rm -m 64m alpine:3.22 tail /dev/zero')).status, 137);
+  assert.equal((await run("docker run --rm -m 64m alpine:3.22 sh -c 'tail /dev/zero; echo $?'")).out, 'Killed\n137\n');
+  assert.match((await run('docker run --rm alpine:3.22 tail /dev/zero')).out, /メモリの上限/);
+  await run("docker run -d --name half --cpus 0.5 alpine:3.22 sh -c 'while true; do :; done'; docker run -d --name full alpine:3.22 sh -c 'while true; do :; done'");
+  const { out } = await run('docker stats --no-stream'); assert.match(out, /half +50\.00%/); assert.match(out, /full +99\.20%/);
+  await run('docker rm -f half full');
+  assert.match((await run('docker run -m 1m alpine:3.22')).out, /Minimum memory limit allowed is 6MB/);
+  assert.match((await run('docker run -m x alpine:3.22')).out, /^invalid argument "x" for "-m, --memory" flag: invalid size: 'x'\n/);
+  assert.match((await run('docker run --cpus 3 alpine:3.22')).out, /range of CPUs is from 0\.01 to 2\.00/);
 });

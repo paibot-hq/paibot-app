@@ -1,7 +1,8 @@
 // What the API server makes of a manifest: the fields it knows, the ones that must be there, the defaults it fills in. The words of the
 // errors follow the real ones. Only the kinds and fields that the lessons use; a field that Kubernetes has and this does not is told so.
-import { add, apiVersion, find, KINDS, step, type Cluster, type Kind, type Meta, type Spec, type Thing, iso, type Box, type Container } from './cluster.ts';
+import { add, apiVersion, find, hashOf, KINDS, step, swap, type Cluster, type Kind, type Meta, type Spec, type Thing, iso, type Box, type Container } from './cluster.ts';
 import { enc64 } from './files.ts';
+import { applied, isMap, stable } from './merge.ts';
 import { writeYaml, type Obj, type Value } from './yaml.ts';
 
 export class Refused extends Error {}
@@ -31,20 +32,13 @@ export const SHAPES: Record<string, Shape> = {
   Secret: { ...TOP, data: null, stringData: null, type: null, immutable: null },
   Namespace: { ...TOP, spec: null },
 };
-const isMap = (value: unknown): value is Obj => !!value && typeof value === 'object' && !Array.isArray(value);
+// What ./explain.ts knows of the types of the fields: what stands where another type belongs, in the words of the server's reader, or null; and the
+// quantities of an object put into their usual form ("0.5" is kept as "500m").
+export const TYPES: { wrong: (kind: Kind, value: Obj) => string | null; tidy: (kind: Kind, thing: Thing) => void } = { wrong: () => null, tidy: () => {} };
 function unknownFields(value: Value, shape: Shape, path: string, out: string[]) {
   if (Array.isArray(value)) { value.forEach((one, i) => unknownFields(one, shape, `${path}[${i}]`, out)); return; }
   if (isMap(value)) for (const [key, inner] of Object.entries(value)) { const at = path ? `${path}.${key}` : key; if (!(key in shape)) out.push(at); else if (shape[key]) unknownFields(inner, shape[key]!, at, out); }
 }
-// Where a list or a map stands in place of the other.
-function wrongType(value: Obj): string | null {
-  const spec = isMap(value.spec) ? value.spec : {}, pod = value.kind === 'Pod' ? spec : isMap(spec.template) && isMap(spec.template.spec) ? spec.template.spec : {};
-  if ('replicas' in spec && typeof spec.replicas !== 'number') return 'json: cannot unmarshal string into Go struct field DeploymentSpec.spec.replicas of type int32';
-  if ('containers' in pod && !Array.isArray(pod.containers)) return 'json: cannot unmarshal object into Go struct field PodSpec.spec.template.spec.containers of type []v1.Container';
-  if ('ports' in spec && !Array.isArray(spec.ports)) return 'json: cannot unmarshal object into Go struct field ServiceSpec.spec.ports of type []v1.ServicePort';
-  return null;
-}
-
 export interface Read { kind: Kind; thing: Thing; from?: string }
 // One document of a manifest as an object, or what the server says against it. `from`: the file, for the words of the error.
 export function readThing(value: Value, from: string, namespace: string): Read {
@@ -57,7 +51,7 @@ export function readThing(value: Value, from: string, namespace: string): Read {
     if (!kind && /^[A-Z]/.test(String(value.kind)) && KNOWN.has(String(value.kind))) throw new Refused(`${value.kind} は、この練習用の環境ではまだ使えません`);
     throw new Refused(`error: resource mapping not found for name: "${isMap(value.metadata) ? value.metadata.name ?? '' : ''}" namespace: "${isMap(value.metadata) ? value.metadata.namespace ?? '' : ''}" from "${from}": no matches for kind "${value.kind}" in version "${value.apiVersion}"\nensure CRDs are installed first`);
   }
-  const wrong = /\./.test(kind.group) && !kind.group.endsWith('k8s.io') ? null : wrongType(value);
+  const wrong = TYPES.wrong(kind, value);
   const handled = `Error from server (BadRequest): ${about}: ${kind.kind} in version "${kind.version}" cannot be handled as a ${kind.kind}: `;
   if (wrong) throw new Refused(handled + wrong);
   const odd: string[] = [];
@@ -80,12 +74,26 @@ export function completePod(p: Spec | undefined, path: string, faults: string[])
     else if (seen.has(c.name)) faults.push(`${path}.${list}[${i}].name: Duplicate value: "${c.name}"`);
     seen.add(c.name);
     if (!c.image) faults.push(`${path}.${list}[${i}].image: Required value`);
-    c.imagePullPolicy ??= /:(?!latest$)[^/]+$/.test(c.image ?? '') ? 'IfNotPresent' : 'Always';
+    c.imagePullPolicy ??= /@|:(?!latest$)[^/]+$/.test(c.image ?? '') ? 'IfNotPresent' : 'Always';
     c.resources ??= {};
     for (const port of c.ports ?? []) port.protocol ??= 'TCP';
   });
   p.restartPolicy ??= 'Always'; p.terminationGracePeriodSeconds ??= 30; p.dnsPolicy ??= 'ClusterFirst'; p.schedulerName ??= 'default-scheduler';
   for (const check of PODS) check(p, path, faults);
+}
+// What may stand in a label. What is wrong with a value, or with a key, or null.
+export const labelValue = (value: string) => value.length > 63 ? 'must be no more than 63 characters' : /^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$/.test(value) ? null : "a valid label must be an empty string or consist of alphanumeric characters, '-', '_' or '.', and must start and end with an alphanumeric character (e.g. 'MyValue',  or 'my_value',  or '12345', regex used for validation is '(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?')";
+export function labelKey(key: string): string | null {
+  const parts = key.split('/'), name = parts.at(-1)!;
+  if (parts.length > 2) return "a valid label key must consist of alphanumeric characters, '-', '_' or '.', and must start and end with an alphanumeric character (e.g. 'MyName',  or 'my.name',  or '123-abc', regex used for validation is '([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]') with an optional DNS subdomain prefix and '/' (e.g. 'example.com/MyName')";
+  if (parts.length > 1 && !parts[0]) return 'prefix part must be non-empty';
+  if (parts.length > 1 && !/^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$/.test(parts[0])) return "prefix part a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')";
+  if (!name) return 'name part must be non-empty';
+  if (name.length > 63) return 'name part must be no more than 63 characters';
+  return /^([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]$/.test(name) ? null : "name part must consist of alphanumeric characters, '-', '_' or '.', and must start and end with an alphanumeric character (e.g. 'MyName',  or 'my.name',  or '123-abc', regex used for validation is '([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]')";
+}
+export function checkLabels(labels: Record<string, unknown> | undefined, path: string, faults: string[]) {
+  for (const [key, value] of Object.entries(labels ?? {}).sort(([a], [b]) => a < b ? -1 : 1)) for (const [what, why] of [[key, labelKey(key)], [String(value ?? ''), labelValue(String(value ?? ''))]] as const) if (why) faults.push(`${path}: Invalid value: "${what}": ${why}`);
 }
 // The defaults, and the checks that need the whole object. `had`: the object it takes the place of.
 export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
@@ -93,6 +101,9 @@ export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
   // Roles and their bindings may be called almost anything (system:metrics-server).
   if (kind.group === 'rbac.authorization.k8s.io') { if (/[/%]|^\.\.?$/.test(meta.name)) faults.push(`metadata.name: Invalid value: "${meta.name}": may not contain '${/[/%]/.exec(meta.name)?.[0] ?? '..'}'`); }
   else if (!/^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$/.test(meta.name)) faults.push(`metadata.name: Invalid value: "${meta.name}": a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')`);
+  TYPES.tidy(kind, thing);
+  checkLabels(meta.labels, 'metadata.labels', faults); checkLabels(spec.template?.metadata?.labels, 'spec.template.labels', faults);
+  if (kind.kind === 'Service') checkLabels(spec.selector, 'spec.selector', faults);
   if (kind.namespaced && !find(k, 'Namespace', meta.namespace!)) throw new Refused(`Error from server (NotFound): namespaces "${meta.namespace}" not found`);
   const pod = (p: Spec | undefined, path: string) => completePod(p, path, faults);
   if (kind.kind === 'Pod') { pod(spec, 'spec'); const of = spec as Spec & { serviceAccountName?: string; serviceAccount?: string }; of.serviceAccountName ??= of.serviceAccount ?? 'default'; of.serviceAccount = of.serviceAccountName; }
@@ -110,7 +121,7 @@ export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
     }
   }
   if (kind.kind === 'Pod' && had && !faults.length) {
-    const kept = (t: Thing) => JSON.stringify({ ...t.spec, nodeName: undefined, tolerations: undefined, terminationGracePeriodSeconds: undefined, activeDeadlineSeconds: undefined, initContainers: t.spec.initContainers?.map(c => ({ ...c, image: '' })), containers: t.spec.containers.map(c => ({ ...c, image: '' })) });
+    const kept = (t: Thing) => stable({ ...t.spec, nodeName: undefined, tolerations: undefined, terminationGracePeriodSeconds: undefined, activeDeadlineSeconds: undefined, initContainers: t.spec.initContainers?.map(c => ({ ...c, image: '' })), containers: t.spec.containers.map(c => ({ ...c, image: '' })) });
     if (kept(thing) !== kept(had)) faults.push('spec: Forbidden: pod updates may not change fields other than `spec.containers[*].image`,`spec.initContainers[*].image`,`spec.activeDeadlineSeconds`,`spec.tolerations` (only additions to existing tolerations),`spec.terminationGracePeriodSeconds` (allow it to be set to 1 if it was previously negative)');
   }
   COMPLETE[kind.kind]?.(k, thing, faults, had);
@@ -120,35 +131,56 @@ export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
   if (faults.length) throw new Refused(`The ${kind.kind} "${meta.name}" is invalid: ${faults.length > 1 ? `\n${faults.map(f => `* ${f}`).join('\n')}` : faults[0]}`);
   for (const admit of ADMISSION) admit(k, thing, had);
 }
-const LAST = 'kubectl.kubernetes.io/last-applied-configuration';
-// Puts an object into the cluster in the way of apply, create or replace, and says what became of it.
+// Counted up whenever what is asked for changes (metadata.generation), whoever changed it; for the kinds of which the server counts it.
+export function count(t: Thing) {
+  if (/^(ConfigMap|Secret|Namespace|Node|Service|ServiceAccount|PersistentVolume|PersistentVolumeClaim|Event|EndpointSlice|LimitRange|ResourceQuota|HorizontalPodAutoscaler|StorageClass|CSIDriver|VolumeAttachment|Lease|ControllerRevision|CertificateSigningRequest)$|Role(Binding)?$/.test(t.kind)) return;
+  // To put a pod on a node is no change of that kind.
+  const now = hashOf(t.kind === 'Pod' ? { ...t.spec, nodeName: null } : t.spec ?? beside(t)), aside = t.aside ??= {}, { metadata: meta } = t;
+  if (meta.generation === undefined) meta.generation = 1; else if (aside.asked !== undefined && aside.asked !== now) meta.generation++;
+  aside.asked = now;
+}
+export const LAST = 'kubectl.kubernetes.io/last-applied-configuration';
+const plainly = (thing: Thing): Obj => { const { run: _, aside: _a, status: _s, ...rest } = thing; return JSON.parse(JSON.stringify(rest)) as Obj; };
+// Puts an object into the cluster in the way of apply, create or replace, and says what became of it. `dry`: only what would become of it, in `thing`.
 export function put(k: Cluster, { kind, thing }: Read, how: 'apply' | 'create' | 'replace', dry = false): 'created' | 'configured' | 'unchanged' | 'replaced' {
   const had = find(k, kind.kind, thing.metadata.name, thing.metadata.namespace), said = structuredClone(thing);
+  if (said.metadata.annotations?.[LAST]) delete said.metadata.annotations[LAST];
   if (had && how === 'create') throw new Refused(`Error from server (AlreadyExists): ${kind.plural}${kind.group ? `.${kind.group}` : ''} "${thing.metadata.name}" already exists`);
   if (had?.metadata.deletionTimestamp && how !== 'replace') throw new Refused(`Error from server (AlreadyExists): object is being deleted: ${kind.plural} "${thing.metadata.name}" already exists`);
-  // apply keeps what the manifest leaves out and did not say before either: the number set by hand (kubectl scale).
-  if (had && how === 'apply') {
-    const before = JSON.parse(had.metadata.annotations?.[LAST] ?? 'null') as Thing | null;
-    if (thing.spec && had.spec.replicas !== undefined && thing.spec.replicas === undefined && before?.spec?.replicas === undefined) thing.spec.replicas = had.spec.replicas;
-  }
-  complete(k, kind, thing, had);
-  if (how === 'apply') thing.metadata.annotations = { ...thing.metadata.annotations, [LAST]: JSON.stringify(said) };
-  if (dry) return had ? 'configured' : 'created';
-  if (!had) { add(k, thing); thing.status ??= {}; step(k); return 'created'; }
-  const meta: Meta = { ...had.metadata, labels: thing.metadata.labels ?? had.metadata.labels, annotations: { ...had.metadata.annotations, ...thing.metadata.annotations }, ...(how === 'replace' && had.metadata.finalizers && { finalizers: thing.metadata.finalizers }) };
-  const before = beside(had), after = beside(thing);
-  const same = writeYaml(before) === writeYaml(after) && JSON.stringify([had.spec && writeYaml(shown(had.spec)), had.data, had.metadata.labels, { ...had.metadata.annotations, [LAST]: '' }]) === JSON.stringify([thing.spec && writeYaml(shown(kind.kind === 'Pod' ? { ...thing.spec, nodeName: had.spec.nodeName } : thing.spec)), thing.data, meta.labels, { ...meta.annotations, [LAST]: '' }]);
+  let same = false;
+  if (how === 'apply') {
+    const words = JSON.stringify(said);
+    if (had) {
+      // What the server alone writes says nothing in a file.
+      const now = plainly(said), live = plainly(had), old = JSON.parse(had.metadata.annotations?.[LAST] ?? 'null') as Obj | null;
+      for (const doc of [now, old]) if (doc) { delete doc.status; const { creationTimestamp: _c, uid: _u, resourceVersion: _r, generation: _g, managedFields: _m, ...meta } = (doc.metadata ?? {}) as Obj; doc.metadata = meta; }
+      if (!old) WARNED.push(`resource ${kind.plural}${kind.group ? `.${kind.group}` : ''}/${thing.metadata.name} is missing the ${LAST} annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.`);
+      const next = applied(live, old, now, !/\./.test(kind.group) || kind.group.endsWith('k8s.io'));
+      same = stable(next) === stable(live) && stable(old) === stable(now);
+      for (const key of Object.keys(thing)) delete (thing as unknown as Obj)[key];
+      Object.assign(thing, next);
+    }
+    thing.metadata.annotations = { ...thing.metadata.annotations };
+    delete thing.metadata.annotations[LAST];
+    complete(k, kind, thing, had);
+    thing.metadata.annotations = { ...thing.metadata.annotations, [LAST]: words };
+  } else complete(k, kind, thing, had);
+  if (dry) { if (had) thing.aside = { asked: had.aside?.asked ?? null }; count(thing); return !had ? 'created' : same ? 'unchanged' : 'configured'; }
+  if (!had) { add(k, thing); count(thing); thing.status ??= {}; step(k); return 'created'; }
+  const meta: Meta = how === 'apply' ? thing.metadata : { ...had.metadata, labels: thing.metadata.labels ?? had.metadata.labels, annotations: { ...had.metadata.annotations, ...thing.metadata.annotations }, ...(had.metadata.finalizers && { finalizers: thing.metadata.finalizers }) };
+  const before = beside(had), after = beside(thing), was = had.spec;
   if (thing.spec) had.spec = kind.kind === 'Pod' ? { ...thing.spec, nodeName: had.spec.nodeName } : thing.spec;
   if (thing.data || had.data) had.data = thing.data;
   for (const key of Object.keys(before)) if (!(key in after)) delete (had as unknown as Obj)[key];
   Object.assign(had, after);
   had.metadata = meta;
+  if (kind.kind === 'Pod') swap(k, had, was);
+  count(had);
   // The last finalizer taken off something that is being deleted.
   if (meta.deletionTimestamp && 'finalizers' in meta && !meta.finalizers?.length) k.things = k.things.filter(t => t !== had);
   step(k);
   return how === 'replace' ? 'replaced' : same ? 'unchanged' : 'configured';
 }
-const shown = (spec: Spec) => JSON.parse(JSON.stringify(spec)) as Obj;
 // The fields of an object beside its spec and its data (rules, roleRef, provisioner).
 const beside = (thing: Thing): Obj => { const { apiVersion: _, kind: _k, metadata: _m, spec: _s, status: _t, data: _d, run: _r, aside: _a, ...rest } = thing; return JSON.parse(JSON.stringify(rest)) as Obj; };
 // An object as -o yaml and -o json show it: without what only this model keeps.

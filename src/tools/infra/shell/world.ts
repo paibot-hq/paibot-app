@@ -1,7 +1,7 @@
 // The computers of the Linux lessons, as they stand before a lab's own setup: pc01, an Ubuntu 24.04 machine, and server01, an
 // AlmaLinux 9 one on the same network. What each family of commands needs (services, packages, disks, ...) is added by that
 // family (./commands/*, `prepare`), so that this file holds only the common ground.
-import { Machine, World } from './machine.ts';
+import { Machine, World, type User } from './machine.ts';
 import { PROGRAMS, Shell, type Host } from './shell.ts';
 import { normalize, ROOT } from './vfs.ts';
 
@@ -188,9 +188,10 @@ export function makeWorld(): World {
 }
 
 // A shell on a machine for a user, its start-up files read as bash reads them.
-export async function openShell(m: Machine, host: Host, userName: string, { login = false, cwd = '' } = {}): Promise<Shell> {
-  const user = m.user(userName);
-  if (!user) throw new Error(`no user ${userName}`);
+// `who`: also one that /etc/passwd does not have (docker run -u 1000).
+export async function openShell(m: Machine, host: Host, who: string | User, { login = false, cwd = '' } = {}): Promise<Shell> {
+  const user = typeof who === 'string' ? m.user(who) : who;
+  if (!user) throw new Error(`no user ${who}`);
   const sh = new Shell(m, host, user);
   sh.process = m.spawn({ pid: sh.pid, args: login ? '-bash' : 'bash', comm: 'bash', uid: user.uid, tty: sh.tty, stat: 'Ss', rss: 5300, vsz: 8700 });
   sh.adopt(sh.process);
