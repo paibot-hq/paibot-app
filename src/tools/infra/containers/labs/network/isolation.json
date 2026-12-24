@@ -1,0 +1,136 @@
+{
+  "demos": {
+    "allow": {
+      "title": "人事からだけ、給与へ",
+      "cluster": true,
+      "intro": "給与の `payroll`、人事の `hr`、お知らせの `notice` という3つの Pod が動いています。`policy.yaml` は、いま読んだ決まりです。",
+      "setup": "kubectl run payroll --image=registry.example.com/hello:1.0 --labels=app=payroll >/dev/null; kubectl expose pod payroll --port=80 --target-port=8080 >/dev/null; kubectl run hr --image=busybox:1.37 --labels=app=hr -- sleep 3600 >/dev/null; kubectl run notice --image=busybox:1.37 --labels=app=notice -- sleep 3600 >/dev/null; cat > /home/student/policy.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: payroll-from-hr\nspec:\n  podSelector:\n    matchLabels:\n      app: payroll\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: hr\n    ports:\n    - port: 8080\nY\nchown student: /home/student/policy.yaml; sleep 5",
+      "tasks": [
+        {
+          "ask": "`policy.yaml` をクラスタに渡しましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f policy.yaml",
+          "check": {
+            "state": "kubectl get networkpolicy payroll-from-hr"
+          },
+          "done": "決まりが作られました。Pod は作り直していません。"
+        },
+        {
+          "ask": "お知らせの Pod `notice` の中から、`http://payroll` を呼んでみましょう。3秒であきらめるようにします。",
+          "hint": "`kubectl exec notice --` のあとに、`wget -qO- -T 3 http://payroll` と書きます。",
+          "answer": "kubectl exec notice -- wget -qO- -T 3 http://payroll",
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\bnotice\\b.*wget.*payroll",
+            "fails": true
+          },
+          "done": "返事がなく、時間切れになりました。断られたのではなく、途中で捨てられています。"
+        },
+        {
+          "ask": "人事の Pod `hr` の中からも呼んでみましょう。",
+          "hint": "Pod の名前だけ変えます。",
+          "answer": "kubectl exec hr -- wget -qO- -T 3 http://payroll",
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\bhr\\b.*wget.*payroll"
+          },
+          "done": "こちらは今までどおり返事が来ました。"
+        }
+      ]
+    },
+    "silent": {
+      "title": "黙って通ってしまうクラスタ",
+      "cluster": true,
+      "intro": "給与を守る決まり `payroll-from-hr` は、もう作ってあります。それなのに、お知らせの Pod から届くという報告が来ました。",
+      "setup": "practice-cluster cni flannel; kubectl run payroll --image=registry.example.com/hello:1.0 --labels=app=payroll >/dev/null; kubectl expose pod payroll --port=80 --target-port=8080 >/dev/null; kubectl run hr --image=busybox:1.37 --labels=app=hr -- sleep 3600 >/dev/null; kubectl run notice --image=busybox:1.37 --labels=app=notice -- sleep 3600 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: payroll-from-hr\nspec:\n  podSelector:\n    matchLabels:\n      app: payroll\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: hr\n    ports:\n    - port: 8080\nY\nsleep 6",
+      "tasks": [
+        {
+          "ask": "報告のとおりか、`notice` の中から `http://payroll` を呼んで確かめましょう。",
+          "hint": "`kubectl exec notice -- wget …` です。",
+          "answer": "kubectl exec notice -- wget -qO- -T 3 http://payroll",
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\bnotice\\b.*wget.*payroll"
+          },
+          "done": "返事が来てしまいました。"
+        },
+        {
+          "ask": "決まりの中身を、くわしく見ましょう。",
+          "hint": "`kubectl describe networkpolicy` です。",
+          "answer": "kubectl describe networkpolicy payroll-from-hr",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(netpol|networkpolic(y|ies)(\\.networking\\.k8s\\.io)?)|get\\s+(netpol|networkpolic(y|ies)).*(-o\\s*=?|--output[= ])(yaml|json))\\b"
+          },
+          "done": "守る Pod も、通す相手も、書いたとおりです。決まりの間違いではありません。"
+        },
+        {
+          "ask": "全部の名前空間の Pod を一覧にして、動いているネットワークのプラグインを探しましょう。",
+          "hint": "`kubectl get pods` に `-A` を付けます。",
+          "answer": "kubectl get pods -A",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+(po|pods?|ds|daemonsets?(\\.apps)?|all)\\b.*(-A\\b|--all-namespaces|kube-flannel)"
+          },
+          "done": "`kube-flannel` の Pod がいます。この Flannel は Pod をつなぐだけで、NetworkPolicy を守らせていません。対応したプラグインが要ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "動物病院のカルテを守る",
+    "cluster": true,
+    "intro": "名前空間 `clinic` に、カルテの `karte` と受付の `desk` がいます。待合室のテレビ `tv` は、別の名前空間 `lobby` です。カルテを見てよいのは受付だけにします。",
+    "setup": "kubectl create ns clinic >/dev/null; kubectl create ns lobby >/dev/null; kubectl -n clinic run karte --image=registry.example.com/hello:1.0 --labels=app=karte >/dev/null; kubectl -n clinic expose pod karte --port=80 --target-port=8080 >/dev/null; kubectl -n clinic run desk --image=busybox:1.37 --labels=app=desk -- sleep 3600 >/dev/null; kubectl -n lobby run tv --image=busybox:1.37 --labels=app=tv -- sleep 3600 >/dev/null; cat > /home/student/deny.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\n  namespace: clinic\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\nY\nchown student: /home/student/deny.yaml; cat > /home/student/allow.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: karte-from-desk\n  namespace: clinic\nspec:\n  podSelector:\n    matchLabels:\n      app: KAKIKAERU-1\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: KAKIKAERU-2\n    ports:\n    - port: 8080\nY\nchown student: /home/student/allow.yaml; sleep 5",
+    "tasks": [
+      {
+        "ask": "いまのようすを確かめます。待合室の `tv` の中から、`http://karte.clinic` を呼んでください。",
+        "hint": "`tv` は名前空間 `lobby` にいます。`kubectl -n lobby exec tv --` のあとに `wget -qO- -T 3 …` です。",
+        "answer": "kubectl -n lobby exec tv -- wget -qO- -T 3 http://karte.clinic",
+        "check": {
+          "ran": "^kubectl\\s.*exec\\s.*\\btv\\b.*wget.*karte\\.clinic"
+        },
+        "done": "名前空間が違っても届きました。待合室のテレビから、カルテが読めてしまいます。"
+      },
+      {
+        "ask": "手元の `deny.yaml` は、`clinic` の全部の Pod について、入ってくる通信を閉める決まりです。中身を読んでから渡してください。",
+        "hint": "`cat` で読み、`kubectl apply` で渡します。",
+        "answer": [
+          "cat deny.yaml",
+          "kubectl apply -f deny.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl -n clinic get networkpolicy deny-all -o jsonpath='{.spec.podSelector}{.spec.ingress}')\" = '{}' ]"
+        },
+        "done": "`tv` からはもう届きません。"
+      },
+      {
+        "ask": "受付の `desk` の中から `http://karte` を呼び、どうなるか見てください。",
+        "hint": "`desk` は `clinic` にいます。",
+        "answer": "kubectl -n clinic exec desk -- wget -qO- -T 3 http://karte",
+        "check": {
+          "ran": "^kubectl\\s.*exec\\s.*\\bdesk\\b.*wget.*karte",
+          "fails": true
+        },
+        "done": "同じ名前空間どうしでも閉まりました。仕事に要る道を、これから開けます。"
+      },
+      {
+        "ask": "`allow.yaml` は書きかけです。`KAKIKAERU-1` を守られる Pod、`KAKIKAERU-2` を通してよい Pod のラベルの値に直して、渡してください。`desk` から `karte` の 8080 番へ届けば完成です。",
+        "hint": "`vi allow.yaml` で直します。`spec` のすぐ下が守られる側、`from` の中が通してよい側です。",
+        "answer": [
+          "sed -i 's/KAKIKAERU-1/karte/; s/KAKIKAERU-2/desk/' allow.yaml",
+          "kubectl apply -f allow.yaml"
+        ],
+        "check": {
+          "state": "sleep 2; kubectl -n clinic get networkpolicy deny-all && kubectl -n clinic exec desk -- wget -qO- -T 3 http://karte | grep -q karte && ! kubectl -n lobby exec tv -- wget -qO- -T 3 http://karte.clinic"
+        },
+        "done": "全部を閉める決まりは残したまま、1本だけ道が開きました。決まりは足し算です。"
+      },
+      {
+        "ask": "最後に、`tv` からもう一度 `http://karte.clinic` を呼んで、閉まったままだと確かめてください。",
+        "hint": "1つめと同じ行です。",
+        "answer": "kubectl -n lobby exec tv -- wget -qO- -T 3 http://karte.clinic",
+        "check": {
+          "ran": "^kubectl\\s.*exec\\s.*\\btv\\b.*wget.*karte\\.clinic",
+          "fails": true
+        },
+        "done": "時間切れになりました。通る相手だけでなく、通らない相手も試すのが、決まりの確かめ方です。"
+      }
+    ]
+  }
+}

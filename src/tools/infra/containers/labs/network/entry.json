@@ -1,0 +1,133 @@
+{
+  "demos": {
+    "route": {
+      "title": "同じ名前で、2つのアプリへ",
+      "cluster": true,
+      "intro": "宿の案内 `web` と予約 `booking` に、それぞれ `ClusterIP` の Service があります。`yado.example.com` は、入口のアドレスを指しています。",
+      "setup": "practice-cluster load-balancer; practice-cluster ingress; kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null; kubectl expose deployment booking --port=80 --target-port=8080 >/dev/null; echo \"192.168.1.200 yado.example.com\" >> /etc/hosts; sleep 5",
+      "tasks": [
+        {
+          "ask": "名前 `yado`、クラス `practice` の Ingress を作りましょう。`yado.example.com` の `/booking` から始まるものは `booking` の 80 番へ、ほかは全部 `web` の 80 番へ送ります。",
+          "hint": "`kubectl create ingress yado --class=practice` に、`--rule=\"名前/パス*=Service:番号\"` を2つ付けます。`*` があるので、引用符で囲みます。",
+          "answer": "kubectl create ingress yado --class=practice --rule=\"yado.example.com/booking*=booking:80\" --rule=\"yado.example.com/*=web:80\"",
+          "check": {
+            "state": "sleep 3; r() { curl -s --resolve yado.example.com:80:192.168.1.200 \"http://yado.example.com$1\"; }; r /booking/1 | grep -q 'pod: booking-' && r / | grep -q 'from web-'"
+          },
+          "done": "入口が1つできました。"
+        },
+        {
+          "ask": "`http://yado.example.com/` を開いて、答えたアプリを見ましょう。",
+          "hint": "`curl` のあとに、そのまま書きます。",
+          "answer": "curl http://yado.example.com/",
+          "check": {
+            "ran": "^curl\\s.*yado\\.example\\.com/?[\"\\']?(\\s|$)"
+          },
+          "done": "`web` の Pod が答えました。"
+        },
+        {
+          "ask": "今度は `http://yado.example.com/booking` を開きましょう。",
+          "hint": "名前は同じで、パスだけ足します。",
+          "answer": "curl http://yado.example.com/booking",
+          "check": {
+            "ran": "^curl\\s.*yado\\.example\\.com/booking"
+          },
+          "done": "最後の行の `pod:` が `booking-` で始まっています。1行目の `GET /booking` から、パスがそのまま届いたことも分かります。"
+        }
+      ]
+    },
+    "gateway": {
+      "title": "用意された入口に、自分の振り分けをつなぐ",
+      "cluster": true,
+      "intro": "管理者が `front-door` という Gateway を用意してくれました。自分の `route.yaml` もできています。",
+      "setup": "practice-cluster load-balancer; practice-cluster gateway; kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null; kubectl expose deployment booking --port=80 --target-port=8080 >/dev/null; echo \"192.168.1.200 yado.example.com\" >> /etc/hosts; cat > /home/student/route.yaml <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: yado\nspec:\n  parentRefs:\n  - name: front-door\n  hostnames:\n  - yado.example.com\n  rules:\n  - matches:\n    - path:\n        type: PathPrefix\n        value: /booking\n    backendRefs:\n    - name: booking\n      port: 80\n  - backendRefs:\n    - name: web\n      port: 80\nY\nchown student: /home/student/route.yaml; sleep 3; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: front-door\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nsleep 6",
+      "tasks": [
+        {
+          "ask": "用意された Gateway を見ましょう。",
+          "hint": "`kubectl get gateway` です。",
+          "answer": "kubectl get gateway",
+          "check": {
+            "ran": "^kubectl\\s+(get|describe)\\s+(gateways?|gtw)\\b"
+          },
+          "done": "`ADDRESS` が付き、`PROGRAMMED` が `True` です。入口は開いていますが、まだ行き先がありません。"
+        },
+        {
+          "ask": "`route.yaml` を読んでから、クラスタに渡しましょう。",
+          "hint": "`cat` で読み、`kubectl apply -f` で渡します。",
+          "answer": [
+            "cat route.yaml",
+            "kubectl apply -f route.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get httproute yado -o jsonpath='{.spec.parentRefs[0].name}')\" = front-door ]"
+          },
+          "done": "Gateway には触らずに、振り分けだけを足せました。"
+        },
+        {
+          "ask": "`http://yado.example.com/booking` を開いて、振り分けられているか確かめましょう。",
+          "hint": "さっきと同じ `curl` です。",
+          "answer": "curl http://yado.example.com/booking",
+          "check": {
+            "ran": "^curl\\s.*yado\\.example\\.com/booking"
+          },
+          "done": "入口の書き方が変わっても、お客さんが開くアドレスは同じです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "図書館のサイトに、蔵書検索を足す",
+    "cluster": true,
+    "intro": "町の図書館のサイト `tosho.example.com` を受け持ちました。案内の `guide` は Ingress `tosho` で公開済みです。新しくできた蔵書検索 `search` を、同じサイトの中に足します。",
+    "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 tosho.example.com kodomo.example.com\" >> /etc/hosts; kubectl create deployment guide --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment search --image=registry.example.com/echo:1.0 >/dev/null; kubectl create deployment kodomo --image=registry.example.com/hello:3.0 >/dev/null; kubectl expose deployment guide --port=80 --target-port=8080 >/dev/null; kubectl expose deployment kodomo --port=80 --target-port=8080 >/dev/null; cat > /home/student/tosho.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tosho\nspec:\n  ingressClassName: practice\n  rules:\n  - host: tosho.example.com\n    http:\n      paths:\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: guide\n            port:\n              number: 80\nY\nchown student: /home/student/tosho.yaml; kubectl apply -f /home/student/tosho.yaml >/dev/null; sleep 6",
+    "tasks": [
+      {
+        "ask": "いまの公開のようすを確かめます。Ingress `tosho` のルールと行き先が見える形で、くわしい情報を出してください。",
+        "hint": "`get` ではなく、くわしく聞くほうです。",
+        "answer": "kubectl describe ingress tosho",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(ing|ingress(es)?)\\b|get\\s+(ing|ingress(es)?)\\b.*(-o\\s*=?|--output[= ])(yaml|json))"
+        },
+        "done": "`/` が `guide` につながっています。"
+      },
+      {
+        "ask": "Ingress の行き先は Service です。`search` の Deployment の前に、同じ名前の Service を作ってください。80 番で受け、Pod の 8080 番へ渡します。種類は、中からだけ呼べるもので足ります。",
+        "hint": "`kubectl expose` に、2つの番号を渡します。",
+        "answer": "kubectl expose deployment search --port=80 --target-port=8080",
+        "check": {
+          "state": "[ \"$(kubectl get service search -o jsonpath='{.spec.type} {.spec.ports[0].port} {.spec.ports[0].targetPort}')\" = 'ClusterIP 80 8080' ]"
+        },
+        "done": "外からは見えない Service ですが、入口はクラスタの中にいるので届きます。"
+      },
+      {
+        "ask": "`/search` から始まるパスが `search` の 80 番へ行くように、Ingress `tosho` にルールを足してください。案内のページは、今までどおり開けるようにします。手元の `tosho.yaml` を使ってもかまいません。",
+        "hint": "`vi tosho.yaml` で、`paths:` の下に `path: /search` のかたまりを足します。`/` のかたまりを写して、2か所を変えるのが早道です。",
+        "answer": [
+          "sed -i 's|^      paths:|      paths:\\n      - path: /search\\n        pathType: Prefix\\n        backend:\\n          service:\\n            name: search\\n            port:\\n              number: 80|' tosho.yaml",
+          "kubectl apply -f tosho.yaml"
+        ],
+        "check": {
+          "state": "sleep 3; r() { curl -s --resolve tosho.example.com:80:192.168.1.200 \"http://tosho.example.com$1\"; }; r /search/7 | grep -q 'pod: search-' && r / | grep -q 'from guide-'"
+        },
+        "done": "`/search` のほうが長く合うので、`/` より優先されます。"
+      },
+      {
+        "ask": "外から `http://tosho.example.com/search` を開いて、`search` が答えるのを確かめてください。",
+        "hint": "手元のパソコンから、そのまま `curl` です。",
+        "answer": "curl http://tosho.example.com/search",
+        "check": {
+          "ran": "^curl\\s.*tosho\\.example\\.com/search"
+        },
+        "done": "`pod: search-…` が出ました。"
+      },
+      {
+        "ask": "子ども向けのサイト `kodomo.example.com` も、同じ入口で公開します。名前 `kodomo`、クラス `practice` の Ingress を作り、全部のパスを Service `kodomo` の 80 番へ送ってください。",
+        "hint": "ルールは1つです。パスは `/*` にします。",
+        "answer": "kubectl create ingress kodomo --class=practice --rule=\"kodomo.example.com/*=kodomo:80\"",
+        "check": {
+          "state": "sleep 3; ! kubectl get ingress kodomo -o yaml | grep -q 'pathType: Exact' && curl -s --resolve kodomo.example.com:80:192.168.1.200 http://kodomo.example.com/ | grep -q 'from kodomo-'"
+        },
+        "done": "アドレスは1つのまま、サイトが2つになりました。"
+      }
+    ]
+  }
+}

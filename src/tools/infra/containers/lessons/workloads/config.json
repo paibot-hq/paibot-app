@@ -1,0 +1,300 @@
+{
+  "hook": {
+    "title": "電話番号を1つ直すために、アプリを丸ごと作り直しますか",
+    "lead": [
+      "資料館の案内板アプリに、問い合わせ先の電話番号が出ています。番号が変わりました。もしイメージの中に書き込んであれば、イメージを作り直し、置き場所に上げ、版を替えて、とたった1行のために大仕事になります。",
+      "しかも、試す環境と本番では、つなぐ相手も出す文字も違います。違うのは設定だけで、アプリは同じもののはずです。設定だけをイメージの外に出して、あとから渡す方法を見ていきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "設定だけを入れておく箱、ConfigMap",
+      "paragraphs": [
+        "設定を置いておく箱が ConfigMap（コンフィグマップ）です。中身は「名前と値」の組が並ぶだけ。`--from-literal` に1組ずつ書いて作ります。",
+        "作っただけでは、まだだれも読んでいません。箱はクラスタに置いてあり、どの Pod に、どういう形で渡すかは、Pod の側に書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create configmap guide-config \\\n> --from-literal=PHONE=050-0000-1111 --from-literal=NOTICE=本日は開館しています\nconfigmap/guide-config created\n$ kubectl get configmap guide-config -o yaml | head -4\napiVersion: v1\ndata:\n  NOTICE: 本日は開館しています\n  PHONE: 050-0000-1111",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ConfigMap を1つ作った。動いているアプリの設定はどうなる？",
+        "choices": [
+          "すぐに、すべての Pod に行きわたる",
+          "同じ名前の Pod にだけ入る",
+          "何も変わらない"
+        ],
+        "answer": "何も変わらない",
+        "why": "渡し方を Pod の側に書くまで、置いてあるだけです。"
+      }
+    },
+    {
+      "heading": "渡し方その1、環境変数",
+      "paragraphs": [
+        "いちばん手軽なのは、環境変数にして渡すことです。環境変数は、プログラムが始まるときに外から受け取る、名前の付いた値です。多くのアプリが、設定をここから読むように作られています。",
+        "`kubectl set env` に `--from=configmap/名前` を付けると、箱の中身がまとめて Deployment のひな形に書き足されます。イメージには手を触れていません。この端末で渡して、コンテナの中から見えるか確かめてください。"
+      ],
+      "demo": {
+        "id": "workloads/config:env",
+        "spec": "ConfigMap を作り、Deployment に環境変数として渡し、コンテナの中から値が見えるのを確かめる端末。"
+      },
+      "quick": {
+        "q": "`kubectl set env deployment/board --from=configmap/guide-config` で書きかわるのは？",
+        "choices": [
+          "Deployment のひな形",
+          "イメージの中のファイル",
+          "ConfigMap の中身"
+        ],
+        "answer": "Deployment のひな形",
+        "why": "「この箱のこの値を、環境変数として渡す」という指定がひな形に入ります。ひな形が変わるので、Pod は新しいものに入れ替わります。"
+      }
+    },
+    {
+      "heading": "渡し方その2、ファイル",
+      "paragraphs": [
+        "設定ファイルやページのように、何行もあるものは、ファイルとして渡すほうが向いています。ConfigMap をボリューム（Pod に取り付ける保存場所）として付け、コンテナの中の場所を決めます。",
+        "すると、箱の中の名前がファイルの名前に、値がファイルの中身になります。このマニフェストなら、`/etc/guide/PHONE` というファイルができ、開くと電話番号が書いてあります。`volumes` が「何を付けるか」、`volumeMounts` が「どこに見せるか」です。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  containers:\n  - name: board\n    image: nginx:1.29\n    volumeMounts:\n    - name: settings\n      mountPath: /etc/guide\n  volumes:\n  - name: settings\n    configMap:\n      name: guide-config",
+          "lang": "yaml"
+        }
+      ],
+      "demo": {
+        "id": "workloads/config:file",
+        "spec": "手もとの index.html から ConfigMap を作り、nginx の Pod にファイルとして渡して、ページに出るのを見る端末。"
+      },
+      "quick": {
+        "q": "ConfigMap `pages` に `index.html` という名前の値がある。これを `/srv/web` に付けると、コンテナの中のどこで読める？",
+        "choices": [
+          "`/srv/web/index.html`",
+          "`/srv/web/pages`",
+          "`/srv/web/pages/index.html`"
+        ],
+        "answer": "`/srv/web/index.html`",
+        "why": "ファイルの名前になるのは箱の中の名前で、ConfigMap そのものの名前は出てきません。"
+      }
+    },
+    {
+      "heading": "箱を直したのに、古い番号のまま",
+      "paragraphs": [
+        "同じ箱を、環境変数とファイルの両方で渡した Pod があります。番号を直し、しばらく待ってから、中を見たのがこの結果です。ファイルは新しく、環境変数は古いままです。",
+        "環境変数は、プログラムが始まるときに1度だけ手渡されるもので、あとから外が変わっても届きません。新しい値を渡すには、Pod を作り直します。Deployment なら `kubectl rollout restart` です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl patch configmap guide-config \\\n> -p '{\"data\":{\"PHONE\":\"050-0000-2222\"}}'\nconfigmap/guide-config patched\n$ sleep 90; kubectl exec board -- cat /etc/guide/PHONE; echo\n050-0000-2222\n$ kubectl exec board -- printenv PHONE\n050-0000-1111",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create configmap guide-config --from-literal=PHONE=050-0000-1111 --from-literal=NOTICE=本日は開館しています >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: board\nspec:\n  containers:\n  - name: board\n    image: nginx:1.29\n    env:\n    - name: PHONE\n      valueFrom:\n        configMapKeyRef:\n          name: guide-config\n          key: PHONE\n    volumeMounts:\n    - name: settings\n      mountPath: /etc/guide\n  volumes:\n  - name: settings\n    configMap:\n      name: guide-config\nY\nsleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "環境変数で渡している ConfigMap を直した。動いているアプリに届けるには？",
+        "choices": [
+          "待っていれば届く",
+          "`kubectl rollout restart` で Pod を作り直す",
+          "ConfigMap をもう一度 `apply` する"
+        ],
+        "answer": "`kubectl rollout restart` で Pod を作り直す",
+        "why": "新しい Pod が始まるときに、新しい値が手渡されます。"
+      }
+    },
+    {
+      "heading": "パスワードは Secret へ。でも、隠れてはいない",
+      "paragraphs": [
+        "パスワードや合言葉には、よく似た箱の Secret（シークレット）を使います。渡し方は ConfigMap と同じです。中を見ると `aGFtYWJlLTA3` と読めない文字になっていて、いかにも守られていそうです。",
+        "ところが、`base64 -d` に通すだけで元に戻りました。鍵も合言葉も要りません。これは暗号ではなく、どんなデータも文字で運べるようにする書きかえ（Base64）です。Secret を読める人には、中身がそのまま見えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create secret generic board-login --from-literal=PASSWORD=hamabe-07\nsecret/board-login created\n$ kubectl get secret board-login -o jsonpath='{.data.PASSWORD}'; echo\naGFtYWJlLTA3\n$ echo aGFtYWJlLTA3 | base64 -d; echo\nhamabe-07",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Secret の YAML にある `data` の値について、正しいのは？",
+        "choices": [
+          "クラスタの管理者だけが元に戻せる",
+          "だれでも、コマンド1つで元に戻せる",
+          "元に戻す方法はない"
+        ],
+        "answer": "だれでも、コマンド1つで元に戻せる",
+        "why": "だから、Secret の YAML を人に送ったり、みんなが見る場所に置いたりしてはいけません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ConfigMap という箱の決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「設定を置く箱」は、正確には、秘密でないデータを名前と値の組で持つ、クラスタの中の物です。`spec` はなく、`data` の下に組が並びます。値はすべて文字なので、数字や `true` は引用符で囲みます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "決まり",
+              "中身"
+            ],
+            [
+              "大きさ",
+              "全部で1MiB まで"
+            ],
+            [
+              "使える相手",
+              "同じ名前空間の Pod だけ"
+            ],
+            [
+              "Pod に名前だけ書いて、物が無いとき",
+              "できるまでコンテナが始まらない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ファイルから作るなら `--from-file=index.html` です。ファイルの名前がそのまま値の名前になります。",
+        "取り違えやすい点：ConfigMap が無いとき、環境変数で渡す Pod は `CreateContainerConfigError`、ファイルで渡す Pod は `ContainerCreating` のまま止まります。どちらも `kubectl describe pod` の `Events` に、見つからない名前が出ます。ConfigMap を作れば、Pod を消さなくても動き出します。"
+      ]
+    },
+    {
+      "heading": "環境変数に渡す2つの書き方",
+      "fold": null,
+      "paragraphs": [
+        "「まとめて渡す」と言ったのは、正確には2通りあります。`envFrom` は中の組を、名前もそのまま全部渡します。`env` と `configMapKeyRef` は、1つずつ選び、アプリの側での名前も決められます。"
+      ],
+      "blocks": [
+        {
+          "code": "    envFrom:\n    - configMapRef:\n        name: guide-config\n    env:\n    - name: CONTACT\n      valueFrom:\n        configMapKeyRef:\n          name: guide-config\n          key: PHONE",
+          "lang": "yaml",
+          "caption": "`env` のほうは、箱の `PHONE` を `CONTACT` という名前で渡す"
+        }
+      ],
+      "after": [
+        "`name` が受け取る側の名前、`key` が ConfigMap の中の名前です。`key` の大文字と小文字が違うだけでも、見つからずに `CreateContainerConfigError` になります。Secret なら `secretRef` と `secretKeyRef` に替えるだけです。"
+      ]
+    },
+    {
+      "heading": "直したあと、いつ届くか",
+      "fold": null,
+      "paragraphs": [
+        "「環境変数は古いまま、ファイルは新しくなる」は、正確には次の表のとおりです。ノードの kubelet が、ときどき ConfigMap を見に行き、変わっていればファイルのほうを差し替えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "渡し方",
+              "直したあと"
+            ],
+            [
+              "環境変数",
+              "Pod を作り直すまで古いまま"
+            ],
+            [
+              "ボリューム",
+              "しばらくすると新しくなる"
+            ],
+            [
+              "ボリュームの一部だけを `subPath` で",
+              "作り直すまで古いまま"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ファイルが届くまでには、1分ほどかかることがあります。届いても、アプリが始まるときに1度しか読まないなら、動きは変わりません。読み直す作りになっているかは、アプリしだいです。",
+        "発展：`immutable: true` を書いた ConfigMap と Secret は、作ったあと中身を直せません。うっかり直してアプリ全部に広がる事故を防げます。変えるときは、新しい名前で作って渡し先を替えます。"
+      ]
+    },
+    {
+      "heading": "Secret を守るのは、箱ではなく扱い方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「隠れてはいない」は、正確にはこういうことです。Secret の `data` は Base64 で書き表してあるだけで、クラスタの記録（etcd）にも、初めの設定では暗号にせず保存されます。",
+        "それでも ConfigMap と分ける意味はあります。種類が別なので「ConfigMap は見てよいが Secret はだめ」と許可を分けられ、`kubectl describe` でも値ではなく大きさだけが出ます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "守り方",
+              "防げること"
+            ],
+            [
+              "Secret を読める人を絞る",
+              "`get` で中身を見られる"
+            ],
+            [
+              "Pod を作れる人も絞る",
+              "Pod に付けて中身を読まれる"
+            ],
+            [
+              "保存するときの暗号化を有効にする",
+              "etcd の控えから読まれる"
+            ],
+            [
+              "YAML を共有の置き場に入れない",
+              "履歴にいつまでも残る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：Secret を読む許可がない人でも、その名前空間で Pod を作れれば、Pod に Secret を渡して中身を読み出せます。Deployment を作れる人も同じです。",
+        "自分で YAML を書くときは、`stringData` にすればふつうの文字のまま書けます。`apply` すると、`data` に Base64 で入ります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "箱の名前と、アプリが読む名前が違う",
+      "prompt": "アプリは `LOG_LEVEL` という環境変数を読む。箱 `common` には、同じ意味の値が `level` という名前で入っている。箱は、ほかのアプリも使うので直せない。どう渡すか。",
+      "steps": [
+        "まとめて渡す `envFrom` だと、名前は `level` のままになり、アプリは読めません。",
+        "`env` で1つだけ選び、受け取る名前 `name` を `LOG_LEVEL`、箱の中の名前 `key` を `level` にします。"
+      ],
+      "blocks": [
+        {
+          "code": "    env:\n    - name: LOG_LEVEL\n      valueFrom:\n        configMapKeyRef:\n          name: common\n          key: level",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "`env` の `name` に `LOG_LEVEL`、`configMapKeyRef` の `key` に `level`"
+    },
+    {
+      "title": "`CreateContainerConfigError` で止まっている",
+      "prompt": "Deployment `news` の Pod が `CreateContainerConfigError` のまま始まらない。何が起きているか。",
+      "steps": [
+        "イメージは取れています。止まっているのは、コンテナに渡すものをそろえる所です。",
+        "`Events` を見ると、`news-config` という ConfigMap が見つからない、と出ています。",
+        "その名前の箱を作ります。少し待てば、Pod を消さなくても始まります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get events | grep -o 'Error: configmap.*'\nError: configmap \"news-config\" not found",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create configmap news-config --from-literal=A=1 >/dev/null; kubectl create deployment news --image=nginx:1.29 >/dev/null; kubectl set env deployment/news --from=configmap/news-config >/dev/null; kubectl delete configmap news-config >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "answer": "渡すはずの ConfigMap `news-config` が無い"
+    }
+  ],
+  "summary": [
+    "設定はイメージに書き込まず、ConfigMap に置いて渡す。短い値は環境変数、何行もあるものはファイルが向いている。",
+    "箱を直すと、ファイルはしばらくして新しくなるが、環境変数は Pod を作り直すまで古いまま。",
+    "Secret の中身は Base64 で書き表してあるだけで、読める人にはすぐ読める。守るのは、許可と扱い方。"
+  ]
+}

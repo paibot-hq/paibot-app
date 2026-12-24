@@ -1,0 +1,129 @@
+{
+  "demos": {
+    "which": {
+      "kind": "sort",
+      "title": "どれから見る？",
+      "intro": "知りたいことに、いちばん直接答えてくれる手がかりを選んでください。",
+      "bins": [
+        "メトリクス",
+        "ログ",
+        "トレース"
+      ],
+      "cards": [
+        {
+          "text": "この1か月で、朝の失敗の割合は増えているか、減っているか。",
+          "bin": 0,
+          "why": "長い期間の変化は、数字の列で見るのがいちばんです。"
+        },
+        {
+          "text": "この客の1件は4秒かかった。5つのアプリのうち、どこで待っていたのか。",
+          "bin": 2,
+          "why": "1件の道すじと区間の時間を見るのがトレースです。"
+        },
+        {
+          "text": "7時12分に失敗した返事で、アプリはどんなエラーの文を書いたか。",
+          "bin": 1,
+          "why": "1件ごとの文を読むのはログです。"
+        },
+        {
+          "text": "失敗の割合が1%をこえたら、すぐ担当に知らせたい。",
+          "bin": 0,
+          "why": "線をこえたかどうかは、数字で決めます。"
+        },
+        {
+          "text": "夜中の2時に落ちた Pod は、終わる直前に何と書き残したか。",
+          "bin": 1,
+          "why": "最後の言葉は、集めておいたログにあります。"
+        }
+      ]
+    },
+    "waste": {
+      "title": "頼みすぎを見つける",
+      "cluster": true,
+      "intro": "`bus-map` は客に地図を見せるアプリ、`bus-report` は社内の集計です。CPU を、どちらも `requests` で頼んでいます。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: bus-map\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: bus-map\n  template:\n    metadata:\n      labels:\n        app: bus-map\n    spec:\n      containers:\n      - name: app\n        image: registry.example.com/hog:1.0\n        env:\n        - name: CPU\n          value: 150m\n        resources:\n          requests:\n            cpu: 200m\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: bus-report\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: bus-report\n  template:\n    metadata:\n      labels:\n        app: bus-report\n    spec:\n      containers:\n      - name: app\n        image: registry.example.com/hog:1.0\n        env:\n        - name: CPU\n          value: 30m\n        resources:\n          requests:\n            cpu: 1500m\nY\nsleep 60",
+      "tasks": [
+        {
+          "ask": "それぞれの Pod が、いま使っている CPU を見ましょう。",
+          "hint": "`kubectl top pods` です。",
+          "answer": "kubectl top pods",
+          "check": {
+            "ran": "^kubectl\\s+top\\s+(po|pods?)\\b"
+          },
+          "done": "`bus-map` は 150m、`bus-report` は 30m ほどです。"
+        },
+        {
+          "ask": "次に、`bus-report` の Deployment が頼んでいる CPU を確かめましょう。",
+          "hint": "`kubectl describe deployment bus-report` の `Requests` の所です。",
+          "answer": "kubectl describe deployment bus-report",
+          "check": {
+            "ran": "^kubectl\\s+(describe|get)\\s+.*\\b(deploy|deployments?|po|pods?|all)\\b"
+          },
+          "done": "1500m も頼んでいました。使っている 30m の50倍です。"
+        },
+        {
+          "ask": "混む月末でも 80m までだと聞きました。`bus-report` の `requests` の CPU を `100m` に減らしましょう。",
+          "hint": "`kubectl set resources deployment 名前 --requests=cpu=量` です。`kubectl edit` でもかまいません。",
+          "answer": "kubectl set resources deployment bus-report --requests=cpu=100m",
+          "check": {
+            "state": "[ \"$(kubectl get deployment bus-report -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 100m ]"
+          },
+          "done": "1400m 分の場所が空きました。こうして空きがまとまれば、ノードを1台減らせるかもしれません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "測った値？ 目標？ 約束？",
+    "intro": "バスのアプリの会議で出た話です。何の話かで分けてください。",
+    "bins": [
+      "SLI（測った値）",
+      "SLO（自分たちの目標）",
+      "SLA（埋め合わせのある約束）",
+      "費用の見張り"
+    ],
+    "cards": [
+      {
+        "text": "先週、1秒以内に位置を返せたのは、全部の問い合わせのうち99.93%だった。",
+        "bin": 0,
+        "why": "実際に測った結果です。良いか悪いかは、まだ言っていません。"
+      },
+      {
+        "text": "4週間で99.9%以上を、1秒以内に返す。下回ったら、新機能より直しを先にすると、チームで決めた。",
+        "bin": 1,
+        "why": "自分たちがめざす値と、期間と、そのあとの動き方です。相手への埋め合わせはありません。"
+      },
+      {
+        "text": "名前空間ごとに、頼んだ CPU の量を金額に直して、毎月チームへ知らせる。",
+        "bin": 3,
+        "why": "だれが、いくら使ったかを見えるようにしています。"
+      },
+      {
+        "text": "バス会社との契約書に、月に99.5%を下回ったら、その月の料金の1割を返すと書いた。",
+        "bin": 2,
+        "why": "守れなかったときの埋め合わせが決まっています。"
+      },
+      {
+        "text": "今朝の7時台、位置を返せなかった割合をグラフから読むと、0.4%だった。",
+        "bin": 0,
+        "why": "失敗のほうから数えていますが、これも測った値です。"
+      },
+      {
+        "text": "昼は忙しい検証用のノードが、夜も同じ台数で動いている。止めると、月にいくら浮くかを調べる。",
+        "bin": 3,
+        "why": "使っていない時間の代金を見つけようとしています。"
+      },
+      {
+        "text": "契約は99.5%だが、社内では、それより厳しい99.9%の線で見張ろう。",
+        "bin": 1,
+        "why": "約束を破る前に気づくための、内側の目標です。"
+      },
+      {
+        "text": "止まった時間が決めた長さをこえたら、次の月の利用料を無料にすると、申込みのページに書いてある。",
+        "bin": 2,
+        "why": "相手に示した約束で、破ったときに何をするかまで書いてあります。"
+      }
+    ]
+  }
+}

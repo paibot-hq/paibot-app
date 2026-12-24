@@ -10709,19 +10709,19 @@
           "items": {
             "why": {
               "title": "为什么用容器",
-              "topics": "「自分のパソコンでは動いた」が起きる理由、アプリと周りをまとめて運ぶ、仮想マシンとの違い、OCI の標準"
+              "topics": "为什么会出现“在我电脑上能运行”、把应用和它周围的一切一起搬运、与虚拟机的区别、OCI 标准"
             },
             "images": {
               "title": "镜像与仓库",
-              "topics": "イメージとコンテナの違い、層、タグとダイジェスト、レジストリから取ってくる・送る"
+              "topics": "镜像与容器的区别、层、标签与摘要、从镜像仓库拉取和推送"
             },
             "dockerfile": {
               "title": "读写 Dockerfile",
-              "topics": "`FROM`・`COPY`・`RUN`・`CMD`、層とキャッシュ、小さなイメージ、root で動かさない"
+              "topics": "`FROM`、`COPY`、`RUN`、`CMD`，层与构建缓存，精简的镜像，不以 root 身份运行"
             },
             "runtime": {
               "title": "容器运行原理",
-              "topics": "名前空間と cgroup、containerd と runc、CRI、Kubernetes とのつなぎ目"
+              "topics": "命名空间与 cgroup、containerd 与 runc、CRI、与 Kubernetes 的衔接点"
             }
           }
         },
@@ -10730,7 +10730,7 @@
           "items": {
             "cluster": {
               "title": "集群的组成",
-              "topics": "コントロールプレーンとノード、API サーバー・etcd・スケジューラー・コントローラー、kubelet と kube-proxy、あるべき姿に近づける"
+              "topics": "控制平面与节点，API 服务器、etcd、调度器与控制器，kubelet 与 kube-proxy，不断接近期望状态"
             },
             "pods": {
               "title": "运行和查看 Pod",
@@ -10738,11 +10738,11 @@
             },
             "manifests": {
               "title": "编写清单",
-              "topics": "YAML の書き方、`apiVersion`・`kind`・`metadata`・`spec`、`kubectl apply`、宣言的と命令的、ひな形を作る"
+              "topics": "YAML 的写法，`apiVersion`、`kind`、`metadata`、`spec`，`kubectl apply`，声明式与命令式，生成模板"
             },
             "labels": {
               "title": "标签与命名空间",
-              "topics": "ラベルとセレクター、`-l` で選ぶ、アノテーション、名前空間で分ける、`-n` と `-A`"
+              "topics": "标签与选择器，用 `-l` 选择，注解，用命名空间划分，`-n` 与 `-A`"
             }
           }
         },
@@ -10755,15 +10755,15 @@
             },
             "updates": {
               "title": "不停机更新",
-              "topics": "ローリングアップデート、`kubectl set image`・`rollout status`・`rollout undo`、リビジョン"
+              "topics": "滚动更新、`kubectl set image`、`rollout status`、`rollout undo`，修订版本"
             },
             "other-workloads": {
               "title": "其他工作负载",
-              "topics": "Job と CronJob、DaemonSet、StatefulSet、どれを選ぶか"
+              "topics": "Job 与 CronJob、DaemonSet、StatefulSet，以及如何选择"
             },
             "config": {
               "title": "将配置放在镜像外",
-              "topics": "ConfigMap と Secret、環境変数とファイルで渡す、Secret の中身は隠れていない"
+              "topics": "ConfigMap 与 Secret，用环境变量和文件传入设置，Secret 的内容并没有被隐藏"
             }
           }
         },
@@ -10772,15 +10772,15 @@
           "items": {
             "resources": {
               "title": "资源请求与上限",
-              "topics": "requests と limits、CPU とメモリの単位、`Pending` と `OOMKilled`、QoS クラス"
+              "topics": "requests 与 limits，CPU 和内存的单位，`Pending` 与 `OOMKilled`，QoS 类"
             },
             "placement": {
               "title": "Pod 放到哪个节点",
-              "topics": "スケジューラーの2段階、nodeSelector、taint と toleration、affinity"
+              "topics": "调度器的两个步骤，nodeSelector，污点与容忍度，亲和性"
             },
             "api": {
               "title": "API 与访问流程",
-              "topics": "認証・認可・アドミッション、kubeconfig とコンテキスト、`kubectl explain`・`api-resources`、API のバージョン"
+              "topics": "认证、授权与准入，kubeconfig 与上下文，`kubectl explain` 与 `api-resources`，API 的版本"
             }
           }
         },
@@ -10793,11 +10793,11 @@
             },
             "entry": {
               "title": "外部入口",
-              "topics": "Ingress と Gateway API、ホスト名とパスで振り分ける、コントローラーが要る"
+              "topics": "Ingress 与 Gateway API，按主机名和路径分流，需要控制器"
             },
             "isolation": {
               "title": "限制通信",
-              "topics": "Pod 同士は初めは全部つながる、NetworkPolicy、CNI の役割、サービスメッシュ"
+              "topics": "Pod 之间默认全部互通，NetworkPolicy，CNI 的作用，服务网格"
             }
           }
         },
@@ -10806,11 +10806,11 @@
           "items": {
             "volumes": {
               "title": "比 Pod 更持久的数据",
-              "topics": "コンテナの中のファイルは消える、emptyDir、PersistentVolume と PersistentVolumeClaim"
+              "topics": "容器内的文件会丢失，emptyDir，PersistentVolume 与 PersistentVolumeClaim"
             },
             "classes": {
               "title": "自动准备存储",
-              "topics": "StorageClass、動的プロビジョニング、アクセスモード、CSI"
+              "topics": "StorageClass，动态供应，访问模式，CSI"
             }
           }
         },
@@ -10819,11 +10819,11 @@
           "items": {
             "access": {
               "title": "谁能做什么",
-              "topics": "RBAC、Role と RoleBinding、ServiceAccount、最小権限"
+              "topics": "RBAC、Role 与 RoleBinding、ServiceAccount、最小权限"
             },
             "safe-pods": {
               "title": "更安全的 Pod",
-              "topics": "securityContext、Pod Security Standards、4C、イメージの検査と署名"
+              "topics": "securityContext、Pod Security Standards、4C、镜像扫描与签名"
             }
           }
         },
@@ -10832,11 +10832,11 @@
           "items": {
             "pod-states": {
               "title": "从 Pod 状态找原因",
-              "topics": "`Pending`・`ImagePullBackOff`・`CrashLoopBackOff`・`CreateContainerConfigError`、describe と logs の使い分け"
+              "topics": "`Pending`、`ImagePullBackOff`、`CrashLoopBackOff`、`CreateContainerConfigError`，describe 与 logs 的区分使用"
             },
             "debugging": {
               "title": "调查运行中的应用",
-              "topics": "`kubectl exec`・`logs -f`・`debug`・`port-forward`、Service に届かないときの順番"
+              "topics": "`kubectl exec`、`logs -f`、`debug`、`port-forward`，以及无法访问 Service 时的排查顺序"
             }
           }
         },
@@ -10845,15 +10845,15 @@
           "items": {
             "packaging": {
               "title": "打包安装",
-              "topics": "Helm のチャートとリリース、Kustomize の base と overlay、どちらを使うか"
+              "topics": "Helm 的 Chart 与 Release、Kustomize 的 base 与 overlay、两者如何选择"
             },
             "gitops": {
               "title": "自动交付变更",
-              "topics": "CI と CD、GitOps の4つの原則、Argo CD と Flux、push 型と pull 型"
+              "topics": "CI 与 CD、GitOps 的四项原则、Argo CD 与 Flux、push 型与 pull 型"
             },
             "release-strategies": {
               "title": "发布策略",
-              "topics": "ローリング・ブルーグリーン・カナリア・作り直し、手放すものと得るもの"
+              "topics": "滚动更新、蓝绿、金丝雀与重建：各自舍弃什么、得到什么"
             }
           }
         },
@@ -10862,15 +10862,15 @@
           "items": {
             "principles": {
               "title": "云原生理念",
-              "topics": "マイクロサービス、疎結合、自動でのばす（HPA・クラスターオートスケーラー・KEDA）、サーバーレス"
+              "topics": "微服务、松耦合、自动扩缩（HPA、Cluster Autoscaler、KEDA）、无服务器"
             },
             "observability": {
               "title": "可观测性",
-              "topics": "メトリクス・ログ・トレース、Prometheus、OpenTelemetry、SLI・SLO・SLA、費用の見張り"
+              "topics": "指标、日志与链路追踪，Prometheus，OpenTelemetry，SLI、SLO 与 SLA，成本监控"
             },
             "community": {
               "title": "社区与标准",
-              "topics": "CNCF とプロジェクトの成熟度、SIG と KEP、OCI・CRI・CNI・CSI、役割（SRE など）"
+              "topics": "CNCF 与项目成熟度、SIG 与 KEP、OCI、CRI、CNI、CSI，以及 SRE 等角色"
             }
           }
         },

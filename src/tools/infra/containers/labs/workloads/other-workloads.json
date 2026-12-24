@@ -1,0 +1,151 @@
+{
+  "demos": {
+    "job": {
+      "title": "1回やり終えてもらう",
+      "cluster": true,
+      "tasks": [
+        {
+          "ask": "`tally` という名前の Job を、イメージ `busybox:1.37` で作りましょう。動かす命令は `sh -c 'echo 来た人は 214 人'` です。",
+          "hint": "`kubectl create job 名前 --image=イメージ --` のあとに、命令を書きます。",
+          "answer": "kubectl create job tally --image=busybox:1.37 -- sh -c 'echo 来た人は 214 人'",
+          "check": {
+            "state": "[ \"$(kubectl get job tally -o jsonpath='{.spec.template.spec.containers[0].image}')\" = busybox:1.37 ] && kubectl get job tally -o jsonpath='{.spec.template.spec.containers[0].command}{.spec.template.spec.containers[0].args}' | grep -q 214"
+          },
+          "done": "1回だけの仕事を頼みました。"
+        },
+        {
+          "ask": "Job の一覧を見て、`COMPLETIONS` を確かめましょう。",
+          "hint": "`kubectl get jobs` です。まだ `0/1` なら、少し待ってもう一度打ちます。",
+          "answer": [
+            "sleep 4",
+            "kubectl get jobs"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*\\b(jobs?|jobs?\\.batch|all)\\b"
+          },
+          "done": "`1/1` なら、やり終えています。"
+        },
+        {
+          "ask": "Job `tally` の結果をログで読みましょう。",
+          "hint": "`kubectl logs` に `job/tally` と書くと、Pod の名前を調べずに済みます。",
+          "answer": "kubectl logs job/tally",
+          "check": {
+            "out": true
+          },
+          "done": "終わったあとでも、書き出した文字が残っています。"
+        }
+      ]
+    },
+    "names": {
+      "title": "同じ名前で戻ってくる",
+      "cluster": true,
+      "setup": "cat > /home/student/db.yaml <<'Y'\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: db\nspec:\n  serviceName: db\n  replicas: 3\n  selector:\n    matchLabels:\n      app: db\n  template:\n    metadata:\n      labels:\n        app: db\n    spec:\n      containers:\n      - name: db\n        image: redis:8\nY\nchown student: /home/student/db.yaml",
+      "intro": "ホームの `db.yaml` に、StatefulSet `db`（数は3）が書いてあります。",
+      "tasks": [
+        {
+          "ask": "`db.yaml` を `apply` しましょう。",
+          "hint": "`kubectl apply -f ファイル名` です。",
+          "answer": "kubectl apply -f db.yaml",
+          "check": {
+            "state": "kubectl get statefulset db"
+          },
+          "done": "`db-0` から順に作られます。"
+        },
+        {
+          "ask": "Pod の一覧を見て、名前を確かめましょう。",
+          "hint": "`kubectl get pods` です。続けて打つと、増えていくようすが見えます。",
+          "answer": [
+            "sleep 6",
+            "kubectl get pods"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b"
+          },
+          "done": "でたらめな文字ではなく、番号が付いています。"
+        },
+        {
+          "ask": "`db-1` を消してから、もう一度一覧を見ましょう。",
+          "hint": "`kubectl delete pod db-1` のあとに、`kubectl get pods` です。",
+          "answer": [
+            "kubectl delete pod db-1",
+            "sleep 4",
+            "kubectl get pods"
+          ],
+          "check": {
+            "state": "kubectl get events | grep -q 'Killing.*pod/db-1'",
+            "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b"
+          },
+          "done": "`db-1` という名前のまま、`AGE` の若い Pod がいます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "図書館の裏方の仕事を整える",
+    "cluster": true,
+    "intro": "図書館のシステムを手伝うことになりました。返却の集計や、ノードの見張りなど、画面には出ない仕事を片づけていきます。",
+    "setup": "cat > /home/student/agent.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: agent\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: agent\n  template:\n    metadata:\n      labels:\n        app: agent\n    spec:\n      containers:\n      - name: agent\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"while true; do date; sleep 60; done\"]\nY\nchown student: /home/student/agent.yaml\ncat > /tmp/l.yaml <<'Y'\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: loans\nspec:\n  serviceName: loans\n  replicas: 2\n  selector:\n    matchLabels:\n      app: loans\n  template:\n    metadata:\n      labels:\n        app: loans\n    spec:\n      containers:\n      - name: loans\n        image: redis:8\nY\nchown student: /tmp/l.yaml; kubectl apply -f /tmp/l.yaml >/dev/null; rm /tmp/l.yaml; sleep 6",
+    "tasks": [
+      {
+        "ask": "返却が遅れている本を1回だけ数えます。`overdue` という名前で、イメージ `busybox:1.37`、命令 `sh -c 'echo 遅れている本は 37 冊'` を、終わったら終わりの仕事として動かしてください。",
+        "hint": "1回きりの仕事に合うのは、Deployment ではありません。",
+        "answer": "kubectl create job overdue --image=busybox:1.37 -- sh -c 'echo 遅れている本は 37 冊'",
+        "check": {
+          "state": "[ \"$(kubectl get job overdue -o jsonpath='{.spec.template.spec.containers[0].image}')\" = busybox:1.37 ] && kubectl get job overdue -o jsonpath='{.spec.template.spec.containers[0].command}{.spec.template.spec.containers[0].args}' | grep -q 37"
+        },
+        "done": "Pod が1つ動き、数え終わると止まります。"
+      },
+      {
+        "ask": "数えた結果を読んでください。",
+        "hint": "アプリが書き出した文字を読むコマンドに、`job/名前` を渡します。",
+        "answer": [
+          "sleep 4",
+          "kubectl logs job/overdue"
+        ],
+        "check": {
+          "ran": "^kubectl\\s+logs\\s+.*\\boverdue\\b"
+        },
+        "done": "37冊。結果が残っているので、あとから見た人も読めます。"
+      },
+      {
+        "ask": "貸出の記録を、毎日 2時15分に控えることにしました。`backup` という名前、イメージ `busybox:1.37`、命令は `date`（いまは練習なので時刻を出すだけ）で用意してください。",
+        "hint": "時刻の枠は、分、時、日、月、曜日の順です。`--schedule` の値は引用符で囲みます。",
+        "answer": "kubectl create cronjob backup --image=busybox:1.37 --schedule='15 2 * * *' -- date",
+        "check": {
+          "state": "[ \"$(kubectl get cronjob backup -o jsonpath='{.spec.schedule}|{.spec.jobTemplate.spec.template.spec.containers[0].image}')\" = '15 2 * * *|busybox:1.37' ]"
+        },
+        "done": "これで、毎晩 Job が1つ作られます。"
+      },
+      {
+        "ask": "夜を待たずに確かめます。`backup` と同じ中身の Job を、`backup-try` という名前で、いますぐ1回動かしてください。",
+        "hint": "`kubectl create job` に `--from` を付けます。",
+        "answer": "kubectl create job backup-try --from=cronjob/backup",
+        "check": {
+          "state": "[ \"$(kubectl get job backup-try -o jsonpath='{.spec.template.spec.containers[0].command[0]}{.spec.template.spec.containers[0].args[0]}')\" = date ]"
+        },
+        "done": "時刻表はそのままで、1回分だけ動きました。"
+      },
+      {
+        "ask": "ホームの `agent.yaml` は、ノードを見張る部品です。Deployment で2つ、と書いてありますが、どのノードにも1つずつ置きたいものです。ファイルを直して `apply` してください。",
+        "hint": "`vi agent.yaml` で `kind` の値を直し、その種類では書けない行を1つ消します。",
+        "answer": [
+          "sed -i -e 's/kind: Deployment/kind: DaemonSet/' -e '/replicas:/d' agent.yaml",
+          "kubectl apply -f agent.yaml"
+        ],
+        "check": {
+          "state": "kubectl get daemonset agent && ! kubectl get deployment agent"
+        },
+        "done": "`kubectl get daemonset` の `DESIRED` は2。数を書いていないのに、ノードの分だけ置かれました。"
+      },
+      {
+        "ask": "貸出のデータベース `loans` は、StatefulSet で2つ動いています。3つに増やしてください。",
+        "hint": "数の変え方は Deployment と同じで、種類の名前だけが違います。",
+        "answer": "kubectl scale statefulset loans --replicas=3",
+        "check": {
+          "state": "[ \"$(kubectl get statefulset loans -o jsonpath='{.spec.replicas}')\" = 3 ]"
+        },
+        "done": "次にできるのは `loans-2`。名前が先に決まっているので、どれが新しい1つかすぐ分かります。"
+      }
+    ]
+  }
+}

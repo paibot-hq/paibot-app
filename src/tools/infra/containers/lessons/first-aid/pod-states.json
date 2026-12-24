@@ -1,0 +1,333 @@
+{
+  "hook": {
+    "title": "動かないアプリが4つ。画面の1語で、行き先が決まる",
+    "lead": [
+      "水族館の案内板を動かす係になりました。開館前にクラスタを見ると、4つの Pod がどれも動いていません。端から作り直しても、同じ所でまた止まるだけです。",
+      "手がかりは、もう画面に出ています。`STATUS` の1語は、起動の道のりの「どこで止まったか」を表しているからです。止まった場所が分かれば、次に打つ1行が決まります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "4つの関門のどこで止まったか",
+      "paragraphs": [
+        "Pod が動き出すまでには、4つの関門があります。ノードを決める、イメージを取る、設定をそろえる、プログラムを動かしつづける、の順です。一覧の4つは、ちょうど1つずつ別の関門で止まっています。",
+        "前の関門を抜けないと、次へは進めません。だから `map` の `ImagePullBackOff` を見て、プログラムの誤りを疑うのは早すぎます。まだ1行も動いていないからです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods\nNAME    READY   STATUS                       RESTARTS      AGE\nfeed    0/1     CrashLoopBackOff             3 (26s ago)   60s\nguide   0/1     CreateContainerConfigError   0             60s\nmap     0/1     ImagePullBackOff             0             60s\ntank    0/1     Pending                      0             60s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: tank\nspec:\n  containers:\n  - name: tank\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: \"8\"\nY\nkubectl run map --image=nginx:1.92 >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: guide\nspec:\n  containers:\n  - name: guide\n    image: registry.example.com/hello:1.0\n    envFrom:\n    - configMapRef:\n        name: guide-config\nY\nkubectl run feed --image=busybox:1.37 -- sh -c 'echo 開館時刻 25:00 は読めません; exit 3' >/dev/null\nsleep 60"
+          }
+        },
+        {
+          "table": [
+            [
+              "関門",
+              "止まったときの `STATUS`"
+            ],
+            [
+              "1. ノードを決める",
+              "`Pending`"
+            ],
+            [
+              "2. イメージを取る",
+              "`ErrImagePull`・`ImagePullBackOff`"
+            ],
+            [
+              "3. 設定をそろえる",
+              "`CreateContainerConfigError`"
+            ],
+            [
+              "4. 動かしつづける",
+              "`CrashLoopBackOff`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`STATUS` が `CreateContainerConfigError` の Pod。もう済んでいるのは？",
+        "choices": [
+          "ノード決めとイメージ取り",
+          "ノード決めだけ",
+          "プログラムの起動まで"
+        ],
+        "answer": "ノード決めとイメージ取り",
+        "why": "3つめの関門で止まっています。その前の2つは通っています。"
+      }
+    },
+    {
+      "heading": "Pending：置けるノードがない",
+      "paragraphs": [
+        "`tank` は `Pending` のままです。`describe` の `Events` に、スケジューラーの言い分が残っていました。3台のうち、1台は taint（置かない目印）があってだめ、2台は CPU が足りない（`Insufficient cpu`）といいます。",
+        "ノードの CPU は2つなのに、`tank` は8つ分を頼んでいました。直すのは頼む量か、ノードの数です。待っていても、空きが増えないかぎり動きません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod tank | grep -o '0/3.*Insufficient cpu'\n0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu\n$ kubectl describe pod tank | grep -A 1 Requests\n    Requests:\n      cpu:     8",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: tank\nspec:\n  containers:\n  - name: tank\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: \"8\"\nY\nsleep 5"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Pending` の理由に `Insufficient memory` とあった。見直すのは？",
+        "choices": [
+          "イメージの名前",
+          "Pod が頼むメモリの量",
+          "アプリのログ"
+        ],
+        "answer": "Pod が頼むメモリの量",
+        "why": "`Insufficient` は「足りない」です。頼む量を減らすか、空きのあるノードを足します。"
+      }
+    },
+    {
+      "heading": "ImagePullBackOff：箱の中身が届かない",
+      "paragraphs": [
+        "`map` のほうは、ノードは決まりましたが、イメージが届きません。`Events` には `nginx:1.92` が `not found` とあります。`1.29` の打ち間違いでした。鍵の要る置き場所に鍵なしで行くと、`unauthorized` や `denied` のような断りの言葉が出ます。",
+        "イメージの名前は、Pod を消さなくても `kubectl set image` で直せます。少し待つと `Running` になりました。`BackOff` は、間をあけて試し直しているという意味で、間は失敗のたびに延びていきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod map | grep -o 'nginx:1.92: not found'\nnginx:1.92: not found\n$ kubectl set image pod/map map=nginx:1.29\npod/map image updated\n$ sleep 40; kubectl get pod map\nNAME   READY   STATUS    RESTARTS   AGE\nmap    1/1     Running   0          60s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run map --image=nginx:1.92 >/dev/null\nsleep 20",
+            "ignore": [
+              "^(nginx:1.92: not found\n)+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "イメージの置き場所が社内にあり、`Events` に `unauthorized` と出た。疑うのは？",
+        "choices": [
+          "版の打ち間違い",
+          "取ってくるための許し",
+          "ノードの空き"
+        ],
+        "answer": "取ってくるための許し",
+        "why": "`unauthorized` は「許しがない」です。置き場所に入るための鍵を、Pod に渡せているかを見ます。"
+      }
+    },
+    {
+      "heading": "CreateContainerConfigError：渡す設定がない",
+      "paragraphs": [
+        "長い名前ですが、意味は「コンテナを作るための設定に誤りがある」です。いちばん多いのは、環境変数に使う ConfigMap や Secret がない、または中のキーの名前が違う場合です。",
+        "コンテナがまだ作られていないので、`logs` には何もありません。わけは、やはり `Events` に出ます。足りない物を作れば、Pod はそのまま動き出します。この端末で直してみてください。"
+      ],
+      "demo": {
+        "id": "first-aid/pod-states:config",
+        "spec": "CreateContainerConfigError の Pod を describe で調べ、足りない ConfigMap を作ると動き出す端末。"
+      },
+      "quick": {
+        "q": "`Events` に `configmap \"guide-config\" not found` とあった。`guide-config` を作ったあと、することは？",
+        "choices": [
+          "Pod を消して作り直す",
+          "イメージを取り直す",
+          "少し待つ"
+        ],
+        "answer": "少し待つ",
+        "why": "クラスタは間をあけて試しつづけています。足りない物がそろえば、次の回で通ります。"
+      }
+    },
+    {
+      "heading": "CrashLoopBackOff：始まっては終わる",
+      "paragraphs": [
+        "`feed` は、4つの中でただ1つ、プログラムが動いた Pod です。始まってすぐ終わるので、クラスタが何度もやり直しています。ここではじめて `logs` が役に立ち、アプリの言い残した言葉が読めます。",
+        "やり直しの直後は、いまの回のログがまだ空のことがあります。`-p`（`--previous`）を付けると、1つ前の回を読めます。終わったときの番号は、`describe` の `Last State` にあります。この端末で、両方を読んでみてください。"
+      ],
+      "demo": {
+        "id": "first-aid/pod-states:crash",
+        "spec": "くり返し落ちる Pod の前回のログと、describe の Last State にある終了コードを読む端末。"
+      },
+      "quick": {
+        "q": "`CrashLoopBackOff` の Pod で `kubectl logs` が空だった。次に打つのは？",
+        "choices": [
+          "`kubectl logs -p`",
+          "`kubectl get nodes`",
+          "`kubectl set image`"
+        ],
+        "answer": "`kubectl logs -p`",
+        "why": "いまの回がまだ何も書き出していないだけかもしれません。終わった回の言葉を読みます。"
+      }
+    },
+    {
+      "heading": "describe か logs か",
+      "paragraphs": [
+        "4つを並べると、使い分けが見えてきます。コンテナが一度でも始まったなら `logs`、一度も始まっていないなら `describe` です。始まっていないコンテナは、何も書き出せません。",
+        "迷ったら `describe` から見れば外れません。どの関門まで通ったかも、終わったときの番号も、まとめて出ているからです。番号や理由だけでは足りないときに、`logs` へ進みます。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "次のうち、`kubectl logs` で手がかりが読めそうなのは？",
+        "choices": [
+          "`Pending`",
+          "`ErrImagePull`",
+          "`CrashLoopBackOff`"
+        ],
+        "answer": "`CrashLoopBackOff`",
+        "why": "コンテナが始まったことがあるのは、これだけです。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "STATUS の1語の正体",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どこで止まったか」は、正確には、コンテナの状態に付いた理由（Reason）です。コンテナの状態は `Waiting`（始まる前）・`Running`（動いている）・`Terminated`（終わった）の3つしかなく、`describe` の `State` と `Last State` に理由といっしょに出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod feed | grep -A 1 'State:'\n    State:          Waiting\n      Reason:       CrashLoopBackOff\n    Last State:     Terminated\n      Reason:       Error",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run feed --image=busybox:1.37 -- sh -c 'echo 開館時刻 25:00 は読めません; exit 3' >/dev/null\nsleep 60"
+          }
+        }
+      ],
+      "after": [
+        "`feed` は、いまは `Waiting` で次の回を待ち、前の回は `Terminated` で終わった、と読みます。`Pending` だけは、まだコンテナの話になっておらず、Pod の段階（phase）がそのまま出ています。",
+        "取り違えやすい点：段階で言えば、`ImagePullBackOff` の Pod も `Pending` です。「`Pending` の Pod を全部見る」と頼むと、イメージの届かない Pod も混ざります。"
+      ]
+    },
+    {
+      "heading": "試し直しの間",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「間をあけて」は、正確には、10秒、20秒、40秒と倍に延び、5分で止まります。コンテナが10分のあいだ問題なく動けば、間は10秒に戻ります。イメージの取り直しの間も、同じように5分まで延びます。"
+      ],
+      "after": [
+        "取り違えやすい点：直したのにすぐ動かないのは、次の回を待っているだけかもしれません。急ぐときは、Deployment の Pod なら、消せばすぐに新しい Pod で始まります。",
+        "取り違えやすい点：成功して終わっても `CrashLoopBackOff` になります。`restartPolicy` が `Always`（書かなければこれ）だと、終わり方によらずやり直すからです。1回で終わる仕事は、Job にします。"
+      ]
+    },
+    {
+      "heading": "終わったときの番号",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `Last State` にある番号は、正確には終了コードです。0なら成功、ほかは失敗で、意味はアプリが決めます。128より大きい番号は、外から止められたしるしで、128に合図の番号を足したものです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "番号",
+              "よくある意味"
+            ],
+            [
+              "`0`",
+              "成功。やるべきことが終わった"
+            ],
+            [
+              "`1` など",
+              "アプリ自身が失敗を告げた。`logs` を読む"
+            ],
+            [
+              "`127`",
+              "シェルが、そのコマンドを見つけられない"
+            ],
+            [
+              "`137`",
+              "128+9。強制的に止められた"
+            ],
+            [
+              "`143`",
+              "128+15。終わる合図で止まった"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "137で `Reason` が `OOMKilled` なら、メモリの上限（`limits.memory`）をこえて止められています。アプリは最後の言葉を残す間もないので、`logs` には何も出ていないことがあります。上限を上げるか、使う量を減らします。"
+      ]
+    },
+    {
+      "heading": "STATUS に出ない故障",
+      "fold": null,
+      "paragraphs": [
+        "さっきの4つに当てはまらない止まり方も、正確に見分けておきましょう。どれも、見る場所が少しずれています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見え方",
+              "見る場所"
+            ],
+            [
+              "`Running` なのに `READY` が `0/1`",
+              "`describe pod`。準備ができたかの検査に落ちている"
+            ],
+            [
+              "Deployment はあるのに Pod がない",
+              "`describe replicaset`。受付で断られている"
+            ],
+            [
+              "`Completed`",
+              "正常。仕事が終わった"
+            ],
+            [
+              "`Terminating` のまま消えない",
+              "ノードと連絡が取れているか、後始末を待つ印がないか"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "発展：動いている Pod の欄は、ほとんどが後から変えられません。`image` は変えられる数少ない例外です。環境変数や量を直すには、Pod を作り直すか、Deployment のほうを直します。Deployment を直せば、新しい Pod が自動で作られます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "キーの名前の食い違い",
+      "prompt": "`opening` という ConfigMap は作ってある。それなのに、Pod `door` は `CreateContainerConfigError` のまま動かない。",
+      "steps": [
+        "物があるのに設定がそろわないなら、中のキーを疑います。",
+        "`Events` には、`time` というキーが見つからないとあります。",
+        "ConfigMap の中は `tiem` でした。正しいキーで作り直せば、Pod は次の試し直しで動きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod door | grep -o \"couldn't.*\"\ncouldn't find key time in ConfigMap default/opening\n$ kubectl get configmap opening -o jsonpath='{.data}'\n{\"tiem\":\"9:00\"}",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create configmap opening --from-literal=tiem=9:00 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: door\nspec:\n  containers:\n  - name: door\n    image: registry.example.com/hello:1.0\n    env:\n    - name: TIME\n      valueFrom:\n        configMapKeyRef:\n          name: opening\n          key: time\nY\nsleep 5"
+          }
+        }
+      ],
+      "answer": "キーの打ち間違い。`time` で作り直す"
+    },
+    {
+      "title": "ログに何も残っていない",
+      "prompt": "写真を並べるアプリの Pod が `CrashLoopBackOff` になった。`logs` には、起動したときの1行しかない。",
+      "steps": [
+        "落ちた理由をアプリが書いていないので、`describe` の `Last State` を見ます。",
+        "`Reason` は `OOMKilled`、番号は137です。メモリの上限をこえたので、外から止められました。",
+        "このアプリは200MB ほど使うのに、上限は 100Mi でした。`kubectl set resources` で上限を上げます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod -l app=photo | grep -A 2 'Last State'\n    Last State:     Terminated\n      Reason:       OOMKilled\n      Exit Code:    137\n$ kubectl set resources deployment photo --limits=memory=300Mi\ndeployment.apps/photo resource requirements updated",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment photo --image=registry.example.com/hog:1.0 >/dev/null; kubectl set env deployment/photo MEMORY=200Mi >/dev/null; kubectl set resources deployment photo --limits=memory=100Mi >/dev/null; sleep 40"
+          }
+        }
+      ],
+      "answer": "メモリの上限が足りない。`limits.memory` を上げる"
+    }
+  ],
+  "summary": [
+    "`STATUS` は、ノード決め・イメージ取り・設定・実行の、どの関門で止まったかを表す。",
+    "コンテナが一度も始まっていないなら `describe` の `Events`、始まって落ちるなら `logs`（空なら `-p`）を読む。",
+    "`CrashLoopBackOff` は終了コードも見る。137と `OOMKilled` はメモリの上限、0なら仕事が終わっただけ。"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "demos": {
+    "grow": {
+      "title": "予約が押し寄せる夜",
+      "cluster": true,
+      "clock": true,
+      "intro": "予約アプリ `order` は Pod が1つ。`customers` という Pod が、客の代わりに休みなく予約を入れています。",
+      "setup": "kubectl create deployment order --image=registry.example.com/hello:1.0 >/dev/null; kubectl set resources deployment order --requests=cpu=100m >/dev/null; kubectl expose deployment order --port=80 --target-port=8080 >/dev/null; sleep 4; kubectl run customers --image=busybox:1.37 -- sh -c \"while sleep 0.01; do wget -q -O- http://order; done\" >/dev/null; sleep 60",
+      "tasks": [
+        {
+          "ask": "いまの CPU の使い方を見ましょう。",
+          "hint": "`kubectl top pods` です。",
+          "answer": "kubectl top pods",
+          "check": {
+            "ran": "^kubectl\\s+top\\s+(po|pods?)\\b"
+          },
+          "done": "`order` の Pod が、頼んである 100m の4倍近くを使っています。1つでは荷が重そうです。"
+        },
+        {
+          "ask": "`order` に HPA を付けましょう。CPU の目標は `50%`、数は1から10のあいだにします。",
+          "hint": "`kubectl autoscale deployment order --cpu=50% --min=1 --max=10` です。",
+          "answer": "kubectl autoscale deployment order --cpu=50% --min=1 --max=10",
+          "check": {
+            "state": "[ \"$(kubectl get hpa order -o jsonpath='{.spec.minReplicas} {.spec.maxReplicas} {.spec.metrics[0].resource.target.averageUtilization}')\" = '1 10 50' ]"
+          },
+          "done": "頼んだのは目標だけです。いくつにするかは、これからクラスタが計算します。"
+        },
+        {
+          "ask": "2分待ってから、HPA のようすを見ましょう。`sleep 120` と打つか、時計を進めるボタンを使います。",
+          "hint": "`kubectl get hpa` です。",
+          "answer": [
+            "sleep 120",
+            "kubectl get hpa"
+          ],
+          "check": {
+            "ran": "^(sleep\\s+\\d+\\s*(;|&&)\\s*)?kubectl\\s+get\\s+.*\\b(hpa|horizontalpodautoscalers?)\\b",
+            "state": "[ \"$(kubectl get deployment order -o jsonpath='{.spec.replicas}')\" -gt 1 ]"
+          },
+          "done": "`REPLICAS` が増え、1つあたりの使い方が目標の近くまで下がりました。`customers` を消して待てば、また減っていきます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "ケーキ屋の困りごと、効くのはどれ？",
+    "intro": "12月の相談です。いちばん直接効くものを選んでください。",
+    "bins": [
+      "HPA",
+      "クラスターオートスケーラー",
+      "KEDA",
+      "つなぎ方を疎結合にする"
+    ],
+    "cards": [
+      {
+        "text": "夕方になると、予約アプリの Pod の CPU が目標をこえる。ノードには、まだたっぷり空きがある。Pod を自動で増やし、夜は2つに戻したい。",
+        "bin": 0,
+        "why": "CPU を見て Pod の数を変えるのが HPA です。置く場所は足りているので、ノードは増やさなくて済みます。"
+      },
+      {
+        "text": "Pod の目標の数は自動で12まで上がるのに、4つが「どのノードにも CPU の空きがない」と言って `Pending` で待っている。",
+        "bin": 1,
+        "why": "Pod は頼めていて、置き場所だけが足りません。ノードを足すしくみの出番です。"
+      },
+      {
+        "text": "注文書の PDF を作るアプリ。キューに用件が入ったときだけ動かし、空のときは Pod を0にしたい。2個目より先も、たまった件数で増やしたい。",
+        "bin": 2,
+        "why": "外のキューの長さを数えて、0からのばせるのが KEDA です。"
+      },
+      {
+        "text": "配送会社の窓口が遅い日は、予約の画面まで固まる。Pod を増やしても、全部が返事を待つだけだった。",
+        "bin": 3,
+        "why": "数の問題ではなく、相手の遅さに引きずられています。待つ時間に上限を付けるか、キューをはさみます。"
+      },
+      {
+        "text": "年明け、Pod は減ったのに、ほとんど空のノードが6台も動いたままで、機械の代金が下がらない。",
+        "bin": 1,
+        "why": "すいたノードの Pod をまとめ、要らなくなったノードを減らすのも、このしくみの仕事です。"
+      },
+      {
+        "text": "ポイントのチームが表の列の名前を変えたら、同じ表を直接読んでいた予約アプリが壊れた。",
+        "bin": 3,
+        "why": "中身を直接見ていたので、変更が伝わりました。決まった窓口を通す形にすれば、中を変えても壊れません。"
+      },
+      {
+        "text": "商品の写真を縮めるアプリは、メモリの使い方が混み具合とよく合っている。目標をメモリの60%にして、3つから8つのあいだで動かしたい。",
+        "bin": 0,
+        "why": "メモリの使い方も、HPA の目標にできます。0にする必要も、外のできごとを数える必要もありません。"
+      },
+      {
+        "text": "毎晩0時から翌朝まで、メッセージが1件も来ない受信アプリがある。来たらすぐ1つ起こし、来なければ1つも動かしたくない。",
+        "bin": 2,
+        "why": "0と1のあいだを、できごとで行き来させます。CPU を見るやり方では、0から起こせません。"
+      }
+    ]
+  }
+}

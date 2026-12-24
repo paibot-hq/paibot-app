@@ -1,0 +1,378 @@
+{
+  "hook": {
+    "title": "便利なツールを1つ入れたら、サーバーの中が丸見えになった",
+    "lead": [
+      "ネットで見つけた監視ツールを、配られていた YAML のまま `apply` しました。20行に満たない短いファイルで、エラーも出ません。",
+      "ところが、そのコンテナの中からは、ノードのファイルが全部見えていました。コンテナは、周りと区切られた箱のはずです。箱に穴をあけたのは、短いファイルの中のどの行でしょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "箱に穴をあけていた行",
+      "paragraphs": [
+        "問題のツールを `watcher` という Pod で動かし、中から `/host` をのぞいてみました。見えているのは、コンテナの中ではなくノードのファイルです。クラスタに入るための設定も、利用者のパスワードを記録したファイルも読めました。",
+        "穴は `hostPath` です。ノードのフォルダを、コンテナに見せるための書き方で、`path: /` ならいちばん上から全部になります。頼めば、何もとがめられずに通ってしまいました。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  containers:\n  - name: watcher\n    image: busybox:1.37\n    volumeMounts:\n    - name: node\n      mountPath: /host\n  volumes:\n  - name: node\n    hostPath:\n      path: /",
+          "lang": "yaml",
+          "caption": "`watcher` の YAML の、大事な所"
+        },
+        {
+          "code": "$ kubectl exec watcher -- ls /host/etc/kubernetes\nkubelet.conf\nmanifests\npki\n$ kubectl exec watcher -- head -1 /host/etc/shadow\nroot:*:20788:0:99999:7:::",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/watcher.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: watcher\nspec:\n  containers:\n  - name: watcher\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\n    volumeMounts:\n    - name: node\n      mountPath: /host\n  volumes:\n  - name: node\n    hostPath:\n      path: /\nY\nkubectl apply -f /home/student/watcher.yaml >/dev/null; sleep 4",
+            "cluster": "nodes"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`hostPath` の `path: /` を書いた Pod が読めるのは？",
+        "choices": [
+          "そのコンテナのイメージに入っているファイルだけ",
+          "置かれたノードのファイル",
+          "クラスタの全部のノードのファイル"
+        ],
+        "answer": "置かれたノードのファイル",
+        "why": "見えるのは、その Pod が置かれたノードの中です。それだけでも、パスワードや鍵がそろっています。"
+      }
+    },
+    {
+      "heading": "箱の中では、だれとして動いている？",
+      "paragraphs": [
+        "`/etc/shadow` は、ふつうの利用者には読めないファイルです。それが読めたのは、コンテナの中のプログラムが root（何でもできる利用者）だったからです。`id -u` で番号を聞くと、`nginx` は0、つまり root でした。`hello` は1000番です。",
+        "どの利用者で動くかは、何も書かなければイメージの作り手が決めたとおりになります。指定のないイメージなら root です。中が乗っ取られたとき、root だと、できることがぐっと増えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl run a --image=nginx:1.29\npod/a created\n$ kubectl run b --image=registry.example.com/hello:1.0\npod/b created\n$ sleep 3; kubectl exec a -- id -u\n0\n$ kubectl exec b -- id -u\n1000",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod に利用者の指定を何も書かなかった。どの利用者で動く？",
+        "choices": [
+          "いつも root",
+          "いつも1000番",
+          "イメージで決めてある利用者。なければ root"
+        ],
+        "answer": "イメージで決めてある利用者。なければ root",
+        "why": "同じ書き方の Pod でも、イメージによって変わります。`exec` で `id -u` を打てば確かめられます。"
+      }
+    },
+    {
+      "heading": "YAML で力をしぼる、securityContext",
+      "paragraphs": [
+        "イメージまかせにせず、こちらから条件を付けられます。`securityContext` という欄に `runAsNonRoot: true` と書くと、「root なら動かさない」という約束になります。`nginx:1.29` に付けたら、コンテナは始まらず `CreateContainerConfigError` で止まりました。",
+        "止まったのは、約束が働いた証拠です。`runAsNonRoot` は利用者を切り替えてはくれないので、root でなくても動くイメージを選び直します。ほかに、中のファイルを書きかえられなくする、余分な力を取り上げる、といった欄もあります。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  securityContext:\n    runAsNonRoot: true\n  containers:\n  - name: site\n    image: nginx:1.29",
+          "lang": "yaml"
+        },
+        {
+          "code": "$ kubectl apply -f site.yaml\npod/site created\n$ sleep 4; kubectl get pod site\nNAME   READY   STATUS                       RESTARTS   AGE\nsite   0/1     CreateContainerConfigError   0          4s\n$ kubectl describe pod site | grep -o 'container has.*as root'\ncontainer has runAsNonRoot and image will run as root",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/site.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: site\nspec:\n  securityContext:\n    runAsNonRoot: true\n  containers:\n  - name: site\n    image: nginx:1.29\nY\n"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "root で動くイメージに `runAsNonRoot: true` を付けると？",
+        "choices": [
+          "一般の利用者に切り替わって動く",
+          "警告が出るが、root のまま動く",
+          "コンテナが始まらない"
+        ],
+        "answer": "コンテナが始まらない",
+        "why": "確かめて止めるだけの欄です。利用者を変えるのは、別の欄の `runAsUser` です。"
+      }
+    },
+    {
+      "heading": "書き忘れても、入口で断る",
+      "paragraphs": [
+        "全員が毎回、正しい YAML を書けるとはかぎりません。そこで、名前空間のほうに決まりを付けます。`pod-security.kubernetes.io/enforce=baseline` というラベルを1つ付けると、あぶない頼みは、受け付けるときに断られるようになります。",
+        "`baseline` は、`hostPath` や `privileged: true` のように、箱の壁を破る書き方を断る段階です。ふつうの Pod はそのまま通ります。この端末で、同じファイルが通る前と後を比べてください。"
+      ],
+      "demo": {
+        "id": "security/safe-pods:gate",
+        "spec": "名前空間に baseline のラベルを付け、privileged の Pod は断られ、ふつうの Pod は通るのを見る端末。"
+      },
+      "quick": {
+        "q": "名前空間に `baseline` の決まりを付けた。どちらの Pod が断られる？",
+        "choices": [
+          "root で動く、ふつうの `nginx`",
+          "`hostPath` でノードのフォルダを見る Pod",
+          "両方"
+        ],
+        "answer": "`hostPath` でノードのフォルダを見る Pod",
+        "why": "`baseline` が断るのは、はっきりあぶないものだけです。root で動くことまで断るのは、もう1つ上の `restricted` です。",
+        "check": {
+          "kind": "out",
+          "setup": "kubectl create ns t >/dev/null; kubectl label ns t pod-security.kubernetes.io/enforce=baseline >/dev/null; cat > /home/student/watcher.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: watcher\nspec:\n  containers:\n  - name: watcher\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\n    volumeMounts:\n    - name: node\n      mountPath: /host\n  volumes:\n  - name: node\n    hostPath:\n      path: /\nY\n",
+          "lines": [
+            "kubectl run web --image=nginx:1.29 -n t",
+            "kubectl apply -f watcher.yaml -n t"
+          ],
+          "run": "echo $(kubectl get pods -n t -o name)",
+          "values": [
+            "pod/watcher",
+            "pod/web",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "heading": "箱の中身は信用できるか",
+      "paragraphs": [
+        "箱の壁が丈夫でも、中身のイメージに穴があれば、そこから入られます。1つめの手当ては検査（スキャン）です。イメージに入っている部品を、見つかっている弱点の一覧と照らし合わせます。きのう合格したイメージでも、弱点はあとから見つかるので、くり返し調べます。",
+        "2つめは署名です。作った人がイメージに電子の判を押し、動かす前にその判を確かめます。途中ですり替えられていれば、判が合いません。検査は「弱点がないか」、署名は「だれが作り、そのままか」を見ていて、代わりにはなりません。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "自分の会社が作ったものと1文字も違わないイメージだと、動かす前に確かめたい。使うのは？",
+        "choices": [
+          "イメージの検査",
+          "イメージの署名",
+          "`runAsNonRoot`"
+        ],
+        "answer": "イメージの署名",
+        "why": "検査に合格しても、だれが作ったかは分かりません。作り手と、変わっていないことを示すのが署名です。"
+      }
+    },
+    {
+      "heading": "守る場所は、4つ重なっている",
+      "paragraphs": [
+        "ここまでに、アプリの部品、箱、クラスタの入口と、違う場所で守ってきました。これを外側から、クラウド（Cloud）・クラスタ（Cluster）・コンテナ（Container）・コード（Code）と並べたものを、頭文字から 4C と呼びます。",
+        "内側は、外側に包まれています。アプリをどれだけ丁寧に書いても、サーバーの管理画面が開いていれば守れません。逆も同じで、外側を固めても、アプリの穴はふさがりません。この仕分けで、困りごとがどの層の話かを考えてみてください。"
+      ],
+      "demo": {
+        "id": "security/safe-pods:layers",
+        "spec": "5つの困りごとを、クラウド・クラスタ・コンテナ・コードのどの層の話かで分ける仕分け。"
+      },
+      "quick": {
+        "q": "4C を外側から並べた順は？",
+        "choices": [
+          "コード → コンテナ → クラスタ → クラウド",
+          "クラウド → クラスタ → コンテナ → コード",
+          "クラスタ → クラウド → コード → コンテナ"
+        ],
+        "answer": "クラウド → クラスタ → コンテナ → コード",
+        "why": "いちばん外がサーバーや設備、いちばん内が自分で書いたプログラムです。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "securityContext の主な欄",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「余分な力を取り上げる」欄を、正確に並べると次のようになります。Pod の `spec` に書けば中のコンテナ全部に、コンテナの下に書けばその1つに効きます。両方に同じ欄があれば、コンテナの側が勝ちます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "欄",
+              "働き"
+            ],
+            [
+              "`runAsNonRoot: true`",
+              "root なら始めない"
+            ],
+            [
+              "`runAsUser: 1000`",
+              "動かす利用者の番号を決める"
+            ],
+            [
+              "`allowPrivilegeEscalation: false`",
+              "途中で、親より強い力を持たせない"
+            ],
+            [
+              "`capabilities.drop: [\"ALL\"]`",
+              "root の力を小分けにしたものを、全部取り上げる"
+            ],
+            [
+              "`readOnlyRootFilesystem: true`",
+              "コンテナのファイルを書きかえさせない"
+            ],
+            [
+              "`seccompProfile`",
+              "OS に頼める操作の種類をしぼる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "上の2つと `seccompProfile` は、Pod とコンテナのどちらにも書けます。残りの3つは、コンテナの側だけの欄です。",
+        "取り違えやすい点：`privileged: true` は「少し強くする」欄ではありません。ノードの root とほとんど同じことができ、ほかの制限の多くも効かなくなります。"
+      ]
+    },
+    {
+      "heading": "3つの段階と、3つの働かせ方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `baseline` は、正確には Pod Security Standards（Pod のセキュリティー標準）の真ん中の段階です。下へ行くほどきびしくなり、下の段階は、上の段階が断るものも全部断ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "段階",
+              "断るもの"
+            ],
+            [
+              "`privileged`",
+              "何も断らない"
+            ],
+            [
+              "`baseline`",
+              "`privileged`、`hostPath`、ノードのネットワークを使う `hostNetwork` など"
+            ],
+            [
+              "`restricted`",
+              "さらに、root で動くもの、力を取り上げていないものなど"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "ラベルの終わり",
+              "違反したとき"
+            ],
+            [
+              "`enforce`",
+              "Pod を断る"
+            ],
+            [
+              "`warn`",
+              "通すが、頼んだ人に警告を出す"
+            ],
+            [
+              "`audit`",
+              "通すが、監査の記録に残す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "この決まりを見張るのは、API サーバーに組み込まれた Pod Security Admission です。いきなり `enforce` にすると、動いていたアプリの作り直しが止まることがあるので、`warn` でようすを見てからきびしくします。すでに動いている Pod は、ラベルを付けても止められません。",
+        "取り違えやすい点：`enforce` が断るのは Pod だけです。Deployment は作れてしまい、Pod がいつまでも現れません。断られた理由は、`kubectl describe replicaset` の `Events` に出ます。"
+      ]
+    },
+    {
+      "heading": "restricted を通る形",
+      "fold": null,
+      "paragraphs": [
+        "さっきの表の「さらに断るもの」は、正確には YAML に書いていないことを理由に断られます。Linux のコンテナなら、次の4つを全部書いておく必要があります。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n  - name: album\n    image: registry.example.com/hello:1.0\n    securityContext:\n      allowPrivilegeEscalation: false\n      capabilities:\n        drop: [\"ALL\"]",
+          "lang": "yaml",
+          "caption": "`restricted` の名前空間でも受け付けられる"
+        }
+      ],
+      "after": [
+        "`readOnlyRootFilesystem` は、よい習慣ですが、`restricted` の条件には入っていません。",
+        "取り違えやすい点：受け付けられることと、動くことは別です。root を前提に作られたイメージは、この YAML で受け付けられても、始めるときに止まります。"
+      ]
+    },
+    {
+      "heading": "イメージを、作る所から動かす所まで守る",
+      "fold": null,
+      "paragraphs": [
+        "さっきの検査と署名は、正確には、作ってから動かすまでの道すじ（サプライチェーン）を守る手当ての一部です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "いつ",
+              "すること"
+            ],
+            [
+              "作るとき",
+              "土台を小さくする。root でない利用者を決めておく"
+            ],
+            [
+              "置くとき",
+              "検査する。署名を付ける。置き場所に入れる人をしぼる"
+            ],
+            [
+              "動かすとき",
+              "署名を確かめる。Pod の書き方の決まりで断る"
+            ],
+            [
+              "動いている間",
+              "新しい弱点で検査し直し、直したイメージに替える"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`nginx:1.29` のようなタグは、あとから別の中身に付け替えられます。中身まで決めたいときは、`@sha256:` で始まるダイジェストで指定します。",
+        "Kubernetes は、初めの設定ではイメージの署名を確かめません。受付のときに署名を調べるしくみを、クラスタに足して使います。",
+        "発展：イメージに何の部品が入っているかの一覧を、SBOM（ソフトウェア部品表）といいます。新しい弱点が見つかったとき、どのイメージが当てはまるかをすぐに探せます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "断られた文から、足りない1行を見つける",
+      "prompt": "`restricted` の名前空間に `album.yaml` を `apply` したら断られた。何を足せばよいか。",
+      "steps": [
+        "`violates PodSecurity \"restricted:latest\"` は、`restricted` の決まりに合わないという意味です。",
+        "そのあとに、合わない所が1つだけ挙がっています。`must set` の後ろが、書くべき内容です。",
+        "コンテナの `securityContext` に `capabilities` の `drop: [\"ALL\"]` を足せば、受け付けられます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl apply -f album.yaml 2>&1 | fold -s -w 60\nError from server (Forbidden): error when creating\n\"album.yaml\": pods \"album\" is forbidden: violates\nPodSecurity \"restricted:latest\": unrestricted capabilities\n(container \"album\" must set\nsecurityContext.capabilities.drop=[\"ALL\"])",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/album.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: album\nspec:\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n  - name: album\n    image: registry.example.com/hello:1.0\n    securityContext:\n      allowPrivilegeEscalation: false\nY\nkubectl label ns default pod-security.kubernetes.io/enforce=restricted >/dev/null",
+            "ignore": [
+              " +$"
+            ]
+          }
+        }
+      ],
+      "answer": "コンテナに `capabilities.drop: [\"ALL\"]` を足す"
+    },
+    {
+      "title": "書きかえられない箱にする",
+      "prompt": "絵はがきのアプリ `card` が乗っ取られても、中に悪いプログラムを置かれないようにしたい。どの欄を使うか。",
+      "steps": [
+        "ファイルを増やされたり、書きかえられたりしなければよいので、`readOnlyRootFilesystem: true` を使います。",
+        "コンテナの側だけの欄なので、`containers` の下の `securityContext` に書きます。",
+        "中からファイルを作ろうとすると、`Read-only file system` と断られます。アプリが一時ファイルを書くなら、その場所にだけ emptyDir をつなぎます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec card -- touch /tmp/evil\ntouch: /tmp/evil: Read-only file system\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/card.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: card\nspec:\n  containers:\n  - name: card\n    image: registry.example.com/hello:1.0\n    securityContext:\n      readOnlyRootFilesystem: true\nY\nkubectl apply -f /home/student/card.yaml >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "answer": "`readOnlyRootFilesystem: true`"
+    }
+  ],
+  "summary": [
+    "コンテナの壁は、YAML の書き方で穴があく。`hostPath` と `privileged`、root での動作にまず気をつける。",
+    "1つずつの守りは `securityContext`、名前空間ぐるみの守りは Pod Security Standards のラベルで付ける。",
+    "イメージは検査で弱点を、署名で作り手を確かめる。守る場所は、クラウド・クラスタ・コンテナ・コードと重なっている。"
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "demos": {
+    "first": {
+      "title": "つるの湯の案内ページ",
+      "cluster": true,
+      "intro": "`Dockerfile` と `index.html` のあるフォルダーにいます。",
+      "cwd": "/home/student/yu",
+      "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/yu; cd /home/student/yu\necho '<h1>open 15:00-23:00</h1>' > index.html\nprintf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\n\nchown -R student: /home/student",
+      "tasks": [
+        {
+          "ask": "`cat Dockerfile` で、手順書を読みましょう。",
+          "hint": "`cat` はファイルの中身を見せるコマンドです。",
+          "answer": "cat Dockerfile",
+          "check": {
+            "ran": "^(cat|less|head|more|bat|vi|vim|nano)\\s+.*Dockerfile"
+          },
+          "done": "`nginx` をもとに、ページを1枚写すだけの手順です。"
+        },
+        {
+          "ask": "このフォルダーの材料で、`yu` という名前のイメージを作りましょう。最後の点を忘れずに。",
+          "hint": "`docker build -t yu .` です。",
+          "answer": "docker build -t yu .",
+          "check": {
+            "state": "docker image inspect yu"
+          },
+          "done": "`[1/2]` が `FROM`、`[2/2]` が `COPY` の行です。"
+        },
+        {
+          "ask": "できたイメージからコンテナを動かします。名前は `yu`、パソコンの8080番を、コンテナの80番につなぎましょう。",
+          "hint": "`docker run -d --name yu -p 8080:80 yu` です。",
+          "answer": "docker run -d --name yu -p 8080:80 yu",
+          "check": {
+            "state": "curl -s localhost:8080 | grep -q 15:00"
+          },
+          "done": "`curl localhost:8080` と打つと、自分の案内ページが返ってきます。"
+        }
+      ]
+    },
+    "order": {
+      "title": "薬湯の掲示板を、待たずに直す",
+      "cluster": true,
+      "intro": "`today.json` に今日の薬湯が書いてあり、`show.sh` がそれを表示します。",
+      "cwd": "/home/student/board",
+      "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/board; cd /home/student/board\necho '{\"bath\":\"yuzu\"}' > today.json\necho 'jq -r .bath today.json' > show.sh\nprintf 'FROM alpine:3.22\\nWORKDIR /app\\nCOPY . .\\nRUN apk add --no-cache jq\\nCMD [\"sh\", \"show.sh\"]\\n' > Dockerfile\nchown -R student: /home/student\ncd /home/student/board; docker build -q -t board . >/dev/null 2>&1; echo '{\"bath\":\"mint\"}' > today.json; chown student: today.json",
+      "tasks": [
+        {
+          "ask": "きのうのイメージは作ってあります。`today.json` は、今日の分に変えておきました。`docker build -t board .` で作り直し、`RUN apk add` の行を見ましょう。",
+          "hint": "そのまま `docker build -t board .` と打ちます。",
+          "answer": "docker build -t board .",
+          "check": {
+            "state": "docker run --rm board | grep -q mint"
+          },
+          "done": "変えたのは薬湯の名前だけなのに、`RUN apk add` には `CACHED` が付いていません。道具まで入れ直しています。"
+        },
+        {
+          "ask": "`Dockerfile` の `COPY . .` の行を、`RUN apk add` の行の下へ移し、もう一度ビルドしましょう。",
+          "hint": "`vi Dockerfile` で開き、`COPY` の行で `dd`（切り取り）、続けて `p`（下に貼る）。`:wq` で保存したら、`docker build -t board .` です。",
+          "answer": [
+            "sed -i '3{h;d};4{G}' Dockerfile",
+            "docker build -t board ."
+          ],
+          "check": {
+            "state": "docker history board | grep -n -e COPY -e 'apk add' | head -1 | grep -q COPY && docker run --rm board | grep -q mint"
+          },
+          "done": "並びが変わったので、今回だけは入れ直しです。効き目は次に出ます。"
+        },
+        {
+          "ask": "明日の薬湯は `hinoki` です。`echo '{\"bath\":\"hinoki\"}' > today.json` で書きかえて、ビルドしましょう。",
+          "hint": "書きかえたら、もう一度 `docker build -t board .` です。",
+          "answer": [
+            "echo '{\"bath\":\"hinoki\"}' > today.json",
+            "docker build -t board ."
+          ],
+          "check": {
+            "state": "docker run --rm board | grep -q hinoki"
+          },
+          "done": "今度は `RUN apk add` に `CACHED` が付きました。やり直したのは、いちばん下の `COPY` だけです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "バスの時刻のイメージを、人に渡せる形にする",
+    "cluster": true,
+    "intro": "次のバスの時刻を返すプログラムと、急いで書いた `Dockerfile` があります。`.env` は、手元だけで使う秘密の値のファイルです。",
+    "cwd": "/home/student/bus",
+    "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/bus; cd /home/student/bus\ncat > main.go <<'M'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"next bus 10:15\")\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}\nM\nprintf 'module bus\\n\\ngo 1.26\\n' > go.mod\nprintf 'FROM golang:1.26-alpine\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\nCMD [\"/out/app\"]\\n' > Dockerfile\necho 'TOKEN=not-a-real-one' > .env\nchown -R student: /home/student",
+    "tasks": [
+      {
+        "ask": "まず、このままの手順書で `bus:1` というイメージを作ってください。",
+        "hint": "名前は `-t` のあとに書きます。材料の場所の点も要ります。",
+        "answer": "docker build -t bus:1 .",
+        "check": {
+          "state": "docker image inspect bus:1"
+        },
+        "done": "できましたが、見直したい所が3つあります。"
+      },
+      {
+        "ask": "1つ目。`bus:1` の `/src` に何が入っているかを、`ls -A` で見てください。`-A` は、点で始まる名前も出す指定です。",
+        "hint": "`docker run --rm イメージ コマンド` で、`CMD` の代わりのコマンドを動かせます。",
+        "answer": "docker run --rm bus:1 ls -A /src",
+        "check": {
+          "ran": "^docker\\s+(container\\s+)?(run|exec)\\s+.*\\bls\\b"
+        },
+        "done": "秘密の `.env` まで入っていました。イメージを受け取った人は、だれでも読めます。"
+      },
+      {
+        "ask": "`.env` を材料から外す `.dockerignore` を作り、`bus:2` としてビルドしてください。",
+        "hint": "`echo .env > .dockerignore` で、外す名前を1行書いたファイルができます。",
+        "answer": [
+          "echo .env > .dockerignore",
+          "docker build -t bus:2 ."
+        ],
+        "check": {
+          "state": "docker run --rm bus:2 ls -A /src | grep -q main.go && ! docker run --rm bus:2 ls /src/.env"
+        },
+        "done": "`.dockerignore` に書いたものは、`COPY . .` からも見えなくなります。"
+      },
+      {
+        "ask": "2つ目は大きさです。段を2つに分け、下の段は `alpine:3.22` から始めて、完成品の `/out/app` だけを `/usr/local/bin/app` に受け取り、`CMD [\"app\"]` で始める形にしてください。`bus:3` としてビルドします。",
+        "hint": "`vi Dockerfile` で、1行目の終わりに ` AS build` を足します。`CMD` の行を消し、`FROM alpine:3.22`、`COPY --from=build /out/app /usr/local/bin/app`、`CMD [\"app\"]` の3行を続けます。",
+        "answer": [
+          "sed -i -e '1s/$/ AS build/' -e '/^CMD/d' Dockerfile",
+          "printf 'FROM alpine:3.22\\nCOPY --from=build /out/app /usr/local/bin/app\\nCMD [\"app\"]\\n' >> Dockerfile",
+          "docker build -t bus:3 ."
+        ],
+        "check": {
+          "state": "docker run --rm bus:3 ls /usr/local/bin/app /etc/alpine-release && ! docker run --rm bus:3 ls /usr/local/bin/go && ! docker run --rm bus:3 ls /src/main.go"
+        },
+        "done": "`docker image ls` で見比べると、369MB が約21MB になっています。Go の道具も、元のプログラムも入っていません。"
+      },
+      {
+        "ask": "3つ目は利用者です。下の段で `adduser -D app` を動かして利用者 `app` を作り、`app` として始まるようにしてください。`bus:4` としてビルドします。",
+        "hint": "下の段の `FROM` のあとに `RUN adduser -D app`、`CMD` の前に `USER app` です。",
+        "answer": [
+          "sed -i -e '/^FROM alpine/a RUN adduser -D app' -e 's/^CMD/USER app\\nCMD/' Dockerfile",
+          "docker build -t bus:4 ."
+        ],
+        "check": {
+          "state": "[ \"$(docker run --rm bus:4 id -un)\" = app ] && ! docker run --rm bus:4 ls /usr/local/bin/go"
+        },
+        "done": "管理者の力なしで動くようになりました。"
+      },
+      {
+        "ask": "`bus:4` を裏で動かし、パソコンの8080番で時刻が返ってくるようにしてください。コンテナの名前は `bus`、プログラムは8080番で待っています。",
+        "hint": "`-p` の左右は、どちらも8080です。",
+        "answer": "docker run -d --name bus -p 8080:8080 bus:4",
+        "check": {
+          "state": "docker ps --format '{{.Names}} {{.Image}}' | grep -q '^bus bus:4' && curl -s localhost:8080 | grep -q 'next bus'"
+        },
+        "done": "`curl localhost:8080` で `next bus 10:15` が返ります。小さく、秘密もなく、管理者でもない。これなら人に渡せます。"
+      }
+    ]
+  }
+}

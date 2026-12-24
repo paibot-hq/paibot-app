@@ -1,0 +1,29 @@
+# 練習用クラスタで見つかった、本物との違い（未対応）
+
+- `kubectl get pods -l 'app in (a,web)'`・`-l 'env notin (dev)'`・`-l 'env in (dev,prod),app=a'`（`label`・`delete` などの `-l` も。kubectl.ts の selectorOf）: 本物は合う Pod を出す。練習用は、かならず `No resources found` になる（黙って違う結果。basics/labels で必要）
+- 同じ Pod のマニフェストを2回 `kubectl apply -f`: 本物は `pod/note unchanged`、イメージやラベルだけを直したなら `configured`。練習用は、いつも `The Pod "note" is invalid: spec: Forbidden: pod updates may not change fields…`（`kubectl diff` も同じ。Deployment は正しい。basics/manifests で必要）
+- `kubectl label pod a "memo=hello world"`、マニフェストの `labels: {app: 1}` と `containerPort: "80"`: 本物はどれも断る（値の文字の決まり、`cannot unmarshal number/string…`）。練習用は受け付ける
+- `kubectl get --raw /apis/apps/v1`・`--raw /api/v1/namespaces/default/pods`: 本物は一覧の JSON。練習用は NotFound
+- `kubectl set selector service web app=web-green`（delivery/release-strategies で使いたかった）: 本物は `service/web selector updated`。練習用は「set image、set env、set resources が使えます」と断る。授業は `kubectl patch` と `apply` で書いた
+- `kubectl diff -f a.yaml`（いまのクラスタとイメージが違うとき）: 本物はコントローラーが付ける `deployment.kubernetes.io/revision` は変わらず、`generation` の行が変わる。練習用は注釈の `revision` が増えて見え、`generation` は出ない。授業（delivery/gitops）は数の違いだけにした
+- `kubectl replace --force -f claim.yaml`（結び付く前の PVC の大きさを変えたファイル）: 本物は消してから作り直すので通るはず。練習用は「spec is immutable after creation」と断り、もとの PVC が残る。`kubectl replace --force -f lost.yaml`（Pod の volumes を変えたファイル）も同じく「pod updates may not change fields…」と断る（storage/volumes を書いていて）
+- Deployment の `template.metadata.annotations`（`apply -f` で作ったとき）: 本物は Pod に写る。練習用は Pod の `annotations` が空のまま（`kubectl get pods -o yaml | grep annotations` が無い）。だから `practice.example.com/cpu` をひな形に書いても効かない。授業（cloud-native/observability）は `hog` の `CPU` を使った
+- docker: `docker run --rm -u 1000 alpine:3.22 id` / 本物: `uid=1000 gid=0(root) groups=0(root)` / 練習用: `uid=0(root) gid=0(root) euid=1000 …`
+- docker: `docker run --rm nginx:1.29 nginx -v` / 本物: `nginx version: nginx/1.29.x` / 練習用: `nginx/1.24.0 (Ubuntu)`
+- docker: 手元に `nginx:1.29` があるとき、それをもとにしたイメージを `docker pull` / 本物: 持っている層は `Already exists` / 練習用: 全部 `Pull complete`
+- docker: タグを貼りかえたあと、`docker pull registry.example.com/a@sha256:<前のダイジェスト>` / 本物: 前のイメージが届く / 練習用: ダイジェストを見ずに、いまのタグ（latest）で探す
+- docker: `docker exec <alpine> ps` / 本物: busybox の形（`PID USER TIME COMMAND`） / 練習用: Ubuntu の `ps` の形
+- docker: `sudo kill 番号`（-9 なし）で、合図を受け取る用意のない PID 1（`sleep`）を外から止める / 本物: 無視されて動きつづける / 練習用: 終わる
+- docker: `docker run -m 64m`・`--cpus`・`--memory` / 本物: cgroup の上限が付く / 練習用: 使えないと断る（あると runtime の授業で使える）
+- kubectl: `kubectl run a --image=nginx@sha256:<docker pull で出たダイジェスト>` / 本物: 動く / 練習用: `ImagePullBackOff`
+- kubectl: 1つの Pod に `nginx` と `httpd` のコンテナ（どちらも80番） / 本物: あとから始まったほうが `Address already in use` で落ちる / 練習用: 両方 `Running`
+- kubectl: `USER app`（名前）のイメージを `runAsNonRoot: true` で動かす / 本物: `CreateContainerConfigError`（番号でないと確かめられない） / 練習用: `Running`
+- `kubectl get pod big -o jsonpath='{.status.qosClass}'`（`Pending` の Pod）: 本物は作った時点で `Burstable` などが入る / 練習用は空（`<none>`）。`describe` には出る（scheduling/resources）
+- `kubectl set env deployment/w --list`（ConfigMap・Secret から渡した値）: 本物は `# PHONE from configmap guide-config, key PHONE` の形 / 練習用は `# PHONE from a source`（workloads/config）
+- `kubectl replace --force -f pod.yaml`（Pod の requests を変えたとき）: 本物は消して作り直す / 練習用は `spec: Forbidden: pod updates may not change fields…` で断る（scheduling/resources）
+- `cpu: 0.5` を apply して `-o jsonpath` で見る: 本物は `500m` に直って入る / 練習用は `0.5` のまま（scheduling/resources）
+- `kubectl describe node node01`: kubeadm の本物では CoreDNS が cpu 100m・memory 70Mi、calico-node が cpu 250m を予約している / 練習用はどちらも 0（scheduling/resources。問題では「ほかに予約はない」と書いて避けた）
+- `kubectl run d --image=nginx:1.29 --overrides='{"spec":{"nodeSelector":{"disk":"ssd"}}}'`: 本物は `spec` に重なる / 練習用は黙って無視し、`nodeSelector` のない Pod ができる（断りも出ない。first-aid/pod-states）
+- `command` に複数行の文字列（YAML の `|`）がある Deployment の `kubectl edit`: 本物は `|` の形で開き、保存できる / 練習用は改行入りの `'…'` で開き、何かを直して保存すると `yaml: … found unexpected end of stream` で断る（first-aid/debugging。1行の命令にして避けた）
+- `kubectl set serviceaccount deployment/board board`: 本物は `serviceaccount updated` / 練習用は「set image、set env、set resources が使えます」と断る（security/access。`edit`・`patch`・`apply` で書いた）
+- `kubectl debug -it pool --image=busybox:1.37 --target=pool -- ps`（pool は nginx）: 本物は PID 1 が `nginx: master process …`、ほかに `nginx: worker process` / 練習用は `/docker-entrypoint.sh nginx -g daemon off;` の1行だけ（first-aid/debugging）

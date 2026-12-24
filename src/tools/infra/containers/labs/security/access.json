@@ -1,0 +1,138 @@
+{
+  "demos": {
+    "grant": {
+      "title": "見るだけの許しを渡す",
+      "cluster": true,
+      "intro": "名前空間 `lobby` に、ServiceAccount の `board` と、動いている Pod が2つあります。",
+      "setup": "kubectl create ns lobby >/dev/null; kubectl create sa board -n lobby >/dev/null; kubectl create deployment screen --image=nginx:1.29 --replicas=2 -n lobby >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "まず `board` になりきって、`lobby` の Pod の一覧を頼み、断られるのを見ましょう。",
+          "hint": "`kubectl get pods -n lobby` に、`--as=system:serviceaccount:lobby:board` を付けます。",
+          "answer": "kubectl get pods -n lobby --as=system:serviceaccount:lobby:board",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\bpo(ds?)?\\b)(?=.*--as[= ][\\'\"]?system:serviceaccount:lobby:board\\b)",
+            "fails": true
+          },
+          "done": "`Forbidden`。`board` には、まだ何も許していません。"
+        },
+        {
+          "ask": "`lobby` に、Pod の `get`・`list`・`watch` を許す Role を、`pod-reader` という名前で作りましょう。",
+          "hint": "`kubectl create role 名前 --verb=… --resource=… -n lobby` です。動詞は `,` でつなぎます。",
+          "answer": "kubectl create role pod-reader --verb=get,list,watch --resource=pods -n lobby",
+          "check": {
+            "state": "r=$(kubectl get role pod-reader -n lobby -o jsonpath='{.rules[*].resources[*]}|{.rules[*].verbs[*]}'); case \"$r\" in pods\\|*) for v in get list watch; do echo \"$r\" | grep -qw $v || exit 1; done; ! echo \"$r\" | grep -qE 'delete|create|\\*';; *) exit 1;; esac"
+          },
+          "done": "紙ができました。まだ、だれにも渡していません。"
+        },
+        {
+          "ask": "その Role を `board` に渡しましょう。結びつけの名前は `board-reads` にします。",
+          "hint": "`kubectl create rolebinding 名前 --role=… --serviceaccount=lobby:board -n lobby` です。",
+          "answer": "kubectl create rolebinding board-reads --role=pod-reader --serviceaccount=lobby:board -n lobby",
+          "check": {
+            "state": "kubectl auth can-i list pods -n lobby --as=system:serviceaccount:lobby:board"
+          },
+          "done": "はじめの命令をもう一度打ってみてください。今度は Pod が2つ並びます。"
+        }
+      ]
+    },
+    "identity": {
+      "title": "アプリに名乗らせる",
+      "cluster": true,
+      "intro": "画面用のアプリの `screen.yaml` がホームにあり、もう `apply` してあります。",
+      "setup": "kubectl create ns lobby >/dev/null; kubectl create sa board -n lobby >/dev/null; kubectl create role pod-reader --verb=get,list,watch --resource=pods -n lobby >/dev/null; kubectl create rolebinding board-reads --role=pod-reader --serviceaccount=lobby:board -n lobby >/dev/null; cat > /home/student/screen.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: screen\n  namespace: lobby\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: screen\n  template:\n    metadata:\n      labels:\n        app: screen\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:1.0\nY\nchown student: /home/student/screen.yaml; kubectl apply -f /home/student/screen.yaml >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "いまの Pod がどの身分で動いているかを、`describe` で確かめましょう。",
+          "hint": "`kubectl describe pod -n lobby` を打ち、上のほうの `Service Account:` の行を見ます。`| grep Service` を付けると、その行だけになります。",
+          "answer": "kubectl describe pod -n lobby | grep Service",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\b(describe|get)\\b)(?=.*\\b(po|pods?|all)\\b)(?=.*(-n\\s*=?|--namespace[= ])lobby)"
+          },
+          "done": "`default` になっています。許しを渡した `board` ではありません。"
+        },
+        {
+          "ask": "`screen.yaml` の Pod のひな形に `serviceAccountName: board` を足し、`apply` しましょう。",
+          "hint": "`vi screen.yaml` で開き、`containers:` の上の行に、同じ深さ（空白6つ）で書きます。`vi` では、`O` で上に1行入れて書きはじめ、`Esc` のあとの `:wq` で保存します。",
+          "answer": [
+            "sed -i 's/^      containers:/      serviceAccountName: board\\n      containers:/' screen.yaml",
+            "kubectl apply -f screen.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get deployment screen -n lobby -o jsonpath='{.spec.template.spec.serviceAccountName}')\" = board ]"
+          },
+          "done": "Pod が作り直され、`board` を名乗るようになりました。もう一度 `describe` で確かめられます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "荷物追跡チームの鍵を配り直す",
+    "cluster": true,
+    "intro": "名前空間 `parcel` で、荷物追跡のアプリ `tracker` と、古い Pod を片づけるアプリ `sweeper` が動いています。前の担当者が付けた許しに、足りない所と多すぎる所があります。",
+    "setup": "kubectl create ns parcel >/dev/null; for s in tracker sweeper; do kubectl create sa $s -n parcel >/dev/null; kubectl create deployment $s --image=registry.example.com/hello:1.0 -n parcel >/dev/null; done\nkubectl create role pod-reader --verb=get,list --resource=pods -n parcel >/dev/null\nkubectl create rolebinding tracker-reads --role=pod-reader --serviceaccount=parcel:traker -n parcel >/dev/null\nkubectl create clusterrolebinding sweeper-admin --clusterrole=cluster-admin --serviceaccount=parcel:sweeper >/dev/null; sleep 4",
+    "tasks": [
+      {
+        "ask": "チームに `mika` が加わりました。`parcel` の中だけを見られるように、はじめからある ClusterRole の `view` を渡してください。結びつけの名前は `mika-view` にします。",
+        "hint": "範囲を `parcel` だけにするのは、どちらの結びつけだったでしょう。人に渡すときは `--user` です。",
+        "answer": "kubectl create rolebinding mika-view --clusterrole=view --user=mika -n parcel",
+        "check": {
+          "state": "kubectl auth can-i list pods -n parcel --as=mika && ! kubectl auth can-i delete pods -n parcel --as=mika && ! kubectl auth can-i list pods -n default --as=mika"
+        },
+        "done": "`parcel` は見えて、ほかの名前空間は見えません。"
+      },
+      {
+        "ask": "`tracker` は Pod の一覧を見て動くアプリです。なりきって、`parcel` の Pod の `list` が許されているかを、`auth can-i` で聞いてください。",
+        "hint": "`kubectl auth can-i 動詞 種類 -n 名前空間 --as=…` です。アプリの正式な名前は `system:serviceaccount:parcel:tracker` です。",
+        "answer": "kubectl auth can-i list pods -n parcel --as=system:serviceaccount:parcel:tracker",
+        "check": {
+          "ran": "^kubectl\\s+(?=.*\\bauth\\s+can-i\\b)(?=.*--as[= ][\\'\"]?system:serviceaccount:parcel:tracker\\b)",
+          "fails": true
+        },
+        "done": "`no` と出ました。RoleBinding `tracker-reads` があるのに、効いていません。"
+      },
+      {
+        "ask": "`tracker-reads` をよく見て、`tracker` が Pod の一覧を見られるように直してください。消すほうは許しません。",
+        "hint": "`kubectl describe rolebinding tracker-reads -n parcel` で、だれに渡しているかを読みます。直すのは、消して作り直しても、`kubectl edit` でもかまいません。",
+        "answer": [
+          "kubectl delete rolebinding tracker-reads -n parcel",
+          "kubectl create rolebinding tracker-reads --role=pod-reader --serviceaccount=parcel:tracker -n parcel"
+        ],
+        "check": {
+          "state": "kubectl auth can-i list pods -n parcel --as=system:serviceaccount:parcel:tracker && ! kubectl auth can-i delete pods -n parcel --as=system:serviceaccount:parcel:tracker && ! kubectl auth can-i list pods -n default --as=system:serviceaccount:parcel:tracker"
+        },
+        "done": "渡す相手が `traker` になっていました。いない相手の名前を書いても、エラーは出ません。"
+      },
+      {
+        "ask": "アプリのほうも `tracker` を名乗っていません。Deployment `tracker` の Pod が、ServiceAccount `tracker` で動くようにしてください。",
+        "hint": "`kubectl edit deployment tracker -n parcel` で開き、`template` の中の `containers:` と同じ深さに `serviceAccountName: tracker` を足します。",
+        "answer": "kubectl patch deployment tracker -n parcel -p '{\"spec\":{\"template\":{\"spec\":{\"serviceAccountName\":\"tracker\"}}}}'",
+        "check": {
+          "state": "[ \"$(kubectl get deployment tracker -n parcel -o jsonpath='{.spec.template.spec.serviceAccountName}')\" = tracker ]"
+        },
+        "done": "これで、渡した許しがアプリに届きました。"
+      },
+      {
+        "ask": "次は `sweeper` です。仕事は「`parcel` の古い Pod を見つけて消す」だけです。Pod の `list` と `delete` だけを許す Role `pod-sweeper` を作り、同じ名前の RoleBinding で `sweeper` に渡してください。",
+        "hint": "`create role` と `create rolebinding` を1行ずつ打ちます。どちらにも `-n parcel` が要ります。",
+        "answer": [
+          "kubectl create role pod-sweeper --verb=list,delete --resource=pods -n parcel",
+          "kubectl create rolebinding pod-sweeper --role=pod-sweeper --serviceaccount=parcel:sweeper -n parcel"
+        ],
+        "check": {
+          "state": "kubectl delete clusterrolebinding sweeper-admin; kubectl auth can-i list pods -n parcel --as=system:serviceaccount:parcel:sweeper && kubectl auth can-i delete pods -n parcel --as=system:serviceaccount:parcel:sweeper && ! kubectl auth can-i create pods -n parcel --as=system:serviceaccount:parcel:sweeper && ! kubectl auth can-i delete deployments -n parcel --as=system:serviceaccount:parcel:sweeper && ! kubectl auth can-i delete pods -n default --as=system:serviceaccount:parcel:sweeper"
+        },
+        "done": "必要な分の紙は渡りました。でも、古い鍵もまだ持ったままです。"
+      },
+      {
+        "ask": "`sweeper` は、クラスタ全体で何でもできる `cluster-admin` にも結ばれています。その結びつけを見つけて、外してください。Pod を片づける仕事は、そのままできるようにします。",
+        "hint": "クラスタ全体に効く結びつけは `kubectl get clusterrolebinding` で並びます。`-o wide` を付けると、だれに渡しているかも見えます。",
+        "answer": "kubectl delete clusterrolebinding sweeper-admin",
+        "check": {
+          "state": "! kubectl auth can-i get secrets -n default --as=system:serviceaccount:parcel:sweeper && ! kubectl auth can-i create pods -n parcel --as=system:serviceaccount:parcel:sweeper && kubectl auth can-i delete pods -n parcel --as=system:serviceaccount:parcel:sweeper && kubectl get clusterrolebinding cluster-admin kubeadm:cluster-admins"
+        },
+        "done": "許しは足し算なので、新しい紙を渡しただけでは強い鍵は消えません。余分な結びつけを外して、はじめて最小になりました。"
+      }
+    ]
+  }
+}

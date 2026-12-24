@@ -1,0 +1,120 @@
+{
+  "demos": {
+    "drift": {
+      "title": "夜中の手直しを見つける",
+      "cluster": true,
+      "intro": "ホームの `yado.yaml` が、みんなで決めた正しい姿です。本番と合っているでしょうか。",
+      "setup": "cat > /home/student/yado.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: yado\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: yado\n  template:\n    metadata:\n      labels:\n        app: yado\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:2.0\nY\nchown student: /home/student/yado.yaml; kubectl apply -f /home/student/yado.yaml >/dev/null; sleep 3; kubectl scale deployment yado --replicas=5 >/dev/null; sleep 3",
+      "tasks": [
+        {
+          "ask": "`yado.yaml` と、いまのクラスタとの違いを表示しましょう。",
+          "hint": "`kubectl diff -f ファイル名` です。",
+          "answer": "kubectl diff -f yado.yaml",
+          "check": {
+            "ran": "^kubectl\\s+diff\\s+.*yado\\.yaml",
+            "fails": true
+          },
+          "done": "`replicas` の行に違いが出ました。違いがあると、このコマンドの終了ステータスは1になります。"
+        },
+        {
+          "ask": "相談の結果、ファイルのほうが正しいと決まりました。クラスタをファイルに合わせましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f yado.yaml",
+          "check": {
+            "state": "[ \"$(kubectl get deployment yado -o jsonpath='{.spec.replicas}')\" = 2 ]"
+          },
+          "done": "2つに戻りました。もう一度 `kubectl diff` を打つと、何も表示されません。これを人の代わりに、休まずくり返すのが見張り役です。"
+        }
+      ]
+    },
+    "who": {
+      "kind": "sort",
+      "title": "外から押しこむ？ 中から取りに来る？",
+      "intro": "届け方の場面です。push 型か pull 型かで分けてください。",
+      "bins": [
+        "push 型",
+        "pull 型"
+      ],
+      "cards": [
+        {
+          "text": "テストが終わると、その自動化の仕組みが、続けて本番のクラスタに `kubectl apply` を打つ。",
+          "bin": 0,
+          "why": "クラスタの外の仕組みが、自分から変更を送りこんでいます。"
+        },
+        {
+          "text": "クラスタの中のコントローラーが、3分ごとに Git を見て、変わっていれば反映する。",
+          "bin": 1,
+          "why": "中にいる側が、自分で見に行って取ってきています。"
+        },
+        {
+          "text": "社外の自動化サービスに、本番のクラスタの管理者の鍵を登録した。それを使って新しい版を送る。",
+          "bin": 0,
+          "why": "鍵を外に預けて、外から送っています。"
+        },
+        {
+          "text": "本番のクラスタは、外からの接続を全部断っている。それでも、Git に取りこんだ変更は自動で届く。",
+          "bin": 1,
+          "why": "外からは入れないので、中から取りに行くやり方でしか届きません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "この仕事は、だれの番？",
+    "intro": "旅館の予約サイトを、GitOps で動かすことになりました。1つの直しが客に届くまでの仕事を、担当に分けてください。見張り役は、手の変更を戻す設定になっています。",
+    "bins": [
+      "人",
+      "CI",
+      "クラスタの中の見張り役",
+      "どれもしてはいけない"
+    ],
+    "cards": [
+      {
+        "text": "予約画面の直しがプログラムの置き場所に入るたび、組み立ててテストを走らせる。",
+        "bin": 1,
+        "why": "変更のたびに組み立てとテストをするのが CI です。"
+      },
+      {
+        "text": "「Pod を2つから4つへ」という変更の提案を読み、理由を確かめて、承認する。",
+        "bin": 0,
+        "why": "決めるのは人です。だれが承認したかが、Git に残ります。"
+      },
+      {
+        "text": "Git に取りこまれた新しい設定を見つけ、クラスタに反映する。",
+        "bin": 2,
+        "why": "pull 型では、反映は中の見張り役がします。人も CI も、本番には触りません。"
+      },
+      {
+        "text": "データベースのパスワードを、読みやすいように、そのまま YAML に書いて Git に置く。",
+        "bin": 3,
+        "why": "Git の履歴は消えず、読める人も多くなります。暗号にするか、外の保管庫に置きます。"
+      },
+      {
+        "text": "テストに通ったイメージに版の番号を付け、レジストリに置く。",
+        "bin": 1,
+        "why": "棚に並べるところまでが CI の受け持ちです。"
+      },
+      {
+        "text": "だれかが本番の Service を手で書きかえた。Git と違うことに気づき、元に戻す。",
+        "bin": 2,
+        "why": "比べつづけて、ずれを直すのが見張り役です。"
+      },
+      {
+        "text": "連休の前に、何日の夜に新しい料金表を出すかを決め、変更の提案に書く。",
+        "bin": 0,
+        "why": "いつ、何を変えるかを決めるのは人の仕事です。決めたことを届けるのが自動化です。"
+      },
+      {
+        "text": "急いでいるので、本番を `kubectl edit` で直し、Git には書かないでおく。",
+        "bin": 3,
+        "why": "見張り役に戻され、しかも記録が残りません。急ぐときも、変えるのは Git です。"
+      },
+      {
+        "text": "夜中、クラスタの作り直しが終わった。Git に書いてある Deployment と Service を、全部そろえる。",
+        "bin": 2,
+        "why": "あるべき姿が Git にあるので、空のクラスタでも、見張り役が同じ状態まで近づけます。"
+      }
+    ]
+  }
+}

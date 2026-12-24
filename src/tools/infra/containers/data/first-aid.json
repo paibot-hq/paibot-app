@@ -1,3 +1,275 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "first-aid-001",
+      "item": "pod-states",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "4つの Pod が、どれも `READY` は `0/1` で、`STATUS` が次のように違う。`kubectl logs` で、アプリの書き出した言葉を読めるのはどれか。",
+      "choices": [
+        "`Pending`",
+        "`CreateContainerConfigError`",
+        "`ImagePullBackOff`",
+        "`CrashLoopBackOff`"
+      ],
+      "answerIndex": 3,
+      "explanation": "言葉を残せるのは、一度でも始まったコンテナだけです。`CrashLoopBackOff` は、始まっては終わるのをくり返しています。ほかの3つは、置き場所・設定・イメージの所で止まっていて、コンテナが始まったことがありません。そちらは `describe` で見ます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p1\nspec:\n  containers:\n  - name: p1\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo 設定が古い; exit 1\"]\n    resources:\n      requests:\n        cpu: \"9\"\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p2\nspec:\n  containers:\n  - name: p2\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo 設定が古い; exit 1\"]\n    envFrom:\n    - configMapRef:\n        name: none\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p3\nspec:\n  containers:\n  - name: p3\n    image: busybox:9.9\n    command: [\"sh\", \"-c\", \"echo 設定が古い; exit 1\"]\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p4\nspec:\n  containers:\n  - name: p4\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo 設定が古い; exit 1\"]\nY\nsleep 40",
+        "commands": [
+          "kubectl logs p1 2>/dev/null",
+          "kubectl logs p2 2>/dev/null",
+          "kubectl logs p3 2>/dev/null",
+          "kubectl logs p4 2>/dev/null"
+        ],
+        "out": "設定が古い"
+      }
+    },
+    {
+      "id": "first-aid-002",
+      "item": "pod-states",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Pod `scan` は、`nodeSelector` で `disk: ssd` のラベルが付いたノードを求めている。ところが、そのラベルの付いたノードは1台もなく、`scan` は `Pending` のままである。`node01` は SSD を積んでいる。`scan` を動かすために実行するものはどれか。",
+      "choices": [
+        "`kubectl label node node01 disk=ssd`",
+        "`kubectl label pod scan disk=ssd`",
+        "`kubectl set image pod/scan scan=nginx:1.28`",
+        "`kubectl create configmap disk --from-literal=disk=ssd`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Pending` は、置けるノードが見つからない状態です。`scan` が探しているのはノードのラベルなので、`node01` に付ければ置けるようになります。Pod のほうに同じラベルを付けても、ノード選びには関係ありません。イメージや ConfigMap は、ノードが決まったあとの話です。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: scan\nspec:\n  containers:\n  - name: scan\n    image: nginx:1.29\n  nodeSelector:\n    disk: ssd\nY\nsleep 4",
+        "test": "sleep 30; kubectl get pod scan | grep -q Running"
+      }
+    },
+    {
+      "id": "first-aid-003",
+      "item": "pod-states",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`busybox:1.37` で、`echo ok` を1回だけ実行して終わる Pod を、次のように作った。1分後の `STATUS` はどれか。",
+      "blocks": [
+        {
+          "code": "kubectl run greet --image=busybox:1.37 -- echo ok",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`Completed`",
+        "`Running`",
+        "`CrashLoopBackOff`",
+        "`Error`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`kubectl run` で作った Pod の `restartPolicy` は `Always` なので、成功して終わってもやり直します。何度もくり返すうちに間があくようになり、`CrashLoopBackOff` と出ます。`Completed` で落ち着かせるには、`--restart=Never` を付けるか、Job にします。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "kubectl run greet --image=busybox:1.37 -- echo ok",
+          "sleep 60"
+        ],
+        "run": "kubectl get pod greet --no-headers | awk '{print $3}'"
+      }
+    },
+    {
+      "id": "first-aid-004",
+      "item": "pod-states",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "画像を縮めるアプリの Deployment `resize`（Pod は1つ）が、起動して少しすると落ちる。`logs` に手がかりはなく、`describe` には次のようにあった。まずするべきことはどれか。アプリの使う量は正常だと分かっている。",
+      "blocks": [
+        {
+          "code": "    Last State:     Terminated\n      Reason:       OOMKilled\n      Exit Code:    137\n    Limits:\n      memory:       100Mi",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`kubectl scale deployment resize --replicas=3`",
+        "`kubectl set resources deployment resize --limits=memory=300Mi`",
+        "`kubectl rollout restart deployment resize`",
+        "`kubectl set resources deployment resize --requests=cpu=500m`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`OOMKilled` と137は、メモリの上限をこえて止められたしるしです。上限が 100Mi なので、必要な量に合わせて上げます。数を増やしても再起動しても、1つ1つの上限は 100Mi のままなので、同じように落ちます。CPU の量は、メモリで止められることとは別の話です。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create deployment resize --image=registry.example.com/hog:1.0 >/dev/null; kubectl set env deployment/resize MEMORY=180Mi >/dev/null; kubectl set resources deployment resize --limits=memory=100Mi >/dev/null; sleep 30",
+        "test": "sleep 90; kubectl get pods -l app=resize --no-headers | grep -q Running && ! kubectl get pods -l app=resize --no-headers | grep -qE \"OOM|Crash\" && [ \"$(kubectl get deployment resize -o jsonpath='{.status.readyReplicas}')\" = \"$(kubectl get deployment resize -o jsonpath='{.spec.replicas}')\" ] && [ \"$(kubectl get pods -l app=resize -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}')\" = 0 ]"
+      }
+    },
+    {
+      "id": "first-aid-005",
+      "item": "pod-states",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "次の Pod を作ったら `ImagePullBackOff` になった。クラスタに `menu-config` という ConfigMap はなく、`nginx` に `2.99` という版もない。`kubectl set image` でイメージだけを `nginx:1.29` に直し、1分待った。`STATUS` はどれになるか。",
+      "blocks": [
+        {
+          "code": "spec:\n  containers:\n  - name: menu\n    image: nginx:2.99\n    envFrom:\n    - configMapRef:\n        name: menu-config",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`Running`",
+        "`CreateContainerConfigError`",
+        "`CrashLoopBackOff`",
+        "`ImagePullBackOff`"
+      ],
+      "answerIndex": 1,
+      "explanation": "イメージの関門を抜けると、次の「設定をそろえる」の関門に進みます。ConfigMap がないので、今度はそこで止まります。先に出ていた失敗は、いちばん手前のものだけだったわけです。プログラムはまだ始まっていないので、`CrashLoopBackOff` にはなりません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: menu\nspec:\n  containers:\n  - name: menu\n    image: nginx:2.99\n    envFrom:\n    - configMapRef:\n        name: menu-config\nY\nsleep 20",
+        "lines": [
+          "kubectl set image pod/menu menu=nginx:1.29",
+          "sleep 60"
+        ],
+        "run": "kubectl get pod menu --no-headers | awk '{print $3}'"
+      }
+    },
+    {
+      "id": "first-aid-006",
+      "item": "debugging",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Pod `admin` の中の 8080 番で、管理画面が動いている。外への入口はなく、作るつもりもない。自分のコンピューターのブラウザーで、今だけこの画面を開くのに使うものはどれか。",
+      "choices": [
+        "`kubectl expose pod admin --type=NodePort --port=8080`",
+        "`kubectl exec -it admin -- sh`",
+        "`kubectl logs -f admin`",
+        "`kubectl port-forward pod/admin 8080:8080`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`port-forward` は、動かしている間だけ、自分のコンピューターと Pod をつなぎます。`NodePort` の Service を作ると、ノードに届く人ならだれでも開ける入口が残ってしまいます。`exec` で入れるのはコンテナの中のシェルで、手もとのブラウザーには何も映りません。"
+    },
+    {
+      "id": "first-aid-007",
+      "item": "debugging",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Deployment `page`（`nginx:1.29`、Pod は1つ）のトップページに誤字があった。`kubectl exec` で中に入り、`index.html` を書きかえて直した。翌日、この Pod が消えて作り直された。ページはどうなっているか。ボリュームは使っていない。",
+      "choices": [
+        "直した内容のまま表示される",
+        "イメージに入っていた、もとのページに戻っている",
+        "`index.html` がなくなり、404 になる",
+        "Pod は作り直されず、つながらない"
+      ],
+      "answerIndex": 1,
+      "explanation": "`exec` で変えたのは、そのコンテナの中のファイルだけです。新しい Pod はイメージから始まるので、直した分は消え、もとのページに戻ります。長く残したい変更は、イメージや ConfigMap のほうに入れます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment page --image=nginx:1.29 >/dev/null; sleep 4",
+        "lines": [
+          "kubectl exec deployment/page -- sh -c 'echo edited > /usr/share/nginx/html/index.html'",
+          "kubectl delete pod -l app=page >/dev/null",
+          "sleep 6"
+        ],
+        "run": "kubectl exec deployment/page -- cat /usr/share/nginx/html/index.html 2>/dev/null | head -1",
+        "values": [
+          "edited",
+          "<!DOCTYPE html>",
+          "",
+          "404"
+        ]
+      }
+    },
+    {
+      "id": "first-aid-008",
+      "item": "debugging",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "動いている Pod `api`（コンテナの名前も `api`）の通信が、ときどき遅い。イメージにはシェルも調べる道具も入っておらず、作り直すと症状が消えてしまう。いま動いている `api` の中を、道具を使って調べるにはどれを実行するか。",
+      "choices": [
+        "`kubectl debug -it api --image=busybox:1.37 --copy-to=api-copy -- sh`",
+        "`kubectl exec -it api -- sh`",
+        "`kubectl debug -it api --image=busybox:1.37 --target=api -- sh`",
+        "`kubectl run helper -it --image=busybox:1.37 -- sh`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`--target` を付けた `debug` は、いま動いている Pod に道具入りのコンテナを横付けします。もとのコンテナは止まりません。`--copy-to` だと、新しく作った写しを調べることになり、症状の出ている本物ではありません。`exec` はイメージの中の `sh` を使うので、シェルがなければ失敗します。`run` は、関係のない別の Pod を作るだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl run api --image=registry.example.com/hello:1.0 >/dev/null; sleep 4",
+        "commands": [
+          "kubectl debug -it api --image=busybox:1.37 --copy-to=api-copy -- ls",
+          "kubectl exec -it api -- ls",
+          "kubectl debug -it api --image=busybox:1.37 --target=api -- ls",
+          "kubectl run helper -it --image=busybox:1.37 --restart=Never -- ls"
+        ],
+        "test": "kubectl get pod api -o jsonpath='{.spec.ephemeralContainers[*].image}' | grep -q busybox"
+      }
+    },
+    {
+      "id": "first-aid-009",
+      "item": "debugging",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "名前空間 `front` の Pod から `http://price` を呼ぶと、`bad address 'price'` と出る。Service `price`（`port: 80`）は名前空間 `api` にあり、`api` の中の Pod からは `http://price` で呼べる。`front` の Pod から呼ぶ書き方はどれか。",
+      "choices": [
+        "`http://price.api`",
+        "`http://api.price`",
+        "`http://price:80`",
+        "`http://price.front`"
+      ],
+      "answerIndex": 0,
+      "explanation": "短い名前は、呼ぶ側と同じ名前空間の中で探されます。別の名前空間の Service は、「Service の名前.名前空間」の順で書きます。`price.front` は `front` の中を探すので、やはり見つかりません。番号を付けても、名前が引けないことは変わりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns front >/dev/null; kubectl create ns api >/dev/null; kubectl create deployment price --image=registry.example.com/hello:1.0 -n api >/dev/null; kubectl expose deployment price --port=80 --target-port=8080 -n api >/dev/null; kubectl run shop --image=busybox:1.37 -n front -- sleep 36000 >/dev/null; sleep 5",
+        "commands": [
+          "kubectl exec shop -n front -- wget -qO- -T 3 http://price.api 2>/dev/null | grep -q hello && echo ok",
+          "kubectl exec shop -n front -- wget -qO- -T 3 http://api.price 2>/dev/null | grep -q hello && echo ok",
+          "kubectl exec shop -n front -- wget -qO- -T 3 http://price:80 2>/dev/null | grep -q hello && echo ok",
+          "kubectl exec shop -n front -- wget -qO- -T 3 http://price.front 2>/dev/null | grep -q hello && echo ok"
+        ],
+        "out": "ok"
+      }
+    },
+    {
+      "id": "first-aid-010",
+      "item": "debugging",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "ほかの Pod から `http://stock` を呼ぶと `Connection refused` になる。調べたところ、次の結果だった。次にすることとして、最も適切なものはどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl describe service stock\nSelector:                 app=stock\nTargetPort:               8080/TCP\nEndpoints:\n$ kubectl get pods --show-labels\nNAME          READY   STATUS    RESTARTS   AGE   LABELS\nstock-…       0/1     Running   0          5m    app=stock,…\nstock-…       0/1     Running   0          5m    app=stock,…",
+          "lang": "text",
+          "caption": "関係のない行と列の一部は省いています"
+        }
+      ],
+      "choices": [
+        "Service の `selector` を、Pod のラベルに合わせて直す",
+        "Pod を `describe` して、準備ができない理由を読む",
+        "Service の `targetPort` を 80 に変える",
+        "呼ぶ側の名前を `stock.default` に変える"
+      ],
+      "answerIndex": 1,
+      "explanation": "`Endpoints` が空なので、つなぎ先がありません。`selector` と Pod のラベルはどちらも `app=stock` で合っています。残る手がかりは `READY` の `0/1` で、準備のできていない Pod はつなぎ先に入りません。準備の検査に落ちた理由は、`describe pod` の `Events` に出ます。`refused` まで進んでいるので、名前は引けています。"
+    }
+  ]
 }

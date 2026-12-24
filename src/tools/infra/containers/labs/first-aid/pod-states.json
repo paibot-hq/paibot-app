@@ -1,0 +1,143 @@
+{
+  "demos": {
+    "config": {
+      "title": "足りない設定を足す",
+      "cluster": true,
+      "intro": "水槽の説明を出す Pod `guide` が動いていません。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: guide\nspec:\n  containers:\n  - name: guide\n    image: registry.example.com/hello:1.0\n    envFrom:\n    - configMapRef:\n        name: guide-config\nY\nsleep 6",
+      "tasks": [
+        {
+          "ask": "`guide` が止まっている理由を、`Events` で確かめましょう。",
+          "hint": "`kubectl describe pod guide` です。いちばん下に `Events` があります。",
+          "answer": "kubectl describe pod guide",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(po|pods?)(\\s*$|\\b.*\\bguide\\b)|events?\\b|get\\s+(ev|events?)\\b)"
+          },
+          "done": "`configmap \"guide-config\" not found`。渡すはずの ConfigMap がありません。"
+        },
+        {
+          "ask": "ConfigMap `guide-config` を、`FLOOR` の値を `2` にして作りましょう。",
+          "hint": "`kubectl create configmap 名前 --from-literal=キー=値` です。",
+          "answer": "kubectl create configmap guide-config --from-literal=FLOOR=2",
+          "check": {
+            "state": "[ \"$(kubectl get configmap guide-config -o jsonpath='{.data.FLOOR}')\" = 2 ]"
+          },
+          "done": "Pod には触っていません。このまま待ちます。"
+        },
+        {
+          "ask": "`guide` が `Running` になるのを、一覧で確かめましょう。少し待って、何度か打ってもかまいません。",
+          "hint": "`kubectl get pods` です。`sleep 15` と打てば、15秒待てます。",
+          "answer": [
+            "sleep 20",
+            "kubectl get pods"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b",
+            "state": "kubectl get pod guide | grep -q Running"
+          },
+          "done": "足りない物がそろったので、次の試し直しで動き出しました。"
+        }
+      ]
+    },
+    "crash": {
+      "title": "落ちる前の言葉を読む",
+      "cluster": true,
+      "intro": "餌の時間を知らせる Pod `feed` が、始まっては落ちています。",
+      "setup": "kubectl run feed --image=busybox:1.37 -- sh -c 'echo 開館時刻 25:00 は読めません; exit 3' >/dev/null\nsleep 60",
+      "tasks": [
+        {
+          "ask": "`feed` の、1つ前の回が書き出した言葉を読みましょう。",
+          "hint": "`kubectl logs` に、1つ前を表す `-p` を付けます。",
+          "answer": "kubectl logs feed -p",
+          "check": {
+            "ran": "^kubectl\\s+logs\\s+(?=.*\\bfeed\\b)(?=.*(-p\\b|--previous\\b))"
+          },
+          "done": "開館時刻が `25:00` になっていて、アプリが読めずにあきらめていました。"
+        },
+        {
+          "ask": "今度は `describe` で、`Last State` の `Exit Code` を見ましょう。",
+          "hint": "`kubectl describe pod feed` です。長いときは、`| grep -A 3 Last` を付けると、その辺りだけが出ます。",
+          "answer": "kubectl describe pod feed | grep -A 3 Last",
+          "check": {
+            "ran": "^kubectl\\s+(describe|get)\\s+.*\\bfeed\\b"
+          },
+          "done": "3番で終わっています。0ではないので、アプリが自分で失敗を告げたと分かります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "開演2時間前の文化ホール",
+    "cluster": true,
+    "intro": "今夜は公演です。ホールのアプリ5つが、どれも動いていません。止まり方は全部違います。理由を自分で確かめてから、Deployment のほうを直してください。",
+    "setup": "kubectl create deployment poster --image=nginx:1.92 >/dev/null\nkubectl create deployment lights --image=busybox:1.37 -- sh -c 'if [ -z \"$SCENE\" ]; then echo \"場面の名前がありません。環境変数 SCENE を入れてください\"; exit 1; fi; echo \"$SCENE の照明を始めます\"; sleep 36000' >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: seats\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: \"20\"\nY\n\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket\nspec:\n  selector:\n    matchLabels:\n      app: ticket\n  template:\n    metadata:\n      labels:\n        app: ticket\n    spec:\n      containers:\n      - name: ticket\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - secretRef:\n            name: ticket-key\nY\n\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: relay\nspec:\n  selector:\n    matchLabels:\n      app: relay\n  template:\n    metadata:\n      labels:\n        app: relay\n    spec:\n      containers:\n      - name: relay\n        image: registry.example.com/hog:1.0\n        env:\n        - name: MEMORY\n          value: 200Mi\n        resources:\n          limits:\n            memory: 100Mi\nY\nsleep 60",
+    "tasks": [
+      {
+        "ask": "まず Pod の一覧を出して、5つの `STATUS` を見比べてください。",
+        "hint": "一覧は `get` です。",
+        "answer": "kubectl get pods",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b"
+        },
+        "done": "`CrashLoopBackOff` が2つありますが、落ちる理由も同じとはかぎりません。"
+      },
+      {
+        "ask": "座席表の `seats` が動かない理由を調べてください。アプリに要る CPU は、本当は `200m` です。それに合わせて直してください。",
+        "hint": "`Pending` なので、`describe` の `Events` です。量は `kubectl set resources deployment seats --requests=cpu=…` で変えられます。",
+        "answer": [
+          "kubectl describe pod -l app=seats",
+          "kubectl set resources deployment seats --requests=cpu=200m"
+        ],
+        "check": {
+          "state": "case \"$(kubectl get deployment seats -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" in 200m|0.2) true;; *) false;; esac"
+        },
+        "done": "20個分の CPU を頼んでいて、どのノードにも置けませんでした。"
+      },
+      {
+        "ask": "ポスター画面の `poster` を動かしてください。正しいイメージは `nginx:1.29` です。",
+        "hint": "`kubectl set image deployment/名前 コンテナ名=イメージ` です。コンテナの名前は `nginx` です。",
+        "answer": "kubectl set image deployment/poster nginx=nginx:1.29",
+        "check": {
+          "state": "[ \"$(kubectl get deployment poster -o jsonpath='{.spec.template.spec.containers[0].image}')\" = nginx:1.29 ]"
+        },
+        "done": "版の数字が入れ替わっていました。"
+      },
+      {
+        "ask": "入場券の `ticket` には、何かが渡っていません。足りない物を調べて作ってください。中身は、キー `PIN`、値 `4649` の1つだけです。",
+        "hint": "`Events` に、種類と名前が出ています。ConfigMap ではないほうなので、`kubectl create secret generic 名前 --from-literal=キー=値` です。",
+        "answer": [
+          "kubectl describe pod -l app=ticket",
+          "kubectl create secret generic ticket-key --from-literal=PIN=4649"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get secret ticket-key -o jsonpath='{.data.PIN}' | base64 -d)\" = 4649 ]"
+        },
+        "done": "Secret `ticket-key` がありませんでした。Pod は、待っていれば動き出します。"
+      },
+      {
+        "ask": "照明の `lights` は、始まってすぐ落ちます。アプリの言い分を読んで、足りないものを入れてください。今夜の場面の名前は `spring` です。",
+        "hint": "アプリの言葉は `logs` です。環境変数は `kubectl set env deployment/lights 名前=値` で入れられます。",
+        "answer": [
+          "kubectl logs deployment/lights",
+          "kubectl set env deployment/lights SCENE=spring"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment lights -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==\"SCENE\")].value}')\" = spring ]"
+        },
+        "done": "アプリが、何を入れればよいかまで書いてくれていました。"
+      },
+      {
+        "ask": "中継の `relay` も `CrashLoopBackOff` です。`logs` では理由が分かりません。落ちた理由を別の所で見つけ、このアプリが使う 200Mi が収まるように、上限を `300Mi` にしてください。",
+        "hint": "`describe` の `Last State` に理由があります。上限は `kubectl set resources` の `--limits=memory=…` です。",
+        "answer": [
+          "kubectl describe pod -l app=relay",
+          "kubectl set resources deployment relay --limits=memory=300Mi"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment relay -o jsonpath='{.spec.template.spec.containers[0].resources.limits.memory}')\" = 300Mi ]"
+        },
+        "done": "`OOMKilled` でした。少し待って `kubectl get pods` と打つと、5つとも `Running` になります。"
+      }
+    ]
+  }
+}

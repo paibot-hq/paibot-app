@@ -1,3 +1,288 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "storage-001",
+      "item": "volumes",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Pod `calc` は、emptyDir を `/work` につないでいる。`/work/a.txt` と `/tmp/b.txt` を書いたあと、コンテナだけが落ちて、同じ Pod の中で始め直された。残っているファイルはどれか。",
+      "choices": [
+        "`a.txt` だけ",
+        "`b.txt` だけ",
+        "`a.txt` と `b.txt` の両方",
+        "どちらも残っていない"
+      ],
+      "answerIndex": 0,
+      "explanation": "emptyDir は Pod の持ち物なので、コンテナが始め直しても `a.txt` は残ります。`/tmp` はコンテナの中なので、`b.txt` は始め直しで消えます。Pod そのものを作り直したなら、両方ともなくなります。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: calc\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /work\n  volumes:\n  - name: data\n    emptyDir: {}\nY\nsleep 4; kubectl exec calc -- sh -c 'echo 1 > /work/a.txt; echo 2 > /tmp/b.txt'; kubectl exec calc -- sh -c 'kill 1' >/dev/null 2>&1; sleep 4",
+        "run": "kubectl exec calc -- sh -c 'cd /; for f in work/a.txt tmp/b.txt; do test -f $f && echo $f; done; true' | tr '\\n' ' '",
+        "values": [
+          "work/a.txt",
+          "tmp/b.txt",
+          "work/a.txt tmp/b.txt",
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "storage-002",
+      "item": "volumes",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "PersistentVolume（PV）と PersistentVolumeClaim（PVC）の関係の説明として正しいものはどれか。",
+      "choices": [
+        "PV は Pod の中の一時的な置き場所で、PVC はその控えである",
+        "PVC は置き場所がほしいという頼みで、PV は用意された置き場所である",
+        "PV は読み取り専用、PVC は読み書き用の置き場所である",
+        "PVC は管理者が作る置き場所で、PV はそれを使うための許可証である"
+      ],
+      "answerIndex": 1,
+      "explanation": "PVC には、ほしい大きさや使い方を書きます。条件に合う PV と結び付くと、Pod から PVC の名前で使えるようになります。Pod の中の一時的な置き場所は emptyDir です。読み書きできるかどうかは、PV か PVC かでは決まりません。"
+    },
+    {
+      "id": "storage-003",
+      "item": "volumes",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "空いている PV は、20Gi のもの1つだけである。ここに、5Gi を頼む PVC `x` を作り、`Bound` になってから、同じ条件で 5Gi を頼む PVC `y` を作った。PV を自動で用意するしくみはない。`y` はどうなるか。",
+      "choices": [
+        "`x` と同じ PV に結び付き、余りの 15Gi を使う",
+        "`x` が外れ、`y` が PV に結び付く",
+        "エラーになり、作れない",
+        "`Pending` のまま、合う PV ができるのを待つ"
+      ],
+      "answerIndex": 3,
+      "explanation": "PV と PVC の結び付きは1対1です。余りがあっても、2つめの PVC とは分け合えません。`y` は作れますが、合う PV がないので `Pending` で待ちます。先に結び付いた `x` が押し出されることもありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: big\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/big\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: x\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: y\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 3",
+        "run": "kubectl get pvc -o jsonpath='{range .items[*]}{.metadata.name}={.status.phase} {end}'",
+        "values": [
+          "x=Bound y=Bound",
+          "x=Pending y=Bound",
+          "x=Bound",
+          "x=Bound y=Pending"
+        ]
+      }
+    },
+    {
+      "id": "storage-004",
+      "item": "volumes",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "PVC `ledger` は `Bound` で、結び付いた PV の名前は `shelf-7` である。Pod の `/data` で、この置き場所を使いたい。`volumes` の書き方として正しいものはどれか。`volumeMounts` の側は、`name: data`、`mountPath: /data` と書いてある。",
+      "choices": [
+        "`volumes: [{name: data, persistentVolumeClaim: {claimName: shelf-7}}]`",
+        "`volumes: [{name: ledger, persistentVolumeClaim: {claimName: data}}]`",
+        "`volumes: [{name: data, persistentVolumeClaim: {claimName: ledger}}]`",
+        "`volumes: [{name: data, emptyDir: {claimName: ledger}}]`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`claimName` には PVC の名前を書きます。`name` は、同じ Pod の `volumeMounts` と結ぶための合い言葉なので、`data` にそろえます。`shelf-7` は PV の名前で、Pod には書きません。そういう名前の PVC はないので、Pod は `Pending` のままになります。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: shelf-7\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/shelf-7\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ledger\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 2",
+        "commands": [
+          "mk() { printf 'apiVersion: v1\\nkind: Pod\\nmetadata: {name: t}\\nspec:\\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: data, mountPath: /data}]}]\\n  %s\\n' \"$1\" | kubectl apply -f - ; }; mk 'volumes: [{name: data, persistentVolumeClaim: {claimName: shelf-7}}]'",
+          "mk() { printf 'apiVersion: v1\\nkind: Pod\\nmetadata: {name: t}\\nspec:\\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: data, mountPath: /data}]}]\\n  %s\\n' \"$1\" | kubectl apply -f - ; }; mk 'volumes: [{name: ledger, persistentVolumeClaim: {claimName: data}}]'",
+          "mk() { printf 'apiVersion: v1\\nkind: Pod\\nmetadata: {name: t}\\nspec:\\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: data, mountPath: /data}]}]\\n  %s\\n' \"$1\" | kubectl apply -f - ; }; mk 'volumes: [{name: data, persistentVolumeClaim: {claimName: ledger}}]'",
+          "mk() { printf 'apiVersion: v1\\nkind: Pod\\nmetadata: {name: t}\\nspec:\\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: data, mountPath: /data}]}]\\n  %s\\n' \"$1\" | kubectl apply -f - ; }; mk 'volumes: [{name: data, emptyDir: {claimName: ledger}}]'"
+        ],
+        "test": "sleep 6; kubectl get pod t | grep -q Running && kubectl exec t -- df /data | grep -q shelf-7"
+      }
+    },
+    {
+      "id": "storage-005",
+      "item": "volumes",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "Deployment `memo`（Pod は1つ）の Pod は、`/data` に emptyDir をつないでいる。イメージの版を上げたら、`/data` の中身がすべて消えた。次の更新から消えないようにする直し方はどれか。",
+      "choices": [
+        "更新の前に、`kubectl scale` で Pod を2つに増やす",
+        "PVC を作り、`/data` につなぐボリュームをそれに替える",
+        "`mountPath` を `/tmp` に変える",
+        "`emptyDir` に `medium: Memory` を足す"
+      ],
+      "answerIndex": 1,
+      "explanation": "版を上げると Pod が作り直されるので、Pod と同じ寿命の emptyDir は空に戻ります。Pod より長く残る PVC に替えれば、次の Pod も同じ中身を使えます。Pod を増やしても emptyDir は Pod ごとに別々で、つなぐ場所を変えても、メモリに置いても、寿命は同じです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: s1\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/s1\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: memo\nspec:\n  selector:\n    matchLabels:\n      app: memo\n  template:\n    metadata:\n      labels:\n        app: memo\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: d\n          mountPath: /data\n      volumes:\n      - name: d\n        emptyDir: {}\nY\nsleep 5",
+        "commands": [
+          "kubectl scale deployment memo --replicas=2",
+          "printf 'apiVersion: v1\\nkind: PersistentVolumeClaim\\nmetadata: {name: d}\\nspec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}\\n' | kubectl apply -f -; kubectl get deployment memo -o yaml | sed 's/emptyDir: {}/persistentVolumeClaim: {claimName: d}/' | kubectl replace -f -",
+          "kubectl get deployment memo -o yaml | sed 's|mountPath: /data|mountPath: /tmp|' | kubectl replace -f -",
+          "kubectl get deployment memo -o yaml | sed 's/emptyDir: {}/emptyDir: {medium: Memory}/' | kubectl replace -f -"
+        ],
+        "test": "sleep 8; d=$(kubectl get deploy memo -o jsonpath='{.spec.template.spec.containers[0].volumeMounts[0].mountPath}'); kubectl exec deploy/memo -- sh -c \"echo 1 > $d/f\"; kubectl set image deploy/memo '*=nginx:1.29'; kubectl rollout restart deploy/memo; sleep 15; kubectl exec deploy/memo -- cat $d/f"
+      }
+    },
+    {
+      "id": "storage-006",
+      "item": "classes",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "StorageClass の役目の説明として正しいものはどれか。",
+      "choices": [
+        "Pod が書いたファイルの控えを、決まった時刻に取る",
+        "PVC で頼まれたときに、どのドライバーがどんな PV を作るかを決めておく",
+        "PVC に入っているデータを、別のノードへ写す",
+        "Pod が使えるメモリの量を、種類ごとに決めておく"
+      ],
+      "answerIndex": 1,
+      "explanation": "StorageClass には、置き場所を作るドライバーの名前や後始末の決まりが書いてあり、PVC がその名前を指すと PV が自動で作られます。控えを取ることも、データを写すことも、StorageClass の仕事ではありません。メモリの量は、Pod の `resources` で決めます。"
+    },
+    {
+      "id": "storage-007",
+      "item": "classes",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "3台のノードに1つずつ置かれた Pod が、同じボリュームに同時に書きこむ。PVC の `accessModes` に書くものはどれか。",
+      "choices": [
+        "`ReadWriteMany`",
+        "`ReadWriteOnce`",
+        "`ReadOnlyMany`",
+        "`ReadWriteOncePod`"
+      ],
+      "answerIndex": 0,
+      "explanation": "何台ものノードから読み書きするので `ReadWriteMany` です。`ReadWriteOnce` は1台のノードからだけ、`ReadWriteOncePod` は1つの Pod からだけです。`ReadOnlyMany` は何台からも使えますが、読むだけの使い方を頼むものです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; sleep 1",
+        "commands": [
+          "mk() { sed \"s/MODE/$1/\" <<'Y' | kubectl apply -f -\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: all\nspec:\n  storageClassName: shared\n  accessModes:\n  - MODE\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: w\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: w\n  template:\n    metadata:\n      labels:\n        app: w\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: all\nY\n}; mk ReadWriteMany",
+          "mk() { sed \"s/MODE/$1/\" <<'Y' | kubectl apply -f -\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: all\nspec:\n  storageClassName: shared\n  accessModes:\n  - MODE\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: w\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: w\n  template:\n    metadata:\n      labels:\n        app: w\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: all\nY\n}; mk ReadWriteOnce",
+          "mk() { sed \"s/MODE/$1/\" <<'Y' | kubectl apply -f -\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: all\nspec:\n  storageClassName: shared\n  accessModes:\n  - MODE\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: w\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: w\n  template:\n    metadata:\n      labels:\n        app: w\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: all\nY\n}; mk ReadOnlyMany",
+          "mk() { sed \"s/MODE/$1/\" <<'Y' | kubectl apply -f -\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: all\nspec:\n  storageClassName: shared\n  accessModes:\n  - MODE\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: w\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: w\n  template:\n    metadata:\n      labels:\n        app: w\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: all\nY\n}; mk ReadWriteOncePod"
+        ],
+        "test": "sleep 9; n=0; for p in $(kubectl get pods -l app=w -o name); do kubectl exec $p -- touch /data/x && n=$((n+1)); done; [ $n = 2 ] && [ \"$(kubectl get pods -l app=w -o jsonpath='{.items[*].spec.nodeName}' | tr ' ' '\\n' | sort -u | wc -l)\" = 2 ] && [ \"$(kubectl get pvc all -o jsonpath='{.spec.accessModes[0]}')\" = ReadWriteMany ]"
+      }
+    },
+    {
+      "id": "storage-008",
+      "item": "classes",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "クラスタの StorageClass は次のとおりである。`storageClassName` の行がない PVC を作ると、どうなるか。",
+      "blocks": [
+        {
+          "code": "$ kubectl get storageclass | cut -c1-58\nNAME                 PROVISIONER             RECLAIMPOLICY\narchive              files.csi.example.com   Delete\nstandard (default)   csi.example.com         Delete",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; sed \"s/name: shared/name: archive/\" /opt/practice/storage.yaml | kubectl apply -f - >/dev/null; kubectl delete sc shared >/dev/null",
+            "ignore": [
+              " +$"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "一覧の先頭の `archive` が使われる",
+        "どのクラスも使われず、PV を手で作るまで待つ",
+        "`standard` が使われる",
+        "クラス名がないというエラーになり、作れない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`storageClassName` の行がなければ、`(default)` の印が付いたクラスが使われます。一覧は名前の順に並ぶだけで、先頭が優先されるわけではありません。どのクラスも使わせたくないときは、行を省くのではなく、`storageClassName: \"\"` と書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; sed \"s/name: shared/name: archive/\" /opt/practice/storage.yaml | kubectl apply -f - >/dev/null; kubectl delete sc shared >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: p\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 2",
+        "run": "kubectl get pvc p -o jsonpath='{.spec.storageClassName}'",
+        "values": [
+          "archive",
+          "",
+          "standard",
+          "error"
+        ]
+      }
+    },
+    {
+      "id": "storage-009",
+      "item": "classes",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "動的に作られた PV を使う PVC `logs` がある。この PV の `persistentVolumeReclaimPolicy` は `Delete` である。`logs` を使う Pod を消し、続けて PVC `logs` も消した。PV と中のデータはどうなるか。",
+      "choices": [
+        "PV は `Released` になり、データは残る",
+        "PV は `Available` に戻り、次の PVC が中のデータごと使う",
+        "PV もデータも、PVC を作り直すまで隠れているだけで残る",
+        "PV もデータも消える"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Delete` は、PVC がなくなったら PV と、うしろの置き場所を消すという決まりです。`Released` でデータが残るのは `Retain` のときです。残したいなら、PVC を消す前に PV の値を `Retain` に変えておきます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: logs\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: w\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: logs\nY\nsleep 6",
+        "lines": [
+          "kubectl delete pod w >/dev/null",
+          "kubectl delete pvc logs >/dev/null",
+          "sleep 10"
+        ],
+        "run": "kubectl get pv --no-headers 2>/dev/null | awk '{print $5}' | grep . || echo gone",
+        "values": [
+          "Released",
+          "Available",
+          "Bound",
+          "gone"
+        ]
+      }
+    },
+    {
+      "id": "storage-010",
+      "item": "classes",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "アプリの Pod が `Pending` で動かない。使っている PVC `uta` を調べると、次のとおりだった。クラスタには、StorageClass として `standard` と `shared` がある。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl describe pvc uta | grep -E '^(StorageClass|Status|Used)'\nStorageClass:  standerd\nStatus:        Pending\nUsed By:       uta\n$ kubectl describe pvc uta | grep -o 'storageclass.*'\nstorageclass.storage.k8s.io \"standerd\" not found",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: uta\nspec:\n  storageClassName: standerd\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: uta\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: uta\nY\nsleep 5"
+          }
+        }
+      ],
+      "choices": [
+        "PVC `uta` を消し、クラス名を正しく書いて作り直す",
+        "この PVC を使う Pod を、もう1つ作る",
+        "PVC `uta` の `requests.storage` を小さくする",
+        "Pod だけを消して、同じマニフェストで作り直す"
+      ],
+      "answerIndex": 0,
+      "explanation": "`standerd` という StorageClass は見つからない、とあります。つづりの間違いなので、`standard` に直します。クラス名は作ったあとの PVC では変えられないため、消して作り直します。使う Pod はもういるので、増やしても進みません。大きさを変えたり、Pod だけを作り直したりしても、無いクラスを指したままです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: uta\nspec:\n  storageClassName: standerd\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: uta\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: uta\nY\nsleep 5",
+        "commands": [
+          "kubectl delete pvc uta; cat <<'Y' | kubectl apply -f -\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: uta\nspec:\n  storageClassName: standard\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY",
+          "cat <<'Y' | kubectl apply -f -\napiVersion: v1\nkind: Pod\nmetadata:\n  name: uta2\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: uta\nY",
+          "kubectl patch pvc uta -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"100Mi\"}}}}'",
+          "kubectl delete pod uta; cat <<'Y' | kubectl apply -f -\napiVersion: v1\nkind: Pod\nmetadata:\n  name: uta\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: uta\nY"
+        ],
+        "test": "sleep 10; kubectl get pod uta | grep -q Running"
+      }
+    }
+  ]
 }

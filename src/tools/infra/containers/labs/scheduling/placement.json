@@ -1,0 +1,151 @@
+{
+  "demos": {
+    "select": {
+      "title": "合うノードを待っている",
+      "cluster": true,
+      "intro": "Pod `scene` は、`nodeSelector` に `disk: fast` と書いてあります。その目印の付いたノードは、まだありません。",
+      "setup": "cat > /home/student/scene.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: scene\nspec:\n  nodeSelector:\n    disk: fast\n  containers:\n  - name: scene\n    image: nginx:1.29\nY\nchown student: /home/student/scene.yaml; kubectl apply -f /home/student/scene.yaml >/dev/null; sleep 2",
+      "tasks": [
+        {
+          "ask": "`scene` が置けないわけを読みましょう。",
+          "hint": "`kubectl describe pod scene` の `Events` です。",
+          "answer": "kubectl describe pod scene",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          },
+          "done": "ノードの目印が `nodeSelector` に合わない、とあります。"
+        },
+        {
+          "ask": "`node02` に、`disk=fast` という目印を付けましょう。",
+          "hint": "`kubectl label node ノードの名前 目印` です。",
+          "answer": "kubectl label node node02 disk=fast",
+          "check": {
+            "state": "[ \"$(kubectl get node node02 -o jsonpath='{.metadata.labels.disk}')\" = fast ]"
+          },
+          "done": "Pod には触っていません。スケジューラーが、もう一度選び直します。"
+        },
+        {
+          "ask": "`scene` がどのノードに置かれたか、見てみましょう。",
+          "hint": "`kubectl get pods` に `-o wide` を付けます。",
+          "answer": [
+            "sleep 3",
+            "kubectl get pods -o wide"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+(get\\s+.*(-o\\s*=?|--output[= ])|describe\\s+(po|pods?)\\b)"
+          },
+          "done": "目印を付けた `node02` です。"
+        }
+      ]
+    },
+    "taint": {
+      "title": "断る印と、通行証",
+      "cluster": true,
+      "intro": "`node01` を、動画を作り直す仕事のためにとっておきます。ホームの `encode.yaml` は、その仕事をする Deployment です。",
+      "setup": "cat > /home/student/encode.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: encode\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: encode\n  template:\n    metadata:\n      labels:\n        app: encode\n    spec:\n      tolerations:\n      - key: dedicated\n        operator: Equal\n        value: video\n        effect: NoSchedule\n      containers:\n      - name: encode\n        image: nginx:1.29\nY\nchown student: /home/student/encode.yaml",
+      "tasks": [
+        {
+          "ask": "`node01` に、`dedicated=video:NoSchedule` という taint を付けましょう。",
+          "hint": "`kubectl taint nodes ノードの名前 印` です。",
+          "answer": "kubectl taint nodes node01 dedicated=video:NoSchedule",
+          "check": {
+            "state": "[ \"$(kubectl get node node01 -o jsonpath='{.spec.taints[0].key}={.spec.taints[0].value}:{.spec.taints[0].effect}')\" = dedicated=video:NoSchedule ]"
+          },
+          "done": "`node01` は、承知していない Pod を断るようになりました。"
+        },
+        {
+          "ask": "ふつうの Deployment `web` を、`nginx:1.29` で4つ作り、置かれたノードを見ましょう。",
+          "hint": "`kubectl create deployment` のあとに、`kubectl get pods -o wide` です。",
+          "answer": [
+            "kubectl create deployment web --image=nginx:1.29 --replicas=4",
+            "sleep 3",
+            "kubectl get pods -o wide"
+          ],
+          "check": {
+            "state": "kubectl get deployment web",
+            "ran": "^kubectl\\s+get\\s+.*(-o\\s*=?|--output[= ])wide"
+          },
+          "done": "4つとも `node02` です。"
+        },
+        {
+          "ask": "toleration の書いてある `encode.yaml` を `apply` し、`encode` の Pod が置かれたノードを見ましょう。",
+          "hint": "目印 `app=encode` で絞ると見やすくなります。",
+          "answer": [
+            "kubectl apply -f encode.yaml",
+            "sleep 3",
+            "kubectl get pods -o wide -l app=encode"
+          ],
+          "check": {
+            "state": "kubectl get deployment encode",
+            "ran": "^kubectl\\s+get\\s+.*(-o\\s*=?|--output[= ])wide"
+          },
+          "done": "`node01` にも置けています。`node02` にも混ざっていれば、通行証は行き先の指定ではない、ということです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "検品のアプリに、専用のノードを用意する",
+    "cluster": true,
+    "intro": "工場で、部品の写真を見分ける `inspect` を動かします。計算を速くする GPU は `node02` にだけあります。ホームの `inspect.yaml` には、使うかもしれない行が `#` を付けて、効かない形で書いてあります。",
+    "setup": "cat > /home/student/inspect.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: inspect\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: inspect\n  template:\n    metadata:\n      labels:\n        app: inspect\n    spec:\n#      nodeSelector:\n#        hardware: gpu\n#      tolerations:\n#      - key: hardware\n#        operator: Equal\n#        value: gpu\n#        effect: NoSchedule\n      containers:\n      - name: inspect\n        image: nginx:1.29\nY\nchown student: /home/student/inspect.yaml",
+    "tasks": [
+      {
+        "ask": "`node02` に、`hardware=gpu` という目印を付けてください。",
+        "hint": "ノードにも `kubectl label` が使えます。",
+        "answer": "kubectl label node node02 hardware=gpu",
+        "check": {
+          "state": "[ \"$(kubectl get node node02 -o jsonpath='{.metadata.labels.hardware}')\" = gpu ]"
+        },
+        "done": "これで、名前を知らなくても目印で選べます。"
+      },
+      {
+        "ask": "`inspect` が、目印の付いたノードにだけ置かれるようにします。`inspect.yaml` の `nodeSelector` の2行を効くようにして、`apply` してください。",
+        "hint": "`vi inspect.yaml` で、その2行の先頭の `#` を消します。残りの字下げはそのままです。",
+        "answer": [
+          "sed -i -e 's/^#\\(  *nodeSelector:\\)/\\1/' -e 's/^#\\(  *hardware: gpu\\)/\\1/' inspect.yaml",
+          "kubectl apply -f inspect.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment inspect -o jsonpath='{.spec.template.spec.nodeSelector.hardware}')\" = gpu ]"
+        },
+        "done": "検品のアプリは、いつも `node02` に置かれます。"
+      },
+      {
+        "ask": "ところが、ほかのアプリも `node02` に入ってきそうです。`node02` に `hardware=gpu:NoSchedule` という taint を付けて、断ってください。",
+        "hint": "目印とは別に、`kubectl taint nodes` で付けます。",
+        "answer": "kubectl taint nodes node02 hardware=gpu:NoSchedule",
+        "check": {
+          "state": "[ \"$(kubectl get node node02 -o jsonpath='{.spec.taints[0].key}={.spec.taints[0].value}:{.spec.taints[0].effect}')\" = hardware=gpu:NoSchedule ]"
+        },
+        "done": "もう動いている `inspect` は追い出されません。断るのは、これから置く Pod だけです。"
+      },
+      {
+        "ask": "効き目を確かめます。`report` という Deployment を、`nginx:1.29` で3つ作り、置かれたノードの分かる一覧を出してください。",
+        "hint": "作ったあと、一覧に `-o wide` を付けます。",
+        "answer": [
+          "kubectl create deployment report --image=nginx:1.29 --replicas=3",
+          "sleep 3",
+          "kubectl get pods -o wide"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment report -o jsonpath='{.spec.replicas}')\" = 3 ]",
+          "ran": "^kubectl\\s+get\\s+.*(-o\\s*=?|--output[= ])wide"
+        },
+        "done": "`report` の3つは、みんな `node01` です。"
+      },
+      {
+        "ask": "検品の写真が増えたので、`inspect` を2つに増やしたいところです。でも、いまのままでは2つめが `node02` に断られます。`inspect.yaml` の `replicas` を2にし、`tolerations` の5行も効くようにして、`apply` してください。",
+        "hint": "`vi inspect.yaml` で数を直し、残っている `#` を全部消します。",
+        "answer": [
+          "sed -i -e 's/^#//' -e 's/replicas: 1/replicas: 2/' inspect.yaml",
+          "kubectl apply -f inspect.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment inspect -o jsonpath='{.spec.replicas}')\" = 2 ] && kubectl rollout status deployment/inspect --timeout=60s && sleep 40 && [ \"$(kubectl get pods -l app=inspect -o jsonpath='{range .items[*]}{.spec.nodeName}{\"\\n\"}{end}' | sort | uniq | tr '\\n' ' ')\" = 'node02 ' ]"
+        },
+        "done": "断る印と通行証と目印がそろいました。`node02` は、検品のためだけのノードです。"
+      }
+    ]
+  }
+}

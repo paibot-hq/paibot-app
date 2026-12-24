@@ -1,0 +1,301 @@
+{
+  "hook": {
+    "title": "お知らせ画面から、給与のデータがのぞけてしまった",
+    "lead": [
+      "社員向けのお知らせを出す小さなアプリに、弱点が見つかったとします。そこへ入り込まれただけなら、見られて困るものはありません。",
+      "ところが、同じクラスタには給与のアプリもいます。お知らせの Pod から給与の Pod へは、いまも通信が届くのでしょうか。答えは「何もしていなければ、届く」です。まずそれを目で見て、それから通り道をしぼります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "何も決めなければ、だれからでも届く",
+      "paragraphs": [
+        "人事の Pod `hr` から給与の `payroll` を呼ぶと、返事が来ます。仕事で使うのですから当然です。では、お知らせの Pod `notice` から呼んでみるとどうでしょう。同じように返事が来ました。",
+        "Kubernetes では、Pod どうしの通信は初めは全部つながります。名前空間を分けてあっても同じで、`payroll.default` のように呼べば、壁の向こうから届きます。名前空間は整理のための仕切りで、通信を止める壁ではありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec hr -- wget -qO- -T 3 http://payroll\nhello 1.0 from payroll\n$ kubectl exec notice -- wget -qO- -T 3 http://payroll\nhello 1.0 from payroll",
+          "lang": "shell",
+          "caption": "それぞれの Pod の中から呼んだところ。`-T 3` は「3秒であきらめる」",
+          "run": {
+            "setup": "kubectl run payroll --image=registry.example.com/hello:1.0 --labels=app=payroll >/dev/null; kubectl expose pod payroll --port=80 --target-port=8080 >/dev/null; kubectl run hr --image=busybox:1.37 --labels=app=hr -- sleep 3600 >/dev/null; kubectl run notice --image=busybox:1.37 --labels=app=notice -- sleep 3600 >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "給与のアプリだけを、別の名前空間 `secret` に移した。ほかには何もしていない。お知らせの Pod からの通信は？",
+        "choices": [
+          "名前空間が違うので届かない",
+          "管理者の Pod からだけ届く",
+          "今までどおり届く"
+        ],
+        "answer": "今までどおり届く",
+        "why": "名前空間を分けるだけでは、通信は止まりません。止めるには、次に見る決まりを書きます。"
+      }
+    },
+    {
+      "heading": "通してよい相手を書く",
+      "paragraphs": [
+        "「給与の Pod に入ってよいのは、人事の Pod だけ」。これを NetworkPolicy（ネットワークポリシー）という種類のファイルに書くと、こうなります。",
+        "読み方は2段です。上の `podSelector` が守られる側、`from` の中が通してよい相手です。どちらも名前ではなく、ラベルで指します。`ports` の 8080 は、Service ではなく Pod が待っている番号です。",
+        "この端末で決まりを渡して、2つの Pod からもう一度呼び比べてください。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: payroll-from-hr\nspec:\n  podSelector:\n    matchLabels:\n      app: payroll\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: hr\n    ports:\n    - port: 8080",
+          "lang": "yaml"
+        }
+      ],
+      "demo": {
+        "id": "network/isolation:allow",
+        "spec": "給与の Pod に人事からだけ入れる NetworkPolicy を渡し、人事からは届き、お知らせからは届かなくなるのを確かめる端末。"
+      },
+      "quick": {
+        "q": "このファイルで、守られているのはどの Pod？",
+        "choices": [
+          "`app: hr` の付いた Pod",
+          "`app: payroll` の付いた Pod",
+          "名前空間の中の全部の Pod"
+        ],
+        "answer": "`app: payroll` の付いた Pod",
+        "why": "`spec` のすぐ下の `podSelector` が、決まりの当てられる Pod です。`from` の中の `podSelector` は、通してよい相手です。"
+      }
+    },
+    {
+      "heading": "「禁止」とは、どこにも書いていない",
+      "paragraphs": [
+        "さっきのファイルには、お知らせを止めるとは一言も書いてありません。それでも止まったのは、決まりが1つでも当てられた Pod は、書かれた相手のほかを通さなくなるからです。",
+        "だから、`from` を1つも書かない決まりを作れば、だれも通さない決まりになります。`podSelector: {}` は「この名前空間の全部の Pod」です。まず全部を閉めてから、要る道だけを別のファイルで足していきます。",
+        "決まりがいくつも重なったときは、足し算です。どれか1つが許していれば通ります。順番や、あとから書いたほうが勝つ、といったことは考えなくて済みます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress",
+          "lang": "yaml",
+          "caption": "入ってくる通信を、全部の Pod で閉める決まり"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "給与の Pod に、「人事を通す」と「監査を通す」という2つの NetworkPolicy が当てられている。届くのは？",
+        "choices": [
+          "人事と監査の両方から",
+          "あとから作った監査からだけ",
+          "両方の決まりに合う Pod がないので、どこからも届かない"
+        ],
+        "answer": "人事と監査の両方から",
+        "why": "許した相手を全部合わせたものが、通してよい相手になります。"
+      }
+    },
+    {
+      "heading": "決まりを守らせているのはだれか",
+      "paragraphs": [
+        "別のクラスタで同じ決まりを渡すと、`created` と出たのに、お知らせの Pod から届いたままでした。エラーも警告も出ません。",
+        "通信を実際に止めているのは、クラスタに入れてあるネットワークのプラグインです。Pod にアドレスを配り、ノードをまたいで通信をつなぐ、いわば配線の担当です。Kubernetes 本体には入っていないので、作る人が選んで入れます。Calico や Flannel などがあり、このクラスタの Flannel には、決まりを守らせる働きがありません。",
+        "このつなぎ方の約束ごとを CNI（Container Network Interface）といいます。決まりを書いたら、止まるはずの相手から呼んで、本当に止まるかを必ず確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get networkpolicy\nNAME              POD-SELECTOR   AGE\npayroll-from-hr   app=payroll    3s\n$ kubectl exec notice -- wget -qO- -T 3 http://payroll\nhello 1.0 from payroll",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster cni flannel; kubectl run payroll --image=registry.example.com/hello:1.0 --labels=app=payroll >/dev/null; kubectl expose pod payroll --port=80 --target-port=8080 >/dev/null; kubectl run hr --image=busybox:1.37 --labels=app=hr -- sleep 3600 >/dev/null; kubectl run notice --image=busybox:1.37 --labels=app=notice -- sleep 3600 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: payroll-from-hr\nspec:\n  podSelector:\n    matchLabels:\n      app: payroll\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: hr\n    ports:\n    - port: 8080\nY\nsleep 3"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network/isolation:silent",
+        "spec": "決まりを渡しても通信が止まらないクラスタで、動いているネットワークのプラグインを調べて理由を見つける端末。"
+      },
+      "quick": {
+        "q": "NetworkPolicy を作ったのに、止めたはずの相手から届く。ラベルの書き間違いはなかった。次に確かめることは？",
+        "choices": [
+          "名前空間の数",
+          "Service の種類",
+          "使っているネットワークのプラグインが対応しているか"
+        ],
+        "answer": "使っているネットワークのプラグインが対応しているか",
+        "why": "対応していないプラグインでは、決まりは作れても、だれも守らせません。"
+      }
+    },
+    {
+      "heading": "通した相手との話を守る、サービスメッシュ",
+      "paragraphs": [
+        "NetworkPolicy が決めるのは、だれとだれがつながってよいかです。つないだあとの中身が途中で読まれないようにする、`/salary` だけを断る、といったことは受け持ちの外です。",
+        "アプリが何十にも増えると、そうした工夫を1つずつのアプリに書いて回るのは大変です。そこで、通信の通り道に小さな中継役（プロキシ）を置き、暗号化、相手の確認、やり直し、通信の記録をまとめて任せます。このしくみがサービスメッシュです。アプリの側は、ほとんど書きかえずに済みます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "使うもの"
+            ],
+            [
+              "つながってよい相手をしぼる",
+              "NetworkPolicy"
+            ],
+            [
+              "通信を暗号化し、相手が本物か確かめる",
+              "サービスメッシュ"
+            ],
+            [
+              "失敗した通信をやり直す・記録する",
+              "サービスメッシュ"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "次のうち、NetworkPolicy ではなくサービスメッシュに任せる仕事は？",
+        "choices": [
+          "ラベルで選んだ Pod からだけ通す",
+          "Pod と Pod の間の通信を暗号化する",
+          "8080 番への通信だけを通す"
+        ],
+        "answer": "Pod と Pod の間の通信を暗号化する",
+        "why": "相手やポート番号でしぼるのは NetworkPolicy です。暗号化は、中継役のいるサービスメッシュの仕事です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "Pod どうしの通信の約束",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「初めは全部つながる」は、正確には Kubernetes のネットワークの決まりです。Pod は1つずつ自分の IP アドレスを持ち、どのノードにいても、アドレスの変換をはさまずに直接話せます。"
+      ],
+      "after": [
+        "この約束を実現するのが CNI プラグインです。Pod がノードに置かれるたびに呼ばれ、アドレスを割り当てて、ほかの Pod とつながるようにします。プラグインを入れていないクラスタでは、ノードが `NotReady` のままになり、ふつうの Pod は動き出せません。",
+        "取り違えやすい点：Service あての通信を Pod へ振り分けるのは kube-proxy などの仕事で、Pod どうしをつなぐのがプラグインの仕事です。プラグインによっては、両方を受け持つものもあります。"
+      ]
+    },
+    {
+      "heading": "NetworkPolicy のフィールド",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2段の読み方」は、正確にはこの4つのフィールドです。NetworkPolicy は名前空間に属し、同じ名前空間の Pod にだけ当てられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "フィールド",
+              "決めること"
+            ],
+            [
+              "`podSelector`",
+              "守られる Pod。`{}` なら名前空間の全部"
+            ],
+            [
+              "`policyTypes`",
+              "入ってくる向き `Ingress`、出ていく向き `Egress`"
+            ],
+            [
+              "`ingress` の `from`",
+              "入れてよい相手とポート"
+            ],
+            [
+              "`egress` の `to`",
+              "出してよい相手とポート"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "相手は `podSelector`（同じ名前空間の Pod）、`namespaceSelector`（名前空間のラベル）、`ipBlock`（IP アドレスの範囲）で書けます。",
+        "取り違えやすい点：ここでの `Ingress` は「入ってくる向き」という意味の言葉で、外からの入口を作る種類の Ingress とは別のものです。"
+      ]
+    },
+    {
+      "heading": "閉じる・開くの規則",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「決まりが1つでも当てられた Pod」は、正確には、その向きについて isolated（隔離された）Pod といいます。向きごとに別々に決まるので、`Ingress` だけの決まりを当てても、その Pod から出ていく通信は今までどおり自由です。"
+      ],
+      "after": [
+        "許された通信への返事は、逆向きの決まりを書かなくても通ります。相手へ届くには、送る側の `Egress` と受ける側の `Ingress` の両方で許されていることが必要です。どちらも決まりがなければ、許されているのと同じです。",
+        "取り違えやすい点：「この相手だけは断る」という決まりは書けません。書けるのは許す相手だけなので、断りたい相手を外した一覧を作ります。",
+        "発展：出ていく向きを全部閉めると、名前を引くための通信も止まります。`http://payroll` のような呼び方ができなくなるので、`kube-system` の CoreDNS への 53 番を、別に許しておきます。"
+      ]
+    },
+    {
+      "heading": "from の書き方で変わる意味",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `from` は、正確には相手の一覧で、`-` の1つが1人分です。`-` を分ければ「どちらか」、1つの `-` の中に2つ並べれば「両方に合う」になります。字下げ1つで、通す範囲がまるで変わります。"
+      ],
+      "blocks": [
+        {
+          "code": "from:\n- namespaceSelector:\n    matchLabels:\n      team: hr\n  podSelector:\n    matchLabels:\n      app: batch",
+          "lang": "yaml",
+          "caption": "名前空間が `team: hr` で、しかも Pod が `app: batch` のもの"
+        },
+        {
+          "code": "from:\n- namespaceSelector:\n    matchLabels:\n      team: hr\n- podSelector:\n    matchLabels:\n      app: batch",
+          "lang": "yaml",
+          "caption": "`team: hr` の名前空間の全部の Pod か、自分の名前空間の `app: batch`"
+        }
+      ],
+      "after": [
+        "`-` の付いた行を数えると、相手が何人分あるかが分かります。"
+      ]
+    },
+    {
+      "heading": "サービスメッシュの作り",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「中継役」は、正確には、アプリの通信を代わりに受け渡しするプロキシです。全部のプロキシをまとめてデータプレーン、それに設定や証明書を配る側をコントロールプレーンと呼びます。"
+      ],
+      "after": [
+        "中継役の置き方には、各 Pod に1つずつ添える形（サイドカー）と、ノードごとに置いて共有する形があります。どちらも、互いの証明書を確かめてから暗号化する相互 TLS（mTLS）を使えます。",
+        "NetworkPolicy の代わりではなく、重ねて使うものです。プロキシが増える分、メモリや手間もかかるので、アプリが少ないうちは要らないことも多くあります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "別の名前空間からの通信を通す",
+      "prompt": "名前空間 `stock` のデータベースには、全部を閉める決まりがかかっている。名前空間 `sales` の Pod からは届くようにしたい。`from` に何を書くか。",
+      "steps": [
+        "相手は別の名前空間なので、`podSelector` だけでは指せません。それは自分の名前空間の Pod だけを指します。",
+        "名前空間を指すのは `namespaceSelector` です。",
+        "名前空間には `kubernetes.io/metadata.name` というラベルが、初めから自分の名前で付いています。これを使います。"
+      ],
+      "blocks": [
+        {
+          "code": "from:\n- namespaceSelector:\n    matchLabels:\n      kubernetes.io/metadata.name: sales",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "`namespaceSelector` で、`kubernetes.io/metadata.name: sales` を選ぶ"
+    },
+    {
+      "title": "番号は合っているはずなのに届かない",
+      "prompt": "Service `payroll` は 80 番で受け、Pod の 8080 番へ渡している。NetworkPolicy の `ports` に `port: 80` と書いたら、人事の Pod からも届かなくなった。なぜか。",
+      "steps": [
+        "決まりが見るのは、Pod に届くときの番号です。",
+        "Service を通った通信は、Pod に着くときには 8080 番あてになっています。",
+        "許したのは 80 番だけなので、8080 番あてはどの決まりにも合わず、止まります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec hr -- wget -qO- -T 3 http://payroll\nwget: download timed out\ncommand terminated with exit code 1\n$ sed -i 's/port: 80$/port: 8080/' policy.yaml\n$ kubectl apply -f policy.yaml\nnetworkpolicy.networking.k8s.io/payroll-from-hr configured\n$ sleep 2; kubectl exec hr -- wget -qO- -T 3 http://payroll\nhello 1.0 from payroll",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run payroll --image=registry.example.com/hello:1.0 --labels=app=payroll >/dev/null; kubectl expose pod payroll --port=80 --target-port=8080 >/dev/null; kubectl run hr --image=busybox:1.37 --labels=app=hr -- sleep 3600 >/dev/null; kubectl run notice --image=busybox:1.37 --labels=app=notice -- sleep 3600 >/dev/null; cat > /home/student/policy.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: payroll-from-hr\nspec:\n  podSelector:\n    matchLabels:\n      app: payroll\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: hr\n    ports:\n    - port: 80\nY\nchown student: /home/student/policy.yaml; kubectl apply -f /home/student/policy.yaml >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "answer": "`ports` には、Pod が待っている 8080 を書く"
+    }
+  ],
+  "summary": [
+    "Pod どうしの通信は、名前空間が違っても初めは全部つながる。",
+    "NetworkPolicy を当てた Pod には、書いた相手だけが届く。決まりが重なれば、許す相手が足されていく。",
+    "守らせるのは CNI プラグイン。対応していないと黙って通るので、止まるはずの相手から呼んで確かめる。"
+  ]
+}

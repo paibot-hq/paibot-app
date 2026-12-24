@@ -1,0 +1,148 @@
+{
+  "demos": {
+    "copies": {
+      "title": "片方だけ、張り紙をする",
+      "cluster": true,
+      "intro": "`nginx:1.29` は、もう取ってあります。",
+      "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q nginx:1.29 >/dev/null 2>&1",
+      "tasks": [
+        {
+          "ask": "1つ目のコンテナを `front` という名前で動かしましょう。`docker run -d --name front -p 8080:80 nginx:1.29` です。",
+          "hint": "そのまま打てば動きます。",
+          "answer": "docker run -d --name front -p 8080:80 nginx:1.29",
+          "check": {
+            "state": "docker ps --format '{{.Names}} {{.Image}}' | grep -q '^front nginx:1.29'"
+          },
+          "done": "長い文字列は、できたコンテナの番号です。"
+        },
+        {
+          "ask": "同じイメージから、2つ目を `back` という名前で動かします。パソコン側の番号は、ぶつからないように8081番にしましょう。",
+          "hint": "さっきの行の `front` を `back` に、`8080` を `8081` に変えます。",
+          "answer": "docker run -d --name back -p 8081:80 nginx:1.29",
+          "check": {
+            "state": "docker ps --format '{{.Names}} {{.Image}}' | grep -q '^back nginx:1.29' && curl -s localhost:8081 | grep -q nginx"
+          },
+          "done": "イメージは1つ、コンテナは2つになりました。"
+        },
+        {
+          "ask": "`front` のページだけを書きかえます。`docker exec front sh -c 'echo closed > /usr/share/nginx/html/index.html'` と打ちましょう。",
+          "hint": "`docker exec 名前` のあとに書いたコマンドは、そのコンテナの中で動きます。",
+          "answer": "docker exec front sh -c 'echo closed > /usr/share/nginx/html/index.html'",
+          "check": {
+            "state": "docker exec front grep -q closed /usr/share/nginx/html/index.html"
+          },
+          "done": "`front` のページが `closed` の1行になりました。`curl localhost:8080` で見られます。"
+        },
+        {
+          "ask": "`back` のページを見ましょう。`curl localhost:8081` です。",
+          "hint": "`curl` は、ページを取ってきて文字で見せるコマンドです。",
+          "answer": "curl localhost:8081",
+          "check": {
+            "ran": "^curl\\s+.*8081"
+          },
+          "done": "`back` は、元の `Welcome to nginx!` のままです。書きかえは `front` の中だけで起きました。"
+        }
+      ]
+    },
+    "label": {
+      "title": "同じ札を貼りかえる",
+      "cluster": true,
+      "intro": "手元に `nginx:1.29` と `httpd:2.4` があります。",
+      "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q nginx:1.29 >/dev/null 2>&1; docker pull -q httpd:2.4 >/dev/null 2>&1",
+      "tasks": [
+        {
+          "ask": "`nginx:1.29` に、`site:today` という札を足しましょう。`docker tag 元の名前 新しい名前` の形です。",
+          "hint": "`docker tag nginx:1.29 site:today` です。",
+          "answer": "docker tag nginx:1.29 site:today",
+          "check": {
+            "state": "[ \"$(docker image inspect -f '{{.Id}}' site:today)\" = \"$(docker image inspect -f '{{.Id}}' nginx:1.29)\" ]"
+          },
+          "done": "同じ中身を、2つの名前で呼べるようになりました。"
+        },
+        {
+          "ask": "`docker image ls` で一覧を出し、`ID` の列を見比べましょう。",
+          "hint": "`docker image ls` です。",
+          "answer": "docker image ls",
+          "check": {
+            "ran": "^docker\\s+(image\\s+ls|images)\\b"
+          },
+          "done": "`nginx:1.29` と `site:today` の `ID` が同じです。`httpd:2.4` は違います。"
+        },
+        {
+          "ask": "今度は `httpd:2.4` に、同じ `site:today` の札を貼りましょう。",
+          "hint": "元の名前のほうだけを変えます。",
+          "answer": "docker tag httpd:2.4 site:today",
+          "check": {
+            "state": "[ \"$(docker image inspect -f '{{.Id}}' site:today)\" = \"$(docker image inspect -f '{{.Id}}' httpd:2.4)\" ]"
+          },
+          "done": "何も警告は出ません。もう一度 `docker image ls` を打つと、`site:today` の `ID` が `httpd:2.4` のものに変わっています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "おはなし会の時刻を直して、配る",
+    "cluster": true,
+    "intro": "図書館のサイトの係です。時刻を直したイメージが、`guide:draft` という名前で手元にできています。レジストリには、直す前の `1.0` が預けてあります。",
+    "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /tmp/g; cd /tmp/g\nprintf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\necho '<h1>storytime: Sat 13:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.0 . >/dev/null 2>&1\ndocker push -q registry.example.com/library/guide:1.0 >/dev/null 2>&1\ndocker image rm -f registry.example.com/library/guide:1.0 >/dev/null 2>&1\necho '<h1>storytime: Sat 14:00</h1>' > index.html; docker build -q -t guide:draft . >/dev/null 2>&1",
+    "tasks": [
+      {
+        "ask": "送る前に中身を確かめます。`guide:draft` から、`check` という名前のコンテナを裏で動かし、パソコンの8080番で見られるようにしてください。コンテナの中の番号は80番です。",
+        "hint": "`docker run -d --name 名前 -p 外:中 イメージ` です。",
+        "answer": "docker run -d --name check -p 8080:80 guide:draft",
+        "check": {
+          "state": "docker ps --format '{{.Names}} {{.Image}}' | grep -q '^check guide:draft' && curl -s localhost:8080 | grep -q 14:00"
+        },
+        "done": "動きだしました。"
+      },
+      {
+        "ask": "おはなし会（storytime）の時刻が、土曜の14時になっているか、ページを見て確かめてください。",
+        "hint": "`curl localhost:8080` です。",
+        "answer": "curl localhost:8080",
+        "check": {
+          "ran": "^(curl|wget)\\s+.*8080"
+        },
+        "done": "`Sat 14:00` です。これなら配れます。"
+      },
+      {
+        "ask": "`guide:draft` に、レジストリへ送るための名前を付けます。レジストリは `registry.example.com`、リポジトリは `library/guide`、タグは `1.1` です。",
+        "hint": "3つを `/` と `:` でつなぎます。`docker tag 元の名前 新しい名前` です。",
+        "answer": "docker tag guide:draft registry.example.com/library/guide:1.1",
+        "check": {
+          "state": "[ \"$(docker image inspect -f '{{.Id}}' registry.example.com/library/guide:1.1)\" = \"$(docker image inspect -f '{{.Id}}' guide:draft)\" ]"
+        },
+        "done": "同じイメージに、届け先入りの名前が付きました。直したので、`1.0` は使い回しません。"
+      },
+      {
+        "ask": "そのイメージをレジストリへ送ってください。",
+        "hint": "`docker push` に、いま付けた名前を渡します。",
+        "answer": "docker push registry.example.com/library/guide:1.1",
+        "check": {
+          "state": "docker rm -f $(docker ps -aq); docker image rm -f registry.example.com/library/guide:1.1; docker image rm -f guide:draft; docker pull registry.example.com/library/guide:1.1"
+        },
+        "done": "`nginx` の層はもうあったので、送ったのは案内文の1枚だけです。"
+      },
+      {
+        "ask": "クラスタの機械にも取り寄せてもらいましょう。`kubectl run guide --image=イメージの名前` で、送ったイメージから `guide` という Pod を作ってください。Pod は、クラスタの中でコンテナを入れる単位です。",
+        "hint": "`--image=` のあとは、レジストリから始まる名前を全部書きます。",
+        "answer": "kubectl run guide --image=registry.example.com/library/guide:1.1",
+        "check": {
+          "state": "[ \"$(kubectl get pod guide -o jsonpath='{.spec.containers[0].image}')\" = registry.example.com/library/guide:1.1 ]"
+        },
+        "done": "クラスタの機械が、レジストリからイメージを取り寄せて動かします。手元のパソコンから渡したのではありません。"
+      },
+      {
+        "ask": "手元を片づけます。コンテナ `check` と、下書きの名前 `guide:draft` をなくしてください。`registry.example.com/library/guide:1.1` は残します。",
+        "hint": "使っているコンテナがあると、名前を外せません。`docker rm -f` でコンテナを消してから、`docker image rm` です。",
+        "answer": [
+          "docker rm -f check",
+          "docker image rm guide:draft"
+        ],
+        "check": {
+          "state": "! docker inspect check && ! docker image inspect guide:draft && docker image inspect registry.example.com/library/guide:1.1"
+        },
+        "done": "なくなったのは札だけです。中身は `1.1` の名前で残っています。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "demos": {
+    "pick": {
+      "title": "目印で選ぶ",
+      "cluster": true,
+      "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "食堂（`app=dining`）の Pod だけを一覧に出しましょう。",
+          "hint": "`-l` のあとに、`キー=値` を書きます。",
+          "answer": "kubectl get pods -l app=dining",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?)\\b)(?=.*(-l\\s*=?|--selector[= ])\\s*['\\\"]?app\\s?==?\\s?dining['\"]?(\\s|$))"
+          },
+          "done": "`p3` と `p4` が選ばれました。"
+        },
+        {
+          "ask": "これから消す、試し用（`env=test`）の Pod の顔ぶれを確かめましょう。",
+          "hint": "条件を `env=test` に変えます。",
+          "answer": "kubectl get pods -l env=test",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?)\\b)(?=.*(-l\\s*=?|--selector[= ])\\s*['\\\"]?env\\s?==?\\s?test['\"]?(\\s|$))"
+          },
+          "done": "`p2` と `p4` です。本番のものは混ざっていません。"
+        },
+        {
+          "ask": "同じ条件で、試し用の Pod をまとめて消しましょう。",
+          "hint": "`get` を `delete` に変えるだけです。",
+          "answer": "kubectl delete pods -l env=test",
+          "check": {
+            "state": "! kubectl get pod p2 && ! kubectl get pod p4 && kubectl get pod p1 && kubectl get pod p3"
+          },
+          "done": "名前を1つも打たずに、2つだけを消せました。"
+        }
+      ]
+    },
+    "rooms": {
+      "title": "見えない Pod を探す",
+      "cluster": true,
+      "setup": "kubectl create namespace dining >/dev/null; kubectl run front --image=nginx:1.29 -n dining >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "`front` という Pod があるはずなのに、`kubectl get pods` では見えません。全部の名前空間から探しましょう。",
+          "hint": "名前空間を全部見る指定は、大文字の `-A` です。",
+          "answer": "kubectl get pods -A",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?|all)\\b)(?=.*(\\s-A\\b|--all-namespaces))"
+          },
+          "done": "いちばん上にいました。`NAMESPACE` の列は `dining` です。ほかはクラスタ自身の部品です。"
+        },
+        {
+          "ask": "予約係の部屋として、名前空間 `booking` を作りましょう。",
+          "hint": "`kubectl create namespace` のあとに名前を書きます。",
+          "answer": "kubectl create namespace booking",
+          "check": {
+            "state": "kubectl get namespace booking"
+          },
+          "done": "空の部屋ができました。"
+        },
+        {
+          "ask": "`booking` の中に、同じ `front` という名前の Pod を、イメージ `nginx:1.29` で作りましょう。",
+          "hint": "`kubectl run` に `-n booking` を付けます。",
+          "answer": "kubectl run front --image=nginx:1.29 -n booking",
+          "check": {
+            "state": "[ \"$(kubectl get pod front -n booking -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ] && kubectl get pod front -n dining"
+          },
+          "done": "同じ名前でも、部屋が違えばぶつかりません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "貸し会議室の、共用クラスタを整理する",
+    "intro": "会議室の予約サービスを作るチームが、1つの名前空間に何でも置いてきました。目印を整えてから試し用のものを片づけ、新しいチームには別の部屋を用意します。",
+    "cluster": true,
+    "setup": "kubectl run calendar --image=nginx:1.29 -l app=calendar,env=prod >/dev/null; kubectl run payment --image=nginx:1.29 -l app=payment,env=test >/dev/null; kubectl run demo-a --image=nginx:1.29 -l app=calendar,env=test >/dev/null; kubectl run demo-b --image=nginx:1.29 -l app=chat,env=test >/dev/null; kubectl run keylock --image=nginx:1.29 -l app=keylock >/dev/null; sleep 4",
+    "tasks": [
+      {
+        "ask": "いまある Pod を、付いているラベルが見える形で一覧に出してください。",
+        "hint": "一覧に列を足す、`--` で始まる長い指定です。",
+        "answer": "kubectl get pods --show-labels",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+(?=.*\\b(po|pods?|all)\\b)(?=.*(--show-labels|-L\\s*=?\\S|--label-columns|-o\\s*=?\\s*(yaml|json)))"
+        },
+        "done": "`keylock` には `env` がありません。`payment` は `env=test` ですが、じつは先週から本番で使っています。"
+      },
+      {
+        "ask": "`keylock` に `env=prod` を付けてください。",
+        "hint": "`kubectl label pod` のあとに、名前と `キー=値` を書きます。",
+        "answer": "kubectl label pod keylock env=prod",
+        "check": {
+          "state": "[ \"$(kubectl get pod keylock -o jsonpath='{.metadata.labels.env}')\" = prod ]"
+        },
+        "done": "これで、本番のものを選んだときに漏れません。"
+      },
+      {
+        "ask": "`payment` の `env` を、`test` から `prod` に直してください。",
+        "hint": "もう値が入っているので、上書きすると伝える必要があります。",
+        "answer": "kubectl label pod payment env=prod --overwrite",
+        "check": {
+          "state": "[ \"$(kubectl get pod payment -o jsonpath='{.metadata.labels.env}')\" = prod ]"
+        },
+        "done": "直しておかなければ、次の片づけで本番の支払いが消えるところでした。"
+      },
+      {
+        "ask": "試し用（`env=test`）の Pod を、1回のコマンドでまとめて消してください。先に `get` で顔ぶれを確かめると安全です。",
+        "hint": "選び方は `get` のときと同じ `-l` です。",
+        "answer": "kubectl delete pods -l env=test",
+        "check": {
+          "state": "! kubectl get pod demo-a && ! kubectl get pod demo-b && kubectl get pod calendar && kubectl get pod payment && kubectl get pod keylock"
+        },
+        "done": "`demo-a` と `demo-b` だけが消えました。"
+      },
+      {
+        "ask": "`calendar` に、`example.com/contact` というキーで「内線 204」という連絡先のメモを付けてください。選ぶためではなく、読むためのものです。",
+        "hint": "ラベルの値に空白や日本語は入りません。もう1つのほうを使い、値は `\"` で囲みます。",
+        "answer": "kubectl annotate pod calendar example.com/contact=\"内線 204\"",
+        "check": {
+          "state": "kubectl get pod calendar -o jsonpath='{.metadata.annotations}' | grep -q 'example.com/contact\":\"内線 \\?204'"
+        },
+        "done": "`kubectl describe pod calendar` の `Annotations` に出ます。"
+      },
+      {
+        "ask": "新しく入る清掃チームの名前空間 `cleaning` を作り、その中に Pod `calendar` をイメージ `nginx:1.29` で動かしてください。",
+        "hint": "作るのは2つ、順番は部屋が先です。`run` には、部屋を指定する `-n` を付けます。",
+        "answer": [
+          "kubectl create namespace cleaning",
+          "kubectl run calendar --image=nginx:1.29 -n cleaning"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get pod calendar -n cleaning -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ] && kubectl get pod calendar -n default"
+        },
+        "done": "予約チームの `calendar` はそのままで、清掃チームも同じ名前を使えました。"
+      },
+      {
+        "ask": "`cleaning` の中の Pod だけを一覧に出してください。",
+        "hint": "見る部屋を切りかえる指定です。",
+        "answer": "kubectl get pods -n cleaning",
+        "check": {
+          "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?|all)\\b)(?=.*(-n\\s*=?|--namespace[= ])cleaning\\b)"
+        },
+        "done": "部屋が分かれているので、ほかのチームの Pod は混ざりません。"
+      }
+    ]
+  }
+}

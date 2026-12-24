@@ -1,3 +1,263 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "security-001",
+      "item": "access",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "名前空間 `shop` に、Pod の `get` と `list` を許す Role `pod-reader` がある。これを ServiceAccount `report` に渡すために作るものはどれか。",
+      "choices": [
+        "RoleBinding",
+        "ClusterRole",
+        "Namespace",
+        "もう1つの Role"
+      ],
+      "answerIndex": 0,
+      "explanation": "Role に書いてあるのは「何を許すか」だけで、だれに渡すかは RoleBinding に書きます。ClusterRole や Role を増やしても、紙が増えるだけで、`report` の手には渡りません。"
+    },
+    {
+      "id": "security-002",
+      "item": "access",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "クラスタに次のように断られた。この文から分かることとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "pods is forbidden: User\n\"system:serviceaccount:shop:report\" cannot list resource\n\"pods\" in API group \"\" in the namespace \"web\"",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "ServiceAccount `web` が、`shop` の Pod の一覧を見ようとして断られた",
+        "`web` という Pod が見つからないので、`report` の一覧を出せなかった",
+        "`shop` の ServiceAccount `report` が、`web` の Pod の一覧を見ようとして断られた",
+        "`shop` の ServiceAccount `report` が、`web` という名前の Pod を消そうとして断られた"
+      ],
+      "answerIndex": 2,
+      "explanation": "`system:serviceaccount:` のあとは、身分のある名前空間、名前の順です。最後の `namespace \"web\"` は、見ようとした場所です。`list` は一覧を見る動詞で、消すなら `delete` と出ます。"
+    },
+    {
+      "id": "security-003",
+      "item": "access",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`yui` に、名前空間 `shop` の中だけを見られるようにしたい。変えたり消したりは、させない。どれを実行すればよいか。`shop` に Role はまだ1つもない。",
+      "choices": [
+        "`kubectl create clusterrolebinding yui --clusterrole=view --user=yui`",
+        "`kubectl create rolebinding yui --clusterrole=edit --user=yui -n shop`",
+        "`kubectl create rolebinding yui --role=view --user=yui -n shop`",
+        "`kubectl create rolebinding yui --clusterrole=view --user=yui -n shop`"
+      ],
+      "answerIndex": 3,
+      "explanation": "はじめからある `view` は ClusterRole なので、`--clusterrole=view` と書き、`shop` の RoleBinding で範囲をしぼります。`clusterrolebinding` では全部の名前空間が見えます。`--role=view` は、`shop` にない Role を指すので、結びつけはできても何も許されません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns shop >/dev/null",
+        "test": "kubectl auth can-i list pods -n shop --as=yui && ! kubectl auth can-i delete pods -n shop --as=yui && ! kubectl auth can-i list pods -n default --as=yui"
+      }
+    },
+    {
+      "id": "security-004",
+      "item": "access",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "次の Role を、`shop` の RoleBinding で ServiceAccount `batch` に渡した。ほかの許しはない。`batch` ができることはどれか。",
+      "blocks": [
+        {
+          "code": "kind: Role\nmetadata:\n  name: batch\n  namespace: shop\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\", \"configmaps\"]\n  verbs: [\"get\", \"list\"]",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`shop` の Secret の一覧を見る",
+        "`default` の Pod の一覧を見る",
+        "`shop` の ConfigMap の一覧を見る",
+        "`shop` の Pod を1つ消す"
+      ],
+      "answerIndex": 2,
+      "explanation": "`resources` に `configmaps`、`verbs` に `list` があるので、ConfigMap の一覧は見られます。Secret は ConfigMap と別の種類で、書いてありません。Role は `shop` の中だけのものなので、`default` には効きません。`delete` も書いてないので断られます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns shop >/dev/null; kubectl create sa batch -n shop >/dev/null; kubectl create role batch --verb=get,list --resource=pods,configmaps -n shop >/dev/null; kubectl create rolebinding batch --role=batch --serviceaccount=shop:batch -n shop >/dev/null; kubectl run web --image=nginx:1.29 -n shop >/dev/null",
+        "commands": [
+          "kubectl get secrets -n shop --as=system:serviceaccount:shop:batch >/dev/null 2>&1 && echo ok",
+          "kubectl get pods -n default --as=system:serviceaccount:shop:batch >/dev/null 2>&1 && echo ok",
+          "kubectl get configmaps -n shop --as=system:serviceaccount:shop:batch >/dev/null 2>&1 && echo ok",
+          "kubectl delete pod web -n shop --as=system:serviceaccount:shop:batch >/dev/null 2>&1 && echo ok"
+        ],
+        "out": "ok"
+      }
+    },
+    {
+      "id": "security-005",
+      "item": "access",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "ServiceAccount `helper` に、`shop` の Pod を見せたいが、消させたくない。そこで `get` と `list` だけの Role `reader` を、`shop` の RoleBinding で渡した。ところが `helper` は、まだ Pod を消せる。調べると、Pod の `get`・`list`・`delete` を許す ClusterRole が、ClusterRoleBinding `helper-clean` でも渡されていた。どうすればよいか。",
+      "choices": [
+        "ClusterRoleBinding `helper-clean` を消す",
+        "`reader` と、その RoleBinding を作り直す",
+        "`delete` だけを書いた Role を作り、`shop` で `helper` に渡す",
+        "`helper` を消して、同じ名前で作り直す"
+      ],
+      "answerIndex": 0,
+      "explanation": "許しは足し算なので、弱い Role を足しても、別の結びつけで渡した `delete` は残ります。余分な `helper-clean` を外せば、`reader` の分だけになります。断る規則は書けないので、`delete` を書いた Role は許しを足すだけです。同じ名前で ServiceAccount を作り直しても、結びつけは名前で相手を見ているので、また効きます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns shop >/dev/null; kubectl create sa helper -n shop >/dev/null; kubectl create role reader --verb=get,list --resource=pods -n shop >/dev/null; kubectl create rolebinding reader --role=reader --serviceaccount=shop:helper -n shop >/dev/null; kubectl create clusterrole clean --verb=get,list,delete --resource=pods >/dev/null; kubectl create clusterrolebinding helper-clean --clusterrole=clean --serviceaccount=shop:helper >/dev/null",
+        "commands": [
+          "kubectl delete clusterrolebinding helper-clean",
+          "kubectl delete role reader -n shop; kubectl delete rolebinding reader -n shop; kubectl create role reader --verb=get,list --resource=pods -n shop; kubectl create rolebinding reader --role=reader --serviceaccount=shop:helper -n shop",
+          "kubectl create role no-delete --verb=delete --resource=pods -n shop; kubectl create rolebinding no-delete --role=no-delete --serviceaccount=shop:helper -n shop",
+          "kubectl delete sa helper -n shop; kubectl create sa helper -n shop"
+        ],
+        "test": "kubectl auth can-i list pods -n shop --as=system:serviceaccount:shop:helper && ! kubectl auth can-i delete pods -n shop --as=system:serviceaccount:shop:helper"
+      }
+    },
+    {
+      "id": "security-006",
+      "item": "safe-pods",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "次の Pod のコンテナ `app` の中で `id -u` を実行すると、何と表示されるか。`busybox:1.37` は、何も指定しなければ root（0番）で動くイメージである。",
+      "blocks": [
+        {
+          "code": "spec:\n  securityContext:\n    runAsUser: 1000\n  containers:\n  - name: app\n    image: busybox:1.37\n    command: [\"sleep\", \"3000\"]\n    securityContext:\n      runAsUser: 2000",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`0`",
+        "`1000`",
+        "`2000`",
+        "`3000`"
+      ],
+      "answerIndex": 2,
+      "explanation": "同じ欄が Pod とコンテナの両方にあるときは、コンテナの側が勝つので、2000番で動きます。Pod の側の1000は、`runAsUser` を書いていないコンテナにだけ効きます。イメージの0番が使われるのは、どちらにも書いていないときです。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /home/student/u.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: u\nspec:\n  securityContext:\n    runAsUser: 1000\n  containers:\n  - name: u\n    image: busybox:1.37\n    command: [\"sleep\", \"3000\"]\n    securityContext:\n      runAsUser: 2000\nY\nkubectl apply -f /home/student/u.yaml >/dev/null; sleep 4",
+        "run": "kubectl exec u -- id -u"
+      }
+    },
+    {
+      "id": "security-007",
+      "item": "safe-pods",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "イメージの置き場所に入り込まれ、`shop:2.0` の中身が、弱点の見つかっていない別のプログラムに置き換えられた。タグは同じままである。動かす前に「自社が作ったものではない」と気づくための手はどれか。",
+      "choices": [
+        "イメージの署名を確かめる",
+        "イメージの検査で、既知の弱点を調べる",
+        "Pod に `runAsNonRoot: true` を書く",
+        "名前空間に `baseline` のラベルを付ける"
+      ],
+      "answerIndex": 0,
+      "explanation": "署名は、作り手と、中身が変わっていないことを確かめるものです。すり替えられた中身では、自社の署名と合いません。検査は既知の弱点を探すので、弱点のない別のプログラムは見のがします。残りの2つは Pod の書き方を見るもので、イメージの出どころは調べません。"
+    },
+    {
+      "id": "security-008",
+      "item": "safe-pods",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "名前空間 `shop` に、ラベル `pod-security.kubernetes.io/enforce=baseline` が付いている。次のうち、`shop` に作ろうとすると断られる Pod はどれか。書いてあること以外は、ふつうの設定である。",
+      "choices": [
+        "`runAsNonRoot` を書かず、root で動く Pod",
+        "CPU とメモリの上限を書いていない Pod",
+        "`readOnlyRootFilesystem` を書いていない Pod",
+        "`hostPath` で、ノードの `/var/log` をマウントする Pod"
+      ],
+      "answerIndex": 3,
+      "explanation": "`baseline` は、ノードに手が届く `hostPath` を、どの場所でも断ります。root で動く Pod を断るのは、もう1つきびしい `restricted` です。上限の書き忘れと `readOnlyRootFilesystem` は、どの段階の条件にも入っていません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns shop >/dev/null; kubectl label ns shop pod-security.kubernetes.io/enforce=baseline >/dev/null; cat > /home/student/1.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p\nspec:\n  containers:\n  - name: p\n    image: nginx:1.29\nY\ncat > /home/student/2.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p\nspec:\n  containers:\n  - name: p\n    image: registry.example.com/hello:1.0\nY\ncat > /home/student/3.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p\nspec:\n  securityContext:\n    runAsNonRoot: true\n  containers:\n  - name: p\n    image: registry.example.com/hello:1.0\nY\ncat > /home/student/4.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p\nspec:\n  containers:\n  - name: p\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\n    volumeMounts:\n    - name: log\n      mountPath: /log\n  volumes:\n  - name: log\n    hostPath:\n      path: /var/log\nY\n",
+        "commands": [
+          "kubectl apply -f 1.yaml -n shop",
+          "kubectl apply -f 2.yaml -n shop",
+          "kubectl apply -f 3.yaml -n shop",
+          "kubectl apply -f 4.yaml -n shop"
+        ],
+        "test": "! kubectl get pod p -n shop"
+      }
+    },
+    {
+      "id": "security-009",
+      "item": "safe-pods",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`restricted` を `enforce` にした名前空間 `shop` に、`nginx:1.29` の Deployment `album` を作った。`deployment.apps/album created` と出たのに、`kubectl get pods -n shop` には何も出てこない。断られた理由を読めるのはどれか。",
+      "choices": [
+        "`kubectl logs deployment/album -n shop`",
+        "`kubectl describe pod -n shop`",
+        "`kubectl describe replicaset -n shop`",
+        "`kubectl get nodes`"
+      ],
+      "answerIndex": 2,
+      "explanation": "Deployment と ReplicaSet は作られ、ReplicaSet が Pod を作ろうとして断られています。その記録は、作ろうとした ReplicaSet の `Events` に残ります。Pod は1つもないので、`logs` と `describe pod` では何も読めません。ノードに割り当てる前の話なので、ノードも関係ありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns shop >/dev/null; kubectl label ns shop pod-security.kubernetes.io/enforce=restricted >/dev/null; kubectl create deployment album --image=nginx:1.29 -n shop >/dev/null 2>&1; sleep 5",
+        "commands": [
+          "kubectl logs deployment/album -n shop 2>&1 | grep -q \"violates PodSecurity\" && echo found",
+          "kubectl describe pod -n shop 2>&1 | grep -q \"violates PodSecurity\" && echo found",
+          "kubectl describe replicaset -n shop 2>&1 | grep -q \"violates PodSecurity\" && echo found",
+          "kubectl get nodes 2>&1 | grep -q \"violates PodSecurity\" && echo found"
+        ],
+        "out": "found"
+      }
+    },
+    {
+      "id": "security-010",
+      "item": "safe-pods",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "名前空間 `shop` には `enforce=restricted` のラベルが付いている。次の Pod を `shop` に `apply` したら断られた。受け付けられるようにするには、コンテナの `securityContext` に何を足せばよいか。",
+      "blocks": [
+        {
+          "code": "spec:\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n  - name: photo\n    image: registry.example.com/hello:1.0\n    securityContext:\n      allowPrivilegeEscalation: false",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`readOnlyRootFilesystem: true`",
+        "`capabilities` の `drop: [\"ALL\"]`",
+        "`privileged: false`",
+        "`runAsUser: 1000`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`restricted` には、root でないこと、`seccompProfile`、`allowPrivilegeEscalation: false`、`capabilities` の全部の取り上げの4つが要ります。足りないのは最後の1つです。`readOnlyRootFilesystem` は条件に入っていません。`privileged` は書かなければ `false` なので、書いても変わりません。`runAsUser` は、`runAsNonRoot` があれば要りません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns shop >/dev/null; kubectl label ns shop pod-security.kubernetes.io/enforce=restricted >/dev/null; cat > /home/student/1.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: photo\nspec:\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n  - name: photo\n    image: registry.example.com/hello:1.0\n    securityContext:\n      allowPrivilegeEscalation: false\n      readOnlyRootFilesystem: true\nY\ncat > /home/student/2.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: photo\nspec:\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n  - name: photo\n    image: registry.example.com/hello:1.0\n    securityContext:\n      allowPrivilegeEscalation: false\n      capabilities:\n        drop: [\"ALL\"]\nY\ncat > /home/student/3.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: photo\nspec:\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n  - name: photo\n    image: registry.example.com/hello:1.0\n    securityContext:\n      allowPrivilegeEscalation: false\n      privileged: false\nY\ncat > /home/student/4.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: photo\nspec:\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n  - name: photo\n    image: registry.example.com/hello:1.0\n    securityContext:\n      allowPrivilegeEscalation: false\n      runAsUser: 1000\nY\n",
+        "commands": [
+          "kubectl apply -f 1.yaml -n shop",
+          "kubectl apply -f 2.yaml -n shop",
+          "kubectl apply -f 3.yaml -n shop",
+          "kubectl apply -f 4.yaml -n shop"
+        ],
+        "test": "kubectl get pod photo -n shop"
+      }
+    }
+  ]
 }

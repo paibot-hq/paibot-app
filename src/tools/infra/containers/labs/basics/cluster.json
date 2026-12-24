@@ -1,0 +1,126 @@
+{
+  "demos": {
+    "first": {
+      "title": "はじめての kubectl",
+      "cluster": true,
+      "intro": "`$` のあとに打って、Enter を押します。`$` そのものは打ちません。",
+      "tasks": [
+        {
+          "ask": "ノードの一覧を出しましょう。`kubectl get nodes` と打ちます。",
+          "hint": "すべて小文字で、`kubectl`・`get`・`nodes` のあいだに空白を1つずつ入れます。",
+          "answer": "kubectl get nodes",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+(no|nodes?)\\b"
+          },
+          "done": "3台とも `Ready` です。`ROLES` に `control-plane` とあるのが、決める側の1台です。"
+        },
+        {
+          "ask": "今度は `node02` の行だけを見ましょう。",
+          "hint": "`kubectl get node` のあとに、見たいものの名前を足します。",
+          "answer": "kubectl get node node02",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+(?=.*\\bnode02\\b)(?!.*\\b(cp01|node01)\\b)(no|nodes?)\\b"
+          },
+          "done": "種類のあとに名前を書くと、その1つだけが出ます。この形は、このあとずっと使います。"
+        }
+      ]
+    },
+    "parts": {
+      "title": "部品はどこにいるか",
+      "cluster": true,
+      "tasks": [
+        {
+          "ask": "クラスタ自身の部品の一覧を出しましょう。置いてある区画の名前は `kube-system` です。",
+          "hint": "`kubectl get pods` に `-n kube-system` を付けます。",
+          "answer": "kubectl get pods -n kube-system",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*(-n\\s*=?|--namespace[= ])kube-system\\b)(?=.*\\b(po|pods?|all)\\b)"
+          },
+          "done": "名前の終わりが `cp01` のものは、コントロールプレーンに1つだけある部品です。"
+        },
+        {
+          "ask": "それぞれがどのノードにいるかも分かるように、一覧をもう一度出しましょう。",
+          "hint": "さっきの行の終わりに `-o wide` を足します。",
+          "answer": "kubectl get pods -n kube-system -o wide",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*(-n\\s*=?|--namespace[= ])kube-system\\b)(?=.*(-o\\s*=?|--output[= ])wide)"
+          },
+          "done": "`NODE` の列を見てください。`kube-proxy` は3台に1つずつ、`kube-scheduler` は `cp01` にだけいます。kubelet は Pod ではないので、ここには出てきません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "朝いちばんの見回り",
+    "intro": "きょうから3台のクラスタの当番です。まず全体を見て、休んでいるノードがあれば起こし、最後にアプリを1つ動かして、いつもどおり働くか確かめます。",
+    "cluster": "nodes",
+    "unreal": "クラスタのノードを使うため",
+    "setup": {
+      "node02": "systemctl stop kubelet; sleep 60"
+    },
+    "tasks": [
+      {
+        "ask": "ノードの一覧を出して、全員が `Ready` かどうかを見てください。",
+        "hint": "`get` のあとに、見たいものの種類を書きます。",
+        "answer": "kubectl get nodes",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+(no|nodes?)\\b"
+        },
+        "done": "`node02` だけが `NotReady` です。"
+      },
+      {
+        "ask": "`node02` のくわしいようすを出して、わけを探してください。くわしく見るコマンドは `kubectl describe` です。",
+        "hint": "`kubectl describe node` のあとに、ノードの名前を書きます。長く出るので、`Conditions` のところを見ます。",
+        "answer": "kubectl describe node node02",
+        "check": {
+          "ran": "^kubectl\\s+describe\\s+(no|nodes?)(\\s*$|\\b.*\\bnode02\\b)"
+        },
+        "done": "`Kubelet stopped posting node status.` とありました。kubelet からの便りが止まった、という意味です。"
+      },
+      {
+        "ask": "kubelet を起こします。`ssh node02 sudo systemctl start kubelet` と打ってください。`node02` に入って、kubelet というサービスを始める行です。",
+        "hint": "そのまま写せば大丈夫です。何も表示されなければ、うまくいっています。",
+        "answer": "ssh node02 sudo systemctl start kubelet",
+        "check": {
+          "state": "systemctl is-active kubelet",
+          "on": "node02"
+        },
+        "done": "kubelet が動き出し、API サーバーに便りを送りはじめました。"
+      },
+      {
+        "ask": "`node02` が `Ready` に戻ったことを、一覧で確かめてください。戻るまで数秒かかることがあります。",
+        "hint": "はじめに打ったものと同じです。まだなら、少し待ってもう一度打ちます。",
+        "answer": [
+          "sleep 5",
+          "kubectl get nodes"
+        ],
+        "check": {
+          "ran": "^kubectl\\s+get\\s+(no|nodes?)\\b",
+          "state": "[ \"$(kubectl get node node02 --no-headers | awk '{print $2}')\" = Ready ]"
+        },
+        "done": "3台そろいました。`NotReady` を消したのは人ではなく、便りを見ていたコントローラーです。"
+      },
+      {
+        "ask": "働きを確かめます。`board` という名前の Deployment を、イメージ `nginx:1.29`、数は2で作ってください。",
+        "hint": "`kubectl create deployment 名前 --image=イメージ --replicas=数` の形です。",
+        "answer": "kubectl create deployment board --image=nginx:1.29 --replicas=2",
+        "check": {
+          "state": "[ \"$(kubectl get deployment board -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '2 nginx:1.29' ]"
+        },
+        "done": "「2つある」という姿を渡しました。作るのはコントローラー、場所を決めるのはスケジューラー、動かすのは kubelet です。"
+      },
+      {
+        "ask": "できた Pod が、それぞれどのノードに置かれたかを一覧で見てください。",
+        "hint": "`kubectl get pods` に、列をふやす `-o wide` を付けます。",
+        "answer": [
+          "sleep 4",
+          "kubectl get pods -o wide"
+        ],
+        "check": {
+          "ran": "^kubectl\\s+get\\s+(?=.*\\b(po|pods?|all)\\b)(?=.*(-o\\s*=?|--output[= ])wide)"
+        },
+        "done": "`NODE` は `node01` と `node02` です。`cp01` には置かれません。見回りはこれで終わりです。"
+      }
+    ]
+  }
+}

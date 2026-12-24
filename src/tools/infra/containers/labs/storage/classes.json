@@ -1,0 +1,143 @@
+{
+  "demos": {
+    "auto": {
+      "title": "頼むと、棚ができる",
+      "cluster": true,
+      "intro": "`rokuon.yaml` は、クラス `shared` で 1Gi を頼む PVC です。PV は、まだ1つもありません。",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/rokuon.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: rokuon\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nchown student: /home/student/rokuon.yaml; ",
+      "tasks": [
+        {
+          "ask": "どんなクラスがあるか、一覧を見ましょう。",
+          "hint": "`kubectl get storageclass` です。短く `sc` とも書けます。",
+          "answer": "kubectl get storageclass",
+          "check": {
+            "ran": "^kubectl\\s+(get|describe)\\s+(sc|storageclass(es)?)\\b"
+          },
+          "done": "`shared` と `standard` があります。"
+        },
+        {
+          "ask": "`rokuon.yaml` で PVC を作りましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f rokuon.yaml",
+          "check": {
+            "state": "[ \"$(kubectl get pvc rokuon -o jsonpath='{.spec.storageClassName}')\" = shared ]"
+          },
+          "done": "頼みを出しました。"
+        },
+        {
+          "ask": "PV の一覧を見て、棚ができたか確かめましょう。",
+          "hint": "`kubectl get pv` です。",
+          "answer": "kubectl get pv",
+          "check": {
+            "ran": "^kubectl\\s+(get|describe)\\s+(\\S*,)?(pv|persistentvolumes?)\\b"
+          },
+          "done": "`pvc-` で始まる名前の PV が、ちょうど 1Gi でできています。`CLAIM` の列に、頼んだ `rokuon` の名前があります。"
+        }
+      ]
+    },
+    "wait": {
+      "title": "使う人が来るまで待つ",
+      "cluster": true,
+      "intro": "既定のクラスで頼んだ PVC `memo` があります。`memo-pod.yaml` は、それを使う Pod です。",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: memo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\ncat > /home/student/memo-pod.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: memo\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: memo\nY\nchown student: /home/student/memo-pod.yaml; sleep 5",
+      "tasks": [
+        {
+          "ask": "PVC `memo` のようすを、`Events` まで見ましょう。",
+          "hint": "`kubectl describe pvc` です。",
+          "answer": "kubectl describe pvc memo",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(pvc|persistentvolumeclaims?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          },
+          "done": "`Pending` で、`WaitForFirstConsumer` と出ています。使う Pod を待っています。"
+        },
+        {
+          "ask": "`memo-pod.yaml` で、使う Pod を作りましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f memo-pod.yaml",
+          "check": {
+            "state": "[ \"$(kubectl get pod memo -o jsonpath='{.spec.volumes[0].persistentVolumeClaim.claimName}')\" = memo ]"
+          },
+          "done": "Pod の行き先が決まり、そのノードで使えるディスクを作り始めました。"
+        },
+        {
+          "ask": "数秒待ってから、PVC の一覧を見ましょう。",
+          "hint": "`kubectl get pvc` です。",
+          "answer": [
+            "sleep 4",
+            "kubectl get pvc"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+(get|describe)\\s+(\\S*,)?(pvc|persistentvolumeclaims?)\\b",
+            "state": "[ \"$(kubectl get pvc memo -o jsonpath='{.status.phase}')\" = Bound ]"
+          },
+          "done": "`Bound` になりました。PVC には何も手を加えていません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "温室の記録に、置き場所を用意する",
+    "cluster": true,
+    "intro": "農園の温室で、温度の記録 `ondo` と、カメラの写真 `shashin` を残します。`ondo` は Pod が1つ。`shashin` は、2台のノードに分かれた2つの Pod が同じ写真を使います。置き場所は、クラスタに自動で作らせます。",
+    "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/ondo.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ondo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 500Mi\nY\nchown student: /home/student/ondo.yaml; cat > /home/student/ondo-pod.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ondo\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: ondo\nY\nchown student: /home/student/ondo-pod.yaml; cat > /home/student/photo.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: photo\nspec:\n  accessModes:\n  - ReadWriteMany\n  resources:\n    requests:\n      storage: 5Gi\nY\nchown student: /home/student/photo.yaml; kubectl apply -f /home/student/photo.yaml >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shashin\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: shashin\n  template:\n    metadata:\n      labels:\n        app: shashin\n    spec:\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: shashin\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /photo\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: photo\nY\nsleep 5",
+    "tasks": [
+      {
+        "ask": "`ondo.yaml` は、温度の記録のための PVC です。大きさを `2Gi` に直してから渡してください。クラスは書かず、既定のものにまかせます。",
+        "hint": "`vi ondo.yaml` で `storage:` の値を直し、`kubectl apply -f` です。",
+        "answer": [
+          "sed -i 's/500Mi/2Gi/' ondo.yaml",
+          "kubectl apply -f ondo.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get pvc ondo -o jsonpath='{.spec.resources.requests.storage} {.spec.storageClassName}')\" = '2Gi standard' ]"
+        },
+        "done": "既定の `standard` で受け付けられました。いまは使う Pod を待っています。"
+      },
+      {
+        "ask": "PVC `ondo` を `Bound` まで進めてください。使う Pod のファイル `ondo-pod.yaml` は、もうできています。",
+        "hint": "PVC を直す必要はありません。使う Pod を作ります。",
+        "answer": [
+          "kubectl apply -f ondo-pod.yaml"
+        ],
+        "check": {
+          "state": "sleep 6; [ \"$(kubectl get pvc ondo -o jsonpath='{.status.phase}')\" = Bound ]"
+        },
+        "done": "Pod の置かれるノードが決まったので、数秒でディスクができます。"
+      },
+      {
+        "ask": "写真のほうの PVC `photo` は、使う Pod が2つもいるのに `Pending` です。わけを調べてください。",
+        "hint": "`Events` に `Warning` の行があります。",
+        "answer": "kubectl describe pvc photo",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(pvc|persistentvolumeclaims?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+        },
+        "done": "`ProvisioningFailed` です。`standard` のドライバーは `ReadWriteMany` に対応していない、とあります。"
+      },
+      {
+        "ask": "何台のノードからも使えるクラス `shared` で頼み直します。PVC `photo` を消し、`photo.yaml` に `storageClassName: shared` を足して、作り直してください。",
+        "hint": "クラスは、作ったあとの PVC では変えられません。`spec:` のすぐ下に、2文字下げて1行足します。",
+        "answer": [
+          "kubectl delete pvc photo",
+          "sed -i 's/^spec:/spec:\\n  storageClassName: shared/' photo.yaml",
+          "kubectl apply -f photo.yaml"
+        ],
+        "check": {
+          "state": "sleep 4; [ \"$(kubectl get pvc photo -o jsonpath='{.spec.storageClassName} {.spec.accessModes[0]} {.status.phase}')\" = 'shared ReadWriteMany Bound' ]"
+        },
+        "done": "今度は棚ができました。待っていた2つの Pod も、作り直さなくても動き出します。"
+      },
+      {
+        "ask": "同じ写真を見ているか確かめます。`shashin` の Pod の1つから、`/photo/hana.txt` に何か書いてください。",
+        "hint": "`kubectl exec deploy/shashin --` で、Pod の1つを自動で選べます。中で書くには `sh -c` を使います。",
+        "answer": [
+          "sleep 5",
+          "kubectl exec deploy/shashin -- sh -c 'echo トマトの花 > /photo/hana.txt'"
+        ],
+        "check": {
+          "state": "n=0; for p in $(kubectl get pods -l app=shashin -o name); do kubectl exec $p -- test -s /photo/hana.txt && n=$((n+1)); done; [ $n -ge 2 ]"
+        },
+        "done": "書いたのは1つの Pod ですが、もう1台のノードの Pod の `/photo` にも、同じファイルが見えています。"
+      }
+    ]
+  }
+}
