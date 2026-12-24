@@ -6,14 +6,18 @@ import { writeYaml, type Obj, type Value } from './yaml.ts';
 export class Refused extends Error {}
 
 // Field → the fields under it; null: anything. A list has the shape of its entries.
-type Shape = { [field: string]: Shape | null };
-const names = (text: string): Shape => Object.fromEntries(text.split(' ').map(name => [name, null]));
-const META = names('name namespace labels annotations creationTimestamp uid resourceVersion generation ownerReferences deletionTimestamp generateName finalizers managedFields');
+export type Shape = { [field: string]: Shape | null };
+export const names = (text: string): Shape => Object.fromEntries(text.split(' ').map(name => [name, null]));
+export const META = names('name namespace labels annotations creationTimestamp uid resourceVersion generation ownerReferences deletionTimestamp generateName finalizers managedFields');
 const CONTAINER: Shape = { ...names('name image command args workingDir imagePullPolicy env envFrom tty stdin livenessProbe readinessProbe startupProbe lifecycle securityContext volumeMounts terminationMessagePath terminationMessagePolicy restartPolicy'), ports: names('containerPort name protocol hostPort hostIP'), resources: names('requests limits claims') };
-const POD: Shape = { ...names('nodeName nodeSelector tolerations restartPolicy terminationGracePeriodSeconds volumes affinity serviceAccountName serviceAccount automountServiceAccountToken securityContext hostNetwork dnsPolicy schedulerName priorityClassName imagePullSecrets topologySpreadConstraints hostname enableServiceLinks activeDeadlineSeconds'), containers: CONTAINER, initContainers: CONTAINER };
-const TEMPLATE: Shape = { metadata: META, spec: POD };
-const TOP = { ...names('apiVersion kind status'), metadata: META };
-const SHAPES: Record<string, Shape> = {
+export const POD: Shape = { ...names('nodeName nodeSelector tolerations restartPolicy terminationGracePeriodSeconds volumes affinity serviceAccountName serviceAccount automountServiceAccountToken securityContext hostNetwork dnsPolicy schedulerName priorityClassName imagePullSecrets topologySpreadConstraints hostname enableServiceLinks activeDeadlineSeconds'), containers: CONTAINER, initContainers: CONTAINER };
+export const TEMPLATE: Shape = { metadata: META, spec: POD };
+export const TOP = { ...names('apiVersion kind status'), metadata: META };
+// Defaults and checks of a kind, run after the common ones: it changes `thing` and adds what is wrong to `faults` ("spec.x: Required value").
+export const COMPLETE: Record<string, (k: Cluster, thing: Thing, faults: string[], had?: Thing) => void> = {};
+// Admission: run on every object of every kind before it goes in; throws Refused.
+export const ADMISSION: ((k: Cluster, thing: Thing, had?: Thing) => void)[] = [];
+export const SHAPES: Record<string, Shape> = {
   Pod: { ...TOP, spec: POD },
   Deployment: { ...TOP, spec: { ...names('replicas minReadySeconds revisionHistoryLimit progressDeadlineSeconds paused'), selector: names('matchLabels matchExpressions'), strategy: { type: null, rollingUpdate: names('maxSurge maxUnavailable') }, template: TEMPLATE } },
   ReplicaSet: { ...TOP, spec: { ...names('replicas minReadySeconds'), selector: names('matchLabels matchExpressions'), template: TEMPLATE } },
@@ -109,10 +113,12 @@ export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
     const kept = (t: Thing) => JSON.stringify({ ...t.spec, nodeName: undefined, containers: t.spec.containers.map(c => ({ ...c, image: '' })) });
     if (kept(thing) !== kept(had)) faults.push('spec: Forbidden: pod updates may not change fields other than `spec.containers[*].image`,`spec.initContainers[*].image`,`spec.activeDeadlineSeconds`,`spec.tolerations` (only additions to existing tolerations),`spec.terminationGracePeriodSeconds` (allow it to be set to 1 if it was previously negative)');
   }
+  COMPLETE[kind.kind]?.(k, thing, faults, had);
   if (thing.stringData) { thing.data = { ...thing.data, ...Object.fromEntries(Object.entries(thing.stringData).map(([key, value]) => [key, btoa(String(value))])) }; delete thing.stringData; }
   if (kind.kind === 'Secret') thing.type ??= 'Opaque';
   if (['ConfigMap', 'Secret', 'Namespace'].includes(kind.kind)) delete (thing as Partial<Thing>).spec;
   if (faults.length) throw new Refused(`The ${kind.kind} "${meta.name}" is invalid: ${faults.length > 1 ? `\n${faults.map(f => `* ${f}`).join('\n')}` : faults[0]}`);
+  for (const admit of ADMISSION) admit(k, thing, had);
 }
 const LAST = 'kubectl.kubernetes.io/last-applied-configuration';
 // Puts an object into the cluster in the way of apply, create or replace, and says what became of it.

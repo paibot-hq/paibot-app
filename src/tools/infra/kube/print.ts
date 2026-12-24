@@ -24,10 +24,10 @@ export const slices = (k: Cluster, namespace?: string): Thing[] => all(k, 'Servi
 const serviceOf = (k: Cluster, slice: Thing) => find(k, 'Service', slice.metadata.labels!['kubernetes.io/service-name'], slice.metadata.namespace)!;
 const ports = (s: Thing) => s.spec.ports.map(p => `${p.port}${p.nodePort ? `:${p.nodePort}` : ''}/${p.protocol ?? 'TCP'}`).join(',') || '<none>';
 
-type Column = [string, (t: Thing, k: Cluster) => string];
-const NAME: Column = ['NAME', t => t.metadata.name], AGE: Column = ['AGE', (t, k) => ageOf(k, t)];
+export type Column = [string, (t: Thing, k: Cluster) => string];
+export const NAME: Column = ['NAME', t => t.metadata.name], AGE: Column = ['AGE', (t, k) => ageOf(k, t)];
 const images = (t: Thing): Column[] => [['CONTAINERS', () => t.spec.template.spec.containers.map(c => c.name).join(',')]];
-const TABLES: Record<string, { columns: Column[]; wide?: Column[] }> = {
+export const TABLES: Record<string, { columns: Column[]; wide?: Column[] }> = {
   Pod: { columns: [NAME, ['READY', t => `${t.run?.containers.filter(c => c.ready).length ?? 0}/${t.spec.containers.length}`], ['STATUS', podStatus], ['RESTARTS', (t, k) => { const n = t.run?.containers.reduce((sum, c) => sum + c.restarts, 0) ?? 0, last = Math.max(0, ...t.run?.containers.map(c => c.last?.to ?? 0) ?? []); return n && last ? `${n} (${age(k.at - last)} ago)` : String(n); }], AGE],
     wide: [['IP', t => t.status?.podIP ?? '<none>'], ['NODE', t => t.spec.nodeName ?? '<none>'], ['NOMINATED NODE', () => '<none>'], ['READINESS GATES', () => '<none>']] },
   Deployment: { columns: [NAME, ['READY', t => `${t.status.readyReplicas ?? 0}/${t.spec.replicas}`], ['UP-TO-DATE', t => String(t.status.updatedReplicas ?? 0)], ['AVAILABLE', t => String(t.status.availableReplicas ?? 0)], AGE],
@@ -55,11 +55,11 @@ export function eventTable(k: Cluster, namespace: string | undefined, about?: st
 
 // describe
 const when = (at: number) => { const d = new Date(at + 9 * 3_600_000).toUTCString(); return `${d.slice(0, 4)} ${d.slice(5, 25)} +0900`; };
-const field = (name: string, value: string, wide = 18, pad = '') => `${pad}${`${name}:`.padEnd(wide)}${value}\n`;
-const lines = (map: Record<string, unknown> | undefined, wide: number) => map && Object.keys(map).length ? Object.keys(map).sort().map(key => `${key}=${map[key]}`).join(`\n${' '.repeat(wide)}`) : '<none>';
+export const field = (name: string, value: string, wide = 18, pad = '') => `${pad}${`${name}:`.padEnd(wide)}${value}\n`;
+export const lines = (map: Record<string, unknown> | undefined, wide: number) => map && Object.keys(map).length ? Object.keys(map).sort().map(key => `${key}=${map[key]}`).join(`\n${' '.repeat(wide)}`) : '<none>';
 const HIDDEN = 'kubectl.kubernetes.io/last-applied-configuration';
-const notes = (t: Thing, wide: number) => { const kept = Object.entries(t.metadata.annotations ?? {}).filter(([key]) => key !== HIDDEN); return kept.length ? kept.map(([key, value]) => `${key}: ${value}`).join(`\n${' '.repeat(wide)}`) : '<none>'; };
-function eventsOf(k: Cluster, t: Thing) {
+export const notes = (t: Thing, wide: number) => { const kept = Object.entries(t.metadata.annotations ?? {}).filter(([key]) => key !== HIDDEN); return kept.length ? kept.map(([key, value]) => `${key}: ${value}`).join(`\n${' '.repeat(wide)}`) : '<none>'; };
+export function eventsOf(k: Cluster, t: Thing) {
   const events = k.events.filter(e => e.object === `${t.kind.toLowerCase()}/${t.metadata.name}` && e.namespace === (t.metadata.namespace ?? 'default'));
   if (!events.length) return field('Events', '<none>', 18);
   const rows = [['Type', 'Reason', 'Age', 'From', 'Message'], ['----', '------', '----', '----', '-------'], ...events.map(e => [e.type, e.reason, e.count > 1 ? `${age(k.at - e.at)} (x${e.count} over ${age(k.at - e.first)})` : age(k.at - e.at), e.from, e.message])];
@@ -74,7 +74,10 @@ const envLines = (c: Thing['spec']['containers'][number], pad: string) => {
   return `${out}${pad}Environment:\n${c.env.map(({ name, value, valueFrom: from }) => `${pad}  ${`${name}:`.padEnd(wide)} ${from ? from.fieldRef ? ` (v1:${from.fieldRef.fieldPath})` : `<set to the key '${(from.configMapKeyRef ?? from.secretKeyRef)?.key}' ${from.configMapKeyRef ? 'of config map' : 'in secret'} '${(from.configMapKeyRef ?? from.secretKeyRef)?.name}'>  Optional: false` : value ?? ''}\n`).join('')}`;
 };
 const sizes = (c: Thing['spec']['containers'][number], pad: string) => (['limits', 'requests'] as const).map(which => { const map = c.resources?.[which]; return map && Object.keys(map).length ? `${pad}${which === 'limits' ? 'Limits' : 'Requests'}:\n${Object.keys(map).sort().map(key => `${pad}  ${`${key}:`.padEnd(9)}${map[key]}\n`).join('')}` : ''; }).join('');
+// The report of a kind that a family adds.
+export const REPORTS: Record<string, (k: Cluster, t: Thing) => string> = {};
 export function describe(k: Cluster, t: Thing): string {
+  if (REPORTS[t.kind]) return REPORTS[t.kind](k, t);
   const { metadata: meta, spec } = t;
   if (t.kind === 'Pod') {
     const state = (name: string, box: { state: string; reason?: string; message?: string; exit?: number; since: number; last?: { from: number; to: number } }) => box.state === 'running' ? `    ${`${name}:`.padEnd(16)}Running\n      Started:      ${when(box.since)}\n`

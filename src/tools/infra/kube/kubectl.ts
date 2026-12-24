@@ -9,8 +9,8 @@ import { readYaml, writeYaml, YamlError, type Obj, type Value } from './yaml.ts'
 
 const SHORT: Record<string, string> = { n: 'namespace', A: 'all-namespaces', o: 'output', l: 'selector', f: 'filename', w: 'watch', c: 'container', p: 'previous', i: 'stdin', t: 'tty', r: 'recursive', L: 'label-columns' };
 // Options that take a value; the others stand alone.
-const VALUED = new Set('namespace output selector filename container image port replicas type name target-port node-port labels env restart timeout for tail to-revision revision dry-run cascade grace-period from-literal from-file context current-replicas sort-by command-text record-text tcp clusterip field-selector since requests limits overrides'.split(' '));
-const ALONE = new Set('all-namespaces watch previous stdin tty rm all show-labels no-headers force wait now overwrite follow command save-config recursive record current help list client short quiet server-side ignore-not-found'.split(' '));
+export const VALUED = new Set('namespace output selector filename container image port replicas type name target-port node-port labels env restart timeout for tail to-revision revision dry-run cascade grace-period from-literal from-file context current-replicas sort-by command-text record-text tcp clusterip field-selector since requests limits overrides'.split(' '));
+export const ALONE = new Set('all-namespaces watch previous stdin tty rm all show-labels no-headers force wait now overwrite follow command save-config recursive record current help list client short quiet server-side ignore-not-found'.split(' '));
 interface Args { words: string[]; flags: Record<string, string[]>; rest: string[] | null }
 function parse(args: string[]): Args {
   const out: Args = { words: [], flags: {}, rest: null };
@@ -41,11 +41,11 @@ function parse(args: string[]): Args {
 class Unknown extends Error {}
 const unknown = (word: string) => new Unknown(`${word}: このオプションは練習用の環境では使えません`);
 
-interface Call extends Args { ctx: Ctx; k: Cluster; ns: string; flag: (name: string) => string | undefined; on: (name: string) => boolean;
+export interface Call extends Args { ctx: Ctx; k: Cluster; ns: string; flag: (name: string) => string | undefined; on: (name: string) => boolean;
   // Set by `get`, which shows what there is and then tells what is not.
   missing?: string[] }
-const notFound = (kind: Kind, name: string) => new Refused(`Error from server (NotFound): ${kind.plural}${kind.group ? `.${kind.group}` : ''} "${name}" not found`);
-const kindFor = (word: string): Kind => {
+export const notFound = (kind: Kind, name: string) => new Refused(`Error from server (NotFound): ${kind.plural}${kind.group ? `.${kind.group}` : ''} "${name}" not found`);
+export const kindFor = (word: string): Kind => {
   const kind = findKind(word);
   if (kind) return kind;
   if (/^(ep|endpoints?)$/.test(word)) return KINDS.find(one => one.kind === 'EndpointSlice')!;
@@ -59,7 +59,7 @@ const selectorOf = (text: string) => (t: Thing) => text.split(',').every(part =>
   return m[2] === '!=' ? labels[m[1]] !== m[3] : labels[m[1]] === m[3];
 });
 // The objects that words name: "pods", "pod a b", "deploy/web svc/web", "pods,svc", with -l, --all, -f.
-async function named(c: Call, words: string[], { every = false } = {}): Promise<{ kind: Kind; things: Thing[]; asked: boolean }[]> {
+export async function named(c: Call, words: string[], { every = false } = {}): Promise<{ kind: Kind; things: Thing[]; asked: boolean }[]> {
   const { k, ns } = c, scope = c.on('all-namespaces') ? undefined : ns;
   if (c.flags.filename) return (await manifests(c)).map(({ kind, thing }) => { const t = find(k, kind.kind, thing.metadata.name, thing.metadata.namespace); if (!t) throw notFound(kind, thing.metadata.name); return { kind, things: [t], asked: true }; });
   if (!words.length) throw new Refused('error: You must specify the type of resource to get. Use "kubectl api-resources" for a complete list of supported resources.');
@@ -75,7 +75,7 @@ async function named(c: Call, words: string[], { every = false } = {}): Promise<
   if (every && !selector && !c.on('all') && words[0] !== 'all') throw new Refused('error: resource(s) were provided, but no name was specified');
   return kinds.map(kind => ({ kind, things: allOf(k, kind, scope).filter(selector ? selectorOf(selector) : () => true), asked: false }));
 }
-async function manifests(c: Call) {
+export async function manifests(c: Call) {
   const { ctx } = c, { m, sh } = ctx, texts: [string, string][] = [];
   for (const path of c.flags.filename.flatMap(one => one.split(','))) {
     if (path === '-') { texts.push(['STDIN', await ctx.in.all()]); continue; }
@@ -108,13 +108,17 @@ function print(c: Call, groups: { kind: Kind; things: Thing[]; asked?: boolean }
 }
 const sorted = (value: Value): Value => Array.isArray(value) ? value.map(sorted) : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, sorted(value[key])])) : value;
 // Looks again and again until it holds; false when the time is up.
-async function until(c: Call, seconds: number, holds: () => boolean): Promise<boolean> {
+export async function until(c: Call, seconds: number, holds: () => boolean): Promise<boolean> {
   for (let left = seconds; ; left -= 0.5) { cluster(c.ctx.m); if (holds()) return true; if (left <= 0) return false; await c.ctx.sh.wait(0.5); }
 }
-const seconds = (text: string | undefined, otherwise: number) => { const m = /^(\d+)(ms|s|m|h)?$/.exec(text ?? ''); return m ? Number(m[1]) * ({ ms: 0.001, s: 1, m: 60, h: 3600 }[m[2] ?? 's'] ?? 1) : otherwise; };
+export const seconds = (text: string | undefined, otherwise: number) => { const m = /^(\d+)(ms|s|m|h)?$/.exec(text ?? ''); return m ? Number(m[1]) * ({ ms: 0.001, s: 1, m: 60, h: 3600 }[m[2] ?? 's'] ?? 1) : otherwise; };
 
+// `kubectl create <type>` of a kind that a family adds: gets the words after the type.
+export const CREATE: Record<string, (c: Call, words: string[]) => Promise<void> | void> = {};
+// Programs inside a container that a family adds: true or a status when it answered.
+export const INSIDE: Record<string, (c: Call, pod: Thing, args: string[]) => Promise<number | null> | number | null> = {};
 // Makes an object that a command describes with its options, or only shows it (--dry-run=client -o yaml).
-function make(c: Call, thing: Obj, said = 'created') {
+export function make(c: Call, thing: Obj, said = 'created') {
   const read = readThing(thing, 'STDIN', c.ns), dry = c.flag('dry-run');
   if (dry && dry !== 'none') {
     const { ctx } = c;
@@ -127,9 +131,9 @@ function make(c: Call, thing: Obj, said = 'created') {
   if (c.flag('output')) print(c, [{ kind: read.kind, things: [read.thing], asked: true }]); else c.ctx.out(`${refOf(read.thing)} ${said}\n`);
   return read.thing;
 }
-const pairs = (list: string[] = []) => Object.fromEntries(list.flatMap(one => one.split(',')).map(one => { const at = one.indexOf('='); if (at < 1) throw new Refused(`error: invalid argument "${one}": expected key=value`); return [one.slice(0, at), one.slice(at + 1)]; }));
+export const pairs = (list: string[] = []) => Object.fromEntries(list.flatMap(one => one.split(',')).map(one => { const at = one.indexOf('='); if (at < 1) throw new Refused(`error: invalid argument "${one}": expected key=value`); return [one.slice(0, at), one.slice(at + 1)]; }));
 
-const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
+export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
   async get(c) {
     const { ctx, k } = c, [first] = c.words;
     if (first && /^(ev|events?)$/.test(first)) { const text = eventTable(k, c.on('all-namespaces') ? undefined : c.ns); if (text) ctx.out(text); else ctx.err(`No resources found in ${c.ns} namespace.\n`); return; }
@@ -179,7 +183,8 @@ const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
     if (!name) throw new Refused('error: exactly one NAME is required, got 0');
     const { ctx } = c, most = /^(secret|svc|service)$/.test(type) ? 2 : 1;
     if (words.length > most) throw new Refused(`error: exactly one NAME is required, got ${words.length - most + 1}`);
-    if (/^deploy(ment)?s?$/.test(type)) {
+    if (CREATE[type]) await CREATE[type](c, words);
+    else if (/^deploy(ment)?s?$/.test(type)) {
       const image = c.flag('image');
       if (!image) throw new Refused('error: required flag(s) "image" not set');
       const port = c.flag('port'), box = { image, name: image.replace(/^.*\//, '').replace(/[:@].*$/, ''), resources: {}, ...(port && { ports: [{ containerPort: Number(port) }] }), ...(c.rest && { command: c.rest }) };
@@ -372,7 +377,7 @@ const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
   async 'cluster-info'(c) { c.ctx.out('Kubernetes control plane is running at https://192.168.1.30:6443\nCoreDNS is running at https://192.168.1.30:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy\n\nTo further debug and diagnose cluster problems, use \'kubectl cluster-info dump\'.\n'); },
   async 'api-resources'(c) { c.ctx.out(table([['NAME', 'SHORTNAMES', 'APIVERSION', 'NAMESPACED', 'KIND'], ...KINDS.map(one => [one.plural, one.short.join(','), apiVersion(one), String(one.namespaced), one.kind])])); },
 };
-function podOf(c: Call, word: string): Thing {
+export function podOf(c: Call, word: string): Thing {
   const [type, name] = word.includes('/') ? word.split('/') : ['pod', word], kind = kindFor(type), t = find(c.k, kind.kind, name, c.ns);
   if (!t) throw notFound(kind, name);
   if (kind.kind === 'Pod') return t;
@@ -381,10 +386,12 @@ function podOf(c: Call, word: string): Thing {
   return pods[0];
 }
 // A command inside a container: a few small ones, enough to look at names, variables and what other pods answer.
-async function inside(c: Call, pod: Thing, words: string[]): Promise<number> {
+export async function inside(c: Call, pod: Thing, words: string[]): Promise<number> {
   const { ctx, k } = c, { env } = envOf(k, pod, pod.spec.containers[0]), ns = pod.metadata.namespace!;
   const vars: [string, string][] = [['PATH', '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'], ['HOSTNAME', pod.metadata.name], ...env, ['KUBERNETES_SERVICE_HOST', '10.96.0.1'], ['KUBERNETES_SERVICE_PORT', '443'], ['HOME', '/root']];
   const [name, ...args] = /^(\/bin\/)?(ba)?sh$/.test(words[0]) && words[1] === '-c' ? words[2].trim().replace(/\$\{?(\w+)\}?/g, (_, key: string) => vars.find(([v]) => v === key)?.[1] ?? '').split(/\s+/).map(w => w.replace(/^["']|["']$/g, '')) : words;
+  const added = await INSIDE[name.replace(/^.*\//, '')]?.(c, pod, args);
+  if (typeof added === 'number') return added;
   switch (name.replace(/^.*\//, '')) {
     case 'env': case 'printenv': if (args[0]) { const got = vars.find(([v]) => v === args[0]); if (got) ctx.out(`${got[1]}\n`); return got ? 0 : 1; } ctx.out(vars.map(([v, value]) => `${v}=${value}\n`).join('')); return 0;
     case 'hostname': ctx.out(`${args[0] === '-i' ? pod.status.podIP : pod.metadata.name}\n`); return 0;
@@ -402,7 +409,7 @@ async function inside(c: Call, pod: Thing, words: string[]): Promise<number> {
       if (curl === /busybox/.test(image)) { ctx.err(`error: Internal error occurred: error executing command in container: exec: "${name}": executable file not found in $PATH\n`); return 1; }
       const m = /^(?:http:\/\/)?([^/:]+)(?::(\d+))?(?:\/.*)?$/.exec(url);
       if (!m) { ctx.err(curl ? 'curl: (3) URL rejected: Port number was not a decimal number between 0 and 65535\n' : `wget: bad port '${url.replace(/^.*:/, '')}'\n`); return curl ? 3 : 1; }
-      const port = Number(m[2] ?? 80), got = fetchPage(k, /^(localhost|127\.0\.0\.1)$/.test(m[1]) ? pod.status.podIP! : m[1], port, ns);
+      const port = Number(m[2] ?? 80), got = fetchPage(k, /^(localhost|127\.0\.0\.1)$/.test(m[1]) ? pod.status.podIP! : m[1], port, ns, pod);
       if ('page' in got) { ctx.out(got.page); return 0; }
       if (got.error === 'timeout') await ctx.sh.wait(5);
       if (curl) { ctx.err(got.error === 'name' ? `curl: (6) Could not resolve host: ${m[1]}\n` : got.error === 'refused' ? `curl: (7) Failed to connect to ${m[1]} port ${port} after 0 ms: Could not connect to server\n` : `curl: (28) Connection timed out after 5001 milliseconds\n`); return got.error === 'name' ? 6 : got.error === 'refused' ? 7 : 28; }

@@ -31,11 +31,23 @@ export interface Cluster { at: number; things: Thing[]; events: Happening[]; mad
 
 export interface Kind { kind: string; plural: string; short: string[]; group: string; version: string; namespaced: boolean }
 const kind = (name: string, plural: string, short: string, group: string, namespaced = true): Kind => ({ kind: name, plural, short: short ? short.split(',') : [], group, version: 'v1', namespaced });
-export const KINDS: readonly Kind[] = [
+export const KINDS: Kind[] = [
   kind('ConfigMap', 'configmaps', 'cm', ''), kind('Event', 'events', 'ev', ''), kind('Namespace', 'namespaces', 'ns', '', false), kind('Node', 'nodes', 'no', '', false),
   kind('Pod', 'pods', 'po', ''), kind('Secret', 'secrets', '', ''), kind('Service', 'services', 'svc', ''),
   kind('Deployment', 'deployments', 'deploy', 'apps'), kind('ReplicaSet', 'replicasets', 'rs', 'apps'), kind('EndpointSlice', 'endpointslices', '', 'discovery.k8s.io'),
 ];
+// A family of kinds adds itself (./index.ts lists the files): the kind here, its fields and defaults in ./manifest.ts (SHAPES, COMPLETE), its table and
+// its report in ./print.ts (TABLES, REPORTS), its commands in ./kubectl.ts (COMMANDS, CREATE, INSIDE), and what happens to it as time passes below.
+export const addKind = (name: string, plural: string, short: string, group: string, { namespaced = true, version = 'v1' } = {}) => { if (!KINDS.some(k => k.plural === plural && k.group === group)) KINDS.push({ ...kind(name, plural, short, group, namespaced), version }); };
+// Run at every step, before the deployments: each brings its objects nearer to what they ask for. True when something moved.
+export const CONTROLLERS: ((k: Cluster) => boolean | void)[] = [];
+// Why a pod may not be put on a node, in the scheduler's words ("Insufficient cpu"), or null. And how well it would stand there (less is better).
+export const FILTERS: ((k: Cluster, pod: Thing, node: Thing) => string | null)[] = [];
+export const SCORES: ((k: Cluster, pod: Thing, node: Thing) => number)[] = [];
+// Why a pod on its node cannot start its containers yet (a volume that is not there): the event's reason and words, or null.
+export const HOLDS: ((k: Cluster, pod: Thing) => { reason: string; message: string } | null)[] = [];
+// Whether a pod may speak to another (network policies). `from`: null when it comes from outside the cluster.
+export const BARRIERS: ((k: Cluster, from: Thing | null, to: Thing, port: number) => boolean)[] = [];
 export const apiVersion = (k: Kind) => k.group ? `${k.group}/${k.version}` : k.version;
 export const findKind = (word: string) => { const w = word.toLowerCase().split('.')[0]; return KINDS.find(k => k.plural === w || k.kind.toLowerCase() === w || k.short.includes(w)); };
 
@@ -132,6 +144,7 @@ export function advance(k: Cluster, now: number) {
 export function step(k: Cluster): boolean {
   const before = JSON.stringify([k.things.length, k.events.length]);
   let moved = false;
+  for (const run of CONTROLLERS) moved = run(k) || moved;
   for (const d of all(k, 'Deployment')) deployment(k, d);
   for (const rs of all(k, 'ReplicaSet')) replicaSet(k, rs);
   for (const pod of all(k, 'Pod')) { if (!pod.spec.nodeName) schedule(k, pod); if (pod.spec.nodeName) moved = kubelet(k, pod) || moved; }
@@ -203,11 +216,13 @@ function schedule(k: Cluster, pod: Thing) {
     if (node.spec.unschedulable) { no('node(s) were unschedulable'); continue; }
     if ((node.spec.taints ?? []).some(t => t.effect !== 'PreferNoSchedule' && !(pod.spec.tolerations ?? []).some(o => (!o.key || o.key === t.key) && (!o.effect || o.effect === t.effect) && (o.operator === 'Exists' || String(o.value ?? '') === String(t.value ?? ''))))) { no('node(s) had untolerated taint(s)'); continue; }
     if (pod.spec.nodeSelector && !matches(node.metadata.labels, pod.spec.nodeSelector)) { no("node(s) didn't match Pod's node affinity/selector"); continue; }
+    const against = FILTERS.map(ask => ask(k, pod, node)).find(Boolean);
+    if (against) { no(against); continue; }
     const here = k.things.filter(t => t.kind === 'Pod' && t.spec.nodeName === node.metadata.name && !['Succeeded', 'Failed'].includes(t.status.phase ?? '')).map(asks);
     const cpu = here.reduce((n, a) => n + a.cpu, 0), memory = here.reduce((n, a) => n + a.memory, 0);
     const short = [cpu + need.cpu > CPU && 'Insufficient cpu', memory + need.memory > MEMORY && 'Insufficient memory'].filter(Boolean) as string[];
     if (short.length) { short.forEach(no); continue; }
-    fit.push({ node, load: cpu / CPU + memory / MEMORY + here.length / 1000 });
+    fit.push({ node, load: cpu / CPU + memory / MEMORY + here.length / 1000 + SCORES.reduce((n, score) => n + score(k, pod, node), 0) });
   }
   pod.run ??= { containers: [], told: {} };
   if (!fit.length) {
@@ -261,6 +276,8 @@ function kubelet(k: Cluster, pod: Thing): boolean {
   const run = pod.run ??= { containers: [], told: {} }, from = 'kubelet', node: string = pod.spec.nodeName;
   if (run.gone !== undefined && k.at >= run.gone) { k.things = k.things.filter(t => t !== pod); return true; }
   if (!run.containers.length) run.containers = pod.spec.containers.map(() => ({ state: 'waiting', reason: 'ContainerCreating', since: k.at, restarts: 0, ready: false, log: [], old: [] }));
+  const held = run.containers.every(c => c.state === 'waiting' && !c.last) ? HOLDS.map(ask => ask(k, pod)).find(Boolean) : null;
+  if (held) { if (k.at % 30_000 < 500 || !run.told.held) { run.told.held = true; tell(k, pod, held.reason, held.message, 'kubelet', 'Warning'); } pod.status = { ...pod.status, phase: 'Pending' }; return false; }
   let moved = false;
   pod.spec.containers.forEach((c, i) => {
     const box = run.containers[i], where = `${node} ${c.image}`;
@@ -333,7 +350,7 @@ export function resolve(k: Cluster, name: string, namespace: string): { full: st
   return service && service.metadata.namespace === (second ?? namespace) ? { full: `${first}.${service.metadata.namespace}.svc.cluster.local`, ip: service.spec.clusterIP } : null;
 }
 // What answers at an address of the cluster: a page, or why there is none. `turn` picks the pod behind a service.
-export function fetchPage(k: Cluster, host: string, port: number, namespace: string): { page: string } | { error: 'name' | 'refused' | 'timeout' } {
+export function fetchPage(k: Cluster, host: string, port: number, namespace: string, from: Thing | null = null): { page: string } | { error: 'name' | 'refused' | 'timeout' } {
   let ip = host;
   if (!/^\d+(\.\d+){3}$/.test(host)) { const found = resolve(k, host, namespace); if (!found) return { error: 'name' }; ({ ip } = found); }
   let target = port;
@@ -347,7 +364,7 @@ export function fetchPage(k: Cluster, host: string, port: number, namespace: str
     ip = to; target = Number(number);
   } else if (node) return { error: 'refused' };
   const pod = all(k, 'Pod').find(p => p.status?.podIP === ip && isReady(p));
-  if (!pod) return { error: 'timeout' };
+  if (!pod || !BARRIERS.every(open => open(k, from, pod, target))) return { error: 'timeout' };
   for (const c of pod.spec.containers) { const found = imageOf(c.image), { serve } = found?.image ?? {}; if (serve && serve.port === target && !c.command) return { page: serve.page(pod, found!.tag) }; }
   return { error: 'refused' };
 }
