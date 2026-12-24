@@ -3,7 +3,7 @@
 // Nothing outside the page is reached: files, processes and other computers are all part of the imitation.
 import { arithmetic, ArithError, globRegex, hasGlob, unescapeGlob } from './expand.ts';
 import { Life, signalText, upFrom } from './life.ts';
-import { SIGNALS, type Held, type Machine, type Process, type User, type Wake, type Work } from './machine.ts';
+import { BEFORE_RUN, SIGNALS, type Held, type Machine, type Process, type User, type Wake, type Work } from './machine.ts';
 import { parse, quotedWord, SyntaxFault, type AndOr, type Command, type Pipeline, type Redirect, type Script, type Seg, type Simple, type Word } from './parse.ts';
 import { basename, bin, dirname, FsError, joinPath, normalize, rejoin, shown as readable, unbin, type Cred, type Inode } from './vfs.ts';
 import { localeName, locales } from './zone.ts';
@@ -1096,6 +1096,7 @@ export class Shell {
   real?: number;
   // Runs a program's file: one of ./commands, or a script (its first line says what runs it).
   async exec(node: Inode, path: string, words: string[], comm?: string): Promise<number> {
+    for (const fn of BEFORE_RUN) fn(this.m);
     if (node.bin) {
       // Through /etc/alternatives a program goes by the name it was called by (view for vim.basic).
       const called = basename(words[0]), name = called !== node.bin && PROGRAMS.has(called) && this.m.fs.has(`/etc/alternatives/${called}`) === node ? called : node.bin;

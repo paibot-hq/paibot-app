@@ -45,7 +45,7 @@ test('an item that is there has five problems, a reviewed lesson, its labs and i
     for (const locale of ['en', 'zh']) assert.doesNotMatch(messages[locale].units[unit].items[item.id].topics, /[\u3041-\u30ff]/, `${locale}: ${key} topics`);
     if (item.check === 'cluster') {
       assert.ok(mine.filter(p => p.check).length >= 3, `${key}: at least three problems carry a check`);
-      assert.ok(labs?.drill?.tasks.length >= 4, `${key}: a drill`);
+      assert.ok((labs?.drill?.tasks ?? labs?.drill?.cards)?.length >= 4, `${key}: a drill`);
     }
     const used = lesson.steps.map(step => step.demo?.id).filter(Boolean).sort();
     assert.deepEqual(used, Object.keys(labs?.demos ?? {}).map(name => `${key}:${name}`).sort(), `${key}: the lesson's terminals`);

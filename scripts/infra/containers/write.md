@@ -24,7 +24,10 @@ paibot.app の「コンテナ問題集」（/infra/containers）の学習項目�
 - `setup` と `check.state` は root で動き、同じクラスタに `kubectl` で触れる。`setup` は何も表示しないこと（`>/dev/null`）。Pod が動き出すのを待つなら `sleep 4`（練習用の時計だけが進む）。`state` は `kubectl get … -o jsonpath='{…}'` で結果を見る。Pod が動いたかではなく、頼んだ中身（`spec`）で判定すると、待たずに進める。
 - 使えるイメージ: `nginx:1.29`、`httpd:2.4`、`redis:8`、`busybox:1.37`（`-- sh -c 'echo …; sleep 3600'` のように命令を渡す）、`registry.example.com/hello:1.0`〜`3.0`（8080 番で、答えた Pod の名前と版を返す。この教材のための架空のもの）。ほかの名前や版は「見つからない」になる。
 - Pod の中で使えるのは `env` `printenv` `hostname` `echo` `nslookup` と、busybox なら `wget`、ほかは `curl` だけ。
-- いま扱える種類は Pod・Deployment・ReplicaSet・Service・EndpointSlice・ConfigMap・Secret・Namespace・Node・Event。**模型に無いもの（Job、PVC、RBAC、NetworkPolicy、Ingress、プローブ、`kubeadm` など）が要る項目は、先に模型を足してから書く。** 足し方は kube/ の各ファイルの冒頭を読み、`kube.test.mjs` に例を足す。
+- **使える種類・コマンド・オプション、壊し方、setup で用意できる物（`practice-cluster …`、`/opt/practice/…`、StorageClass、架空のチャート）は `scripts/infra/containers/commands.md`。担当の項目に関わる節を必ず読む。** 本物と違う所もそこにある。違う動きを事実として教えない。
+- `cluster` の値: `true`（ふつう。kubectl だけ）、`"nodes"`（`ssh cp01`・`ssh node01` で入れる）、`"bare"`（何も入れていないノード）、`"old"`（v1.36.2 のクラスタ。更新の実技）。授業の shell のブロックの `run` と問題の `check` にも `"cluster"` を書ける（書かなければ `true` と同じ）。
+- 打つものがない項目（catalog の check が knowledge）の実技は、仕分け: `{"kind": "sort", "title", "intro"?, "bins": [2〜4個], "cards": [{"text", "bin", "why"}]}`。drill は8〜10枚、demo は4〜5枚。カードは場面や困りごとで書き、用語の暗記にしない。入る箱が1つに決まるように条件を書く。順番は混ぜる。knowledge の項目でも、打って分かることがあれば端末を使ってよい。
+- 模型の誤りや足りないものを見つけたら、**自分では直さず** `.infra-work/containers/issues.md` に1行足し（打った行、本物ならこうなるはず、練習用の結果）、その項目では別の書き方にする。どうしても要るものは報告に「必要」と書く。
 - 模型は、できるだけ本物の言葉で返す。まだ無いものは日本語で「練習用の環境では…」と断る。黙って無視させない。
 
 ## 事実

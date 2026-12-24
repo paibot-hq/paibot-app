@@ -176,7 +176,7 @@ export type Contact = Reach & { trouble?: 'net' | 'host' };
 // Opens a connection (or only looks whether the host is there), waiting as long as the real one would take to fail.
 export async function contact(ctx: Ctx, name: string, port?: number, { proto = 'tcp', most = Infinity, quick = false }: { proto?: 'tcp' | 'udp'; most?: number; quick?: boolean } = {}): Promise<Contact> {
   const found: Contact = reach(ctx.m, name, port, proto);
-  if (found.ip) { const link = arp(ctx.m, found.ip); if (link !== 'ok') { found.trouble = link; found.ok = false; } else if (!found.ok && found.why === 'route') found.trouble = 'host'; }
+  if (found.ip && !found.far) { const link = arp(ctx.m, found.ip); if (link !== 'ok') { found.trouble = link; found.ok = false; } else if (!found.ok && found.why === 'route') found.trouble = 'host'; }
   if (found.ok || quick) return found;
   const seconds = found.why === 'timeout' ? 134.6 : found.trouble === 'host' && arp(ctx.m, found.ip!) === 'host' ? 3.06 : 0;
   if (!found.ok && found.why === 'timeout' && found.ip) blocked(ctx.m, found.ip, port ?? 0, proto);

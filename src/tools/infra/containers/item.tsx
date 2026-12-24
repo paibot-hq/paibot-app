@@ -1,8 +1,9 @@
 import PracticeItemPage from '../../../components/practice/item-page';
 import { itemData } from '../../../lib/practice';
+import CloudLabView from '../cloud/lab/view';
 import LabTerminal from '../terminal';
 import { CONTAINERS_BOOK } from './catalog';
-import { getContainersLabs, getContainersLesson } from './lessons';
+import { getContainersLabs, getContainersLesson, type ContainersLab } from './lessons';
 import { getPlayableContainersSets } from './problems';
 import type { Route } from './+types/item';
 
@@ -13,8 +14,11 @@ export const loader = async ({ params }: Route.LoaderArgs) => {
   return { ...itemData(CONTAINERS_BOOK, params, getPlayableContainersSets(), () => lesson), labs: lesson && labs };
 };
 
+// A terminal, or the cloud book's sorting game where there is nothing to type.
+const show = (lab: ContainersLab, mark?: { book: string; key: string }) => 'kind' in lab ? <CloudLabView lab={lab} mark={mark} /> : <LabTerminal lab={lab} mark={mark} />;
+
 export default function ContainersItem({ loaderData: { labs, ...item } }: Route.ComponentProps) {
-  const renderDemo = (id: string) => { const lab = labs?.demos[id.split(':')[1]]; return lab ? <LabTerminal lab={lab} /> : null; };
-  const drill = labs?.drill && { label: '実技', node: <LabTerminal lab={labs.drill} mark={{ book: CONTAINERS_BOOK.messages, key: `${item.unit}/${item.item}/drill` }} /> };
+  const renderDemo = (id: string) => { const lab = labs?.demos[id.split(':')[1]]; return lab ? show(lab) : null; };
+  const drill = labs?.drill && { label: '実技', node: show(labs.drill, { book: CONTAINERS_BOOK.messages, key: `${item.unit}/${item.item}/drill` }) };
   return <PracticeItemPage key={`${item.unit}/${item.item}`} book={CONTAINERS_BOOK} {...item} renderDemo={renderDemo} drill={drill || undefined} />;
 }

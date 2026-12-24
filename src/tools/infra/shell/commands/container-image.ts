@@ -5,12 +5,17 @@ import { PROGRAMS } from '../shell.ts';
 import { firewall, net, services, type Unit } from '../state.ts';
 import { ROOT } from '../vfs.ts';
 import { furnish } from './packages.ts';
+import type { Built } from './container-build.ts';
 
 export interface Image {
   name: string; tags: string[]; id: string; digest: string; layers: string[]; mb: number; packed: number; days: number;
   cmd: string[]; entry?: string[]; env?: string[]; port?: number; stop?: string;
   make?: (m: Machine) => void;
+  // Made here by a Dockerfile (./container-build.ts).
+  built?: Built;
 }
+// Set once ./container-build.ts is there: what makes an image of what it built.
+export const MAKER: { revive?: (built: Built) => Image } = {};
 // Numbers that look like a hash, always the same for the same words.
 export function hashOf(text: string, length = 64): string {
   let a = 0x811c9dc5, b = 0x1b873593, out = '';

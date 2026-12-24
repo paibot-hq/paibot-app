@@ -136,8 +136,10 @@ export interface Link { name: string; mac: string; type: 'loopback' | 'ethernet'
 export interface Address { ip: string; prefix: number; dynamic?: boolean; metric?: number; noprefixroute?: boolean; brd?: boolean; since?: number }
 export interface Route { to: string; via?: string; dev: string; proto?: string; metric?: number; src?: string; onlink?: boolean }
 export interface Net { links: Link[]; routes: Route[]; dns: string[]; search: string[] }
+// The last number of each computer's address; those of a practice cluster's nodes too (../kube/nodes.ts).
+const LAST: Record<string, number> = { pc01: 10, server01: 20, cp01: 30, node01: 31, node02: 32 };
 export const net = (m: Machine): Net => m.part('net', () => {
-  const last = m.hostname === 'pc01' ? 10 : 20, dev = m.distro === 'ubuntu' ? 'enp0s3' : 'enp1s0';
+  const last = LAST[m.hostname] ?? 20, dev = m.distro === 'ubuntu' ? 'enp0s3' : 'enp1s0';
   return {
     links: [
       { name: 'lo', mac: '00:00:00:00:00:00', type: 'loopback', up: true, addresses: [{ ip: '127.0.0.1', prefix: 8 }], mtu: 65536 },
@@ -198,7 +200,12 @@ export const admitted = (m: Machine, port: number, proto: 'tcp' | 'udp' = 'tcp',
 
 // Reaching another computer.
 // `port`: the port at that computer, when a tunnel led there from another one.
-export type Reach = { ok: true; machine?: Machine; outside?: Outside; ip: string; port?: number } | { ok: false; why: 'dns' | 'route' | 'down' | 'timeout' | 'refused'; ip?: string };
+export type Reach = { ok: true; machine?: Machine; outside?: Outside; far?: Far; ip: string; port?: number } | { ok: false; why: 'dns' | 'route' | 'down' | 'timeout' | 'refused'; ip?: string; far?: true };
+// What answers for a cluster of containers (../kube) at the addresses of its nodes and its load balancers: the certificate it shows for a name (null: it
+// speaks no TLS there), and its page. `FAR` is empty until a cluster is loaded; an entry says null of an address that is none of its own.
+export interface FarPage { status: number; reason: string; headers: [string, string][]; body: string; wait?: number }
+export interface Far { cert: (host: string) => { subject: string; issuer: string } | null; page: (asked: { method: string; path: string; host: string; headers: [string, string][]; secure: boolean }) => FarPage | null }
+export const FAR: ((m: Machine, ip: string, port: number | undefined, proto: 'tcp' | 'udp') => { ok: true; far: Far; machine?: Machine } | { ok: false; why: 'refused' | 'timeout'; far: true } | null)[] = [];
 const number = (ip: string) => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
 export const inNetwork = (ip: string, cidr: string) => { const [base, bits] = cidr.split('/'); const size = 2 ** (32 - Number(bits ?? 32)); return Math.floor(number(ip) / size) === Math.floor(number(base) / size); };
 export const isIp = (text: string) => /^\d{1,3}(\.\d{1,3}){3}$/.test(text) && text.split('.').every(part => Number(part) < 256);
@@ -247,6 +254,7 @@ export function reach(m: Machine, name: string, port?: number, proto: 'tcp' | 'u
   const here = inNetwork(ip, '127.0.0.0/8') || net(m).links.some(link => link.addresses.some(a => a.ip === ip));
   if (here && net(m).links.some(link => link.type === 'loopback' && !link.up)) return { ok: false, why: 'timeout', ip };
   if (!here) { const way = route(m, ip); if (!way) return { ok: false, why: 'route', ip }; if (way.proto === 'dead') return { ok: false, why: m.world.machines.some(other => net(other).links.some(link => link.addresses.some(a => a.ip === way.via))) ? 'timeout' : 'route', ip }; }
+  for (const ask of FAR) { const got = ask(m, ip, port, proto); if (got) return { ...got, ip }; }
   const machine = here ? m : m.world.machines.find(other => net(other).links.some(link => link.up && link.addresses.some(a => a.ip === ip)));
   if (machine) for (const fn of ON_REACH) fn(machine);
   if (machine) {

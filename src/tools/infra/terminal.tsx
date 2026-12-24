@@ -41,11 +41,18 @@ export default function LabTerminal({ lab, mark }: { lab: Lab; mark?: { book: st
     {phase === 'failed' && <p role="alert" className={styles.note}>端末を読み込めませんでした。通信を確かめて、もう一度開いてください。</p>}
     {open && <Terminal key={round} lab={lab} onTask={finished} onOpen={() => setPhase('open')} onEnd={() => setPhase('ended')} onFail={() => setPhase('failed')} onReset={start} ended={phase === 'ended'} />}
     <p className={styles.note}>
-      {lab.cluster ? 'このページの中だけで動く、練習用のクラスタのまねです（ノード3台）。何を消しても大丈夫です。' : <>このページの中だけで動く練習用の{lab.machine === 'server01' ? 'AlmaLinux 9' : 'Ubuntu 24.04'}のまねです。何を消しても大丈夫です。本物の小さなLinuxは<Link href="/linux">Linuxターミナル</Link>で動かせます。</>}
+      {lab.cluster ? <Code text={CLUSTERS[lab.cluster === true ? 'plain' : lab.cluster]} /> : <>このページの中だけで動く練習用の{lab.machine === 'server01' ? 'AlmaLinux 9' : 'Ubuntu 24.04'}のまねです。何を消しても大丈夫です。本物の小さなLinuxは<Link href="/linux">Linuxターミナル</Link>で動かせます。</>}
     </p>
   </section>;
 }
 
+// What stands behind a lab's terminal.
+const CLUSTERS = {
+  plain: 'このページの中だけで動く、練習用のクラスタのまねです（ノード3台）。何を消しても大丈夫です。',
+  nodes: 'このページの中だけで動く、練習用のクラスタのまねです。ノードの3台（`cp01`、`node01`、`node02`）には `ssh cp01` のように入れて、`sudo` も使えます。何を壊しても大丈夫です。',
+  bare: 'このページの中だけで動く、練習用のコンピューターのまねです。Kubernetes をまだ入れていない3台（`cp01`、`node01`、`node02`）があり、`ssh cp01` のように入れて、`sudo` も使えます。何を壊しても大丈夫です。',
+  old: 'このページの中だけで動く、練習用のクラスタのまねです（v1.36）。ノードの3台（`cp01`、`node01`、`node02`）には `ssh cp01` のように入れて、`sudo` も使えます。何を壊しても大丈夫です。',
+};
 // `code` in running text.
 export function Code({ text }: { text: string }) {
   return text.split(/`([^`]+)`/).map((part, at): ReactNode => at % 2 ? <code key={at}>{part}</code> : part);

@@ -14,14 +14,15 @@ export type { Lab, LabCheck, LabTask };
 let fresh: World | null = null;
 export const newWorld = () => (fresh ??= makeWorld()).clone();
 // The same with kubectl and a cluster behind one of the computers. The plain world is made first: what is loaded here belongs to this one alone.
-export async function clusterWorld(machine = 'pc01'): Promise<World> {
-  const world = newWorld();
-  (await import('./kube/index.ts')).raise(world.machine(machine)!);
+// `nodes`: with the computers of its nodes too ('nodes'; 'old': a version behind), or with computers on which there is no cluster yet ('bare').
+export async function clusterWorld(machine = 'pc01', nodes?: Lab['cluster']): Promise<World> {
+  const world = newWorld(), kube = await import('./kube/index.ts'), m = world.machine(machine) ?? world.machine('pc01')!;
+  if (nodes === undefined || nodes === true) kube.raise(m); else kube.raiseWithNodes(m, nodes);
   return world;
 }
 
 export async function openLab(lab: Lab, host: Host): Promise<LabRun> {
-  const world = lab.cluster ? await clusterWorld(lab.machine) : newWorld();
+  const world = lab.cluster ? await clusterWorld(lab.machine, lab.cluster) : newWorld();
   if (lab.setup) for (const [machine, script] of Object.entries(typeof lab.setup === 'string' ? { [lab.machine ?? 'pc01']: lab.setup } : lab.setup)) await asRoot(world, script, machine);
   const { openShell } = await import('./shell/world.ts');
   const sh = await openShell(world.machine(lab.machine ?? 'pc01')!, host, lab.user ?? 'student', { cwd: lab.cwd ?? '', login: lab.login });

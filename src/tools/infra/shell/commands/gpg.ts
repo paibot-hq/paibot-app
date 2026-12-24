@@ -4,7 +4,7 @@
 import { FsError } from '../vfs.ts';
 import { programs, type Ctx } from '../shell.ts';
 import { formatDate } from '../zone.ts';
-import { agent, agents, askPhrase, check, checkTrust, day, digestOf, dropSecret, find, hasSecret, hasSubSecret, idOf, LEVELS, open, openRing, Pinentry, plainLines, saveKeys, saveSecret, saveTrust, secretText, spaced, trustOf, unlockKey, VALID, validity, wrap, type Ask, type Key, type Message, type Revocation, type Ring, type Signature } from './gpg-lib.ts';
+import { bytesIn, agent, agents, askPhrase, check, checkTrust, day, digestOf, dropSecret, find, hasSecret, hasSubSecret, idOf, LEVELS, open, openRing, Pinentry, plainLines, saveKeys, saveSecret, saveTrust, secretText, spaced, trustOf, unlockKey, VALID, validity, wrap, type Ask, type Key, type Message, type Revocation, type Ring, type Signature } from './gpg-lib.ts';
 import './openssl.ts';
 import { randomBytes, scramble } from './ssh-lib.ts';
 import { bin, unbin } from './text-lib.ts';
@@ -75,7 +75,7 @@ Examples:
 Please report bugs to <https://bugs.gnupg.org>.
 `;
 // Long names: commands (what they do), options that take a value, options that do not, and real ones this imitation lacks.
-const COMMANDS: Record<string, string> = { sign: 's', 'clear-sign': 'clear', clearsign: 'clear', 'detach-sign': 'b', encrypt: 'e', symmetric: 'c', decrypt: 'd', verify: 'verify', 'list-keys': 'k', 'list-public-keys': 'k', 'list-signatures': 'sigs', 'list-sigs': 'sigs', 'check-signatures': 'checksigs', 'check-sigs': 'checksigs', fingerprint: 'fpr', 'list-secret-keys': 'K', 'generate-key': 'gen', 'gen-key': 'gen', 'quick-generate-key': 'quick', 'quick-gen-key': 'quick', 'full-generate-key': 'full', 'full-gen-key': 'full', 'delete-keys': 'delete', 'delete-key': 'delete', 'delete-secret-keys': 'deletesecret', 'delete-secret-key': 'deletesecret', 'delete-secret-and-public-key': 'deleteboth', 'sign-key': 'signkey', 'quick-sign-key': 'quicksign', 'edit-key': 'edit', export: 'export', 'export-secret-keys': 'exportsecret', 'lsign-key': 'lsignkey', 'quick-lsign-key': 'quicklsign', 'generate-revocation': 'revoke', 'gen-revoke': 'revoke', import: 'import', 'fast-import': 'import', 'show-keys': 'show', 'receive-keys': 'recv', 'recv-keys': 'recv', 'send-keys': 'send', 'search-keys': 'search', 'export-ownertrust': 'ownertrust', 'check-trustdb': 'trustdb', 'update-trustdb': 'trustdb', version: 'version', help: 'help' };
+const COMMANDS: Record<string, string> = { dearmor: 'dearmor', dearmour: 'dearmor', sign: 's', 'clear-sign': 'clear', clearsign: 'clear', 'detach-sign': 'b', encrypt: 'e', symmetric: 'c', decrypt: 'd', verify: 'verify', 'list-keys': 'k', 'list-public-keys': 'k', 'list-signatures': 'sigs', 'list-sigs': 'sigs', 'check-signatures': 'checksigs', 'check-sigs': 'checksigs', fingerprint: 'fpr', 'list-secret-keys': 'K', 'generate-key': 'gen', 'gen-key': 'gen', 'quick-generate-key': 'quick', 'quick-gen-key': 'quick', 'full-generate-key': 'full', 'full-gen-key': 'full', 'delete-keys': 'delete', 'delete-key': 'delete', 'delete-secret-keys': 'deletesecret', 'delete-secret-key': 'deletesecret', 'delete-secret-and-public-key': 'deleteboth', 'sign-key': 'signkey', 'quick-sign-key': 'quicksign', 'edit-key': 'edit', export: 'export', 'export-secret-keys': 'exportsecret', 'lsign-key': 'lsignkey', 'quick-lsign-key': 'quicklsign', 'generate-revocation': 'revoke', 'gen-revoke': 'revoke', import: 'import', 'fast-import': 'import', 'show-keys': 'show', 'receive-keys': 'recv', 'recv-keys': 'recv', 'send-keys': 'send', 'search-keys': 'search', 'export-ownertrust': 'ownertrust', 'check-trustdb': 'trustdb', 'update-trustdb': 'trustdb', version: 'version', help: 'help' };
 const VALUES: Record<string, string> = { recipient: 'r', 'local-user': 'u', output: 'o', passphrase: 'phrase', 'passphrase-file': 'phrasefile', 'passphrase-fd': 'phrasefd', 'pinentry-mode': 'mode', homedir: 'home', 'keyid-format': 'format', 'default-key': 'u', keyserver: 'server', 'trust-model': 'model', 'digest-algo': '', 'cipher-algo': '', 'personal-digest-preferences': '', 'compress-algo': '', 's2k-digest-algo': '', 's2k-cipher-algo': '' };
 const FLAGS: Record<string, string> = { armor: 'a', armour: 'a', batch: 'batch', yes: 'yes', no: 'no', quiet: 'q', verbose: 'v', 'no-tty': '', expert: '', textmode: '', 'with-fingerprint': 'withfpr', 'always-trust': 'always', 'no-options': '', 'no-greeting': 'nogreeting', 'with-colons': 'colons' };
 const MISSING = ['quick-add-uid', 'quick-revoke-uid', 'quick-set-expire', 'quick-revoke-sig', 'change-passphrase', 'passwd', 'refresh-keys', 'import-ownertrust', 'list-packets', 'print-md', 'edit-card', 'card-status', 'status-fd', 'export-options', 'import-options', 'export-secret-subkeys', 'locate-keys', 'default-recipient', 'default-recipient-self', 'hidden-recipient', 'encrypt-to', 'multifile', 'encrypt-files', 'decrypt-files', 'verify-files', 'store', 'options', 'dry-run', 'interactive', 'output-dir', 'list-options', 'verify-options', 'keyring', 'no-default-keyring', 'server', 'log-file'];
@@ -138,6 +138,7 @@ async function gpg(ctx: Ctx, args: string[]): Promise<number> {
   if (mode !== undefined && !['loopback', 'ask', 'default', 'cancel', 'error'].includes(mode)) { ctx.err(`gpg: invalid pinentry mode '${mode}'\n`); return 2; }
   const talks = ['gen', 'full', 'edit', 'delete', 'deletesecret', 'deleteboth'].some(key => set.has(key));
   if (talks && !on.has('batch')) ctx.out(HEAD(ctx));
+  if (set.has('dearmor')) return dearmor({ ...given, ctx, get, quiet: on.has('q'), batch: on.has('batch') }, rest[0]);
   const ring = openRing(ctx, dir, on.has('q'));
   if (!ring) return 2;
   // A pass phrase on the command line counts only with --batch or loopback.
@@ -178,13 +179,23 @@ async function gpg(ctx: Ctx, args: string[]): Promise<number> {
 }
 
 // Files
-async function read(job: Job, name: string | undefined): Promise<string | null> {
+type Plain = Omit<Job, 'ring' | 'ask' | 'armor' | 'always'>;
+// An armoured file as the bytes that it stands for.
+async function dearmor(job: Plain, name: string | undefined): Promise<number> {
+  const text = await read(job, name), block = text === null ? null : /-----BEGIN PGP [A-Z ]+-----\n([\s\S]*?)-----END PGP/.exec(text)?.[1];
+  if (text === null) return 2;
+  if (!block) { say(job, 'no valid OpenPGP data found.'); say(job, 'dearmoring failed: Unknown system error'); return 2; }
+  const into = await target(job, null);
+  if (into === null) { say(job, 'dearmoring failed: File exists'); return 2; }
+  return put(job, into, bytesIn(block)) === null ? 0 : 2;
+}
+async function read(job: Pick<Job, 'ctx' | 'quiet'>, name: string | undefined): Promise<string | null> {
   const { ctx } = job;
   if (name === undefined || name === '-') return ctx.in.all();
   try { return ctx.m.fs.read(name, ctx.sh.cred, ctx.sh.cwd); } catch (error) { say(job, `can't open '${name}': ${why(error)}`); return null; }
 }
 // Where the result goes: -o, the usual name, or the output when it came from the input. null: given up.
-async function target(job: Job, usual: string | null): Promise<string | '-' | null> {
+async function target(job: Plain, usual: string | null): Promise<string | '-' | null> {
   const { ctx } = job;
   let name = job.get('o') ?? usual ?? '-';
   while (name !== '-') {
@@ -197,7 +208,7 @@ async function target(job: Job, usual: string | null): Promise<string | '-' | nu
   }
   return name;
 }
-function put(job: Job, name: string, data: string): string | null {
+function put(job: Pick<Job, 'ctx' | 'quiet'>, name: string, data: string): string | null {
   const { ctx } = job;
   if (name === '-') { ctx.out(data); return null; }
   try { ctx.m.fs.write(name, data, ctx.sh.cred, ctx.sh.cwd, { mode: 0o666 & ~ctx.sh.umask }); return null; } catch (error) { say(job, `can't create '${name}': ${why(error)}`); return why(error); }

@@ -157,6 +157,7 @@ function plain(text: string): Value {
   if (text === '' || text === '~' || /^(null|Null|NULL)$/.test(text)) return null;
   if (/^(true|True|TRUE)$/.test(text)) return true;
   if (/^(false|False|FALSE)$/.test(text)) return false;
+  if (/^0o?[0-7]+$/.test(text)) return parseInt(text.replace('o', ''), 8);
   if (/^[-+]?(\d+|\d+\.\d*|\.\d+)([eE][-+]?\d+)?$/.test(text)) return Number(text);
   return text;
 }

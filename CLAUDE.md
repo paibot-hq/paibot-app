@@ -152,9 +152,10 @@ and have it reviewed blind before it is published.
 `/infra/containers` (`src/tools/infra/containers/`; plan: `docs/plans/containers-practice.md`) teaches containers and Kubernetes over the published scopes
 of two exams: an entry-level one (areas k1-k4) and, in the units named 運用編, a hands-on one for administrators (a1-a5). It is being written:
 items without problems show as not ready. "Kubernetes" and the exams' names are the Linux Foundation's marks: keep them out of the title and address, and exam names out
-of lessons, labs and problems. Its labs are the Linux book's terminals with `"cluster": true`, which puts `kubectl` and a small model of a cluster
-(`src/tools/infra/kube/`) behind the practice computer; it was not compared with a real cluster. Try commands with
-`scripts/infra/try.mjs --cluster`. Guides: `scripts/infra/containers/write.md` and `review.md`. After a change run
+of lessons, labs and problems. Its labs are the Linux book's terminals with `"cluster": true` (or `"nodes"`, `"bare"`, `"old"`: the nodes are computers to
+`ssh` into), which puts `kubectl` and a small model of a cluster (`src/tools/infra/kube/`, one file per family of kinds, registered in `index.ts`; guide:
+`scripts/infra/containers/model.md`) behind the practice computer; it was not compared with a real cluster. What it can do is listed in
+`scripts/infra/containers/commands.md`. Try commands with `scripts/infra/try.mjs --cluster`. Guides: `scripts/infra/containers/write.md` and `review.md`. After a change run
 `scripts/verify_infra.py --book containers` and `node scripts/infra/verify.mjs --book containers`; change a problem through
 `scripts/infra/bank.py --book containers`, and have it reviewed blind before it is published.
 

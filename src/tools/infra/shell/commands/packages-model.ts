@@ -17,6 +17,8 @@ export interface Spec {
   n: string; v: string; p: string; k: number; b: number; t: string;
   // The version it had first; `up`: that one is installed at first, so that an update is waiting.
   o?: string; up?: boolean;
+  // Every version its repositories have, newest first (../../kube/kubeadm.ts).
+  vs?: string[];
   a?: string; s?: string; pr?: string; src?: string; h?: string; l?: string; desc?: string;
   // Depends, Pre-Depends, Recommends, Suggests.
   d?: string; pd?: string; r?: string; g?: string;

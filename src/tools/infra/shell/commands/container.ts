@@ -4,7 +4,8 @@ import { ExitShell, Input, Killed, programs, Shell, type Ctx, type Host, type Ou
 import { findPackage, findUnit, listeners, listening, net, ON_REACH, services, startUnit, UNIT_CHECKS } from '../state.ts';
 import { FsError, normalize, ROOT, type Vfs } from '../vfs.ts';
 import { openShell } from '../world.ts';
-import { ABSENT, build, hashOf, IMAGES, imageFor, refOf, type Image } from './container-image.ts';
+import type { Built, Layer } from './container-build.ts';
+import { ABSENT, build, hashOf, IMAGES, imageFor, MAKER, refOf, type Image } from './container-image.ts';
 import { compare, settle } from './packages-model.ts';
 import { unreachable } from './packages-source.ts';
 import { runAs, silentShell } from './systemd.ts';
@@ -15,8 +16,12 @@ interface Container {
   id: string; name: string; image: string; key: string; cmd: string[]; entry: string[]; created: number; started?: number; finished?: number;
   state: 'created' | 'running' | 'paused' | 'exited'; exit: number; ports: Publish[]; exposed: number[]; env: string[]; binds: Bind[]; rm: boolean; tty: boolean; open: boolean; user: string; dir: string; hostname: string; restart: string; network: string;
   log: { at: number; text: string; err?: boolean }[]; pid?: number; until?: number; ip?: string;
+  // What its image is, when that was made here.
+  built?: Built;
 }
-interface Docker { images: { name: string; tag: string; id: string }[]; containers: Container[]; volumes: { name: string; at: number }[]; made: number; daemon?: number }
+interface Docker { images: { name: string; tag: string; id: string }[]; containers: Container[]; volumes: { name: string; at: number }[]; made: number; daemon?: number;
+  // The images made here by their id, and the steps that need not be done again (./container-build.ts).
+  built?: Record<string, Built>; cache?: Record<string, Layer> }
 const docker = (m: Machine): Docker => m.part('docker', () => ({ images: [], containers: [], volumes: [], made: 0 }));
 
 // An error the daemon or the program itself reports, and the exit status.
@@ -25,7 +30,9 @@ const daemonSays = (message: string, status = 1) => new Fault(`Error response fr
 const missing = (name: string) => daemonSays(`No such container: ${name}`);
 const short = (id: string) => id.slice(0, 12);
 const machineOf = (m: Machine, c: Container) => m.world.machines.find(other => (other.parts.get('container') as { id: string } | undefined)?.id === c.id);
-const imageOf = (c: { key: string }): Image => IMAGES.find(one => one.id === c.key)!;
+const imageOf = (c: { key: string; built?: Built }): Image => IMAGES.find(one => one.id === c.key) ?? MAKER.revive!(c.built!);
+const imageById = (m: Machine, id: string): Image => imageOf({ key: id, built: docker(m).built?.[id] });
+const ageOf = (m: Machine, image: Image) => image.built ? m.now() - image.built.made : image.days * 86400_000;
 
 function find(m: Machine, word: string): Container {
   const { containers } = docker(m), hit = containers.find(c => c.name === word || c.id === word) ?? (/^[\da-f]+$/.test(word) ? containers.filter(c => c.id.startsWith(word)) : []);
@@ -101,6 +108,18 @@ const sizeText = (mb: number) => mb >= 1000 ? `${Number((mb / 1000).toPrecision(
 async function pull(ctx: Ctx, word: string, out: (text: string) => void, { quiet = false, tell = true } = {}): Promise<void> {
   const { m } = ctx, { name, tag } = refOf(word), from = imageFor(name, tag), d = docker(m);
   if (!/^[a-z\d]+([._/-]+[a-z\d]+)*$/.test(name)) throw new Fault(/[A-Z]/.test(name) ? `invalid reference format: repository name (library/${name}) must be lowercase` : 'invalid reference format');
+  if (name.startsWith('registry.example.com/')) {
+    // What was pushed to the lessons' registry.
+    const { pushedImage } = await import('./container-build.ts'), image = pushedImage(m.world, `${name}:${tag}`);
+    await ctx.sh.wait(0.6);
+    if (!image?.built) throw daemonSays(`failed to resolve reference "${name}:${tag}": ${name}:${tag}: not found`);
+    const had = d.images.some(one => one.name === name && one.tag === tag && one.id === image.id);
+    if (!quiet) { out(`${tag}: Pulling from ${name.replace(/^[^/]+\//, '')}\n`); if (!had) for (const layer of image.layers) out(`${layer}: Pull complete\n`); out(`Digest: sha256:${image.digest}\nStatus: ${had ? 'Image is up to date' : 'Downloaded newer image'} for ${name}:${tag}\n`); }
+    d.built = { ...d.built, [image.id]: structuredClone(image.built) };
+    d.images = [...d.images.filter(one => one.name !== name || one.tag !== tag), { name, tag, id: image.id }];
+    if (tell) out(`${name}:${tag}\n`);
+    return;
+  }
   const why = unreachable(m, 'registry-1.docker.io', 443);
   if (why) throw daemonSays(/resolv/i.test(why) ? 'failed to resolve reference "docker.io/library/' + `${name}:${tag}": failed to do request: Head "https://registry-1.docker.io/v2/library/${name}/manifests/${tag}": dial tcp: lookup registry-1.docker.io: Temporary failure in name resolution` : `failed to resolve reference "docker.io/library/${name}:${tag}": failed to do request: Head "https://registry-1.docker.io/v2/library/${name}/manifests/${tag}": dial tcp 192.0.2.80:443: i/o timeout`);
   if (!quiet && tell && !/:[^/]+$/.test(word)) out(`Using default tag: latest\n`);
@@ -113,7 +132,7 @@ async function pull(ctx: Ctx, word: string, out: (text: string) => void, { quiet
   const had = d.images.some(one => one.name === name && one.tag === tag);
   if (!quiet) {
     out(`${tag}: Pulling from library/${name}\n`);
-    const have = new Set(d.images.flatMap(one => IMAGES.find(other => other.id === one.id)?.layers ?? []));
+    const have = new Set(d.images.flatMap(one => imageById(m, one.id).layers));
     if (!have.has(from.layers[0])) for (const layer of from.layers) { await ctx.sh.wait(Math.min(1.5, from.packed / from.layers.length / 25)); out(`${layer}: Pull complete\n`); }
     out(`Digest: sha256:${from.digest}\nStatus: ${had ? 'Image is up to date' : 'Downloaded newer image'} for ${name}:${tag}\n`);
   }
@@ -372,7 +391,7 @@ function details(c: Container): Value {
     NetworkSettings: { Ports: ports, Networks: { [c.network]: here } },
   };
 }
-const imageDetails = (m: Machine, held: { name: string; tag: string; id: string }): Value => { const from = IMAGES.find(one => one.id === held.id)!; return { Id: `sha256:${from.digest}`, RepoTags: docker(m).images.filter(one => one.id === held.id).map(one => `${one.name}:${one.tag}`), RepoDigests: [`${from.name}@sha256:${from.digest}`], Created: stampOf(m.now() - from.days * 86400_000), Architecture: 'amd64', Os: 'linux', Size: Math.round(from.packed * 1e6), Config: { Env: [`PATH=${PATH}`, ...from.env ?? []], Cmd: from.cmd, Entrypoint: from.entry ?? null, ...(from.port && { ExposedPorts: { [`${from.port}/tcp`]: {} } }) }, RootFS: { Type: 'layers', Layers: from.layers.map(layer => `sha256:${hashOf(layer)}`) } }; };
+const imageDetails = (m: Machine, held: { name: string; tag: string; id: string }): Value => { const from = imageById(m, held.id), { built } = from; return { Id: `sha256:${from.digest}`, RepoTags: docker(m).images.filter(one => one.id === held.id).map(one => `${one.name}:${one.tag}`), RepoDigests: [`${built ? held.name : from.name}@sha256:${from.digest}`], Created: stampOf(m.now() - ageOf(m, from)), Architecture: 'amd64', Os: 'linux', Size: Math.round(from.packed * 1e6), Config: { Env: [`PATH=${PATH}`, ...from.env ?? []], Cmd: from.cmd, Entrypoint: built ? built.entry.length ? built.entry : null : from.entry ?? null, ...(built ? { ...(built.ports.length && { ExposedPorts: Object.fromEntries(built.ports.map(port => [`${port}/tcp`, {}])) }), User: built.user, WorkingDir: built.dir, Labels: Object.keys(built.labels).length ? built.labels : null } : from.port && { ExposedPorts: { [`${from.port}/tcp`]: {} } }) }, RootFS: { Type: 'layers', Layers: from.layers.map(layer => `sha256:${hashOf(layer)}`) } }; };
 
 const RUN: Flags = { d: 'on', i: 'on', t: 'on', rm: 'on', P: 'on', init: 'on', name: 'value', p: 'value', v: 'value', e: 'value', w: 'value', u: 'value', h: 'value', restart: 'value', network: 'value', entrypoint: 'value', 'env-file': 'value', pull: 'value', platform: 'value', l: 'value', m: 'none', cpus: 'none', mount: 'none', privileged: 'none', 'cap-add': 'none', 'cap-drop': 'none', link: 'none', 'add-host': 'none', dns: 'none', tmpfs: 'none', 'read-only': 'none', 'health-cmd': 'none', gpus: 'none', device: 'none', a: 'none', q: 'none', ip: 'none', expose: 'none', 'stop-timeout': 'none', 'stop-signal': 'none', 'log-driver': 'none', 'log-opt': 'none', ulimit: 'none', 'shm-size': 'none', cidfile: 'none', 'volumes-from': 'none', sysctl: 'none', pid: 'none', ipc: 'none', userns: 'none', runtime: 'none', 'security-opt': 'none', 'net-alias': 'none', 'network-alias': 'none', 'detach-keys': 'none', 'sig-proxy': 'none' };
 const RUN_LONG = { detach: 'd', interactive: 'i', tty: 't', 'publish-all': 'P', publish: 'p', volume: 'v', env: 'e', workdir: 'w', user: 'u', hostname: 'h', net: 'network', label: 'l', memory: 'm', attach: 'a', quiet: 'q' };
@@ -413,13 +432,13 @@ async function run(ctx: Ctx, args: string[], start: boolean): Promise<number> {
   }
   const taken = given && d.containers.find(c => c.name === given);
   if (taken) return refuse(`Error response from daemon: Conflict. The container name "/${given}" is already in use by container "${taken.id}". You have to remove (or rename) that container to be able to reuse that name.`);
-  const from = IMAGES.find(one => one.id === held.id)!, id = hashOf(`container ${m.now()} ${d.made++} ${Math.floor(m.world.random() * 1e9)}`), entry = get('entrypoint');
-  if (on.has('P') && from.port && !ports.length) ports.push({ host: 32768 + d.made, container: from.port, proto: 'tcp', ip: '0.0.0.0' });
+  const from = imageById(m, held.id), { built } = from, open = built?.ports ?? (from.port ? [from.port] : []), id = hashOf(`container ${m.now()} ${d.made++} ${Math.floor(m.world.random() * 1e9)}`), entry = get('entrypoint');
+  if (on.has('P') && !ports.length) open.forEach((container, i) => ports.push({ host: 32768 + d.made + i, container, proto: 'tcp', ip: '0.0.0.0' }));
   const env = all('e').flatMap(one => one.includes('=') ? [one] : sh.env(one) !== undefined ? [`${one}=${sh.env(one)}`] : []);
   for (const file of all('env-file')) { let text = ''; try { text = m.fs.read(file, sh.cred, sh.cwd); } catch (error) { if (!(error instanceof FsError)) throw error; return refuse(`open ${file}: ${error.message.toLowerCase()}`); } env.unshift(...text.split('\n').filter(line => line && !line.startsWith('#'))); }
   const c: Container = {
-    id, name: given ?? nameFor(m), image: word, key: held.id, cmd: words.length ? words : entry !== undefined ? [] : [...from.cmd], entry: entry !== undefined ? entry ? [entry] : [] : [...from.entry ?? []], created: m.now(), state: 'created', exit: 0, ports, exposed: from.port ? [from.port] : [], env, binds,
-    rm: on.has('rm'), tty: on.has('t'), open: on.has('i'), user: get('u') ?? 'root', dir: get('w') ?? '/', hostname: get('h') ?? short(id), restart: get('restart') ?? 'no', network, log: [],
+    id, name: given ?? nameFor(m), image: word, key: held.id, cmd: words.length ? words : entry !== undefined ? [] : [...from.cmd], entry: entry !== undefined ? entry ? [entry] : [] : [...from.entry ?? []], created: m.now(), state: 'created', exit: 0, ports, exposed: open, env, binds, ...(built && { built }),
+    rm: on.has('rm'), tty: on.has('t'), open: on.has('i'), user: get('u') || built?.user || 'root', dir: get('w') ?? built?.dir ?? '/', hostname: get('h') ?? short(id), restart: get('restart') ?? 'no', network, log: [],
   };
   create(m, c);
   if (!/^\d+$/.test(c.user) && !machineOf(m, c)!.user(c.user.split(':')[0]) && from.make) { discard(m, c); return refuse(`Error response from daemon: unable to find user ${c.user}: no matching entries in passwd file`); }
@@ -445,7 +464,7 @@ async function begin(ctx: Ctx, c: Container, watch: boolean): Promise<number> {
     return 0;
   }
   // The entry point of a server image runs any other command as it is.
-  if (!serves(c) && c.entry.length && c.entry.join(' ') === (imageOf(c).entry ?? []).join(' ')) way.words = [...c.cmd];
+  if (!serves(c) && c.entry.length && !imageOf(c).built?.steps.some(one => one.by.startsWith('ENTRYPOINT')) && c.entry.join(' ') === (imageOf(c).entry ?? []).join(' ')) way.words = [...c.cmd];
   const wrong = serves(c) ? null : check(box, way, shellIn(ctx, box, c, way));
   if (wrong) { c.exit = /not found|no such/.test(wrong) ? 127 : 126; throw daemonSays(`failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: ${wrong}`, c.exit); }
   launch(m, c);
@@ -572,9 +591,9 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     const use = '[OPTIONS] [REPOSITORY[:TAG]]', { on, get, rest } = parse(name, args, use, { q: 'on', a: 'on', f: 'none', format: 'value', 'no-trunc': 'on', digests: 'none', tree: 'none' }, { quiet: 'q', all: 'a', filter: 'f' });
     need(name, use, rest, 0, 1);
     const d = await daemon(ctx), ref = rest[0] ? refOf(rest[0]) : null, whole = on.has('no-trunc');
-    const list = d.images.filter(one => !ref || (one.name === ref.name && (!rest[0].includes(':') || one.tag === ref.tag))).sort((a, b) => compare(a.name, b.name) || compare(a.tag, b.tag)), of = (one: { id: string }) => IMAGES.find(other => other.id === one.id)!, idOf = (one: { id: string }) => whole ? `sha256:${of(one).digest}` : of(one).digest.slice(0, 12);
+    const list = d.images.filter(one => !ref || (one.name === ref.name && (!rest[0].includes(':') || one.tag === ref.tag))).sort((a, b) => compare(a.name, b.name) || compare(a.tag, b.tag)), of = (one: { id: string }) => imageById(ctx.m, one.id), idOf = (one: { id: string }) => whole ? `sha256:${of(one).digest}` : of(one).digest.slice(0, 12);
     if (on.has('q')) { ctx.out(list.map(one => `${idOf(one)}\n`).join('')); return 0; }
-    if (get('format')) { ctx.out(formatted(get('format'), list.map(one => ({ Repository: one.name, Tag: one.tag, ID: idOf(one), CreatedSince: `${ago(of(one).days * 86400_000)} ago`, Size: sizeText(of(one).mb) })), { Repository: 'REPOSITORY', Tag: 'TAG', ID: 'IMAGE ID', CreatedSince: 'CREATED', Size: 'SIZE' }, [])); return 0; }
+    if (get('format')) { ctx.out(formatted(get('format'), list.map(one => ({ Repository: one.name, Tag: one.tag, ID: idOf(one), CreatedSince: `${ago(ageOf(ctx.m, of(one)))} ago`, Size: sizeText(of(one).mb) })), { Repository: 'REPOSITORY', Tag: 'TAG', ID: 'IMAGE ID', CreatedSince: 'CREATED', Size: 'SIZE' }, [])); return 0; }
     const used = (one: { id: string }) => d.containers.some(c => c.key === one.id), rows = [...list.map(one => [`${one.name}:${one.tag}`, idOf(one), sizeText(of(one).mb), sizeText(of(one).packed), used(one) ? 'U' : ''])], wide = Math.max(5, ...rows.map(row => row[0].length)), id = whole ? 71 : 12;
     if (ctx.outTty) ctx.out(`${' '.repeat(Math.max(0, ctx.sh.host.columns - 20))}\x1b[1mi\x1b[0m \x1b[96mInfo → \x1b[0m \x1b[38;5;0m\x1b[48;5;14m U \x1b[0m In Use\n`);
     const heading = (text: string) => ctx.outTty ? `\x1b[1m${text}\x1b[0m` : text;
@@ -589,7 +608,7 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     for (const word of rest) {
       const held = heldFor(m, word), ref = refOf(word);
       if (!held) { ctx.err(`Error response from daemon: No such image: ${ref.name}:${ref.tag}\n`); status = 1; continue; }
-      const user = d.containers.find(c => c.key === held.id), alone = d.images.filter(one => one.id === held.id).length === 1, id = IMAGES.find(one => one.id === held.id)!.digest;
+      const user = d.containers.find(c => c.key === held.id), alone = d.images.filter(one => one.id === held.id).length === 1, id = imageById(m, held.id).digest;
       if (user && alone && (!on.has('f') || user.state === 'running')) { ctx.err(`Error response from daemon: conflict: unable to delete ${held.name}:${held.tag} (${user.state === 'running' ? 'cannot be forced' : 'must be forced'}) - container ${short(user.id)} is using its referenced image ${id.slice(0, 12)}\n`); status = 1; continue; }
       d.images = d.images.filter(one => one !== held);
       ctx.out(`Untagged: ${held.name}:${held.tag}\n${alone ? `Deleted: sha256:${id}\n` : ''}`);
@@ -687,7 +706,36 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     ctx.out(`\nServer:${v.community ? ' Docker Engine - Community' : ''}\n Engine:\n${lines('  ')}  OS/Arch:          linux/amd64\n  Experimental:     false\n（練習用に短くしてあります）\n`);
     return 0;
   },
-  attach: (ctx, _, name) => absent(ctx, name), pause: (ctx, _, name) => absent(ctx, name), unpause: (ctx, _, name) => absent(ctx, name), update: (ctx, _, name) => absent(ctx, name), commit: (ctx, _, name) => absent(ctx, name), build: (ctx, _, name) => absent(ctx, name), buildx: (ctx, _, name) => absent(ctx, name), bake: (ctx, _, name) => absent(ctx, name), push: (ctx, _, name) => absent(ctx, name), login: (ctx, _, name) => absent(ctx, name), logout: (ctx, _, name) => absent(ctx, name), search: (ctx, _, name) => absent(ctx, name), history: (ctx, _, name) => absent(ctx, name), save: (ctx, _, name) => absent(ctx, name), load: (ctx, _, name) => absent(ctx, name), export: (ctx, _, name) => absent(ctx, name), import: (ctx, _, name) => absent(ctx, name), events: (ctx, _, name) => absent(ctx, name), compose: (ctx, _, name) => absent(ctx, name), builder: (ctx, _, name) => absent(ctx, name), context: (ctx, _, name) => absent(ctx, name), manifest: (ctx, _, name) => absent(ctx, name), plugin: (ctx, _, name) => absent(ctx, name), swarm: (ctx, _, name) => absent(ctx, name),
+  // Making images (./container-build.ts, loaded only when it is asked for).
+  async build(ctx, args, name) {
+    const use = '[OPTIONS] PATH | URL | -', { on, get, all, rest } = parse(name, args, use, { t: 'value', f: 'value', q: 'on', 'build-arg': 'value', label: 'value', target: 'value', 'no-cache': 'on', pull: 'on', progress: 'value', load: 'on', platform: 'none', push: 'none', secret: 'none', ssh: 'none', 'cache-from': 'none', 'cache-to': 'none', output: 'none', o: 'none', network: 'none', provenance: 'none', sbom: 'none', iidfile: 'none' }, { tag: 't', file: 'f', quiet: 'q' });
+    if (rest.length !== 1) throw new Fault(`ERROR: docker: 'docker buildx build' requires 1 argument\n\nUsage:  docker buildx build [OPTIONS] PATH | URL | -\n\nRun 'docker buildx build --help' for more information`);
+    if (rest[0] === '-' || /^(https?|git):/.test(rest[0])) { ctx.err('docker build: 練習用の環境では、ビルドコンテキストにはフォルダを書いてください\n'); return 2; }
+    const d = await daemon(ctx), { buildImage } = await import('./container-build.ts');
+    return buildImage(ctx, d, { dir: rest[0], file: get('f'), tags: all('t'), args: all('build-arg'), labels: all('label'), target: get('target'), fresh: on.has('no-cache'), quiet: on.has('q'), plain: get('progress') === 'plain' || !ctx.outTty }, word => { const held = heldFor(ctx.m, word); return held && imageById(ctx.m, held.id); });
+  },
+  buildx(ctx, [verb, ...rest]) { return verb === 'build' ? COMMANDS.build(ctx, rest, 'buildx build') : absent(ctx, `buildx${verb ? ` ${verb}` : ''}`); },
+  async history(ctx, args, name) {
+    const use = '[OPTIONS] IMAGE', { on, rest } = parse(name, args, use, { q: 'on', 'no-trunc': 'on', H: 'none', format: 'none' }, { quiet: 'q', human: 'H' });
+    need(name, use, rest, 1, 1);
+    await daemon(ctx);
+    const held = heldFor(ctx.m, rest[0]), { history } = await import('./container-build.ts');
+    if (!held) throw daemonSays(`No such image: ${refOf(rest[0]).name}:${refOf(rest[0]).tag}`);
+    history(ctx, imageById(ctx.m, held.id), ago, { whole: on.has('no-trunc'), quiet: on.has('q') });
+    return 0;
+  },
+  async push(ctx, args, name) {
+    const use = '[OPTIONS] NAME[:TAG]', { on, rest } = parse(name, args, use, { q: 'on', a: 'none', platform: 'none' }, { quiet: 'q', 'all-tags': 'a' });
+    need(name, use, rest, 1, 1);
+    await daemon(ctx);
+    const held = heldFor(ctx.m, rest[0]), { push } = await import('./container-build.ts'), ref = refOf(rest[0]);
+    if (!on.has('q') && !/:[^/]+$/.test(rest[0])) ctx.out('Using default tag: latest\n');
+    if (!held) { ctx.out(`The push refers to repository [${ref.name.includes('.') ? ref.name : `docker.io/${ref.name.includes('/') ? '' : 'library/'}${ref.name}`}]\n`); ctx.err(`An image does not exist locally with the tag: ${ref.name}\n`); return 1; }
+    const wrong = await push(ctx, imageById(ctx.m, held.id), rest[0], { quiet: on.has('q') });
+    if (wrong) { ctx.err(`${wrong}\n`); return 1; }
+    return 0;
+  },
+  attach: (ctx, _, name) => absent(ctx, name), pause: (ctx, _, name) => absent(ctx, name), unpause: (ctx, _, name) => absent(ctx, name), update: (ctx, _, name) => absent(ctx, name), commit: (ctx, _, name) => absent(ctx, name), bake: (ctx, _, name) => absent(ctx, name), login: (ctx, _, name) => absent(ctx, name), logout: (ctx, _, name) => absent(ctx, name), search: (ctx, _, name) => absent(ctx, name), save: (ctx, _, name) => absent(ctx, name), load: (ctx, _, name) => absent(ctx, name), export: (ctx, _, name) => absent(ctx, name), import: (ctx, _, name) => absent(ctx, name), events: (ctx, _, name) => absent(ctx, name), compose: (ctx, _, name) => absent(ctx, name), builder: (ctx, _, name) => absent(ctx, name), context: (ctx, _, name) => absent(ctx, name), manifest: (ctx, _, name) => absent(ctx, name), plugin: (ctx, _, name) => absent(ctx, name), swarm: (ctx, _, name) => absent(ctx, name),
 };
 const absent = (ctx: Ctx, name: string) => { ctx.err(`docker ${name}: このコマンドは練習用の環境では使えません\n`); return 2; };
 // The settings of nginx or httpd in the container are not read again, but its pages are; what the server logs is its output.
@@ -716,7 +764,7 @@ function show(ctx: Ctx, words: string[], format: string | undefined, get: (word:
 // `docker container ls`, `docker image rm`, ...: the same commands under their longer names.
 const GROUPS: Record<string, { about: string; commands: Record<string, [does: string, about: string]> }> = {
   container: { about: 'Manage containers', commands: { cp: ['cp', 'Copy files/folders between a container and the local filesystem'], create: ['create', 'Create a new container'], exec: ['exec', 'Execute a command in a running container'], inspect: ['inspect', 'Display detailed information on one or more containers'], kill: ['kill', 'Kill one or more running containers'], logs: ['logs', 'Fetch the logs of a container'], ls: ['ps', 'List containers'], port: ['port', 'List port mappings or a specific mapping for the container'], prune: ['prune', 'Remove all stopped containers'], rename: ['rename', 'Rename a container'], restart: ['restart', 'Restart one or more containers'], rm: ['rm', 'Remove one or more containers'], run: ['run', 'Create and run a new container from an image'], start: ['start', 'Start one or more stopped containers'], stats: ['stats', 'Display a live stream of container(s) resource usage statistics'], stop: ['stop', 'Stop one or more running containers'], top: ['top', 'Display the running processes of a container'], wait: ['wait', 'Block until one or more containers stop, then print their exit codes'] } },
-  image: { about: 'Manage images', commands: { inspect: ['inspect', 'Display detailed information on one or more images'], ls: ['images', 'List images'], prune: ['prune', 'Remove unused images'], pull: ['pull', 'Download an image from a registry'], rm: ['rmi', 'Remove one or more images'], tag: ['tag', 'Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE'] } },
+  image: { about: 'Manage images', commands: { build: ['build', 'Build an image from a Dockerfile'], history: ['history', 'Show the history of an image'], push: ['push', 'Upload an image to a registry'], inspect: ['inspect', 'Display detailed information on one or more images'], ls: ['images', 'List images'], prune: ['prune', 'Remove unused images'], pull: ['pull', 'Download an image from a registry'], rm: ['rmi', 'Remove one or more images'], tag: ['tag', 'Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE'] } },
   volume: { about: 'Manage volumes', commands: { create: ['', 'Create a volume'], inspect: ['', 'Display detailed information on one or more volumes'], ls: ['', 'List volumes'], prune: ['', 'Remove unused local volumes'], rm: ['', 'Remove one or more volumes'] } },
   network: { about: 'Manage networks', commands: { inspect: ['', 'Display detailed information on one or more networks'], ls: ['', 'List networks'] } },
   system: { about: 'Manage Docker', commands: { info: ['info', 'Display system-wide information'], prune: ['prune', 'Remove unused data'] } },
@@ -735,7 +783,7 @@ async function prune(ctx: Ctx, kind: string, args: string[]): Promise<number> {
   if (!await yes(ctx, args, name, texts[kind])) return 0;
   let freed = 0;
   if (kind === 'container' || kind === 'system') { const gone = d.containers.filter(c => c.state !== 'running'); if (gone.length) ctx.out(`Deleted Containers:\n${gone.map(c => `${c.id}\n`).join('')}\n`); gone.forEach(c => discard(m, c)); }
-  if ((kind === 'image' || kind === 'system') && all) { const gone = d.images.filter(one => !d.containers.some(c => c.key === one.id)); if (gone.length) ctx.out(`Deleted Images:\n${gone.map(one => { freed += IMAGES.find(other => other.id === one.id)!.mb; return `untagged: ${one.name}:${one.tag}\ndeleted: sha256:${IMAGES.find(other => other.id === one.id)!.digest}\n`; }).join('')}\n`); d.images = d.images.filter(one => !gone.includes(one)); }
+  if ((kind === 'image' || kind === 'system') && all) { const gone = d.images.filter(one => !d.containers.some(c => c.key === one.id)); if (gone.length) ctx.out(`Deleted Images:\n${gone.map(one => { freed += imageById(m, one.id).mb; return `untagged: ${one.name}:${one.tag}\ndeleted: sha256:${imageById(m, one.id).digest}\n`; }).join('')}\n`); d.images = d.images.filter(one => !gone.includes(one)); }
   if (kind === 'volume') { const gone = d.volumes.filter(one => (all || /^[\da-f]{64}$/.test(one.name)) && !d.containers.some(c => c.binds.some(bind => bind.volume === one.name))); if (gone.length) ctx.out(`Deleted Volumes:\n${gone.map(one => `${one.name}\n`).join('')}\n`); gone.forEach(one => remove(m.fs, `/var/lib/docker/volumes/${one.name}`)); d.volumes = d.volumes.filter(one => !gone.includes(one)); }
   ctx.out(`Total reclaimed space: ${freed ? sizeText(freed) : '0B'}\n`);
   return 0;
@@ -769,7 +817,9 @@ Common Commands:
   run         Create and run a new container from an image
   exec        Execute a command in a running container
   ps          List containers
+  build       Build an image from a Dockerfile
   pull        Download an image from a registry
+  push        Upload an image to a registry
   images      List images
   version     Show the Docker version information
   info        Display system-wide information
@@ -784,6 +834,7 @@ Management Commands:
 Commands:
   cp          Copy files/folders between a container and the local filesystem
   create      Create a new container
+  history     Show the history of an image
   inspect     Return low-level information on Docker objects
   kill        Kill one or more running containers
   logs        Fetch the logs of a container

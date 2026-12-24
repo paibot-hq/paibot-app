@@ -142,6 +142,8 @@ export interface Timer { at: number; fire: () => void; rouses?: boolean }
 // Called before time passes: what a computer does by itself (cron, timers, at) sets its next alarm from its plain data here, so
 // that a copied World needs nothing carried over (./commands/systemd.ts).
 export const BEFORE_TIME: ((m: Machine) => void)[] = [];
+// Called before a program runs on a computer: what others have done to it since is brought up to date (../kube/nodes.ts).
+export const BEFORE_RUN: ((m: Machine) => void)[] = [];
 // Work going on in the background without a terminal (a service, a cron job): `waits` counts what of it stands waiting.
 export interface Work { waits: number }
 export class World {
