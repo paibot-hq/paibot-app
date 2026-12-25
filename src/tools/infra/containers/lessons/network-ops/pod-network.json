@@ -1,0 +1,344 @@
+{
+  "hook": {
+    "title": "作りたてのクラスタは3台とも NotReady。こわれている？",
+    "lead": [
+      "ノードをそろえてクラスタを組み立てると、たいてい最初にこの表示に出会います。こわれているのではなく、Pod に番地を配って配線する係が、まだ来ていないだけです。",
+      "係を呼んで、Pod の荷物がとなりのノードに届くまでの道をたどってみましょう。道が頭に入っていると、「同じノードなら話せるのに、別のノードだと届かない」と言われたとき、どこを見ればよいかがすぐ決まります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "番地を見れば、どのノードの Pod か分かる",
+      "paragraphs": [
+        "温室の温度を集めるアプリ `sensor` を、4つ動かしてみました。このクラスタでは、ノードごとに、Pod に配ってよい番地の範囲が決めてあります。1つめの結果の `PODS` がそれで、終わりの `/24` は、先頭の3つの数がその台の分、という意味です。",
+        "2つめの結果で、Pod の番地とノードを見比べてください。`10.244.1.` で始まる Pod はどれも `node01`、`10.244.2.` なら `node02` にいます。範囲が台ごとに分かれているので、2つの Pod が同じ番地になることはなく、番地からいる場所の見当もつきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes \\\n>   -o custom-columns=NAME:.metadata.name,PODS:.spec.podCIDR\nNAME     PODS\ncp01     10.244.0.0/24\nnode01   10.244.1.0/24\nnode02   10.244.2.0/24\n$ kubectl get pods -o custom-columns=IP:.status.podIP,NODE:.spec.nodeName\nIP           NODE\n10.244.1.3   node01\n10.244.2.3   node02\n10.244.2.4   node02\n10.244.1.4   node01",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment sensor --image=registry.example.com/hello:1.0 --replicas=4 >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "このクラスタで、ログに `10.244.2.17` という Pod の番地が残っていた。この Pod がいる（いた）ノードは？",
+        "choices": [
+          "`cp01`",
+          "`node01`",
+          "`node02`",
+          "番地からは見当がつかない"
+        ],
+        "answer": "`node02`",
+        "why": "`node02` に渡された範囲は `10.244.2.0/24` です。その中の17番なので、`node02` の Pod です。"
+      }
+    },
+    {
+      "heading": "となりのノードへは、包んで送るか、道を教えておくか",
+      "paragraphs": [
+        "`node01` にいる `probe` から、`node02` にいる `fan` を、Service を通さずに番地で呼んでみます。返事は来ました。しかも `fan` の記録には、送り手として `probe` の番地がそのまま残っています。",
+        "不思議なのは途中の道です。ノードどうしをつなぐ社内の網が知っているのは `192.168.1.` の番地だけで、`10.244.2.3` がどこにあるかは知りません。そこで間に立つ係が、2つのどちらかをします。荷物をまるごと「`node01` から `node02` へ」という荷物で包むか、「`10.244.2.` あては `node02` に渡す」という道順を、各ノードに教えておくかです。",
+        "この端末で、同じことを自分の手で確かめてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -o custom-columns=NAME:.metadata.name,IP:.status.podIP\nNAME    IP\nfan     10.244.2.3\nprobe   10.244.1.3\n$ kubectl exec probe -- wget -qO- http://10.244.2.3 | grep title\n<title>Welcome to nginx!</title>\n$ kubectl logs fan --tail=1 | cut -d' ' -f1\n10.244.1.3",
+          "lang": "shell",
+          "caption": "`cut` は、行の最初の言葉だけを取り出すコマンド。ここでは送り手の番地",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: probe\n  labels:\n    app: probe\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: probe\n    image: busybox:1.37\n    command: [sh, -c, 'sleep 36000']\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: fan\n  labels:\n    app: fan\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: fan\n    image: nginx:1.29\nY\nsleep 6"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network-ops/pod-network:across",
+        "spec": "別々のノードにいる2つの Pod の番地を調べ、番地で直接呼んで、相手のログに送り手の Pod の番地が残るのを見る端末。"
+      },
+      "quick": {
+        "q": "`fan` のログに残っていた送り手の番地は、だれのもの？",
+        "choices": [
+          "`probe` という Pod",
+          "`node01` というノード",
+          "`fan` の前に立つ Service"
+        ],
+        "answer": "`probe` という Pod",
+        "why": "包まれて運ばれても、着いたところで包みは外されます。中身の送り手は書きかえられず、`probe` の番地のまま届きます。"
+      }
+    },
+    {
+      "heading": "係がいないと、番地をもらえない",
+      "paragraphs": [
+        "番地を配り、道を用意するのは、Kubernetes 本体ではなく CNI プラグインという別の部品です。わざと入れずに作ったクラスタが、これです。3台とも `NotReady` になりました。",
+        "理由は `kubectl describe node` の `Ready` の行にあります。`cni plugin not initialized`、つまり「配線の係がまだ来ていない」。ノードがこわれているわけではないので、再起動しても直りません。",
+        "おもしろいのは、動いている Pod もいることです。`kube-proxy` などはノード自身の番地を借りて動くので、係がいなくても困りません。番地が要る CoreDNS は `Pending` で待っています。この端末で、係を入れて動き出すところを見てください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes\nNAME     STATUS     ROLES           AGE   VERSION\ncp01     NotReady   control-plane   12d   v1.37.0\nnode01   NotReady   <none>          12d   v1.37.0\nnode02   NotReady   <none>          12d   v1.37.0\n$ kubectl describe node node01 | grep -o 'cni plugin.*'\ncni plugin not initialized",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster cni none; practice-cluster manifest flannel > /home/student/net.yaml; chown student: /home/student/net.yaml; sleep 5"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network-ops/pod-network:plug",
+        "spec": "CNI プラグインの入っていないクラスタで NotReady の理由を読み、マニフェストを apply してノードと CoreDNS が動き出すのを見る端末。"
+      },
+      "quick": {
+        "q": "作りたてのクラスタで、ノードが `NotReady`、CoreDNS が `Pending`。まずすることは？",
+        "choices": [
+          "CNI プラグインを入れる",
+          "CoreDNS を作り直す",
+          "ノードを1台ずつ再起動する"
+        ],
+        "answer": "CNI プラグインを入れる",
+        "why": "CoreDNS は、番地をもらえるのを待っているだけです。係が来れば、ノードも CoreDNS も自分で動き出します。"
+      }
+    },
+    {
+      "heading": "係は、だめなノードにこそ入っていく",
+      "paragraphs": [
+        "プラグインの中心は DaemonSet で、全部のノードに1つずつ Pod を置き、その台の配線を受け持ちます。ところが、`NotReady` のノードには、新しい Pod を置かないための taint が付いています。それを直せるのは、これから置く係の Pod だけ。鍵のかかった部屋に、鍵を届けに行くような話です。",
+        "だから、プラグインのマニフェストには、この2つの指定が入っています。`tolerations` は「taint があっても入れてよい」、`hostNetwork` は「ノードの番地を借りるので、自分の番地は要らない」。どちらかを消してしまうと、係は1人も働き始められません。",
+        "入ったかどうかは、`kubectl get daemonsets -A` の数で見ます。`DESIRED` は、置くつもりの台数です。ノードの数より少なければ、置く前から外されている台があります。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  template:\n    spec:\n      hostNetwork: true\n      tolerations:\n      - operator: Exists\n        effect: NoSchedule",
+          "lang": "yaml",
+          "caption": "CNI プラグインの DaemonSet から、2つの指定だけを抜き出したもの"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ノードが5台あるクラスタで、プラグインの DaemonSet の `DESIRED` が4、`READY` も4だった。残りの1台は？",
+        "choices": [
+          "イメージの取得に失敗している",
+          "起動したあと、すぐ落ちている",
+          "taint などで、置く対象から外れている"
+        ],
+        "answer": "taint などで、置く対象から外れている",
+        "why": "取得の失敗や落ちた Pod なら、置いてはあるので `DESIRED` は5になり、`READY` だけが減ります。"
+      }
+    },
+    {
+      "heading": "Service の番地は、規則の中にしかない",
+      "paragraphs": [
+        "Pod どうしの道とは別に、Service の番地を Pod の番地へ書きかえるしくみがあります。受け持つのは、これも各ノードに1つずついる kube-proxy です。どの方式で働いているかは、ノードの上でこのように聞けます。",
+        "名前に proxy（中継）とありますが、荷物が kube-proxy を通るわけではありません。kube-proxy は EndpointSlice を見張って、「この番地に来たら、このどれかに書きかえる」という規則を、そのノードの Linux に書き込むだけです。実際に書きかえるのは Linux 自身です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh node01 curl -s localhost:10249/proxyMode\niptables",
+          "lang": "shell",
+          "caption": "`iptables` は、規則を書き込む先の、Linux のしくみの名前",
+          "run": {
+            "cluster": "nodes"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "あるノードの kube-proxy が止まった。書き込んであった規則は残っている。このノードで先に困るのは？",
+        "choices": [
+          "となりのノードの Pod に、番地で届かなくなる",
+          "Pod が入れ替わっても、新しい番地が規則に入らない",
+          "すべての Service が、その場で使えなくなる"
+        ],
+        "answer": "Pod が入れ替わっても、新しい番地が規則に入らない",
+        "why": "規則が残っているあいだ、今までの相手には届きます。止まるのは書きかえの更新なので、消えた Pod へ送り続けるようになります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "重ねてはいけない3つの範囲",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「ノードごとの範囲」は、正確には、クラスタ全体の Pod CIDR を切り分けたものです。クラスタを作るときには、3種類の番地が重ならないように決めます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "番地",
+              "割り当てるもの",
+              "このクラスタ"
+            ],
+            [
+              "Pod",
+              "CNI プラグイン",
+              "`10.244.0.0/16`"
+            ],
+            [
+              "Service",
+              "API サーバー",
+              "`10.96.0.0/12`"
+            ],
+            [
+              "ノード",
+              "機械を置いた網",
+              "`192.168.1.0/24`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "kubeadm では、`kubeadm init --pod-network-cidr=10.244.0.0/16` のように渡します。controller-manager がそれを切り分け、各ノードの `spec.podCIDR` に書きます。IPv4 では、何も指定しなければ1台に `/24` ずつです。",
+        "取り違えやすい点：`podCIDR` を使うかどうかは、プラグインが決めます。Flannel はこの値を使うので、空のままだと働けません。Calico のように、自分の台帳で配るものもあり、そのときは Pod の番地が `podCIDR` と合わなくても異常ではありません。"
+      ]
+    },
+    {
+      "heading": "CNI プラグインが呼ばれるとき",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「配線の係」は、正確には、CNI という約束に従って作られたプログラムです。Pod がノードに置かれると、kubelet がコンテナランタイム（containerd など）に頼み、ランタイムがプラグインを呼びます。どのプラグインを使うかは、ノードの上の設定で決まります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh node01 sudo cat /etc/cni/net.d/10-calico.conflist\n{\n  \"name\": \"k8s-pod-network\",\n  …\n    { \"type\": \"calico\" },\n…",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes"
+          }
+        }
+      ],
+      "after": [
+        "設定は `/etc/cni/net.d`、プログラム本体は `/opt/cni/bin` に置くのがふつうです。多くのプラグインでは、DaemonSet の Pod が、各ノードにこの設定を書き込みます。",
+        "取り違えやすい点：設定のファイルがいくつもあると、ランタイムはふつう、名前の順で最初のものを使います。プラグインを替えたのに前の動きが残るときは、古いファイルが残っていないかを見ます。",
+        "古い記事にある、kubelet の `--network-plugin` という指定は v1.24 でなくなりました。いま CNI を受け持つのは、ランタイムの側です。"
+      ]
+    },
+    {
+      "heading": "ノードをまたぐ2つの方式",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「包む」は、正確にはオーバーレイといい、VXLAN がよく使われます。「道を教える」は、ノードの経路表に、となりの範囲を書いておく方式です。ノードの間に関所（ファイアウォール）があるときは、方式に合った口を開けておきます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "方式",
+              "例",
+              "ノードの間で通すもの"
+            ],
+            [
+              "包む",
+              "Flannel の `vxlan`（Linux）",
+              "UDP 8472"
+            ],
+            [
+              "道を教える",
+              "Flannel の `host-gw`",
+              "同じ網の中で直接つながること"
+            ],
+            [
+              "道を教える",
+              "Calico の BGP",
+              "TCP 179"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ここがふさがっていると、同じノードの Pod とは話せるのに、別のノードの Pod には届きません。ノードは `Ready` のままなので、Pod の置き場所を見ないと気づきにくい故障です。",
+        "発展：包むと、外側の宛名の分だけ、1回に運べる中身が小さくなります。この大きさ（MTU）の設定が合っていないと、短いやりとりは通るのに、大きな返事だけが止まる、という症状になります。"
+      ]
+    },
+    {
+      "heading": "kube-proxy の方式を選ぶ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `iptables` は、正確には kube-proxy の動作モードです。Linux では3つあり、設定は `kube-system` の ConfigMap `kube-proxy` の `mode` に書きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`mode`",
+              "v1.37 での位置づけ"
+            ],
+            [
+              "`iptables`",
+              "書かないときの既定"
+            ],
+            [
+              "`nftables`",
+              "`iptables` の後継。Linux のカーネル 5.13 以上"
+            ],
+            [
+              "`ipvs`",
+              "v1.35 から非推奨。`nftables` へ移る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "既定は、いずれ `nftables` に替わる予定です。アップグレードで急に変わらないように、使うモードを書いておくことがすすめられています。",
+        "ConfigMap を直したら、`kubectl -n kube-system rollout restart daemonset kube-proxy` で作り直して、新しい設定を読ませます。",
+        "発展：kube-proxy のいないクラスタもあります。CNI プラグインの中には、Service の書きかえまで自分で受け持つものがあるからです。"
+      ]
+    },
+    {
+      "heading": "どこまで届くかで、受け持ちを分ける",
+      "fold": null,
+      "paragraphs": [
+        "さっきの2つの係は、正確には受け持ちが違います。CNI プラグインは Pod から Pod まで、kube-proxy は Service の番地から Pod の番地への書きかえです。どこまでなら届くかを試すと、どちらを見るかが決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "届くもの・届かないもの",
+              "見る所"
+            ],
+            [
+              "Pod が番地をもらえない。ノードが `NotReady`",
+              "プラグインの DaemonSet とその Pod"
+            ],
+            [
+              "同じノードの Pod には届く。別のノードには届かない",
+              "ノードの間の道（表の口と経路）"
+            ],
+            [
+              "Pod の番地なら届く。Service の番地では届かない",
+              "EndpointSlice と kube-proxy"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "足したノードだけが NotReady",
+      "prompt": "6台めのノードを足した。30分たっても、その1台だけ `NotReady` で、`describe` には `cni plugin not initialized` とある。ほかの5台は `Ready` である。",
+      "steps": [
+        "ほかの台が動いているので、プラグインは入っています。足した台に、係の Pod がいるかどうかを見ます。",
+        "`kubectl get daemonsets -A` で、プラグインの `DESIRED` が6なら、置いてはあります。`kubectl get pods -A -o wide` で、その台の係の Pod の `STATUS` を読みます。",
+        "`ImagePullBackOff` なら、その台からイメージの置き場へ出られていません。`CrashLoopBackOff` なら、その Pod のログを読みます。",
+        "`DESIRED` が5のままなら、その台だけの taint か、DaemonSet の `nodeSelector` を疑います。"
+      ],
+      "answer": "その台に置かれたプラグインの Pod を探し、いなければ taint、いれば Pod の状態を見る"
+    },
+    {
+      "title": "ノードは何台まで増やせるか",
+      "prompt": "`--pod-network-cidr=10.244.0.0/22` で作ったクラスタがある。1台に `/24` ずつ渡すとき、`podCIDR` をもらえるのは何台までか。",
+      "steps": [
+        "`/22` と `/24` の差は2です。`/24` の箱が $2^2 = 4$ 個とれます。",
+        "コントロールプレーンのノードも1台分を使います。",
+        "5台めは `podCIDR` が空のままになり、それを使うプラグインでは、Pod に番地を配れません。あとから広げるのは大仕事なので、はじめに余裕を見て決めます。"
+      ],
+      "answer": "4台まで（コントロールプレーンのノードも数える）"
+    }
+  ],
+  "summary": [
+    "Pod に番地を配り、ノードをまたぐ道を作るのは CNI プラグイン。入れるまでノードは `NotReady` で、番地の要る Pod は動けない。",
+    "プラグインも kube-proxy も DaemonSet で各ノードに1つ。`DESIRED` がノードの数より少なければ、taint などで外れた台がある。",
+    "Pod の番地で届かなければプラグイン、Service の番地でだけ届かなければ EndpointSlice と kube-proxy を見る。"
+  ]
+}

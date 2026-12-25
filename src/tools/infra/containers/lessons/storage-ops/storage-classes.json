@@ -1,0 +1,382 @@
+{
+  "hook": {
+    "title": "星の写真でディスクがいっぱい。観測は朝まで止められない",
+    "lead": [
+      "山の上の天文台で、望遠鏡のカメラが撮った写真を、PVC につないだディスクにためているとします。夜中に、残りがわずかだという知らせが来ました。今夜は雲がなく、Pod を止めれば、二度と撮れない一晩を逃します。",
+      "用意のよいクラスタなら、数字を1つ書きかえるだけで、動かしたまま広がります。できるかどうかを決めているのは StorageClass です。入門編では、できているクラスを選びました。ここからは、クラスを書き、直し、入れ替える側に回ります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "動かしたまま、1Gi を 3Gi にする",
+      "paragraphs": [
+        "写真の PVC `gazou` は 1Gi です。書きかえるのは、PVC の `requests.storage`、つまり頼んだ大きさのほうです。数秒待つと、`status` に出る実際の大きさも 3Gi になりました。",
+        "Pod は作り直していません。新しいディスクに引っ越したのでもなく、いまのディスクがそのまま大きくなっています。この端末で、Pod の中から見た大きさも比べてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl patch pvc gazou \\\n>   -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"3Gi\"}}}}'\npersistentvolumeclaim/gazou patched\n$ sleep 6\n$ kubectl get pvc gazou -o jsonpath='{.status.capacity.storage}{\"\\n\"}'\n3Gi",
+          "lang": "shell",
+          "caption": "`kubectl edit pvc gazou` で開いて直しても同じ",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: plate\nprovisioner: csi.example.com\nvolumeBindingMode: Immediate\nallowVolumeExpansion: true\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gazou\nspec:\n  storageClassName: plate\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: camera\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: gazou\nY\nsleep 6"
+          }
+        }
+      ],
+      "demo": {
+        "id": "storage-ops/storage-classes:grow",
+        "spec": "動いている Pod につないだ PVC の大きさを増やし、Pod の中の df と PVC の CAPACITY が変わるのを見る端末。"
+      },
+      "quick": {
+        "q": "使っている置き場所を大きくしたい。数字を書きかえる相手は？",
+        "choices": [
+          "PV の `capacity`",
+          "PVC の `requests.storage`",
+          "Pod の `resources.requests`"
+        ],
+        "answer": "PVC の `requests.storage`",
+        "why": "頼む側の数字を増やすと、ドライバーが PV とディスクを広げてくれます。Pod の `resources` は CPU とメモリの話です。"
+      }
+    },
+    {
+      "heading": "断られたら、クラスの側を開ける",
+      "paragraphs": [
+        "同じことを、古いクラス `plate` で作った PVC にすると、断られました。そのクラスが大きさの変更に対応していないと困る、と書いてあります。",
+        "許しているかどうかは、クラスの `allowVolumeExpansion` です。書かなければ「できない」になります。`true` に変えると、その前に作った PVC もすぐに広げられます。PVC も PV も作り直しません。",
+        "もちろん、ディスクを広げる力がドライバーにあることが前提です。`true` と書いても、できないドライバーができるようになるわけではありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ GROW='{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"3Gi\"}}}}'\n$ kubectl patch pvc zu -p \"$GROW\" 2>&1 | grep -o 'the storageclass.*'\nthe storageclass that provisions the pvc must support resize\n$ kubectl patch storageclass plate -p '{\"allowVolumeExpansion\":true}'\nstorageclass.storage.k8s.io/plate patched\n$ kubectl patch pvc zu -p \"$GROW\"\npersistentvolumeclaim/zu patched",
+          "lang": "shell",
+          "caption": "PVC `zu` は、クラス `plate` で作ってある",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: plate\nprovisioner: csi.example.com\nvolumeBindingMode: Immediate\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: zu\nspec:\n  storageClassName: plate\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: zu\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: zu\nY\nsleep 6"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`allowVolumeExpansion` を `true` にした。その前に作ってあった PVC は？",
+        "choices": [
+          "作り直すまで広げられない",
+          "そのまま広げられる",
+          "自動で2倍の大きさになる"
+        ],
+        "answer": "そのまま広げられる",
+        "why": "広げようとしたときに、クラスの今の値が見られます。大きさは、PVC の数字を変えるまで変わりません。"
+      }
+    },
+    {
+      "heading": "担当の名前を打ち間違えても、クラスは作れてしまう",
+      "paragraphs": [
+        "今度は、クラス `cheap` を新しく書きます。`provisioner` は、ディスクを作るドライバーの名前です。ところが `example` を `exmaple` と打ち間違えました。`apply` は何も言わずに通り、このクラスで頼んだ PVC だけが、いつまでも `Pending` です。",
+        "そんな名前のドライバーは、クラスタにいません。それでも Kubernetes は、「外の担当 `csi.exmaple.com` が作ってくれるのを待っている」と言うだけです。正しい名前は `kubectl get csidrivers` で分かります。",
+        "`provisioner` は、作ったあとでは変えられない項目です。直したファイルで `kubectl replace --force -f` とすると、消して作り直してくれます。待っていた PVC は、同じ名前のクラスを見て、自分で先へ進みます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pvc log | grep -o \"external provisioner '.*'\"\nexternal provisioner 'csi.exmaple.com'\n$ kubectl get csidrivers -o name\ncsidriver.storage.k8s.io/csi.example.com\ncsidriver.storage.k8s.io/files.csi.example.com\n$ sed -i 's/exmaple/example/' cheap.yaml\n$ kubectl apply -f cheap.yaml 2>&1 | grep -o 'provisioner: Forbidden'\nprovisioner: Forbidden\n$ kubectl replace --force -f cheap.yaml\nstorageclass.storage.k8s.io \"cheap\" deleted\nstorageclass.storage.k8s.io/cheap replaced\n$ sleep 4; kubectl get pvc log | cut -c1-14\nNAME   STATUS\nlog    Bound",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/cheap.yaml <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: cheap\nprovisioner: csi.exmaple.com\nY\nchown student: /home/student/cheap.yaml\nkubectl apply -f /home/student/cheap.yaml >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: log\nspec:\n  storageClassName: cheap\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 3",
+            "ignore": [
+              " +$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "StorageClass の `provisioner` を打ち間違えて `apply` した。最初に表に出る困りごとは？",
+        "choices": [
+          "`apply` がエラーになる",
+          "そのクラスの PVC が `Pending` から進まない",
+          "既定のクラスのディスクが代わりにできる"
+        ],
+        "answer": "そのクラスの PVC が `Pending` から進まない",
+        "why": "名前が正しいかどうかは、作るときには調べられません。PVC の `Events` を読んで初めて分かります。"
+      }
+    },
+    {
+      "heading": "既定の印を、付けかえる",
+      "paragraphs": [
+        "クラス名を書かない PVC に使われる「既定」は、クラスに付いた注釈（アノテーション）`storageclass.kubernetes.io/is-default-class` の値で決まります。`\"true\"` なら既定、ほかの値や、注釈がないクラスは、ふつうのクラスです。",
+        "入れ替えるには、前のクラスを `\"false\"` にして、新しいクラスを `\"true\"` にします。印だけの話なので、すでにある PVC と PV には何も起きません。この端末で、付けかえの前とあとに作った PVC を比べてみましょう。"
+      ],
+      "blocks": [
+        {
+          "code": "$ KEY=storageclass.kubernetes.io/is-default-class\n$ kubectl annotate sc standard $KEY=false --overwrite\nstorageclass.storage.k8s.io/standard annotated\n$ kubectl annotate sc plate $KEY=true\nstorageclass.storage.k8s.io/plate annotated\n$ kubectl get sc | cut -c1-40\nNAME              PROVISIONER\nplate (default)   csi.example.com\nshared            files.csi.example.com\nstandard          csi.example.com",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: plate\nprovisioner: csi.example.com\nvolumeBindingMode: Immediate\nY\n",
+            "ignore": [
+              " +$"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "storage-ops/storage-classes:default",
+        "spec": "既定のクラスを付けかえ、その前とあとに作った PVC のクラス名を比べる端末。"
+      },
+      "quick": {
+        "q": "既定のクラスを `standard` から `plate` に付けかえた。前から `standard` で動いている PVC は？",
+        "choices": [
+          "`plate` に移される",
+          "`Pending` に戻る",
+          "`standard` のまま変わらない"
+        ],
+        "answer": "`standard` のまま変わらない",
+        "why": "既定が効くのは、クラス名を書かない PVC に名前を入れるときだけです。入ったあとの PVC は、印が動いても変わりません。"
+      }
+    },
+    {
+      "heading": "使う Pod がいるのに、ディスクができない",
+      "paragraphs": [
+        "`WaitForFirstConsumer` のクラスは、使う Pod が来てからディスクを作るのでした。ところが、Pod `kumo` を作ったのに、PVC はまだ「最初に使う人を待っている」と言います。`Used By` には、ちゃんと `kumo` の名前があるのにです。",
+        "原因は、Pod に書かれた `nodeName: node02` でした。置くノードを決めるのはスケジューラーで、「このノードで使うディスクを作って」と合図するのも、その仕事の一部です。`nodeName` で名指しすると、スケジューラーを通らないので、合図がだれからも出ません。",
+        "ノードを選びたいときは、`nodeSelector` を使います。行き先は同じ node02 でも、スケジューラーを通るので、ディスクが作られます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pvc kumo | cut -c1-14\nNAME   STATUS\nkumo   Pending\n$ kubectl describe pvc kumo | grep -E -o '^Used By.*|waiting.*created'\nUsed By:       kumo\nwaiting for first consumer to be created",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kumo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kumo\nspec:\n  nodeName: node02\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: kumo\nY\nsleep 6",
+            "ignore": [
+              " +$"
+            ]
+          }
+        },
+        {
+          "code": "spec:\n  nodeSelector:\n    kubernetes.io/hostname: node02",
+          "lang": "yaml",
+          "caption": "`nodeName: node02` の代わりに書く"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`WaitForFirstConsumer` のクラスで、ディスクを作る合図を出しているのは？",
+        "choices": [
+          "PVC を作った人の `kubectl`",
+          "Pod の行き先を決めるスケジューラー",
+          "Pod が置かれたノードの kubelet"
+        ],
+        "answer": "Pod の行き先を決めるスケジューラー",
+        "why": "行き先が決まってから、そこで使えるディスクを作らせます。だから、スケジューラーを通らない Pod では始まりません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "変えられる所と、作り直す所",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「作ったあとでは変えられない」は、正確には、PV の作り方にかかわる項目が固定されている、ということです。変えようとすると `Forbidden` か `field is immutable` と断られます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "StorageClass の項目",
+              "あとから"
+            ],
+            [
+              "`provisioner`",
+              "変えられない"
+            ],
+            [
+              "`parameters`",
+              "変えられない"
+            ],
+            [
+              "`reclaimPolicy`",
+              "変えられない"
+            ],
+            [
+              "`volumeBindingMode`",
+              "変えられない"
+            ],
+            [
+              "`allowVolumeExpansion`",
+              "変えられる"
+            ],
+            [
+              "既定の印（注釈）",
+              "変えられる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "クラスを消しても、そのクラスでできた PV と PVC はそのまま残り、Pod も動き続けます。ただし、クラスがないあいだは、広げることも、新しく作ることもできません。",
+        "取り違えやすい点：クラスを `reclaimPolicy: Retain` で作り直しても、前からある PV の決まりは変わりません。写されるのは PV ができるときの1回だけです。前の PV は、1つずつ PV の側を直します。"
+      ]
+    },
+    {
+      "heading": "広がるのは2段階",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「そのまま大きくなる」は、正確には2つの仕事です。まずドライバーがディスクそのものを広げ、次に、ノードの kubelet が、その上のファイルシステムを広げます。2つめは、PVC を使う Pod がいるときに行われます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "PVC の `Conditions`",
+              "意味"
+            ],
+            [
+              "`Resizing`",
+              "ディスクを広げている"
+            ],
+            [
+              "`FileSystemResizePending`",
+              "ディスクは広がり、使う Pod を待っている"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "使う Pod がいない PVC は、`FileSystemResizePending` のまま待ちます。その PVC を使う Pod を動かせば、残りが済みます。",
+        "広げることはできても、縮めることはできません。いまの大きさより小さい数字は断られます。広げすぎたら、小さい PVC を新しく作って、データを写すことになります。",
+        "取り違えやすい点：PV の `capacity` を手で書きかえても、ディスクは広がりません。そのうえ、数字がそろって見えるので「もう済んでいる」と判断され、自動の拡張まで止まることがあります。"
+      ]
+    },
+    {
+      "heading": "既定のクラスがいくつあるか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「既定の印」は、正確には注釈にすぎないので、2つのクラスに付くことも、1つもないこともあります。どちらもエラーにはなりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "印の数",
+              "クラス名を書かない PVC"
+            ],
+            [
+              "0",
+              "名前が空のまま待つ。あとで既定ができると入る"
+            ],
+            [
+              "1",
+              "そのクラスになる"
+            ],
+            [
+              "2以上",
+              "いちばんあとに作られたクラスになる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "2つあるときに比べられるのは、クラスが作られた時刻です。印を付けた順ではありません。入れ替えの途中で一時的に2つになるのはかまいませんが、終わったら1つにします。",
+        "付けかえの順番を気にしすぎる必要はありません。先に前の印を外して、既定がない時間ができても、そのあいだの PVC には、あとから名前が入ります。ただし `storageClassName: \"\"` と書いた PVC は「クラスなし」と決めたものなので、変わりません。"
+      ]
+    },
+    {
+      "heading": "いつ作るかの選び方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「Pod が来てから」は、正確には `volumeBindingMode: WaitForFirstConsumer` の動きです。書かないと `Immediate` になり、PVC を作ったとたんに、Pod の都合を知らずにディスクができます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "値",
+              "向いている置き場所"
+            ],
+            [
+              "`Immediate`",
+              "どのノードからも届く共有フォルダーなど"
+            ],
+            [
+              "`WaitForFirstConsumer`",
+              "ゾーンやノードを選ぶディスク"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ゾーンごとに分かれたディスクを `Immediate` で作ると、A のゾーンにディスクができたのに、Pod は B のゾーンにしか置けない、ということが起きます。Pod は `Pending` のままです。`WaitForFirstConsumer` なら、Pod の CPU やメモリ、`nodeSelector`、taint までを見たうえで、置けるノードに合わせて作られます。",
+        "発展：作ってよいゾーンを初めから絞りたいときは、クラスに `allowedTopologies` を書きます。`WaitForFirstConsumer` なら、たいていは書かなくて済みます。"
+      ]
+    },
+    {
+      "heading": "ドライバーに渡す細かい注文",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきのクラスには書きませんでしたが、正確には `parameters` と `mountOptions` という項目もあります。`parameters` は、ディスクの種類や速さなど、ドライバーだけが分かる注文です。何が書けるかは、ドライバーの説明書で決まります。"
+      ],
+      "after": [
+        "`mountOptions` は、できた PV をノードにつなぐときのオプションです。間違いがあってもクラスは作れてしまい、Pod につなぐ所で失敗します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "消しても残り、あとで増やせるクラスを書く",
+      "prompt": "観測の原本のために、クラス `genpon` を作る。ドライバーは `csi.example.com`、PVC を消してもディスクは残す、使う Pod が決まってから作る、あとで増やせる。省いてよい行はあるか。",
+      "steps": [
+        "`provisioner` は必ず書きます。",
+        "残すのは `Retain` です。省くと `Delete` になるので、書かなければなりません。",
+        "`volumeBindingMode` は、省くと `Immediate` です。これも書きます。",
+        "`allowVolumeExpansion` も、省くと増やせません。省ける行は1つもありませんでした。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: genpon\nprovisioner: csi.example.com\nreclaimPolicy: Retain\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: true",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "4つとも書く。どれも、省いたときの値が注文と逆になる"
+    },
+    {
+      "title": "増やしたのに、`CAPACITY` が動かない",
+      "prompt": "PVC `mokuroku` を 1Gi から 2Gi に変えた。断られはしなかったが、10分たっても `CAPACITY` は `1Gi` のままである。いま、この PVC を使う Pod はない。何を待っているか。",
+      "steps": [
+        "`describe` の `Conditions` に `FileSystemResizePending` とあります。",
+        "ディスクは、もう広がっています。残っているのはファイルシステムのほうです。",
+        "それを広げるのは、Pod が置かれたノードの kubelet です。使う Pod を動かせば、数秒で 2Gi になります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pvc mokuroku -o jsonpath='{.status.capacity.storage}{\"\\n\"}'\n1Gi\n$ kubectl describe pvc mokuroku | grep -E -o 'FileSystem[A-Z]\\S+ +True'\nFileSystemResizePending   True",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mokuroku\nspec:\n  storageClassName: standard\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: m\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: mokuroku\nY\nsleep 6; kubectl delete pod m >/dev/null; sleep 3; kubectl patch pvc mokuroku -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"2Gi\"}}}}' >/dev/null; sleep 8"
+          }
+        }
+      ],
+      "answer": "使う Pod が動きだすのを待っている"
+    },
+    {
+      "title": "既定が消えたクラスタを元に戻す",
+      "prompt": "だれかが既定の印を外したらしく、クラス名を書かない PVC `chizu` が、クラス名の欄が空のまま `Pending` になっている。前は `shared` が既定だった。PVC も作り直すべきか。",
+      "steps": [
+        "一覧に `(default)` がないことを確かめます。",
+        "`shared` に印を付け直します。",
+        "待っていた PVC に、あとから `shared` が入り、`Bound` へ進みます。作り直しは要りません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ KEY=storageclass.kubernetes.io/is-default-class\n$ kubectl annotate sc shared $KEY=true\nstorageclass.storage.k8s.io/shared annotated\n$ sleep 4\n$ kubectl get pvc chizu -o jsonpath='{.spec.storageClassName}{\"\\n\"}'\nshared",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl annotate sc standard storageclass.kubernetes.io/is-default-class- >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: chizu\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 2"
+          }
+        }
+      ],
+      "answer": "`shared` に印を付ければよい。PVC は作り直さない"
+    }
+  ],
+  "summary": [
+    "容量は PVC の `requests.storage` で増やす。断られたら、クラスの `allowVolumeExpansion` を `true` にする。縮めることはできない。",
+    "`provisioner`・`reclaimPolicy`・`volumeBindingMode` は変えられないので、クラスを作り直す。できている PV には影響しない。",
+    "既定は注釈の印で決まる。`WaitForFirstConsumer` では、`nodeName` ではなく `nodeSelector` でノードを選ぶ。"
+  ]
+}

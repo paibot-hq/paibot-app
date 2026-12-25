@@ -1,0 +1,191 @@
+{
+  "demos": {
+    "journal": {
+      "title": "起きては倒れる kubelet",
+      "cluster": "nodes",
+      "unreal": "クラスタのノードを使うため",
+      "intro": "`node01` が `NotReady` です。`node01` には `ssh node01` で入れます。",
+      "setup": {
+        "node01": "sed -i 's/ca.crt/ca-old.crt/' /var/lib/kubelet/config.yaml; systemctl restart kubelet",
+        "pc01": "sleep 60"
+      },
+      "tasks": [
+        {
+          "ask": "`node01` の kubelet の状態を見ましょう。`node01` に入ってから打っても、`ssh node01` のあとに続けて打ってもかまいません。",
+          "hint": "`systemctl status kubelet` か `systemctl is-active kubelet` です。",
+          "answer": "ssh node01 systemctl status kubelet --no-pager",
+          "check": {
+            "ran": "systemctl\\s+(status|is-active|show)\\b.*\\bkubelet",
+            "fails": true
+          },
+          "done": "`activating (auto-restart)` です。始めては倒れ、をくり返しています。"
+        },
+        {
+          "ask": "kubelet のログの終わりを読んで、倒れるわけを見つけましょう。",
+          "hint": "`journalctl -u kubelet` に `-n 10` を付けると、終わりの10行だけが出ます。",
+          "answer": "ssh node01 journalctl -u kubelet -n 10 --no-pager",
+          "check": {
+            "ran": "journalctl\\s+.*kubelet"
+          },
+          "done": "`ca-old.crt` を開けない、とあります。このファイルの名前が書いてあるのは、kubelet の構成ファイルです。"
+        },
+        {
+          "ask": "`/var/lib/kubelet/config.yaml` の `clientCAFile` を、本当にある `/etc/kubernetes/pki/ca.crt` に直し、kubelet を始め直しましょう。",
+          "hint": "`sudo vi` で開いて直します。保存したら `sudo systemctl restart kubelet` です。",
+          "answer": [
+            "ssh node01 sudo sed -i s/ca-old.crt/ca.crt/ /var/lib/kubelet/config.yaml",
+            "ssh node01 sudo systemctl restart kubelet"
+          ],
+          "check": {
+            "state": "systemctl is-active kubelet && grep -q 'clientCAFile: */etc/kubernetes/pki/ca.crt' /var/lib/kubelet/config.yaml",
+            "on": "node01"
+          },
+          "done": "今度は倒れません。数秒で `kubectl get nodes` の `node01` も `Ready` に戻ります。"
+        }
+      ]
+    },
+    "disk": {
+      "title": "太ったノードを片づける",
+      "cluster": "nodes",
+      "unreal": "クラスタのノードを使うため",
+      "intro": "植物園の見張りカメラが、`node01` に映像をためこんでいるようです。",
+      "setup": {
+        "pc01": "kubectl create deployment seed --image=nginx:1.29 --replicas=3 >/dev/null; sleep 5",
+        "node01": "mkdir -p /var/log/camera; fallocate -l 28G /var/log/camera/2026.raw; sleep 30"
+      },
+      "tasks": [
+        {
+          "ask": "`node01` のくわしいようすを見て、`Conditions` のどれが悪いかを確かめましょう。",
+          "hint": "`kubectl describe node` にノードの名前を付けます。",
+          "answer": "kubectl describe node node01",
+          "check": {
+            "ran": "^kubectl\\s+(describe|get)\\s+(no|nodes?)(\\s*$|/node01|\\b.*\\bnode01\\b)"
+          },
+          "done": "`Ready` は `True` のまま、`DiskPressure` が `True` です。`Taints` にも `disk-pressure` が付きました。"
+        },
+        {
+          "ask": "`node01` の `/var/log` の下で、いちばん場所を取っているものを見つけましょう。",
+          "hint": "`sudo du -xsh /var/log/*` で、フォルダごとの大きさが出ます。",
+          "answer": "ssh node01 'sudo du -xsh /var/log/*'",
+          "check": {
+            "ran": "\\b(du|find|ls)\\b.*/var/log"
+          },
+          "done": "`/var/log/camera` だけで 29G あります。"
+        },
+        {
+          "ask": "その中の古い映像を消して、空きを作りましょう。もう保管してあるので、消してかまいません。",
+          "hint": "`sudo rm` に、ファイルの場所を最後まで書きます。",
+          "answer": "ssh node01 sudo rm /var/log/camera/2026.raw",
+          "check": {
+            "state": "[ \"$(du -xsm /var/log | cut -f1)\" -lt 2000 ]",
+            "on": "node01"
+          },
+          "done": "空きが戻りました。もう一度 `describe` すると、taint も消えています。`kubectl get pods` には、`Evicted` の記録が残っています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "夜の作業のあと、温室のノードが2台とも戻らない",
+    "cluster": "nodes",
+    "unreal": "クラスタのノードを使うため",
+    "intro": "植物園の温室を動かすクラスタです。昨夜、別の人が `node01` と `node02` の設定を変えました。今朝は2台とも `NotReady` で、霧吹きのアプリ `mist`（Deployment、4つ）があぶない状態です。ノードには `ssh node01` のように入れ、`sudo` も使えます。",
+    "setup": {
+      "pc01": "kubectl create deployment mist --image=nginx:1.29 --replicas=4 >/dev/null; sleep 5",
+      "node02": "printf 'evictionHard:\\n  imagefs.available: 15%%\\n  imagefs.inodesFree: 5%%\\n  memory.available: 3800Mi\\n  nodefs.available: 10%%\\n  nodefs.inodesFree: 5%%\\n' >> /var/lib/kubelet/config.yaml; systemctl restart kubelet; sleep 20; systemctl disable --now containerd >/dev/null 2>&1",
+      "node01": "sed -i 's/^clusterDNS:/clusterDNS/' /var/lib/kubelet/config.yaml; sed -i 's/:6443/:6434/' /etc/kubernetes/kubelet.conf; systemctl restart kubelet; sleep 60"
+    },
+    "tasks": [
+      {
+        "ask": "まず、ノードの一覧を出してください。",
+        "hint": "`get` に、見たいものの種類を書きます。",
+        "answer": "kubectl get nodes",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+(no|nodes?)\\b"
+        },
+        "done": "`node01` と `node02` が `NotReady` です。同じ言葉でも、わけは別かもしれません。"
+      },
+      {
+        "ask": "2台のうち、kubelet が動いていて「準備ができていない」と自分で知らせてきているのはどちらですか。そのノードの名前だけを、`pc01` のホームの `false.txt` に書いてください。",
+        "hint": "`kubectl describe node` の `Conditions` で、`Ready` の `Status` を2台くらべます。`echo` と `>` でファイルに書けます。",
+        "answer": [
+          "kubectl describe nodes node01 node02 | grep -E \"^Name:|^  Ready \"",
+          "echo node02 > false.txt"
+        ],
+        "check": {
+          "state": "[ \"$(tr -d '[:space:]' < /home/student/false.txt)\" = node02 ]"
+        },
+        "done": "`node02` は `False` で、`container runtime is down` という理由まで届いています。`node01` は `Unknown`、便りがありません。"
+      },
+      {
+        "ask": "`node02` から直します。止まっているものを始め、ノードを再起動したあとも自動で始まるようにしてください。",
+        "hint": "理由にあったコンテナランタイムは containerd です。`systemctl enable` に `--now` を付けると、両方いっぺんにできます。",
+        "answer": "ssh node02 sudo systemctl enable --now containerd",
+        "check": {
+          "state": "systemctl is-active containerd && systemctl is-enabled containerd",
+          "on": "node02"
+        },
+        "done": "`node02` は数秒で `Ready` に戻ります。`start` だけだと、次の再起動でまた止まるところでした。"
+      },
+      {
+        "ask": "次は `node01` です。直しに入る前に、`mist` のコンテナがいまも動いているかを、`node01` の上で直接確かめてください。",
+        "hint": "`kubectl` は最後の便りしか見せません。ランタイムに聞く道具を、root で打ちます。",
+        "answer": "ssh node01 sudo crictl ps",
+        "check": {
+          "ran": "crictl\\s+(ps|pods)\\b"
+        },
+        "done": "コンテナは動いていました。あわててノードごと再起動しなくて済みます。"
+      },
+      {
+        "ask": "`node01` の kubelet が起きられないわけを調べ、`/var/lib/kubelet/config.yaml` を直して、動きつづけるようにしてください。",
+        "hint": "`journalctl -u kubelet -n 5` の `command failed` の行に、ファイルの何行めかが出ています。その近くで、足りない記号を探します。",
+        "answer": [
+          "ssh node01 journalctl -u kubelet -n 5 --no-pager",
+          "ssh node01 sudo sed -i 's/^clusterDNS$/clusterDNS:/' /var/lib/kubelet/config.yaml",
+          "ssh node01 sudo systemctl restart kubelet"
+        ],
+        "check": {
+          "state": "systemctl is-active kubelet && grep -q \"^clusterDNS: *$\" /var/lib/kubelet/config.yaml",
+          "on": "node01"
+        },
+        "done": "`clusterDNS` のあとのコロンが抜けていて、YAML として読めなかったのでした。"
+      },
+      {
+        "ask": "kubelet は動いたのに、`node01` はまだ `Ready` に戻りません。もう一度ログを読み、残りの原因を直して、`Ready` にしてください。API サーバーは `192.168.1.30` の6443番で待っています。",
+        "hint": "今度のログは `connection refused` です。どこへつなごうとしているか、番号を見ます。つなぎ先は `/etc/kubernetes/kubelet.conf` にあります。",
+        "answer": [
+          "ssh node01 journalctl -u kubelet -n 5 --no-pager",
+          "ssh node01 sudo sed -i s/6434/6443/ /etc/kubernetes/kubelet.conf",
+          "ssh node01 sudo systemctl restart kubelet"
+        ],
+        "check": {
+          "state": "kubectl get node node01 --no-headers | awk '{print $2}' | grep -qx Ready"
+        },
+        "done": "1つめの故障のかげに、2つめが隠れていました。直しても変わらないときは、ログが変わったかどうかを見ます。"
+      },
+      {
+        "ask": "2台とも `Ready` です。それでも、新しい Pod は `node02` に置かれません。`node02` の `Taints` と `Conditions` を見て、昨夜の設定の書きまちがいを直してください。本当は `100Mi` にするはずでした。",
+        "hint": "`MemoryPressure` が立っています。追い出しの線は、`config.yaml` の `evictionHard` です。直したら kubelet を始め直し、数秒待って `describe` を見ます。",
+        "answer": [
+          "kubectl describe node node02 | grep -E 'Taints|Pressure'",
+          "ssh node02 sudo sed -i s/3800Mi/100Mi/ /var/lib/kubelet/config.yaml",
+          "ssh node02 sudo systemctl restart kubelet",
+          "sleep 5"
+        ],
+        "check": {
+          "state": "kubectl get node node02 -o jsonpath='{.status.conditions[?(@.type==\"MemoryPressure\")].status}' | grep -qx False"
+        },
+        "done": "「空きが 3800Mi を切ったら追い出す」では、4Gi のノードはいつも圧迫中になります。線を直すと、taint も外れました。"
+      },
+      {
+        "ask": "最後に、追い出された Pod の記録を片づけてください。いま動いている `mist` の4つは、そのまま残します。",
+        "hint": "`Failed` で終わった Pod だけを選ぶには、`--field-selector status.phase=Failed` が使えます。名前を1つずつ写して消してもかまいません。",
+        "answer": "kubectl delete $(kubectl get pods --field-selector status.phase=Failed -o name)",
+        "check": {
+          "state": "[ \"$(kubectl get pods --no-headers | grep -c Evicted)\" = 0 ] && [ \"$(kubectl get deployment mist -o jsonpath='{.status.readyReplicas}')\" = 4 ]"
+        },
+        "done": "温室の霧は、一度も止まりませんでした。2台とも元気なノードに戻っています。"
+      }
+    ]
+  }
+}

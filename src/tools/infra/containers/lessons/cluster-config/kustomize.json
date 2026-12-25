@@ -1,0 +1,410 @@
+{
+  "hook": {
+    "title": "休館日を書きかえて反映した。なのに、サイトはまだ「火曜休館」のまま",
+    "lead": [
+      "映画館の座席案内のサイト `seats` です。休館日が水曜に変わったので、ConfigMap を直して `kubectl apply` しました。エラーは出ていません。それでも画面の表示は変わりません。",
+      "環境変数で渡した設定は、動いている Pod には届かないからです。Kustomize の生成器を使うと、設定を直すだけで Pod の入れ替えまで進みます。ここでは入門で触れた base と overlay の先、生成器・パッチ・共通のラベルを、壊しながら使いこなします。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "設定の中身が変わると、名前も変わる",
+      "paragraphs": [
+        "base では、ConfigMap を YAML で書かず、`configMapGenerator` に `SCREENS=3` と `CLOSED=tue` の2行を並べています。overlay の側に同じ名前の生成器を書き、`behavior: merge` を付けると、違う行だけを重ねられます。",
+        "反映すると、ConfigMap は「更新」ではなく「新しく作成」になりました。名前の終わりに、中身から計算した文字が付くためです。Deployment が指す名前も自動で書きかわるので、Pod はひとりでに新しい設定で作り直されます。"
+      ],
+      "blocks": [
+        {
+          "code": "resources:\n- ../../base\nnamespace: prod\nconfigMapGenerator:\n- name: seats-config\n  behavior: merge\n  literals:\n  - CLOSED=wed",
+          "lang": "yaml",
+          "caption": "`overlays/prod/kustomization.yaml`"
+        },
+        {
+          "code": "$ kubectl apply -k overlays/prod\nconfigmap/seats-config-… created\nservice/seats unchanged\ndeployment.apps/seats configured",
+          "lang": "shell",
+          "run": {
+            "cwd": "/home/student/cinema",
+            "ignore": [
+              "seats-config-\\S+"
+            ],
+            "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nY\nchown -R student: /home/student/cinema\nkubectl apply -k overlays/prod >/dev/null; sleep 4\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nconfigMapGenerator:\n- name: seats-config\n  behavior: merge\n  literals:\n  - CLOSED=wed\nY\n"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-config/kustomize:config",
+        "spec": "overlay の生成器で設定を1行だけ変え、ConfigMap が増えて Pod が入れ替わるのを見る端末。"
+      },
+      "quick": {
+        "q": "生成器の値を1つ変えて `kubectl apply -k` した。前からあった ConfigMap はどうなる？",
+        "choices": [
+          "中身が新しくなる",
+          "そのまま残り、別の名前で新しいものができる",
+          "消えて、同じ名前で作り直される"
+        ],
+        "answer": "そのまま残り、別の名前で新しいものができる",
+        "why": "前の Pod がまだ使っているかもしれないので、Kustomize は消しません。残ったものは、あとで自分で片づけます。"
+      }
+    },
+    {
+      "heading": "変えたい所だけの、小さな YAML を重ねる",
+      "paragraphs": [
+        "本番だけ、メモリの上限を付けます。`images` や `replicas` のような専用の欄が無いときは、パッチを書きます。Deployment と同じ形で、変える所だけを残した YAML です。",
+        "どれに重ねるかは、`kind` と `metadata.name` で決まります。中のコンテナは `name` で見分けるので、`hello` に `resources` だけが足され、イメージなどはそのまま残りました。逆に言うと、名前を1字まちがえれば、別のコンテナを足したことになってしまいます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  template:\n    spec:\n      containers:\n      - name: hello\n        resources:\n          limits:\n            memory: 256Mi",
+          "lang": "yaml",
+          "caption": "`overlays/prod/memory.yaml`。`patches` に `- path: memory.yaml` と書いて使う"
+        },
+        {
+          "code": "$ kubectl kustomize overlays/prod | grep -A8 'image:'\n        image: registry.example.com/hello:1.0\n        name: hello\n        ports:\n        - containerPort: 8080\n        resources:\n          limits:\n            memory: 256Mi",
+          "lang": "shell",
+          "run": {
+            "cwd": "/home/student/cinema",
+            "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\npatches:\n- path: memory.yaml\nY\ncat > overlays/prod/memory.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  template:\n    spec:\n      containers:\n      - name: hello\n        resources:\n          limits:\n            memory: 256Mi\nY\nchown -R student: /home/student/cinema"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-config/kustomize:patch",
+        "spec": "名前を打ちまちがえたパッチのエラーを読み、正しいコンテナに重なるように直す端末。"
+      },
+      "quick": {
+        "q": "パッチのコンテナの `name` を `helo` と打ちまちがえた。どうなる？",
+        "choices": [
+          "いちばん近い名前の `hello` に重なる",
+          "`helo` という2つめのコンテナが足される",
+          "パッチが読み飛ばされる"
+        ],
+        "answer": "`helo` という2つめのコンテナが足される",
+        "why": "イメージの書かれていないコンテナが増えるので、`apply` のときに `image: Required value` と断られます。"
+      }
+    },
+    {
+      "heading": "場所を番地で指して、置きかえる",
+      "paragraphs": [
+        "もう1つ、「ここをこうする」と命令で書くパッチがあります。`op` に `replace`・`add`・`remove` のどれか、`path` に YAML の中の番地を書きます。ポートの一覧の1つめは、0から数えるので `/spec/ports/0/port` です。",
+        "この書き方には、相手の名前がどこにも出てきません。だから `target` で、どの種類のどれに当てるかを必ず書きます。`name` を省いて `kind: Deployment` だけにすれば、全部の Deployment に同じ変更を当てられます。"
+      ],
+      "blocks": [
+        {
+          "code": "patches:\n- target:\n    kind: Service\n    name: seats\n  patch: |-\n    - op: replace\n      path: /spec/ports/0/port\n      value: 8000",
+          "lang": "yaml"
+        },
+        {
+          "code": "$ kubectl diff -k overlays/prod | grep -E '^[-+] +-? ?port:'\n-  - port: 80\n+  - port: 8000",
+          "lang": "shell",
+          "caption": "反映する前に、いまの本番との違いを見たところ",
+          "run": {
+            "cwd": "/home/student/cinema",
+            "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nY\nchown -R student: /home/student/cinema\nkubectl apply -k overlays/prod >/dev/null; sleep 4\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\npatches:\n- target:\n    kind: Service\n    name: seats\n  patch: |-\n    - op: replace\n      path: /spec/ports/0/port\n      value: 8000\nY\n"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "1つめのコンテナのイメージを指す番地は？",
+        "choices": [
+          "`/spec/template/spec/containers/hello/image`",
+          "`/spec/containers/0/image`",
+          "`/spec/template/spec/containers/0/image`"
+        ],
+        "answer": "`/spec/template/spec/containers/0/image`",
+        "why": "Deployment では、コンテナはひな形の `template` の中です。一覧の中は、名前ではなく番号で指します。"
+      }
+    },
+    {
+      "heading": "ラベルを配ったら、サイトが止まった",
+      "paragraphs": [
+        "本番の物の全部に `env: prod` の目印を付けたくなりました。`labels` に `includeSelectors: true` まで書いて反映すると、Service は受け付けられ、Deployment は断られました。`selector` は、作ったあとで変えられないからです。",
+        "まずいのは、半分だけ進んだことです。Service は `env: prod` の付いた Pod を探しはじめたのに、そんな Pod は1つもありません。動いている物に目印を足すなら `includeTemplates: true` です。Pod のひな形には付き、`selector` には触りません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tail -4 overlays/prod/kustomization.yaml\nlabels:\n- pairs:\n    env: prod\n  includeSelectors: true\n$ kubectl apply -k overlays/prod 2>&1 | grep -oE '^serv.*|field.*'\nservice/seats configured\nfield is immutable\n$ kubectl get pods -n prod -l app=seats,env=prod\nNo resources found in prod namespace.",
+          "lang": "shell",
+          "run": {
+            "cwd": "/home/student/cinema",
+            "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nY\nchown -R student: /home/student/cinema\nkubectl apply -k overlays/prod >/dev/null; sleep 4\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nlabels:\n- pairs:\n    env: prod\n  includeSelectors: true\nY\n"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "すでに動いている Deployment の Pod にも、共通のラベルを足したい。`labels` に付けるのは？",
+        "choices": [
+          "`includeSelectors: true`",
+          "`includeTemplates: true`",
+          "何も付けない"
+        ],
+        "answer": "`includeTemplates: true`",
+        "why": "何も付けないと、Deployment や Service の `metadata` にだけ付き、Pod には付きません。"
+      }
+    },
+    {
+      "heading": "まとめて見比べ、まとめて片づける",
+      "paragraphs": [
+        "`-k` は `apply` だけのものではありません。`get -k` で一式の様子を、`diff -k` で違いを、`delete -k` で後始末をまとめて行えます。",
+        "ただし、効くのは「いま組み立てた一式」だけです。設定を変える前の古い ConfigMap は、もうどのファイルからも作られないので、`delete -k` をしても残りました。Kustomize は、前に何を入れたかを覚えていないのです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl delete -k overlays/prod\nconfigmap \"seats-config-…\" deleted from prod namespace\nservice \"seats\" deleted from prod namespace\ndeployment.apps \"seats\" deleted from prod namespace\n$ kubectl get configmaps -n prod -o name | grep seats\nconfigmap/seats-config-…",
+          "lang": "shell",
+          "run": {
+            "cwd": "/home/student/cinema",
+            "ignore": [
+              "seats-config-[^\\s\"]+"
+            ],
+            "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nY\nchown -R student: /home/student/cinema\nkubectl apply -k overlays/prod >/dev/null; sleep 4\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nconfigMapGenerator:\n- name: seats-config\n  behavior: merge\n  literals:\n  - CLOSED=wed\nY\nkubectl apply -k overlays/prod >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`resources` から `service.yaml` の行を消して `kubectl apply -k` した。クラスタにある Service は？",
+        "choices": [
+          "いっしょに消える",
+          "残る",
+          "中身が空になる"
+        ],
+        "answer": "残る",
+        "why": "ファイルから消えた物を探して消す働きはありません。要らなくなった物は、`kubectl delete` で消します。",
+        "check": {
+          "kind": "out",
+          "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nY\nchown -R student: /home/student/cinema\nkubectl apply -k overlays/prod >/dev/null; sleep 4\nsed -i '/service.yaml/d' base/kustomization.yaml",
+          "lines": [
+            "kubectl apply -k /home/student/cinema/overlays/prod > /dev/null"
+          ],
+          "run": "kubectl get service seats -n prod -o jsonpath='{.spec.ports[*].port}' 2>&1 | sed 's/^Error.*/gone/;s/^$/empty/'",
+          "values": [
+            "gone",
+            "80",
+            "empty"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "生成器の材料と、重ね方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「中身から計算した文字」は、正確にはハッシュです。同じ中身なら同じ文字、1字でも違えば別の文字になります。材料の書き方は3つあり、Secret を作る `secretGenerator` も同じです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "キーと値"
+            ],
+            [
+              "`literals: [CLOSED=wed]`",
+              "書いたとおりのキーと値"
+            ],
+            [
+              "`envs: [site.env]`",
+              "ファイルの1行ずつが、1つのキー"
+            ],
+            [
+              "`files: [notice.txt]`",
+              "ファイル名がキー、中身の全部が値"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "overlay の `behavior`",
+              "base の同じ名前のものに"
+            ],
+            [
+              "`merge`",
+              "重ねる。書かなかったキーは残る"
+            ],
+            [
+              "`replace`",
+              "丸ごと置きかえる"
+            ],
+            [
+              "書かない（`create`）",
+              "もうあるので、エラーになる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`generatorOptions` に `disableNameSuffixHash: true` と書くと、名前がいつも同じになり、一覧はすっきりします。その代わり、値を変えても Deployment は変わらないので、環境変数で受けている Pod は前の値のまま動きつづけます。",
+        "パスワードの入ったファイルを `secretGenerator` の材料にするときは、そのファイルを Git に入れないように気をつけます。Secret の値は隠されておらず、だれでも元に戻せる形です。"
+      ]
+    },
+    {
+      "heading": "2つのパッチの使い分け",
+      "fold": null,
+      "paragraphs": [
+        "小さな YAML のほうは、正確には strategic merge patch、番地で指すほうは JSON 6902 という規格の JSON patch です。どちらも `patches` に並べ、書いた順に当たります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "小さな YAML",
+              "番地で指す"
+            ],
+            [
+              "相手の決め方",
+              "`kind` と `metadata.name`",
+              "`target` に書く"
+            ],
+            [
+              "コンテナの選び方",
+              "`name`",
+              "0からの番号"
+            ],
+            [
+              "得意なこと",
+              "欄を足す・変える",
+              "一覧の1つを消す・差し込む"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`target` には `labelSelector` も書けます。`labelSelector: tier=web` なら、そのラベルの付いた物の全部が相手です。",
+        "取り違えやすい点：番地で指すパッチは、コンテナの順番が変わると別のコンテナに当たります。`add` で親の欄が無いときと、`remove` で相手が無いときはエラーです。",
+        "発展：番地の中に `/` を含む名前を書くときは、`~1` に置きかえます。注釈 `example.com/owner` なら `/metadata/annotations/example.com~1owner` です。"
+      ]
+    },
+    {
+      "heading": "ラベルが付く場所",
+      "fold": null,
+      "paragraphs": [
+        "`labels` の `pairs` が付く場所は、正確には、いっしょに書く指定で3段階に分かれます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "指定",
+              "付く場所"
+            ],
+            [
+              "なし",
+              "それぞれの `metadata.labels` だけ"
+            ],
+            [
+              "`includeTemplates: true`",
+              "上に加えて、Pod のひな形"
+            ],
+            [
+              "`includeSelectors: true`",
+              "さらに、`selector` にも"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "はじめて作るときなら、`includeSelectors: true` でもかまいません。同じ名前空間に、検証用と本番用を並べるときには役に立ちます。動きだしたあとで足したり外したりはできません。",
+        "注釈を配る欄は `commonAnnotations` です。"
+      ]
+    },
+    {
+      "heading": "古い書き方を見かけたら",
+      "fold": null,
+      "paragraphs": [
+        "「もう勧めない」と印の付いた欄は、いまも動きますが、警告が出ます。正確には、次のように置きかえられました。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "古い欄",
+              "いまの欄"
+            ],
+            [
+              "`bases`",
+              "`resources`"
+            ],
+            [
+              "`commonLabels`",
+              "`labels`（`includeSelectors: true` と同じ働き）"
+            ],
+            [
+              "`patchesStrategicMerge`・`patchesJson6902`",
+              "`patches`"
+            ],
+            [
+              "`vars`",
+              "`replacements`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "警告は `kubectl kustomize` の出力の前に出ます。`commonLabels` を `labels` に直すときは、`selector` にも付いていたことを忘れないでください。`includeSelectors: true` を落とすと、`selector` が変わって断られます。"
+      ]
+    },
+    {
+      "heading": "名前を変えると、どこまで付いてくるか",
+      "fold": "advanced",
+      "paragraphs": [
+        "`namePrefix` や生成器で名前が変わったとき、ほかの物から指している欄も、いっしょに書きかわります。`configMapRef`・`secretKeyRef`・`volumes`・`serviceAccountName`・Ingress の Service の名前などです。"
+      ],
+      "after": [
+        "取り違えやすい点：環境変数の値や ConfigMap の中に、文字として書いた Service の名前は書きかわりません。`http://seats` と書いてあれば、`test-seats` にはならず、つながらなくなります。",
+        "発展：そういう値を書きかえるための欄が `replacements` です。ある物の欄の値を、別の物の指定した場所へ写します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "検証用だけ、メモリの上限を外す",
+      "prompt": "base の Deployment `ticket` には `resources` が書いてある。検証用の overlay でだけ、その欄を丸ごと消したい。",
+      "steps": [
+        "小さな YAML のパッチは、書いた欄を重ねるものです。欄を書かずにおいても、base の値が残るだけです。",
+        "消すなら、番地で指して `op: remove` にします。1つめのコンテナなので、番地は `/spec/template/spec/containers/0/resources` です。",
+        "`kubectl kustomize` の結果に `resources:` が出てこなければ成功です。"
+      ],
+      "blocks": [
+        {
+          "code": "patches:\n- target:\n    kind: Deployment\n    name: ticket\n  patch: |-\n    - op: remove\n      path: /spec/template/spec/containers/0/resources",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "`op: remove` の JSON patch で消す"
+    },
+    {
+      "title": "合い言葉を、環境ごとの Secret にする",
+      "prompt": "`seats` に環境変数 `TOKEN` を Secret から渡したい。値は環境ごとに違い、変えたら Pod も入れ替わってほしい。",
+      "steps": [
+        "overlay に `secretGenerator` を書き、材料はその環境のフォルダの `token.env` にします。中は `TOKEN=…` の1行です。",
+        "Deployment の側は、生成器に付けた名前 `seats-token` で指します。文字の付いた名前には、Kustomize が書きかえてくれます。",
+        "`token.env` を直して `apply -k` すれば、名前が変わり、Pod が入れ替わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tail -4 overlays/prod/kustomization.yaml\nsecretGenerator:\n- name: seats-token\n  envs:\n  - token.env\n$ kubectl kustomize overlays/prod | grep -A1 secretRef\n        - secretRef:\n            name: seats-token-…",
+          "lang": "shell",
+          "run": {
+            "cwd": "/home/student/cinema",
+            "ignore": [
+              "seats-token-\\S+"
+            ],
+            "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\npatches:\n- target:\n    kind: Deployment\n  patch: |-\n    - op: add\n      path: /spec/template/spec/containers/0/envFrom/-\n      value:\n        secretRef:\n          name: seats-token\nsecretGenerator:\n- name: seats-token\n  envs:\n  - token.env\nY\necho TOKEN=abc123 > overlays/prod/token.env\nchown -R student: /home/student/cinema"
+          }
+        }
+      ],
+      "answer": "`secretGenerator` の `envs` に、環境ごとのファイルを渡す"
+    }
+  ],
+  "summary": [
+    "生成器の名前には中身から決まる文字が付くので、設定を直すと Pod も入れ替わる。overlay では `behavior: merge` で1行だけ重ねる。",
+    "変える所が決まっていれば小さな YAML、消す・番号で指すなら `target` を付けた JSON patch。反映の前に `kubectl diff -k` で見る。",
+    "動いている物へ足すラベルは `includeTemplates`。`selector` は変えられず、ファイルから外した物や古い ConfigMap は自分で消す。"
+  ]
+}

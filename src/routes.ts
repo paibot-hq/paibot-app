@@ -70,6 +70,7 @@ export default [
     route('infra/containers', 'tools/infra/containers/route.tsx'),
     route('infra/containers/test', 'tools/infra/containers/tests.tsx'),
     route('infra/containers/test/:test', 'tools/infra/containers/test.tsx'),
+    route('infra/containers/exam/cka', 'tools/infra/containers/exam/cka.tsx'),
     route('infra/containers/exam/:exam', 'tools/infra/containers/exam/exam.tsx'),
     route('infra/containers/:unit/:item', 'tools/infra/containers/item.tsx'),
     route('infra/containers/:unit/:item/:set', 'tools/infra/containers/set.tsx'),

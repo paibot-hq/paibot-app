@@ -1,0 +1,23 @@
+/* The hands-on test (./cka.tsx), beside what it shares with the other full-length tests (../../exam/exam.module.css). Phone first (360px). */
+.title { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; font-size: 1.1rem; }
+.title strong { min-width: 0; }
+.title span { flex: none; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.needs { margin: .6rem 0 0; padding-left: 1.3rem; }
+.needs li { margin: .35rem 0 0; }
+.needs code, .checks code, .title ~ p code, .answer ~ p code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; padding: .08em .35em; border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent); overflow-wrap: anywhere; }
+.place { color: var(--muted); font-size: .88rem; line-height: 1.7; }
+.desk { margin-top: .7rem; line-height: 1.6; }
+.marking { font-weight: 600; color: var(--accent); }
+
+.checks { list-style: none; margin: .5rem 0 0; padding: 0; }
+.checks li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .4rem; margin: .3rem 0 0; }
+.points { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.label { color: var(--muted); font-size: .9rem; }
+.answer { margin: .3rem 0 0; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The tasks by name: one to a line, unlike the numbers of the problems. */
+.list.list { grid-template-columns: minmax(0, 1fr); }
+.list.list button { height: auto; min-height: 44px; padding: .4rem .8rem; text-align: left; line-height: 1.5; }
+@media (max-width: 480px) { .desk { padding: .7rem; } }

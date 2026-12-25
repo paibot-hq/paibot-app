@@ -1,0 +1,198 @@
+{
+  "demos": {
+    "save": {
+      "title": "はじめての控え",
+      "cluster": "nodes",
+      "machine": "cp01",
+      "unreal": "ノードのマシンを使うため",
+      "intro": "`cp01` です。在庫のアプリ `stock` が動いています。",
+      "setup": {
+        "pc01": "kubectl create deployment stock --image=nginx:1.29 --replicas=2 >/dev/null; sleep 5",
+        "cp01": "mkdir -p /var/backups"
+      },
+      "tasks": [
+        {
+          "ask": "証明書の場所を調べましょう。`/etc/kubernetes/manifests/etcd.yaml` から、`file` という字のある行を出します。",
+          "hint": "`sudo grep file` のあとに、ファイルの道すじを書きます。",
+          "answer": "sudo grep file /etc/kubernetes/manifests/etcd.yaml",
+          "check": {
+            "ran": "\\betcd\\.yaml\\b|describe\\s+.*\\betcd-cp01\\b"
+          },
+          "done": "`peer` の付くものは、etcd どうしの話に使う証明書です。使うのは `--trusted-ca-file`・`--cert-file`・`--key-file` の3つです。"
+        },
+        {
+          "ask": "控えを `/var/backups/etcd.db` に取りましょう。",
+          "hint": "`sudo etcdctl` に `--endpoints=https://127.0.0.1:2379`、`--cacert`、`--cert`、`--key` を付け、最後に `snapshot save /var/backups/etcd.db` です。",
+          "answer": "sudo etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd.db",
+          "check": {
+            "state": "etcdutl snapshot status /var/backups/etcd.db",
+            "on": "cp01"
+          },
+          "done": "`Snapshot saved` と出ました。クラスタは止まっていません。"
+        },
+        {
+          "ask": "取れた控えを、表の形で確かめましょう。",
+          "hint": "`sudo etcdutl --write-out=table snapshot status` のあとに、ファイル名です。",
+          "answer": "sudo etcdutl --write-out=table snapshot status /var/backups/etcd.db",
+          "check": {
+            "ran": "\\betcdutl\\s+.*\\bsnapshot\\s+status\\b|\\betcdutl\\s+snapshot\\s+status\\b"
+          },
+          "done": "`TOTAL KEYS` が、入っている物の数です。壊れたファイルなら、ここでエラーになります。"
+        }
+      ]
+    },
+    "typo": {
+      "title": "空っぽになったクラスタ",
+      "cluster": "nodes",
+      "machine": "cp01",
+      "unreal": "ノードのマシンを使うため",
+      "intro": "控えを `/var/lib/etcd-restored` に戻し、`etcd.yaml` を直したところ、クラスタのようすが変です。",
+      "setup": {
+        "pc01": "kubectl create deployment stock --image=nginx:1.29 --replicas=2 >/dev/null; sleep 5",
+        "cp01": "mkdir -p /var/backups; etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd.db >/dev/null 2>&1; etcdutl --data-dir /var/lib/etcd-restored snapshot restore /var/backups/etcd.db 2>/dev/null; sed -i 's#path: /var/lib/etcd$#path: /var/lib/etcd-restroed#' /etc/kubernetes/manifests/etcd.yaml; sleep 40"
+      },
+      "tasks": [
+        {
+          "ask": "在庫のアプリ `stock` がいるか、見てみましょう。",
+          "hint": "`kubectl get deployments` です。",
+          "answer": "kubectl get deployments",
+          "check": {
+            "ran": "\\bkubectl\\s+get\\s+.*\\b(deploy|deployments?|all)\\b",
+            "fails": true
+          },
+          "done": "管理者のはずなのに `Forbidden` です。だれに何を許すかの記録まで、なくなっています。"
+        },
+        {
+          "ask": "`etcd.yaml` の `path` と、`/var/lib` に実際にあるフォルダーを見比べましょう。",
+          "hint": "`sudo grep path: /etc/kubernetes/manifests/etcd.yaml` と `ls /var/lib` です。どちらを先に打ってもかまいません。",
+          "answer": [
+            "sudo grep path: /etc/kubernetes/manifests/etcd.yaml",
+            "ls -d /var/lib/etcd*"
+          ],
+          "check": {
+            "ran": "\\bls\\b.*/var/lib"
+          },
+          "done": "`etcd-restored` と `etcd-restroed`。1文字の入れ違いで、空のフォルダーが新しく作られていました。"
+        },
+        {
+          "ask": "`etcd.yaml` を直して、アプリが戻るのを確かめましょう。",
+          "hint": "`sudo vi` か `sudo sed -i 's/restroed/restored/'` で直し、30秒ほど待ってから `kubectl get deployments` です。",
+          "answer": [
+            "sudo sed -i 's/restroed/restored/' /etc/kubernetes/manifests/etcd.yaml",
+            "sleep 30",
+            "kubectl get deployments"
+          ],
+          "check": {
+            "ran": "\\bkubectl\\s+get\\b",
+            "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf get deployment stock",
+            "on": "cp01"
+          },
+          "done": "`stock` がいます。中身は最初から、正しいフォルダーにありました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "深夜の古本屋、消えた棚を取り戻す",
+    "cluster": "nodes",
+    "machine": "cp01",
+    "unreal": "ノードのマシンを使うため",
+    "intro": "名前空間 `shelf` を、まちがえて消してしまいました。`/var/backups` には、控えが2つあります。`cp01` で、消す前の姿に戻してください。",
+    "setup": {
+      "pc01": "kubectl create namespace shelf >/dev/null; kubectl -n shelf create deployment stock --image=nginx:1.29 --replicas=2 >/dev/null; kubectl -n shelf create configmap opening --from-literal=hours=11-20 >/dev/null; sleep 5",
+      "cp01": "mkdir -p /var/backups; etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd-mon.db >/dev/null 2>&1; head -c 40000 /dev/zero > /var/backups/etcd-tue.db; chmod 600 /var/backups/etcd-tue.db; kubectl --kubeconfig /etc/kubernetes/admin.conf delete namespace shelf >/dev/null 2>&1; cat > /usr/local/bin/etcd-backup.sh <<'Y'\n#!/bin/bash\n# 毎晩2時に動く\netcdctl --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/ca.crt \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key \\\n  snapshot save /var/backups/etcd-daily.db\nY\nchmod 755 /usr/local/bin/etcd-backup.sh; sleep 10"
+    },
+    "tasks": [
+      {
+        "ask": "あわてて戻す前に、いまの姿も控えておきます。`/var/backups/etcd-now.db` に取ってください。",
+        "hint": "証明書の場所は `/etc/kubernetes/manifests/etcd.yaml` にあります。`etcdctl` の `snapshot save` です。",
+        "answer": "sudo etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd-now.db",
+        "check": {
+          "state": "etcdutl snapshot status /var/backups/etcd-now.db",
+          "on": "cp01"
+        },
+        "done": "戻したあとで困っても、いまの姿には帰れます。"
+      },
+      {
+        "ask": "`etcd-mon.db` と `etcd-tue.db` のうち、片方は壊れています。`etcdutl` で両方を調べてください。",
+        "hint": "`sudo etcdutl snapshot status` に、ファイルを1つずつ渡します。",
+        "answer": [
+          "sudo etcdutl snapshot status /var/backups/etcd-tue.db",
+          "sudo etcdutl snapshot status /var/backups/etcd-mon.db"
+        ],
+        "check": {
+          "ran": "\\betcdutl\\b.*\\bstatus\\b.*\\betcd-mon\\.db\\b"
+        },
+        "done": "火曜の分は `integrity check failed`、途中で切れたファイルでした。使えるのは月曜の分です。"
+      },
+      {
+        "ask": "API サーバーを休ませます。`kube-apiserver.yaml` を、`/etc/kubernetes/manifests` から `/root` へ移してください。",
+        "hint": "`sudo mv` です。写すのではなく、移します。",
+        "answer": "sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/",
+        "check": {
+          "state": "[ -f /root/kube-apiserver.yaml ] && [ ! -e /etc/kubernetes/manifests/kube-apiserver.yaml ]",
+          "on": "cp01"
+        },
+        "done": "窓口が閉まりました。`kubectl` は、しばらくつながりません。"
+      },
+      {
+        "ask": "`etcd-mon.db` の中身を、新しいフォルダー `/var/lib/etcd-mon` に戻してください。",
+        "hint": "`etcdutl` の `snapshot restore` に、`--data-dir` で行き先を渡します。",
+        "answer": "sudo etcdutl --data-dir /var/lib/etcd-mon snapshot restore /var/backups/etcd-mon.db",
+        "check": {
+          "state": "[ -f /var/lib/etcd-mon/member/snap/db ]",
+          "on": "cp01"
+        },
+        "done": "月曜の記憶が、フォルダーの形になりました。"
+      },
+      {
+        "ask": "etcd が、そのフォルダーを使うようにしてください。",
+        "hint": "`/etc/kubernetes/manifests/etcd.yaml` の、`etcd-data` というボリュームの `path` です。",
+        "answer": "sudo sed -i 's#path: /var/lib/etcd$#path: /var/lib/etcd-mon#' /etc/kubernetes/manifests/etcd.yaml",
+        "check": {
+          "state": "f=/etc/kubernetes/manifests/etcd.yaml; d=$(sed -n 's/.*--data-dir=//p' $f); m=$(sed -n 's/.*mountPath: \\(.var.lib.*\\)/\\1/p' $f); p=$(sed -n 's/.* path: \\(.var.lib.*\\)/\\1/p' $f); [ \"${d%/}\" = \"${m%/}\" ] && [ \"${p%/}\" = /var/lib/etcd-mon ]",
+          "on": "cp01"
+        },
+        "done": "kubelet が気づいて、etcd を作り直します。"
+      },
+      {
+        "ask": "API サーバーを戻し、`shelf` の `stock` が帰ってきたことを確かめてください。",
+        "hint": "ファイルを `manifests` に戻して、30秒ほど待ちます。それから `kubectl get deployments -n shelf` です。",
+        "answer": [
+          "sudo mv /root/kube-apiserver.yaml /etc/kubernetes/manifests/",
+          "sleep 40",
+          "kubectl get deployments -n shelf"
+        ],
+        "check": {
+          "ran": "\\bkubectl\\s+.*\\bget\\b",
+          "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf -n shelf get deployment stock && kubectl --kubeconfig /etc/kubernetes/admin.conf -n shelf get configmap opening",
+          "on": "cp01"
+        },
+        "done": "`stock` も、開店時間の `opening` も戻りました。"
+      },
+      {
+        "ask": "次に `kubeadm upgrade` をしたとき、古いフォルダーに逆もどりしないようにします。`kube-system` の ConfigMap `kubeadm-config` にある `dataDir` を、新しい場所に直してください。",
+        "hint": "`kubectl -n kube-system edit configmap kubeadm-config` で開き、`dataDir: /var/lib/etcd` を `/var/lib/etcd-mon` にします。",
+        "answer": "kubectl -n kube-system get configmap kubeadm-config -o yaml | sed 's#dataDir: .*#dataDir: /var/lib/etcd-mon#' | kubectl replace -f -",
+        "check": {
+          "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf -n kube-system get cm kubeadm-config -o jsonpath='{.data.ClusterConfiguration}' | grep -Eq 'dataDir: \"?/var/lib/etcd-mon\"?$'",
+          "on": "cp01"
+        },
+        "done": "`kubeadm` の覚えと、実際の場所がそろいました。"
+      },
+      {
+        "ask": "火曜の控えが壊れていたのは、毎晩動く `/usr/local/bin/etcd-backup.sh` のせいでした。証明書の指定が1つ間違っています。直してから動かし、`/var/backups/etcd-daily.db` ができることを確かめてください。",
+        "hint": "`sudo cat` で読み、`etcd.yaml` の `--trusted-ca-file` と比べます。直したら `sudo /usr/local/bin/etcd-backup.sh` です。",
+        "answer": [
+          "sudo sed -i 's#--cacert=/etc/kubernetes/pki/ca.crt#--cacert=/etc/kubernetes/pki/etcd/ca.crt#' /usr/local/bin/etcd-backup.sh",
+          "sudo /usr/local/bin/etcd-backup.sh"
+        ],
+        "check": {
+          "state": "etcdutl snapshot status /var/backups/etcd-daily.db && rm -f /var/backups/etcd-daily.db && /usr/local/bin/etcd-backup.sh && etcdutl snapshot status /var/backups/etcd-daily.db",
+          "on": "cp01"
+        },
+        "done": "使っていたのは、API のほうの認証局でした。控えは、取れているかまで見て、はじめて控えです。"
+      }
+    ]
+  }
+}

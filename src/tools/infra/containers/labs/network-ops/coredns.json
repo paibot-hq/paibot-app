@@ -1,0 +1,161 @@
+{
+  "demos": {
+    "ask": {
+      "title": "問い合わせを数える",
+      "cluster": true,
+      "intro": "この CoreDNS には `log` が入れてあり、聞かれた名前が全部ログに残ります。`desk` は、名前空間 `default` の Pod です。",
+      "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl -n kube-system get cm coredns -o yaml | sed 's/^        errors/        log\\n        errors/' | kubectl apply -f - >/dev/null 2>&1; kubectl -n kube-system delete pod -l k8s-app=kube-dns >/dev/null; sleep 8",
+      "tasks": [
+        {
+          "ask": "`desk` の中から `http://www.example.com` を1回だけ開きましょう。",
+          "hint": "`kubectl exec desk -- wget -qO- http://www.example.com` です。",
+          "answer": "kubectl exec desk -- wget -qO- http://www.example.com",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*\\bdesk\\b.*www\\.example\\.com/?\\s*[\\'\"]?$"
+          },
+          "done": "ふつうに開けました。"
+        },
+        {
+          "ask": "CoreDNS のログから、聞かれた名前を拾いましょう。CoreDNS の Pod は、ラベル `k8s-app=kube-dns` で選べます。",
+          "hint": "`kubectl -n kube-system logs -l k8s-app=kube-dns --tail=20 | grep example` です。",
+          "answer": "kubectl -n kube-system logs -l k8s-app=kube-dns --tail=20 | grep example",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\blogs\\b)(?=.*(kube-dns|coredns))"
+          },
+          "done": "4つ並んでいます。2つの Pod の分がまとまって出るので、順番は前後して見えます。"
+        },
+        {
+          "ask": "今度は、終わりに点を付けた `http://www.example.com.` を開き、もう一度ログを見て、増えた数を確かめましょう。",
+          "hint": "`.com` のあとに `.` を1つ足します。",
+          "answer": [
+            "kubectl exec desk -- wget -qO- http://www.example.com.",
+            "kubectl -n kube-system logs -l k8s-app=kube-dns --tail=20 | grep example"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl -n kube-system logs -l k8s-app=kube-dns --tail=-1 | grep -c 'A IN www.example.com. ')\" -ge 2 ]",
+            "ran": "^kubectl\\s+(?=.*\\blogs\\b)(?=.*(kube-dns|coredns))"
+          },
+          "done": "増えたのは1つだけです。空振りの3回がなくなりました。"
+        }
+      ]
+    },
+    "down": {
+      "title": "だれも答えない",
+      "cluster": true,
+      "intro": "`desk` からも、ほかのどの Pod からも、名前が引けなくなりました。",
+      "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl create ns press >/dev/null; kubectl -n press create deployment photo --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n press expose deployment photo --port=80 --target-port=8080 >/dev/null; kubectl -n kube-system scale deploy coredns --replicas=0 >/dev/null; sleep 6",
+      "tasks": [
+        {
+          "ask": "`desk` から `kubernetes.default.svc.cluster.local` を引き、何と返るかを見ましょう。どのクラスタにもある名前です。",
+          "hint": "`kubectl exec desk -- nslookup` のあとに、名前を書きます。",
+          "answer": "kubectl exec desk -- nslookup kubernetes.default.svc.cluster.local",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*\\bdesk\\b.*\\bnslookup\\b",
+            "fails": true
+          },
+          "done": "`timed out`。「ない」ではなく、だれも答えていません。"
+        },
+        {
+          "ask": "`kube-system` の CoreDNS の Deployment を見ましょう。",
+          "hint": "`kubectl -n kube-system get deployment coredns` です。",
+          "answer": "kubectl -n kube-system get deployment coredns",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\b(get|describe)\\b)(?=.*(kube-system|\\s-A\\b))(?=.*\\b(deploy|deployments?|po|pods?|all|ep|endpoints?|endpointslices?)\\b)"
+          },
+          "done": "`0/0`。こわれたのではなく、数が0にされています。"
+        },
+        {
+          "ask": "CoreDNS をいつもの2つに戻しましょう。",
+          "hint": "Deployment の数を変えるコマンドです。`-n kube-system` を忘れないようにします。",
+          "answer": "kubectl -n kube-system scale deployment coredns --replicas=2",
+          "check": {
+            "state": "[ \"$(kubectl -n kube-system get deployment coredns -o jsonpath='{.spec.replicas}')\" = 2 ]"
+          },
+          "done": "数秒待って `nslookup` を打つと、答えが返ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "締め切り前に、名前が引けない",
+    "cluster": true,
+    "intro": "新聞社のクラスタです。夕方、だれかが CoreDNS の設定に手を入れてから、どのアプリも名前が引けません。写真のアプリ `photo` は名前空間 `press`、試すための Pod `desk` は `default` にいます。",
+    "setup": "kubectl create ns press >/dev/null; kubectl -n press create deployment photo --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n press expose deployment photo --port=80 --target-port=8080 >/dev/null; kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: layout\nspec:\n  selector:\n    matchLabels:\n      app: layout\n  template:\n    metadata:\n      labels:\n        app: layout\n    spec:\n      dnsPolicy: Default\n      containers:\n      - name: layout\n        image: busybox:1.37\n        command: [sh, -c, 'sleep 36000']\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: scout\nspec:\n  selector:\n    matchLabels:\n      app: scout\n  template:\n    metadata:\n      labels:\n        app: scout\n    spec:\n      containers:\n      - name: scout\n        image: busybox:1.37\n        command: [sh, -c, 'sleep 36000']\nY\nkubectl -n kube-system get cm coredns -o yaml | sed 's/ kubernetes cluster/ kubernets cluster/' | kubectl apply -f - >/dev/null 2>&1; kubectl -n kube-system delete pod -l k8s-app=kube-dns >/dev/null; sleep 30",
+    "tasks": [
+      {
+        "ask": "CoreDNS の Pod の様子を見てから、ログで、止まっているわけを読んでください。",
+        "hint": "Pod もログも、`-n kube-system -l k8s-app=kube-dns` で選べます。",
+        "answer": [
+          "kubectl -n kube-system get pods -l k8s-app=kube-dns",
+          "kubectl -n kube-system logs -l k8s-app=kube-dns --tail=3"
+        ],
+        "check": {
+          "ran": "^kubectl\\s+(?=.*\\blogs\\b)(?=.*(kube-dns|coredns))"
+        },
+        "done": "`Unknown directive`、知らない言葉がある、と行の番号つきで教えてくれています。"
+      },
+      {
+        "ask": "Corefile の間違いを1か所直し、CoreDNS を2つとも動かしてください。",
+        "hint": "`kubectl -n kube-system edit configmap coredns` で、`kubernets` を直します。そのあと Deployment を `rollout restart` すると、待たずに読み直します。",
+        "answer": [
+          "kubectl -n kube-system get configmap coredns -o yaml | sed 's/kubernets /kubernetes /' | kubectl apply -f -",
+          "kubectl -n kube-system rollout restart deployment coredns",
+          "kubectl -n kube-system rollout status deployment coredns"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl -n kube-system get deployment coredns -o jsonpath='{.status.readyReplicas}')\" = 2 ] && kubectl -n kube-system get cm coredns -o jsonpath='{.data.Corefile}' | grep -q '^ *kubernetes cluster.local' && kubectl exec desk -- nslookup kubernetes.default.svc.cluster.local"
+        },
+        "done": "`desk` からも名前が引けるようになりました。"
+      },
+      {
+        "ask": "ところが、組版のアプリ `layout`（名前空間 `default` の Deployment）だけは、まだ `photo.press` を引けません。`layout` の `/etc/resolv.conf` を見て、CoreDNS に聞くように Deployment を直してください。",
+        "hint": "`nameserver` が `10.96.0.10` ではありません。`kubectl edit deployment layout` で、`dnsPolicy` を直します。",
+        "answer": [
+          "kubectl exec deployment/layout -- cat /etc/resolv.conf",
+          "kubectl patch deployment layout -p '{\"spec\":{\"template\":{\"spec\":{\"dnsPolicy\":\"ClusterFirst\"}}}}'"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment layout -o jsonpath='{.spec.template.spec.dnsPolicy}')\" = ClusterFirst ]"
+        },
+        "done": "`Default` は、ノードの DNS に聞く設定でした。既定の値という意味ではありません。"
+      },
+      {
+        "ask": "よその名前空間の人にも、同じ書き方で伝えられるように、`press` の Service `photo` の名前を省略なしで `name.txt` に書いてください。書いた名前は、`desk` から `nslookup` で引けるはずです。",
+        "hint": "Service の名前、名前空間、`svc`、クラスタのドメインの順です。",
+        "answer": [
+          "kubectl exec desk -- nslookup photo.press.svc.cluster.local",
+          "echo photo.press.svc.cluster.local > name.txt"
+        ],
+        "check": {
+          "state": "grep -Eqx '(http://)?photo\\.press\\.svc\\.cluster\\.local\\.?/?' /home/student/name.txt"
+        },
+        "done": "どの名前空間の Pod が読んでも、同じ Service を指します。"
+      },
+      {
+        "ask": "社内の資料 `http://wiki.corp.example.net` を、`desk` から開けるようにしてください。`corp.example.net` で終わる名前は、社内の DNS `192.168.1.53` が知っています。ほかの名前の引き方は変えません。",
+        "hint": "Corefile の `.:53 { … }` の後ろに、`corp.example.net:53 { … }` を足し、中に `forward . 192.168.1.53` と書きます。字下げは `.:53` の行にそろえます。",
+        "answer": [
+          "kubectl -n kube-system get configmap coredns -o yaml > cm.yaml",
+          "printf '    %s\\n' 'corp.example.net:53 {' '    errors' '    cache 30' '    forward . 192.168.1.53' '}' > add.txt",
+          "sed -i '/^kind:/{\nr add.txt\nN\n}' cm.yaml",
+          "kubectl apply -f cm.yaml",
+          "kubectl -n kube-system rollout restart deployment coredns",
+          "kubectl -n kube-system rollout status deployment coredns"
+        ],
+        "check": {
+          "state": "kubectl exec desk -- wget -qO- -T 3 http://wiki.corp.example.net | grep -q wiki && kubectl exec desk -- wget -qO- -T 3 http://photo.press | grep -q hello && kubectl exec desk -- wget -qO- -T 3 http://www.example.com"
+        },
+        "done": "社内の名前だけが、社内の DNS へ流れるようになりました。"
+      },
+      {
+        "ask": "取材のアプリ `scout`（名前空間 `default` の Deployment）は、`www.example.com` のような外のサイトばかり見て回ります。空振りの問い合わせが減るように、Pod の `ndots` を2にしてください。",
+        "hint": "ひな形の `spec` に `dnsConfig` を足し、`options` に `name: ndots` と `value: \"2\"` を書きます。",
+        "answer": "kubectl patch deployment scout -p '{\"spec\":{\"template\":{\"spec\":{\"dnsConfig\":{\"options\":[{\"name\":\"ndots\",\"value\":\"2\"}]}}}}}'",
+        "check": {
+          "state": "kubectl get deployment scout -o jsonpath='{.spec.template.spec.dnsConfig.options}' | tr -d ' ' | grep -q '\"name\":\"ndots\",\"value\":\"2\"'"
+        },
+        "done": "点が2つある名前は、はじめからそのまま聞きます。`photo.press` のような短い名前も、今までどおり引けます。"
+      }
+    ]
+  }
+}

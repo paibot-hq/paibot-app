@@ -1,0 +1,458 @@
+{
+  "hook": {
+    "title": "`NotReady` のノードの上で、温室の霧は止まらずに出ていた",
+    "lead": [
+      "植物園の温室を、3台のクラスタで動かしています。朝、`node01` が `NotReady` になりました。ところが見に行くと、そのノードに置いた霧吹きのアプリは、いつもどおり働いています。",
+      "`NotReady` は「壊れた」ではなく、「便りが来ない」か「まだ働けないと本人が言っている」という知らせです。電源を入れ直す前に、便りがどこで途切れたのかを、外から1段ずつ中へ入って見つけます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "`Unknown` と `False` は、別の故障",
+      "paragraphs": [
+        "わざと2台を壊しました。`node01` は kubelet を止め、`node02` はコンテナランタイムの containerd を止めてあります。一覧では、どちらも同じ `NotReady` です。",
+        "`describe` の `Conditions` を見ると、違いが出ます。`node01` の `Ready` は `Unknown` で、「便りが止まった」と決める側が書いたもの。`node02` は `False` で、「ランタイムが落ちている」と kubelet 本人が知らせてきたものです。",
+        "だから `Unknown` なら、ノードに入れるかを試してから kubelet を見ます。`False` なら、書いてある理由から調べます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes\nNAME     STATUS     ROLES           AGE   VERSION\ncp01     Ready      control-plane   12d   v1.37.0\nnode01   NotReady   <none>          12d   v1.37.0\nnode02   NotReady   <none>          12d   v1.37.0\n$ kubectl describe node node01 | grep -om1 'Kubelet stopped.*'\nKubelet stopped posting node status.\n$ kubectl describe node node02 | grep -om1 'container runtime is.*'\ncontainer runtime is down",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "node01": "systemctl stop kubelet",
+              "node02": "systemctl stop containerd",
+              "pc01": "sleep 60"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Ready` の `Status` が `False`、理由は `container runtime is down` だった。このノードの kubelet は？",
+        "choices": [
+          "止まっている",
+          "動いていて、理由を知らせている",
+          "動いているかどうか分からない"
+        ],
+        "answer": "動いていて、理由を知らせている",
+        "why": "理由を書いて送れるのは、kubelet が動いていて、API サーバーに届いているからです。"
+      }
+    },
+    {
+      "heading": "中に入ったら、まず2つのサービス",
+      "paragraphs": [
+        "`node01` に入って、kubelet と containerd の2つを確かめます。`systemctl is-active` は、サービスの今の状態を1語で返すコマンドです。`node01` では、kubelet だけが `inactive` でした。",
+        "`inactive` なら、だれかが止めたか、起動のときに始まらなかったかです。`activating` は、起きては倒れるのをくり返している印で、始め直しても同じ所で倒れます。この2つは、次にすることがまるで違います。",
+        "始めるときは `sudo systemctl enable --now kubelet` としておくと安心です。`--now` は今すぐ始める、`enable` はノードを再起動したあとも自動で始める、という意味です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh node01 systemctl is-active kubelet containerd\ninactive\nactive",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "node01": "systemctl stop kubelet",
+              "pc01": "sleep 60"
+            }
+          }
+        },
+        {
+          "table": [
+            [
+              "返る言葉",
+              "意味",
+              "次の一手"
+            ],
+            [
+              "`active`",
+              "動いている",
+              "API サーバーに届いているか、ログを見る"
+            ],
+            [
+              "`inactive`",
+              "止まっている",
+              "始める。自動で始まる設定も見る"
+            ],
+            [
+              "`activating`",
+              "起きては倒れている",
+              "ログで倒れるわけを読む"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`systemctl is-active kubelet` が `activating` を返しつづける。次にすることは？",
+        "choices": [
+          "`enable` を打って、自動で始まるようにする",
+          "倒れるわけをログで読む",
+          "ノードをクラスタから消す"
+        ],
+        "answer": "倒れるわけをログで読む",
+        "why": "始める命令はもう効いていて、何度も試しています。倒れる原因を直さないかぎり、結果は同じです。"
+      }
+    },
+    {
+      "heading": "倒れる kubelet の、最後の言葉を読む",
+      "paragraphs": [
+        "今度の `node01` は `activating` でした。kubelet は Pod ではないので、`kubectl logs` では読めません。`journalctl -u kubelet` で、ノードの OS が集めているログを読みます。",
+        "終わりの数行だけを `-n` で出すと、読むのは1行で済みます。`command failed` と書かれた行に、`ca-old.crt` というファイルがない、とありました。`Scheduled restart job` などは「倒れたので、また始める」という systemd の声で、原因ではありません。",
+        "直したら `sudo systemctl restart kubelet` です。kubelet が設定ファイルを読むのは、始まるときだけだからです。この端末で、読んで直すところまでやってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh node01 systemctl is-active kubelet\nactivating\n$ ssh node01 journalctl -u kubelet -n 5 --no-pager | grep -o 'open /.*'\nopen /etc/kubernetes/pki/ca-old.crt: no such file or directory\"",
+          "lang": "shell",
+          "caption": "長い行なので、大事な所だけを `grep -o` で抜き出した",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "node01": "sed -i 's/ca.crt/ca-old.crt/' /var/lib/kubelet/config.yaml; systemctl restart kubelet",
+              "pc01": "sleep 60"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/nodes:journal",
+        "spec": "起きては倒れる kubelet のログから原因の1行を見つけ、設定ファイルを直して始め直す端末。"
+      },
+      "quick": {
+        "q": "kubelet のログの終わりに、次の3つが並んでいた。原因が書いてあるのは？",
+        "choices": [
+          "`Scheduled restart job, restart counter is at 5`",
+          "`command failed` のあとに `no such file or directory`",
+          "`Failed with result 'exit-code'`"
+        ],
+        "answer": "`command failed` のあとに `no such file or directory`",
+        "why": "ほかの2つは systemd が書いた「倒れた」「また始める」という記録です。わけは kubelet 自身の行にあります。"
+      }
+    },
+    {
+      "heading": "`kubectl` が見せるのは、最後に届いた便り",
+      "paragraphs": [
+        "kubelet が止まって1分の `node01` には、霧吹きの Pod `mist` がいます。`kubectl get pods` は `Running` と言いますが、これは便りが途絶える前の記録です。いま本当に動いているかは、ここからは分かりません。",
+        "ノードの上のコンテナを直接見るのが `crictl` です。ランタイムにじかに聞くので、kubelet も API サーバーも通りません。`sudo crictl ps` で、`mist` が確かに動いていると分かりました。kubelet が止まっても、コンテナは止まらないのです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pod mist\nNAME   READY   STATUS    RESTARTS   AGE\nmist   1/1     Running   0          65s\n$ ssh node01 sudo crictl ps | grep -o 'Running  *mist'\nRunning             mist",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "pc01": "kubectl run mist --image=nginx:1.29 --overrides='{\"spec\":{\"nodeName\":\"node01\"}}' >/dev/null; sleep 5",
+              "node01": "systemctl stop kubelet; sleep 60"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "kubelet が止まって1分のノードで、コンテナが本当に動いているかを確かめるには？",
+        "choices": [
+          "`kubectl get pods -o wide`",
+          "そのノードで `sudo crictl ps`",
+          "`kubectl describe node`"
+        ],
+        "answer": "そのノードで `sudo crictl ps`",
+        "why": "`kubectl` の2つは、最後に届いた便りを見せます。`crictl` は、いまのランタイムに聞きます。"
+      }
+    },
+    {
+      "heading": "`Ready` なのに、だれも来なくなったノード",
+      "paragraphs": [
+        "別の日です。3台とも `Ready` なのに、新しい Pod が `node01` にだけ置かれず、前からいた Pod には `Evicted`（追い出された）が並びました。`Conditions` の `DiskPressure` が `True`、つまりディスクの空きが足りません。",
+        "空きが10%を切ると、kubelet はノードを守るために Pod を追い出し、taint を付けて新しい Pod を断ります。`df` で空きを、`du` でどこが太っているかを見て片づければ、taint は自動で外れます。",
+        "追い出された Pod の記録は、空きが戻っても残ります。生き返ることはなく、代わりの Pod がもう別に作られているので、確かめてから消してかまいません。この端末では、太ったノードを片づけます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh node01 df -h /\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        39G   35G  2.5G  94% /\n$ kubectl describe node node01 | grep Taints\nTaints:             node.kubernetes.io/disk-pressure:NoSchedule",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "node01": "mkdir -p /var/log/camera; fallocate -l 28G /var/log/camera/2026.raw; sleep 30"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/nodes:disk",
+        "spec": "DiskPressure のノードで、df と du を使って大きなファイルを見つけて消し、状態が戻るのを見る端末。"
+      },
+      "quick": {
+        "q": "ディスクを片づけて `DiskPressure` が `False` に戻った。`Evicted` の Pod は？",
+        "choices": [
+          "もとのノードで動き出す",
+          "記録として残る",
+          "別のノードへ引っこす"
+        ],
+        "answer": "記録として残る",
+        "why": "追い出された Pod は `Failed` で終わっています。代わりは、Deployment が別の Pod として作っています。"
+      }
+    },
+    {
+      "heading": "5分たつと、引っこしが始まる",
+      "paragraphs": [
+        "`NotReady` のまま5分たつと、クラスタはそのノードの Pod をあきらめ、Deployment の Pod なら別のノードに代わりを作ります。`node01` にいた `lamp` も、`node02` に新しく作られました。",
+        "古いほうは `Terminating` のまま残っています。消す役の kubelet が返事をしないからです。ノードが戻れば片づきますが、`node01` の中では、それまで古いコンテナも動いているかもしれません。",
+        "だから、直す前に時計を見ます。5分以内に戻せるなら、引っこしは起きません。長くかかりそうなら、残りのノードに代わりを置く空きがあるかを先に確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods --no-headers | awk '{print $1, $3}'\nlamp-… Terminating\nlamp-… Running\n$ kubectl get pods --field-selector spec.nodeName=node02 --no-headers | wc -l\n1",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "ignore": [
+              "^lamp-\\S+"
+            ],
+            "setup": {
+              "pc01": "kubectl cordon node02 >/dev/null; kubectl create deployment lamp --image=nginx:1.29 >/dev/null; sleep 5; kubectl uncordon node02 >/dev/null",
+              "node01": "systemctl stop kubelet; sleep 380"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`NotReady` が続くノードで、Pod が `Terminating` のまま消えない。わけは？",
+        "choices": [
+          "その Pod が、まだ仕事を終えていないから",
+          "片づける役の kubelet から返事がないから",
+          "代わりの Pod が作れなかったから"
+        ],
+        "answer": "片づける役の kubelet から返事がないから",
+        "why": "「消して」という頼みは記録されましたが、実行して知らせる相手がいません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "便りの途切れを、だれがどう決めるか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「便り」は、正確にはハートビートで、2つあります。ノードの `.status` の更新と、名前空間 `kube-node-lease` にあるノードごとの Lease の更新です。これが50秒（既定）届かないと、ノードコントローラーが `Ready` を `Unknown` に書きかえます。",
+        "状態が悪くなると、同じ意味の taint がノードに付きます。新しい Pod が来なくなるのは、この taint のためです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`Conditions` の項目",
+              "悪いとき",
+              "付く taint（`node.kubernetes.io/` のあと）"
+            ],
+            [
+              "`Ready`",
+              "`Unknown`",
+              "`unreachable`"
+            ],
+            [
+              "`Ready`",
+              "`False`",
+              "`not-ready`"
+            ],
+            [
+              "`MemoryPressure`",
+              "`True`",
+              "`memory-pressure`"
+            ],
+            [
+              "`DiskPressure`",
+              "`True`",
+              "`disk-pressure`"
+            ],
+            [
+              "`PIDPressure`",
+              "`True`",
+              "`pid-pressure`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`Ready` だけは `True` がよい知らせで、`…Pressure` の3つは `False` がよい知らせです。`True` を探すだけでは見落とします。",
+        "取り違えやすい点：`SchedulingDisabled` は故障ではありません。だれかが `kubectl cordon` で置かないようにした印なので、`kubectl uncordon` で戻します。"
+      ]
+    },
+    {
+      "heading": "kubelet の設定は、3か所に分かれている",
+      "fold": null,
+      "paragraphs": [
+        "さっき直した「設定ファイル」は、正確には kubelet の構成ファイル（KubeletConfiguration）です。kubeadm で作ったクラスタでは、起動のしかた、働き方、つなぎ先が別々のファイルにあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ファイル",
+              "書いてあること"
+            ],
+            [
+              "`/var/lib/kubelet/config.yaml`",
+              "働き方。証明書の場所、追い出しの線、静的 Pod の置き場所など"
+            ],
+            [
+              "`/etc/kubernetes/kubelet.conf`",
+              "つなぎ先。API サーバーのアドレスと、自分の証明書"
+            ],
+            [
+              "`/var/lib/kubelet/kubeadm-flags.env`",
+              "kubeadm が足す起動のオプション"
+            ],
+            [
+              "`/usr/lib/systemd/system/kubelet.service.d/`",
+              "systemd に渡す、起動のしかた"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "kubelet が動いているのに `Unknown` なら、2つめのファイルを疑います。つなぎ先が違うと、kubelet は倒れずに、`connection refused` や `no route to host` をログに書きながら試しつづけます。",
+        "取り違えやすい点：上の3つを直したあとに要るのは `systemctl restart kubelet` です。`systemctl daemon-reload` は、4つめのような systemd 自身の設定を変えたときに、restart の前に打ちます。これだけでは kubelet は始まり直しません。"
+      ]
+    },
+    {
+      "heading": "crictl と kubectl の違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「じかに聞く」は、正確には、CRI（コンテナランタイムインターフェース）という決まった口でランタイムに問い合わせることです。相手が containerd でも CRI-O でも、同じ `crictl` が使えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "知りたいこと",
+              "打つもの（root で）"
+            ],
+            [
+              "動いているコンテナ",
+              "`crictl ps`"
+            ],
+            [
+              "終わったものも",
+              "`crictl ps -a`"
+            ],
+            [
+              "コンテナのログ",
+              "`crictl logs 番号`"
+            ],
+            [
+              "ノードにあるイメージ",
+              "`crictl images`"
+            ],
+            [
+              "Pod の単位で",
+              "`crictl pods`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`crictl` は調べるための道具です。`crictl stop` でコンテナを止めても、kubelet がすぐに始め直します。止めたいなら、Pod や Deployment のほうを変えます。",
+        "`crictl` そのものが `connection refused` などで答えないときは、相手の containerd が止まっています。`systemctl status containerd` を見ます。"
+      ]
+    },
+    {
+      "heading": "追い出しの線",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「10%を切ると」は、正確には、ハードしきい値（`evictionHard`）といいます。何も書かなければ、Linux のノードでは次の線です。届くと、猶予なしで Pod を終わらせます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見る量",
+              "既定の線",
+              "立つ状態"
+            ],
+            [
+              "`memory.available`",
+              "100Mi 未満",
+              "`MemoryPressure`"
+            ],
+            [
+              "`nodefs.available`",
+              "10% 未満",
+              "`DiskPressure`"
+            ],
+            [
+              "`imagefs.available`",
+              "15% 未満",
+              "`DiskPressure`"
+            ],
+            [
+              "`nodefs.inodesFree`・`imagefs.inodesFree`",
+              "5% 未満",
+              "`DiskPressure`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`config.yaml` の `evictionHard` に1つだけ書くと、書かなかったほかの線は既定値ではなく0になります。変えるなら、全部を並べて書きます。",
+        "kubelet は Pod を追い出す前に、使っていないイメージや終わったコンテナを片づけます。それでも足りないときは、予約より多く使っているか、優先度は低いか、どれだけこえているか、の順に見て Pod を選びます。",
+        "発展：状態が行ったり来たりしないように、圧迫がおさまってから `False` に戻すまで、kubelet は既定で5分待ちます。片づけたのに taint が残っていても、少し待ちます。"
+      ]
+    },
+    {
+      "heading": "引っこしの決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「5分」は、正確には、Pod に自動で付く toleration の `tolerationSeconds: 300` です。`not-ready` と `unreachable` の taint を300秒だけ我慢し、過ぎると追い出されます。"
+      ],
+      "after": [
+        "DaemonSet の Pod は、秒数の決まりなしで我慢します。どのノードにもいるべきもので、よそへ移しても意味がないからです。",
+        "ノードが戻っても、引っこした Pod は自分からは帰ってきません。片寄りが気になるなら、`kubectl rollout restart` で作り直させます。",
+        "取り違えやすい点：機械ごと失って二度と戻らないなら、`kubectl delete node` でノードの記録を消します。そのノードにいた Pod の記録も、いっしょに片づきます。直して戻すつもりのノードには打ちません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "再起動した翌朝から、1台だけ戻らない",
+      "prompt": "`node02` の OS を更新して再起動した。ほかのノードは元気だが、`node02` は `NotReady` のまま。containerd は動いている。",
+      "steps": [
+        "`Ready` は `Unknown` でした。kubelet から見ます。",
+        "`is-active` は `inactive`、`is-enabled` は `disabled`。倒れたのではなく、起動のときに始まる設定になっていませんでした。",
+        "`start` だけでは、次の再起動でまた同じことが起きます。`enable --now` で、今と次の両方を直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh node02 systemctl is-active kubelet\ninactive\n$ ssh node02 systemctl is-enabled kubelet\ndisabled\n$ ssh node02 sudo systemctl enable --now kubelet\n…\n$ sleep 5; kubectl get node node02\nNAME     STATUS   ROLES    AGE   VERSION\nnode02   Ready    <none>   12d   v1.37.0",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "node02": "systemctl disable --now kubelet >/dev/null 2>&1; sleep 60"
+            }
+          }
+        }
+      ],
+      "answer": "`sudo systemctl enable --now kubelet`"
+    },
+    {
+      "title": "ディスクの空きは十分あるのに `Evicted`",
+      "prompt": "`node01` の Pod が次々に `Evicted` になる。`df` で見ると、ディスクは3割しか使っていない。",
+      "steps": [
+        "追い出しの理由は、ディスクだけではありません。`describe node` の `Conditions` で、`True` になっている `…Pressure` を探します。",
+        "`True` なのは `MemoryPressure` でした。ノードのメモリの空きが、線を下回っています。",
+        "`kubectl top pods -A --sort-by=memory` で多く使っている Pod を見つけ、`requests` と `limits` を書くか、数を減らします。"
+      ],
+      "answer": "メモリの圧迫。多く使っている Pod を探して直す"
+    }
+  ],
+  "summary": [
+    "`Ready` が `Unknown` なら機械・通信・kubelet のどこかで便りが切れている、`False` なら kubelet が書いた理由を読む。",
+    "ノードの中では、`systemctl` で状態、`journalctl -u kubelet` でわけ、`crictl` で本当に動いているコンテナを見る。直したら kubelet を restart する。",
+    "`DiskPressure` や `MemoryPressure` は、`Ready` のまま Pod を追い出す。空きを作れば taint は外れるが、`Evicted` の記録は残る。"
+  ]
+}

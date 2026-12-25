@@ -154,6 +154,10 @@ and have it reviewed blind before it is published.
 of two exams: an entry-level one (areas k1-k4) and, in the units named 運用編, a hands-on one for administrators (a1-a5). It is being written:
 items without problems show as not ready. `exam/` has the entry-level one's full-length test (`/infra/containers/exam/kcna`, 60 problems in 90
 minutes, marked in per cent; made of `src/tools/infra/exam/`), which opens by itself once each area has enough published problems (`canDraw`).
+It also has the hands-on one's timed test (`/infra/containers/exam/cka`, 16 tasks in 120 minutes, 100 points): `exam/tasks/<area>.json` holds the tasks, one
+cluster each, marked in parts by what stands there when the learner leaves them; `exam/tasks.ts` says what a task is and how a paper is drawn (one task of each
+slot; it opens once every slot has a published one). Check them with `verify.mjs --book containers exam` and `verify_infra.py --book containers exam`; a task is
+published with `scripts/infra/containers/tasks.mjs` after somebody else has done it blind.
 "Kubernetes" and the exams' names are the Linux Foundation's marks: keep them out of the title and address, and exam names out
 of lessons, labs and problems. Its labs are the Linux book's terminals with `"cluster": true` (or `"nodes"`, `"bare"`, `"old"`: the nodes are computers to
 `ssh` into), which puts `kubectl` and a small model of a cluster (`src/tools/infra/kube/`, one file per family of kinds, registered in `index.ts`; guide:

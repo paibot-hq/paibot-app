@@ -1,0 +1,331 @@
+{
+  "hook": {
+    "title": "大雨の日、避難所の地図だけが「置けません」と断られた",
+    "lead": [
+      "市役所の3つの課が、1つのクラスタを相乗りで使っています。統計課の集計、広報課のお知らせ、防災課の避難所の地図。大雨の夕方、防災課が地図を立ち上げようとすると、2つとも `Pending` のままでした。集計が、置き場所を全部取っていたのです。",
+      "入門では、どのノードに置くかを決めました。相乗りのクラスタでは、だれを先に置くか、どう散らすか、1つの課がどこまで使ってよいかも決めておく必要があります。いざという日に困らないように、順に直していきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "先に置くものに、大きい数を付ける",
+      "paragraphs": [
+        "わけは、いつもの `Insufficient cpu` です。その後ろに「場所を譲ってもらえる相手も見つからない」と続いています。どの Pod も優先度が同じ0なので、だれもどけません。",
+        "PriorityClass を作り、地図の Pod にだけ大きい数を付けます。すると、スケジューラーは数の小さい Pod をどかして、地図を置きます。これを追い出し（preemption）といいます。この端末で、集計に場所を譲ってもらってください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod -l app=shelter \\\n> | grep -o -m1 -e 'Insufficient cpu' -e 'No preemption victims found'\nInsufficient cpu\nNo preemption victims found",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/stats.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: stats\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: stats\n  template:\n    metadata:\n      labels:\n        app: stats\n    spec:\n      containers:\n      - name: stats\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 800m\nY\nkubectl apply -f /tmp/stats.yaml >/dev/null; sleep 5; cat > /home/student/shelter.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shelter\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: shelter\n  template:\n    metadata:\n      labels:\n        app: shelter\n    spec:\n      containers:\n      - name: shelter\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 500m\nY\nchown student: /home/student/shelter.yaml\nkubectl apply -f /home/student/shelter.yaml >/dev/null; sleep 5; "
+          }
+        }
+      ],
+      "demo": {
+        "id": "workload-ops/placement-ops:priority",
+        "spec": "PriorityClass を作って Deployment に付け、優先度の低い Pod を追い出して置かれるのを見る端末。"
+      },
+      "quick": {
+        "q": "優先度1000の Pod が、置き場所がなくて待っている。どかしてもらえるのは？",
+        "choices": [
+          "優先度が1000より小さい Pod",
+          "優先度が1000以下の Pod",
+          "いちばん CPU を使っている Pod"
+        ],
+        "answer": "優先度が1000より小さい Pod",
+        "why": "同じ優先度の Pod はどきません。使っている量も、選ぶ理由にはなりません。"
+      }
+    },
+    {
+      "heading": "かたよりを、数の差で決める",
+      "paragraphs": [
+        "番号札のアプリ `tag` は、2台のノードに同じくらいずつ散らしたいアプリです。「1台に1つまで」では、数を増やしたときに置けなくなります。そこで、いちばん多い所と少ない所の差で決めます。",
+        "`maxSkew: 1` は、差は1まで、という意味です。`topologyKey` は何を1か所と数えるかで、`kubernetes.io/hostname` ならノード1台ごと。`labelSelector` に合う Pod だけを数えます。守れない Pod は、`whenUnsatisfiable: DoNotSchedule` なら待ち、`ScheduleAnyway` なら、なるべく守って置かれます。"
+      ],
+      "blocks": [
+        {
+          "code": "    topologySpreadConstraints:\n    - maxSkew: 1\n      topologyKey: kubernetes.io/hostname\n      whenUnsatisfiable: DoNotSchedule\n      labelSelector:\n        matchLabels:\n          app: tag",
+          "lang": "yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "数えるのは `node01` と `node02` の2台だけ。いま3つと2つで、`maxSkew: 1`、`DoNotSchedule`。次の1つが置かれるのは？",
+        "choices": [
+          "`node01`",
+          "`node02`",
+          "どちらにも置けない"
+        ],
+        "answer": "`node02`",
+        "why": "`node01` に置くと4と2で差が2になります。`node02` なら3と3です。"
+      }
+    },
+    {
+      "heading": "だれもいない3台めが、数に入っていた",
+      "paragraphs": [
+        "ところが、`tag` を4つに増やしても、動いたのは1台に1つずつの2つだけ。残りは `Pending` です。2台とも空いているのに、「散らし方の決まりに合わない」と言われます。",
+        "犯人は `cp01` でした。コントロールプレーンは taint で断られるので、いつも0です。それでも1か所として数えられ、2つめを置くと、`cp01` との差が2になってしまうのです。",
+        "直し方の1つは、nodeAffinity で `cp01` を候補から外すことです。候補でないノードは数えません。この端末で直してください。"
+      ],
+      "demo": {
+        "id": "workload-ops/placement-ops:spread",
+        "spec": "コントロールプレーンが数に入って Pod が置けない topologySpreadConstraints を、nodeAffinity で候補を絞って直す端末。"
+      },
+      "quick": {
+        "q": "nodeAffinity で候補から外したノードは、かたよりの計算でどう扱われる？",
+        "choices": [
+          "0のまま数に入る",
+          "数えられない",
+          "いちばん多い所とみなされる"
+        ],
+        "answer": "数えられない",
+        "why": "既定では、`nodeSelector` と nodeAffinity に合うノードだけを数えます。taint のほうは、既定では見てもらえません。"
+      }
+    },
+    {
+      "heading": "「かつ」のつもりが、「または」になる",
+      "paragraphs": [
+        "紙の書類を読み取る `scan` は、2階か3階にあり、しかも速いディスクの付いたノードに置きたいアプリです。nodeAffinity なら、`In` に値を並べて「どちらか」を、条件を並べて「どちらも」を書けます。",
+        "気をつけるのは、行の頭の `-` の位置です。1つの `matchExpressions` の下に並べた条件は、全部を満たす必要があります。`- matchExpressions:` ごと2つに分けると、どちらか1組に合えばよい、という意味に変わります。エラーにはならず、思わぬノードに置かれるので、気づきにくい間違いです。"
+      ],
+      "blocks": [
+        {
+          "code": "    affinity:\n      nodeAffinity:\n        requiredDuringSchedulingIgnoredDuringExecution:\n          nodeSelectorTerms:\n          - matchExpressions:\n            - key: floor\n              operator: In\n              values: [\"2\", \"3\"]\n            - key: disk\n              operator: In\n              values: [\"ssd\"]",
+          "lang": "yaml",
+          "caption": "2階か3階で、かつ、速いディスクがあるノード"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`nodeSelectorTerms` の下に `- matchExpressions:` が2つあり、1つめに `floor` の条件、2つめに `disk` の条件がある。置いてよいのは？",
+        "choices": [
+          "`floor` と `disk` の両方に合うノードだけ",
+          "どちらか片方でも合うノード",
+          "あとに書いた `disk` に合うノードだけ"
+        ],
+        "answer": "どちらか片方でも合うノード",
+        "why": "組を分けると「または」です。両方を求めるなら、1つの組の中に並べます。"
+      }
+    },
+    {
+      "heading": "1つも作られない。`Pending` ですらない",
+      "paragraphs": [
+        "集計が場所を取りすぎた反省から、課ごとの名前空間に、使ってよい量の枠を付けました。ResourceQuota といいます。すると広報課から「お知らせが1つも出ない」と声が上がりました。`Pending` の Pod さえありません。",
+        "Pod の一覧が空なら、Pod を作る ReplicaSet に聞きます。`FailedCreate` のわけは「`requests.cpu` と `requests.memory` を書かなければならない」。枠に CPU とメモリの予約が入ると、量の書いていない Pod は計算できないので、作る前に断られます。Deployment は受け付けられるため、見落としやすい所です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get deployments,pods -n koho\nNAME                   READY   UP-TO-DATE   AVAILABLE   AGE\ndeployment.apps/news   0/3     0            0           5s\n$ kubectl describe replicaset -n koho | grep -om1 'must specify.*'\nmust specify requests.cpu for: nginx; requests.memory for: nginx",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create namespace koho >/dev/null; kubectl create quota waku -n koho --hard=requests.cpu=500m,requests.memory=512Mi,pods=6 >/dev/null; kubectl create deployment news -n koho --image=nginx:1.29 --replicas=3 >/dev/null; sleep 5; ",
+            "ignore": [
+              "(shelter|stats|news|tag|map)-[a-z0-9]+(-[a-z0-9]+)?",
+              "\\b\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ResourceQuota のある名前空間で、Deployment の `READY` が `0/3`、Pod は1つもない。わけが書いてあるのは？",
+        "choices": [
+          "ノードの `describe`",
+          "Pod のログ",
+          "ReplicaSet の `describe`"
+        ],
+        "answer": "ReplicaSet の `describe`",
+        "why": "Pod がないので、ログもありません。断られた記録は、作ろうとした ReplicaSet に残ります。"
+      }
+    },
+    {
+      "heading": "書き忘れには、決まった値を入れる",
+      "paragraphs": [
+        "すべてのアプリに量を書いてもらえれば解決ですが、書き忘れはなくなりません。そこで、名前空間に LimitRange を置きます。量を書いていないコンテナに、決めた値を自動で入れてくれるしくみです。",
+        "置いたあとに作った Pod を見ると、書いた覚えのない `requests` と `limits` が付いています。値が入るのは、Pod を作る瞬間だけです。前からいる Pod には、何も起きません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl apply -f usual.yaml\nlimitrange/usual created\n$ kubectl run memo -n koho --image=nginx:1.29\npod/memo created\n$ kubectl get pod memo -n koho \\\n> -o jsonpath='{.spec.containers[0].resources.requests}{\"\\n\"}'\n{\"cpu\":\"100m\",\"memory\":\"64Mi\"}",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/usual.yaml <<'Y'\napiVersion: v1\nkind: LimitRange\nmetadata:\n  name: usual\n  namespace: koho\nspec:\n  limits:\n  - type: Container\n    defaultRequest:\n      cpu: 100m\n      memory: 64Mi\n    default:\n      cpu: 300m\n      memory: 128Mi\nY\nchown student: /home/student/usual.yaml\nkubectl create namespace koho >/dev/null; kubectl create quota waku -n koho --hard=requests.cpu=500m,requests.memory=512Mi,pods=6 >/dev/null"
+          }
+        },
+        {
+          "code": "apiVersion: v1\nkind: LimitRange\nmetadata:\n  name: usual\n  namespace: koho\nspec:\n  limits:\n  - type: Container\n    defaultRequest:\n      cpu: 100m\n      memory: 64Mi\n    default:\n      cpu: 300m\n      memory: 128Mi",
+          "lang": "yaml",
+          "caption": "usual.yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "LimitRange の `defaultRequest` を書きかえた。すでに動いている Pod の `requests` は？",
+        "choices": [
+          "変わらない",
+          "すぐに新しい値になる",
+          "次に負荷が上がったとき変わる"
+        ],
+        "answer": "変わらない",
+        "why": "入るのは作るときだけです。新しい値にしたければ、Pod を作り直します。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "優先度と追い出し",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「大きい数」は、正確には、名前空間に属さない PriorityClass の `value` です。自分で作れるのは10億までで、それより上は、クラスタの部品のためにとってあります。Pod には数ではなく、`priorityClassName` で名前を書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: disaster\nvalue: 100000\nglobalDefault: false\npreemptionPolicy: PreemptLowerPriority\ndescription: 災害のときに、先に置くもの",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "`preemptionPolicy: Never` にすると、待つ列では前に並びますが、だれも追い出しません。「空いたら先に、でも途中の仕事は止めたくない」集計などに向いています。`globalDefault: true` を付けたものは、名前を書いていない新しい Pod の既定になります。前からいる Pod の優先度は変わりません。",
+        "追い出される Pod にも、片づけの時間（既定で30秒まで）があります。PodDisruptionBudget はなるべく守られますが、ほかに譲れる相手がいなければ、破ってでも追い出されます。",
+        "取り違えやすい点：みんなが「うちは大事」と大きい数を付けると、付けていないのと同じになります。だれが使ってよいかを、先に決めておきます。"
+      ]
+    },
+    {
+      "heading": "かたよりの決まり",
+      "fold": null,
+      "paragraphs": [
+        "「差は1まで」は、正確には、新しい Pod を置いたあとの、その場所の数と、いちばん少ない場所の数との差が、`maxSkew` をこえないことです。見るのは置く瞬間だけなので、数を減らしたあとや、ノードが戻ったあとに、かたよったままになることはあります。"
+      ],
+      "blocks": [
+        {
+          "code": "topologySpreadConstraints:\n- maxSkew: 1\n  topologyKey: kubernetes.io/hostname\n  whenUnsatisfiable: DoNotSchedule\n  nodeTaintsPolicy: Honor\n  labelSelector:\n    matchLabels:\n      app: tag",
+          "lang": "yaml",
+          "caption": "taint で断られるノードを数えない書き方"
+        }
+      ],
+      "after": [
+        "taint で断られるノードは、既定では1か所として数に入ります。`nodeTaintsPolicy: Honor` と書くと、入れてもらえないノードを数えなくなります。`cp01` の問題は、この1行でも直せます。",
+        "取り違えやすい点：`labelSelector` が `app` だけだと、更新のあいだは古い版の Pod も数えます。入れ替えが終わって古いほうが消えると、新しいほうがかたよって残ることがあります。",
+        "`podAntiAffinity` との使い分けは、「同じ場所に2つは絶対にだめ」なら `podAntiAffinity`、「だいたいならしたい」なら `topologySpreadConstraints` です。2台のノードに1つずつ、と `podAntiAffinity` で分けた Deployment は、更新のときに余分な1つを置く場所がありません。`maxSurge` を0、`maxUnavailable` を1にしておきます。"
+      ]
+    },
+    {
+      "heading": "条件の組み立て",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「かつ」と「または」は、正確には3段になっています。`nodeSelectorTerms` の組どうしは「または」、1つの組の中の条件どうしは「かつ」、1つの条件の `values` どうしは「または」です。`nodeSelector` もいっしょに書いたら、その両方を満たす必要があります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`operator`",
+              "合うノード"
+            ],
+            [
+              "`In`",
+              "値が、並べたどれか"
+            ],
+            [
+              "`NotIn`",
+              "値が、並べたどれでもない。目印がなくてもよい"
+            ],
+            [
+              "`Exists`",
+              "目印がある。値は問わない"
+            ],
+            [
+              "`DoesNotExist`",
+              "目印がない"
+            ],
+            [
+              "`Gt`、`Lt`",
+              "値が整数として、書いた数より大きい、小さい"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "枠と、書き忘れの手当て",
+      "fold": null,
+      "paragraphs": [
+        "「使ってよい量の枠」は、正確には ResourceQuota が名前空間の合計を、LimitRange が1つずつのコンテナや Pod を見張る、という分担です。どちらも作るときに確かめるだけで、動いている Pod を止めることはありません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "ResourceQuota",
+              "LimitRange"
+            ],
+            [
+              "見るもの",
+              "名前空間の合計",
+              "1つずつ"
+            ],
+            [
+              "決められること",
+              "`requests.cpu` の合計、Pod の数など",
+              "既定の値、最大と最小"
+            ],
+            [
+              "こえたら",
+              "作るのを断る",
+              "作るのを断る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "いまの使いぐあいは `kubectl describe quota -n koho` の `Used` と `Hard` に出ます。枠を作るのは、`kubectl create quota waku -n koho --hard=requests.cpu=500m,pods=6` の1行でもできます。",
+        "取り違えやすい点：LimitRange の `default` は、`limits` の既定値です。`requests` の既定値は `defaultRequest`。既定の上限が `300m` の名前空間で、`requests` だけを `400m` と書くと、予約が上限をこえた形になって断られます。大きく予約するなら、`limits` もいっしょに書きます。"
+      ]
+    },
+    {
+      "heading": "追い出す taint と、待ってもらう時間",
+      "fold": null,
+      "paragraphs": [
+        "入門の `NoExecute` は、正確には、合う toleration のない Pod をすぐ追い出す印です。toleration に `tolerationSeconds` を書くと、「この印が付いても、あと何秒かはいてよい」という、期限の付いた許しになります。"
+      ],
+      "blocks": [
+        {
+          "code": "tolerations:\n- key: leak\n  operator: Exists\n  effect: NoExecute\n  tolerationSeconds: 3600",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "ノードが止まったときに Pod がすぐ移らないのも、このためです。`NotReady` や連絡の取れないノードには、`NoExecute` の印が自動で付きます。同時に、どの Pod にも300秒の許しが、初めから書き足されています。5分待っても戻らなければ追い出され、別のノードに作り直されます。もっと早く移したいアプリには、短い秒数を自分で書きます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "「1台に1つだけ」と「だいたい均等」",
+      "prompt": "(1) 3つで1組のデータベース。2つが同じノードにいると、1台の故障で多数が失われるので、絶対に分けたい。(2) 窓口のアプリは数が2から12まで変わる。なるべく均等にしたいが、置けないよりは、かたよっても置いてほしい。",
+      "steps": [
+        "(1) は「絶対」なので、`podAntiAffinity` の `required…` で、`topologyKey` を `kubernetes.io/hostname` にします。ノードが3台未満なら、足りない分は待ちます。",
+        "(2) は、数がノードの数をこえます。`topologySpreadConstraints` の `maxSkew: 1` が合います。",
+        "「置けないよりは」という条件があるので、`whenUnsatisfiable` は `ScheduleAnyway` にします。"
+      ],
+      "answer": "(1) `podAntiAffinity` の `required…`、(2) `ScheduleAnyway` の `topologySpreadConstraints`"
+    },
+    {
+      "title": "枠がいっぱいで、更新が進まない",
+      "prompt": "ResourceQuota が `pods: 3` の名前空間で、Deployment が3つの Pod を動かしている。`strategy` は既定のまま。イメージを替えたら、新しい Pod が1つもできずに止まった。",
+      "steps": [
+        "3つなら、`maxSurge` の25%は切り上げて1、`maxUnavailable` は切り捨てて0です。だから、先に4つめを作ろうとします。",
+        "枠は3つなので、4つめは断られます。わけは新しい ReplicaSet の `FailedCreate` に、`exceeded quota` と出ます。",
+        "枠を1つ広げるか、`maxSurge` を0、`maxUnavailable` を1にして、先に減らすようにします。"
+      ],
+      "answer": "枠に更新の分の余裕を持たせるか、減らしてから足す設定にする"
+    }
+  ],
+  "summary": [
+    "優先度の数が大きい Pod は、置き場所がなければ、小さい Pod を追い出して置かれる。同じ数の Pod はどかない。",
+    "ならして置くには、数の差の `maxSkew`。候補にならないはずのノードまで数に入っていないかを確かめる。",
+    "名前空間の合計は ResourceQuota、1つずつの既定の値は LimitRange。Pod が1つもないときは、ReplicaSet の `FailedCreate` を読む。"
+  ]
+}

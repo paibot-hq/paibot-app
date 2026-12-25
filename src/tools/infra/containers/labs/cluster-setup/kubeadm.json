@@ -1,0 +1,193 @@
+{
+  "demos": {
+    "init": {
+      "title": "空の機械で、はじめの1行",
+      "cluster": "bare",
+      "machine": "cp01",
+      "unreal": "ノードのマシンを使うため",
+      "intro": "swap や containerd の準備は、もう済んでいます。",
+      "setup": "/opt/practice/prepare-node.sh",
+      "tasks": [
+        {
+          "ask": "Pod に配る範囲を `10.244.0.0/16` として、`kubeadm init` を打ちましょう。",
+          "hint": "`sudo kubeadm init --pod-network-cidr=10.244.0.0/16` です。終わるまで少しかかります。",
+          "answer": "sudo kubeadm init --pod-network-cidr=10.244.0.0/16",
+          "check": {
+            "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf -n kube-system get cm kubeadm-config -o yaml | grep -q 'podSubnet: 10.244.0.0/16'",
+            "on": "cp01"
+          },
+          "done": "終わりのほうに、次にすることが3つ書いてあります。いまから、その1つめをします。"
+        },
+        {
+          "ask": "自分の `kubectl` で使えるように、`/etc/kubernetes/admin.conf` を `~/.kube/config` に写し、持ち主を自分にしましょう。",
+          "hint": "`mkdir -p ~/.kube`、`sudo cp`、`sudo chown` の3行です。利用者の名前は `student` です。",
+          "answer": [
+            "mkdir -p ~/.kube",
+            "sudo cp /etc/kubernetes/admin.conf ~/.kube/config",
+            "sudo chown student:student ~/.kube/config"
+          ],
+          "check": {
+            "state": "su student -c 'kubectl get nodes' | grep -q cp01",
+            "on": "cp01"
+          },
+          "done": "鍵を受け取りました。"
+        },
+        {
+          "ask": "ノードの一覧を見ましょう。",
+          "hint": "いつもの `kubectl get nodes` です。",
+          "answer": "kubectl get nodes",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+(no|nodes?)\\b"
+          },
+          "done": "1台だけのクラスタです。`NotReady` なのは、通信の部品がまだだからです。"
+        }
+      ]
+    },
+    "static": {
+      "title": "消しても消えない Pod",
+      "cluster": "nodes",
+      "unreal": "ノードのマシンを使うため",
+      "intro": "手もとの端末です。`node01` のホームに、Pod のファイル `onair.yaml` を置いてあります。`ssh node01` に続けて書くと、`node01` の上で動きます。",
+      "setup": {
+        "node01": "cat > /home/student/onair.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: onair\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29\nY\nchown student: /home/student/onair.yaml"
+      },
+      "tasks": [
+        {
+          "ask": "`node01` で、`onair.yaml` を `/etc/kubernetes/manifests/` に写しましょう。",
+          "hint": "`ssh node01 sudo cp onair.yaml /etc/kubernetes/manifests/` です。",
+          "answer": "ssh node01 sudo cp onair.yaml /etc/kubernetes/manifests/",
+          "check": {
+            "state": "grep -rq \"name: onair\" /etc/kubernetes/manifests",
+            "on": "node01"
+          },
+          "done": "`kubectl apply` は使っていません。数秒後に `kubectl get pods` と打つと、`onair-node01` がいます。"
+        },
+        {
+          "ask": "その `onair-node01` を、`kubectl` で消してみましょう。",
+          "hint": "`kubectl delete pod onair-node01` です。",
+          "answer": [
+            "sleep 5",
+            "kubectl delete pod onair-node01"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+(.*\\s)?delete\\s+.*\\bonair-node01\\b"
+          },
+          "done": "`deleted` と出ました。でも、もう一度一覧を見ると、また同じ名前でいます。消したのは写しだけだからです。"
+        },
+        {
+          "ask": "今度は、本当に止めましょう。",
+          "hint": "`node01` のフォルダーから、ファイルを `sudo rm` します。",
+          "answer": "ssh node01 sudo rm /etc/kubernetes/manifests/onair.yaml",
+          "check": {
+            "state": "! grep -rq \"name: onair\" /etc/kubernetes/manifests",
+            "on": "node01"
+          },
+          "done": "kubelet が気づいて、Pod を片づけます。少したつと、一覧からも消えます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "ラジオ局の、番組表クラスタを立てる",
+    "cluster": "bare",
+    "machine": "cp01",
+    "unreal": "ノードのマシンを使うため",
+    "intro": "`cp01` にいます。きのう、だれかがフラグを付け忘れて `kubeadm init` をし、そのまま帰ったようです。片づけて、正しく作り直してください。`node01` と `node02` は準備が済んでいて、`ssh` で入れます。",
+    "setup": {
+      "cp01": "/opt/practice/prepare-node.sh; kubeadm init >/dev/null 2>&1",
+      "node01": "/opt/practice/prepare-node.sh",
+      "node02": "/opt/practice/prepare-node.sh",
+      "pc01": "practice-cluster manifest flannel > /tmp/cni.yaml; chmod 644 /tmp/cni.yaml; su student -c 'scp -q /tmp/cni.yaml cp01:/home/student/cni.yaml'"
+    },
+    "tasks": [
+      {
+        "ask": "まず、Pod の範囲を `10.244.0.0/16` にして `kubeadm init` を打ち、何と言われるかを読んでください。",
+        "hint": "断られるのが正解です。`sudo kubeadm init --pod-network-cidr=10.244.0.0/16` と打ちます。",
+        "answer": "sudo kubeadm init --pod-network-cidr=10.244.0.0/16",
+        "check": {
+          "ran": "\\bkubeadm\\s+init\\b",
+          "fails": true
+        },
+        "done": "ポートもファイルも `/var/lib/etcd` も、きのうの残りでふさがっています。"
+      },
+      {
+        "ask": "きのうの残りを片づけてください。空のクラスタなので、消えて困るものはありません。",
+        "hint": "`kubeadm` の `reset` です。`-f` を付けると、確認を聞かれません。",
+        "answer": "sudo kubeadm reset -f",
+        "check": {
+          "state": "! ls /etc/kubernetes/manifests/*.yaml && ! ls /var/lib/etcd/member",
+          "on": "cp01"
+        },
+        "done": "マニフェストも etcd のデータもなくなり、`init` の前に戻りました。"
+      },
+      {
+        "ask": "あらためて、Pod の範囲を `10.244.0.0/16` にしてクラスタを作ってください。",
+        "hint": "さっきと同じ行です。",
+        "answer": "sudo kubeadm init --pod-network-cidr=10.244.0.0/16",
+        "check": {
+          "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf -n kube-system get cm kubeadm-config -o yaml | grep -q 'podSubnet: 10.244.0.0/16'",
+          "on": "cp01"
+        },
+        "done": "今度は最後まで進みました。"
+      },
+      {
+        "ask": "利用者 `student` の `kubectl` で、このクラスタを使えるようにしてください。",
+        "hint": "`init` の出力の終わりにある3行です。",
+        "answer": [
+          "mkdir -p $HOME/.kube",
+          "sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config",
+          "sudo chown $(id -u):$(id -g) $HOME/.kube/config"
+        ],
+        "check": {
+          "state": "su student -c 'kubectl get nodes' | grep -q cp01",
+          "on": "cp01"
+        },
+        "done": "`kubectl get nodes` に答えが返るようになりました。"
+      },
+      {
+        "ask": "ホームに、CNI プラグインのマニフェスト `cni.yaml` があります。クラスタに入れてください。",
+        "hint": "マニフェストを渡すときの、いつものコマンドです。",
+        "answer": "kubectl apply -f cni.yaml",
+        "check": {
+          "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf get daemonsets -A | grep -qi flannel",
+          "on": "cp01"
+        },
+        "done": "しばらくすると、`cp01` が `Ready` に、CoreDNS が `Running` に変わります。"
+      },
+      {
+        "ask": "`node01` をクラスタに入れてください。",
+        "hint": "`sudo kubeadm token create --print-join-command` の行を写し、`ssh node01` で入って、`sudo` を付けて打ちます。`init` の終わりに出た行でもかまいません。",
+        "answer": "ssh node01 \"sudo $(sudo kubeadm token create --print-join-command)\"",
+        "check": {
+          "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf get node node01",
+          "on": "cp01"
+        },
+        "done": "`node01` が名簿に載りました。"
+      },
+      {
+        "ask": "`node02` は、あさっての午後に別の人が足します。48時間使えるトークンで参加の行を作り、ホームの `join-node02.txt` に保存してください。",
+        "hint": "`token create` に `--ttl 48h` を足し、`--print-join-command` の出力を `>` でファイルに入れます。",
+        "answer": "sudo kubeadm token create --ttl 48h --print-join-command > ~/join-node02.txt",
+        "check": {
+          "state": "t=$(grep -oE -- '--token [a-z0-9.]+' /home/student/join-node02.txt | cut -d' ' -f2); [ -n \"$t\" ] && grep -q 'kubeadm join.*sha256:' /home/student/join-node02.txt && kubeadm token list | grep \"^$t\" | grep -Eq ' (4[78]h|1d|2d) '",
+          "on": "cp01"
+        },
+        "done": "書いてある行が合い言葉そのものなので、渡し終えたらファイルは消します。"
+      },
+      {
+        "ask": "仕上げです。ノードの一覧で、2台とも `Ready` になったことを確かめてください。",
+        "hint": "まだなら、少し待ってからもう一度打ちます。",
+        "answer": [
+          "sleep 40",
+          "kubectl get nodes"
+        ],
+        "check": {
+          "ran": "\\bkubectl\\s+get\\s+(no|nodes?)\\b",
+          "state": "[ \"$(kubectl --kubeconfig /etc/kubernetes/admin.conf get nodes --no-headers | grep -cw Ready)\" = 2 ]",
+          "on": "cp01"
+        },
+        "done": "番組表を載せるクラスタができました。あさっての `node02` で、3台そろいます。"
+      }
+    ]
+  }
+}

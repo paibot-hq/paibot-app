@@ -3,6 +3,8 @@ problems. Whether what they say happens is scripts/infra/verify.mjs's, scripts/i
 to check, by running it.
 
     python3 scripts/verify_infra.py [--book network|cloud|containers] [unit | unit/item ...]
+
+`exam` in place of a unit: the tasks of the containers book's hands-on test (containers/exam/tasks/*.json).
 """
 
 import copy
@@ -127,9 +129,24 @@ def lesson_errors(key, lesson):
     return errors + verify_ds.lesson_errors(key, bare, UNITS)
 
 
+def task_errors():
+    errors = []
+    for path in sorted((BOOK / 'exam' / 'tasks').glob('*.json')):
+        for task in json.loads(path.read_text(encoding='utf-8'))['tasks']:
+            read = {'title': task['title'], 'ask': task['ask'], 'needs': task['needs'], 'checks': [check['what'] for check in task['checks']], 'why': task['why']}
+            for where, text in strings(read):
+                errors += word_errors(f'exam/{task["id"]}: {where.lstrip(".")}', text)
+            for text in (task['ask'], *task['needs'], task['why']):
+                if '\n' in text or not text.endswith(('。', '）')):
+                    errors.append(f'exam/{task["id"]}: whole sentences, on one line: {text[:40]!r}')
+    return errors
+
+
 def main():
     wanted = sys.argv[1:]
     for name in wanted:
+        if NAME == 'containers' and name == 'exam':
+            continue
         unit, _, item = name.partition('/')
         if unit not in UNITS or (item and item not in UNITS[unit]):
             sys.exit(f'no such unit or item: {name}')
@@ -162,6 +179,8 @@ def main():
                     errors += word_errors(f'{p["id"]}: {where.lstrip(".")}', text)
             if len(mine) == 5 and kind in ('shell', 'lab', 'cluster', *(('calc', 'model') if NAME == 'cloud' else ())) and sum(1 for p in mine if p.get('check')) < 3:
                 errors.append(f'{key}: at least 3 of the 5 problems carry a check')
+    if NAME == 'containers' and (not wanted or 'exam' in wanted):
+        errors += task_errors()
     for error in errors:
         print('✗', error)
     print(f'{lessons} lessons, {problems} problems: ' + (f'{len(errors)} errors' if errors else 'PASS'))

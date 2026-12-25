@@ -1,0 +1,143 @@
+{
+  "demos": {
+    "add": {
+      "title": "使った量を測る部品を入れる",
+      "cluster": true,
+      "intro": "置き場所 `practice` は登録してあります。渡したい値は、ホームの `metrics.yaml` に書いてあります。",
+      "setup": "practice-cluster metrics-server off >/dev/null; su student -c 'helm repo add practice https://charts.example.com' >/dev/null; printf 'replicas: 2\\nargs:\\n- --kubelet-insecure-tls\\n' > /home/student/metrics.yaml; chown student: /home/student/metrics.yaml; sleep 3",
+      "tasks": [
+        {
+          "ask": "まず `kubectl top nodes` を打って、動かないことを確かめましょう。",
+          "hint": "そのまま打ちます。",
+          "answer": "kubectl top nodes",
+          "check": {
+            "ran": "^kubectl\\s+top\\s+(no|nodes?|po|pods?)\\b",
+            "fails": true
+          },
+          "done": "`Metrics API not available`。量を集めて答える部品が、このクラスタにはありません。"
+        },
+        {
+          "ask": "チャート `practice/metrics-server` の `3.12.2` を、`metrics-server` という名前で、名前空間 `kube-system` に入れましょう。値は `metrics.yaml` を渡します。",
+          "hint": "`helm install 名前 チャート --version 版 -n 名前空間 -f ファイル` です。",
+          "answer": "helm install metrics-server practice/metrics-server --version 3.12.2 -n kube-system -f metrics.yaml",
+          "check": {
+            "state": "[ \"$(kubectl get deployment metrics-server -n kube-system -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '2 registry.k8s.io/metrics-server/metrics-server:v0.7.2' ] && kubectl get deployment metrics-server -n kube-system -o yaml | grep -q kubelet-insecure-tls"
+          },
+          "done": "2つの Pod が動きはじめました。ノードから最初の量が集まるまで、少し待ちます。"
+        },
+        {
+          "ask": "40秒ほど待ってから、もう一度 `kubectl top nodes` を打ちましょう。",
+          "hint": "`sleep 40; kubectl top nodes` と、続けて打てます。",
+          "answer": "sleep 40; kubectl top nodes",
+          "check": {
+            "ran": "\\bkubectl\\s+top\\s+(no|nodes?)\\b"
+          },
+          "done": "ノードごとの CPU とメモリが出ました。Pod を自動で増やすしくみも、この数字をもとにします。"
+        }
+      ]
+    },
+    "lost": {
+      "title": "消えた値を取り戻す",
+      "cluster": true,
+      "intro": "リリース `kiosk` は、きのうアプリの版だけを上げました。それから Pod が1つしかなく、外からもつながりません。",
+      "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install kiosk practice/web --set replicaCount=3 --set service.type=NodePort --set image.tag=1.0' >/dev/null; sleep 4; su student -c 'helm upgrade kiosk practice/web --set image.tag=2.0' >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "いまの番号と、1番のときとで、人が渡した値を見比べましょう。",
+          "hint": "`helm get values kiosk` と、`--revision 1` を付けたものです。",
+          "answer": [
+            "helm get values kiosk",
+            "helm get values kiosk --revision 1"
+          ],
+          "check": {
+            "ran": "^helm\\s+get\\s+(values|all)\\s+(?=.*kiosk)(?=.*--revision[= ]1\\b)"
+          },
+          "done": "`replicaCount: 3` と `service.type: NodePort` が、いまの番号にはありません。"
+        },
+        {
+          "ask": "アプリの版は `2.0` のまま、Pod 3つと `NodePort` に戻しましょう。",
+          "hint": "`helm upgrade` に、足りない2つの値を `--set` で渡します。`image.tag` を残すには `--reuse-values` を付けます。",
+          "answer": "helm upgrade kiosk practice/web --reuse-values --set replicaCount=3 --set service.type=NodePort",
+          "check": {
+            "state": "[ \"$(kubectl get deployment kiosk-web -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}') $(kubectl get service kiosk-web -o jsonpath='{.spec.type}')\" = '3 registry.example.com/hello:2.0 NodePort' ] && helm get values kiosk -n default --kubeconfig /home/student/.kube/config | grep -q 'replicaCount: 3'"
+          },
+          "done": "`helm rollback` で1番に戻すと、アプリの版まで `1.0` に戻ってしまいます。値だけを足したので、版は新しいままです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "町役場のクラスタに部品をそろえる",
+    "cluster": true,
+    "intro": "町役場のクラスタの担当になりました。窓口の案内 `board` と、町の案内 `guide` は、前の担当が Helm で入れています。どちらもようすが変です。値のファイル `metrics.yaml` は、もう用意してあります。",
+    "setup": "practice-cluster metrics-server off >/dev/null; su student -c 'helm repo add practice https://charts.example.com' >/dev/null; printf 'replicas: 2\\nargs:\\n- --kubelet-insecure-tls\\n' > /home/student/metrics.yaml; chown student: /home/student/metrics.yaml; su student -c 'helm install board practice/web --set replicaCount=3 --set env.TOWN=minamino --set image.tag=1.0; helm upgrade board practice/web --set image.tag=2.0; helm install guide practice/web -n town --create-namespace --set image.tag=2.O --wait --timeout 10s; helm repo remove practice' >/dev/null 2>&1; kubectl create service clusterip map-web --tcp=80:8080 >/dev/null; sleep 3",
+    "tasks": [
+      {
+        "ask": "この端末には、チャートの置き場所がまだ登録されていません。`https://charts.example.com` を、`practice` という名前で登録してください。",
+        "hint": "`helm repo` のあとに、足すという意味の英単語です。",
+        "answer": "helm repo add practice https://charts.example.com",
+        "check": {
+          "shell": "helm repo list | grep -q \"^practice.*https://charts.example.com\""
+        },
+        "done": "これで `practice/…` の名前でチャートを指せます。"
+      },
+      {
+        "ask": "`kubectl top` が使えるように、`practice/metrics-server` のチャート `3.12.2` を入れてください。リリースの名前は `metrics-server`、名前空間は `kube-system`、値は `metrics.yaml` です。",
+        "hint": "`--version`・`-n`・`-f` の3つを付けます。",
+        "answer": "helm install metrics-server practice/metrics-server --version 3.12.2 -n kube-system -f metrics.yaml",
+        "check": {
+          "state": "[ \"$(kubectl get deployment metrics-server -n kube-system -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '2 registry.k8s.io/metrics-server/metrics-server:v0.7.2' ] && kubectl get deployment metrics-server -n kube-system -o yaml | grep -q kubelet-insecure-tls"
+        },
+        "done": "アプリの版は `0.7.2` です。チャートの版とは別の番号でした。"
+      },
+      {
+        "ask": "役場から「新しいほうのチャートにそろえて」と言われました。`metrics-server` を、チャート `3.13.0` に上げてください。`metrics.yaml` の値は、そのまま効かせます。",
+        "hint": "`install` を `upgrade` にして、同じファイルをもう一度渡します。名前空間も忘れずに。",
+        "answer": "helm upgrade metrics-server practice/metrics-server --version 3.13.0 -n kube-system -f metrics.yaml",
+        "check": {
+          "state": "[ \"$(kubectl get deployment metrics-server -n kube-system -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '2 registry.k8s.io/metrics-server/metrics-server:v0.8.0' ] && kubectl get deployment metrics-server -n kube-system -o yaml | grep -q kubelet-insecure-tls"
+        },
+        "done": "2つのままで、アプリは `0.8.0` になりました。"
+      },
+      {
+        "ask": "`board` は、先週アプリの版を `2.0` に上げてから、町の名前が出ず、Pod も1つに減ったそうです。アプリの版は `2.0` のまま、1番のときに渡していた残りの値を戻してください。",
+        "hint": "`helm get values board --revision 1` で、消えた値を2つ見つけます。環境変数は `env.TOWN` という名前の値です。",
+        "answer": "helm upgrade board practice/web --reuse-values --set replicaCount=3 --set env.TOWN=minamino",
+        "check": {
+          "state": "[ \"$(kubectl get deployment board-web -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image} {.spec.template.spec.containers[0].env[?(@.name==\"TOWN\")].value}')\" = '3 registry.example.com/hello:2.0 minamino' ] && [ $(helm get values board -n default --kubeconfig /home/student/.kube/config | grep -cE 'replicaCount: 3|TOWN: minamino') = 2 ]"
+        },
+        "done": "前の担当は、`--set` を1つだけ付けて更新していました。"
+      },
+      {
+        "ask": "名前空間 `town` の `guide` は、入れるときに失敗したままです。理由を調べ、アプリの版 `2.0`、Pod 2つで動くようにしてください。",
+        "hint": "`helm list -A` で居場所と状態を、`helm get values guide -n town` で渡した値を見ます。`install` は、同じ名前では打てません。",
+        "answer": "helm upgrade --install guide practice/web -n town --set image.tag=2.0 --set replicaCount=2",
+        "check": {
+          "state": "[ \"$(kubectl get deployment guide-web -n town -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '2 registry.example.com/hello:2.0' ] && helm list -n town --deployed -q --kubeconfig /home/student/.kube/config | grep -qx guide"
+        },
+        "done": "版の数字の `0` が、英字の `O` になっていました。無い版なので、Pod がイメージを取れなかったのです。"
+      },
+      {
+        "ask": "地図のページを、`practice/web` から `map` という名前で `default` に入れてください。値は初めの設定のままで、途中で断られたら、じゃまをしている物を片づけます。それは、手で試したときの残りで、もう使っていません。",
+        "hint": "エラーの文に、種類と名前が書いてあります。`kubectl delete` で消してから、もう一度入れます。",
+        "answer": [
+          "kubectl delete service map-web",
+          "helm install map practice/web"
+        ],
+        "check": {
+          "state": "kubectl get deployment map-web && [ \"$(kubectl get service map-web -o jsonpath='{.metadata.labels.app\\.kubernetes\\.io/managed-by}')\" = Helm ]"
+        },
+        "done": "今度の Service には、Helm が管理している印のラベルが付いています。"
+      },
+      {
+        "ask": "来月の祭りのページは、まず役場の人にマニフェストを見てもらいます。`practice/web` のチャート `1.1.0` を、名前 `festival`、`replicaCount` 2でひな形から作り、クラスタには入れずに `festival.yaml` に保存してください。",
+        "hint": "`helm template` の出力を、`>` でファイルに入れます。",
+        "answer": "helm template festival practice/web --version 1.1.0 --set replicaCount=2 > festival.yaml",
+        "check": {
+          "state": "f=/home/student/festival.yaml; grep -q 'name: festival-web' $f && grep -q 'replicas: 2' $f && grep -q 'chart: web-1.1.0' $f && grep -q 'kind: Service' $f && ! kubectl get deployment festival-web"
+        },
+        "done": "ふつうの YAML なので、Helm を知らない人にも読んでもらえます。"
+      }
+    ]
+  }
+}

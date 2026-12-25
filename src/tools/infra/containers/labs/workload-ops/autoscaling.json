@@ -1,0 +1,186 @@
+{
+  "demos": {
+    "unknown": {
+      "title": "分母のない50%",
+      "cluster": true,
+      "clock": true,
+      "intro": "`queue` に、目標50%の HPA を付けて1分たちました。`skiers` という Pod が、客の代わりに休みなくページを開いています。",
+      "setup": "cat > /tmp/q.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: queue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: queue\n  template:\n    metadata:\n      labels:\n        app: queue\n    spec:\n      containers:\n      - name: queue\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f /tmp/q.yaml >/dev/null; kubectl expose deployment queue --port=80 --target-port=8080 >/dev/null; kubectl run skiers --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://queue; done' >/dev/null; kubectl autoscale deployment queue --cpu=50% --min=2 --max=10 >/dev/null; sleep 60",
+      "tasks": [
+        {
+          "ask": "HPA の一覧を見て、`TARGETS` を確かめましょう。",
+          "hint": "`kubectl get hpa` です。",
+          "answer": "kubectl get hpa",
+          "check": {
+            "ran": "kubectl\\s+(get|describe)\\s+.*\\b(hpa|horizontalpodautoscalers?)\\b"
+          },
+          "done": "`<unknown>/50%`。いまの使用率が分かっていません。"
+        },
+        {
+          "ask": "分からないわけを読みましょう。",
+          "hint": "`kubectl describe hpa queue` の `Conditions` か `Events` です。",
+          "answer": "kubectl describe hpa queue",
+          "check": {
+            "ran": "kubectl\\s+(describe\\s+.*\\b(hpa|horizontalpodautoscalers?)\\b|events?\\b|get\\s+(ev|events?)\\b|get\\s+(hpa|horizontalpodautoscalers?).*-o\\s*=?\\s*(yaml|json))"
+          },
+          "done": "`missing request for cpu in container queue` とあります。"
+        },
+        {
+          "ask": "`queue` に、CPU の `requests` を `100m` で書き足しましょう。",
+          "hint": "`kubectl set resources deployment queue` に `--requests=cpu=100m` を付けます。",
+          "answer": "kubectl set resources deployment queue --requests=cpu=100m",
+          "check": {
+            "state": "[ \"$(kubectl get deployment queue -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 100m ]"
+          },
+          "done": "これで割合が出せます。"
+        },
+        {
+          "ask": "1分ほど待ってから、もう一度 HPA を見ましょう。`sleep 60` と打つか、時計を進めるボタンを使います。",
+          "hint": "`kubectl get hpa` です。",
+          "answer": "sleep 60; kubectl get hpa",
+          "check": {
+            "ran": "kubectl\\s+(get|describe)\\s+.*\\b(hpa|horizontalpodautoscalers?)\\b",
+            "state": "[ $(kubectl get deployment queue -o jsonpath='{.spec.replicas}') -gt 2 ]"
+          },
+          "done": "数字が出て、`REPLICAS` が増えはじめました。"
+        }
+      ]
+    },
+    "calm": {
+      "title": "減らすまでの待ち時間を変える",
+      "cluster": true,
+      "clock": true,
+      "intro": "`queue` は、混雑で8つまで増えています。HPA のマニフェストは、ホームの `hpa.yaml` です。",
+      "setup": "cat > /home/student/hpa.yaml <<'Y'\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: queue\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: queue\n  minReplicas: 2\n  maxReplicas: 10\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 50\nY\nchown student: /home/student/hpa.yaml\ncat > /tmp/q.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: queue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: queue\n  template:\n    metadata:\n      labels:\n        app: queue\n    spec:\n      containers:\n      - name: queue\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 100m\nY\nkubectl apply -f /tmp/q.yaml -f /home/student/hpa.yaml >/dev/null; kubectl expose deployment queue --port=80 --target-port=8080 >/dev/null; kubectl run skiers --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://queue; done' >/dev/null; sleep 120",
+      "tasks": [
+        {
+          "ask": "`hpa.yaml` の終わりに、減らすまで待つ長さを60秒にする `behavior` を書き足して、`apply` しましょう。",
+          "hint": "`spec` の中に、次の3行を足します。2マス下げて `behavior:`、4マスで `scaleDown:`、6マスで `stabilizationWindowSeconds: 60` です。",
+          "answer": [
+            "printf '  behavior:\\n    scaleDown:\\n      stabilizationWindowSeconds: 60\\n' >> hpa.yaml",
+            "kubectl apply -f hpa.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get hpa queue -o jsonpath='{.spec.behavior.scaleDown.stabilizationWindowSeconds}')\" = 60 ]"
+          },
+          "done": "`kubectl describe hpa queue` の `Behavior` に、新しい決まりが出ます。"
+        },
+        {
+          "ask": "昼になりました。客の役の Pod `skiers` を消して、混雑を終わらせましょう。",
+          "hint": "`kubectl delete pod skiers --now` です。",
+          "answer": "kubectl delete pod skiers --now",
+          "check": {
+            "state": "! kubectl get pod skiers"
+          },
+          "done": "使用率が下がりはじめます。"
+        },
+        {
+          "ask": "2分ほど待ってから、Pod の数を見ましょう。",
+          "hint": "`sleep 120` のあとに、`kubectl get hpa` です。",
+          "answer": "sleep 120; kubectl get hpa",
+          "check": {
+            "ran": "kubectl\\s+(get|describe)\\s+.*\\b(hpa|horizontalpodautoscalers?|deploy|deployments?|po|pods?)\\b",
+            "state": "[ $(kubectl get deployment queue -o jsonpath='{.spec.replicas}') -eq 2 ]"
+          },
+          "done": "5分待たずに、下限の2つまで減りました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "スキー場の朝、動かない「自動」を直す",
+    "cluster": true,
+    "clock": true,
+    "intro": "スキー場のアプリが3つあります。待ち時間の `queue`、ゲレンデの地図の `map`、リフト券の `ticket` です。`queue` と `map` には HPA が付いているのに、どちらも数が変わりません。もう人が来はじめています。`map` のマニフェストは、ホームの `map.yaml` です。",
+    "setup": "kubectl -n kube-system scale deployment metrics-server --replicas=0 >/dev/null; cat > /tmp/q.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: queue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: queue\n  template:\n    metadata:\n      labels:\n        app: queue\n    spec:\n      containers:\n      - name: queue\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f /tmp/q.yaml >/dev/null; cat > /home/student/map.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: map\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: map\n  template:\n    metadata:\n      labels:\n        app: map\n    spec:\n      containers:\n      - name: map\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 100m\nY\nchown student: /home/student/map.yaml\nkubectl apply -f /home/student/map.yaml >/dev/null; cat > /tmp/t.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: ticket\n  template:\n    metadata:\n      labels:\n        app: ticket\n    spec:\n      containers:\n      - name: ticket\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 100m\nY\nkubectl apply -f /tmp/t.yaml >/dev/null; kubectl expose deployment queue --port=80 --target-port=8080 >/dev/null; kubectl expose deployment map --port=80 --target-port=8080 >/dev/null; kubectl run skiers --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://queue; done' >/dev/null; kubectl run visitors --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://map; done' >/dev/null; kubectl autoscale deployment queue --cpu=50% --min=2 --max=8 >/dev/null; kubectl autoscale deployment map --cpu=60% --min=1 --max=3 >/dev/null; sleep 60",
+    "tasks": [
+      {
+        "ask": "HPA は2つとも `<unknown>` です。わけを読むと、数字を集める部品が答えていません。`kube-system` の中を調べて、その部品をもう一度動かしてください。",
+        "hint": "`kubectl top pods` も失敗します。`kubectl get deployments -n kube-system` で、数が0になっているものを探します。",
+        "answer": [
+          "kubectl describe hpa map",
+          "kubectl get deployments -n kube-system",
+          "kubectl scale deployment metrics-server -n kube-system --replicas=1"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment metrics-server -n kube-system -o jsonpath='{.spec.replicas}')\" = 1 ]"
+        },
+        "done": "metrics-server が、だれかの手で0にされていました。1分もすれば、数字が集まりはじめます。"
+      },
+      {
+        "ask": "1分ほど待ってから、2つの HPA を見くらべてください。",
+        "hint": "待つには `sleep 60` か、時計を進めるボタンです。",
+        "answer": "sleep 60; kubectl get hpa",
+        "check": {
+          "ran": "kubectl\\s+(get|describe)\\s+.*\\b(hpa|horizontalpodautoscalers?)\\b",
+          "state": "kubectl top pods"
+        },
+        "done": "`map` には数字が出ました。`queue` は、まだ `<unknown>` です。わけは、ほかにもあります。"
+      },
+      {
+        "ask": "`queue` のわけを読んで直してください。CPU の量が要るなら、`100m` にします。",
+        "hint": "`kubectl describe hpa queue` に、足りないものの名前が出ています。",
+        "answer": [
+          "kubectl describe hpa queue",
+          "kubectl set resources deployment queue --requests=cpu=100m"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment queue -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 100m ]"
+        },
+        "done": "割合の分母ができました。"
+      },
+      {
+        "ask": "`map` は使用率が目標を大きくこえているのに、3つから増えません。`8` つまで増えてよいことになったので、直してください。",
+        "hint": "`kubectl describe hpa map` の `ScalingLimited` を読みます。直すのは Deployment ではなく、HPA のほうです。",
+        "answer": [
+          "kubectl describe hpa map",
+          "kubectl patch hpa map -p '{\"spec\":{\"maxReplicas\":8}}'"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get hpa map -o jsonpath='{.spec.maxReplicas} {.spec.minReplicas}')\" = \"8 1\" ]"
+        },
+        "done": "上限が上がり、足りない分が作られます。"
+      },
+      {
+        "ask": "`map.yaml` を `apply` するたびに、`map` の数が1に戻ってしまいます。数は HPA に任せるように `map.yaml` を直し、`apply` しておいてください。",
+        "hint": "数を書いた行を消します。",
+        "answer": [
+          "sed -i '/replicas:/d' map.yaml",
+          "kubectl apply -f map.yaml"
+        ],
+        "check": {
+          "state": "! grep -q \"replicas:\" /home/student/map.yaml && ! kubectl get deployment map -o yaml | grep last-applied | grep -q '\"replicas\"'"
+        },
+        "done": "この1回だけは数がいったん1に落ちますが、HPA がすぐ戻します。次からは、`apply` しても数に触りません。"
+      },
+      {
+        "ask": "`ticket` にも HPA を付けます。CPU の目標は `60%`、数は2から6のあいだにしてください。",
+        "hint": "`kubectl autoscale` に、`--cpu`、`--min`、`--max` を書きます。",
+        "answer": "kubectl autoscale deployment ticket --cpu=60% --min=2 --max=6",
+        "check": {
+          "state": "kubectl get hpa -o jsonpath='{range .items[*]}{.spec.scaleTargetRef.name} {.spec.minReplicas} {.spec.maxReplicas} {.spec.metrics[0].resource.target.averageUtilization}{\"\\n\"}{end}' | grep -qx 'ticket 2 6 60'"
+        },
+        "done": "CPU の `requests` は、もう書いてありました。"
+      },
+      {
+        "ask": "昼休みのたびに `queue` が減りすぎ、午後の出だしが遅くなっています。`queue` の HPA が、減らすまでに10分待つようにしてください。",
+        "hint": "`behavior` の `scaleDown` に、`stabilizationWindowSeconds` を秒で書きます。`kubectl edit hpa queue` でもできます。",
+        "answer": "kubectl patch hpa queue -p '{\"spec\":{\"behavior\":{\"scaleDown\":{\"stabilizationWindowSeconds\":600}}}}'",
+        "check": {
+          "state": "[ \"$(kubectl get hpa queue -o jsonpath='{.spec.behavior.scaleDown.stabilizationWindowSeconds}')\" = 600 ]"
+        },
+        "done": "短い休みでは減らなくなりました。増やす速さは、前のままです。"
+      },
+      {
+        "ask": "2つの HPA が働いているかを、最後に確かめてください。`queue` が2つより、`map` が3つより多くなっていれば終わりです。",
+        "hint": "足りなければ、1分ほど待ってからもう一度見ます。",
+        "answer": "sleep 90; kubectl get hpa",
+        "check": {
+          "ran": "kubectl\\s+(get|describe)\\s+.*\\b(hpa|horizontalpodautoscalers?|deploy|deployments?|po|pods?)\\b",
+          "state": "[ $(kubectl get deployment queue -o jsonpath='{.spec.replicas}') -gt 2 ] && [ $(kubectl get deployment map -o jsonpath='{.spec.replicas}') -gt 3 ]"
+        },
+        "done": "人の波に合わせて、数が動くようになりました。"
+      }
+    ]
+  }
+}

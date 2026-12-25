@@ -85,8 +85,9 @@ function Tasks({ lab, at, open }: { lab: Lab; at: number; open: boolean }) {
   </div>;
 }
 
-function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
-  lab: Lab; onTask: (next: number) => void; onOpen: () => void; onEnd: () => void; onFail: () => void; onReset: () => void; ended: boolean;
+// The screen itself. `onOpen` hands over the run, for a page that looks at the computers itself (containers/exam/cka.tsx).
+export function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
+  lab: Lab; onTask: (next: number) => void; onOpen: (run: LabRun) => void; onEnd: () => void; onFail: () => void; onReset: () => void; ended: boolean;
 }) {
   const [view, setView] = useState<View>({ lines: [], screen: null, asking: null });
   const [line, setLine] = useState('');
@@ -140,7 +141,7 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
       });
       if (!alive) return;
       state.run = run;
-      onOpen();
+      onOpen(run);
       timer = setInterval(() => { if (document.visibilityState === 'visible') void run.world.advance(1000).then(() => { if (state.app?.live) draw(); }); }, 1000);
       input.current?.focus({ preventScroll: true });
       try { await run.sh.interact(); } catch (error) { console.error(error); }

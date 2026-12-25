@@ -1,0 +1,215 @@
+{
+  "demos": {
+    "apiserver": {
+      "title": "API サーバーを生き返らせる",
+      "cluster": "nodes",
+      "unreal": "クラスタのノードを使うため",
+      "clock": true,
+      "intro": "`kubectl` が、どれも `refused` で断られます。コントロールプレーンのノードは `cp01` です。`ssh cp01` で入れます。",
+      "setup": {
+        "cp01": "sed -i 's/--authorization-mode=Node,RBAC/--authorization-mode=Node,RBCA/' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 40"
+      },
+      "tasks": [
+        {
+          "ask": "`cp01` で、倒れたものも含めてコンテナの一覧を出し、`kube-apiserver` を探しましょう。",
+          "hint": "`sudo crictl ps` に、倒れたものも出すオプションを付けます。",
+          "answer": "ssh cp01 sudo crictl ps -a",
+          "check": {
+            "ran": "crictl\\s+ps\\b.*(-[a-z]*a|--all|-s|--state)"
+          },
+          "done": "`Exited` の行がありました。左はしの番号が、このコンテナの番号です。"
+        },
+        {
+          "ask": "そのコンテナのログを読みましょう。",
+          "hint": "`sudo crictl logs` のあとに、一覧で見た番号を写します。",
+          "answer": "ssh cp01 'sudo crictl logs $(sudo crictl ps -a --name kube-apiserver -q | head -1)'",
+          "check": {
+            "ran": "(crictl\\s+logs\\s+\\S|/var/log/(pods|containers)/)"
+          },
+          "done": "`RBCA` という決め方は知らない、使えるのは `Node` や `RBAC` だ、と書いてあります。"
+        },
+        {
+          "ask": "`/etc/kubernetes/manifests/kube-apiserver.yaml` の打ち間違いを直し、`kubectl get nodes` が答えるようにしましょう。",
+          "hint": "`sudo vi` で開き、`RBCA` を探して直します。保存してから答えるまで、20秒ほどかかります。",
+          "answer": [
+            "ssh cp01 sudo sed -i s/RBCA/RBAC/ /etc/kubernetes/manifests/kube-apiserver.yaml",
+            "sleep 25"
+          ],
+          "check": {
+            "state": "kubectl get nodes"
+          },
+          "done": "戻りました。`apply` も `restart` もしていません。kubelet がファイルの変化に気づいて、作り直したのです。"
+        }
+      ]
+    },
+    "expired": {
+      "title": "期限の切れたクラスタ",
+      "cluster": "nodes",
+      "unreal": "クラスタのノードを使うため",
+      "clock": true,
+      "intro": "1年前に作ったまま、いちども更新していないクラスタです。",
+      "setup": {
+        "pc01": "practice-cluster certs-expired; sleep 30"
+      },
+      "tasks": [
+        {
+          "ask": "`kubectl get nodes` を打って、エラーを読みましょう。",
+          "hint": "そのまま打ちます。失敗してかまいません。",
+          "answer": "kubectl get nodes",
+          "check": {
+            "ran": "^kubectl\\s+\\w+",
+            "fails": true
+          },
+          "done": "「いまの時刻は、期限より後だ」と言っています。つながらないのではなく、証明書を信じてもらえません。"
+        },
+        {
+          "ask": "`cp01` で、証明書ごとの期限を調べましょう。",
+          "hint": "`sudo kubeadm certs` のあとに `check-expiration` と続けます。",
+          "answer": "ssh cp01 sudo kubeadm certs check-expiration",
+          "check": {
+            "ran": "(kubeadm\\s+certs\\s+check-expiration|openssl\\s+x509)"
+          },
+          "done": "`<invalid>` が並んでいます。下の3行、認証局のほうはまだ何年もあります。"
+        },
+        {
+          "ask": "全部の証明書を、まとめて更新しましょう。",
+          "hint": "`check-expiration` のところを `renew all` に変えます。",
+          "answer": "ssh cp01 sudo kubeadm certs renew all",
+          "check": {
+            "state": "openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -checkend 86400 && openssl x509 -in /etc/kubernetes/pki/front-proxy-client.crt -noout -checkend 86400 && ! kubeadm certs check-expiration | grep -q invalid",
+            "on": "cp01"
+          },
+          "done": "終わりに「4つの部品を始め直すこと」と書いてあります。"
+        },
+        {
+          "ask": "4つの静的 Pod を始め直しましょう。`/etc/kubernetes/manifests` の `.yaml` を `/etc/kubernetes/off` に全部動かし、20秒待ってから戻します。",
+          "hint": "`ssh cp01` で入ってから `sudo -i` で root になると、`mv manifests/*.yaml off/` のように `*` が使えます。戻してから `kubectl` が答えるまで、30秒ほど待ちます。",
+          "answer": [
+            "ssh cp01 'sudo mkdir -p /etc/kubernetes/off'",
+            "ssh cp01 \"sudo sh -c 'mv /etc/kubernetes/manifests/*.yaml /etc/kubernetes/off/'\"",
+            "sleep 20",
+            "ssh cp01 \"sudo sh -c 'mv /etc/kubernetes/off/*.yaml /etc/kubernetes/manifests/'\"",
+            "sleep 40"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get pods -n kube-system -l tier=control-plane -o jsonpath='{range .items[*]}{.status.containerStatuses[0].state.running.startedAt}{\"\\n\"}{end}' | grep -c 2027-01-18)\" = 4 ]"
+          },
+          "done": "4つとも新しい証明書で動き出しました。次に切れるのは1年後です。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "せりが始まるまでに、クラスタを起こす",
+    "cluster": "nodes",
+    "unreal": "クラスタのノードを使うため",
+    "clock": true,
+    "intro": "魚市場のクラスタです。昨夜の作業のあと、`kubectl` が何も答えません。Deployment `auction`（`replicas: 3`）も、昨夜頼んだきり動いていないようです。故障は1つとはかぎりません。`cp01` には `ssh cp01` で入れます。",
+    "setup": {
+      "pc01": "practice-cluster certs-expired scheduler.conf",
+      "cp01": "mkdir -p /etc/kubernetes/backup; mv /etc/kubernetes/manifests/kube-scheduler.yaml /etc/kubernetes/backup/; sed -i 's#--kubeconfig=/etc/kubernetes/controller-manager.conf#--kubeconfig=/etc/kubernetes/controller-manger.conf#' /etc/kubernetes/manifests/kube-controller-manager.yaml; sleep 30; KUBECONFIG=/etc/kubernetes/admin.conf kubectl create deployment auction --image=nginx:1.29 --replicas=3 >/dev/null; sed -i 's#path: /etc/kubernetes/pki$#path: /etc/kubernetes/pkl#' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 60"
+    },
+    "tasks": [
+      {
+        "ask": "まず `kubectl get nodes` の返事を読んでください。",
+        "hint": "失敗してかまいません。`refused` か `x509` か `timed out` かで、行き先が変わります。",
+        "answer": "kubectl get nodes",
+        "check": {
+          "ran": "^kubectl\\s+\\w+",
+          "fails": true
+        },
+        "done": "`refused`。`cp01` までは届いていて、6443番で待つ人がいません。"
+      },
+      {
+        "ask": "`cp01` で、倒れた API サーバーが最後に何と言ったかを読んでください。",
+        "hint": "`crictl ps -a` で番号を見つけ、`crictl logs` に渡します。どちらも `sudo` が要ります。",
+        "answer": "ssh cp01 'sudo crictl logs $(sudo crictl ps -a --name kube-apiserver -q | head -1)'",
+        "check": {
+          "ran": "(crictl\\s+logs\\s+\\S|/var/log/(pods|containers)/)"
+        },
+        "done": "`/etc/kubernetes/pki/ca.crt` がない、とあります。ところが、ノードの上にはちゃんとあります。"
+      },
+      {
+        "ask": "ノードにはあるファイルが、コンテナの中からは見えていません。マニフェストの `volumes` を直して、`kubectl` が答えるようにしてください。",
+        "hint": "`k8s-certs` という名前のボリュームが、ノードのどこを見せているかを読みます。`mountPath` とくらべてください。",
+        "answer": [
+          "ssh cp01 sudo grep -n pk /etc/kubernetes/manifests/kube-apiserver.yaml",
+          "ssh cp01 sudo sed -i s/pkl/pki/ /etc/kubernetes/manifests/kube-apiserver.yaml",
+          "sleep 30"
+        ],
+        "check": {
+          "state": "kubectl get nodes"
+        },
+        "done": "`pkl` は、名前を間違えたせいで作られた、空のディレクトリでした。窓口が開いたので、ここからは `kubectl` が使えます。"
+      },
+      {
+        "ask": "`kubectl get deployment,pods` を見ると、`auction` の Pod が1つもできていません。Pod を作る役の部品を調べ、直してください。",
+        "hint": "`kubectl get pods -n kube-system` で倒れている部品を見つけ、`kubectl logs` で読みます。直すのは `cp01` のファイルです。",
+        "answer": [
+          "kubectl get pods -n kube-system",
+          "kubectl logs -n kube-system kube-controller-manager-cp01",
+          "ssh cp01 sudo sed -i s/controller-manger/controller-manager/ /etc/kubernetes/manifests/kube-controller-manager.yaml",
+          "sleep 25"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get pods -l app=auction --no-headers | wc -l)\" -ge 3 ]"
+        },
+        "done": "Pod が3つできました。でも、まだ全部 `Pending` です。"
+      },
+      {
+        "ask": "次は置き場所を決める部品です。`kube-system` の一覧にいません。昨夜の作業で、マニフェストが `/etc/kubernetes` の下のどこかへ動かされたようです。見つけて、正しい場所に戻してください。",
+        "hint": "`sudo ls -R /etc/kubernetes` で探せます。戻す先は、ほかの3つがいる場所です。",
+        "answer": [
+          "ssh cp01 sudo ls -R /etc/kubernetes",
+          "ssh cp01 sudo mv /etc/kubernetes/backup/kube-scheduler.yaml /etc/kubernetes/manifests/"
+        ],
+        "check": {
+          "state": "grep -q \"name: kube-scheduler\" /etc/kubernetes/manifests/kube-scheduler.yaml",
+          "on": "cp01"
+        },
+        "done": "スケジューラーが始まります。`Pending` が消えるか、少し待って見てください。"
+      },
+      {
+        "ask": "まだ `Pending` です。戻したスケジューラーのログを読み、期限を調べて、切れているものを更新してください。",
+        "hint": "`Unauthorized` は、接続情報の中の証明書を断られた印です。`kubeadm certs` の `check-expiration` と `renew` を使います。",
+        "answer": [
+          "sleep 10",
+          "kubectl logs -n kube-system kube-scheduler-cp01",
+          "ssh cp01 sudo kubeadm certs check-expiration",
+          "ssh cp01 sudo kubeadm certs renew scheduler.conf"
+        ],
+        "check": {
+          "state": "! kubeadm certs check-expiration | grep -q invalid",
+          "on": "cp01"
+        },
+        "done": "あとは、スケジューラーに新しい証明書を読ませるだけです。倒れてはやり直しているので、待っていても次の回で読みますが、自分で始め直すほうが早く済みます。"
+      },
+      {
+        "ask": "スケジューラーの静的 Pod を始め直し、`auction` の3つが `Running` になるのを確かめてください。",
+        "hint": "`kube-scheduler.yaml` を `/etc/kubernetes/manifests` の外へ動かし、20秒待って戻します。",
+        "answer": [
+          "ssh cp01 sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /etc/kubernetes/backup/",
+          "sleep 20",
+          "ssh cp01 sudo mv /etc/kubernetes/backup/kube-scheduler.yaml /etc/kubernetes/manifests/",
+          "sleep 30",
+          "kubectl get pods"
+        ],
+        "check": {
+          "ran": "kubectl\\s+get\\s+.*\\b(po|pods?|deploy|deployments?|all)\\b",
+          "state": "[ \"$(kubectl get deployment auction -o jsonpath='{.status.readyReplicas}')\" = 3 ] && kubectl get pods -n kube-system kube-scheduler-cp01 --no-headers | grep -q Running"
+        },
+        "done": "せりに間に合いました。4つの故障が、1つずつ次の故障を隠していたのです。"
+      },
+      {
+        "ask": "最後に、いま動いている4つのマニフェストの控えを `/etc/kubernetes/backup` に取ってください。`/etc/kubernetes/manifests` には、余分なファイルを残しません。",
+        "hint": "動かすのではなく写します。写す先は、kubelet が見ていない場所です。",
+        "answer": "ssh cp01 \"sudo sh -c 'cp /etc/kubernetes/manifests/*.yaml /etc/kubernetes/backup/'\"",
+        "check": {
+          "state": "cd /etc/kubernetes/backup && for f in etcd kube-apiserver kube-controller-manager kube-scheduler; do cmp -s $f.yaml /etc/kubernetes/manifests/$f.yaml || exit 1; done; [ \"$(ls -A /etc/kubernetes/manifests | wc -l)\" = 4 ]",
+          "on": "cp01"
+        },
+        "done": "次に誰かが打ち間違えても、くらべる相手ができました。"
+      }
+    ]
+  }
+}

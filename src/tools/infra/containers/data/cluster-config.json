@@ -1,3 +1,616 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "cluster-config-001",
+      "item": "rbac",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "名前空間 `ops` の ServiceAccount `nightly` の身分で、クラスタの外の機械からバックアップの命令を打たせたい。2時間で使えなくなる鍵を発行するには、どれを実行するか。",
+      "choices": [
+        "`kubectl create serviceaccount nightly -n ops --dry-run=client -o yaml`",
+        "`kubectl create token nightly -n ops --duration=2h`",
+        "`kubectl create secret generic nightly -n ops --from-literal=hours=2`",
+        "`kubectl auth whoami --as=system:serviceaccount:ops:nightly`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`kubectl create token` は、その ServiceAccount だと示す期限つきのトークンを発行して、画面に出します。ServiceAccount のひな形を出しても、好きな値の Secret を作っても、鍵にはなりません。`auth whoami` は、だれに見えているかを答えるだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns ops >/dev/null; kubectl create sa nightly -n ops >/dev/null",
+        "commands": [
+          "kubectl create serviceaccount nightly -n ops --dry-run=client -o yaml > /tmp/t",
+          "kubectl create token nightly -n ops --duration=2h > /tmp/t",
+          "kubectl create secret generic nightly -n ops --from-literal=hours=2 > /tmp/t",
+          "kubectl auth whoami --as=system:serviceaccount:ops:nightly > /tmp/t"
+        ],
+        "test": "cut -d. -f2 /tmp/t | tr '_-' '/+' | base64 -d 2>/dev/null | grep -q system:serviceaccount:ops:nightly"
+      }
+    },
+    {
+      "id": "cluster-config-002",
+      "item": "rbac",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "ノードの `get` と `list` を許す ClusterRole `node-reader` がある。これを、名前空間 `ops` に作った RoleBinding で、利用者 `haru` に渡した。`haru` はほかに何も渡されていない。`haru` が `kubectl get nodes` を打つと、どうなるか。",
+      "choices": [
+        "全部のノードが見える",
+        "`ops` の Pod が動いているノードだけが見える",
+        "断られる",
+        "何も表示されずに終わる"
+      ],
+      "answerIndex": 2,
+      "explanation": "ノードは名前空間に入っていないので、RoleBinding では渡せません。ClusterRole を使っていても、範囲を決めるのは結びつけのほうです。ノードを見せるには ClusterRoleBinding が要ります。一部だけが見えることはなく、`Forbidden` と断られます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create ns ops >/dev/null; kubectl create deployment a --image=nginx:1.29 -n ops >/dev/null; kubectl create clusterrole node-reader --verb=get,list --resource=nodes >/dev/null; kubectl create rolebinding haru --clusterrole=node-reader --user=haru -n ops >/dev/null; sleep 3",
+        "run": "kubectl get nodes --no-headers --as=haru 2>&1 | grep -oE '^(cp01|node0[12])|Forbidden' | tr '\\n' ' '",
+        "values": [
+          "cp01 node01 node02",
+          "node01",
+          "Forbidden",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "cluster-config-003",
+      "item": "rbac",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "次の Role を、名前空間 `ops` の RoleBinding で ServiceAccount `nightly` に渡した。Pod と Job の一覧を見せるつもりだった。実際にはどうなるか。",
+      "blocks": [
+        {
+          "code": "apiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: night-reader\n  namespace: ops\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\", \"jobs\"]\n  verbs: [\"get\", \"list\"]",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "Pod の一覧は見え、Job の一覧は断られる",
+        "Pod の一覧も Job の一覧も見える",
+        "Pod の一覧も Job の一覧も断られる",
+        "Role を `apply` するときにエラーになり、作れない"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pod はグループ `\"\"` にありますが、Job のグループは `batch` です。`apiGroups` が `\"\"` だけなので、`jobs` の行は何にも当たりません。まちがったグループでも Role は作れるので、断られるまで気づきません。直すには、`apiGroups: [\"batch\"]` の規則を分けて足します。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create ns ops >/dev/null; kubectl create sa nightly -n ops >/dev/null\ncat > /home/student/r.yaml <<'Y'\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: night-reader\n  namespace: ops\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\", \"jobs\"]\n  verbs: [\"get\", \"list\"]\nY\nkubectl create rolebinding n --role=night-reader --serviceaccount=ops:nightly -n ops >/dev/null",
+        "lines": [
+          "kubectl apply -f r.yaml > /tmp/made 2>&1"
+        ],
+        "run": "echo $(grep -c created /tmp/made) $(for r in pods jobs; do kubectl auth can-i list $r -n ops --as=system:serviceaccount:ops:nightly 2>/dev/null; done)",
+        "values": [
+          "1 yes no",
+          "1 yes yes",
+          "1 no no",
+          "0 no no"
+        ]
+      }
+    },
+    {
+      "id": "cluster-config-004",
+      "item": "rbac",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`ops` の ConfigMap には `menu` と `price` がある。ServiceAccount `nightly` は、次の規則だけを渡されている。`nightly` の身分で打って、通るものはどれか。",
+      "blocks": [
+        {
+          "code": "- apiGroups: [\"\"]\n  resources: [\"configmaps\"]\n  resourceNames: [\"menu\"]\n  verbs: [\"get\", \"list\", \"update\"]",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`kubectl get configmaps -n ops`",
+        "`kubectl get configmap price -n ops`",
+        "`kubectl delete configmap menu -n ops`",
+        "`kubectl get configmap menu -n ops`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`resourceNames` に書いた `menu` を、`get` で名指しする頼み方だけが通ります。名前なしの一覧は、`list` を書いてあっても全部を見る頼みになるので断られます。`price` は名前が違い、`delete` は動詞がありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns ops >/dev/null; kubectl create sa nightly -n ops >/dev/null; for c in menu price; do kubectl create configmap $c --from-literal=a=1 -n ops >/dev/null; done; kubectl create role m --verb=get,list,update --resource=configmaps --resource-name=menu -n ops >/dev/null; kubectl create rolebinding m --role=m --serviceaccount=ops:nightly -n ops >/dev/null",
+        "commands": [
+          "kubectl get configmaps -n ops --as=system:serviceaccount:ops:nightly > /tmp/o",
+          "kubectl get configmap price -n ops --as=system:serviceaccount:ops:nightly > /tmp/o",
+          "kubectl delete configmap menu -n ops --as=system:serviceaccount:ops:nightly > /tmp/o",
+          "kubectl get configmap menu -n ops --as=system:serviceaccount:ops:nightly > /tmp/o"
+        ],
+        "test": "[ -s /tmp/o ]"
+      }
+    },
+    {
+      "id": "cluster-config-005",
+      "item": "rbac",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`rin` は、名前空間 `shop` の RoleBinding で ClusterRole `admin` を渡されている。ほかの許しはない。`rin` が打って、うまくいくものはどれか。`bank` は別の名前空間である。",
+      "choices": [
+        "`kubectl create clusterrolebinding mio --clusterrole=view --user=mio`",
+        "`kubectl create rolebinding mio --clusterrole=cluster-admin --user=mio -n shop`",
+        "`kubectl create rolebinding mio --clusterrole=view --user=mio -n shop`",
+        "`kubectl create rolebinding mio --clusterrole=view --user=mio -n bank`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`admin` は、その名前空間の中で RoleBinding を作れます。ただし渡せるのは、自分がそこで持っている許しだけです。`view` の中身は `admin` に含まれるので渡せますが、`cluster-admin` は持っていない許しなので断られます。クラスタ全体の結びつけと、`bank` の結びつけは、作る許しそのものがありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns shop >/dev/null; kubectl create ns bank >/dev/null; kubectl create rolebinding rin --clusterrole=admin --user=rin -n shop >/dev/null",
+        "commands": [
+          "kubectl create clusterrolebinding mio --clusterrole=view --user=mio --as=rin",
+          "kubectl create rolebinding mio --clusterrole=cluster-admin --user=mio -n shop --as=rin",
+          "kubectl create rolebinding mio --clusterrole=view --user=mio -n shop --as=rin",
+          "kubectl create rolebinding mio --clusterrole=view --user=mio -n bank --as=rin"
+        ],
+        "test": "kubectl get rolebinding,clusterrolebinding -A -o name | grep -q '/mio$'"
+      }
+    },
+    {
+      "id": "cluster-config-006",
+      "item": "helm",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "リリース `tide` を、名前空間 `port` に入れた。いまの名前空間は `default` のままである。次のうち、`tide` が一覧に出てくるものはどれか。",
+      "choices": [
+        "`helm list`",
+        "`helm search repo tide`",
+        "`helm list -A`",
+        "`helm repo list`"
+      ],
+      "answerIndex": 2,
+      "explanation": "リリースは、入れた名前空間に記録されます。`helm list` だけでは `default` の分しか見ません。`-A` か `-n port` を付けます。`search repo` が探すのは置き場所にあるチャート、`repo list` が見せるのは登録した置き場所です。",
+      "check": {
+        "kind": "choice",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install tide practice/web -n port --create-namespace' >/dev/null",
+        "commands": [
+          "helm list > /tmp/o",
+          "helm search repo tide > /tmp/o",
+          "helm list -A > /tmp/o",
+          "helm repo list > /tmp/o"
+        ],
+        "test": "grep -q ^tide /tmp/o"
+      }
+    },
+    {
+      "id": "cluster-config-007",
+      "item": "helm",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "チャート `practice/web` には `1.0.0`・`1.1.0`・`2.0.0` がある。半年後にクラスタを作り直しても、必ずいまと同じ `1.1.0` を入れたい。どう書いておくか。",
+      "choices": [
+        "`helm install tide practice/web --version 1.1.0`",
+        "`helm install tide practice/web --set version=1.1.0`",
+        "`helm install tide practice/web --set image.tag=1.1.0`",
+        "`helm install tide practice/web-1.1.0`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`--version` はチャートの版を選びます。省くと、その日のいちばん新しい安定版になります。`--set` はチャートに渡す値なので、`version` という値はだれも読まず、`image.tag` はアプリのイメージの版を変えるだけです。チャートの名前に版をつなげても、見つかりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null",
+        "test": "kubectl get deployment tide-web -o jsonpath='{.metadata.labels.helm\\.sh/chart}' | grep -qx web-1.1.0"
+      }
+    },
+    {
+      "id": "cluster-config-008",
+      "item": "helm",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "リリース `tide` は、次のように入れてある。このあと `helm upgrade tide practice/web --set image.tag=2.0` を実行した。`practice/web` の `replicaCount` は、初めの設定では1である。どうなるか。",
+      "blocks": [
+        {
+          "code": "$ helm install tide practice/web \\\n> --set replicaCount=4 --set image.tag=1.0 | grep STATUS\nSTATUS: deployed",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null"
+          }
+        }
+      ],
+      "choices": [
+        "Pod は4つのまま、版が `2.0` になる",
+        "Pod は1つになり、版は `1.0` のまま",
+        "Pod は4つのまま、版も `1.0` のまま",
+        "Pod は1つになり、版が `2.0` になる"
+      ],
+      "answerIndex": 3,
+      "explanation": "`upgrade` で値を1つでも渡すと、前に渡した値は捨てられます。人の渡した値は `image.tag` だけになり、`replicaCount` は初めの設定の1に戻ります。4つのまま版だけを上げるには、`--reuse-values` を付けるか、`replicaCount=4` もいっしょに渡します。",
+      "check": {
+        "kind": "out",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install tide practice/web --set replicaCount=4 --set image.tag=1.0' >/dev/null; sleep 4",
+        "lines": [
+          "helm upgrade tide practice/web --set image.tag=2.0 > /dev/null"
+        ],
+        "run": "kubectl get deployment tide-web -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}' | sed 's/registry.*://'",
+        "values": [
+          "4 2.0",
+          "1 1.0",
+          "4 1.0",
+          "1 2.0"
+        ]
+      }
+    },
+    {
+      "id": "cluster-config-009",
+      "item": "helm",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "リリース `tide` の最初の `helm install` が、値のまちがいで失敗した。値を直して同じ命令を打つと、`cannot reuse a name that is still in use` と断られる。リリースの名前は変えずに、直した値で動かしたい。どれを実行するか。`fixed.yaml` が直した値である。",
+      "choices": [
+        "`helm rollback tide 1`",
+        "`helm upgrade --install tide practice/web -f fixed.yaml`",
+        "`helm template tide practice/web -f fixed.yaml`",
+        "`helm repo update`"
+      ],
+      "answerIndex": 1,
+      "explanation": "失敗しても、リリース `tide` の記録は残っています。`upgrade --install` は、名前があれば更新、無ければ新しく入れるので、そのまま続けられます。1番は失敗したときの中身なので、`rollback` しても直りません。`template` は表示するだけ、`repo update` はチャートの一覧を新しくするだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; printf 'image:\\n  tag: \"2.0\"\\n' > /home/student/fixed.yaml; chown student: /home/student/fixed.yaml; su student -c 'helm install tide practice/web --set image.tag=9.9 --wait --timeout 5s' >/dev/null 2>&1",
+        "test": "[ \"$(kubectl get deployment tide-web -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:2.0 ]"
+      }
+    },
+    {
+      "id": "cluster-config-010",
+      "item": "helm",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`helm upgrade tide practice/web --reuse-values --set image.tag=9.9` は `STATUS: deployed` と答えたが、`9.9` は無い版で、新しい Pod は動かず、朝まで気づかなかった。次からは、5分待っても整わなければ、人が何もしなくても前の状態に戻るようにしたい。足すものはどれか。",
+      "choices": [
+        "`--wait --timeout 5m`",
+        "`--dry-run=server`",
+        "`--rollback-on-failure --timeout 5m`",
+        "`--reset-values --timeout 5m`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`--rollback-on-failure` は、準備ができるまで見届け、時間切れなら前に成功した番号へ戻します。`--wait` だけでは `failed` の印が付くだけで、動かない版が残ります。`--dry-run=server` は、受け付けられるかを確かめるだけで何も入れません。`--reset-values` は、前に渡した値を捨てる指定です。",
+      "check": {
+        "kind": "choice",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install tide practice/web --set replicaCount=4 --set image.tag=1.0' >/dev/null; sleep 4",
+        "commands": [
+          "helm upgrade tide practice/web --reuse-values --set image.tag=9.9 --wait --timeout 5m >/dev/null 2>&1; true",
+          "helm upgrade tide practice/web --reuse-values --set image.tag=9.9 --dry-run=server >/dev/null 2>&1; true",
+          "helm upgrade tide practice/web --reuse-values --set image.tag=9.9 --rollback-on-failure --timeout 5m >/dev/null 2>&1; true",
+          "helm upgrade tide practice/web --reuse-values --set image.tag=9.9 --reset-values --timeout 5m >/dev/null 2>&1; true"
+        ],
+        "test": "helm history tide -n default --kubeconfig /home/student/.kube/config | tail -1 | grep -q 'Rollback to 1'"
+      }
+    },
+    {
+      "id": "cluster-config-011",
+      "item": "kustomize",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`configMapGenerator` で作った `cafe-config` を、Deployment が `envFrom` で読んでいる。値を1つ変えて `kubectl apply -k` した。`generatorOptions` は書いていない。結果として正しいものはどれか。",
+      "choices": [
+        "ConfigMap の中身が書きかわり、Pod は前のまま動く",
+        "新しい名前の ConfigMap ができ、Pod も作り直される",
+        "新しい名前の ConfigMap ができるが、Pod は前のまま動く",
+        "ConfigMap の中身が書きかわり、Pod も作り直される"
+      ],
+      "answerIndex": 1,
+      "explanation": "生成器の作る名前には、中身から決まる文字が付きます。値が変わると別の名前のものができ、Deployment が指す名前も書きかわります。ひな形が変わったことになるので、Pod が作り直されます。前の ConfigMap は、消されずに残ります。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir /home/student/cafe; cd /home/student/cafe\ncat > d.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: cafe\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: cafe\n  template:\n    metadata:\n      labels:\n        app: cafe\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: cafe-config\n        ports:\n        - containerPort: 8080\nY\ncat > kustomization.yaml <<'Y'\nresources:\n- d.yaml\nconfigMapGenerator:\n- name: cafe-config\n  literals:\n  - MENU=tea\nY\nkubectl apply -k . >/dev/null; sleep 4; kubectl get pods -o name > /tmp/p; sed -i s/tea/soup/ kustomization.yaml; chown -R student: /home/student/cafe",
+        "lines": [
+          "kubectl apply -k cafe > /dev/null",
+          "sleep 40"
+        ],
+        "run": "echo $(kubectl get cm -o name | grep -c cafe) $(kubectl get pods -o name | cmp -s - /tmp/p && echo same || echo new)",
+        "values": [
+          "1 same",
+          "2 new",
+          "2 same",
+          "1 new"
+        ]
+      }
+    },
+    {
+      "id": "cluster-config-012",
+      "item": "kustomize",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Deployment の中の2つめのコンテナのイメージを、番地で指すパッチ（JSON patch）で変えたい。`path` に書くものはどれか。",
+      "choices": [
+        "`/spec/template/spec/containers/2/image`",
+        "`/spec/containers/1/image`",
+        "`/spec/template/spec/containers/1/image`",
+        "`/template/containers/1/image`"
+      ],
+      "answerIndex": 2,
+      "explanation": "一覧の番号は0から数えるので、2つめは1です。コンテナは Deployment の `spec` のすぐ下ではなく、Pod のひな形 `template` の `spec` の中にあります。番地は、いちばん上の `spec` から省かずに書きます。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir /home/student/z; cd /home/student/z\ncat > d.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: a\nspec:\n  selector:\n    matchLabels:\n      app: a\n  template:\n    metadata:\n      labels:\n        app: a\n    spec:\n      containers:\n      - name: one\n        image: nginx:1.29\n      - name: two\n        image: redis:8\nY\nchown -R student: /home/student/z",
+        "commands": [
+          "printf 'resources:\\n- d.yaml\\npatches:\\n- target:\\n    kind: Deployment\\n  patch: |-\\n    - op: replace\\n      path: %s\\n      value: busybox:1.37\\n' /spec/template/spec/containers/2/image > z/kustomization.yaml",
+          "printf 'resources:\\n- d.yaml\\npatches:\\n- target:\\n    kind: Deployment\\n  patch: |-\\n    - op: replace\\n      path: %s\\n      value: busybox:1.37\\n' /spec/containers/1/image > z/kustomization.yaml",
+          "printf 'resources:\\n- d.yaml\\npatches:\\n- target:\\n    kind: Deployment\\n  patch: |-\\n    - op: replace\\n      path: %s\\n      value: busybox:1.37\\n' /spec/template/spec/containers/1/image > z/kustomization.yaml",
+          "printf 'resources:\\n- d.yaml\\npatches:\\n- target:\\n    kind: Deployment\\n  patch: |-\\n    - op: replace\\n      path: %s\\n      value: busybox:1.37\\n' /template/containers/1/image > z/kustomization.yaml"
+        ],
+        "test": "kubectl kustomize /home/student/z | tr -d '\\n' | grep -q 'nginx:1.29        name: one      - image: busybox:1.37        name: two'"
+      }
+    },
+    {
+      "id": "cluster-config-013",
+      "item": "kustomize",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "base に Deployment `guide` がある（コンテナの名前は `hello`）。overlay で次のパッチを当てようとすると、`no matches for Id Deployment.v1.apps/hello` というエラーで組み立てられない。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: hello\nspec:\n  template:\n    spec:\n      containers:\n      - name: hello\n        resources:\n          limits:\n            memory: 64Mi",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`metadata.name` を `guide` にする",
+        "コンテナの `name` を `guide` にする",
+        "`kind` を `Pod` にする",
+        "コンテナに `image` の行を足す"
+      ],
+      "answerIndex": 0,
+      "explanation": "パッチの相手は、`kind` と `metadata.name` で探されます。エラーは「`hello` という Deployment が見つからない」という意味で、コンテナの名前を書く所と取り違えています。コンテナの `name` は `hello` で合っています。変えない欄は書かなくてよいので、`image` は要りません。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir -p /home/student/zoo/base /home/student/zoo/live; cd /home/student/zoo\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: guide\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: guide\n  template:\n    metadata:\n      labels:\n        app: guide\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: guide-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\nconfigMapGenerator:\n- name: guide-config\n  literals:\n  - LANG_=ja\n  - AREA=north\nY\ncat > live/kustomization.yaml <<'Y'\nresources:\n- ../base\npatches:\n- path: p.yaml\nY\ncat > live/p.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: hello\nspec:\n  template:\n    spec:\n      containers:\n      - name: hello\n        resources:\n          limits:\n            memory: 64Mi\nY\nchown -R student: /home/student/zoo",
+        "commands": [
+          "sed -i 's/^  name: hello/  name: guide/' zoo/live/p.yaml",
+          "sed -i 's/- name: hello/- name: guide/' zoo/live/p.yaml",
+          "sed -i 's/kind: Deployment/kind: Pod/' zoo/live/p.yaml",
+          "sed -i 's/      - name: hello/      - name: hello\\n        image: nginx:1.29/' zoo/live/p.yaml"
+        ],
+        "test": "[ \"$(kubectl kustomize /home/student/zoo/live | grep -cE 'memory: 64Mi|image: registry')\" = 2 ]"
+      }
+    },
+    {
+      "id": "cluster-config-014",
+      "item": "kustomize",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "base の生成器は `AREA=north` と `RAIN=no` で `guide-config` を作る。次の overlay を組み立てると、`guide-config` の中身はどうなるか。",
+      "blocks": [
+        {
+          "code": "resources:\n- ../base\nconfigMapGenerator:\n- name: guide-config\n  behavior: replace\n  literals:\n  - RAIN=yes",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`AREA=north` と `RAIN=yes`",
+        "`AREA=north` と `RAIN=no`",
+        "エラーになり、組み立てられない",
+        "`RAIN=yes` だけ"
+      ],
+      "answerIndex": 3,
+      "explanation": "`replace` は、base の同じ名前のものを丸ごと置きかえます。overlay に書かなかった `AREA` は残りません。`AREA` を残して `RAIN` だけを変えたいなら `merge` です。エラーになるのは、`behavior` を書かなかったときです。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir -p /home/student/zoo/base /home/student/zoo/live; cd /home/student/zoo\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: guide\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: guide\n  template:\n    metadata:\n      labels:\n        app: guide\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: guide-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\nconfigMapGenerator:\n- name: guide-config\n  literals:\n  - AREA=north\n  - RAIN=no\nY\ncat > live/kustomization.yaml <<'Y'\nresources:\n- ../base\nconfigMapGenerator:\n- name: guide-config\n  behavior: replace\n  literals:\n  - RAIN=yes\nY\nchown -R student: /home/student/zoo",
+        "run": "kubectl kustomize zoo/live 2>&1 | grep -oE 'AREA: .*|RAIN: .*|error' | tr -d '\"' | tr '\\n' ' '",
+        "values": [
+          "AREA: north RAIN: yes",
+          "AREA: north RAIN: no",
+          "error",
+          "RAIN: yes"
+        ]
+      }
+    },
+    {
+      "id": "cluster-config-015",
+      "item": "kustomize",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "動いている一式の overlay に、次の `labels` を足して `kubectl apply -k` した。Service は `configured`、Deployment は `field is immutable` で断られ、サイトが見えなくなった。Pod は動いている。このまま、`team: blue` を Pod にも付けたうえで、いちばん早くつながるようにするには、どうするか。",
+      "blocks": [
+        {
+          "code": "labels:\n- pairs:\n    team: blue\n  includeSelectors: true",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`includeSelectors` を `includeTemplates` に変えて、もう一度 `apply -k` する",
+        "`labels` をこのままにして、`kubectl rollout restart` で Pod を作り直す",
+        "`labels` を `commonLabels` に書きかえて、もう一度 `apply -k` する",
+        "`labels` をこのままにして、Service だけを `kubectl delete` する"
+      ],
+      "answerIndex": 0,
+      "explanation": "Service の `selector` に `team: blue` が入り、そのラベルの Pod が1つも無いので、つながりません。`includeTemplates` なら `selector` は元に戻り、Pod のひな形には付きます。作り直しても、ひな形は断られる前のままなのでラベルは付きません。`commonLabels` は `selector` にも付ける古い書き方で、同じことになります。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir /home/student/web; cd /home/student/web\ncat > d.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: web-config\n        ports:\n        - containerPort: 8080\nY\ncat > s.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: web\nspec:\n  selector:\n    app: web\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > kustomization.yaml <<'Y'\nresources:\n- d.yaml\n- s.yaml\nconfigMapGenerator:\n- name: web-config\n  literals:\n  - A=b\nY\nkubectl apply -k . >/dev/null; sleep 4\ncat >> kustomization.yaml <<'Y'\nlabels:\n- pairs:\n    team: blue\n  includeSelectors: true\nY\nkubectl apply -k . >/dev/null 2>&1; chown -R student: /home/student/web",
+        "commands": [
+          "sed -i 's/includeSelectors/includeTemplates/' web/kustomization.yaml; kubectl apply -k web; sleep 6",
+          "kubectl rollout restart deployment/web; sleep 6",
+          "sed -i -e '/^labels:/,$d' web/kustomization.yaml; printf 'commonLabels:\\n  team: blue\\n' >> web/kustomization.yaml; kubectl apply -k web; sleep 6",
+          "kubectl delete service web; sleep 2"
+        ],
+        "test": "kubectl run t --image=busybox:1.37 -- sh -c 'wget -q -T 3 -O- http://web; sleep 60' >/dev/null; sleep 8; kubectl logs t | grep -q web- && kubectl get pods -l team=blue -o name | grep -q web"
+      }
+    },
+    {
+      "id": "cluster-config-016",
+      "item": "operators",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`kind: Website` の CRD は入っているが、`website-operator` はまだ入れていない。このクラスタで `Website` を1つ `apply` した。どうなるか。",
+      "choices": [
+        "`no matches for kind` というエラーになる",
+        "`Website` は作られ、Deployment もできる",
+        "`Website` は作られるが、Deployment はできない",
+        "`Website` は作られず、Deployment だけができる"
+      ],
+      "answerIndex": 2,
+      "explanation": "CRD があれば、その種類の物を受け付けて保存できます。中身を読んで Deployment を作るのはオペレーターなので、いなければ何も起きません。`no matches for kind` は、CRD のほうが入っていないときのエラーです。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/website-operator.yaml >/dev/null; kubectl delete ns website-system >/dev/null 2>&1; kubectl delete clusterrolebinding website-operator >/dev/null 2>&1; sleep 3\ncat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\n",
+        "lines": [
+          "kubectl apply -f fish.yaml > /dev/null 2>&1",
+          "sleep 10"
+        ],
+        "run": "echo $(kubectl get websites -o name 2>/dev/null | wc -l) $(kubectl get deployments -o name 2>/dev/null | wc -l)",
+        "values": [
+          "0 0",
+          "1 1",
+          "1 0",
+          "0 1"
+        ]
+      }
+    },
+    {
+      "id": "cluster-config-017",
+      "item": "operators",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "次は、ある CRD の一部である。この種類の物を書くとき、`apiVersion` に書くものはどれか。",
+      "blocks": [
+        {
+          "code": "metadata:\n  name: boats.tide.example.com\nspec:\n  group: tide.example.com\n  names:\n    plural: boats\n    kind: Boat\n  versions:\n  - name: v1beta1\n    served: true\n    storage: true",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`apiextensions.k8s.io/v1`",
+        "`tide.example.com/v1beta1`",
+        "`boats.tide.example.com/v1beta1`",
+        "`Boat/v1beta1`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`apiVersion` は、CRD の `group` と、`versions` の `name` を `/` でつないだものです。`apiextensions.k8s.io/v1` は CRD そのものを書くときの値、`boats.tide.example.com` は CRD の名前です。`Boat` は `kind` の行に書きます。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat <<'Y' | kubectl apply -f - >/dev/null\napiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: boats.tide.example.com\nspec:\n  group: tide.example.com\n  scope: Namespaced\n  names:\n    plural: boats\n    singular: boat\n    kind: Boat\n    shortNames: [\"bo\"]\n  versions:\n  - name: v1beta1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n        properties:\n          spec:\n            type: object\n            required: [\"seller\"]\n            properties:\n              seller:\n                type: string\n                description: The name of the person who sells.\n              tables:\n                type: integer\n                description: How many tables to lend.\n                minimum: 1\n                maximum: 6\n                default: 2\nY",
+        "commands": [
+          "printf 'apiVersion: apiextensions.k8s.io/v1\\nkind: Boat\\nmetadata:\\n  name: a\\nspec:\\n  seller: b\\n' | kubectl apply -f -",
+          "printf 'apiVersion: tide.example.com/v1beta1\\nkind: Boat\\nmetadata:\\n  name: a\\nspec:\\n  seller: b\\n' | kubectl apply -f -",
+          "printf 'apiVersion: boats.tide.example.com/v1beta1\\nkind: Boat\\nmetadata:\\n  name: a\\nspec:\\n  seller: b\\n' | kubectl apply -f -",
+          "printf 'apiVersion: Boat/v1beta1\\nkind: Boat\\nmetadata:\\n  name: a\\nspec:\\n  seller: b\\n' | kubectl apply -f -"
+        ],
+        "test": "kubectl get boat a"
+      }
+    },
+    {
+      "id": "cluster-config-018",
+      "item": "operators",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "オペレーターが、`Website` の `fish`（`replicas: 2`）から Deployment `fish` を作った。オペレーターは動いている。Pod を4つにして、そのまま保つものはどれか。",
+      "choices": [
+        "`kubectl scale deployment fish --replicas=4`",
+        "`kubectl set env deployment/fish REPLICAS=4`",
+        "`kubectl scale deployment website-operator -n website-system --replicas=4`",
+        "`kubectl patch website fish --type=merge -p '{\"spec\":{\"replicas\":4}}'`"
+      ],
+      "answerIndex": 3,
+      "explanation": "オペレーターは、`Website` に書かれた姿に Deployment を合わせつづけます。Deployment を直接増やしても、すぐに2つへ戻されます。環境変数を足しても、数は変わりません。オペレーターの Pod を増やすのは、サイトの数とは関係がありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\nkubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl apply -f /home/student/fish.yaml >/dev/null; sleep 5",
+        "test": "sleep 15; [ \"$(kubectl get deployment fish -o jsonpath='{.spec.replicas}')\" = 4 ]"
+      }
+    },
+    {
+      "id": "cluster-config-019",
+      "item": "operators",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "新しい `Website` を作っても、何も起きない。前からあるサイトは動いている。オペレーターの Pod は `Running` で、ログには次のように出ていた。直し方として合うものはどれか。",
+      "blocks": [
+        {
+          "code": "failed to list websites: websites.web.example.com is forbidden:\nUser \"system:serviceaccount:website-system:website-operator\"\ncannot list resource \"websites\" in API group \"web.example.com\"\nat the cluster scope",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "CRD `websites.web.example.com` を入れ直す",
+        "オペレーターの ServiceAccount に、`websites` を見る許しを結びつける",
+        "`Website` の `spec` に、Deployment の YAML を書き足す",
+        "オペレーターの Deployment を `rollout restart` する"
+      ],
+      "answerIndex": 1,
+      "explanation": "ログの `User` はオペレーターの身分で、`websites` の一覧を見ることを断られています。ClusterRole を ClusterRoleBinding で渡せば、仕事が進みます。CRD が無ければ、`Website` を作ること自体ができません。同じ身分のまま動かし直しても、また断られます。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\nkubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl apply -f /home/student/fish.yaml >/dev/null; sleep 5; kubectl delete clusterrolebinding website-operator >/dev/null; awk '/^---/{exit} {print}' /opt/practice/website-operator.yaml > /home/student/crd.yaml; chown student: /home/student/crd.yaml; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: meat\nspec:\n  version: \"1.0\"\nY\n",
+        "commands": [
+          "kubectl apply -f crd.yaml",
+          "kubectl create clusterrolebinding w --clusterrole=website-operator --serviceaccount=website-system:website-operator",
+          "kubectl patch website meat --type=merge -p '{\"spec\":{\"template\":{}}}'",
+          "kubectl rollout restart deployment/website-operator -n website-system"
+        ],
+        "test": "sleep 30; kubectl get deployment meat"
+      }
+    },
+    {
+      "id": "cluster-config-020",
+      "item": "operators",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`Website` は、`north` に3つ、`south` に2つある。`website-operator` は動いていて、それぞれの Deployment を作っている。オペレーターを新しくするつもりで、`kubectl delete crd websites.web.example.com` を実行し、すぐに同じ CRD を入れ直した。結果として正しいものはどれか。",
+      "choices": [
+        "`Website` は5つとも消え、その Deployment もなくなる",
+        "`Website` は5つとも残り、何も変わらない",
+        "`Website` は5つとも消えるが、Deployment は残って動きつづける",
+        "いまの名前空間の `Website` だけが消え、`north` と `south` には影響しない"
+      ],
+      "answerIndex": 0,
+      "explanation": "CRD を消すと、その種類の物が、全部の名前空間から消えます。Deployment の持ち主は `Website` なので、持ち主が消えると、いっしょに片づけられます。入れ直した CRD には、前の物は戻りません。新しくするときは、消さずに `kubectl apply` で上書きします。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; for n in north south; do kubectl create ns $n >/dev/null; done\nfor x in north/a north/b north/c south/d south/e; do printf 'apiVersion: web.example.com/v1\\nkind: Website\\nmetadata:\\n  name: %s\\n  namespace: %s\\nspec:\\n  version: \"1.0\"\\n' ${x#*/} ${x%/*} | kubectl apply -f - >/dev/null; done; sleep 6; awk '/^---/{exit} {print}' /opt/practice/website-operator.yaml > /home/student/crd.yaml; chown student: /home/student/crd.yaml",
+        "lines": [
+          "kubectl delete crd websites.web.example.com > /dev/null",
+          "kubectl apply -f crd.yaml > /dev/null",
+          "sleep 15"
+        ],
+        "run": "echo $(kubectl get websites -A -o name | wc -l) $(kubectl get deployments -A -o name | grep -cE '/[a-e]$')",
+        "values": [
+          "0 0",
+          "5 5",
+          "0 5",
+          "5 5 "
+        ]
+      }
+    }
+  ]
 }

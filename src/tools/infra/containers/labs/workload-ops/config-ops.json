@@ -1,0 +1,174 @@
+{
+  "demos": {
+    "override": {
+      "title": "箱より強い1行",
+      "cluster": true,
+      "intro": "箱 `house` の `HOT` は26です。`vent` の Pod は、もう作り直してあります。",
+      "setup": "cat > /tmp/h.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: house\ndata:\n  HOT: \"26\"\n  COLD: \"12\"\nY\nkubectl apply -f /tmp/h.yaml >/dev/null\ncat > /tmp/v.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: vent\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: vent\n  template:\n    metadata:\n      labels:\n        app: vent\n    spec:\n      containers:\n      - name: vent\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: house\n        env:\n        - name: HOT\n          value: \"30\"\nY\nkubectl apply -f /tmp/v.yaml >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "Pod の中の `HOT` を確かめましょう。",
+          "hint": "`kubectl exec deploy/vent -- printenv HOT` です。",
+          "answer": "kubectl exec deploy/vent -- printenv HOT",
+          "check": {
+            "ran": "kubectl\\s+exec\\s+.*(printenv|env)\\b"
+          },
+          "done": "箱の26ではなく、30です。"
+        },
+        {
+          "ask": "Deployment が持っている環境変数の一覧を見て、30の出どころを見つけましょう。",
+          "hint": "`kubectl set env deployment/vent --list`、または `kubectl get deployment vent -o yaml` です。",
+          "answer": "kubectl set env deployment/vent --list",
+          "check": {
+            "ran": "kubectl\\s+(set\\s+env\\s+.*--list|get\\s+.*vent.*-o\\s*=?\\s*(yaml|json)|describe\\s+(deploy|pod|po\\b)|edit\\s)"
+          },
+          "done": "`HOT=30` と、直接書いてありました。箱から来る分は、この一覧には出ません。"
+        },
+        {
+          "ask": "`env` の `HOT` を外して、箱の値が使われるようにしましょう。",
+          "hint": "`kubectl set env deployment/vent HOT-` のように、名前の最後に `-` を付けると外れます。`kubectl edit` でもできます。",
+          "answer": "kubectl set env deployment/vent HOT-",
+          "check": {
+            "state": "[ -z \"$(kubectl get deployment vent -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==\"HOT\")].name}')\" ] && [ \"$(kubectl get deployment vent -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}')\" = house ]"
+          },
+          "done": "新しい Pod に入れ替わります。少し待って `printenv HOT` を打つと、26が出ます。"
+        }
+      ]
+    },
+    "version": {
+      "title": "設定にも版を付ける",
+      "cluster": true,
+      "intro": "`vent` は、箱 `house-v1` を環境変数で受け取っています。ホームに、箱の `house-v1.yaml` と、Deployment の `vent.yaml` があります。",
+      "setup": "cat > /home/student/house-v1.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: house-v1\nimmutable: true\ndata:\n  HOT: \"28\"\n  COLD: \"12\"\nY\nchown student: /home/student/house-v1.yaml\ncat > /home/student/vent.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: vent\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: vent\n  template:\n    metadata:\n      labels:\n        app: vent\n    spec:\n      containers:\n      - name: vent\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: house-v1\nY\nchown student: /home/student/vent.yaml\nkubectl apply -f /home/student/house-v1.yaml >/dev/null; kubectl apply -f /home/student/vent.yaml >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "箱 `house-v1` の `HOT` を、26に直してみましょう。断られるはずです。",
+          "hint": "`kubectl patch configmap house-v1 -p '{\"data\":{\"HOT\":\"26\"}}'` です。",
+          "answer": "kubectl patch configmap house-v1 -p '{\"data\":{\"HOT\":\"26\"}}'",
+          "check": {
+            "ran": "kubectl\\s+(patch|edit|apply|replace)\\s+.*",
+            "fails": true
+          },
+          "done": "`immutable` なので断られました。"
+        },
+        {
+          "ask": "`house-v1.yaml` を写して、名前が `house-v2`、`HOT` が26の箱を作りましょう。`immutable: true` は残します。",
+          "hint": "`cp house-v1.yaml house-v2.yaml` で写し、`vi` で2か所を直して `apply` します。",
+          "answer": [
+            "sed -e 's/house-v1/house-v2/' -e 's/28/26/' house-v1.yaml > house-v2.yaml",
+            "kubectl apply -f house-v2.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get configmap house-v2 -o jsonpath='{.data.HOT} {.immutable}')\" = \"26 true\" ]"
+          },
+          "done": "まだだれも使っていません。`vent` は28のまま動いています。"
+        },
+        {
+          "ask": "`vent.yaml` が指す箱の名前を `house-v2` に替えて、`apply` しましょう。",
+          "hint": "`configMapRef` の下の `name` です。",
+          "answer": [
+            "sed -i 's/house-v1/house-v2/' vent.yaml",
+            "kubectl apply -f vent.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get deployment vent -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}')\" = house-v2 ]"
+          },
+          "done": "いつもの入れ替えが始まりました。戻したくなったら、`kubectl rollout undo` で `house-v1` を指す形に戻ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "いちごの温室の、ばらばらな設定をそろえる",
+    "cluster": true,
+    "intro": "温室のアプリが5つあります。天窓の `vent`、水やりの `water`、掲示板の `board`、カメラの `camera`、送風機の `fan`。どれも設定の渡し方に困りごとがあります。`vent` 以外のマニフェストは、ホームにあります。",
+    "setup": "cat > /tmp/h.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: house\ndata:\n  HOT: \"28\"\n  COLD: \"12\"\nY\nkubectl apply -f /tmp/h.yaml >/dev/null\ncat > /tmp/v.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: vent\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: vent\n  template:\n    metadata:\n      labels:\n        app: vent\n    spec:\n      containers:\n      - name: vent\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: house\n        env:\n        - name: COLD\n          value: \"5\"\nY\nkubectl create -f /tmp/v.yaml >/dev/null\nkubectl create configmap water-plan --from-literal=plan.txt=06:00 --from-literal=memo.txt=ok >/dev/null; kubectl create configmap notice --from-literal=notice.html=closed >/dev/null\ncat > /home/student/water.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: water\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: water\n  template:\n    metadata:\n      labels:\n        app: water\n    spec:\n      containers:\n      - name: water\n        image: registry.example.com/hello:1.0\n        volumeMounts:\n        - name: plan\n          mountPath: /etc/water\n      volumes:\n      - name: plan\n        configMap:\n          name: water-plan\n          items:\n          - key: plan\n            path: plan.txt\nY\nchown student: /home/student/water.yaml\ncat > /home/student/board.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: board\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: board\n  template:\n    metadata:\n      labels:\n        app: board\n    spec:\n      containers:\n      - name: board\n        image: nginx:1.29\n        volumeMounts:\n        - name: notice\n          mountPath: /usr/share/nginx/html\n      volumes:\n      - name: notice\n        configMap:\n          name: notice\nY\nchown student: /home/student/board.yaml\ncat > /home/student/camera.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: camera\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: camera\n  template:\n    metadata:\n      labels:\n        app: camera\n    spec:\n      containers:\n      - name: camera\n        image: registry.example.com/hello:1.0\n        env:\n        - name: PIN\n          valueFrom:\n            secretKeyRef:\n              name: camera-key\n              key: pin\nY\nchown student: /home/student/camera.yaml\ncat > /home/student/fan-v1.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: fan-v1\nimmutable: true\ndata:\n  SPEED: \"2\"\nY\nchown student: /home/student/fan-v1.yaml\ncat > /home/student/fan.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: fan\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: fan\n  template:\n    metadata:\n      labels:\n        app: fan\n    spec:\n      containers:\n      - name: fan\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: fan-v1\nY\nchown student: /home/student/fan.yaml\nfor f in water board camera fan-v1 fan; do kubectl apply -f /home/student/$f.yaml >/dev/null; done; sleep 10",
+    "tasks": [
+      {
+        "ask": "`vent` は、箱 `house` を環境変数で受け取っています。`house` の `HOT` を26に直し、`vent` の全部の Pod に届いたところまで見届けてください。",
+        "hint": "箱を直しただけでは届きません。作り直して、終わるまで待ちます。",
+        "answer": [
+          "kubectl patch configmap house -p '{\"data\":{\"HOT\":\"26\"}}'",
+          "kubectl rollout restart deployment/vent",
+          "kubectl rollout status deployment/vent"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get configmap house -o jsonpath='{.data.HOT}')\" = 26 ] && kubectl rollout status deployment/vent --timeout=1s && [ \"$(kubectl exec deployment/vent -- printenv HOT)\" = 26 ]"
+        },
+        "done": "2つとも、26度で天窓を開けるようになりました。"
+      },
+      {
+        "ask": "ところが `vent` の `COLD` は、箱では12なのに、Pod の中では5です。箱の値が使われるように直してください。",
+        "hint": "`kubectl get deployment vent -o yaml` で、`COLD` がほかにも書かれていないか探します。",
+        "answer": [
+          "kubectl exec deployment/vent -- printenv COLD",
+          "kubectl set env deployment/vent COLD-"
+        ],
+        "check": {
+          "state": "[ -z \"$(kubectl get deployment vent -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==\"COLD\")].name}')\" ] && [ \"$(kubectl get deployment vent -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}')\" = house ] && [ \"$(kubectl get configmap house -o jsonpath='{.data.COLD}')\" = 12 ]"
+        },
+        "done": "直接書いた値が、箱の値を隠していました。"
+      },
+      {
+        "ask": "`water` は `ContainerCreating` のまま始まりません。わけを読んで `water.yaml` を直し、箱の `plan.txt` が、Pod の `/etc/water/plan.txt` に見えるようにしてください。箱 `water-plan` は、ほかのアプリも使うので変えません。",
+        "hint": "`kubectl describe pod -l app=water` の `Events` と、`kubectl describe configmap water-plan` を見くらべます。",
+        "answer": [
+          "kubectl describe pod -l app=water",
+          "sed -i 's/key: plan$/key: plan.txt/' water.yaml",
+          "kubectl apply -f water.yaml"
+        ],
+        "check": {
+          "state": "kubectl get deployment water -o jsonpath='{.spec.template.spec.volumes[0].configMap.items[0].key} {.spec.template.spec.volumes[0].configMap.items[0].path}' | grep -Eqx \"( |plan.txt plan.txt)\" && [ \"$(kubectl get deployment water -o jsonpath='{.spec.template.spec.containers[0].volumeMounts[0].mountPath}')\" = /etc/water ] && [ \"$(kubectl get configmap water-plan -o jsonpath='{.data.plan\\.txt}{.data.plan}')\" = 06:00 ]"
+        },
+        "done": "`items` の `key` には、箱の中の名前をそのまま書きます。拡張子も名前のうちです。"
+      },
+      {
+        "ask": "`board` では、お知らせ `notice.html` を足したら、もとの `index.html` が見えなくなりました。`board.yaml` を直して、`notice.html` の1つだけを差し込む形にしてください。場所は `/usr/share/nginx/html/notice.html` です。",
+        "hint": "`mountPath` をファイル名まで書き、`subPath` を足します。",
+        "answer": [
+          "sed -i 's#^\\( *\\)mountPath: .*#\\1mountPath: /usr/share/nginx/html/notice.html\\n\\1subPath: notice.html#' board.yaml",
+          "kubectl apply -f board.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment board -o jsonpath='{.spec.template.spec.containers[0].volumeMounts[0].mountPath} {.spec.template.spec.containers[0].volumeMounts[0].subPath}')\" = \"/usr/share/nginx/html/notice.html notice.html\" ]"
+        },
+        "done": "`index.html` の隣に、お知らせが並びました。この渡し方では、箱を直しても届かないことだけ覚えておきます。"
+      },
+      {
+        "ask": "`camera` は、合言葉の Secret `camera-key` を待って止まっています。合言葉はまだ決まっておらず、なくても映像は出せます。Secret を作らずに始まるようにしてください。",
+        "hint": "`secretKeyRef` に1行足します。",
+        "answer": [
+          "sed -i 's/^\\( *\\)key: pin/&\\n\\1optional: true/' camera.yaml",
+          "kubectl apply -f camera.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment camera -o jsonpath='{.spec.template.spec.containers[0].env[0].valueFrom.secretKeyRef.optional}')\" = true ] && ! kubectl get secret camera-key"
+        },
+        "done": "`PIN` のないまま始まりました。合言葉が決まったら、Secret を作って Pod を作り直します。"
+      },
+      {
+        "ask": "`fan` の送風を強めます。`fan` が受け取る箱 `fan-v1` は `immutable` です。`SPEED` が3の箱 `fan-v2` を、やはり `immutable` で作り、`fan` がそちらを受け取るようにしてください。",
+        "hint": "`fan-v1.yaml` を写して新しい箱を作り、`fan.yaml` の指す名前を替えます。",
+        "answer": [
+          "sed -e 's/fan-v1/fan-v2/' -e 's/\"2\"/\"3\"/' fan-v1.yaml > fan-v2.yaml",
+          "kubectl apply -f fan-v2.yaml",
+          "sed -i 's/fan-v1/fan-v2/' fan.yaml",
+          "kubectl apply -f fan.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get configmap fan-v2 -o jsonpath='{.data.SPEED} {.immutable}')\" = \"3 true\" ] && [ \"$(kubectl get deployment fan -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}')\" = fan-v2 ]"
+        },
+        "done": "指す名前が変わったので、作り直しの指示がなくても、全部が入れ替わります。"
+      },
+      {
+        "ask": "風が強すぎて、葉が傷みそうだと連絡が来ました。`fan` を、1つ前の設定に急いで戻してください。",
+        "hint": "イメージの版を戻すときと、同じコマンドです。",
+        "answer": "kubectl rollout undo deployment/fan",
+        "check": {
+          "state": "[ \"$(kubectl get deployment fan -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}')\" = fan-v1 ]"
+        },
+        "done": "`fan-v1` を残しておいたので、名前を戻すだけで済みました。落ち着いたら `fan.yaml` も直しておきます。"
+      }
+    ]
+  }
+}

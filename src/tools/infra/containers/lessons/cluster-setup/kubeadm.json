@@ -1,0 +1,392 @@
+{
+  "hook": {
+    "title": "頼む窓口がまだない朝。その窓口そのものを、だれに頼んで動かす？",
+    "lead": [
+      "町のラジオ局が、番組表のアプリのためにクラスタを1から立てることにしました。機械の準備は済んでいます。あとはコントロールプレーンの部品を動かすだけです。",
+      "ところが、Kubernetes で何かを動かすには API サーバーに頼みます。その API サーバーが、まだいません。`kubeadm` がこの「にわとりと卵」をどうほどくのかを見ながら、空の機械をクラスタに変えます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "1行で、指図を出す側が立ち上がる",
+      "paragraphs": [
+        "`cp01` で `sudo kubeadm init` を打ちます。あとで入れる通信の部品のために、Pod に配るアドレスの範囲も `--pod-network-cidr` で渡しました。長い出力から、節目の行だけを残したのがこの端末です。",
+        "していることは、上から順に、機械の検査、証明書作り、つなぐための設定ファイル作り、部品を動かすファイル作り、です。最後に「うまくいった」と出て、2台めを迎えるための行が表示されます。",
+        "どの行にも `[certs]` のような見出しが付いています。途中で止まったときは、最後の見出しを見れば、どこまで進んだかが分かります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo kubeadm init --pod-network-cidr=10.244.0.0/16\n…\n[preflight] Running pre-flight checks\n…\n[certs] Generating \"ca\" certificate and key\n…\n[kubeconfig] Writing \"admin.conf\" kubeconfig file\n…\n[control-plane] Creating static Pod manifest for \"kube-apiserver\"\n…\nYour Kubernetes control-plane has initialized successfully!\n…\nkubeadm join 192.168.1.30:6443 --token …\n…",
+          "lang": "shell",
+          "run": {
+            "cluster": "bare",
+            "machine": "cp01",
+            "setup": "/opt/practice/prepare-node.sh",
+            "ignore": [
+              "(?<=--token ).*"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubeadm init` が `[preflight]` の所で止まった。いまの機械の状態は？",
+        "choices": [
+          "検査で断られ、証明書もまだ作られていない",
+          "API サーバーだけが動いている",
+          "ノードが2台になっている"
+        ],
+        "answer": "検査で断られ、証明書もまだ作られていない",
+        "why": "`preflight` は最初の検査です。ここで断られたら、`ERROR` の行を直して打ち直すだけで済みます。"
+      }
+    },
+    {
+      "heading": "作った本人なのに、つながらない",
+      "paragraphs": [
+        "`init` が終わった `cp01` で、さっそく `kubectl get nodes` と打つと断られました。見に行った先は `localhost:8080`、つまり、どこにつなぐかも、自分がだれかも、`kubectl` は知らないのです。",
+        "つなぎ先と身分証は、`init` が `/etc/kubernetes/admin.conf` に書いています。これを自分の `~/.kube/config` に写し、持ち主を自分に変えます。この3行は、`init` の出力の終わりにも出ています。",
+        "`admin.conf` は、クラスタのどんなことでもできる鍵です。便利だからと、みんなに配ってはいけません。この端末で、`init` からやってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "mkdir -p $HOME/.kube\nsudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config\nsudo chown $(id -u):$(id -g) $HOME/.kube/config",
+          "lang": "bash"
+        }
+      ],
+      "demo": {
+        "id": "cluster-setup/kubeadm:init",
+        "spec": "準備の済んだ cp01 で kubeadm init を打ち、admin.conf を自分の設定に写して、kubectl でノードを見る端末。"
+      },
+      "quick": {
+        "q": "`kubectl` が `The connection to the server localhost:8080 was refused` と言う。いちばんありそうなわけは？",
+        "choices": [
+          "クラスタの版が古い",
+          "`~/.kube/config` がなく、つなぎ先を知らない",
+          "Pod が1つも動いていない"
+        ],
+        "answer": "`~/.kube/config` がなく、つなぎ先を知らない",
+        "why": "`localhost:8080` は、設定が1つも見つからないときの行き先です。API サーバーが止まっているときは、本当のアドレスと 6443 番が出ます。"
+      }
+    },
+    {
+      "heading": "窓口を起こしたのは、フォルダーの中の4枚",
+      "paragraphs": [
+        "「にわとりと卵」の種明かしです。`kubeadm` は、部品4つ分の Pod のマニフェストを `/etc/kubernetes/manifests` に置き、kubelet を起動しただけでした。",
+        "kubelet には、このフォルダーを見張り、置かれた Pod を自分だけで動かす働きがあります。API サーバーにもスケジューラーにも頼みません。こうして動く Pod を、静的 Pod（static Pod）といいます。",
+        "この端末では、ふつうの Pod のファイルを `node01` の同じフォルダーに置いてみます。`kubectl` で消そうとすると、どうなるでしょうか。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo ls -1 /etc/kubernetes/manifests\netcd.yaml\nkube-apiserver.yaml\nkube-controller-manager.yaml\nkube-scheduler.yaml",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "machine": "cp01"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-setup/kubeadm:static",
+        "spec": "node01 の manifests フォルダーに Pod のファイルを置いて動かし、kubectl で消しても戻ること、ファイルをどけると消えることを見る端末。"
+      },
+      "quick": {
+        "q": "静的 Pod を本当に止めるには？",
+        "choices": [
+          "`kubectl delete pod` をくり返す",
+          "ノードのフォルダーから、ファイルをどける",
+          "スケジューラーを止める"
+        ],
+        "answer": "ノードのフォルダーから、ファイルをどける",
+        "why": "見張っているのは kubelet で、手がかりはファイルだけです。`kubectl` で消しても、すぐにまた現れます。"
+      }
+    },
+    {
+      "heading": "通信の部品を入れるまで、`Ready` にならない",
+      "paragraphs": [
+        "`init` の直後、`cp01` は `NotReady`、名前を引く係の CoreDNS は `Pending` です。壊れてはいません。Pod どうしをつなぐ CNI プラグインが、まだいないだけです。",
+        "プラグインは、配布元のマニフェストを `kubectl apply` で入れます。この端末では Flannel を入れました。30秒ほどで、ノードも CoreDNS も動きだします。",
+        "1つのクラスタに入れるのは、1種類だけです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes\nNAME   STATUS     ROLES           AGE   VERSION\ncp01   NotReady   control-plane   14s   v1.37.0\n$ kubectl apply -f cni.yaml\nnamespace/kube-flannel created\ndaemonset.apps/kube-flannel-ds created\n$ sleep 30; kubectl get nodes\nNAME   STATUS   ROLES           AGE   VERSION\ncp01   Ready    control-plane   44s   v1.37.0",
+          "lang": "shell",
+          "run": {
+            "cluster": "bare",
+            "machine": "cp01",
+            "setup": {
+              "cp01": "/opt/practice/prepare-node.sh; kubeadm init --pod-network-cidr=10.244.0.0/16 >/dev/null 2>&1; mkdir -p /home/student/.kube; cp /etc/kubernetes/admin.conf /home/student/.kube/config; chown -R student: /home/student/.kube",
+              "pc01": "practice-cluster manifest flannel > /tmp/cni.yaml; chmod 644 /tmp/cni.yaml; su student -c 'scp -q /tmp/cni.yaml cp01:/home/student/cni.yaml'"
+            },
+            "ignore": [
+              "\\d+s(?=\\s+v1)"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubeadm init` の直後に CoreDNS が `Pending` だった。することは？",
+        "choices": [
+          "CoreDNS の Pod を消して作り直す",
+          "CNI プラグインを入れる",
+          "`kubeadm init` を打ち直す"
+        ],
+        "answer": "CNI プラグインを入れる",
+        "why": "CoreDNS は、Pod のネットワークができるまで動きません。プラグインを入れれば、待っていた Pod が自分で動きだします。",
+        "check": {
+          "kind": "choice",
+          "cluster": "bare",
+          "machine": "cp01",
+          "setup": {
+            "cp01": "/opt/practice/prepare-node.sh; kubeadm init --pod-network-cidr=10.244.0.0/16 >/dev/null 2>&1; mkdir -p /home/student/.kube; cp /etc/kubernetes/admin.conf /home/student/.kube/config; chown -R student: /home/student/.kube",
+            "pc01": "practice-cluster manifest flannel > /tmp/cni.yaml; chmod 644 /tmp/cni.yaml; su student -c 'scp -q /tmp/cni.yaml cp01:/home/student/cni.yaml'"
+          },
+          "commands": [
+            "kubectl -n kube-system delete pod -l k8s-app=kube-dns; sleep 40",
+            "kubectl apply -f cni.yaml; sleep 40",
+            "sudo kubeadm init --pod-network-cidr=10.244.0.0/16; sleep 40"
+          ],
+          "test": "kubectl --kubeconfig /etc/kubernetes/admin.conf get pods -n kube-system -l k8s-app=kube-dns --no-headers | grep -q Running"
+        }
+      }
+    },
+    {
+      "heading": "2台めからは、合い言葉で入る",
+      "paragraphs": [
+        "アプリを動かす側のノードは、準備を済ませた機械で `kubeadm join` を打って入れます。行には、つなぎ先のほかに2つの値が付きます。",
+        "1つめのトークンは「入れてください」と頼む側の合い言葉、2つめの `sha256:…` は、つないだ相手が本物のクラスタかを確かめる指紋です。両方がそろって、おたがいに信用できます。",
+        "トークンは、何も言わなければ24時間で切れます。行をなくしたり、切れたりしたら、コントロールプレーンでこの1行を打てば、新しいトークン入りの行がそのまま出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo kubeadm token create --print-join-command\nkubeadm join 192.168.1.30:6443 --token … --discovery-token-ca-cert-hash sha256:…",
+          "lang": "shell",
+          "run": {
+            "cluster": "bare",
+            "machine": "cp01",
+            "setup": "/opt/practice/prepare-node.sh; kubeadm init --pod-network-cidr=10.244.0.0/16 >/dev/null 2>&1; mkdir -p /home/student/.kube; cp /etc/kubernetes/admin.conf /home/student/.kube/config; chown -R student: /home/student/.kube",
+            "ignore": [
+              "(?<=--token )\\S+",
+              "(?<=sha256:)\\S+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "先週の `kubeadm init` で表示された `join` の行を、きょう別の機械で打ったら断られた。どうする？",
+        "choices": [
+          "`kubeadm init` をやり直す",
+          "`cp01` で新しいトークンを作り、行を出し直す",
+          "`sha256:` のあとを消して打つ"
+        ],
+        "answer": "`cp01` で新しいトークンを作り、行を出し直す",
+        "why": "期限の切れたトークンだけを作り直せば済みます。`init` をやり直すと、クラスタが空からになってしまいます。"
+      }
+    },
+    {
+      "heading": "やり直すときは、片づけてから",
+      "paragraphs": [
+        "`init` や `join` を打ち直すと、「もうファイルがある」「ポートが使われている」と、たくさんの `ERROR` が並ぶことがあります。前の回の残りがじゃまをしています。",
+        "1つずつ消してまわる必要はありません。`sudo kubeadm reset` が、kubelet を止め、`/etc/kubernetes` の中のファイルと、etcd のデータを片づけます。",
+        "名前のとおり、そのノードのクラスタの部分を消すコマンドです。動いているコントロールプレーンで打てば、クラスタの記録ごとなくなります。打つ前に、どの機械にいるのかを `hostname` で確かめます。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "前に別のクラスタで使っていた機械を、いまのクラスタに入れたい。`join` の前に打つのは？",
+        "choices": [
+          "`kubeadm token list`",
+          "`kubectl drain`",
+          "`sudo kubeadm reset`"
+        ],
+        "answer": "`sudo kubeadm reset`",
+        "why": "前のクラスタの証明書や設定が残っていると、検査で断られます。`reset` で片づけてから入れます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "`kubeadm init` の中の順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「節目の行」は、正確にはフェーズ（phase）です。1つだけをやり直すための `kubeadm init phase` というコマンドもあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見出し",
+              "すること"
+            ],
+            [
+              "`preflight`",
+              "機械の検査。`ERROR` なら止まり、`WARNING` なら進む"
+            ],
+            [
+              "`certs`",
+              "認証局と、各部品の証明書を作る"
+            ],
+            [
+              "`kubeconfig`",
+              "`admin.conf` など、つなぐための設定を書く"
+            ],
+            [
+              "`etcd`、`control-plane`",
+              "静的 Pod のマニフェストを置く"
+            ],
+            [
+              "`mark-control-plane`",
+              "ラベルと、ふつうの Pod を置かせない taint を付ける"
+            ],
+            [
+              "`bootstrap-token`",
+              "参加用のトークンを作る"
+            ],
+            [
+              "`addons`",
+              "CoreDNS と kube-proxy を入れる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`addons` に CNI プラグインは入っていません。どれを使うかは、人が選ぶことになっているからです。"
+      ]
+    },
+    {
+      "heading": "ファイルの置き場所",
+      "fold": null,
+      "paragraphs": [
+        "「つなぎ先と身分証」のファイルは、正確には kubeconfig といい、`init` が使う人ごとに書き分けます。`kubeadm` が作るものの場所は、どのクラスタでも同じです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "場所",
+              "中身"
+            ],
+            [
+              "`/etc/kubernetes/admin.conf`",
+              "管理者の kubeconfig"
+            ],
+            [
+              "`/etc/kubernetes/kubelet.conf`",
+              "そのノードの kubelet の kubeconfig"
+            ],
+            [
+              "`/etc/kubernetes/manifests/`",
+              "静的 Pod のマニフェスト4枚"
+            ],
+            [
+              "`/etc/kubernetes/pki/`",
+              "認証局の `ca.crt`・`ca.key` と、各部品の証明書"
+            ],
+            [
+              "`/etc/kubernetes/pki/etcd/`",
+              "etcd 専用の認証局と証明書"
+            ],
+            [
+              "`/var/lib/kubelet/config.yaml`",
+              "kubelet の設定"
+            ],
+            [
+              "`/var/lib/etcd/`",
+              "etcd のデータ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "証明書の期限は1年、認証局は10年です。`sudo kubeadm certs check-expiration` で残りを見られます。",
+        "取り違えやすい点：`super-admin.conf` という、よく似た鍵もあります。`admin.conf` の権限は RBAC の結びつけで与えられていますが、`super-admin.conf` は RBAC を通らずに何でもできます。RBAC を壊してしまったときの非常用なので、安全な場所へ移しておきます。"
+      ]
+    },
+    {
+      "heading": "静的 Pod の決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「見張るフォルダー」は、正確には kubelet の設定の `staticPodPath` で決まり、`kubeadm` では `/etc/kubernetes/manifests` です。`kubectl get pods` に見えているのは、kubelet が API サーバーに置いた写し（ミラー Pod）で、名前の終わりにノードの名前が付きます。",
+        "設定を変えたいときも、ファイルを直接直します。kubelet が気づいて、新しい内容で作り直します。"
+      ],
+      "after": [
+        "静的 Pod からは、ConfigMap や Secret、ServiceAccount のような API の物を参照できません。API サーバーがいなくても動くためのしくみだからです。",
+        "取り違えやすい点：直す前の控えを、同じフォルダーに `kube-apiserver.yaml.bak` のような名前で置いてはいけません。kubelet は、点で始まらないファイルを拡張子にかかわらず全部読むので、古い控えのほうが動いてしまうことがあります。控えは別のフォルダーに置きます。"
+      ]
+    },
+    {
+      "heading": "トークンと指紋",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「合い言葉」は、正確にはブートストラップトークンです。`sudo kubeadm token list` で残り時間が見え、`--ttl 48h` で期限を変えられ、`token delete` で取り消せます。参加が済んだノードは自分の証明書を受け取るので、あとでトークンが切れても困りません。"
+      ],
+      "after": [
+        "「指紋」の `--discovery-token-ca-cert-hash` は、クラスタの認証局の公開鍵から計算した値です。トークンが変わっても、認証局が同じなら変わりません。",
+        "取り違えやすい点：トークンを知っている人は、自分の機械をノードとして入れられます。チャットに貼ったままにせず、使い終わったら消します。`--ttl 0` にすると期限がなくなるので、勧められません。"
+      ]
+    },
+    {
+      "heading": "設定をファイルで渡す",
+      "fold": null,
+      "paragraphs": [
+        "フラグが増えたら、正確には `ClusterConfiguration` という種類の YAML に書いて、`kubeadm init --config` で渡せます。あとで同じクラスタを作り直すときの記録にもなります。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: ClusterConfiguration\nkubernetesVersion: v1.37.0\nnetworking:\n  podSubnet: 10.244.0.0/16",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "`--config` を使うときは、`--pod-network-cidr` のように同じことを決めるフラグとは混ぜられません。どちらかにまとめます。",
+        "使った設定は、クラスタの中の ConfigMap `kubeadm-config`（`kube-system`）にも残ります。"
+      ]
+    },
+    {
+      "heading": "`reset` が片づけないもの",
+      "fold": null,
+      "paragraphs": [
+        "「片づける」は、正確には、そのノードのファイルをできるだけもとに戻す、という意味です。CNI プラグインの設定 `/etc/cni/net.d`、通信の規則、写した `~/.kube/config` は残ります。違うプラグインのクラスタに入れるなら、`/etc/cni/net.d` も消します。"
+      ],
+      "after": [
+        "ノードを外す側では、まず `kubectl drain` で Pod をよそへ移し、ノードで `reset` を打ち、最後に `kubectl delete node` で名簿から消します。",
+        "発展：1台だけの練習用クラスタでは、ふつうの Pod を置く場所がありません。`kubectl taint nodes --all node-role.kubernetes.io/control-plane-` で taint を外すと、`cp01` にも置かれるようになります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "`--pod-network-cidr` を付け忘れた",
+      "prompt": "`kubeadm init` にフラグを何も付けず、そのあと Flannel を入れたら、Flannel の Pod が `CrashLoopBackOff` になった。クラスタはまだ空で、消してもかまわない。どう直すか。",
+      "steps": [
+        "Flannel は、ノードごとに割り当てられた Pod のアドレスの範囲を使います。範囲を渡していないので、配る番号がなくて落ちています。",
+        "あとから範囲だけを足すより、空のうちに作り直すほうが確実です。`sudo kubeadm reset` で片づけます。",
+        "`sudo kubeadm init --pod-network-cidr=10.244.0.0/16` で作り直し、`admin.conf` も写し直します。認証局が新しくなったので、前の写しは使えません。"
+      ],
+      "answer": "`reset` で片づけ、`--pod-network-cidr=10.244.0.0/16` を付けて `init` し直す"
+    },
+    {
+      "title": "断りの文から、どちらの値が違うかを読む",
+      "prompt": "メモにあった `join` の行を打つと、下のように断られた。トークンと指紋のどちらを疑うか。",
+      "steps": [
+        "文に出ているのは `token ID` です。クラスタの側に、その合い言葉が見つからないと言っています。",
+        "指紋が違うときは、`cluster CA … is invalid` と、認証局のことが出ます。",
+        "トークンは24時間で消えるので、古いメモなら切れています。`cp01` で作り直します。"
+      ],
+      "blocks": [
+        {
+          "code": "error execution phase preflight:\n  couldn't validate the identity of the API Server:\n  could not find a JWS signature in the cluster-info\n  ConfigMap for token ID \"oldest\"",
+          "lang": "text",
+          "caption": "見やすいように、行を折り返してあります"
+        }
+      ],
+      "answer": "トークンのほう。`sudo kubeadm token create --print-join-command` で行を出し直す"
+    }
+  ],
+  "summary": [
+    "`kubeadm init` は、検査、証明書、設定ファイル、静的 Pod のマニフェストを順に用意する。終わったら `admin.conf` を写し、CNI プラグインを入れる。",
+    "コントロールプレーンの部品は、kubelet が `/etc/kubernetes/manifests` のファイルから直接動かす静的 Pod。直すときも、このファイルを直す。",
+    "ノードは `kubeadm join` で入れる。トークンは24時間で切れ、作り直せる。やり直しの前には `kubeadm reset`。"
+  ]
+}

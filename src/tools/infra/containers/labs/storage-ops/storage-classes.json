@@ -1,0 +1,188 @@
+{
+  "demos": {
+    "grow": {
+      "title": "カメラを止めずに広げる",
+      "cluster": true,
+      "intro": "Pod `camera` が、PVC `gazou`（1Gi）を `/data` につないで動いています。クラスは、広げることを許しています。",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: plate\nprovisioner: csi.example.com\nvolumeBindingMode: Immediate\nallowVolumeExpansion: true\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gazou\nspec:\n  storageClassName: plate\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: camera\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: gazou\nY\nsleep 6",
+      "tasks": [
+        {
+          "ask": "まず、Pod の中から、いまの大きさを見ましょう。",
+          "hint": "`kubectl exec camera -- df -h /data` です。`Size` の列を見ます。",
+          "answer": "kubectl exec camera -- df -h /data",
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\bdf\\b"
+          },
+          "done": "およそ 1G です。"
+        },
+        {
+          "ask": "PVC `gazou` を `3Gi` に増やしましょう。",
+          "hint": "`kubectl edit pvc gazou` で開き、`spec` の `storage: 1Gi` を直します。`status` の側ではありません。",
+          "answer": "kubectl patch pvc gazou -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"3Gi\"}}}}'",
+          "check": {
+            "state": "[ \"$(kubectl get pvc gazou -o jsonpath='{.spec.resources.requests.storage}')\" = 3Gi ]"
+          },
+          "done": "注文を書きかえました。Pod には触っていません。"
+        },
+        {
+          "ask": "数秒待ってから、もう一度 Pod の中から大きさを見ましょう。",
+          "hint": "`sleep 6` のあとに、さっきと同じ `df` です。",
+          "answer": [
+            "sleep 6",
+            "kubectl exec camera -- df -h /data"
+          ],
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\bdf\\b",
+            "state": "[ \"$(kubectl get pvc gazou -o jsonpath='{.status.capacity.storage}')\" = 3Gi ]"
+          },
+          "done": "およそ 3G になりました。`kubectl describe pvc gazou` の `Events` に、2段階で広がった記録が残っています。"
+        }
+      ]
+    },
+    "default": {
+      "title": "既定を付けかえる",
+      "cluster": true,
+      "intro": "いまの既定は `standard` です。`a.yaml` と `b.yaml` は、名前だけが違う、クラスを書いていない PVC です。",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/a.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: a\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nchown student: /home/student/a.yaml\ncat > /home/student/b.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: b\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nchown student: /home/student/b.yaml\n",
+      "tasks": [
+        {
+          "ask": "付けかえの前に、`a.yaml` で PVC を作りましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f a.yaml",
+          "check": {
+            "state": "[ \"$(kubectl get pvc a -o jsonpath='{.spec.storageClassName}')\" = standard ]"
+          },
+          "done": "`standard` が入りました。"
+        },
+        {
+          "ask": "既定を `shared` に付けかえましょう。`standard` の印は外します。",
+          "hint": "`kubectl annotate sc 名前 storageclass.kubernetes.io/is-default-class=値` を2回です。すでにある値を変えるほうには `--overwrite` が要ります。",
+          "answer": [
+            "kubectl annotate sc standard storageclass.kubernetes.io/is-default-class=false --overwrite",
+            "kubectl annotate sc shared storageclass.kubernetes.io/is-default-class=true"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get sc | grep -c '(default)')\" = 1 ] && kubectl get sc | grep -q '^shared (default)'"
+          },
+          "done": "`(default)` が `shared` に移りました。"
+        },
+        {
+          "ask": "`b.yaml` でも PVC を作り、2つの PVC のクラスを比べましょう。",
+          "hint": "`apply` のあとに `kubectl get pvc` です。",
+          "answer": [
+            "kubectl apply -f b.yaml",
+            "kubectl get pvc"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+(get|describe)\\s+(\\S*,)?(pvc|persistentvolumeclaims?)\\b",
+            "state": "[ \"$(kubectl get pvc b -o jsonpath='{.spec.storageClassName}')\" = shared ]"
+          },
+          "done": "`a` は `standard` のまま、`b` は `shared` です。印が効くのは、これから作る PVC だけでした。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "夜明けまでに、天文台のクラスを直す",
+    "cluster": true,
+    "intro": "天文台のクラスタを引き継ぎました。写真の PVC `gazou` は、残りがわずかです。記録の PVC `log` と、雲を見張る Pod `kumo` は、前の担当者が作ったまま動いていません。`cheap.yaml` と `kumo.yaml` は、そのとき使ったファイルです。",
+    "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/cheap.yaml <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: cheap\nprovisioner: csi.example.co\nvolumeBindingMode: Immediate\nY\nchown student: /home/student/cheap.yaml\ncat > /home/student/kumo.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kumo\nspec:\n  nodeName: node02\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: kumo\nY\nchown student: /home/student/kumo.yaml\nkubectl apply -f /home/student/cheap.yaml >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: old-disk\nprovisioner: csi.example.com\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gazou\nspec:\n  storageClassName: old-disk\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: camera\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: gazou\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: log\nspec:\n  storageClassName: cheap\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kumo\nspec:\n  storageClassName: standard\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nkubectl apply -f /home/student/kumo.yaml >/dev/null; sleep 6; kubectl exec camera -- sh -c 'echo M42 > /data/m42.txt'",
+    "tasks": [
+      {
+        "ask": "動いている Pod `camera` を止めずに、PVC `gazou` を `3Gi` へ増やしてください。断られたら、わけを読んで、もとから直します。",
+        "hint": "`storageclass … must support resize` とあります。`gazou` のクラス `old-disk` に `allowVolumeExpansion: true` を足してから、もう一度増やします。",
+        "answer": [
+          "kubectl patch sc old-disk -p '{\"allowVolumeExpansion\":true}'",
+          "kubectl patch pvc gazou -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"3Gi\"}}}}'"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get pvc gazou -o jsonpath='{.spec.resources.requests.storage} {.spec.storageClassName}')\" = '3Gi old-disk' ] && kubectl exec camera -- test -s /data/m42.txt"
+        },
+        "done": "受け付けられました。撮った写真も残っています。"
+      },
+      {
+        "ask": "本当に広がったか、Pod `camera` の中から `/data` の大きさを確かめてください。",
+        "hint": "数秒待ってから、`camera` の中で `df -h /data` を動かします。",
+        "answer": [
+          "sleep 6",
+          "kubectl exec camera -- df -h /data"
+        ],
+        "check": {
+          "ran": "^kubectl\\s.*exec\\s.*\\bdf\\b",
+          "state": "[ \"$(kubectl get pvc gazou -o jsonpath='{.status.capacity.storage}')\" = 3Gi ]"
+        },
+        "done": "ファイルシステムまで広がりました。朝まで撮り続けられます。"
+      },
+      {
+        "ask": "PVC `log` は、何を待って `Pending` なのでしょうか。わけが出る形で調べてください。",
+        "hint": "PVC をくわしく見て、`Events` に出てくる担当の名前を読みます。`kubectl get csidrivers` の名前と見比べましょう。",
+        "answer": "kubectl describe pvc log",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(pvc|persistentvolumeclaims?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+        },
+        "done": "`csi.example.co` を待っています。正しくは `csi.example.com` で、終わりの1文字が足りません。"
+      },
+      {
+        "ask": "クラス `cheap` の担当を正しい名前に直し、PVC `log` を `Bound` にしてください。PVC は作り直しません。",
+        "hint": "`provisioner` は変えられないので、`cheap.yaml` を直してから、クラスを消して作り直します。`kubectl replace --force -f` なら1回で済みます。",
+        "answer": [
+          "sed -i 's/csi.example.co$/csi.example.com/' cheap.yaml",
+          "kubectl replace --force -f cheap.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get sc cheap -o jsonpath='{.provisioner}')\" = csi.example.com ] && sleep 6 && [ \"$(kubectl get pvc log -o jsonpath='{.status.phase} {.spec.storageClassName}')\" = 'Bound cheap' ]"
+        },
+        "done": "待っていた PVC が、同じ名前の新しいクラスを見つけて進みました。"
+      },
+      {
+        "ask": "これからの観測のために、クラス `night` を作ってください。担当は `csi.example.com`、PVC を消してもディスクは残す、使う Pod が決まってから作る、あとで増やせる、の4つを満たします。",
+        "hint": "`kubectl get sc standard -o yaml > night.yaml` を土台にすると楽です。`metadata` は名前だけを残し、`Retain`・`WaitForFirstConsumer`・`true` を確かめます。",
+        "answer": [
+          "cat > night.yaml <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: night\nprovisioner: csi.example.com\nreclaimPolicy: Retain\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: true\nY",
+          "kubectl apply -f night.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get sc night -o jsonpath='{.provisioner} {.reclaimPolicy} {.volumeBindingMode} {.allowVolumeExpansion}')\" = 'csi.example.com Retain WaitForFirstConsumer true' ]"
+        },
+        "done": "注文どおりのクラスができました。どの行も、省くと違う動きになるものです。"
+      },
+      {
+        "ask": "クラスタの既定を `night` だけにしてください。いまの既定は `standard` です。",
+        "hint": "`standard` の注釈を `false` にするか外し、`night` に `true` を付けます。終わったら `kubectl get sc` で、`(default)` が1つだけか確かめます。",
+        "answer": [
+          "kubectl annotate sc standard storageclass.kubernetes.io/is-default-class=false --overwrite",
+          "kubectl annotate sc night storageclass.kubernetes.io/is-default-class=true --overwrite"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get sc | grep -c '(default)')\" = 1 ] && kubectl get sc | grep -q '^night (default)'"
+        },
+        "done": "これからは、クラス名を書かない PVC が `night` になります。"
+      },
+      {
+        "ask": "新しい観測のために、`2Gi` を1台のノードから読み書きする PVC `suisei` を作ってください。クラス名は書かず、既定にまかせます。",
+        "hint": "`accessModes` は `ReadWriteOnce` です。ファイルに書いて `kubectl apply -f` します。`storageClassName` の行は要りません。",
+        "answer": [
+          "cat > suisei.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: suisei\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 2Gi\nY",
+          "kubectl apply -f suisei.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get pvc suisei -o jsonpath='{.spec.storageClassName} {.spec.resources.requests.storage} {.spec.accessModes[0]}')\" = 'night 2Gi ReadWriteOnce' ]"
+        },
+        "done": "`night` が入りました。使う Pod が来るまでは、`Pending` で正しい状態です。"
+      },
+      {
+        "ask": "Pod `kumo` は、PVC `kumo` のディスクができないために始まりません。`kumo.yaml` を直して Pod を作り直し、node02 で動かしてください。",
+        "hint": "`nodeName` はスケジューラーを通りません。`nodeSelector` に `kubernetes.io/hostname: node02` と書きます。動いている Pod のこの項目は変えられないので、消して作り直します。",
+        "answer": [
+          "sed -i 's/^  nodeName: node02/  nodeSelector:\\n    kubernetes.io\\/hostname: node02/' kumo.yaml",
+          "kubectl delete pod kumo",
+          "kubectl apply -f kumo.yaml"
+        ],
+        "check": {
+          "state": "sleep 8; [ \"$(kubectl get pod kumo -o jsonpath='{.spec.nodeName}') $(kubectl get pvc kumo -o jsonpath='{.status.phase}')\" = 'node02 Bound' ]"
+        },
+        "done": "スケジューラーが node02 を選び、そこで使えるディスクが作られました。"
+      }
+    ]
+  }
+}

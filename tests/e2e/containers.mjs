@@ -1,12 +1,14 @@
 // Needs: a running preview.
 // The containers book (/infra/containers, not a registered tool yet): kubectl answers in a lesson's terminal and the tasks are marked, the exams
-// it covers stand at the top, the full-length test runs once the book has problems enough for it, and every item that is written fits a phone.
+// it covers stand at the top, the full-length tests (of problems, and of tasks at a terminal) run once there is enough published for them, and every
+// item that is written fits a phone.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { browser, drawn, errors, fits, load, open } from './lib/lab-pages.mjs';
 import { CONTAINERS_CATALOG } from '../../src/tools/infra/containers/catalog.ts';
 import { CONTAINERS_EXAMS } from '../../src/tools/infra/containers/exam/exams.ts';
 import { canDraw } from '../../src/tools/infra/exam/exams.ts';
+import { canDrawTasks } from '../../src/tools/infra/containers/exam/tasks.ts';
 
 const problemsOf = unit => JSON.parse(readFileSync(new URL(`../../src/tools/infra/containers/data/${unit.id}.json`, import.meta.url), 'utf8')).problems;
 const published = CONTAINERS_CATALOG.flatMap(unit => problemsOf(unit).filter(p => p.published).map(p => ({ unit: unit.id, item: p.item, question: p })));
@@ -14,6 +16,8 @@ const written = CONTAINERS_CATALOG.flatMap(unit => {
   const problems = problemsOf(unit);
   return unit.items.filter(item => problems.some(p => p.item === item.id)).map(item => `/ja/infra/containers/${unit.id}/${item.id}`);
 });
+const TASKS = new URL('../../src/tools/infra/containers/exam/tasks/', import.meta.url);
+const tasks = readdirSync(TASKS).flatMap(name => JSON.parse(readFileSync(new URL(name, TASKS), 'utf8')).tasks);
 try {
   const phone = await open({ width: 360, height: 780 }, 'light', true);
   await load(phone, '/ja/infra/containers');
@@ -59,7 +63,61 @@ try {
     for (const path of ['/ja/infra/containers', '/ja/infra/containers/test']) { await load(phone, path); await phone.getByText('通しのテストは準備中です').waitFor(); assert.equal(await link.count(), 0, path); }
     for (const path of [exam, `${exam}?paper=abc123`]) { await load(phone, path); await phone.locator('[data-exam-preparing]').waitFor(); assert.equal(await phone.locator('[data-exam-start]').count(), 0, path); }
   }
-  for (const path of ['/ja/infra/containers', '/en/infra/containers', '/ja/infra/containers/test', exam, '/en/infra/containers/exam/kcna', ...written.flatMap(item => [item, `${item}/1`])]) { await load(phone, path); await fits(phone, path); }
+  // The hands-on one: a task done at its terminal is marked when the learner goes on, kept over a reload, and explained at the end; time running out
+  // ends the test.
+  const hands = '/ja/infra/containers/exam/cka', way = phone.locator('[data-containers-exam=cka]');
+  if (canDrawTasks(tasks.filter(task => task.published))) {
+    await load(phone, '/ja/infra/containers/test');
+    await way.click();
+    const view = phone.locator('[data-exam-view]'), at = n => phone.locator(`[data-exam-number="${n}"]`);
+    await phone.locator('[data-exam-start=exam]:enabled').waitFor();
+    await fits(phone, 'the hands-on test, its start');
+    await phone.locator('[data-exam-start=exam]').click();
+    await at(1).waitFor();
+    // One that is done by typing lines at the first shell.
+    const easy = task => task.cluster === true && task.answer.every(line => typeof line === 'string' && !line.includes('\n') && !/^sleep [3-9]\d/.test(line));
+    let number = 1, task;
+    for (; ; number++) {
+      const id = await phone.locator('[data-exam-task]').getAttribute('data-exam-task');
+      task = tasks.find(entry => entry.id === id);
+      if (easy(task)) break;
+      await phone.locator('[data-exam-next]').click();
+      await at(number + 1).waitFor();
+    }
+    await phone.locator('[data-exam-open]').click();
+    const line = phone.locator('[data-lab] input');
+    await phone.waitForFunction(() => document.querySelector('[data-lab] label')?.textContent.includes('student@pc01'));
+    await drawn(phone.locator('[data-lab]'), 'the hands-on test, a terminal');
+    await fits(phone, 'the hands-on test, a task');
+    for (const text of task.answer) {
+      await phone.waitForFunction(() => document.querySelector('[data-lab] label')?.textContent.includes('$'), null, { timeout: 60000 });
+      await line.fill(text); await line.press('Enter');
+    }
+    await phone.waitForFunction(() => document.querySelector('[data-lab] label')?.textContent.includes('$'), null, { timeout: 60000 });
+    await phone.locator('[data-exam-leave]').click();
+    await phone.locator('[data-exam-resume]').waitFor({ timeout: 60000 });
+    const kept = async () => JSON.parse(await phone.evaluate(() => localStorage.getItem('containers-exam:v1:cka')));
+    assert.deepEqual((await kept()).run.marks[number - 1], task.checks.map(() => true), `${task.id} as marked in the page`);
+    await load(phone, hands);
+    assert.equal(await phone.getByText(task.why.slice(0, 12).split('`')[0]).count(), 0, 'no answer before the end');
+    // Two seconds before the end.
+    await phone.evaluate(() => { const key = 'containers-exam:v1:cka', state = JSON.parse(localStorage.getItem(key)); state.run.seconds = 7198; localStorage.setItem(key, JSON.stringify(state)); });
+    await phone.reload();
+    await phone.locator('[data-exam-resume]:enabled').click();
+    await phone.getByText('時間が来たので').waitFor();
+    assert.equal(await phone.locator('[data-exam-score]').textContent(), `${task.checks.reduce((sum, check) => sum + check.points, 0)} / 100点`);
+    await drawn(view, 'the hands-on test, its result');
+    await phone.locator('details summary').first().click();
+    await phone.locator('[data-exam-explained]').first().waitFor();
+    await fits(phone, 'the hands-on test, an explanation');
+    await phone.locator('[data-exam-retry]').click();
+    await at(1).waitFor();
+    assert.match(await at(1).textContent(), /\/ 15$/, 'only the others are done again');
+  } else {
+    for (const path of ['/ja/infra/containers', '/ja/infra/containers/test']) { await load(phone, path); await phone.getByText('時間を計る実技は準備中です').waitFor(); assert.equal(await way.count(), 0, path); }
+    for (const path of [hands, `${hands}?paper=abc1230`]) { await load(phone, path); await phone.locator('[data-exam-preparing]').waitFor(); assert.equal(await phone.locator('[data-exam-start]').count(), 0, path); }
+  }
+  for (const path of ['/ja/infra/containers', '/en/infra/containers', '/ja/infra/containers/test', hands, '/en/infra/containers/exam/cka', exam, '/en/infra/containers/exam/kcna', ...written.flatMap(item => [item, `${item}/1`])]) { await load(phone, path); await fits(phone, path); }
   assert.deepEqual(errors, []);
   console.log('PASS: the containers book works and fits a phone');
 } finally { await browser.close(); }

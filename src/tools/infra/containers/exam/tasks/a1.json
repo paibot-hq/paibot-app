@@ -1,0 +1,404 @@
+{
+  "tasks": [
+    {
+      "id": "a1-01",
+      "slot": "nodes",
+      "item": "repair/nodes",
+      "title": "使えなくなったノード",
+      "published": false,
+      "cluster": "nodes",
+      "ask": "昨日の保守のあと、ノード `node02` が `NotReady` のままです。原因を調べて、また使えるようにしてください。",
+      "needs": [
+        "`node02` を `Ready` に戻す。",
+        "`node02` が再起動しても、kubelet が自動で動くようにする。",
+        "新しい Pod が、また `node02` にも置かれるようにする。"
+      ],
+      "setup": {
+        "pc01": "kubectl cordon node02 >/dev/null",
+        "node02": "sed -i 's#clientCAFile: .*#clientCAFile: /etc/kubernetes/pki/ca-old.crt#' /var/lib/kubelet/config.yaml; systemctl restart kubelet; systemctl disable kubelet >/dev/null 2>&1; sleep 60"
+      },
+      "checks": [
+        {
+          "what": "`node02` が `Ready`",
+          "points": 4,
+          "state": "sleep 15; kubectl get node node02 -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}' | grep -qx True"
+        },
+        {
+          "what": "`node02` の起動のときに kubelet が動く",
+          "points": 1,
+          "on": "node02",
+          "state": "systemctl is-enabled kubelet"
+        },
+        {
+          "what": "`node02` に Pod を置ける",
+          "points": 2,
+          "state": "sleep 15; [ -z \"$(kubectl get node node02 -o jsonpath='{.spec.taints[*].key}{.spec.unschedulable}')\" ]"
+        }
+      ],
+      "answer": [
+        "ssh node02 sudo journalctl -u kubelet --no-pager | tail -5",
+        "ssh node02 ls /etc/kubernetes/pki",
+        "ssh node02 \"sudo sed -i 's#ca-old.crt#ca.crt#' /var/lib/kubelet/config.yaml\"",
+        "ssh node02 sudo systemctl enable kubelet",
+        "ssh node02 sudo systemctl restart kubelet",
+        "kubectl uncordon node02",
+        "sleep 15",
+        "kubectl get nodes"
+      ],
+      "why": "kubelet のログに、証明書のファイル `ca-old.crt` が開けないと出ています。設定の `/var/lib/kubelet/config.yaml` を、実際にある `/etc/kubernetes/pki/ca.crt` に直して再起動すると `Ready` に戻ります。`enable` は次の起動のため、`uncordon` は `SchedulingDisabled` を外すためのもので、どちらも忘れやすいところです。"
+    },
+    {
+      "id": "a1-02",
+      "slot": "nodes",
+      "item": "repair/nodes",
+      "title": "ディスクがいっぱいのノード",
+      "published": false,
+      "cluster": "nodes",
+      "ask": "倉庫のラベルを作る名前空間 `depot` で、ノード `node01` にいた Pod が次々に追い出されました。`node01` のディスクが足りなくなっています。",
+      "needs": [
+        "`node01` でいちばん場所をとっているファイルを探し、その絶対パスを pc01 の `/home/student/bigfile.txt` に1行で書く。",
+        "そのファイルを消して、`node01` の `DiskPressure` をなくす（`/var/lib/scanner/scanner.conf` は残す）。",
+        "`depot` に残っている、追い出された（`Failed` の）Pod を消す。"
+      ],
+      "setup": {
+        "pc01": "kubectl create namespace depot >/dev/null; kubectl -n depot create deployment labels --image=nginx:1.29 --replicas=4 >/dev/null; sleep 5",
+        "node01": "mkdir -p /var/lib/scanner/tmp; echo ok > /var/lib/scanner/scanner.conf; fallocate -l 28G /var/lib/scanner/tmp/dump-0412.raw; sleep 90"
+      },
+      "checks": [
+        {
+          "what": "ファイルのパスが `bigfile.txt` にある",
+          "points": 2,
+          "state": "grep -qx /var/lib/scanner/tmp/dump-0412.raw /home/student/bigfile.txt"
+        },
+        {
+          "what": "`node01` の `DiskPressure` が消えた",
+          "points": 3,
+          "state": "sleep 360; kubectl get node node01 -o jsonpath='{.status.conditions[?(@.type==\"DiskPressure\")].status}' | grep -qx False && su student -c 'ssh node01 test -f /var/lib/scanner/scanner.conf'"
+        },
+        {
+          "what": "`depot` に `Failed` の Pod がなく、4つの Pod が動いている",
+          "points": 2,
+          "state": "[ -z \"$(kubectl -n depot get pods --field-selector status.phase=Failed -o name)\" ] && [ \"$(kubectl -n depot get deploy labels -o jsonpath='{.status.readyReplicas}')\" = 4 ]"
+        }
+      ],
+      "answer": [
+        "kubectl describe node node01 | grep -A8 Conditions",
+        "ssh node01 \"sudo find / -xdev -type f -size +1G\"",
+        "echo /var/lib/scanner/tmp/dump-0412.raw > /home/student/bigfile.txt",
+        "ssh node01 sudo rm /var/lib/scanner/tmp/dump-0412.raw",
+        "kubectl -n depot get pods --field-selector status.phase=Failed -o name | xargs kubectl -n depot delete",
+        "kubectl get nodes"
+      ],
+      "why": "`describe node` の `Conditions` に `DiskPressure` が出ます。大きなファイルは `find` の `-size` か、`du` で上から順にたどって探せます。消してもすぐには戻らず、kubelet がしばらく様子を見てから `DiskPressure` を下ろします。追い出された Pod は記録として残るので、`status.phase=Failed` で選んで片づけます。"
+    },
+    {
+      "id": "a1-03",
+      "slot": "control-plane",
+      "item": "repair/control-plane",
+      "title": "答えない API サーバー",
+      "published": false,
+      "cluster": "nodes",
+      "ask": "`cp01` の設定をだれかが手で書きかえてから、`kubectl` が答えなくなりました。書きかえは1か所とは限りません。",
+      "needs": [
+        "`kubectl` でクラスタを操作できるように戻す。",
+        "名前空間 `gate` の Deployment `badge` の Pod が、3つとも動くようにする。Deployment の中身は変えない。"
+      ],
+      "setup": {
+        "pc01": "kubectl create namespace gate >/dev/null; kubectl -n gate create deployment badge --image=nginx:1.29 --replicas=1 >/dev/null; sleep 6",
+        "cp01": "sed -i 's#--kubeconfig=/etc/kubernetes/scheduler.conf#--kubeconfig=/etc/kubernetes/schedule.conf#' /etc/kubernetes/manifests/kube-scheduler.yaml; sleep 20; KUBECONFIG=/etc/kubernetes/admin.conf kubectl -n gate scale deployment badge --replicas=3 >/dev/null; sed -i 's#--etcd-servers=https://127.0.0.1:2379#--etcd-servers=https://127.0.0.1:2389#' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 40"
+      },
+      "checks": [
+        {
+          "what": "API サーバーが答える",
+          "points": 4,
+          "state": "sleep 30; kubectl get --raw /readyz"
+        },
+        {
+          "what": "`badge` の Pod が3つ動いている",
+          "points": 3,
+          "state": "sleep 60; [ \"$(kubectl -n gate get deploy badge -o jsonpath='{.spec.replicas}/{.status.readyReplicas}/{.spec.template.spec.nodeName}')\" = 3/3/ ]"
+        }
+      ],
+      "answer": [
+        "ssh cp01 \"sudo crictl ps -a | grep kube-apiserver\"",
+        "ssh cp01 \"sudo crictl logs $(ssh cp01 sudo crictl ps -a -q --name kube-apiserver | head -1) 2>&1 | tail -3\"",
+        "ssh cp01 sudo grep listen-client-urls /etc/kubernetes/manifests/etcd.yaml",
+        "ssh cp01 \"sudo sed -i 's#127.0.0.1:2389#127.0.0.1:2379#' /etc/kubernetes/manifests/kube-apiserver.yaml\"",
+        "sleep 30",
+        "kubectl -n kube-system get pods",
+        "ssh cp01 \"sudo sed -i 's#schedule.conf#scheduler.conf#' /etc/kubernetes/manifests/kube-scheduler.yaml\"",
+        "sleep 30",
+        "kubectl -n gate get pods"
+      ],
+      "why": "API サーバーが止まると `kubectl` は使えないので、`cp01` の上で `crictl` を使います。ログには etcd の `2389` 番につながらないとあり、etcd が聞いているのは `2379` 番でした。直して `kubectl` が戻ると、今度は `kube-scheduler` が落ちているのが見えます。設定ファイルの名前が違っていたので、新しい Pod の置き場所が決まらず `Pending` でした。"
+    },
+    {
+      "id": "a1-04",
+      "slot": "control-plane",
+      "item": "repair/control-plane",
+      "title": "証明書の期限切れ",
+      "published": false,
+      "cluster": "nodes",
+      "ask": "長い休みのあと、だれが `kubectl` を打っても証明書のエラーになります。クラスタは kubeadm で作ったものです。",
+      "needs": [
+        "`cp01` で、期限の切れた証明書を更新し、`kubectl` がまた使えるようにする。",
+        "`cp01` の利用者 `student` の `~/.kube/config` も新しくし、`cp01` の上の `kubectl get nodes` が通るようにする。",
+        "更新したあとの API サーバーの証明書の終わりの日時（`notAfter=` で始まる行）を、`cp01` の `/home/student/expiry.txt` に書く。"
+      ],
+      "setup": "practice-cluster certs-expired >/dev/null; sleep 5",
+      "checks": [
+        {
+          "what": "pc01 の `kubectl` が使える",
+          "points": 3,
+          "state": "sleep 30; kubectl get nodes"
+        },
+        {
+          "what": "`cp01` の `student` の `kubectl` が使える",
+          "points": 2,
+          "on": "cp01",
+          "state": "sleep 30; su - student -c 'kubectl get nodes'"
+        },
+        {
+          "what": "`expiry.txt` に新しい期限がある",
+          "points": 2,
+          "on": "cp01",
+          "state": "openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -checkend 86400 && grep -qF \"$(openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -enddate)\" /home/student/expiry.txt"
+        }
+      ],
+      "answer": [
+        {
+          "run": "ssh cp01",
+          "type": [
+            "sudo kubeadm certs check-expiration",
+            "sudo kubeadm certs renew all",
+            "sudo cp /etc/kubernetes/admin.conf ~/.kube/config",
+            "sudo chown student: ~/.kube/config",
+            "sudo openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -enddate > ~/expiry.txt",
+            "sudo mkdir -p /tmp/stop",
+            "sudo sh -c \"mv /etc/kubernetes/manifests/kube-*.yaml /tmp/stop/\"",
+            "sleep 20",
+            "sudo sh -c \"mv /tmp/stop/kube-*.yaml /etc/kubernetes/manifests/\"",
+            "sleep 40",
+            "kubectl get nodes",
+            "exit"
+          ]
+        },
+        "kubectl get nodes"
+      ],
+      "why": "`kubeadm certs renew all` は、コントロールプレーンの証明書と `admin.conf` などをまとめて新しくします。動いているコントロールプレーンの部品は前の証明書を持ったままなので、マニフェストを一度よそへ移して戻し、作り直させます。`~/.kube/config` は `admin.conf` の写しで、自動では新しくならないので、写し直します。"
+    },
+    {
+      "id": "a1-05",
+      "slot": "usage",
+      "item": "repair/usage",
+      "title": "いちばん働いている Pod",
+      "published": false,
+      "cluster": true,
+      "ask": "印刷所のクラスタが混んでいます。仕事の Pod には、名前空間が違っても `job=print` のラベルが付いています。いま実際に使っている量を調べてください。",
+      "needs": [
+        "`job=print` の Pod のうち、CPU をいちばん使っているものの名前を `/home/student/cpu.txt` に書く。",
+        "同じ `job=print` の Pod のうち、メモリをいちばん使っているものの名前を `/home/student/memory.txt` に書く。"
+      ],
+      "setup": "kubectl create namespace press >/dev/null; kubectl create namespace bindery >/dev/null\nhog() { kubectl -n $1 run $2 --image=registry.example.com/hog:1.0 --labels=job=$3 --env=CPU=$4 --env=MEMORY=$5 >/dev/null; }\nhog press color-a print 180m 90Mi; hog press color-b print 260m 60Mi; hog bindery cutter print 410m 80Mi; hog bindery gluer print 90m 300Mi; hog press archive keep 620m 120Mi; sleep 60",
+      "checks": [
+        {
+          "what": "`cpu.txt` が正しい",
+          "points": 2,
+          "state": "[ \"$(tr -d ' \\n' < /home/student/cpu.txt)\" = cutter ]"
+        },
+        {
+          "what": "`memory.txt` が正しい",
+          "points": 2,
+          "state": "[ \"$(tr -d ' \\n' < /home/student/memory.txt)\" = gluer ]"
+        }
+      ],
+      "answer": [
+        "kubectl top pods -A -l job=print --sort-by=cpu",
+        "echo cutter > ~/cpu.txt",
+        "kubectl top pods -A -l job=print --sort-by=memory",
+        "echo gluer > ~/memory.txt"
+      ],
+      "why": "`kubectl top pods` に `-A` を付けると全部の名前空間、`-l` でラベル、`--sort-by` で並べ方を選べます。CPU だけなら `archive` のほうが上ですが、ラベルが違うので数えません。"
+    },
+    {
+      "id": "a1-06",
+      "slot": "usage",
+      "item": "repair/usage",
+      "title": "頼んだ量より多く使う Deployment",
+      "published": false,
+      "cluster": true,
+      "ask": "名前空間 `kitchen` には4つの Deployment があり、どの Pod もメモリの `requests` を書いてあります。ところが1つだけ、実際の使用量が `requests` を大きくこえています。",
+      "needs": [
+        "その Deployment の名前を `/home/student/over.txt` に書く。",
+        "その Deployment のメモリの `requests` を `400Mi` にする。CPU の `requests` と、ほかの Deployment は変えない。"
+      ],
+      "setup": "kubectl create namespace kitchen >/dev/null\nhog() { kubectl -n kitchen create deployment $1 --image=registry.example.com/hog:1.0 >/dev/null; kubectl -n kitchen set env deployment/$1 CPU=$3 MEMORY=$2 >/dev/null; kubectl -n kitchen set resources deployment/$1 --requests=cpu=100m,memory=$4 >/dev/null; }\nhog menu 70Mi 40m 128Mi; hog orders 340Mi 60m 128Mi; hog stock 180Mi 90m 256Mi; hog timer 30Mi 80m 64Mi; sleep 70",
+      "checks": [
+        {
+          "what": "`over.txt` が正しい",
+          "points": 2,
+          "state": "[ \"$(tr -d ' \\n' < /home/student/over.txt)\" = orders ]"
+        },
+        {
+          "what": "`requests` がメモリ `400Mi`、CPU `100m`",
+          "points": 2,
+          "state": "[ \"$(kubectl -n kitchen get deploy orders -o jsonpath='{.spec.template.spec.containers[0].resources.requests.memory}/{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 400Mi/100m ] && [ \"$(kubectl -n kitchen get deploy menu stock timer -o jsonpath='{.items[*].spec.template.spec.containers[0].resources.requests.memory}')\" = '128Mi 256Mi 64Mi' ]"
+        }
+      ],
+      "answer": [
+        "kubectl -n kitchen top pods --sort-by=memory",
+        "kubectl -n kitchen get deploy -o custom-columns='NAME:.metadata.name,MEMORY:.spec.template.spec.containers[0].resources.requests.memory'",
+        "echo orders > ~/over.txt",
+        "kubectl -n kitchen set resources deployment/orders --requests=memory=400Mi",
+        "kubectl -n kitchen get deploy orders -o jsonpath=\"{.spec.template.spec.containers[0].resources}\""
+      ],
+      "why": "実際の使用量は `kubectl top pods`、頼んだ量は Deployment の `requests` にあり、2つを見比べます。スケジューラーは `requests` だけを見て置き場所を決めるので、少なすぎると1つのノードに詰めこみすぎます。`set resources` は、書かなかった CPU の分をそのまま残します。"
+    },
+    {
+      "id": "a1-07",
+      "slot": "output",
+      "item": "repair/output",
+      "title": "2つのコンテナのログ",
+      "published": false,
+      "cluster": true,
+      "ask": "フェリー乗り場の名前空間 `ferry` で、送信もれの調べものを頼まれました。",
+      "needs": [
+        "Pod `ticketing` のコンテナ `uploader` のログから、`ERROR` のある行だけを `/home/student/uploader-errors.txt` に書く。",
+        "Pod `signboard` が動かない原因をイベントで調べ、イメージを `nginx:1.29` に直して動かす。"
+      ],
+      "setup": "kubectl create namespace ferry >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ticketing\n  namespace: ferry\nspec:\n  containers:\n  - name: desk\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo 'INFO desk opened'; echo 'ERROR printer paper is low'; sleep 36000\"]\n  - name: uploader\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo 'INFO connected'; echo 'ERROR berth 3 rejected: bad date'; echo 'INFO retry'; echo 'ERROR berth 7 rejected: no seat'; echo 'INFO done'; sleep 36000\"]\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: signboard\n  namespace: ferry\nspec:\n  containers:\n  - name: signboard\n    image: nginx:1.92\nY\nsleep 30",
+      "checks": [
+        {
+          "what": "`uploader` の `ERROR` の行だけが書いてある",
+          "points": 3,
+          "state": "[ \"$(cat /home/student/uploader-errors.txt)\" = \"$(kubectl -n ferry logs ticketing -c uploader | grep ERROR)\" ]"
+        },
+        {
+          "what": "`signboard` が動いている",
+          "points": 2,
+          "state": "sleep 20; [ \"$(kubectl -n ferry get pod signboard -o jsonpath='{.spec.containers[0].image}/{.status.phase}/{.status.containerStatuses[0].ready}')\" = nginx:1.29/Running/true ]"
+        }
+      ],
+      "answer": [
+        "kubectl -n ferry logs ticketing -c uploader | grep ERROR > ~/uploader-errors.txt",
+        "cat ~/uploader-errors.txt",
+        "kubectl -n ferry events --for pod/signboard",
+        "kubectl -n ferry set image pod/signboard signboard=nginx:1.29",
+        "sleep 5",
+        "kubectl -n ferry get pods"
+      ],
+      "why": "コンテナが2つある Pod は、`-c` でどちらのログかを選びます。選ばないと最初の `desk` のログになり、別の `ERROR` が混じります。`signboard` のイベントには、イメージ `nginx:1.92` が見つからないと出ています。イメージは、動いている Pod でも変えられる数少ない項目です。"
+    },
+    {
+      "id": "a1-08",
+      "slot": "output",
+      "item": "repair/output",
+      "title": "落ちては起きる受付",
+      "published": false,
+      "cluster": true,
+      "ask": "名前空間 `harbor` の Deployment `intake` の Pod が、起動しては落ちています。",
+      "needs": [
+        "前に落ちた回のログを、`/home/student/crash.log` にそのまま保存する。",
+        "ログの言うとおりに、足りない設定を ConfigMap `intake` に足して、値は `4` にする。Deployment の書き方は変えない。",
+        "`intake` の Pod を、落ちずに動く状態にする。"
+      ],
+      "setup": "kubectl create namespace harbor >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: intake\n  namespace: harbor\ndata:\n  LANGUAGE: ja\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: intake\n  namespace: harbor\nspec:\n  selector:\n    matchLabels:\n      app: intake\n  template:\n    metadata:\n      labels:\n        app: intake\n    spec:\n      containers:\n      - name: intake\n        image: busybox:1.37\n        envFrom:\n        - configMapRef:\n            name: intake\n        command:\n        - sh\n        - -c\n        - echo starting; sleep 2; if [ -z \"$PIER\" ]; then echo 'FATAL PIER is not set (example 4)'; exit 3; fi; echo pier $PIER; sleep 36000\nY\nsleep 70",
+      "checks": [
+        {
+          "what": "`crash.log` に落ちたわけがある",
+          "points": 1,
+          "state": "grep -q 'FATAL PIER is not set' /home/student/crash.log"
+        },
+        {
+          "what": "ConfigMap に `PIER` がある",
+          "points": 2,
+          "state": "[ \"$(kubectl -n harbor get cm intake -o jsonpath='{.data.PIER}/{.data.LANGUAGE}')\" = 4/ja ]"
+        },
+        {
+          "what": "`intake` が動いている",
+          "points": 2,
+          "state": "sleep 12; kubectl -n harbor logs deployment/intake | grep -qx 'pier 4' && [ \"$(kubectl -n harbor get deploy intake -o jsonpath='{.status.readyReplicas}{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}')\" = 1intake ]"
+        }
+      ],
+      "answer": [
+        "kubectl -n harbor get pods",
+        "kubectl -n harbor logs deployment/intake --previous > ~/crash.log",
+        "cat ~/crash.log",
+        "kubectl -n harbor patch configmap intake -p '{\"data\":{\"PIER\":\"4\"}}'",
+        "kubectl -n harbor rollout restart deployment intake",
+        "sleep 10",
+        "kubectl -n harbor get pods"
+      ],
+      "why": "`--previous` を付けると、1つ前に落ちたコンテナのログが読めます。環境変数は起動のときに一度だけ入るので、ConfigMap を直したら `rollout restart` で Pod を作り直します。ConfigMap の値は文字列なので、数字は `\"4\"` と引用符で囲みます。"
+    },
+    {
+      "id": "a1-09",
+      "slot": "connectivity",
+      "item": "repair/connectivity",
+      "title": "答えない予約の窓口",
+      "published": false,
+      "cluster": true,
+      "ask": "宿の名前空間 `inn` で、受付の Pod `front` から `http://booking` を開いても答えが返りません。Deployment `booking` の Pod は動いていて、`8080` 番で待っています。",
+      "needs": [
+        "Service `booking` に、Deployment `booking` の Pod がつながるようにする。",
+        "`front` から `http://booking`（80番）で答えが返るようにする。",
+        "Deployment `booking` は変えない。"
+      ],
+      "setup": "kubectl create namespace inn >/dev/null\nkubectl -n inn create deployment booking --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null\nkubectl -n inn create service clusterip booking --tcp=80:80 >/dev/null\nkubectl -n inn patch service booking -p '{\"spec\":{\"selector\":{\"app\":\"bookings\"}}}' >/dev/null\nkubectl -n inn run front --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 10",
+      "checks": [
+        {
+          "what": "Service `booking` の宛先に、2つの Pod がある",
+          "points": 3,
+          "state": "sleep 5; [ \"$(kubectl -n inn get endpointslices -l kubernetes.io/service-name=booking -o jsonpath='{.items[*].endpoints[*].targetRef.name}' | wc -w)\" = 2 ] && [ \"$(kubectl -n inn get deploy booking -o jsonpath='{.spec.template.metadata.labels.app}')\" = booking ]"
+        },
+        {
+          "what": "`front` から `http://booking` が開く",
+          "points": 4,
+          "state": "sleep 5; kubectl -n inn exec front -- wget -qO- -T 5 http://booking | grep -q booking-"
+        }
+      ],
+      "answer": [
+        "kubectl -n inn describe service booking",
+        "kubectl -n inn get pods --show-labels",
+        "kubectl -n inn patch service booking -p '{\"spec\":{\"selector\":{\"app\":\"booking\"},\"ports\":[{\"port\":80,\"targetPort\":8080}]}}'",
+        "kubectl -n inn exec front -- wget -qO- http://booking"
+      ],
+      "why": "誤りは2つありました。Service の `selector` が `app=bookings` で、Pod のラベル `app=booking` と合わず、宛先が空でした。それを直しても、`targetPort` が80番のままでは Pod に断られます。`port` は Service の番号、`targetPort` は Pod が待っている番号です。"
+    },
+    {
+      "id": "a1-10",
+      "slot": "connectivity",
+      "item": "repair/connectivity",
+      "title": "名前が引けないクラスタ",
+      "published": false,
+      "cluster": true,
+      "ask": "店先のアプリが、在庫を受け取れなくなりました。名前空間 `shopfront` の Deployment `shelf` は、環境変数 `STOCK_URL` のアドレスから在庫を読みます。在庫の Service は、名前空間 `wholesale` の `stock` です。クラスタのどの Pod からも、Service の名前が引けないという声もあります。",
+      "needs": [
+        "クラスタの DNS が、また名前に答えるようにする（CoreDNS の Pod は2つ）。",
+        "`shelf` の `STOCK_URL` を直し、`stock` の答えがログに出るようにする。アドレスは、番号ではなく名前で書く。"
+      ],
+      "setup": "kubectl create namespace wholesale >/dev/null; kubectl create namespace shopfront >/dev/null\nkubectl -n wholesale create deployment stock --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n wholesale expose deployment stock --port=80 --target-port=8080 >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shelf\n  namespace: shopfront\nspec:\n  selector:\n    matchLabels:\n      app: shelf\n  template:\n    metadata:\n      labels:\n        app: shelf\n    spec:\n      containers:\n      - name: shelf\n        image: busybox:1.37\n        env:\n        - name: STOCK_URL\n          value: http://stock\n        command:\n        - sh\n        - -c\n        - while true; do wget -q -T 3 -O- $STOCK_URL || echo cannot reach $STOCK_URL; sleep 5; done\nY\nkubectl -n kube-system scale deployment coredns --replicas=0 >/dev/null; sleep 40",
+      "checks": [
+        {
+          "what": "Pod の中から Service の名前が引ける",
+          "points": 4,
+          "state": "sleep 10; [ \"$(kubectl -n kube-system get deploy coredns -o jsonpath='{.status.readyReplicas}')\" = 2 ] && kubectl run probe-dns --image=busybox:1.37 --restart=Never -- sleep 600 && sleep 5 && kubectl exec probe-dns -- nslookup stock.wholesale.svc.cluster.local"
+        },
+        {
+          "what": "`shelf` が `stock` の答えを受け取っている",
+          "points": 3,
+          "state": "sleep 25; kubectl -n shopfront logs deployment/shelf --tail=2 | grep -q stock- && kubectl -n shopfront set env deployment/shelf --list | grep '^STOCK_URL=' | grep -q stock.wholesale"
+        }
+      ],
+      "answer": [
+        "kubectl -n shopfront logs deployment/shelf --tail=3",
+        "kubectl -n kube-system get deployment coredns",
+        "kubectl -n kube-system scale deployment coredns --replicas=2",
+        "kubectl -n shopfront set env deployment/shelf STOCK_URL=http://stock.wholesale",
+        "sleep 20",
+        "kubectl -n shopfront logs deployment/shelf --tail=3"
+      ],
+      "why": "どの名前も引けないときは、まず CoreDNS の Pod を見ます。ここでは数が0になっていました。それでも `http://stock` は `shopfront` の中の `stock` を探すので、別の名前空間の Service には届きません。`stock.wholesale` のように、名前空間まで書きます。"
+    }
+  ]
+}

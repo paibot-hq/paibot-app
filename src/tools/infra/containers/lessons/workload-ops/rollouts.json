@@ -1,0 +1,330 @@
+{
+  "hook": {
+    "title": "止めない更新のはずが、せり場の画面だけ1分遅れた",
+    "lead": [
+      "花の卸売市場で、せりの値段を映すアプリを8つの Pod で動かしています。朝の更新のあいだ、アプリは一度も止まりませんでした。それなのに、1分ほど値段の表示が遅れ、買い手から声が上がりました。",
+      "あとで調べると、8つあるはずの Pod が、途中で4つまで減っていました。更新中にどこまで減らしてよいか、どこまで増やしてよいか。その数を自分で決めて、途中で止まった更新を見つけ、選んだ版へ戻すところまで、手を動かしていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "更新の途中で、使える数を見る",
+      "paragraphs": [
+        "更新を始めた1秒後の一覧がこの結果です。使える Pod の数を表す `AVAILABLE` が4しかありません。残りの4つは新しい版で、まだ準備の最中です。",
+        "わけは設定にありました。`maxUnavailable: 4` は「使える数が4つ減ってもよい」、`maxSurge: 0` は「余分は1つも作らない」という意味です。この2つの組み合わせが、入れ替えの進み方を決めています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl set image deployment/auction screen=registry.example.com/hello:2.0\ndeployment.apps/auction image updated\n$ sleep 1; kubectl get deployment auction\nNAME      READY   UP-TO-DATE   AVAILABLE   AGE\nauction   4/8     4            4           9s\n$ kubectl get deployment auction \\\n> -o jsonpath='{.spec.strategy.rollingUpdate}{\"\\n\"}'\n{\"maxSurge\":0,\"maxUnavailable\":4}",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 0\n      maxUnavailable: 4\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 8",
+            "ignore": [
+              "\\b\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`replicas: 6`、`maxSurge: 0`、`maxUnavailable: 2` の Deployment を更新する。途中で使える Pod は、少なくともいくつ残る？",
+        "choices": null,
+        "answer": "4",
+        "why": "6から2を引いた数までは減ってよい、という約束です。余分は作らないので、消えた分の場所に新しいものが入ります。"
+      }
+    },
+    {
+      "heading": "減らさない代わりに、余分に作る",
+      "paragraphs": [
+        "せりの最中でも更新したいなら、使える数を8から減らさないことです。`maxUnavailable` を0にし、代わりに `maxSurge` を2にします。すると、新しい Pod を余分に2つ作り、使えるようになってから古いものを2つ消す、をくり返します。",
+        "この端末で数を変えてから、更新してみてください。`strategy` は Pod のひな形（`template`）の外にあるので、書きかえただけでは、Pod は1つも入れ替わりません。効くのは、次の更新からです。"
+      ],
+      "demo": {
+        "id": "workload-ops/rollouts:strategy",
+        "spec": "maxSurge と maxUnavailable を書きかえてから更新し、途中でも使える Pod が8つのままなのを見る端末。"
+      },
+      "quick": {
+        "q": "`maxSurge` と `maxUnavailable` を、どちらも0にしようとすると？",
+        "choices": [
+          "いちばん安全な更新になる",
+          "1つずつ、ゆっくり入れ替わる",
+          "クラスタに断られる"
+        ],
+        "answer": "クラスタに断られる",
+        "why": "増やすことも減らすこともできないと、最初の1つさえ入れ替えられません。どちらかは1以上にします。"
+      }
+    },
+    {
+      "heading": "余分を置く場所がない",
+      "paragraphs": [
+        "余分に作るには、置き場所が要ります。この `fees` は CPU を `900m` ずつ予約する4つの Pod で、2台のノードはもういっぱいです。「1つ余分に作り、1つも減らさない」のまま更新すると、余分の1つが `Pending` になり、そこから先へ進みません。",
+        "空きがないなら、順番を逆にします。`maxSurge` を0、`maxUnavailable` を1にすれば、先に古いものを1つ消し、空いた場所に新しい1つを置きます。そのあいだ使える数が1つ減るので、すいている時間に行います。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get deployment fees\nNAME   READY   UP-TO-DATE   AVAILABLE   AGE\nfees   4/4     1            4           68s\n$ kubectl get pods --field-selector=status.phase=Pending\nNAME                   READY   STATUS    RESTARTS   AGE\nfees-r2xqdxdsb-jq47v   0/1     Pending   0          60s",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/fees.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: fees\nspec:\n  replicas: 4\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: fees\n  template:\n    metadata:\n      labels:\n        app: fees\n    spec:\n      containers:\n      - name: fees\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 900m\nY\nkubectl apply -f /tmp/fees.yaml >/dev/null; sleep 8; kubectl set image deployment/fees fees=registry.example.com/hello:2.0 >/dev/null; sleep 60",
+            "ignore": [
+              "(auction|fees|bouquet|label)-[a-z0-9]+(-[a-z0-9]+)?",
+              "\\b\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ノードに空きがほとんどないので、余分な Pod は1つも作れない。使える数が1つ減るのはかまわない。合う組は？",
+        "choices": [
+          "`maxSurge: 1` と `maxUnavailable: 0`",
+          "`maxSurge: 0` と `maxUnavailable: 1`",
+          "`maxSurge: 1` と `maxUnavailable: 1`"
+        ],
+        "answer": "`maxSurge: 0` と `maxUnavailable: 1`",
+        "why": "余分を作らないのは `maxSurge: 0` です。代わりに、どこかを減らしてよいことにしないと進めません。"
+      }
+    },
+    {
+      "heading": "どれも `Running` なのに、終わらない",
+      "paragraphs": [
+        "次の朝、`2.1` を出したら、いつまでも更新が終わりません。`kubectl get pods` を見ても、10個とも `Running` で、エラーの文字はどこにもありません。",
+        "手がかりは、`READY` の `0/1` です。コンテナは動いているのに、「客の相手をする準備ができたか」という問いに、合格の返事をしていません。使えると数えられないので、古い Pod を減らす番が来ないのです。この端末で、ReplicaSet、Pod、`Events` の順にたどってください。"
+      ],
+      "demo": {
+        "id": "workload-ops/rollouts:stuck",
+        "spec": "readinessProbe に合格しない版で止まった更新を、ReplicaSet から Pod の Events へたどり、前の版に戻す端末。"
+      },
+      "quick": {
+        "q": "更新が進まず、新しい Pod が `0/1` の `Running` のまま。わけを知るために読むのは？",
+        "choices": [
+          "その Pod の `describe` にある `Events`",
+          "古い Pod のログ",
+          "ノードの一覧"
+        ],
+        "answer": "その Pod の `describe` にある `Events`",
+        "why": "準備ができたかを確かめた結果は、Pod の `Events` に `Unhealthy` として残ります。古い Pod は元気なので、見ても分かりません。"
+      }
+    },
+    {
+      "heading": "いつまで待って「失敗」とするか",
+      "paragraphs": [
+        "止まっていても、Deployment は600秒のあいだ「まだ進行中」とみなします。せりの始まる前に気づきたいなら、待つ長さを短くします。`progressDeadlineSeconds` を60にしておいたのがこの結果で、`rollout status` が1分ほどでエラーになりました。",
+        "終了ステータスが0でないので、更新を流す自動の道具は、ここで次の作業を止められます。ただし、期限が切れても前の版に戻るわけではありません。新しい2つは待ちつづけ、古い8つが仕事を続けています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl rollout status deployment/auction; echo \"status $?\"\n…\nerror: deployment \"auction\" exceeded its progress deadline\nstatus 1\n$ kubectl get deployment auction\nNAME      READY   UP-TO-DATE   AVAILABLE   AGE\nauction   8/8     2            8           70s",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  progressDeadlineSeconds: 60\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 2\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 8; kubectl set image deployment/auction screen=registry.example.com/hello:2.1 >/dev/null",
+            "ignore": [
+              "\\b\\d+s$",
+              "\\b\\d+m\\d*s?$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "更新が進まないまま、`progressDeadlineSeconds` の期限が切れた。Kubernetes は何をする？",
+        "choices": [
+          "1つ前の版に戻す",
+          "進まない Pod を消す",
+          "失敗と記録するだけ"
+        ],
+        "answer": "失敗と記録するだけ",
+        "why": "気づかせるための期限です。戻すかどうかを決めるのは、人か、人が用意した道具です。"
+      }
+    },
+    {
+      "heading": "戻る先は、中身を見てから選ぶ",
+      "paragraphs": [
+        "`kubectl rollout undo` だけなら、1つ前に戻ります。でも、その1つ前にも誤りがあったら、もっと前へ戻さなければなりません。`history` に `--revision` を付けると、番号ごとのひな形を読めます。1番と2番の違いは、イメージだけではありませんでした。",
+        "戻るのは、ひな形のまるごとです。版の名前だけで選ぶと、環境変数や予約の量まで、思わぬ昔に戻ります。中身を確かめてから、`--to-revision` に番号を書いてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl rollout history deployment/auction --revision=1 \\\n> | grep -e Image: -e UNIT:\n    Image:         registry.example.com/hello:1.0\n      UNIT:  10\n$ kubectl rollout history deployment/auction --revision=2 \\\n> | grep -e Image: -e UNIT:\n    Image:         registry.example.com/hello:2.0\n      UNIT:  1",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 2\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:1.0\n        env:\n        - name: UNIT\n          value: \"10\"\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 8; cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 2\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:2.0\n        env:\n        - name: UNIT\n          value: \"1\"\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 20"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubectl rollout undo --to-revision=1` で、いっしょに戻るものは？",
+        "choices": [
+          "`kubectl scale` で変えた Pod の数",
+          "ひな形に書いてある環境変数",
+          "更新のときの `maxSurge`"
+        ],
+        "answer": "ひな形に書いてある環境変数",
+        "why": "戻るのは `template` の中だけです。数も `strategy` もその外にあるので、いまのままです。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "更新中の数の範囲",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「減ってよい数」と「余分」は、正確には次の約束です。更新のあいだ、使える Pod は $\\text{replicas} - \\text{maxUnavailable}$ より少なくならず、消えかけの分を除いた Pod の合計は $\\text{replicas} + \\text{maxSurge}$ をこえません。どちらも、個数でも割合でも書けます。割合の元になるのは `replicas` です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`maxSurge` と `maxUnavailable`",
+              "進み方",
+              "引きかえになるもの"
+            ],
+            [
+              "2 と 0",
+              "足してから減らす",
+              "2つ分の空きが要る"
+            ],
+            [
+              "0 と 1",
+              "減らしてから足す",
+              "使える数が1つ減る"
+            ],
+            [
+              "100% と 0",
+              "全部を先に作る",
+              "2倍の空きが要る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`maxUnavailable` の割合は、端数を切り捨てます。`replicas: 5` に `10%` と書くと0.5で、切り捨てて0。少しは減らしてよいつもりでも、1つも減らせません。`maxSurge` は反対に切り上げです。",
+        "消えかけの Pod（`Terminating`）は、この数に入りません。片づけに時間のかかるアプリでは、一覧にもっと多く並び、ノードの空きも余計に使います。"
+      ]
+    },
+    {
+      "heading": "「使える」と数えるまで",
+      "fold": null,
+      "paragraphs": [
+        "「使えるようになってから」と言ったのは、正確には、Pod の `Ready` が `minReadySeconds` のあいだ続いたら、ということです。省くと0なので、`Ready` になった瞬間に使えると数えます。始まって数秒で落ちる版を出してしまうことがあるなら、ここを10秒や30秒にしておくと、次へ進む前に落ちたことが分かります。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  minReadySeconds: 10\n  progressDeadlineSeconds: 120\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 25%\n      maxUnavailable: 0",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "`progressDeadlineSeconds` は、更新の全体にかかる時間ではなく、進みが見られないまま待つ長さです。新しい Pod が1つ使えるようになれば、数え直しになります。`minReadySeconds` より長くしないと、受け付けてもらえません。"
+      ]
+    },
+    {
+      "heading": "止まった場所の見つけ方",
+      "fold": null,
+      "paragraphs": [
+        "さっき ReplicaSet から Pod へとたどったのは、正確には、Deployment が作ったものを上から順に見て、最初に食い違っている所を探すやり方です。見えるものから、次に読む所が決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見えるもの",
+              "止まっているわけ"
+            ],
+            [
+              "新しい ReplicaSet ができない",
+              "更新が一時停止になっている"
+            ],
+            [
+              "ReplicaSet はあるが、Pod がない",
+              "作るのを断られた。`describe replicaset` の `FailedCreate`"
+            ],
+            [
+              "Pod が `Pending`",
+              "置き場所がない。`FailedScheduling`"
+            ],
+            [
+              "`ImagePullBackOff`",
+              "イメージの名前か版の誤り"
+            ],
+            [
+              "`Running` で `0/1`",
+              "readinessProbe に合格していない"
+            ],
+            [
+              "`CrashLoopBackOff`",
+              "アプリが落ちている。`logs --previous`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`READY` が `8/8` でも、更新が終わったとはかぎりません。古い Pod だけで8つそろっていることがあるからです。新しい版の数は `UP-TO-DATE` で見ます。"
+      ]
+    },
+    {
+      "heading": "まとめて変えてから、1回で出す",
+      "fold": null,
+      "paragraphs": [
+        "表にあった一時停止は、正確には `spec.paused` という印です。`kubectl rollout pause` で付けると、ひな形を何度変えても更新が始まりません。`resume` で外すと、たまった変更が1回の更新で出ていきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl rollout pause deployment/bouquet\ndeployment.apps/bouquet paused\n$ kubectl set image deployment/bouquet hello=registry.example.com/hello:2.0\ndeployment.apps/bouquet image updated\n$ kubectl set env deployment/bouquet SEASON=winter\ndeployment.apps/bouquet env updated\n$ kubectl get replicasets --no-headers | wc -l\n1\n$ kubectl rollout resume deployment/bouquet\ndeployment.apps/bouquet resumed\n$ sleep 2; kubectl get replicasets --no-headers | wc -l\n2",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment bouquet --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "after": [
+        "印は、外すまで残ります。だれかが付けたまま忘れると、「イメージを変えたのに、何も起きない」という故障に見えます。止めているあいだは、`undo` も断られます。先に `resume` です。一方、`scale` で数を変えるのは、止めているあいだも効きます。"
+      ]
+    },
+    {
+      "heading": "どこまで戻れるか",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの番号ごとのひな形は、正確には、数が0になって残っている古い ReplicaSet から読んでいます。いくつ残すかは `revisionHistoryLimit` で決まり、省くと10です。0にすると古いものがすぐ片づけられ、`undo` で戻れなくなります。"
+      ],
+      "after": [
+        "番号だけでは、いつの何の版か分かりません。`kubernetes.io/change-cause` という注釈（annotation）を Deployment に付けておくと、一覧の `CHANGE-CAUSE` に出ます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "割合で書いてある設定を読む",
+      "prompt": "`replicas: 20` の Deployment に、`maxSurge: 10%` と `maxUnavailable: 5%` と書いてある。更新のあいだ、Pod は合わせて最大いくつになり、使える数は少なくともいくつか。",
+      "steps": [
+        "割合の元になるのは `replicas` の20です。",
+        "余分は $20 \\times 0.1 = 2$ なので、合計は最大で22です。",
+        "減ってよいのは $20 \\times 0.05 = 1$ なので、使える数は少なくとも19です。",
+        "ノードには、あと2つ分の空きが要ります。足りなくても、1つは減らしてよいので、止まってしまわずに少しずつ進みます。"
+      ],
+      "answer": "合計は最大22、使えるのは少なくとも19"
+    },
+    {
+      "title": "朝までに終わらなければ、自動で戻す",
+      "prompt": "夜のうちに更新を出し、2分たっても終わらなければ前の版に戻したい。だれも画面の前にいない。",
+      "steps": [
+        "`kubectl set image` は、受け付けたらすぐ戻ってきます。成功したかは、これだけでは分かりません。",
+        "`kubectl rollout status` に `--timeout=2m` を付けると、2分で待つのをやめ、失敗の終了ステータスで終わります。",
+        "前のコマンドが失敗したときだけ動く `||` でつなぐと、終わらなかったときにだけ `undo` が動きます。"
+      ],
+      "blocks": [
+        {
+          "code": "kubectl set image deployment/auction screen=registry.example.com/hello:3.0\nkubectl rollout status deployment/auction --timeout=2m \\\n  || kubectl rollout undo deployment/auction",
+          "lang": "bash"
+        }
+      ],
+      "answer": "`kubectl rollout status` の後ろに `||` で `kubectl rollout undo` をつなぐ"
+    }
+  ],
+  "summary": [
+    "更新中の数は、`maxUnavailable`（減ってよい数）と `maxSurge`（余分に作ってよい数）で決まる。減らさないなら空きが要り、空きがないなら減らすしかない。",
+    "終わらない更新は、ReplicaSet、Pod、`Events` の順にたどる。`Running` でも `0/1` なら、使えるとは数えられていない。",
+    "期限が切れても自動では戻らない。`history --revision` で中身を確かめ、`--to-revision` で戻る先を選ぶ。"
+  ]
+}

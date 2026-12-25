@@ -1,0 +1,389 @@
+{
+  "hook": {
+    "title": "せりの始まる30分前、`kubectl` が「つながらない」としか言わない",
+    "lead": [
+      "魚市場のせりを、クラスタの上のアプリで動かしています。朝5時、様子を見ようと打った `kubectl get nodes` が、接続を断られました。`kubectl describe` も `kubectl logs` も、同じ返事です。",
+      "いつもの道具は、どれも API サーバーに話しかけるものでした。その API サーバー自身が倒れたら、何を使って調べるのでしょう。コントロールプレーンの部品を外から順にたどり、原因の1行を見つけて直します。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "`kubectl` が使えないなら、1段下へおりる",
+      "paragraphs": [
+        "`refused` は「その番地まで行けたが、6443番で待っている人がいない」という返事です。まず、API サーバーのいる `cp01` に入り、コンテナの様子を `crictl` で見ます。",
+        "`kube-apiserver` は `Exited`、つまり始まっては終わっていました。`-a` を付けないと動いているコンテナしか出ないので、倒れたものを探すときは必ず付けます。",
+        "見えた形で行き先が決まります。`Exited` ならコンテナのログへ、行そのものがなければ kubelet のログへ進みます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes\nThe connection to the server 192.168.1.30:6443 was refused…\n$ ssh cp01 sudo crictl ps -a | grep -o 'Exited *kube-apiserver'\nExited              kube-apiserver",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "ignore": [
+              " - did you specify.*",
+              "…$"
+            ],
+            "setup": {
+              "cp01": "sed -i 's/--secure-port/--secure-prot/' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 40"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "倒れた `kube-apiserver` を、`cp01` の上で一覧に出すには？",
+        "choices": [
+          "`sudo crictl ps`",
+          "`sudo crictl ps -a`",
+          "`kubectl get pods -A`"
+        ],
+        "answer": "`sudo crictl ps -a`",
+        "why": "`-a` がないと、いま動いているコンテナだけです。`kubectl` は API サーバーがいないので答えられません。"
+      }
+    },
+    {
+      "heading": "倒れたコンテナの、最後の1行",
+      "paragraphs": [
+        "`sudo crictl logs` に、一覧の左はしの番号を渡すと、そのコンテナのログが読めます。番号は、ほかと区別がつくところまで写せば足ります。この端末では、番号を探す所もいっしょに書きました。",
+        "`--secure-prot` という知らないオプションがある、と書いてあります。`port` の打ち間違いです。直す場所は `cp01` の `/etc/kubernetes/manifests/kube-apiserver.yaml`。コントロールプレーンの部品は、このディレクトリのファイルから kubelet がじかに動かしている、静的 Pod だからです。",
+        "保存したら、`apply` は要りません。kubelet がファイルの変化に気づいて作り直し、数十秒で `kubectl` が答えるようになります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo crictl logs $(sudo crictl ps -a --name kube-apiserver -q | head -1)\nError: unknown flag: --secure-prot",
+          "lang": "shell",
+          "caption": "`cp01` に入って、その上で打ったもの",
+          "run": {
+            "cluster": "nodes",
+            "machine": "cp01",
+            "setup": {
+              "cp01": "sed -i 's/--secure-port/--secure-prot/' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 40"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/control-plane:apiserver",
+        "spec": "倒れつづける API サーバーのログを crictl で読み、静的 Pod のマニフェストを直して kubectl を生き返らせる端末。"
+      },
+      "quick": {
+        "q": "`/etc/kubernetes/manifests/kube-apiserver.yaml` を直して保存した。次にすることは？",
+        "choices": [
+          "`kubectl apply -f` でクラスタに渡す",
+          "`sudo systemctl restart kube-apiserver` を打つ",
+          "作り直されるのを少し待つ"
+        ],
+        "answer": "作り直されるのを少し待つ",
+        "why": "このファイルを読むのは kubelet です。`kubectl` の相手はまだ倒れていて、`kube-apiserver` という systemd のサービスはありません。"
+      }
+    },
+    {
+      "heading": "コンテナが1つもできていないなら、kubelet に聞く",
+      "paragraphs": [
+        "別の日は、`crictl ps -a` に `kube-apiserver` の行がありませんでした。始まってさえいないので、コンテナのログもありません。始める役の kubelet に、始められなかったわけを聞きます。",
+        "「YAML の13行めで、あるはずの項目名がない」。誰かがファイルを直したときに、`containers` のコロンを消していました。",
+        "直す前に控えを取るのはよい習慣ですが、置き場所に注意します。kubelet は、名前がドットで始まるもの以外、このディレクトリのファイルを全部読みます。`kube-apiserver.yaml.bak` も Pod として扱われるので、控えは必ず別の場所に置きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh cp01 sudo crictl ps -a | grep -c kube-apiserver\n0\n$ ssh cp01 journalctl -u kubelet -n 3 --no-pager | grep -o 'yaml: line.*key'\nyaml: line 13: did not find expected key",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "cp01": "sed -i 's/^  containers:/  containers/' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 60"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kube-scheduler.yaml` を直す前に控えを取りたい。置き場所としてよいのは？",
+        "choices": [
+          "`/etc/kubernetes/manifests/kube-scheduler.yaml.bak`",
+          "`/etc/kubernetes/backup/kube-scheduler.yaml`",
+          "`/etc/kubernetes/manifests/old-kube-scheduler.yaml`"
+        ],
+        "answer": "`/etc/kubernetes/backup/kube-scheduler.yaml`",
+        "why": "終わりの文字を変えても、同じディレクトリにあれば kubelet が読みます。同じ名前の Pod が2つ書かれていると、どちらが動くか分かりません。"
+      }
+    },
+    {
+      "heading": "API サーバーは無実、ということもある",
+      "paragraphs": [
+        "また別の日、API サーバーのログの終わりは `127.0.0.1:2379: connect: connection refused` でした。2379番は etcd の番号です。API サーバーは、記録の置き場所である etcd につながらないと、自分も倒れます。",
+        "そこで etcd のログを読むと、`serve.crt` という証明書のファイルが開けず、こちらが先に倒れていました。直すのは `etcd.yaml` です。etcd が立ち直れば、API サーバーは次の試し直しで勝手に起きます。",
+        "2つ以上が倒れているときは、頼られている側から直します。向きは、`kubectl` → API サーバー → etcd です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo crictl logs $(sudo crictl ps -a --name etcd -q | head -1) 2>&1 |\n> grep -o 'open.*directory'\nopen /etc/kubernetes/pki/etcd/serve.crt: no such file or directory",
+          "lang": "shell",
+          "caption": "`cp01` の上で打ったもの",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "cp01": "sed -i 's#--cert-file=/etc/kubernetes/pki/etcd/server.crt#--cert-file=/etc/kubernetes/pki/etcd/serve.crt#' /etc/kubernetes/manifests/etcd.yaml; sleep 60"
+            },
+            "machine": "cp01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "API サーバーのログに「2379番に `connection refused`」とある。次に見るのは？",
+        "choices": [
+          "スケジューラーのログ",
+          "etcd のコンテナの状態とログ",
+          "手もとの `~/.kube/config`"
+        ],
+        "answer": "etcd のコンテナの状態とログ",
+        "why": "2379番で待つはずの etcd がいない、という意味です。API サーバーのマニフェストの番号が違うこともあるので、etcd が元気ならそちらを見ます。"
+      }
+    },
+    {
+      "heading": "`kubectl` は答えるのに、何も進まない",
+      "paragraphs": [
+        "API サーバーと etcd が元気でも、残りの2つが倒れていると、頼んだことが途中で止まります。Pod ができても `Pending` のまま、`Events` も空ならスケジューラー。Deployment を作っても Pod が1つもできないなら、コントローラーマネージャーです。",
+        "今度は `kubectl` が使えるので、`kube-system` の一覧から始めます。`CrashLoopBackOff` なら `kubectl logs`、`ImagePullBackOff` なら `kubectl describe` と、読み方はふつうの Pod と同じです。一覧に行そのものがなければ、マニフェストのファイルがなくなっています。",
+        "違うのは直し方だけです。`kubectl edit` でこの Pod を直しても、元のファイルは変わりません。直すのは、いつも `cp01` のファイルです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -n kube-system --no-headers | grep -v Running\nkube-scheduler-cp01                       0/1   ImagePullBackOff   0   56s\n$ kubectl describe pod -n kube-system kube-scheduler-cp01 |\n> grep -om1 'v1.73.0: not found'\nv1.73.0: not found",
+          "lang": "shell",
+          "caption": "版の番号を打ち間違えたスケジューラー",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "cp01": "sed -i 's/kube-scheduler:v1.37.0/kube-scheduler:v1.73.0/' /etc/kubernetes/manifests/kube-scheduler.yaml; sleep 60"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Deployment を作った。`kubectl get pods` には、1行も出てこない。疑うのは？",
+        "choices": [
+          "`kube-scheduler`",
+          "`kube-controller-manager`",
+          "`kube-proxy`"
+        ],
+        "answer": "`kube-controller-manager`",
+        "why": "Deployment から ReplicaSet と Pod を作るのは、コントローラーマネージャーの中のコントローラーです。スケジューラーの番は、Pod ができてからです。"
+      }
+    },
+    {
+      "heading": "だれも触っていないのに、ある朝いっせいに止まる",
+      "paragraphs": [
+        "ファイルも変えていないのに、`kubectl` が `certificate has expired` と言いだす朝があります。部品どうしの通信に使う証明書には期限があり、kubeadm が作るものは、ふつう1年です。作ってちょうど1年、更新を忘れたクラスタで起こります。",
+        "`cp01` で `sudo kubeadm certs check-expiration` と打つと、証明書ごとの残りが並びます。`<invalid>` が、もう切れたものです。`sudo kubeadm certs renew all` で、まとめて1年延ばせます。",
+        "部品は古い証明書を読みこんだまま動いているので、そのあと4つの静的 Pod を始め直します。マニフェストを別の場所へ動かして20秒待ち、戻す。この端末で、いちど通してやってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo kubeadm certs check-expiration |\n> cut -c1-65 | grep -A3 -m1 RESIDUAL\nCERTIFICATE                EXPIRES                  RESIDUAL TIME\nadmin.conf                 Jan 17, 2027 00:00 UTC   <invalid>\napiserver                  Jan 17, 2027 00:00 UTC   <invalid>\napiserver-etcd-client      Jan 06, 2028 00:00 UTC   352d",
+          "lang": "shell",
+          "caption": "`cp01` で打ったもの。右の列と残りの行は省いた",
+          "run": {
+            "cluster": "nodes",
+            "machine": "cp01",
+            "setup": {
+              "pc01": "practice-cluster certs-expired; sleep 30"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/control-plane:expired",
+        "spec": "証明書の期限が切れたクラスタで、期限を調べ、まとめて更新し、静的 Pod を始め直して kubectl を戻す端末。"
+      },
+      "quick": {
+        "q": "`kubeadm certs renew all` が終わった。続けてすることは？",
+        "choices": [
+          "4つの静的 Pod を始め直す",
+          "全部のノードを `kubeadm join` し直す",
+          "何もしなくてよい"
+        ],
+        "answer": "4つの静的 Pod を始め直す",
+        "why": "新しい証明書はファイルに書かれただけです。動いている部品に、読み直させる必要があります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "静的 Pod の決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「kubelet がじかに動かす」Pod は、正確には静的 Pod といいます。kubelet の設定 `staticPodPath`（kubeadm では `/etc/kubernetes/manifests`）のファイルが元で、API サーバーもスケジューラーも通らずに始まります。だから、API サーバー自身を動かせるのです。",
+        "`kubectl get pods` に `kube-apiserver-cp01` のような名前で見えるのは、kubelet が API サーバーに作る写しで、ミラー Pod といいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "やり方"
+            ],
+            [
+              "直す",
+              "ファイルを書きかえる"
+            ],
+            [
+              "始め直す",
+              "ファイルを外へ動かし、20秒ほど待って戻す"
+            ],
+            [
+              "止める",
+              "ファイルを外へ動かしたままにする"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`kubectl delete pod` でミラー Pod を消しても、消えるのは写しだけです。コンテナは動きつづけ、写しもすぐに作り直されます。始め直したことにはなりません。",
+        "4つのマニフェストは、どれも `hostPath` でノードのファイルをコンテナに見せています。ノードにあるファイルを「ない」と言われたら、`volumes` と `volumeMounts` の場所を疑います。"
+      ]
+    },
+    {
+      "heading": "倒れた場所を決める順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの行き先の決め方は、正確には、`kubectl` の返事と `crictl ps -a` の見え方の組み合わせです。上から順に確かめれば、調べる部品が1つに決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見え方",
+              "次に読むもの"
+            ],
+            [
+              "`refused` で、apiserver が `Exited`",
+              "`crictl logs`"
+            ],
+            [
+              "`refused` で、apiserver の行がない",
+              "`journalctl -u kubelet`。ファイルの形とイメージの名前"
+            ],
+            [
+              "`crictl` も答えない",
+              "`systemctl status containerd kubelet`"
+            ],
+            [
+              "`x509: certificate has expired`",
+              "`kubeadm certs check-expiration`"
+            ],
+            [
+              "答えるが、進まない",
+              "`kubectl get pods -n kube-system`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`crictl ps -a` で `Running` でも、始まって数秒の API サーバーは、これから倒れるところかもしれません。`ATTEMPT`（何回めか）が増えつづけていないかを見ます。",
+        "`refused` ではなく `timed out` や `no route to host` なら、部品より先に、番地と通信、つまり `~/.kube/config` の `server` や `cp01` の電源を確かめます。"
+      ]
+    },
+    {
+      "heading": "番号とファイルで、だれの話かを見分ける",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2379番は etcd」のように、正確な番号とファイルを知っていると、ログの1行からすぐに相手が分かります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部品",
+              "待つ番号",
+              "使う接続情報"
+            ],
+            [
+              "`kube-apiserver`",
+              "6443",
+              "`/etc/kubernetes/pki` の証明書"
+            ],
+            [
+              "`etcd`",
+              "2379（相談用は2380）",
+              "`/etc/kubernetes/pki/etcd` の証明書"
+            ],
+            [
+              "`kube-controller-manager`",
+              "10257",
+              "`/etc/kubernetes/controller-manager.conf`"
+            ],
+            [
+              "`kube-scheduler`",
+              "10259",
+              "`/etc/kubernetes/scheduler.conf`"
+            ],
+            [
+              "kubelet",
+              "10250",
+              "`/etc/kubernetes/kubelet.conf`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "スケジューラーとコントローラーマネージャーは、API サーバーにつなぐ側です。ログに `Unauthorized` とあれば、接続情報の中の証明書が切れたか、違うものになっています。"
+      ]
+    },
+    {
+      "heading": "証明書の期限と更新",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1年」は、正確には kubeadm が作るクライアント証明書とサーバー証明書の既定で、認証局（CA）の証明書は10年です。`kubeadm upgrade` でコントロールプレーンを更新すると、証明書もいっしょに新しくなります。年に1回より多く更新していれば、切れることはまずありません。"
+      ],
+      "after": [
+        "`kubeadm certs renew` は、その場にある認証局の鍵で作り直します。1つだけなら `renew apiserver` や `renew scheduler.conf` のように名前で選べます。コントロールプレーンが何台かあるなら、全部の台で打ちます。",
+        "取り違えやすい点：`~/.kube/config` は `admin.conf` の写しです。`renew` のあとも古い写しのままなので、`Unauthorized` と断られます。`sudo cp /etc/kubernetes/admin.conf ~/.kube/config` で写し直し、`sudo chown $(id -u):$(id -g) ~/.kube/config` で自分の持ち物に戻します。",
+        "一覧に `kubelet.conf` は出ません。kubelet は自分の証明書を、期限が近づくと自動で更新するからです。",
+        "発展：期限は `sudo openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -dates` でも読めます。`notAfter` が切れる日です。`kubeadm` の入っていない所でも使えます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "4つとも元気に見えるのに、`Pending` のまま",
+      "prompt": "新しい Pod がどれも `Pending` で、`Events` は空。`kube-system` には `CrashLoopBackOff` も `ImagePullBackOff` もない。",
+      "steps": [
+        "「悪い行」がないときは、「あるはずの行」を数えます。コントロールプレーンの部品は4つです。",
+        "名前の終わりが `cp01` の部品を並べると、3つしかなく、`kube-scheduler` がいません。",
+        "ファイルが置き場所から消えています。どこかへ動かされていないかを探し、`/etc/kubernetes/manifests/` に戻します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -n kube-system -l tier=control-plane -o name\npod/etcd-cp01\npod/kube-apiserver-cp01\npod/kube-controller-manager-cp01",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "cp01": "mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/; sleep 10"
+            }
+          }
+        }
+      ],
+      "answer": "`kube-scheduler.yaml` が置き場所にない。見つけて戻す"
+    },
+    {
+      "title": "直したのに、まだ古いエラーが出る",
+      "prompt": "`kube-apiserver.yaml` の打ち間違いを直して保存した。10秒後に `crictl logs` を読むと、まだ同じエラーが書いてある。",
+      "steps": [
+        "その番号は、直す前に倒れたコンテナのものかもしれません。ログは、コンテナ1つごとに別のものです。",
+        "`sudo crictl ps -a --name kube-apiserver` をもう一度打ち、`CREATED` がいちばん新しい番号で読み直します。",
+        "1分たっても新しいコンテナができないなら、kubelet がファイルを読めていません。`journalctl -u kubelet` を見ます。"
+      ],
+      "answer": "新しい番号で読み直す。増えていなければ kubelet のログへ"
+    }
+  ],
+  "summary": [
+    "`kubectl` が断られたら `cp01` に入り、`crictl ps -a` と `crictl logs`、行がなければ `journalctl -u kubelet` を読む。",
+    "部品は静的 Pod なので、直すのは `/etc/kubernetes/manifests` のファイル。保存すれば kubelet が作り直す。控えは別の場所に置く。",
+    "頼られている側（etcd → API サーバー → 残り）から直す。証明書が切れたら `kubeadm certs renew all` のあと、静的 Pod を始め直す。"
+  ]
+}

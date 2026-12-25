@@ -1,0 +1,393 @@
+{
+  "hook": {
+    "title": "商店街の店のサイトが40軒分。`kind: Website` と書くだけで済まないか",
+    "lead": [
+      "商店街の組合で、店ごとのサイトを Kubernetes で動かしています。1軒につき Deployment と Service の2枚。版を上げる日は、40軒分のファイルを直します。",
+      "欲しいのは「魚屋のサイト、版は 1.0、2つ」と書けば、あとは全部やってくれる係です。Kubernetes には、新しい言葉と、その言葉で働く係を、あとから足すしくみがあります。知らない言葉を断られるところから始めましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "知らない種類は、断られる",
+      "paragraphs": [
+        "ホームの `fish.yaml` には、`kind: Website` と、版と数だけが書いてあります。そのまま反映すると断られました。クラスタは、この種類を聞いたことがありません。",
+        "エラーの終わりの1行が、直し方を教えてくれています。CRD（CustomResourceDefinition）は、「こういう種類があり、こういう欄を書ける」とクラスタに登録する部品です。登録すると、もとからある種類と同じように `apply` や `get` が使えます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2",
+          "lang": "yaml",
+          "caption": "`fish.yaml`"
+        },
+        {
+          "code": "$ kubectl apply -f fish.yaml 2>&1 | fold -s -w 70\nerror: resource mapping not found for name: \"fish\" namespace: \"\" from\n\"fish.yaml\": no matches for kind \"Website\" in version\n\"web.example.com/v1\"\nensure CRDs are installed first",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              " +$"
+            ],
+            "setup": "cat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\n"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`no matches for kind \"Backup\" in version \"db.example.com/v1\"` と出た。まず確かめるのは？",
+        "choices": [
+          "その CRD がクラスタに入っているか",
+          "Pod のメモリが足りているか",
+          "名前空間を作ったか"
+        ],
+        "answer": "その CRD がクラスタに入っているか",
+        "why": "種類そのものが知られていないときのエラーです。`kubectl get crd` で、入っている一覧を見られます。"
+      }
+    },
+    {
+      "heading": "言葉だけ教えても、店は建たない",
+      "paragraphs": [
+        "CRD だけを入れてみました。今度は受け付けられ、`kubectl get websites` にも出てきます。ところが、Deployment は1つもできません。",
+        "クラスタがしたのは、書かれた希望を台帳に載せることだけです。台帳を読んで実際に手を動かす係、つまりコントローラーがまだいません。CRD と、その種類の面倒を見るコントローラーの組を、オペレーターと呼びます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get crd -o name\ncustomresourcedefinition.apiextensions.k8s.io/websites.web.example.com\n$ kubectl apply -f fish.yaml\nwebsite.web.example.com/fish created\n$ sleep 5; kubectl get websites -o name\nwebsite.web.example.com/fish\n$ kubectl get deployments\nNo resources found in default namespace.",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/website-operator.yaml >/dev/null; kubectl delete ns website-system >/dev/null 2>&1; kubectl delete clusterrolebinding website-operator >/dev/null 2>&1; sleep 3\ncat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\n"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "CRD だけが入ったクラスタで `Website` を作った。できるのは？",
+        "choices": [
+          "`Website` と、その Deployment",
+          "`Website` の記録だけ",
+          "何もできず、エラーになる"
+        ],
+        "answer": "`Website` の記録だけ",
+        "why": "保存はされます。中身を読んで Deployment を作るのは、別に動かすコントローラーの仕事です。"
+      }
+    },
+    {
+      "heading": "係を入れる",
+      "paragraphs": [
+        "架空のオペレーター `website-operator` を入れます。配られたファイルには、CRD、係の Pod を動かす Deployment、その係のための許しがひとまとめになっています。`kubectl apply` で入れても、Helm のチャートで入れてもかまいません。",
+        "この端末で、入れる前と後を比べてください。`Website` を1つ書くだけで、Deployment と Service の両方が現れます。"
+      ],
+      "demo": {
+        "id": "cluster-config/operators:install",
+        "spec": "website-operator を入れ、Website を1つ作ると Deployment と Service ができるのを見る端末。"
+      },
+      "quick": {
+        "q": "オペレーターの本体は、クラスタの中のどこで動いている？",
+        "choices": [
+          "ふつうの Pod として、たいていは専用の名前空間で",
+          "API サーバーのプログラムの中で",
+          "それぞれのノードの kubelet の中で"
+        ],
+        "answer": "ふつうの Pod として、たいていは専用の名前空間で",
+        "why": "ふつうのアプリと同じ、Deployment の Pod です。だから、調べ方もふつうのアプリと同じです。"
+      }
+    },
+    {
+      "heading": "何が書けるかは、CRD に聞く",
+      "paragraphs": [
+        "見慣れない種類でも、`kubectl explain` で欄の説明を読めます。`-required-` の付いた欄は、必ず書くものです。",
+        "決まりに合わないものは、`apply` のときに断られます。下のファイルには2つまちがいがありました。版は文字なので `\"1.0\"` と引用符で囲み、数は5までです。オペレーターの出番の前に、API サーバーが CRD を見て止めてくれています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl explain website.spec | expand -t 2 | grep -A9 port\n  port  <integer>\n    The port of the service. Defaults to 80.\n\n  replicas  <integer>\n    Number of desired pods. Defaults to 1.\n\n  version <string> -required-\n  enum: 1.0, 2.0, 3.0\n    The version of the site.",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4"
+          }
+        },
+        {
+          "code": "$ grep -A2 spec: meat.yaml\nspec:\n  version: 1.0\n  replicas: 9\n$ kubectl apply -f meat.yaml 2>&1 | grep -oE 'spec\\S* in body [a-z ]+5?'\nspec.version in body must be of type string\nspec.replicas in body should be less than or equal to 5",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4\ncat > /home/student/meat.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: meat\nspec:\n  version: 1.0\n  replicas: 9\nY\nchown student: /home/student/meat.yaml\n"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`spec.replicas in body should be less than or equal to 5` と断ったのは？",
+        "choices": [
+          "オペレーターの Pod",
+          "CRD の決まりを見た API サーバー",
+          "スケジューラー"
+        ],
+        "answer": "CRD の決まりを見た API サーバー",
+        "why": "オペレーターが止まっていても、同じように断られます。上限の5は、CRD のスキーマに書いてあります。"
+      }
+    },
+    {
+      "heading": "変えるのは、子ではなく親",
+      "paragraphs": [
+        "年末に向けて、だれかが `kubectl scale` で魚屋の Deployment を4つにしました。少しすると2つに戻っています。オペレーターが、`Website` に書かれた数と見比べて直したのです。",
+        "増やしたいなら、親の `Website` を変えます。すると Deployment の側もそろいます。オペレーターが作った物かどうかは、`ownerReferences`（持ち主の記録）で見分けられます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl scale deployment fish --replicas=4\ndeployment.apps/fish scaled\n$ sleep 5; kubectl get deployment fish --no-headers | awk '{print $2}'\n2/2\n$ kubectl patch website fish --type=merge -p '{\"spec\":{\"replicas\":4}}'\nwebsite.web.example.com/fish patched\n$ sleep 5; kubectl get deployment fish --no-headers | awk '{print $2}'\n4/4",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\nkubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl apply -f /home/student/fish.yaml >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "オペレーターの作った Deployment の、イメージの版を変えたい。変えるのは？",
+        "choices": [
+          "その Deployment の `image`",
+          "`Website` の `version`",
+          "CRD の `versions`"
+        ],
+        "answer": "`Website` の `version`",
+        "why": "Deployment を直しても戻されます。CRD の `versions` は、API の版のことで、サイトの版ではありません。",
+        "check": {
+          "kind": "choice",
+          "setup": "cat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\nkubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl apply -f /home/student/fish.yaml >/dev/null; sleep 5",
+          "commands": [
+            "kubectl set image deployment/fish site=registry.example.com/hello:2.0; sleep 8",
+            "kubectl patch website fish --type=merge -p '{\"spec\":{\"version\":\"2.0\"}}'; sleep 8",
+            "kubectl patch crd websites.web.example.com --type=json -p '[{\"op\":\"replace\",\"path\":\"/spec/versions/0/name\",\"value\":\"v2\"}]'; sleep 8"
+          ],
+          "test": "[ \"$(kubectl get deployment fish -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:2.0 ]"
+        }
+      }
+    },
+    {
+      "heading": "何も起きないときの、たどり方",
+      "paragraphs": [
+        "`Website` を書いたのに何も現れない。そんなときは3つを順に見ます。オペレーターの Pod は動いているか、そのログに何が出ているか、作ろうとしている物の側で断られていないか。",
+        "オペレーターも、許された事しかできません。ログに `forbidden` とあれば、係の ServiceAccount への許しが抜けています。この端末には、わざと調子を悪くしたオペレーターが入れてあります。"
+      ],
+      "demo": {
+        "id": "cluster-config/operators:sick",
+        "spec": "Website を書いても何も起きない原因を、オペレーターのログから見つけて直す端末。"
+      },
+      "quick": {
+        "q": "オペレーターが止まっている。すでに作られていたサイトの Pod は？",
+        "choices": [
+          "いっしょに止まる",
+          "動きつづける",
+          "別の名前空間に移る"
+        ],
+        "answer": "動きつづける",
+        "why": "Pod を保っているのは Deployment です。ただし、`Website` を変えても、もう反映されません。",
+        "check": {
+          "kind": "out",
+          "setup": "cat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\nkubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl apply -f /home/student/fish.yaml >/dev/null; sleep 5",
+          "lines": [
+            "kubectl scale deployment website-operator -n website-system --replicas=0 > /dev/null",
+            "sleep 60"
+          ],
+          "run": "kubectl get pods --no-headers 2>/dev/null | grep -c Running; kubectl get pods -A --no-headers | grep -v -e kube-system -e default -c",
+          "values": [
+            "0\n0",
+            "2\n0",
+            "0\n2"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "CRD に書いてあること",
+      "fold": null,
+      "paragraphs": [
+        "さっき「言葉を教える」と言った CRD は、正確には、API サーバーに新しい種類の窓口を作る部品です。その種類で作った1つ1つを、カスタムリソースと呼びます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: stalls.market.example.com\nspec:\n  group: market.example.com\n  scope: Namespaced\n  names:\n    plural: stalls\n    singular: stall\n    kind: Stall\n    shortNames: [\"st\"]\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n        properties:\n          spec:\n            type: object\n            required: [\"seller\"]\n            properties:\n              seller:\n                type: string\n              tables:\n                type: integer\n                maximum: 6\n                default: 2",
+          "lang": "yaml",
+          "caption": "朝市の出店を表す `Stall` の CRD"
+        },
+        {
+          "table": [
+            [
+              "欄",
+              "意味"
+            ],
+            [
+              "`metadata.name`",
+              "必ず `複数形.グループ`"
+            ],
+            [
+              "`scope`",
+              "`Namespaced` か `Cluster`"
+            ],
+            [
+              "`served`",
+              "この版で受け付けるか"
+            ],
+            [
+              "`storage`",
+              "保存に使う版。`true` は1つだけ"
+            ],
+            [
+              "`additionalPrinterColumns`",
+              "`kubectl get` に足す列"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "物のほうの `apiVersion` は、`グループ/版` をつないだ `market.example.com/v1` になります。",
+        "取り違えやすい点：CRD と、その種類の物を同じファイルに入れて `apply` すると、1回目は物だけ断られることがあります。CRD が使えるようになるのを `kubectl wait --for=condition=Established crd/名前` で待ってから、物を入れます。"
+      ]
+    },
+    {
+      "heading": "検査と、初めの値",
+      "fold": null,
+      "paragraphs": [
+        "さっき API サーバーがまちがいを止めたのは、正確には、CRD のスキーマに合うかを調べたからです。型、必ず要る欄、選べる値、上限と下限などを決めておけます。`default` の書いてある欄は、省くとその値が入ります。"
+      ],
+      "after": [
+        "スキーマにない欄は、保存されません。いまの `kubectl` は、その前に `unknown field` と断って、打ちまちがいを知らせてくれます。",
+        "取り違えやすい点：`kubectl explain` に、上限や下限は出ません。値の範囲まで知りたいときは、`kubectl get crd 名前 -o yaml` の `maximum` や `pattern` を読みます。"
+      ]
+    },
+    {
+      "heading": "オペレーターが働く順番",
+      "fold": null,
+      "paragraphs": [
+        "「台帳を読む係」がしているのは、正確には、Deployment のコントローラーと同じ調整ループです。`spec` の希望と実物を比べ、足りなければ作り、違えば直し、見たことを `status` に書きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "調べる所",
+              "分かること"
+            ],
+            [
+              "`kubectl get websites`",
+              "希望と、いま準備のできた数"
+            ],
+            [
+              "`kubectl describe website fish`",
+              "オペレーターの残したイベントと状態"
+            ],
+            [
+              "`kubectl logs -n website-system deploy/website-operator`",
+              "係が何をして、何に失敗したか"
+            ],
+            [
+              "`kubectl get deployment fish -o yaml`",
+              "`ownerReferences`。だれの持ち物か"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`Website` を消すと、持ち物の Deployment と Service もいっしょに消えます。",
+        "発展：物の `metadata.finalizers` に名前が入っていると、消してもすぐには無くなりません。オペレーターが後始末を終えて、その名前を外すのを待っています。先にオペレーターを消してしまうと、だれも外さないので `Terminating` のまま残ります。"
+      ]
+    },
+    {
+      "heading": "入れる・上げる・外す",
+      "fold": null,
+      "paragraphs": [
+        "入れ方は、配っている側が決めています。まとまった1枚のマニフェスト、Helm のチャート、Operator Lifecycle Manager という管理の道具などです。どれで入れても、入るのは CRD・Deployment・許しの3つです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "作業",
+              "気をつけること"
+            ],
+            [
+              "入れる",
+              "配っている側の説明で、対応する Kubernetes の版を見る"
+            ],
+            [
+              "上げる",
+              "CRD も新しくする。Helm は、チャートの `crds` フォルダの CRD を更新しない"
+            ],
+            [
+              "外す",
+              "先に物を消し、そのあと係、最後に CRD"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：CRD を消すと、その種類の物が、全部の名前空間からいちどに消えます。オペレーターの持ち物だった Deployment なども道連れです。消す前に `kubectl get websites -A` で、使っている所が無いかを見ます。"
+      ]
+    },
+    {
+      "heading": "カスタムリソースにも許しが要る",
+      "fold": "advanced",
+      "paragraphs": [
+        "新しい種類は、だれでも触れるわけではありません。Role の `apiGroups` には CRD の `group` を、`resources` には複数形の名前を書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "rules:\n- apiGroups: [\"web.example.com\"]\n  resources: [\"websites\"]\n  verbs: [\"get\", \"list\", \"watch\"]",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "はじめからある `view` や `edit` にも、自動では入りません。オペレーターによっては、それらに集めて足すための ClusterRole をいっしょに配っています。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "引き継いだクラスタの、見慣れない種類",
+      "prompt": "前の担当のファイルに `kind: Website` とある。どこから来た種類で、いま何に使われているかを知りたい。",
+      "steps": [
+        "`kubectl api-resources` で種類を探すと、短い名前とグループが分かります。グループの名前が、配っている側の手がかりです。",
+        "`kubectl get websites -A` で、全部の名前空間から実物を出します。",
+        "係のほうは、グループや種類の名前に近い Deployment を `kubectl get deployments -A` で探します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl api-resources --no-headers | awk '/Website/ {print $1, $2, $3, $5}'\nwebsites site web.example.com/v1 Website\n$ kubectl get websites -A -o name\nwebsite.web.example.com/fish\n$ kubectl get deployments -A | awk '/website/ {print $1, $2}'\nwebsite-system website-operator",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\nkubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl apply -f /home/student/fish.yaml >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "answer": "`api-resources` でグループを、`get -A` で実物と係を探す"
+    },
+    {
+      "title": "一覧に、出店者の名前も出したい",
+      "prompt": "`kubectl get stalls` には `NAME` と `AGE` しか出ない。`spec.seller` の値も列にしたい。",
+      "steps": [
+        "列を決めているのは CRD です。`versions` の中の版ごとに、`additionalPrinterColumns` を書けます。",
+        "1つの列には、見出しの `name`、型の `type`、値の場所の `jsonPath` を書きます。`jsonPath` は `.spec.seller` のように、物のいちばん上からの道です。",
+        "CRD を反映し直すと、すぐに列が増えます。もとの物は変わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "  versions:\n  - name: v1\n    additionalPrinterColumns:\n    - name: Seller\n      type: string\n      jsonPath: .spec.seller",
+          "lang": "yaml"
+        },
+        {
+          "code": "$ kubectl get stalls\nNAME    SELLER\nbread   mei",
+          "lang": "shell",
+          "run": {
+            "setup": "cat <<'Y' | kubectl apply -f - >/dev/null\napiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: stalls.market.example.com\nspec:\n  group: market.example.com\n  scope: Namespaced\n  names:\n    plural: stalls\n    singular: stall\n    kind: Stall\n    shortNames: [\"st\"]\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    additionalPrinterColumns:\n    - name: Seller\n      type: string\n      jsonPath: .spec.seller\n    schema:\n      openAPIV3Schema:\n        type: object\n        properties:\n          spec:\n            type: object\n            required: [\"seller\"]\n            properties:\n              seller:\n                type: string\n                description: The name of the person who sells.\n              tables:\n                type: integer\n                description: How many tables to lend.\n                minimum: 1\n                maximum: 6\n                default: 2\nY\nprintf 'apiVersion: market.example.com/v1\\nkind: Stall\\nmetadata:\\n  name: bread\\nspec:\\n  seller: mei\\n' | kubectl apply -f - >/dev/null"
+          }
+        }
+      ],
+      "answer": "CRD の版に `additionalPrinterColumns` を足す"
+    }
+  ],
+  "summary": [
+    "CRD は、クラスタに新しい種類と、書ける欄の決まりを教える。それだけでは記録が残るだけで、何も動かない。",
+    "オペレーターは、その種類を見て働く Pod。作られた Deployment ではなく、親のカスタムリソースを変える。",
+    "動かないときは、オペレーターの Pod、ログ、許しの順に見る。CRD を消すと、その種類の物が全部消える。"
+  ]
+}

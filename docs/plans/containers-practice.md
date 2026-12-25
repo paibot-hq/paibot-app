@@ -81,12 +81,25 @@
 2. 入門編の残り27項目。模型に足すもの: Dockerfile を読むための `docker build` のまね、Job・CronJob・DaemonSet・StatefulSet、プローブ、ボリュームと PV・PVC・StorageClass、Role・RoleBinding・ServiceAccount と `kubectl auth can-i`、NetworkPolicy、Ingress・HTTPRoute、`explain`・`top`・`debug`・`port-forward`。
 3. KCNA の通しのテスト（下の節）。作りは済み。問題がそろうと自動で開く。
 4. 運用編28項目。ノードに `ssh` で入り、`systemctl`・`journalctl`・`/etc/kubernetes/manifests`・`kubeadm`・`etcdctl`・`crictl` を触れるようにする（Linux の本の練習用のコンピューターを土台にする）。Helm と Kustomize。
-5. CKA に合わせた、時間を計る通しの実技（分野の割合で、作業を続けて解き、結果で採点する）。
+5. CKA に合わせた、時間を計る通しの実技（下の節）。作りと32題（2回分）の下書きは済み。どの枠にも確かめ済みの題がそろうと、自動で開く。
 6. 書いた人とは別の目で全項目を解き直す。
 
 ## 通しのテスト
 
-`/infra/containers/exam/kcna`。60問を90分で、自作の問題から受けるたびに選び直す。分野ごとの数は 26・17・10・7（44・28・16・12% × 60）。合格の目安は75%で、点は百分率で見せる。問題の数は公式のページで見つからなかったので、非公式の資料にある60問とし、ページにもそう書いた。作りはクラウド問題集と共有（`src/tools/infra/exam/`）。選ぶのはレビュー済みの問題だけで、どの分野も足りるようになるまでは入り口を出さず、開いても「準備中」と出す（`canDraw`）。CKA は実技の試験なので、別の作りにする（上の「進みぐあいと順番」の5）。
+`/infra/containers/exam/kcna`。60問を90分で、自作の問題から受けるたびに選び直す。分野ごとの数は 26・17・10・7（44・28・16・12% × 60）。合格の目安は75%で、点は百分率で見せる。問題の数は公式のページで見つからなかったので、非公式の資料にある60問とし、ページにもそう書いた。作りはクラウド問題集と共有（`src/tools/infra/exam/`）。選ぶのはレビュー済みの問題だけで、どの分野も足りるようになるまでは入り口を出さず、開いても「準備中」と出す（`canDraw`）。CKA は実技の試験なので、別の作りにした（次の節）。
+
+## 時間を計る実技
+
+`/infra/containers/exam/cka`。2時間、16題、100点満点、合格の目安は66点。公式のページ（docs.linuxfoundation.org の CKA・CKAD の案内と FAQ、2026-12-24 に要約を通して読んだ）には「15-20 performance-based tasks」「2 hours」「66% or above」「v1.37」とある。題ごとの配点と部分点の決まりは公式のページで見つからなかったので、本サイトが決めたとページに書いた。
+
+- 題のデータは `src/tools/infra/containers/exam/tasks/<分野>.json`。1題は、頼みごと（`ask`・`needs`）、クラスタ（`cluster`・`setup`）、部分点つきの `checks`、模範解答、解説、もとの項目。型は `exam/tasks.ts`
+- 紙は16の枠（`SLOTS`）から1題ずつ。枠ごとに配点が決まっていて、分野の合計が割合（30・25・20・15・10）になる。枠に題を足せば、組み合わせがふえる。紙の名前の終わりの1字が何回めかを表し、続けて受けると、1回めと2回めの題は重ならない
+- 採点は、題を離れるとき・終えるとき・時間が来たときに、そのクラスタの複製の上で `state` を動かす（`exam/tasks-grade.ts`）。端末の中身は残さないので、もう一度開くと題の始めに戻る。そのかわり、前の点は下がらない
+- 時計・点・終えた題は、そのブラウザだけに残る（`exam/tasks-progress.ts`）。時計は、中断しているあいだと、ページを見ていないあいだは止まる（ページに書いた）
+- 終わったあとは、題ごとの○×・打ち方の例・解説・項目へのリンク。満点でなかった題だけをもう一度やると、時計なしで、採点するたびに答えが出る。前の結果の点は変わらない
+- 題は、書いたのとは別の人が答えを見ずに解いてから `published` にする（`scripts/infra/containers/review.md` の4）
+
+本番とちがう所: 模型であること、題ごとに決められた1台のコンピューターに `ssh` で入る形ではなく、いつも pc01 から始まること、公式の文書を開くためのブラウザが付いていないこと。
 
 ## 名前
 
@@ -105,6 +118,7 @@ The Linux Foundation の商標の手引き（linuxfoundation.org/legal/trademark
 
 - 模型: `src/tools/infra/kube.test.mjs`
 - 授業・実技・問題のコマンド: `scripts/infra/verify.mjs --book containers`
+- 時間を計る実技: `scripts/infra/verify.mjs --book containers exam`（模範解答で満点、何も打たないと0点）、`src/tools/infra/containers-tasks.test.mjs`
 - 形と言葉: `scripts/verify_infra.py --book containers`
 - 内容: 書いたのとは別の Claude が答えを伏せて解き、公式の文書で確かめて直す（`scripts/infra/containers/review.md`）
 - 画面: `tests/e2e/containers.mjs`

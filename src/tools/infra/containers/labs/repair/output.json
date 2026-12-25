@@ -1,0 +1,163 @@
+{
+  "demos": {
+    "previous": {
+      "title": "落ちているのは、どちら？",
+      "cluster": true,
+      "intro": "貸し自転車の受付 `dock` の `RESTARTS` が増えつづけています。",
+      "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: dock, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+      "tasks": [
+        {
+          "ask": "`dock` の中にいるコンテナの名前と、落ちているのがどちらかを調べましょう。",
+          "hint": "`kubectl describe pod dock` の `Containers` で、`Restart Count` を見くらべます。",
+          "answer": "kubectl describe pod dock",
+          "check": {
+            "ran": "^kubectl\\s+(describe|get|logs)\\s+(?=.*\\bdock\\b)"
+          },
+          "done": "`app` は0回、`sender` だけが何度も始め直されています。"
+        },
+        {
+          "ask": "落ちているほうの、1つ前の回のログを読みましょう。",
+          "hint": "`-c` で名前を、`-p` で前の回を指定します。",
+          "answer": "kubectl logs dock -c sender -p",
+          "check": {
+            "ran": "^kubectl\\s+logs\\s+(?=.*\\bdock\\b)(?=.*\\bsender\\b)(?=.*\\s(-p|--previous))"
+          },
+          "done": "送り先の `HQ` が空だ、と言い残していました。"
+        },
+        {
+          "ask": "そのログを、`sender.log` というファイルに残しましょう。",
+          "hint": "同じ行の終わりに、`>` とファイルの名前を足します。",
+          "answer": "kubectl logs dock -c sender -p > sender.log",
+          "check": {
+            "state": "grep -q '送り先 HQ が空です' /home/student/sender.log"
+          },
+          "done": "これで、Pod を作り直しても言葉は残ります。"
+        }
+      ]
+    },
+    "node": {
+      "title": "`kubectl` なしで読む",
+      "cluster": "nodes",
+      "unreal": "クラスタのノードを使うため",
+      "intro": "API サーバーを入れ替えていて、しばらく `kubectl` は使えません。受付の `dock` は `node01` にいます。`ssh node01` で入れます。",
+      "setup": {
+        "pc01": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: dock, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+        "cp01": "mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/; sleep 5"
+      },
+      "tasks": [
+        {
+          "ask": "`node01` で、終わったものも含めてコンテナの一覧を出し、`dock` のコンテナを探しましょう。",
+          "hint": "`sudo crictl ps` に `-a` を付けます。",
+          "answer": "ssh node01 sudo crictl ps -a",
+          "check": {
+            "ran": "crictl\\s+ps\\b.*(-[a-z]*a|--all|--pod|--name)"
+          },
+          "done": "`app` は `Running`、`sender` は `Exited` です。API サーバーがいなくても、kubelet は始め直しを続けています。"
+        },
+        {
+          "ask": "`sender` のログを、ノードの上で読みましょう。",
+          "hint": "`sudo crictl logs` に一覧の番号を渡します。`/var/log/containers` の、名前に `sender` が入るファイルを読んでもかまいません。",
+          "answer": "ssh node01 'sudo crictl logs $(sudo crictl ps -a --name sender -q | head -1)'",
+          "check": {
+            "ran": "(crictl\\s+logs\\s+\\S|/var/log/(pods|containers)/\\S*)"
+          },
+          "done": "`kubectl logs` で読むのと同じ言葉です。元のファイルが、ここにあります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "貸し自転車の朝、3つの係が落ちている",
+    "cluster": "nodes",
+    "unreal": "クラスタのノードを使うため",
+    "clock": true,
+    "intro": "貸し自転車のアプリを引き継いだ朝です。受付の `dock`、料金の `billing`、地図の `map` の3つの Deployment が、どれも調子を崩しています。だれが何を書き残したかを読んでから、直してください。",
+    "setup": {
+      "pc01": "kubectl create configmap price --from-literal=PLAN=2025 >/dev/null; cat > /tmp/all.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: dock}\nspec:\n  replicas: 1\n  selector: {matchLabels: {app: dock}}\n  template:\n    metadata: {labels: {app: dock}}\n    spec:\n      containers:\n      - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n      - {name: sender, image: 'busybox:1.37', command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: billing}\nspec:\n  replicas: 1\n  selector: {matchLabels: {app: billing}}\n  template:\n    metadata: {labels: {app: billing}}\n    spec:\n      initContainers:\n      - {name: fetch, image: 'busybox:1.37', command: [sh, -c, 'echo \"料金表 $PLAN を取りに行きます\"; if [ \"$PLAN\" != 2027 ]; then echo \"料金表 $PLAN は終わりました。2027 を使ってください\"; exit 1; fi'], env: [{name: PLAN, valueFrom: {configMapKeyRef: {name: price, key: PLAN}}}]}\n      containers:\n      - {name: web, image: 'nginx:1.29'}\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: map}\nspec:\n  replicas: 1\n  selector: {matchLabels: {app: map}}\n  template:\n    metadata: {labels: {app: map}}\n    spec:\n      containers:\n      - name: map\n        image: registry.example.com/hello:1.0\n        livenessProbe: {httpGet: {path: /healthz, port: 8008}, periodSeconds: 5, failureThreshold: 3}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 100"
+    },
+    "tasks": [
+      {
+        "ask": "まず Pod の一覧を出し、3つの `READY` と `STATUS` を見くらべてください。",
+        "hint": "何も付けない `kubectl get pods` で足ります。",
+        "answer": "kubectl get pods",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b"
+        },
+        "done": "`dock` は `1/2`、`billing` は `Init:` で始まっています。落ち方が、それぞれ違います。"
+      },
+      {
+        "ask": "`dock` で落ちているコンテナの、1つ前の回のログを、`dock.log` というファイルに残してください。",
+        "hint": "コンテナの名前は `describe` か、`logs` の `Defaulted container` の行で分かります。`-c` と `-p` を使います。",
+        "answer": [
+          "kubectl logs deployment/dock",
+          "kubectl logs deployment/dock -c sender -p > dock.log"
+        ],
+        "check": {
+          "state": "grep -q '送り先 HQ が空です' /home/student/dock.log"
+        },
+        "done": "証拠が残りました。直すと Pod が作り直され、この言葉は読めなくなるところでした。"
+      },
+      {
+        "ask": "ログに書いてあったとおりに、`dock` を直してください。送り先は `honbu` です。環境変数は、要るほうのコンテナにだけ足します。",
+        "hint": "`kubectl set env deployment/dock` に、`-c` でコンテナの名前を付けます。",
+        "answer": "kubectl set env deployment/dock -c sender HQ=honbu",
+        "check": {
+          "state": "[ \"$(kubectl get deployment dock -o jsonpath='{.spec.template.spec.containers[?(@.name==\"sender\")].env[?(@.name==\"HQ\")].value}')\" = honbu ] && [ -z \"$(kubectl get deployment dock -o jsonpath='{.spec.template.spec.containers[?(@.name==\"app\")].env}')\" ]"
+        },
+        "done": "新しい Pod では、2つとも動きます。"
+      },
+      {
+        "ask": "`billing` は、準備の係が止まっています。何と言っているかを読んでください。",
+        "hint": "`kubectl logs deployment/billing` の返事に、`(init)` の付いた名前が出ます。それを `-c` で指定します。",
+        "answer": "kubectl logs deployment/billing -c fetch",
+        "check": {
+          "ran": "^kubectl\\s+logs\\s+(?=.*\\bbilling)(?=.*\\bfetch\\b)"
+        },
+        "done": "古い料金表を見に行っていました。どの料金表かは、ConfigMap `price` の `PLAN` で決めています。"
+      },
+      {
+        "ask": "ConfigMap `price` の `PLAN` を `2027` に直してください。直ったら、`billing` が動き出すまで待ちます。",
+        "hint": "`kubectl edit configmap price` で開けます。準備の係は間をあけて試し直しているので、次の回で新しい値を読みます。急ぐなら `kubectl rollout restart` です。",
+        "answer": [
+          "kubectl patch configmap price -p '{\"data\":{\"PLAN\":\"2027\"}}'",
+          "kubectl rollout restart deployment billing",
+          "sleep 15"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment billing -o jsonpath='{.status.readyReplicas} {.status.updatedReplicas}')\" = '1 1' ] && [ \"$(kubectl get configmap price -o jsonpath='{.data.PLAN}')\" = 2027 ]"
+        },
+        "done": "準備が終わり、本番の `web` が始まりました。"
+      },
+      {
+        "ask": "`map` は、アプリのログを見ても元気です。クラスタの側の記録のうち、警告（`Warning`）だけを、時間の順に並べて読んでください。",
+        "hint": "`kubectl get events` に `--sort-by=.lastTimestamp` と `--field-selector type=Warning` を付けるか、`kubectl events --types=Warning` を使います。",
+        "answer": "kubectl get events --sort-by=.lastTimestamp --field-selector type=Warning",
+        "check": {
+          "ran": "^kubectl\\s+(events\\b(?=.*(--types|--for))|get\\s+(ev|events?)\\b(?=.*--sort-by)(?=.*(type=Warning|Warning|involvedObject)))"
+        },
+        "done": "`Unhealthy` に、`8008` 番で断られた、とあります。アプリが待っているのは、ログにあった `8080` 番です。"
+      },
+      {
+        "ask": "`map` の検査の番号を `8080` に直してください。",
+        "hint": "`kubectl edit deployment map` で、`livenessProbe` の `port` を直します。",
+        "answer": "kubectl patch deployment map --type json -p '[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/livenessProbe/httpGet/port\",\"value\":8080}]'",
+        "check": {
+          "state": "[ \"$(kubectl get deployment map -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.httpGet.port}')\" = 8080 ]"
+        },
+        "done": "落とされていたのは、アプリではなく検査のほうの間違いでした。"
+      },
+      {
+        "ask": "明日、API サーバーの入れ替えがあります。その間に備えて、`dock` の Pod がいるノードに入り、`kubectl` を使わずに、受付（`app`）のログを読んでください。",
+        "hint": "`kubectl get pods -o wide` でノードを調べてから、`ssh` で入ります。`sudo crictl logs` か、`/var/log/containers` のファイルです。",
+        "answer": [
+          "NODE=$(kubectl get pods -l app=dock -o jsonpath='{.items[0].spec.nodeName}')",
+          "ssh $NODE 'sudo crictl logs --tail 3 $(sudo crictl ps --name app -q | head -1)'"
+        ],
+        "check": {
+          "ran": "(crictl\\s+logs\\s+\\S|/var/log/(pods|containers)/\\S*)"
+        },
+        "done": "3つの係が戻り、`kubectl` が使えない日の読み方も確かめられました。"
+      }
+    ]
+  }
+}

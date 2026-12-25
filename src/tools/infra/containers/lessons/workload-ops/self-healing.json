@@ -1,0 +1,381 @@
+{
+  "hook": {
+    "title": "「動いています」と言いつづける、返事のない窓口",
+    "lead": [
+      "駅の忘れ物センターに、「検索の画面が回ったまま、何も出ない」と電話が来ました。クラスタを見ると、検索アプリは `Running`、`RESTARTS` は0。どこも悪くなさそうです。",
+      "プログラムは落ちたのではなく、固まっていました。落ちればすぐ始め直してもらえますが、固まっただけでは、外から見て違いが分かりません。こちらから「元気ですか」と尋ねるしくみを付け、始まりから引っ越しまで、自分で立ち直れるアプリにしていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "ときどき尋ねて、返事がなければ始め直す",
+      "paragraphs": [
+        "固まったアプリに `/healthz` を尋ねると、エラーの500が返ってきました。それでも `Running` のままなのは、だれも尋ねていないからです。",
+        "そこで、livenessProbe を書きます。ノードの kubelet が決まった間隔で同じことを尋ね、続けて失敗すると、コンテナを始め直します。10秒ごとに尋ね、3回続けてだめなら、と決めておけば、固まっても30秒ほどで手当てが始まります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -l app=lost\nNAME                   READY   STATUS    RESTARTS   AGE\nlost-7c9b6d5f8-m2x4q   1/1     Running   0          45s\n$ kubectl exec deploy/client -- wget -qO- http://lost/healthz\nwget: server returned error: HTTP/1.1 500 Internal Server Error\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/a.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lost\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: lost\n  template:\n    metadata:\n      labels:\n        app: lost\n    spec:\n      containers:\n      - name: lost\n        image: registry.example.com/hello:3.1\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; kubectl expose deployment lost --port=80 --target-port=8080 >/dev/null; kubectl create deployment client --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 45",
+            "ignore": [
+              "(lost|index|client|tally|counter|coredns|calico-node|kube-proxy)-[a-z0-9]+(-[a-z0-9]+)?",
+              "\\(?\\b\\d+m?\\d*s( ago\\))?"
+            ]
+          }
+        },
+        {
+          "code": "    livenessProbe:\n      httpGet:\n        path: /healthz\n        port: 8080\n      periodSeconds: 10\n      failureThreshold: 3",
+          "lang": "yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`periodSeconds: 5`、`failureThreshold: 4` の livenessProbe。アプリが固まってから始め直しが決まるまで、およそ何秒？",
+        "choices": null,
+        "answer": "20",
+        "why": "5秒おきに4回続けて失敗したら、です。"
+      }
+    },
+    {
+      "heading": "まだ準備中の窓口に、客を並ばせない",
+      "paragraphs": [
+        "忘れ物の一覧を読みこむのに、アプリは30秒かかります。そのあいだも `Running` で `1/1`。Service は使えると思って客を回し、客は断られます。始め直した直後ほど、よく起こることです。",
+        "これを防ぐのが readinessProbe です。合格するまで `READY` は `0/1` で、Service の宛先に入りません。動いている途中で不合格になっても、始め直しはせず、宛先から外すだけです。この端末で、断られるところと、書き足したあとを見くらべてください。"
+      ],
+      "demo": {
+        "id": "workload-ops/self-healing:ready",
+        "spec": "作り直した直後のアプリに Service 越しに断られることを確かめ、readinessProbe を書いて準備中は宛先に入らないようにする端末。"
+      },
+      "quick": {
+        "q": "動いている Pod が、readinessProbe に不合格になった。何が起きる？",
+        "choices": [
+          "コンテナが始め直される",
+          "Service の宛先から外れる",
+          "Pod が消えて、作り直される"
+        ],
+        "answer": "Service の宛先から外れる",
+        "why": "始め直すのは livenessProbe の役目です。readinessProbe は、また合格すれば宛先に戻します。"
+      }
+    },
+    {
+      "heading": "元気かと聞きすぎて、起きられない",
+      "paragraphs": [
+        "一覧が増えて、読みこみに40秒かかるようになりました。すると、`RESTARTS` がどんどん増えていきます。livenessProbe が15秒で見切りをつけ、準備の途中のアプリを始め直し、また途中で始め直し、とくり返しているのです。",
+        "間隔を延ばすと、固まったときに気づくのも遅くなります。そこで、始まるまで専用の startupProbe を足します。これに1度合格するまで、ほかの2つは尋ねるのを待ちます。待つ長さは `periodSeconds` と `failureThreshold` の掛け算です。",
+        "この端末の `lost` が、ちょうどそうなっています。わけを読むところから、直してみてください。"
+      ],
+      "demo": {
+        "id": "workload-ops/self-healing:startup",
+        "spec": "livenessProbe に始まる途中で止められつづけるアプリの Events を読み、startupProbe を足して立ち上がれるようにする端末。"
+      },
+      "quick": {
+        "q": "始まるのに最長で4分かかるアプリがある。startupProbe の `periodSeconds` が10のとき、`failureThreshold` は少なくともいくつ要る？",
+        "choices": null,
+        "answer": "24",
+        "why": "$10 \\times 24 = 240$ 秒で4分です。実際には、少し余裕を足しておきます。"
+      }
+    },
+    {
+      "heading": "始まる前に、済ませておくこと",
+      "paragraphs": [
+        "検索アプリは、データの倉庫 `store` が先に動いていないと役に立ちません。また、始まる前に索引を1つ取ってくる必要もあります。こういう下準備は、`initContainers` に順番に並べます。1つ終わったら次へ進み、全部が成功して終わってから、本体が始まります。",
+        "この Pod は `Init:0/2` で止まっています。2つのうち1つめが、まだ終わっていないという意味です。何を待っているかは、`-c` でその名前を選んで、ログを読むと分かります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods\nNAME                   READY   STATUS     RESTARTS   AGE\nlost-6b8f7d9c4-q8w2z   0/1     Init:0/2   0          10s\n$ kubectl logs deploy/lost -c wait-store | grep find | tail -1\n** server can't find store: NXDOMAIN",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/a.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lost\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: lost\n  template:\n    metadata:\n      labels:\n        app: lost\n    spec:\n      initContainers:\n      - name: wait-store\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"until nslookup store; do sleep 2; done\"]\n      - name: fetch\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"echo fetching the index\"]\n      containers:\n      - name: lost\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; sleep 10",
+            "ignore": [
+              "(lost|index|client|tally|counter|coredns|calico-node|kube-proxy)-[a-z0-9]+(-[a-z0-9]+)?",
+              "\\(?\\b\\d+m?\\d*s( ago\\))?"
+            ]
+          }
+        },
+        {
+          "code": "initContainers:\n- name: wait-store\n  image: busybox:1.37\n  command: [\"sh\", \"-c\", \"until nslookup store; do sleep 2; done\"]\n- name: fetch\n  image: busybox:1.37\n  command: [\"sh\", \"-c\", \"echo fetching the index\"]",
+          "lang": "yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`STATUS` が `Init:1/3` の Pod。いま動いているか、やり直しているのは？",
+        "choices": [
+          "1つめの下準備",
+          "2つめの下準備",
+          "本体のコンテナ"
+        ],
+        "answer": "2つめの下準備",
+        "why": "終わったのが3つのうち1つなので、次の2つめの番です。"
+      }
+    },
+    {
+      "heading": "隣で、ずっと手伝う係",
+      "paragraphs": [
+        "本体がファイルに書く記録を、外へ流しつづける係も要ります。下準備と違って終わりがなく、本体より先に始まり、本体のあとに終わってほしい係です。`initContainers` の1つに `restartPolicy: Always` と書くと、終わるのを待たずに次へ進み、隣で動きつづけます。これをサイドカーといいます。",
+        "`containers` に2つ並べるだけでも、いっしょには動きます。困るのは Job です。本体の仕事が終わっても、隣が動いているかぎり Pod は終わらず、Job はいつまでも完了しません。サイドカーなら、本体が終わったところで片づけてもらえます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pod lost\nNAME   READY   STATUS    RESTARTS   AGE\nlost   2/2     Running   0          6s\n$ kubectl logs lost -c ship-log\numbrella found",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/a.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: lost\nspec:\n  initContainers:\n  - name: ship-log\n    image: busybox:1.37\n    restartPolicy: Always\n    command: [\"sh\", \"-c\", \"touch /log/app.log; tail -f /log/app.log\"]\n    volumeMounts:\n    - name: log\n      mountPath: /log\n  containers:\n  - name: lost\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo umbrella found >> /log/app.log; sleep 36000\"]\n    volumeMounts:\n    - name: log\n      mountPath: /log\n  volumes:\n  - name: log\n    emptyDir: {}\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; sleep 6",
+            "ignore": [
+              "\\b\\d+s$"
+            ]
+          }
+        },
+        {
+          "code": "  initContainers:\n  - name: ship-log\n    image: busybox:1.37\n    restartPolicy: Always\n    command: [\"sh\", \"-c\", \"touch /log/app.log; tail -f /log/app.log\"]\n    volumeMounts:\n    - name: log\n      mountPath: /log",
+          "lang": "yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`initContainers` の1つを、終わらずに動きつづけるサイドカーにするには？",
+        "choices": [
+          "`containers` のいちばん上に移す",
+          "`command` の最後に `sleep` を足す",
+          "そのコンテナに `restartPolicy: Always` と書く"
+        ],
+        "answer": "そのコンテナに `restartPolicy: Always` と書く",
+        "why": "これがないと、下準備が終わらないとみなされ、本体がいつまでも始まりません。"
+      }
+    },
+    {
+      "heading": "引っ越しの日に、全員いなくならないように",
+      "paragraphs": [
+        "ノードの点検では、`kubectl drain` でそのノードの Pod を立ちのかせます。受付の `counter` が2つとも同じノードにいたら、いっぺんに消えてしまいます。それを止める約束が PodDisruptionBudget（PDB）です。「少なくとも1つは残して」と書いておくと、守れない立ちのきは断られ、`drain` は代わりが動くまで待ちます。",
+        "ただし、欲張ると誰も動けなくなります。2つの Pod に「少なくとも2つ」と書いたのがこの例です。`ALLOWED DISRUPTIONS` が0なので、`drain` はいつまでも終わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pdb\nNAME      MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE\ncounter   2               N/A               0                     5s\n$ kubectl drain node01 --ignore-daemonsets --timeout=5s 2>&1 \\\n> | grep -om1 \"Cannot evict.*\"\nCannot evict pod as it would violate the pod's disruption budget.",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment counter --image=nginx:1.29 --replicas=2 >/dev/null; kubectl create pdb counter --selector=app=counter --min-available=2 >/dev/null; sleep 5; ",
+            "ignore": [
+              "\\b\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod が3つある。1つずつなら立ちのいてよいと伝える PDB は？",
+        "choices": [
+          "`minAvailable: 3`",
+          "`maxUnavailable: 1`",
+          "`maxUnavailable: 0`"
+        ],
+        "answer": "`maxUnavailable: 1`",
+        "why": "ほかの2つは、1つも減らしてはいけないという意味になり、`drain` が終わりません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "3つのプローブの役目",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「尋ねる」3つは、正確には、どれも kubelet がコンテナごとに行う検査で、違うのは、いつ尋ねるかと、失敗したときに何をするかです。どれも書かなければ、いつも合格とみなされます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "プローブ",
+              "いつ尋ねるか",
+              "失敗が続いたら"
+            ],
+            [
+              "startupProbe",
+              "始まってから、1度合格するまで",
+              "コンテナを始め直す"
+            ],
+            [
+              "livenessProbe",
+              "そのあと、ずっと",
+              "コンテナを始め直す"
+            ],
+            [
+              "readinessProbe",
+              "そのあと、ずっと",
+              "Service の宛先から外す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：livenessProbe の検査に、データベースなど外の相手を含めてはいけません。相手が止まっただけで、元気なアプリまで全部が始め直しをくり返し、傷口が広がります。相手がいないと働けないことは、readinessProbe で伝えます。",
+        "落ちれば自分で終わるアプリなら、livenessProbe はなくても始め直してもらえます。固まることがあるアプリにだけ付ければ十分です。"
+      ]
+    },
+    {
+      "heading": "尋ね方と、数字の意味",
+      "fold": null,
+      "paragraphs": [
+        "「`/healthz` を尋ねる」のは、正確には `httpGet` という方法で、200から399の返事なら合格です。ほかに、ポートにつながるかだけを見る `tcpSocket`、コンテナの中でコマンドを動かし、終了ステータスが0なら合格とする `exec`、gRPC のアプリ向けの `grpc` があります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "項目",
+              "意味",
+              "省くと"
+            ],
+            [
+              "`periodSeconds`",
+              "尋ねる間隔",
+              "10"
+            ],
+            [
+              "`timeoutSeconds`",
+              "返事を待つ長さ",
+              "1"
+            ],
+            [
+              "`failureThreshold`",
+              "続けて何回失敗したら、だめとするか",
+              "3"
+            ],
+            [
+              "`initialDelaySeconds`",
+              "始まってから尋ねるまでの待ち",
+              "0"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：返事を待つのは、省くと1秒だけです。混んでいて2秒かかるアプリは、元気でも不合格になります。いちばん忙しいときに始め直しが重なる、という困った形で現れるので、`timeoutSeconds` は実際の遅さに合わせます。"
+      ]
+    },
+    {
+      "heading": "下準備の決まり",
+      "fold": null,
+      "paragraphs": [
+        "「順番に、全部が成功してから」は、正確には、1つが失敗すると先へ進まず、その1つをやり直しつづける、ということです。待つ間隔はだんだん延び、`Init:CrashLoopBackOff` と出ます。Pod の `restartPolicy` が `Never` のときだけは、やり直さずに Pod 全体が失敗になります。"
+      ],
+      "after": [
+        "本体とは、ファイルを置いたボリュームを通して受け渡しをします。`emptyDir` を両方に付けておけば、取ってきたものを本体が読めます。",
+        "同じ下準備が2回以上動くこともあります。「もう済んでいたら何もしない」作りにしておくと安全です。"
+      ]
+    },
+    {
+      "heading": "サイドカーの決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「隣で動きつづける」は、正確には、`initContainers` の順番の中で始まり、始まったところで次へ進み、本体が止まったあとに、並べたのと逆の順で止まるコンテナです。ふつうの下準備と違って、3つのプローブも書けます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "ふつうの下準備",
+              "サイドカー"
+            ],
+            [
+              "次へ進むのは",
+              "成功して終わったら",
+              "始まったら"
+            ],
+            [
+              "本体のあいだ",
+              "もういない",
+              "動いている"
+            ],
+            [
+              "`requests`",
+              "本体の分と重ねて、大きいほう",
+              "本体の分に足す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "startupProbe を書いたサイドカーは、それに合格してから次へ進みます。先に通り道を用意しておきたい、通信の中継役などに向いた書き方です。"
+      ]
+    },
+    {
+      "heading": "PDB が守るもの、守らないもの",
+      "fold": null,
+      "paragraphs": [
+        "さっきの約束は、正確には、わざと行う立ちのき（自発的な中断）のときに、残す数の下限を決めるものです。書けるのは `minAvailable` か `maxUnavailable` のどちらか1つで、個数でも割合でもかまいません。数えるのは、`selector` に合い、`Ready` になっている Pod です。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: counter\nspec:\n  maxUnavailable: 1\n  selector:\n    matchLabels:\n      app: counter",
+          "lang": "yaml"
+        },
+        {
+          "table": [
+            [
+              "できごと",
+              "PDB は効くか"
+            ],
+            [
+              "`kubectl drain`",
+              "効く。守れるまで待つ"
+            ],
+            [
+              "ノードの故障",
+              "効かない。防ぎようがない"
+            ],
+            [
+              "`kubectl delete pod`",
+              "効かない。すぐ消える"
+            ],
+            [
+              "Deployment の更新",
+              "効かない。`maxUnavailable` は別に決める"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "数を増減させるアプリには、`maxUnavailable` が向いています。`minAvailable: 2` と書いたまま Pod を2つに減らすと、だれも立ちのけなくなるからです。`kubectl create pdb counter --selector=app=counter --max-unavailable=1` でも作れます。",
+        "発展：初めから `Ready` になれない Pod がいて下限を割っていると、その壊れた Pod さえ立ちのけません。`unhealthyPodEvictionPolicy: AlwaysAllow` と書くと、準備のできていない Pod は、いつでも立ちのかせてよいことになります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "2つの検査で、尋ねる先を分ける",
+      "prompt": "忘れ物の検索は、倉庫のデータベースにつながらないと答えられない。アプリには、自分が動いているかだけを答える `/healthz` と、データベースにもつながるかを答える `/readyz` がある。どちらを、どのプローブに使うか。",
+      "steps": [
+        "データベースが止まったとき、アプリを始め直しても、つながるようにはなりません。だから livenessProbe には、自分のことだけを答える `/healthz` を使います。",
+        "つながらないあいだは、客を回さないほうが親切です。readinessProbe には `/readyz` を使います。",
+        "データベースが戻れば `/readyz` が合格し、何もしなくても宛先に戻ります。"
+      ],
+      "answer": "livenessProbe に `/healthz`、readinessProbe に `/readyz`"
+    },
+    {
+      "title": "困りごとから、数字を決める",
+      "prompt": "始まるのに、ふだんは40秒、長いと90秒かかる。始まったあとは、固まったら30秒以内に始め直しを決めたい。",
+      "steps": [
+        "startupProbe は、いちばん長いときに余裕を足します。5秒おきに24回なら、$5 \\times 24 = 120$ 秒まで待てます。早く始まれば、そこで合格するので、待ちすぎにはなりません。",
+        "livenessProbe は、10秒おきに3回で $10 \\times 3 = 30$ 秒です。",
+        "1つのプローブだけで両方をかなえようとすると、どちらかが犠牲になります。"
+      ],
+      "blocks": [
+        {
+          "code": "    startupProbe:\n      httpGet:\n        path: /healthz\n        port: 8080\n      periodSeconds: 5\n      failureThreshold: 24\n    livenessProbe:\n      httpGet:\n        path: /healthz\n        port: 8080\n      periodSeconds: 10\n      failureThreshold: 3",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "startupProbe は5秒×24回、livenessProbe は10秒×3回"
+    }
+  ],
+  "summary": [
+    "固まったら始め直すのが livenessProbe、準備中は客を回さないのが readinessProbe、起きるまで待ってやるのが startupProbe。",
+    "始まる前の仕事は `initContainers` に順番に並べ、ずっと隣にいる係は、そこに `restartPolicy: Always` を付けてサイドカーにする。",
+    "ノードの点検で全員いなくならないように、PDB で残す数を約束する。欲張って1つも減らせなくすると、`drain` が終わらない。"
+  ]
+}

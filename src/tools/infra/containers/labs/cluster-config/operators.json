@@ -1,0 +1,151 @@
+{
+  "demos": {
+    "install": {
+      "title": "サイトの係を入れる",
+      "cluster": true,
+      "intro": "配られた `website-operator.yaml` と、魚屋のサイトを書いた `fish.yaml` がホームにあります。",
+      "setup": "cp /opt/practice/website-operator.yaml /home/student/website-operator.yaml; chown student: /home/student/website-operator.yaml\ncat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\n",
+      "tasks": [
+        {
+          "ask": "`website-operator.yaml` を反映しましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f website-operator.yaml",
+          "check": {
+            "state": "kubectl get crd websites.web.example.com && kubectl get deployment website-operator -n website-system"
+          },
+          "done": "CRD のほか、係を動かす Deployment と、そのための許しが作られました。"
+        },
+        {
+          "ask": "`fish.yaml` を反映しましょう。",
+          "hint": "同じく `kubectl apply -f` です。",
+          "answer": "kubectl apply -f fish.yaml",
+          "check": {
+            "state": "kubectl get website fish"
+          },
+          "done": "書いたのは、版と数だけです。"
+        },
+        {
+          "ask": "5秒ほど待って、Deployment と Service の一覧を見ましょう。",
+          "hint": "`sleep 5; kubectl get deployments,services` と打てます。",
+          "answer": "sleep 5; kubectl get deployments,services",
+          "check": {
+            "ran": "\\bkubectl\\s+get\\s+.*\\b(deploy|deployments?|all|svc|services?)\\b"
+          },
+          "done": "`fish` の Deployment と Service があります。作ったのはオペレーターです。"
+        }
+      ]
+    },
+    "sick": {
+      "title": "係が仕事をしない",
+      "cluster": true,
+      "intro": "オペレーターは入れてあり、`fish.yaml` も反映してあります。でも、魚屋の Deployment ができません。",
+      "setup": "kubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl delete clusterrolebinding website-operator >/dev/null\ncat > /home/student/fish.yaml <<'Y'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\nspec:\n  version: \"1.0\"\n  replicas: 2\nY\nchown student: /home/student/fish.yaml\nkubectl apply -f /home/student/fish.yaml >/dev/null; sleep 5; cp /opt/practice/website-operator.yaml /home/student/website-operator.yaml; chown student: /home/student/website-operator.yaml",
+      "tasks": [
+        {
+          "ask": "オペレーターのログを読みましょう。名前空間は `website-system`、Deployment の名前は `website-operator` です。",
+          "hint": "`kubectl logs -n 名前空間 deployment/名前` です。",
+          "answer": "kubectl logs -n website-system deployment/website-operator",
+          "check": {
+            "ran": "^kubectl\\s+logs\\s+(?=.*website-system)"
+          },
+          "done": "`cannot list resource \"websites\"`。係は動いていますが、`Website` を見ることを許されていません。"
+        },
+        {
+          "ask": "ClusterRole `website-operator` は残っています。係の ServiceAccount `website-operator`（名前空間は `website-system`）に、クラスタ全体で渡しましょう。",
+          "hint": "`kubectl create clusterrolebinding 名前 --clusterrole=… --serviceaccount=名前空間:名前` です。もとの `website-operator.yaml` を反映し直しても直ります。",
+          "answer": "kubectl create clusterrolebinding website-operator --clusterrole=website-operator --serviceaccount=website-system:website-operator",
+          "check": {
+            "state": "kubectl auth can-i list websites.web.example.com -A --as=system:serviceaccount:website-system:website-operator && kubectl auth can-i create deployments -A --as=system:serviceaccount:website-system:website-operator"
+          },
+          "done": "次に見に来たときに、たまっていた仕事をします。`sleep 15; kubectl get deployments` で確かめられます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "朝市の台帳を引き継ぐ",
+    "cluster": true,
+    "intro": "名前空間 `market` で、朝市の運営を手伝うことになりました。出店の台帳には `Stall`、店のサイトには `Website` という種類が使われています。`Website` にはオペレーターが付いているはずですが、いまは働いていないようです。",
+    "setup": "kubectl create ns market >/dev/null; kubectl apply -f /opt/practice/website-operator.yaml >/dev/null; sleep 4; kubectl scale deployment website-operator -n website-system --replicas=0 >/dev/null; kubectl delete clusterrolebinding website-operator >/dev/null; sleep 3\ncat > /home/student/stall-crd.yaml <<'Y'\napiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: stalls.market.example.com\nspec:\n  group: market.example.com\n  scope: Namespaced\n  names:\n    plural: stalls\n    singular: stall\n    kind: Stall\n    shortNames: [\"st\"]\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n        properties:\n          spec:\n            type: object\n            required: [\"seller\"]\n            properties:\n              seller:\n                type: string\n                description: The name of the person who sells.\n              tables:\n                type: integer\n                description: How many tables to lend.\n                minimum: 1\n                maximum: 6\n                default: 2\nY\nchown student: /home/student/stall-crd.yaml\ncat > /home/student/bread.yaml <<'Y'\napiVersion: market.example.com/v1\nkind: Stall\nmetadata:\n  name: bread\n  namespace: market\nspec:\n  seler: mei\n  tables: 8\nY\nchown student: /home/student/bread.yaml\nkubectl apply -f /home/student/stall-crd.yaml >/dev/null\ncat <<'Y' | kubectl apply -f - >/dev/null\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: fish\n  namespace: market\nspec:\n  version: \"1.0\"\nY\nsleep 2",
+    "tasks": [
+      {
+        "ask": "まず、このクラスタにどんな CRD が入っているかを、一覧で見てください。",
+        "hint": "種類の名前は、短く `crd` と書けます。",
+        "answer": "kubectl get crd",
+        "check": {
+          "ran": "^kubectl\\s+(get|describe)\\s+(?=.*\\b(crds?|customresourcedefinitions?)\\b)|^kubectl\\s+api-resources"
+        },
+        "done": "`stalls` と `websites` の2つです。名前の後ろ半分がグループです。"
+      },
+      {
+        "ask": "パン屋の `bread.yaml` が受け付けられません。出店者は `mei` です。テーブルは、決まりの範囲でいちばん多くしてください。直して反映します。",
+        "hint": "`kubectl explain stall.spec` で欄の名前を、`kubectl get crd stalls.market.example.com -o yaml` の `maximum` で上限を調べます。",
+        "answer": [
+          "sed -i -e 's/seler/seller/' -e 's/tables: 8/tables: 6/' bread.yaml",
+          "kubectl apply -f bread.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get stall bread -n market -o jsonpath='{.spec.seller} {.spec.tables}')\" = 'mei 6' ]"
+        },
+        "done": "欄の打ちまちがいを直すと、次に上限のほうで断られます。1回の `apply` で、全部のまちがいが出るとはかぎりません。"
+      },
+      {
+        "ask": "`Website` の `fish` は台帳にあるのに、サイトがありません。原因を調べて、Deployment `fish` ができるようにしてください。原因は1つとはかぎりません。ClusterRole `website-operator` は、そのまま使えます。",
+        "hint": "まず `kubectl get deployments -n website-system` で係の数を見ます。動かしてからも何も起きなければ、ログの `forbidden` を読みます。",
+        "answer": [
+          "kubectl scale deployment website-operator -n website-system --replicas=1",
+          "kubectl create clusterrolebinding website-operator --clusterrole=website-operator --serviceaccount=website-system:website-operator"
+        ],
+        "check": {
+          "state": "sleep 20; kubectl get deployment fish -n market && kubectl get service fish -n market"
+        },
+        "done": "係が0人にされていたうえ、許しの結びつけも消えていました。"
+      },
+      {
+        "ask": "魚屋のサイトを、版 `2.0`、Pod 3つにしてください。オペレーターに戻されないやり方で変えます。",
+        "hint": "Deployment ではなく `Website` を直します。`kubectl edit website fish -n market` でもできます。",
+        "answer": "kubectl patch website fish -n market --type=merge -p '{\"spec\":{\"version\":\"2.0\",\"replicas\":3}}'",
+        "check": {
+          "state": "[ \"$(kubectl get website fish -n market -o jsonpath='{.spec.version} {.spec.replicas}')\" = '2.0 3' ]"
+        },
+        "done": "少しすると、Deployment のイメージと数も変わります。"
+      },
+      {
+        "ask": "花屋のサイトを、新しく作ってください。`market` に、`Website` を `flower` という名前で、版 `3.0`、Pod 2つ、ポート8080です。",
+        "hint": "`apiVersion` は `web.example.com/v1` です。版は文字なので、引用符で囲みます。",
+        "answer": [
+          "cat > flower.yaml <<'E'\napiVersion: web.example.com/v1\nkind: Website\nmetadata:\n  name: flower\n  namespace: market\nspec:\n  version: \"3.0\"\n  replicas: 2\n  port: 8080\nE",
+          "kubectl apply -f flower.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get website flower -n market -o jsonpath='{.spec.version} {.spec.replicas} {.spec.port}')\" = '3.0 2 8080' ]"
+        },
+        "done": "これだけで、花屋の Deployment と Service もできます。"
+      },
+      {
+        "ask": "`kubectl get stalls -n market` に、出店者の名前が出るようにしてください。`Stall` の CRD に、見出し `Seller`、型 `string`、値の場所 `.spec.seller` の列を足します。CRD のファイルは `stall-crd.yaml` です。",
+        "hint": "`versions` の `- name: v1` の下、`served` と同じ深さに `additionalPrinterColumns:` を書きます。その中に、`name`・`type`・`jsonPath` の組を1つ置きます。",
+        "answer": [
+          "sed -i 's/^    storage: true/    storage: true\\n    additionalPrinterColumns:\\n    - name: Seller\\n      type: string\\n      jsonPath: .spec.seller/' stall-crd.yaml",
+          "kubectl apply -f stall-crd.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get crd stalls.market.example.com -o jsonpath='{range .spec.versions[0].additionalPrinterColumns[*]}{.name}={.jsonPath} {end}' | grep -oi 'seller=.spec.seller')\" ] && kubectl get stall bread -n market"
+        },
+        "done": "CRD を直しても、もとの `bread` は消えません。列が1つ増えただけです。"
+      },
+      {
+        "ask": "朝市の当番 `sora` に、`market` の `Website` を見るだけの許しを渡します。動詞は `get` と `list`、Role と RoleBinding の名前はどちらも `site-reader` にしてください。",
+        "hint": "`--resource=websites` と書けば、グループは `kubectl` が調べて入れてくれます。",
+        "answer": [
+          "kubectl create role site-reader --verb=get,list --resource=websites -n market",
+          "kubectl create rolebinding site-reader --role=site-reader --user=sora -n market"
+        ],
+        "check": {
+          "state": "kubectl auth can-i list websites.web.example.com -n market --as=sora && ! kubectl auth can-i delete websites.web.example.com -n market --as=sora && ! kubectl auth can-i list stalls.market.example.com -n market --as=sora && kubectl get rolebinding site-reader -n market"
+        },
+        "done": "新しい種類にも、いつもの RBAC がそのまま使えます。"
+      }
+    ]
+  }
+}

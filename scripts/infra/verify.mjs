@@ -2,10 +2,11 @@
 // lessons, and the problems' checks. On the practice shell, and with --real on a real Ubuntu too, a new container for each run
 // (docker build -t linux-real scripts/infra/real), whose output must be the same.
 //
-//   node scripts/infra/verify.mjs [--book containers] [--real] [unit | unit/item ...]
+//   node scripts/infra/verify.mjs [--book containers] [--real] [unit | unit/item | exam | exam/task ...]
 //
 // The containers book (src/tools/infra/containers) is checked the same way, with the practice cluster (src/tools/infra/kube) behind the computer;
-// there is no real cluster to compare with, so --real is not for it.
+// there is no real cluster to compare with, so --real is not for it. Its hands-on test (containers/exam/tasks/*.json, containers/exam/tasks.ts) goes by
+// the name of exam, or of a task: none of a task's checks may hold on a cluster nobody has touched, and all must after its model answer.
 //
 // A lab (labs/<unit>/<item>.json; src/tools/infra/lab-types.ts): each task must not count as done before its answer, and must after
 // the answer's last line. `unreal`: why it is not tried on the real one; `ignore`: regular expressions of what may differ there.
@@ -26,6 +27,8 @@ import { execFile, spawn } from 'node:child_process';
 import { asRoot, clusterWorld, judge, linesOf, newWorld as plainWorld, openLab, twin } from '../../src/tools/infra/lab.ts';
 import { openScript, runLines, ScriptHost } from '../../src/tools/infra/shell/driver.ts';
 import { CONTAINERS_CATALOG } from '../../src/tools/infra/containers/catalog.ts';
+import { gradeTask } from '../../src/tools/infra/containers/exam/tasks-grade.ts';
+import { SLOTS, worth } from '../../src/tools/infra/containers/exam/tasks.ts';
 import { LINUX_CATALOG } from '../../src/tools/infra/linux/catalog.ts';
 import { normal } from './normal.mjs';
 
@@ -39,7 +42,7 @@ const wanted = (unit, item) => !argv.length || argv.includes(unit) || argv.inclu
 const book = new URL(`../../src/tools/infra/${name}/`, import.meta.url);
 const read = path => { const url = new URL(path, book); return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null; };
 const errors = [];
-const count = { labs: 0, tasks: 0, blocks: 0, checks: 0, real: 0 };
+const count = { labs: 0, tasks: 0, blocks: 0, checks: 0, exam: 0, real: 0 };
 const bad = (where, message) => errors.push(`${where}: ${message}`);
 const same = (a, b, ignore) => normal(a, ignore).trimEnd() === normal(b, ignore).trimEnd();
 // A test in the learner's shell, in a $(...) of it: that one still sees its jobs, as a ( ... ) would not.
@@ -243,9 +246,25 @@ for (const unit of kube ? CONTAINERS_CATALOG : LINUX_CATALOG) {
     } catch (error) { bad(key, `crashed: ${error.stack}`); }
   }
 }
+// A task of the hands-on test.
+async function task(where, t) {
+  count.exam++;
+  for (const field of Object.keys(t)) if (!['id', 'slot', 'item', 'title', 'published', 'reviewedAt', 'cluster', 'ask', 'needs', 'setup', 'checks', 'answer', 'why'].includes(field)) bad(where, `unknown field ${field}`);
+  if (worth(t) !== SLOTS.find(slot => slot.id === t.slot)?.points) bad(where, `the checks' points are not those of the slot ${t.slot}`);
+  if (t.setup) { const world = await newWorld(t.cluster); for (const [machine, script] of Object.entries(typeof t.setup === 'string' ? { pc01: t.setup } : t.setup)) { const { out } = await asRoot(world, script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); } }
+  const host = new ScriptHost(), run = await openLab({ title: t.title, cluster: t.cluster, setup: t.setup, tasks: [] }, host);
+  (await gradeTask(run.world, t.checks)).forEach((ok, n) => { if (ok) bad(where, `holds before anything is typed: ${t.checks[n].what}`); });
+  const results = await runLines(run.sh, host, t.answer), marks = await gradeTask(run.world, t.checks);
+  for (const r of results) if (r.status !== 0) bad(where, `a line of the answer fails: $ ${r.run}\n${r.out.trimEnd()}\n[status ${r.status}]`);
+  if (!marks.every(Boolean)) bad(where, `the answer leaves undone: ${t.checks.filter((_, n) => !marks[n]).map(c => c.what).join(' / ')}\n${results.map(r => `$ ${r.run}\n${r.out}`).join('').trimEnd()}`);
+}
+if (kube) for (const name of readdirSync(new URL('exam/tasks/', book)).filter(entry => entry.endsWith('.json')).sort()) for (const t of read(`exam/tasks/${name}`).tasks) {
+  if (argv.length && !argv.includes('exam') && !argv.includes(`exam/${t.id}`)) continue;
+  try { await task(`exam/${t.id}`, t); } catch (error) { bad(`exam/${t.id}`, `crashed: ${error.stack}`); }
+}
 await Promise.all(later);
 for (const error of errors) console.log(`✗ ${error}\n`);
-console.log(`${count.labs} labs (${count.tasks} tasks), ${count.blocks} sessions, ${count.checks} checks${real ? `, ${count.real} runs on the real Linux` : ''}: ${errors.length ? `${errors.length} errors` : 'PASS'}`);
+console.log(`${count.labs} labs (${count.tasks} tasks), ${count.blocks} sessions, ${count.checks} checks${kube ? `, ${count.exam} tasks of the hands-on test` : ''}${real ? `, ${count.real} runs on the real Linux` : ''}: ${errors.length ? `${errors.length} errors` : 'PASS'}`);
 await Promise.allSettled([...ready.init, ...ready.plain]);
 await clean();
 process.exit(errors.length ? 1 : 0);

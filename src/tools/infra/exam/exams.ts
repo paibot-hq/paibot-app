@@ -30,7 +30,7 @@ export const isPaper = (value: unknown): value is string => typeof value === 'st
 export const newPaper = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => (byte % 36).toString(36)).join('');
 
 // mulberry32, from a hash of the paper's name.
-function random(paper: string) {
+export function random(paper: string) {
   let state = 2166136261;
   for (const letter of paper) state = Math.imul(state ^ letter.charCodeAt(0), 16777619);
   return () => {
@@ -40,7 +40,7 @@ function random(paper: string) {
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
 }
-function shuffled<T>(list: readonly T[], next: () => number): T[] {
+export function shuffled<T>(list: readonly T[], next: () => number): T[] {
   const out = [...list];
   for (let at = out.length - 1; at > 0; at--) { const pick = Math.floor(next() * (at + 1)); [out[at], out[pick]] = [out[pick], out[at]]; }
   return out;

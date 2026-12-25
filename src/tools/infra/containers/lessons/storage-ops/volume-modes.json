@@ -1,0 +1,415 @@
+{
+  "hook": {
+    "title": "楽譜係を2人に増やしたら、片方がいつまでも席に着かない",
+    "lead": [
+      "町の楽団が、楽譜を見せるアプリをクラスタで動かしているとします。演奏会の前で混み合うので、Pod を1つから2つに増やしました。ところが、増やしたほうは `ContainerCreating` のままです。イメージにも設定にも、間違いはありません。",
+      "引っかかっているのは、置き場所の種類と使い方の組み合わせです。だれが、どこから、同時に使えるのか。使い終わったら、中身をどうするのか。止まった Pod を1つずつ動かしながら、選び方を身に付けましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "2つめの Pod だけが、ディスクをもらえない",
+      "paragraphs": [
+        "Deployment `gakufu` の Pod は、2台のノードに1つずつ分かれます。つないでいる PVC は、1台のノードから使う `ReadWriteOnce`（RWO）です。先に着いたほうのノードにディスクがつながり、もう1台には来ません。`Events` には `Multi-Attach error` と出ました。",
+        "分かれて使うなら、何台からでも使える `ReadWriteMany`（RWX）にします。ただ、モードは作ったあとの PVC では変えられず、いまのディスクのドライバーは RWX に対応していません。共有フォルダーのクラスで別の PVC を作り、Deployment の `claimName` を替えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods --no-headers | awk '{print $2, $3}' | sort\n0/1 ContainerCreating\n1/1 Running\n$ kubectl get events | grep -o 'Multi-Attach error'\nMulti-Attach error",
+          "lang": "shell",
+          "caption": "`gakufu` の Pod のようす",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gakufu\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: gakufu\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: gakufu\n  template:\n    metadata:\n      labels:\n        app: gakufu\n    spec:\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: gakufu\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: gakufu\nY\nsleep 8"
+          }
+        }
+      ],
+      "demo": {
+        "id": "storage-ops/volume-modes:spread",
+        "spec": "RWO の PVC を2台のノードで使って止まった Deployment を、RWX の PVC に替えて動かす端末。"
+      },
+      "quick": {
+        "q": "RWO の PVC を、2台のノードの Pod から使いたくなった。直し方は？",
+        "choices": [
+          "PVC の `accessModes` を `ReadWriteMany` に書きかえる",
+          "RWX に対応したクラスで別の PVC を作り、そちらにつなぐ",
+          "止まっている Pod を消して、作り直させる"
+        ],
+        "answer": "RWX に対応したクラスで別の PVC を作り、そちらにつなぐ",
+        "why": "モードは、あとから変えられません。Pod を作り直しても、同じディスクを取り合うだけです。"
+      }
+    },
+    {
+      "heading": "Pod が1つでも、更新の日に取り合いになる",
+      "paragraphs": [
+        "「うちは Pod が1つだから RWO でよい」。たしかにそうですが、版を上げる日に気をつけることがあります。Deployment は、ふつう、新しい Pod が使えるようになってから古い Pod を止めます。そのあいだ、Pod は2つです。",
+        "新しいほうが別のノードに置かれると、ディスクは古い Pod がつかんだまま離しません。新しい Pod はディスクを待ち、古い Pod は新しい Pod を待つ。更新は、そこで止まります。",
+        "RWO のディスクを使う Deployment では、`strategy` を `Recreate` にします。古い Pod を先に全部止めてから新しい Pod を作るので、少し止まる代わりに、取り合いは起きません。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  replicas: 1\n  strategy:\n    type: Recreate",
+          "lang": "yaml",
+          "caption": "Deployment の `spec` の始め"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`replicas: 1` の Deployment でも、更新のときに RWO のディスクを取り合うのはなぜ？",
+        "choices": [
+          "古い Pod と新しい Pod が、同時にいる時間があるから",
+          "更新のたびに、ディスクが作り直されるから",
+          "更新のあいだは `replicas` が2に書きかわるから"
+        ],
+        "answer": "古い Pod と新しい Pod が、同時にいる時間があるから",
+        "why": "新しい Pod がそろうまで、古い Pod を残すのがふつうの更新です。`replicas` の数は変わりません。"
+      }
+    },
+    {
+      "heading": "「1つの Pod だけ」と「読むだけ」を、きちんと守らせる",
+      "paragraphs": [
+        "団費の帳簿に2つの Pod が同時に書くと、数字がこわれます。RWO は同じノードの Pod なら2つとも通すので、この役には足りません。`ReadWriteOncePod`（RWOP）なら、2つめの Pod はノードに置かれもせず、`Pending` で待ちます。",
+        "逆に、大勢に読ませるだけの置き場所には `ReadOnlyMany`（ROX）があります。ところが、ROX の PVC をつないだ Pod で書いてみると、書けてしまいました。モードは、置き場所を選んでつなぐときの条件で、書きこみを止める鍵ではないからです。",
+        "書かせたくないなら、`volumeMounts` に `readOnly: true` と書きます。これは、そのコンテナから見た置き場所を、本当に読み取り専用にします。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec hall -- touch /fu/memo && echo 書けた\n書けた\n$ kubectl exec hall-ro -- touch /fu/memo\ntouch: cannot touch '/fu/memo': Read-only file system\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "caption": "どちらも同じ ROX の PVC。`hall-ro` だけに `readOnly: true` がある",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: fumen\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadOnlyMany\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hall\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /fu\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: fumen\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hall-ro\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /fu\n      readOnly: true\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: fumen\nY\nsleep 6"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ROX の PVC をつないだコンテナに、確実に書かせないためには？",
+        "choices": [
+          "ROX と書いてあれば十分",
+          "PVC の名前に `readonly` と入れる",
+          "`volumeMounts` に `readOnly: true` と書く"
+        ],
+        "answer": "`volumeMounts` に `readOnly: true` と書く",
+        "why": "アクセスモードは、つないだあとの書きこみまでは止めてくれません。"
+      }
+    },
+    {
+      "heading": "ノードの中の置き場所。hostPath と local",
+      "paragraphs": [
+        "node01 と node02 に、`hostPath` で同じ `/var/gakudan` をつないだ Pod を1つずつ置きました。片方で書いたファイルは、もう片方にはありません。場所の名前は同じでも、それぞれのノードの、別のフォルダーだからです。",
+        "速い SSD が node01 にだけ付いていて、そこを使いたいなら、`local` の PV にします。違いは `nodeAffinity` です。「この PV は node01 のもの」と書いておくので、スケジューラーは、使う Pod を必ず node01 に置いてくれます。書き忘れると、PV は受け付けてもらえません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec han-a -- sh -c 'echo 1曲目 > /data/kyoku.txt'\n$ kubectl exec han-b -- cat /data/kyoku.txt\ncat: /data/kyoku.txt: No such file or directory\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "caption": "`han-a` は node01、`han-b` は node02 にいる",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: han-a\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    hostPath:\n      path: /var/gakudan\n      type: DirectoryOrCreate\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: han-b\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    hostPath:\n      path: /var/gakudan\n      type: DirectoryOrCreate\nY\nsleep 5"
+          }
+        },
+        {
+          "code": "  local:\n    path: /mnt/ssd\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node01",
+          "lang": "yaml",
+          "caption": "`local` の PV の `spec` から、種類とノードの所だけ"
+        }
+      ],
+      "demo": {
+        "id": "storage-ops/volume-modes:local",
+        "spec": "nodeAffinity の抜けた local の PV を直し、使う Pod がそのノードに置かれるのを見る端末。"
+      },
+      "quick": {
+        "q": "`local` の PV に `nodeAffinity` が要るのは、なぜ？",
+        "choices": [
+          "ディスクの大きさを、ノードと比べるため",
+          "ディスクのあるノードに Pod を置くため",
+          "ほかのノードへ中身を写すため"
+        ],
+        "answer": "ディスクのあるノードに Pod を置くため",
+        "why": "中身はそのノードにしかありません。Pod のほうを、そこへ連れていきます。"
+      }
+    },
+    {
+      "heading": "ばらばらの設定を、1つのフォルダーに集める",
+      "paragraphs": [
+        "会場の案内は ConfigMap、楽屋の合い言葉は Secret、自分の担当パートは Pod のラベル。アプリは、全部が `/etc/gakudan` にあると思っています。3つのボリュームを同じ場所にマウントしようとすると、場所が重なるので断られます。",
+        "`projected` は、いくつもの出どころを1つのボリュームに集める種類です。`sources` に並べた順に、それぞれのファイルが同じフォルダーに現れます。"
+      ],
+      "blocks": [
+        {
+          "code": "  volumes:\n  - name: all\n    projected:\n      sources:\n      - configMap:\n          name: kaijo\n      - secret:\n          name: kagi\n      - downwardAPI:\n          items:\n          - path: part\n            fieldRef:\n              fieldPath: metadata.labels['part']",
+          "lang": "yaml",
+          "caption": "Pod の `spec` から"
+        },
+        {
+          "code": "$ kubectl exec tuba -- ls /etc/gakudan\naikotoba.txt\nhall.txt\npart",
+          "lang": "shell",
+          "caption": "上の `volumes` を `/etc/gakudan` にマウントした Pod `tuba`",
+          "run": {
+            "setup": "kubectl create configmap kaijo --from-literal=hall.txt=大ホール >/dev/null; kubectl create secret generic kagi --from-literal=aikotoba.txt=たいこ >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: tuba\n  labels:\n    part: tuba\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: all\n      mountPath: /etc/gakudan\n  volumes:\n  - name: all\n    projected:\n      sources:\n      - configMap:\n          name: kaijo\n      - secret:\n          name: kagi\n      - downwardAPI:\n          items:\n          - path: part\n            fieldRef:\n              fieldPath: metadata.labels['part']\nY\nsleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ConfigMap と Secret のファイルを、同じフォルダーに並べたい。使うのは？",
+        "choices": [
+          "同じ `mountPath` の `volumeMounts` を2つ",
+          "`projected` のボリューム1つ",
+          "`hostPath` のボリューム1つ"
+        ],
+        "answer": "`projected` のボリューム1つ",
+        "why": "同じ `mountPath` は1つのコンテナに1回しか書けません。`projected` なら、マウントは1回で済みます。"
+      }
+    },
+    {
+      "heading": "PV を消しても、録音は消えていない",
+      "paragraphs": [
+        "演奏の録音の PV は、`Retain`（残す）です。PVC を消すと `Released` になり、だれにも貸し出されません。片づけのつもりで、この PV も消しました。",
+        "ところが、同じ共有フォルダーを指す PV を作り直すと、`Available` に戻り、録音もそのまま残っています。`Retain` の PV を消して消えるのは、クラスタの中の記録だけです。ディスクやフォルダーは、自分で片づけるまで残り続け、クラウドなら料金もかかり続けます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl delete pvc rokuon\npersistentvolumeclaim \"rokuon\" deleted from default namespace\n$ kubectl get pv --no-headers | awk '{print $1, $4, $5}'\nrokuon-1 Retain Released\n$ kubectl delete pv rokuon-1\npersistentvolume \"rokuon-1\" deleted\n$ kubectl apply -f rokuon-1.yaml\npersistentvolume/rokuon-1 created\n$ sleep 1; kubectl get pv --no-headers | awk '{print $1, $4, $5}'\nrokuon-1 Retain Available",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/rokuon-1.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: rokuon-1\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes:\n  - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  nfs:\n    path: /export/rokuon-1\n    server: 192.168.1.50\nY\nchown student: /home/student/rokuon-1.yaml\nkubectl apply -f /home/student/rokuon-1.yaml >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: rokuon\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 20Gi\nY\nsleep 2"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Retain` の PV を `kubectl delete pv` で消した。うしろのディスクは？",
+        "choices": [
+          "いっしょに消える",
+          "残っている",
+          "次の PVC に渡される"
+        ],
+        "answer": "残っている",
+        "why": "消えたのは PV という記録だけです。いらないディスクは、置き場所の側で消します。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "4つのアクセスモード",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「使い方」は、正確にはアクセスモードといい、PV が「どうつなげるか」を、PVC が「どう使いたいか」を表します。結び付くとき、頼んだモードを PV が全部持っているかが比べられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "モード",
+              "同時に使える相手",
+              "あぶれた Pod"
+            ],
+            [
+              "RWO",
+              "1台のノード",
+              "`ContainerCreating`"
+            ],
+            [
+              "ROX",
+              "何台ものノード（読むつもり）",
+              "なし"
+            ],
+            [
+              "RWX",
+              "何台ものノード",
+              "なし"
+            ],
+            [
+              "RWOP",
+              "クラスタで1つの Pod",
+              "`Pending`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "1つの PV が、いくつものモードに対応していることもあります。それでも、同時に使えるのは、そのうちの1つだけです。",
+        "RWOP は CSI のボリュームだけで使え、ほかのモードと並べて書くことはできません。",
+        "取り違えやすい点：RWO・ROX・RWX は、つないだあとの書きこみを見張りません。1台のノードに2つの Pod がいれば、RWO でも両方が書けます。確実に1つにしたいなら RWOP、書かせたくないなら `readOnly: true` です。"
+      ]
+    },
+    {
+      "heading": "置き場所の種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `hostPath` と `local` は、正確には、どちらもノードの中を使う種類です。hostPath は Pod に直接書くこともでき、置かれたノードのフォルダーがそのまま見えます。`local` は PV としてだけ書けて、`nodeAffinity` が必ず要ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "種類",
+              "中身のある所",
+              "使いどころ"
+            ],
+            [
+              "`hostPath`",
+              "Pod がいるノード",
+              "ノードのログを読む係など"
+            ],
+            [
+              "`local`",
+              "決まった1台のノード",
+              "そのノードの速いディスク"
+            ],
+            [
+              "`nfs`",
+              "外のサーバー",
+              "何台もから使う"
+            ],
+            [
+              "`csi`",
+              "ドライバーしだい",
+              "ふつうはこれ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "hostPath には `type` を書けます。`Directory` は、なければ失敗し、`DirectoryOrCreate` は、なければ空で作ります。書かなければ何も確かめません。フォルダーの名前を打ち間違えたときに気づけるよう、あるはずの場所には `Directory` と書きます。",
+        "hostPath の中身は Pod ではなくノードのものなので、Pod を消しても残ります。同じノードに置かれた次の Pod からは、また見えます。",
+        "hostPath は、ノードの大事なファイルにも届いてしまいます。本当に要るときだけにして、読むだけなら `readOnly: true` を付けます。",
+        "`local` は自動では作れません。担当のいない `kubernetes.io/no-provisioner` というクラスを、`WaitForFirstConsumer` で用意し、PV は手で作ります。そのノードが止まったり、`kubectl cordon` で新しい Pod を受け付けなくなったりすると、ほかのノードに空きがあっても、使う Pod は `Pending` で待ちます。"
+      ]
+    },
+    {
+      "heading": "使い終わった PV の後始末",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「残す」は、正確には `persistentVolumeReclaimPolicy` の `Retain` です。値は、手で作った PV なら PV に書き、自動でできた PV にはクラスの `reclaimPolicy` が写されます。PV のほうは、あとからでも変えられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "値",
+              "PVC を消すと",
+              "省いたとき"
+            ],
+            [
+              "`Retain`",
+              "`Released` で残る",
+              "手で作った PV"
+            ],
+            [
+              "`Delete`",
+              "PV もディスクも消える",
+              "クラスから作る PV"
+            ],
+            [
+              "`Recycle`",
+              "中身を消して使い回す",
+              "非推奨。使わない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`Released` の PV を片づけるには、PV を消し、中身を始末し、ディスクそのものも消します。中身を使い続けたいときのやり方は、次の項目で扱います。",
+        "`Delete` なのに片づけに失敗すると、PV は `Failed` になります。わけは `kubectl describe pv` の `Events` に出ます。"
+      ]
+    },
+    {
+      "heading": "projected に入れられるもの",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「出どころ」は、正確には `sources` の並びで、`configMap`・`secret`・`downwardAPI`・`serviceAccountToken` などを書けます。どれも、Pod と同じ名前空間にあるものに限ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`sources` に書くもの",
+              "現れるファイル"
+            ],
+            [
+              "`configMap`・`secret`",
+              "キーごとに1つ"
+            ],
+            [
+              "`downwardAPI`",
+              "Pod のラベルや名前空間など"
+            ],
+            [
+              "`serviceAccountToken`",
+              "期限付きの身分証"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：ふつうのボリュームの `secret` では `secretName` と書きますが、`projected` の中では `name` です。ConfigMap と同じ書き方にそろえてあります。",
+        "ファイルの権限を決める `defaultMode` は、`projected` のすぐ下に1回だけ書きます。1つだけ変えたいファイルには、`items` の中で `mode` を書きます。",
+        "発展：Pod には、書かなくても `kube-api-access-` で始まる projected のボリュームが付いています。中身は、API サーバーに名乗るためのトークンと証明書、名前空間の名前です。"
+      ]
+    },
+    {
+      "heading": "ファイルシステムか、生のディスクか",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきまでの PV は、正確には `volumeMode: Filesystem`、つまりフォルダーとしてマウントするものです。省くとこれになります。もう1つの `Block` は、ファイルシステムを作らず、ディスクそのものを装置として渡します。"
+      ],
+      "after": [
+        "`Block` の PVC は、`volumeMounts` と `mountPath` ではなく、`volumeDevices` と `devicePath` でつなぎます。ディスクを自分で管理できる、一部のデータベースなどのためのものです。PV と PVC の `volumeMode` がそろっていないと、結び付きません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3つのアプリに、モードを割り当てる",
+      "prompt": "会計アプリは、どんなときも書く Pod を1つに限りたい。写真の投稿アプリは、4台のノードに分かれた Pod が同じ場所に書く。掲示板のデータベースは、Pod が1つで、置き場所はディスクである。それぞれのモードは何か。",
+      "steps": [
+        "会計は、相手の数え方が「Pod」です。クラスタで1つに限る RWOP にします。",
+        "写真は、4台のノードから書くので RWX です。共有フォルダーのように、RWX に対応したクラスを選びます。",
+        "掲示板は RWO で足ります。Deployment で動かすなら、`strategy` を `Recreate` にしておきます。"
+      ],
+      "answer": "会計は RWOP、写真は RWX、掲示板は RWO"
+    },
+    {
+      "title": "期限付きの身分証を、設定と同じ場所に置く",
+      "prompt": "アプリは `/etc/app` にある `config` と `token` を読む。`config` は ConfigMap `app-conf` のキー、`token` は1時間で切れる ServiceAccount のトークンで、渡す相手は `uketsuke` である。ボリュームをどう書くか。",
+      "steps": [
+        "出どころが2つで、場所が1つなので `projected` です。",
+        "`configMap` には `name` だけを書けば、キー `config` がそのままファイル名になります。",
+        "`serviceAccountToken` には、ファイル名の `path`、秒で数える `expirationSeconds`、渡す相手の `audience` を書きます。期限が近づくと、kubelet が新しいものに替えてくれます。"
+      ],
+      "blocks": [
+        {
+          "code": "volumes:\n- name: app\n  projected:\n    sources:\n    - configMap:\n        name: app-conf\n    - serviceAccountToken:\n        path: token\n        expirationSeconds: 3600\n        audience: uketsuke",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "`projected` の `sources` に、`configMap` と `serviceAccountToken` を並べる"
+    },
+    {
+      "title": "`Failed` になった PV",
+      "prompt": "hostPath の PV `souko` は `Delete` と書いてあった。PVC を消したところ、`Released` ではなく `Failed` になっている。データは消えたのか。",
+      "steps": [
+        "`Failed` は、片づけようとして失敗した、という意味です。",
+        "`Events` には、hostPath で片づけられるのは `/tmp/` の下だけ、とあります。`/srv/souko` は対象の外でした。",
+        "だから、データはノードに残っています。いらないと確かめてから、ノードの側で消し、PV も消します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pv --no-headers | awk '{print $1, $4, $5}'\nsouko Delete Failed\n$ kubectl get events | grep -o 'deleter only supports [^ ]*'\ndeleter only supports /tmp/.+",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: souko\nspec:\n  capacity:\n    storage: 1Gi\n  accessModes:\n  - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Delete\n  hostPath:\n    path: /srv/souko\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: souko\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 2; kubectl delete pvc souko >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "answer": "消えていない。片づけに失敗して、ノードに残っている"
+    }
+  ],
+  "summary": [
+    "RWO は1台のノード、RWX は何台も、RWOP は1つの Pod だけ。RWO の Deployment は `Recreate` で更新し、書かせないなら `readOnly: true`。",
+    "hostPath はノードごとに別の中身。決まったノードのディスクは `local` の PV にし、`nodeAffinity` でノードを書く。",
+    "`Retain` は PV を消してもディスクが残る。ConfigMap や Secret を1か所に集めるのは `projected`。"
+  ]
+}

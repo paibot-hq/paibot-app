@@ -1,0 +1,219 @@
+{
+  "tasks": [
+    {
+      "id": "a3-01",
+      "slot": "policies",
+      "item": "network-ops/network-policies",
+      "title": "診療記録への通り道をしぼる",
+      "published": false,
+      "cluster": true,
+      "ask": "診療所の名前空間 `clinic` に、診療記録のアプリ（ラベル `app=records`）があります。いまはクラスタのどの Pod からでもつながってしまいます。",
+      "needs": [
+        "`clinic` に NetworkPolicy `records-allow-desk` を1つ作り、`app=records` の Pod に入る通信をしぼる。",
+        "許すのは、同じ `clinic` にある `role=desk` の Pod から、TCP の `8080` 番への通信だけ。",
+        "`clinic` のほかの Pod への通信は、いままでどおりにしておく。"
+      ],
+      "setup": "kubectl create namespace clinic >/dev/null; kubectl create namespace lobby >/dev/null\nkubectl -n clinic create deployment records --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n clinic expose deployment records --port=8080 >/dev/null\nkubectl -n clinic run desk --image=busybox:1.37 --labels=role=desk -- sleep 36000 >/dev/null; kubectl -n clinic run printer --image=busybox:1.37 --labels=role=printer -- sleep 36000 >/dev/null\nkubectl -n lobby run kiosk --image=busybox:1.37 --labels=role=desk -- sleep 36000 >/dev/null; sleep 8",
+      "checks": [
+        {
+          "what": "ほかの Pod（同じ名前空間の `printer`、別の名前空間の `kiosk`）からは届かない",
+          "points": 3,
+          "state": "sleep 3; ! kubectl -n clinic exec printer -- wget -qO- -T 3 http://records:8080 && ! kubectl -n lobby exec kiosk -- wget -qO- -T 3 http://records.clinic:8080"
+        },
+        {
+          "what": "`desk` からは `8080` 番に届き、`records` のほかはしぼっていない",
+          "points": 4,
+          "state": "sleep 3; [ \"$(kubectl -n clinic get netpol records-allow-desk -o jsonpath='{.spec.podSelector.matchLabels.app}')\" = records ] && [ \"$(kubectl -n clinic get netpol records-allow-desk -o jsonpath='{.spec.ingress[*].ports[*].port}')\" = 8080 ] && kubectl -n clinic exec desk -- wget -qO- -T 3 http://records:8080 && kubectl -n clinic exec desk -- ping -c 1 \"$(kubectl -n clinic get pod printer -o jsonpath='{.status.podIP}')\""
+        }
+      ],
+      "answer": [
+        "kubectl apply -f - <<'E'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: records-allow-desk\n  namespace: clinic\nspec:\n  podSelector:\n    matchLabels:\n      app: records\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          role: desk\n    ports:\n    - protocol: TCP\n      port: 8080\nE",
+        "kubectl -n clinic exec desk -- wget -qO- -T 3 http://records:8080",
+        "kubectl -n clinic describe networkpolicy records-allow-desk"
+      ],
+      "why": "`spec.podSelector` は守る側、`from` の `podSelector` は来てよい側です。`from` に `podSelector` だけを書くと、同じ名前空間の Pod だけが当たるので、ラベルが同じでも `lobby` の `kiosk` は入れません。ポリシーに選ばれた Pod には、書いた通信だけが届くようになるので、全部を止めるポリシーを別に作らなくても足ります。"
+    },
+    {
+      "id": "a3-02",
+      "slot": "policies",
+      "item": "network-ops/network-policies",
+      "title": "出ていく通信に、必要な穴を開ける",
+      "published": false,
+      "cluster": true,
+      "ask": "給与計算の名前空間 `payroll` では、ポリシー `deny-egress` が、出ていく通信を全部止めています。このため、計算をする Pod（ラベル `app=calc`）が、保管庫にもつながりません。",
+      "needs": [
+        "`deny-egress` はそのまま残し、NetworkPolicy `calc-egress` を `payroll` に足す。",
+        "`app=calc` の Pod から、名前空間 `vault`（ラベル `purpose=storage`）の `app=safe` の Pod の TCP `6379` 番へ出られるようにする。",
+        "`safe.vault` という名前でつなげるように、名前空間 `kube-system` の DNS への通信（UDP と TCP の `53` 番）も許す。",
+        "それよりほかへは、出られないままにする。"
+      ],
+      "setup": "kubectl create namespace payroll >/dev/null; kubectl create namespace vault >/dev/null; kubectl label namespace vault purpose=storage >/dev/null\nkubectl -n vault create deployment safe --image=redis:8 >/dev/null; kubectl -n vault expose deployment safe --port=6379 >/dev/null\nkubectl -n vault create deployment notes --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n vault expose deployment notes --port=80 --target-port=8080 >/dev/null\nkubectl -n payroll run calc --image=busybox:1.37 --labels=app=calc -- sleep 36000 >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-egress\n  namespace: payroll\nspec:\n  podSelector: {}\n  policyTypes:\n  - Egress\nY\nsleep 8",
+      "checks": [
+        {
+          "what": "`calc` から、名前で保管庫の `6379` 番に届く",
+          "points": 4,
+          "state": "sleep 3; kubectl -n payroll exec calc -- nc -zv -w 3 safe.vault 6379"
+        },
+        {
+          "what": "保管庫への穴だけが開いている",
+          "points": 3,
+          "state": "sleep 3; kubectl -n payroll get netpol deny-egress calc-egress && kubectl -n payroll exec calc -- nc -zv -w 3 \"$(kubectl -n vault get pod -l app=safe -o jsonpath='{.items[0].status.podIP}')\" 6379 && ! kubectl -n payroll exec calc -- wget -qO- -T 3 \"http://$(kubectl -n vault get pod -l app=notes -o jsonpath='{.items[0].status.podIP}'):8080\" && ! kubectl -n payroll exec calc -- nc -zv -w 3 192.0.2.10 80"
+        }
+      ],
+      "answer": [
+        "kubectl apply -f - <<'E'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: calc-egress\n  namespace: payroll\nspec:\n  podSelector:\n    matchLabels:\n      app: calc\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          purpose: storage\n      podSelector:\n        matchLabels:\n          app: safe\n    ports:\n    - protocol: TCP\n      port: 6379\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n    ports:\n    - protocol: UDP\n      port: 53\n    - protocol: TCP\n      port: 53\nE",
+        "kubectl -n payroll exec calc -- nc -zv -w 3 safe.vault 6379"
+      ],
+      "why": "ポリシーは足し算なので、`deny-egress` を残したまま、許す分だけを足せます。`namespaceSelector` と `podSelector` を1つの項目に並べると「その名前空間の、その Pod」です。`- ` を付けて2つの項目に分けると「どちらか」になり、広く開いてしまいます。名前を引く通信も出ていく通信なので、DNS の `53` 番を忘れると、番号ではつながるのに名前ではつながりません。"
+    },
+    {
+      "id": "a3-03",
+      "slot": "services",
+      "item": "network-ops/service-types",
+      "title": "2種類の Service",
+      "published": false,
+      "cluster": true,
+      "ask": "放送局の名前空間 `radio` で、Deployment `studio` の Pod 3つが `8080` 番で動いています。まだ Service はありません。",
+      "needs": [
+        "Deployment `studio` のコンテナに、`8080` 番のポートの名前 `web` を書き足す。",
+        "NodePort の Service `studio-public` を作る。Service のポートは `80`、宛先はポートの名前 `web`、ノードのポートは `30180`。",
+        "ヘッドレスの Service `studio-peers` を作り、`mixer` から `studio-peers` を引くと、3つの Pod のアドレスが全部返るようにする。"
+      ],
+      "setup": "kubectl create namespace radio >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: studio\n  namespace: radio\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: studio\n  template:\n    metadata:\n      labels:\n        app: studio\n    spec:\n      containers:\n      - name: studio\n        image: registry.example.com/hello:1.0\nY\nkubectl -n radio run mixer --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 6",
+      "checks": [
+        {
+          "what": "ノードの `30180` 番から、名前付きのポートに届く",
+          "points": 3,
+          "state": "sleep 12; curl -s -m 5 http://192.168.1.31:30180 | grep -q studio- && [ \"$(kubectl -n radio get svc studio-public -o jsonpath='{.spec.ports[0].port}/{.spec.ports[0].targetPort}')\" = 80/web ] && [ \"$(kubectl -n radio get deploy studio -o jsonpath='{.spec.template.spec.containers[0].ports[?(@.name==\"web\")].containerPort}')\" = 8080 ]"
+        },
+        {
+          "what": "`studio-peers` の名前で、3つの Pod のアドレスが返る",
+          "points": 3,
+          "state": "sleep 12; kubectl -n radio get svc studio-peers || exit 1; kubectl -n radio exec mixer -- nslookup studio-peers.radio.svc.cluster.local > /tmp/peers; for ip in $(kubectl -n radio get pods -l app=studio -o jsonpath='{.items[*].status.podIP}'); do grep -q \"$ip\" /tmp/peers || exit 1; done; [ \"$(kubectl -n radio get svc studio-peers -o jsonpath='{.spec.clusterIP}')\" = None ]"
+        }
+      ],
+      "answer": [
+        "kubectl -n radio patch deployment studio -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"studio\",\"ports\":[{\"name\":\"web\",\"containerPort\":8080}]}]}}}}'",
+        "kubectl apply -f - <<'E'\napiVersion: v1\nkind: Service\nmetadata:\n  name: studio-public\n  namespace: radio\nspec:\n  type: NodePort\n  selector:\n    app: studio\n  ports:\n  - port: 80\n    targetPort: web\n    nodePort: 30180\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: studio-peers\n  namespace: radio\nspec:\n  clusterIP: None\n  selector:\n    app: studio\n  ports:\n  - port: 8080\nE",
+        "sleep 10",
+        "curl -s http://192.168.1.31:30180",
+        "kubectl -n radio exec mixer -- nslookup studio-peers"
+      ],
+      "why": "`targetPort` には、番号のほかに、コンテナのポートに付けた名前を書けます。あとで番号が変わっても、Service を直さずに済みます。`clusterIP: None` のヘッドレスの Service は、自分のアドレスを持たず、名前を引くと Pod のアドレスがそのまま並んで返ります。"
+    },
+    {
+      "id": "a3-04",
+      "slot": "services",
+      "item": "network-ops/coredns",
+      "title": "前の名前のまま使えるように",
+      "published": false,
+      "cluster": true,
+      "ask": "社内の資料のアプリを、古いサーバーから名前空間 `office` の Deployment `wiki` に移しました。Pod は `8080` 番で待っています。クラスタの中には、前の名前 `wiki.old.example.com` を書いたままのアプリがたくさんあります。",
+      "needs": [
+        "`office` に、Deployment `wiki` へつなぐ Service `wiki` を作る。種類は ClusterIP、ポートは `80`。",
+        "CoreDNS の設定（名前空間 `kube-system` の ConfigMap `coredns`）を変え、`wiki.old.example.com` を聞かれたら、Service `wiki` の名前 `wiki.office.svc.cluster.local` に読みかえて答えるようにする。",
+        "ほかの名前の引き方は変えない。",
+        "`office` の Pod `writer` から、`http://wiki.old.example.com` で答えが返るようにする。"
+      ],
+      "setup": "kubectl create namespace office >/dev/null; kubectl -n office create deployment wiki --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; kubectl -n office run writer --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 6",
+      "checks": [
+        {
+          "what": "Service `wiki` から Pod に届く",
+          "points": 2,
+          "state": "sleep 4; [ \"$(kubectl -n office get svc wiki -o jsonpath='{.spec.type}/{.spec.ports[0].port}')\" = ClusterIP/80 ] && kubectl -n office exec writer -- wget -qO- -T 5 http://wiki | grep -q wiki-"
+        },
+        {
+          "what": "前の名前でも届き、ほかの名前もいままでどおり引ける",
+          "points": 4,
+          "state": "sleep 100; kubectl -n office exec writer -- wget -qO- -T 5 http://wiki.old.example.com | grep -q wiki- && kubectl -n office exec writer -- nslookup kubernetes.default.svc.cluster.local && kubectl -n office exec writer -- nslookup www.example.com | grep -q 192.0.2.10"
+        }
+      ],
+      "answer": [
+        "kubectl -n office expose deployment wiki --port=80 --target-port=8080",
+        "kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}' > Corefile",
+        "sed -i 's/^    ready$/    ready\\n    rewrite name wiki.old.example.com wiki.office.svc.cluster.local/' Corefile",
+        "cat Corefile",
+        "kubectl -n kube-system create configmap coredns --from-file=Corefile --dry-run=client -o yaml | kubectl -n kube-system apply -f -",
+        "kubectl -n kube-system rollout restart deployment coredns",
+        "sleep 10",
+        "kubectl -n office exec writer -- wget -qO- http://wiki.old.example.com"
+      ],
+      "why": "Corefile の `.:53` のかたまりに `rewrite name 前の名前 新しい名前` を1行足すと、聞かれた名前を読みかえてから答えを探します。アプリのほうは、1つも直さずに済みます。`kubectl -n kube-system edit configmap coredns` で足しても同じです。ConfigMap の変更は1分ほどで読みなおされますが、急ぐときは `rollout restart` で作り直します。"
+    },
+    {
+      "id": "a3-05",
+      "slot": "entry",
+      "item": "network-ops/ingress",
+      "title": "美術館の入口",
+      "published": false,
+      "cluster": true,
+      "ask": "美術館の名前空間 `museum` に、案内の Service `home` と、入場券の Service `tickets` があります（どちらも80番）。クラスタには IngressClass `practice` のコントローラーが動いていて、外からは `192.168.1.200` で受けています。",
+      "needs": [
+        "`/home/student/tls.crt` と `/home/student/tls.key` から、TLS の Secret `museum-tls` を `museum` に作る。",
+        "`museum` に Ingress `museum` を作る。IngressClass は `practice`、ホストは `museum.example.com`、TLS には `museum-tls` を使う。",
+        "`/tickets` とその下は `tickets` へ、それよりほかの道は `home` へ送る。"
+      ],
+      "setup": "practice-cluster load-balancer >/dev/null; practice-cluster ingress >/dev/null; practice-cluster cert museum.example.com /home/student >/dev/null\nkubectl create namespace museum >/dev/null\nfor a in home tickets; do kubectl -n museum create deployment $a --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n museum expose deployment $a --port=80 --target-port=8080 >/dev/null; done; sleep 10",
+      "checks": [
+        {
+          "what": "ホスト名と道で、2つの Service に分かれる",
+          "points": 4,
+          "state": "sleep 5; c() { curl -sk -m 5 --resolve museum.example.com:443:192.168.1.200 https://museum.example.com$1; }; c /tickets | grep -q tickets- && c /tickets/today | grep -q tickets- && c / | grep -q home- && c /map | grep -q home-"
+        },
+        {
+          "what": "Ingress のクラスと TLS の指定",
+          "points": 3,
+          "state": "[ \"$(kubectl -n museum get secret museum-tls -o jsonpath='{.type}')\" = kubernetes.io/tls ] && [ \"$(kubectl -n museum get ing museum -o jsonpath='{.spec.ingressClassName}/{.spec.tls[0].secretName}/{.spec.tls[0].hosts[0]}')\" = practice/museum-tls/museum.example.com ]"
+        }
+      ],
+      "answer": [
+        "kubectl -n museum create secret tls museum-tls --cert=tls.crt --key=tls.key",
+        "kubectl -n museum create ingress museum --class=practice --rule='museum.example.com/tickets*=tickets:80,tls=museum-tls' --rule='museum.example.com/*=home:80,tls=museum-tls'",
+        "sleep 3",
+        "kubectl -n museum describe ingress museum",
+        "curl -sk --resolve museum.example.com:443:192.168.1.200 https://museum.example.com/tickets"
+      ],
+      "why": "`kubectl create ingress` の `--rule` は「ホスト/道=Service:ポート」で、道の終わりに `*` を付けると `pathType: Prefix`、付けなければ `Exact` になります。Prefix の道がいくつも当たるときは、長いほうが選ばれるので、`/tickets` が `/` より先です。`curl` の `--resolve` を使うと、DNS に登録する前でも、ホスト名と TLS を付けて確かめられます。"
+    },
+    {
+      "id": "a3-06",
+      "slot": "entry",
+      "item": "network-ops/gateway-api",
+      "title": "パン屋の新しい入口",
+      "published": false,
+      "cluster": true,
+      "ask": "パン屋の名前空間 `bakery` に、Service `site`・`site-next`・`orders` があります（どれも80番）。クラスタには Gateway API の種類と、GatewayClass `practice` のコントローラーが入っています。",
+      "needs": [
+        "`bakery` に Gateway `front` を作る。クラスは `practice`、名前 `http` の入口で HTTP の `80` 番を受ける。",
+        "`bakery` に HTTPRoute `bakery` を作り、`front` につなぐ。ホストは `bakery.example.com`。",
+        "`/orders` とその下は `orders` へ送る。",
+        "それよりほかの道は、`site` と `site-next` に `3` 対 `1` の割合で分ける。"
+      ],
+      "setup": "practice-cluster load-balancer >/dev/null; practice-cluster gateway >/dev/null\nkubectl create namespace bakery >/dev/null\nkubectl -n bakery create deployment site --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n bakery expose deployment site --port=80 --target-port=8080 >/dev/null\nkubectl -n bakery create deployment site-next --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n bakery expose deployment site-next --port=80 --target-port=8080 >/dev/null\nkubectl -n bakery create deployment orders --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n bakery expose deployment orders --port=80 --target-port=8080 >/dev/null; sleep 10",
+      "checks": [
+        {
+          "what": "Gateway `front` が使える状態になっている",
+          "points": 2,
+          "state": "sleep 8; [ \"$(kubectl -n bakery get gateway front -o jsonpath='{.spec.gatewayClassName}/{.spec.listeners[?(@.name==\"http\")].port}/{.status.conditions[?(@.type==\"Programmed\")].status}')\" = practice/80/True ]"
+        },
+        {
+          "what": "`/orders` は `orders` へ、ほかは `site` へ届く",
+          "points": 3,
+          "state": "sleep 8; ip=$(kubectl -n bakery get gateway front -o jsonpath='{.status.addresses[0].value}'); [ -n \"$ip\" ] || exit 1; c() { curl -s -m 5 -H 'Host: bakery.example.com' http://$ip$1; }; c /orders | grep -q orders- && c /orders/7 | grep -q orders- && c / | grep -q site- && c /menu | grep -q site-"
+        },
+        {
+          "what": "`site` と `site-next` が3対1に分かれる",
+          "points": 2,
+          "state": "sleep 8; ip=$(kubectl -n bakery get gateway front -o jsonpath='{.status.addresses[0].value}'); [ -n \"$ip\" ] || exit 1; n=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do curl -s -m 5 -H 'Host: bakery.example.com' http://$ip/ | grep -q site-next && n=$((n+1)); done; [ $n = 5 ]"
+        }
+      ],
+      "answer": [
+        "kubectl apply -f - <<'E'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: front\n  namespace: bakery\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n---\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bakery\n  namespace: bakery\nspec:\n  parentRefs:\n  - name: front\n  hostnames:\n  - bakery.example.com\n  rules:\n  - matches:\n    - path:\n        type: PathPrefix\n        value: /orders\n    backendRefs:\n    - name: orders\n      port: 80\n  - backendRefs:\n    - name: site\n      port: 80\n      weight: 3\n    - name: site-next\n      port: 80\n      weight: 1\nE",
+        "sleep 8",
+        "kubectl -n bakery get gateways,httproutes",
+        "curl -s -H 'Host: bakery.example.com' http://$(kubectl -n bakery get gateway front -o jsonpath='{.status.addresses[0].value}')/orders"
+      ],
+      "why": "Gateway は受ける場所（番号と通信の種類）、HTTPRoute は振り分け方を書く物です。HTTPRoute は `parentRefs` で Gateway につながります。`matches` を書かない規則は、ほかに当たらなかった全部の道を受けます。`weight` は合計に対する割合なので、`3` と `1` でも `75` と `25` でも同じです。"
+    }
+  ]
+}

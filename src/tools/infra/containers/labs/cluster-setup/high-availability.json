@@ -1,0 +1,132 @@
+{
+  "demos": {
+    "quorum": {
+      "kind": "sort",
+      "title": "この etcd、書きこめる？",
+      "intro": "止まっていない機械どうしは、つながっているものとします。",
+      "bins": [
+        "書きこめる",
+        "書きこめない"
+      ],
+      "cards": [
+        {
+          "text": "3台の組。1台が故障して、2台が動いている。",
+          "bin": 0,
+          "why": "3台の過半数は2台です。ちょうど足りています。"
+        },
+        {
+          "text": "2台の組。1台の電源を抜いた。",
+          "bin": 1,
+          "why": "2台の過半数は2台です。1台でも欠けると届きません。"
+        },
+        {
+          "text": "5台の組。2台が止まり、3台が動いている。",
+          "bin": 0,
+          "why": "5台の過半数は3台です。"
+        },
+        {
+          "text": "4台の組。2台が止まり、2台が動いている。",
+          "bin": 1,
+          "why": "4台の過半数は3台です。半分ちょうどでは足りません。"
+        },
+        {
+          "text": "6台の組。3台が止まり、3台が動いている。",
+          "bin": 1,
+          "why": "6台の過半数は4台です。動いている数は5台の組のときと同じでも、名簿の台数が多い分、要る数も増えます。"
+        }
+      ]
+    },
+    "endpoint": {
+      "title": "配られる設定に、どの名前が書かれるか",
+      "cluster": "bare",
+      "machine": "cp01",
+      "unreal": "ノードのマシンを使うため",
+      "intro": "`cp01` の `/etc/hosts` に、`k8s-api.example.lan` は `192.168.1.30`（`cp01`）だと書いてあります。機械の準備は済んでいます。",
+      "setup": "/opt/practice/prepare-node.sh; echo '192.168.1.30 k8s-api.example.lan' >> /etc/hosts",
+      "tasks": [
+        {
+          "ask": "共通の名前を渡して、クラスタを作りましょう。Pod の範囲は `10.244.0.0/16` です。",
+          "hint": "`sudo kubeadm init --control-plane-endpoint k8s-api.example.lan:6443 --pod-network-cidr=10.244.0.0/16` です。",
+          "answer": "sudo kubeadm init --control-plane-endpoint k8s-api.example.lan:6443 --pod-network-cidr=10.244.0.0/16",
+          "check": {
+            "state": "kubectl --kubeconfig /etc/kubernetes/admin.conf -n kube-system get cm kubeadm-config -o yaml | grep -q 'controlPlaneEndpoint: \"\\?k8s-api.example.lan:6443'",
+            "on": "cp01"
+          },
+          "done": "終わりに出た `kubeadm join` の行を見てください。つなぐ先が、`cp01` の番号ではなく名前になっています。"
+        },
+        {
+          "ask": "管理者用の `admin.conf` と、ノード用の `kubelet.conf` のつなぎ先を見ましょう。`/etc/kubernetes` にあります。",
+          "hint": "`sudo grep server: /etc/kubernetes/admin.conf /etc/kubernetes/kubelet.conf` です。",
+          "answer": "sudo grep server: /etc/kubernetes/admin.conf /etc/kubernetes/kubelet.conf",
+          "check": {
+            "ran": "\\b(admin|kubelet)\\.conf\\b"
+          },
+          "done": "どちらも `k8s-api.example.lan` です。あとで名前の指す先をロードバランサーに変えれば、このファイルは直さなくて済みます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "フェリー会社の、止まらないはずのクラスタ",
+    "intro": "「止まらないように作ったのに困った」という相談です。いちばんに手を入れる所はどこか、選んでください。",
+    "bins": [
+      "etcd の台数と過半数",
+      "入口（ロードバランサーと共通の名前）",
+      "参加のときに渡す鍵",
+      "etcd を載せる場所（形の選び直し）"
+    ],
+    "cards": [
+      {
+        "text": "スタック型の2台で運用している。片方を再起動するたびに、終わるまで `kubectl apply` がすべて失敗する。",
+        "bin": 0,
+        "why": "2台の過半数は2台なので、1台止めると書きこめません。もう1台足して、3台にします。"
+      },
+      {
+        "text": "コントロールプレーンは3台とも元気。ところが `cp01` を点検で止めると、残り2台が動いているのに、全部のワーカーノードが `NotReady` になる。`kubelet.conf` の `server:` は `cp01` の IP アドレスだった。",
+        "bin": 1,
+        "why": "ノードが1台だけを見ています。共通の名前にそろえ、その先で3台に振り分けます。"
+      },
+      {
+        "text": "きのうの `kubeadm init --upload-certs` で出た行を、けさ3台めで打った。トークンは有効なのに、`kubeadm-certs` という Secret が見つからないと断られた。",
+        "bin": 2,
+        "why": "預けた鍵は2時間で消えます。`kubeadm init phase upload-certs --upload-certs` で預け直し、新しい `--certificate-key` を使います。"
+      },
+      {
+        "text": "3台のスタック型。夜の集計で API サーバーがメモリを食べ、同じ機械の etcd まで巻きこまれて落ちた。機械はあと3台もらえる。片方の不調が、もう片方に響かないようにしたい。",
+        "bin": 3,
+        "why": "同居をやめて、etcd を別の3台に移す形、外部 etcd の出番です。"
+      },
+      {
+        "text": "`kubectl` が、ときどき失敗し、打ち直すと成功する。調べると、故障で止まっている `cp02` にも、変わらず3回に1回つないでいた。",
+        "bin": 1,
+        "why": "生きているかを調べて、止まった台を外すのは入口の仕事です。6443 番への TCP の確認を設定します。"
+      },
+      {
+        "text": "安心のため、etcd を3台から4台に増やした。それでも、2台止まったら変更を受け付けなくなった。",
+        "bin": 0,
+        "why": "4台の過半数は3台で、止まってよいのは1台のままです。2台に耐えたいなら5台です。"
+      },
+      {
+        "text": "2台めの機械で、`kubeadm join` にトークンと指紋と `--control-plane` を付けて打ったら、認証局の証明書 `ca.crt` がないと断られた。1台めの `init` では、何も預けていない。",
+        "bin": 2,
+        "why": "コントロールプレーンになるには、認証局の鍵が要ります。1台めで預けて、`--certificate-key` を付けて打ち直します。"
+      },
+      {
+        "text": "外部 etcd を6台の機械で組む計画だったが、使える機械は3台しかないと分かった。どれか1台が止まっても、変更は受け付けつづけたい。",
+        "bin": 3,
+        "why": "3台なら、etcd を同じ機械に載せるスタック型にします。1台止まっても、etcd は2台残ります。"
+      },
+      {
+        "text": "3台のうち `cp03` が壊れ、二度と戻らない。代わりはまだ来ない。`etcdctl member list` には、いまも3台とも載っている。",
+        "bin": 0,
+        "why": "過半数は名簿の台数で数えます。戻らない1台は `member remove` で外してから、代わりを足します。"
+      },
+      {
+        "text": "古いロードバランサーを新しい機械に替えたら IP アドレスが変わり、全員の `kubeconfig` を配り直すことになった。次は、配り直さずに済ませたい。",
+        "bin": 1,
+        "why": "IP アドレスではなく名前を共通の入口にしておけば、名前の指す先を変えるだけで済みます。"
+      }
+    ]
+  }
+}

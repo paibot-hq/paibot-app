@@ -1,0 +1,155 @@
+{
+  "demos": {
+    "rule": {
+      "title": "通らない差し替えを直す",
+      "cluster": true,
+      "intro": "`courier` のための Role が、ホームの `swap.yaml` にあり、もう `apply` してあります。ところが、紙面の差し替えが断られます。変数 `who` には、`courier` の正式な名前が入れてあります。",
+      "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3\ncat > /home/student/swap.yaml <<'Y'\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: swap\n  namespace: press\nrules:\n- apiGroups: [\"\"]\n  resources: [\"deployments\"]\n  resourceNames: [\"frontpage\"]\n  verbs: [\"get\"]\nY\nchown student: /home/student/swap.yaml; kubectl apply -f /home/student/swap.yaml >/dev/null; kubectl create rolebinding courier-swap --role=swap --serviceaccount=press:courier -n press >/dev/null\necho 'who=system:serviceaccount:press:courier' >> /home/student/.bashrc",
+      "tasks": [
+        {
+          "ask": "`courier` になりきって、`frontpage` のイメージを `registry.example.com/hello:2.0` に変えてみましょう。コンテナの名前は `hello` です。",
+          "hint": "`kubectl set image deployment/frontpage hello=イメージ -n press --as=$who` です。",
+          "answer": "kubectl set image deployment/frontpage hello=registry.example.com/hello:2.0 -n press --as=$who",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bset\\s+image\\b)(?=.*frontpage)(?=.*--as[= ])",
+            "fails": true
+          },
+          "done": "`cannot get resource \"deployments\" in API group \"apps\"` と出ました。`swap.yaml` のグループと見比べてみてください。"
+        },
+        {
+          "ask": "`swap.yaml` の `apiGroups` を直して `apply` し、もう一度差し替えてみましょう。まだ断られるなら、文に出た動詞も足します。",
+          "hint": "`vi swap.yaml` で開き、`apiGroups` を `[\"apps\"]` に、`verbs` を `[\"get\", \"patch\"]` にします。",
+          "answer": [
+            "sed -i -e 's/\\[\"\"\\]/[\"apps\"]/' -e 's/\\[\"get\"\\]/[\"get\", \"patch\"]/' swap.yaml",
+            "kubectl apply -f swap.yaml",
+            "kubectl set image deployment/frontpage hello=registry.example.com/hello:2.0 -n press --as=$who"
+          ],
+          "check": {
+            "state": "kubectl auth can-i patch deployment/frontpage -n press --as=system:serviceaccount:press:courier && ! kubectl auth can-i patch deployment/archive -n press --as=system:serviceaccount:press:courier && [ \"$(kubectl get deployment frontpage -n press -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:2.0 ]"
+          },
+          "done": "一面だけが差し替わりました。`set image` は、いまの姿を読む `get` と、書きかえる `patch` の両方を使います。"
+        }
+      ]
+    },
+    "token": {
+      "title": "外の機械になってみる",
+      "cluster": true,
+      "intro": "`courier` は、`frontpage` の `get` と `patch` だけを許されています。そのトークンを、この端末に登録します。",
+      "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3; kubectl create role swap --verb=get,patch --resource=deployments --resource-name=frontpage -n press >/dev/null; kubectl create rolebinding courier-swap --role=swap --serviceaccount=press:courier -n press >/dev/null",
+      "tasks": [
+        {
+          "ask": "`press` の `courier` のトークンを、30分の期限で発行し、変数 `TOKEN` に入れましょう。",
+          "hint": "`TOKEN=$(kubectl create token 名前 -n 名前空間 --duration=30m)` です。",
+          "answer": "TOKEN=$(kubectl create token courier -n press --duration=30m)",
+          "check": {
+            "shell": "case \"$TOKEN\" in *.*.*) ;; *) false;; esac"
+          },
+          "done": "長い文字の列が入りました。中には、だれのものかと期限が書いてあります。"
+        },
+        {
+          "ask": "そのトークンで、利用者 `courier` を登録し、コンテキスト `night`（クラスタは `practice`、名前空間は `press`）を作りましょう。",
+          "hint": "`kubectl config set-credentials courier --token=$TOKEN` と、`kubectl config set-context night --cluster=… --user=… --namespace=…` です。",
+          "answer": [
+            "kubectl config set-credentials courier --token=$TOKEN",
+            "kubectl config set-context night --cluster=practice --user=courier --namespace=press"
+          ],
+          "check": {
+            "state": "export KUBECONFIG=/home/student/.kube/config; kubectl --context=night auth whoami | grep -q system:serviceaccount:press:courier && [ \"$(kubectl config view -o jsonpath='{.contexts[?(@.name==\"night\")].context.namespace}')\" = press ]"
+          },
+          "done": "`--context=night` を付けた命令は、`courier` として届きます。"
+        },
+        {
+          "ask": "`night` のコンテキストで、`archive` のイメージを変えようとしてみましょう。",
+          "hint": "`kubectl --context=night set image deployment/archive hello=registry.example.com/hello:2.0` です。",
+          "answer": "kubectl --context=night set image deployment/archive hello=registry.example.com/hello:2.0",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*night)(?=.*archive)",
+            "fails": true
+          },
+          "done": "断られました。この鍵が漏れても、過去の記事には手が届きません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "気象台の鍵を付け直す",
+    "cluster": true,
+    "intro": "気象台のクラスタを引き継ぎました。名前空間 `weather` では予報のアプリ `forecast` と雨雲のアプリ `radar` が、`records` では過去の記録が動いています。許しの設定に、書きまちがいと取り過ぎが混ざっています。",
+    "setup": "kubectl create ns weather >/dev/null; kubectl create ns records >/dev/null; for d in forecast radar; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n weather >/dev/null; done; kubectl create configmap stations --from-literal=north=12 -n weather >/dev/null; kubectl create configmap limits --from-literal=wind=30 -n weather >/dev/null; for s in uploader probe; do kubectl create sa $s -n weather >/dev/null; done; kubectl create sa importer -n records >/dev/null\ncat <<'Y' | kubectl apply -f - >/dev/null\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: uploader\n  namespace: weather\nrules:\n- apiGroups: [\"\"]\n  resources: [\"deployments\"]\n  resourceNames: [\"forecast\"]\n  verbs: [\"get\", \"patch\"]\nY\nkubectl create rolebinding uploader --role=uploader --serviceaccount=weather:uploader -n weather >/dev/null; kubectl create rolebinding tane --clusterrole=veiw --user=tane -n weather >/dev/null; kubectl create clusterrole node-reader --verb=get,list --resource=nodes >/dev/null; kubectl create rolebinding probe --clusterrole=node-reader --serviceaccount=weather:probe -n weather >/dev/null; kubectl create rolebinding quick-fix --clusterrole=edit --serviceaccount=weather:default -n weather >/dev/null; sleep 3",
+    "tasks": [
+      {
+        "ask": "予報を届ける ServiceAccount `uploader` が、Deployment `forecast` のイメージを変えられません。Role `uploader` を直してください。変えられるのは `forecast` だけのままにします。",
+        "hint": "`system:serviceaccount:weather:uploader` になりきって `set image` を打ち、断られた文の `API group` を Role と見比べます。直すのは `kubectl edit role uploader -n weather` でもできます。",
+        "answer": "kubectl patch role uploader -n weather --type=json -p '[{\"op\":\"replace\",\"path\":\"/rules/0/apiGroups\",\"value\":[\"apps\"]}]'",
+        "check": {
+          "state": "kubectl auth can-i get deployment/forecast -n weather --as=system:serviceaccount:weather:uploader && kubectl auth can-i patch deployment/forecast -n weather --as=system:serviceaccount:weather:uploader && ! kubectl auth can-i patch deployment/radar -n weather --as=system:serviceaccount:weather:uploader && ! kubectl auth can-i delete deployment/forecast -n weather --as=system:serviceaccount:weather:uploader"
+        },
+        "done": "Deployment のグループは `apps` です。`\"\"` のままでもエラーなく作れるので、見つけにくいまちがいでした。"
+      },
+      {
+        "ask": "新人の `tane` が「何も見えない」と言っています。`weather` の中を `view` で見られるようにしてください。結びつけの名前は `tane` のままにします。",
+        "hint": "`kubectl get pods -n weather --as=tane` のエラーの終わりを読みます。`roleRef` は書きかえられません。",
+        "answer": [
+          "kubectl delete rolebinding tane -n weather",
+          "kubectl create rolebinding tane --clusterrole=view --user=tane -n weather"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get rolebinding tane -n weather -o jsonpath='{.roleRef.kind}/{.roleRef.name}')\" = ClusterRole/view ] && kubectl auth can-i list pods -n weather --as=tane && ! kubectl auth can-i delete pods -n weather --as=tane && ! kubectl auth can-i list pods -n records --as=tane"
+        },
+        "done": "`veiw` という、無い ClusterRole を指していました。無い名前でも結べてしまうので、あとから `not found` で分かります。"
+      },
+      {
+        "ask": "ServiceAccount `probe` は、ノードの一覧を見張るアプリの身分です。ClusterRole `node-reader` を渡してあるのに断られます。ノードの一覧が見えるようにしてください。",
+        "hint": "ノードは、どの名前空間にも属していません。範囲がクラスタ全体の結びつけが要ります。",
+        "answer": "kubectl create clusterrolebinding probe --clusterrole=node-reader --serviceaccount=weather:probe",
+        "check": {
+          "state": "kubectl auth can-i list nodes --as=system:serviceaccount:weather:probe && ! kubectl auth can-i delete nodes --as=system:serviceaccount:weather:probe && ! kubectl auth can-i list secrets -n weather --as=system:serviceaccount:weather:probe"
+        },
+        "done": "もとの RoleBinding `probe` は、作られてはいても役に立っていませんでした。紙の中身は合っていて、結び方が違ったのです。"
+      },
+      {
+        "ask": "`records` の ServiceAccount `importer` に、`weather` の ConfigMap `stations` だけを読み書きさせます。`get` と `update` を許す Role と RoleBinding を、どちらも `stations-writer` という名前で作ってください。",
+        "hint": "Role も RoleBinding も、置き場所は `weather` です。`--resource-name` で1つにしぼり、相手は `records:importer` と書きます。",
+        "answer": [
+          "kubectl create role stations-writer --verb=get,update --resource=configmaps --resource-name=stations -n weather",
+          "kubectl create rolebinding stations-writer --role=stations-writer --serviceaccount=records:importer -n weather"
+        ],
+        "check": {
+          "state": "w=--as=system:serviceaccount:records:importer; kubectl auth can-i get configmap/stations -n weather $w && kubectl auth can-i update configmap/stations -n weather $w && ! kubectl auth can-i get configmap/limits -n weather $w && ! kubectl auth can-i delete configmap/stations -n weather $w && kubectl get role stations-writer -n weather && kubectl get rolebinding stations-writer -n weather"
+        },
+        "done": "別の名前空間の身分にも、部屋の側から許しを渡せました。`limits` には触れません。"
+      },
+      {
+        "ask": "`weather` で、必要のない強い許しがもう1つ見つかるはずです。身分を書いていない Pod の全部が、アプリを消せるようになっています。もとになっている結びつけを探して、外してください。",
+        "hint": "`kubectl get rolebinding -n weather -o wide` で、相手が `weather/default` の行を探します。",
+        "answer": "kubectl delete rolebinding quick-fix -n weather",
+        "check": {
+          "state": "! kubectl auth can-i delete deployments -n weather --as=system:serviceaccount:weather:default && kubectl get rolebinding uploader -n weather"
+        },
+        "done": "`forecast` も `radar` も `default` のまま動いていたので、2つとも `edit` を持っていたことになります。"
+      },
+      {
+        "ask": "気象台の外の機械に、`uploader` の鍵を貸します。30分の期限のトークンを発行し、この端末の `kubeconfig` に、利用者 `uploader`、コンテキスト `upload`（クラスタ `practice`、名前空間 `weather`）として登録してください。",
+        "hint": "`kubectl create token` の出力を変数に入れ、`config set-credentials` と `config set-context` に渡します。いまのコンテキストは切りかえなくてかまいません。",
+        "answer": [
+          "TOKEN=$(kubectl create token uploader -n weather --duration=30m)",
+          "kubectl config set-credentials uploader --token=$TOKEN",
+          "kubectl config set-context upload --cluster=practice --user=uploader --namespace=weather"
+        ],
+        "check": {
+          "state": "export KUBECONFIG=/home/student/.kube/config; kubectl --context=upload auth whoami | grep -q system:serviceaccount:weather:uploader && [ \"$(kubectl config view -o jsonpath='{.contexts[?(@.name==\"upload\")].context.namespace}')\" = weather ] || exit 1; p=$(kubectl config view --raw -o jsonpath='{.users[?(@.name==\"uploader\")].user.token}' | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null); e=$(echo \"$p\" | grep -o '\"exp\":[0-9]*' | cut -d: -f2) && i=$(echo \"$p\" | grep -o '\"iat\":[0-9]*' | cut -d: -f2) && [ $((e - i)) = 1800 ]"
+        },
+        "done": "期限が来れば、登録したままでも使えなくなります。"
+      },
+      {
+        "ask": "仕上げに、コンテキスト `upload` を使って、`forecast` のイメージを `registry.example.com/hello:2.0` に変えてください。コンテナの名前は `hello` です。",
+        "hint": "`kubectl --context=upload set image …` です。名前空間はコンテキストに入っています。",
+        "answer": "kubectl --context=upload set image deployment/forecast hello=registry.example.com/hello:2.0",
+        "check": {
+          "state": "[ \"$(kubectl get deployment forecast -n weather -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:2.0 ]"
+        },
+        "done": "管理者の鍵を渡さずに、予報の差し替えが通りました。同じ鍵で `radar` を変えようとすると、断られます。"
+      }
+    ]
+  }
+}

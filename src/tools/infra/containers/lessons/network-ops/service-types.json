@@ -1,0 +1,363 @@
+{
+  "hook": {
+    "title": "切符の台帳は、クラスタの外の古い機械にある。Service で呼べる？",
+    "lead": [
+      "小さな劇場のシステムを、クラスタへ移しているところだとします。ポスターも照明も切符売り場も中で動き始めましたが、台帳のデータベースだけは、まだ古い機械に残っています。",
+      "Service の役目は Pod の前に立つことだけではありません。代表の番地を持たないもの、別の名前を教えるだけのもの、クラスタの外へつなぐもの。困りごとに合わせて、形を選んでいきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "番地を増やす変更は、あとからできる",
+      "paragraphs": [
+        "劇場のポスターを出すアプリ `poster` に、中から呼ぶための Service があります。外からも見せることになったので、`type` を `NodePort` に変えました。中からの番地 `CLUSTER-IP` は同じままで、外からの番号が1つ増えています。",
+        "番号は、書かなければ空いているものが選ばれます。案内に刷る番号のように決めておきたいときは、`nodePort` に自分で書きます。使えるのは、初めの設定では 30000〜32767 です。自動で選ぶときは 30086 から上が先に使われるので、自分で書くなら 30085 までにしておくと、ぶつかりにくくなります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get service poster\nNAME     TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE\nposter   ClusterIP   10.96.1.87   <none>        80/TCP    2s\n$ kubectl patch service poster \\\n>   -p '{\"spec\":{\"type\":\"NodePort\"}}'\nservice/poster patched\n$ kubectl get service poster\nNAME     TYPE       CLUSTER-IP   EXTERNAL-IP   PORT(S)        AGE\nposter   NodePort   10.96.1.87   <none>        80:30126/TCP   2s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment poster --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; kubectl expose deployment poster --port=80 --target-port=8080 >/dev/null; sleep 2",
+            "ignore": [
+              "(?<=80:)3\\d{4}"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ほかに NodePort の Service がないクラスタで、`nodePort` に書いて受け付けてもらえるのは？",
+        "choices": [
+          "80",
+          "8080",
+          "30040"
+        ],
+        "answer": "30040",
+        "why": "初めの設定で使えるのは 30000〜32767 だけです。範囲の外なら、作る前に断られます。",
+        "check": {
+          "kind": "choice",
+          "setup": "kubectl create deployment poster --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 2",
+          "commands": [
+            "kubectl create service nodeport poster --tcp=80:8080 --node-port=80",
+            "kubectl create service nodeport poster --tcp=80:8080 --node-port=8080",
+            "kubectl create service nodeport poster --tcp=80:8080 --node-port=30040"
+          ],
+          "test": "kubectl get service poster"
+        }
+      }
+    },
+    {
+      "heading": "全員の番地を、そのまま教える",
+      "paragraphs": [
+        "代表番号が1つでは困るアプリもあります。舞台の照明を動かす `stage` は、2つの Pod がおたがいを知り、直接話し合って動きます。欲しいのは代表ではなく、全員の番地です。",
+        "`clusterIP: None` と書いた Service を作ると、代表の番地が割り当てられません。名前を引くと、Pod の番地が全部返ってきます。これをヘッドレス（頭のない）Service といいます。",
+        "ただし、間に立って書きかえる役もいなくなります。呼ぶ側は Pod に直接つなぐので、番号も Pod が待っている番号を使わなければなりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create service clusterip stage --clusterip=None --tcp=8080:8080\nservice/stage created\n$ kubectl exec desk -- nslookup stage.default.svc.cluster.local\n…\nName:  stage.default.svc.cluster.local\nAddress: 10.244.1.3\nName:  stage.default.svc.cluster.local\nAddress: 10.244.2.3",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment stage --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5",
+            "ignore": [
+              "(?<=:)\\s+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "アプリは8080番で待っている。ヘッドレスの Service に `port: 80`、`targetPort: 8080` と書いた。別の Pod から80番で呼ぶと？",
+        "choices": [
+          "8080番に直されて、返事が来る",
+          "だれも待っていない80番に行き、断られる",
+          "名前が引けない"
+        ],
+        "answer": "だれも待っていない80番に行き、断られる",
+        "why": "`port` から `targetPort` への書きかえは、代表の番地を通るときの話です。ヘッドレスでは `http://stage:8080` と呼びます。",
+        "check": {
+          "kind": "out",
+          "setup": "kubectl create deployment stage --image=registry.example.com/hello:1.0 >/dev/null; kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl create service clusterip stage --clusterip=None --tcp=80:8080 >/dev/null; sleep 5",
+          "run": "kubectl exec desk -- wget -qO- -T 3 http://stage 2>&1 | grep -oE 'hello|refused|bad address'",
+          "values": [
+            "hello",
+            "refused",
+            "bad address"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "名前に、別の名前を付ける",
+      "paragraphs": [
+        "劇場の感想は、外のサイト `www.example.com` に集まります。クラスタの中のアプリからは `review` と呼べるようにして、引っ越したら1か所だけ直したいところです。`type: ExternalName` の Service は、このための別名です。",
+        "番地も、つなぎ先の一覧もありません。名前を聞かれたら「それは `www.example.com` のことです」と答えるだけで、通信は呼んだアプリから直接出ていきます。",
+        "だから、アプリが相手に名乗る宛名は `review` のままです。宛名を見て返事を決めるサイトだと、別のページが返ったり、HTTPS の証明書が合わないと言われたりします。データベースのように宛名を見ない相手に向いています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create service externalname review \\\n>   --external-name=www.example.com\nservice/review created\n$ kubectl exec desk -- nslookup review\n…\nreview.default.svc.cluster.local  canonical name = www.example.com\nName:  www.example.com\nAddress: 192.0.2.10",
+          "lang": "shell",
+          "caption": "`canonical name` は「本当の名前」。DNS の CNAME という記録",
+          "run": {
+            "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5",
+            "ignore": [
+              "(?<=:)\\s+",
+              "(?<=local)\\s+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`type: ExternalName` の Service がしていることは？",
+        "choices": [
+          "名前を聞かれたら、別の名前を答える",
+          "届いた通信を、外のサイトへ中継する",
+          "外のサイトの写しを Pod に置く"
+        ],
+        "answer": "名前を聞かれたら、別の名前を答える",
+        "why": "通信そのものには関わりません。中継もしないので、ポート番号の書きかえもできません。"
+      }
+    },
+    {
+      "heading": "つなぎ先を、自分で書く",
+      "paragraphs": [
+        "切符の台帳は、クラスタの外の古いデータベース `192.168.1.70` にあります。別名を付けたくても、相手には番地しかありません。そこで、`selector` のない Service を作ります。目印がないので、つなぎ先の一覧はだれも作ってくれません。",
+        "その一覧、EndpointSlice を自分で書いたのが、このファイルです。どの Service の分かは、名前ではなく `kubernetes.io/service-name` というラベルで結び付きます。これで、アプリは `ledger` の5432番を呼ぶだけで済みます。",
+        "この端末で、空の Service に一覧を足すと、つながるようになるのを見てください。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: ledger-1\n  labels:\n    kubernetes.io/service-name: ledger\naddressType: IPv4\nports:\n- port: 5432\nendpoints:\n- addresses:\n  - 192.168.1.70",
+          "lang": "yaml",
+          "caption": "Service `ledger` のつなぎ先として、クラスタの外の番地を書いたもの"
+        }
+      ],
+      "demo": {
+        "id": "network-ops/service-types:byhand",
+        "spec": "selector のない Service を作ってつなぎ先が空なのを見たあと、EndpointSlice を apply して、クラスタの外のデータベースにつながるようにする端末。"
+      },
+      "quick": {
+        "q": "手で書いた EndpointSlice が Service `ledger` のものになるのは、何が合っているから？",
+        "choices": [
+          "`metadata.name` が `ledger`",
+          "`kubernetes.io/service-name` ラベルの値が `ledger`",
+          "`addresses` に `ledger` の番地がある"
+        ],
+        "answer": "`kubernetes.io/service-name` ラベルの値が `ledger`",
+        "why": "EndpointSlice の名前は何でもかまいません。1つの Service に一覧がいくつも付くことがあるので、ラベルで結びます。"
+      }
+    },
+    {
+      "heading": "外から来た通信を、どのノードの Pod に渡すか",
+      "paragraphs": [
+        "`NodePort` は、全部のノードの同じ番号で受けます。Pod が `node02` にしかいなくても、`node01` あての通信は `node02` へ回されて、返事が来ます。便利ですが、回すときに送り手の番地がノードのものに書きかわり、だれが呼んだのか、アプリには分からなくなります。",
+        "お客さんの番地を残したいときは、`externalTrafficPolicy: Local` にします。受けたノードは、自分の所にいる Pod にだけ渡し、番地もそのままにします。そのかわり、Pod のいないノードに来た通信は捨てられます。",
+        "この端末の `ticket` は、届いた相手の番地を `client` として返すアプリです。設定を変える前と後で比べてください。"
+      ],
+      "demo": {
+        "id": "network-ops/service-types:policy",
+        "spec": "node02 にだけ Pod がある NodePort の Service で、externalTrafficPolicy を Cluster から Local に変え、アプリに見える送り手の番地と、node01 から届くかどうかが変わるのを見る端末。"
+      },
+      "quick": {
+        "q": "アクセスの記録に、お客さんではなくノードの番地ばかりが残る。変えるフィールドは？",
+        "choices": [
+          "`externalTrafficPolicy`",
+          "`sessionAffinity`",
+          "`targetPort`"
+        ],
+        "answer": "`externalTrafficPolicy`",
+        "why": "`Local` にすると、よそのノードへ回さなくなるので、番地の書きかえも要らなくなります。`sessionAffinity` は、同じ相手を同じ Pod に渡し続けるための設定です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "名前を引いたときの答えで見分ける",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「代表」「全員」「別名」は、正確には、名前を引いたときに DNS が何を返すかの違いです。動きのほとんどは、ここから説明できます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "Service",
+              "DNS の答え",
+              "間の書きかえ"
+            ],
+            [
+              "`ClusterIP`・`NodePort`・`LoadBalancer`",
+              "Service の番地1つ",
+              "あり"
+            ],
+            [
+              "ヘッドレス（`clusterIP: None`）",
+              "準備のできた Pod の番地全部",
+              "なし"
+            ],
+            [
+              "`ExternalName`",
+              "別の名前（CNAME）",
+              "なし"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ヘッドレスは `type` の1つではなく、`type: ClusterIP` のまま `clusterIP` に `None` と書いたものです。`clusterIP` を省いたときは、番地が自動で割り当てられるので、同じ意味にはなりません。",
+        "StatefulSet は、`serviceName` に書いたヘッドレスの Service と組にして使います。`stage-0.stage` のように、Pod を1つずつ名指しで呼べる名前が付きます。"
+      ]
+    },
+    {
+      "heading": "EndpointSlice に書かれていること",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「つなぎ先の一覧」は、正確には `discovery.k8s.io/v1` の EndpointSlice です。`selector` のある Service の分は、コントロールプレーンが作って書きかえ続けます。1枚に載るのは初めの設定で100件までで、こえると枚数が増えます。"
+      ],
+      "blocks": [
+        {
+          "code": "ports:\n- name: \"\"\n  port: 8080\nendpoints:\n- addresses: [10.244.2.3]\n  conditions:\n    ready: true\n    serving: true\n    terminating: false\n  nodeName: node02",
+          "lang": "yaml",
+          "caption": "中身の一部。1つの Pod が `endpoints` の1項目になる"
+        }
+      ],
+      "after": [
+        "`serving` は Pod の準備ができていること、`terminating` は消されている途中であることを表します。`ready` は、準備ができていて、しかも消されている途中ではない、という意味です。通信は、ふつう `ready` の相手にだけ渡ります。",
+        "`nodeName` があるので、どの相手が自分のノードにいるかが分かります。`externalTrafficPolicy: Local` は、これを見て渡す相手を選びます。"
+      ]
+    },
+    {
+      "heading": "手で書くときの決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの自分で書いた一覧にも、正確にはいくつか決まりがあります。守られていないと、エラーは出ないのに、つなぎ先が空のままになります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書く所",
+              "決まり"
+            ],
+            [
+              "ラベル `kubernetes.io/service-name`",
+              "Service の名前と同じ。同じ名前空間に作る"
+            ],
+            [
+              "`ports` の `name`",
+              "Service の側に名前があれば、同じ名前にする"
+            ],
+            [
+              "`ports` の `port`",
+              "相手が待っている番号（Service の `targetPort` にあたる）"
+            ],
+            [
+              "`addresses`",
+              "IP アドレス。ほかの Service の番地は書けない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：あとから Service に `selector` を足すと、Pod の一覧が自動で作られますが、手で書いた一覧も消えずに残ります。両方に通信が渡ってしまうので、データベースを中へ引っ越したら、手で書いたほうは自分で消します。",
+        "発展：相手が DNS の名前しか持たないときは `ExternalName`、番地しか分からないときはこの書き方、と使い分けます。`ExternalName` に番地のような文字を書いても、名前として扱われるので引けません。"
+      ]
+    },
+    {
+      "heading": "externalTrafficPolicy の2つの値",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「回すか、回さないか」は、正確には `spec.externalTrafficPolicy` で決まります。`NodePort` と `LoadBalancer` で使え、書かなければ `Cluster` です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "比べる所",
+              "`Cluster`",
+              "`Local`"
+            ],
+            [
+              "渡す相手",
+              "どのノードの Pod でも",
+              "受けたノードの Pod だけ"
+            ],
+            [
+              "アプリに見える送り手",
+              "書きかわる",
+              "もとのまま"
+            ],
+            [
+              "Pod のないノードに来たら",
+              "よそへ回す",
+              "捨てる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`LoadBalancer` で `Local` にすると、`healthCheckNodePort` という番号も割り当てられます。負荷分散の装置は、そこを聞いて、Pod のいるノードにだけ送ります。`NodePort` だけで使うなら、Pod のいるノードを呼ぶ側が選ばなければなりません。",
+        "取り違えやすい点：クラスタの中から Service の番地を呼ぶ通信には、この設定は効きません。そちらを同じノードの中だけにしたいときは、`internalTrafficPolicy: Local` を使います。相手がいなければ捨てるのも同じです。"
+      ]
+    },
+    {
+      "heading": "あとから変えられない所",
+      "fold": null,
+      "paragraphs": [
+        "さっきのように `type` は書きかえられますが、正確には、一度割り当てられた `clusterIP` は変えられません。ヘッドレスに変えたいときは、Service を消して作り直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl patch service poster -p '{\"spec\":{\"clusterIP\":\"None\"}}' \\\n>   2>&1 | grep -o 'Invalid value.*'\nInvalid value: [\"None\"]: may not change once set",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment poster --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; kubectl expose deployment poster --port=80 --target-port=8080 >/dev/null; sleep 2"
+          }
+        }
+      ],
+      "after": [
+        "ファイルがあるなら、`kubectl replace --force -f ファイル` が、消して作るのを1回で済ませてくれます。Service を消しても Pod は止まりませんが、作り直すまでのあいだは、名前で呼べなくなります。",
+        "発展：同じお客さんを、続けて同じ Pod に渡したいときは `sessionAffinity: ClientIP` とします。覚えている時間は、何も書かなければ3時間です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "お客さんの番地を残しながら、どのノードでも受けたい",
+      "prompt": "`externalTrafficPolicy: Local` にしたら、番地は残るようになった。ところが、`node01` を呼んだ人だけ、いつまでも返事が来ない。Pod は2つとも `node02` にいる。",
+      "steps": [
+        "`Local` では、受けたノードにいる Pod にしか渡りません。`node01` には Pod がないので、捨てられています。",
+        "`Cluster` に戻せば届きますが、番地が残らなくなり、もとの困りごとに戻ります。",
+        "`node01` にも Pod がいればよいのです。`topologySpreadConstraints` や `podAntiAffinity` で、2つを別々のノードに散らします。全部のノードで受けたいなら、DaemonSet にする手もあります。"
+      ],
+      "answer": "`Local` のまま、Pod が受けるノードの全部にいるように置く"
+    },
+    {
+      "title": "外にあったデータベースを、クラスタの中へ移す",
+      "prompt": "アプリは `ledger` の5432番を呼んでいる。いまは手で書いた EndpointSlice で、外の番地につないでいる。中で動かし始めた Pod（ラベルは `app=ledger`）へ、アプリを変えずに切り替えたい。",
+      "steps": [
+        "アプリが知っているのは `ledger` という名前だけなので、Service は消さずに使います。",
+        "Service に `selector` を足すと、中の Pod の一覧が自動で作られます。",
+        "その前に、手で書いた EndpointSlice を消します。残すと、外と中の両方へ通信が渡り、書き込みが2か所に分かれてしまいます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl delete endpointslice ledger-1\nendpointslice.discovery.k8s.io \"ledger-1\" deleted from default namespace\n$ kubectl set selector service ledger app=ledger\nservice/ledger selector updated\n$ kubectl get endpointslices -l kubernetes.io/service-name=ledger \\\n>   -o jsonpath='{.items[*].endpoints[*].addresses}'\n[\"10.244.1.3\"]",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /root/a.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: ledger\nspec:\n  ports:\n  - port: 5432\n---\napiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: ledger-1\n  labels:\n    kubernetes.io/service-name: ledger\naddressType: IPv4\nports:\n- port: 5432\nendpoints:\n- addresses:\n  - 192.168.1.70\nY\nkubectl apply -f /root/a.yaml >/dev/null; kubectl run ledger --image=redis:8 --labels=app=ledger >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "answer": "EndpointSlice `ledger-1` を消してから、Service に `selector: app: ledger` を足す"
+    }
+  ],
+  "summary": [
+    "代表の番地が要るなら `ClusterIP`、全員の番地が要るなら `clusterIP: None`、外の名前に別名を付けるなら `ExternalName`。",
+    "Pod でない相手には、`selector` のない Service と、手で書いた EndpointSlice。`kubernetes.io/service-name` のラベルで結ぶ。",
+    "`externalTrafficPolicy: Local` は送り手の番地を残すかわりに、Pod のいないノードでは受けない。"
+  ]
+}

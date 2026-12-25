@@ -1,0 +1,169 @@
+{
+  "demos": {
+    "dns": {
+      "title": "エラーの言葉が変わるまで",
+      "cluster": true,
+      "intro": "入札の `api` と画面の `web` がいます。`deny-all` は渡してあり、全部の線が閉まっています。`dns.yaml` は、いま読んだ決まりです。",
+      "setup": "kubectl run api --image=registry.example.com/hello:1.0 --labels=app=api >/dev/null; kubectl expose pod api --port=80 --target-port=8080 >/dev/null; kubectl run web --image=busybox:1.37 --labels=app=web -- sleep 3600 >/dev/null; kubectl run db --image=redis:8 --labels=app=db >/dev/null; kubectl expose pod db --port=6379 >/dev/null; cat > /home/student/dns.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-dns\nspec:\n  podSelector: {}\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n      podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n    ports:\n    - port: 53\n      protocol: UDP\n    - port: 53\n      protocol: TCP\nY\nchown student: /home/student/dns.yaml\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  - Egress\nY\nsleep 6",
+      "tasks": [
+        {
+          "ask": "`web` の中から `http://api` を呼んで、エラーの言葉を読みましょう。3秒であきらめるようにします。",
+          "hint": "`kubectl exec web -- wget -qO- -T 3 http://api` です。",
+          "answer": "kubectl exec web -- wget -qO- -T 3 http://api",
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\bweb\\b.*(wget|nc|nslookup).*\\bapi\\b",
+            "fails": true
+          },
+          "done": "`bad address` です。`api` という名前が引けませんでした。"
+        },
+        {
+          "ask": "`dns.yaml` を渡して、DNS への出口を開けましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f dns.yaml",
+          "check": {
+            "state": "sleep 2; kubectl exec web -- nslookup api"
+          },
+          "done": "名前だけは引けるようになりました。"
+        },
+        {
+          "ask": "もう一度 `http://api` を呼んで、言葉がどう変わったか見ましょう。",
+          "hint": "1つめと同じ行です。",
+          "answer": "kubectl exec web -- wget -qO- -T 3 http://api",
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\bweb\\b.*(wget|nc).*\\bapi\\b",
+            "fails": true
+          },
+          "done": "`download timed out` に変わりました。次は `web` と `api` のあいだを開ける番です。"
+        }
+      ]
+    },
+    "wide": {
+      "title": "開けすぎた入口をしぼる",
+      "cluster": true,
+      "intro": "台帳の `db` に、監視の `monitor` だけを入れるつもりの決まり `db-in` があります。もとのファイルは `db-in.yaml` です。",
+      "setup": "kubectl run api --image=registry.example.com/hello:1.0 --labels=app=api >/dev/null; kubectl expose pod api --port=80 --target-port=8080 >/dev/null; kubectl run web --image=busybox:1.37 --labels=app=web -- sleep 3600 >/dev/null; kubectl run db --image=redis:8 --labels=app=db >/dev/null; kubectl expose pod db --port=6379 >/dev/null; kubectl create ns kanshi >/dev/null; kubectl -n kanshi run monitor --image=busybox:1.37 --labels=app=monitor -- sleep 3600 >/dev/null; kubectl -n kanshi run trial --image=busybox:1.37 --labels=app=trial -- sleep 3600 >/dev/null; cat > /home/student/db-in.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: db-in\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kanshi\n    - podSelector:\n        matchLabels:\n          app: monitor\n    ports:\n    - port: 6379\nY\nchown student: /home/student/db-in.yaml\nkubectl apply -f /home/student/db-in.yaml >/dev/null; sleep 6",
+      "tasks": [
+        {
+          "ask": "`kanshi` の試し用の Pod `trial` から、`db.default` の 6379 番へつながるか見ましょう。",
+          "hint": "`kubectl -n kanshi exec trial -- nc -zv -w 3 相手 番号` です。",
+          "answer": "kubectl -n kanshi exec trial -- nc -zv -w 3 db.default 6379",
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*\\btrial\\b.*\\bdb\\.default"
+          },
+          "done": "`open` です。関係のない Pod まで入れてしまいます。"
+        },
+        {
+          "ask": "`db-in` を `describe` で読みましょう。",
+          "hint": "`kubectl describe networkpolicy db-in` です。",
+          "answer": "kubectl describe networkpolicy db-in",
+          "check": {
+            "ran": "^kubectl\\s.*describe\\s+(netpol|networkpolic(y|ies))\\b"
+          },
+          "done": "`From:` が2つあります。どちらかに合えば入れる、という意味です。"
+        },
+        {
+          "ask": "「`kanshi` にいて、しかも `monitor`」だけが入れるように直しましょう。",
+          "hint": "`db-in.yaml` の `podSelector` の前の `-` を空白に変え、`namespaceSelector` と頭をそろえます。",
+          "answer": [
+            "sed -i 's/^    - podSelector/      podSelector/' db-in.yaml",
+            "kubectl apply -f db-in.yaml"
+          ],
+          "check": {
+            "state": "sleep 2; kubectl -n kanshi exec monitor -- nc -zv -w 2 db.default 6379 && ! kubectl -n kanshi exec trial -- nc -zv -w 2 db.default 6379"
+          },
+          "done": "`-` を1つ消しただけで、通れる人が `monitor` だけになりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "気象観測所の通り道を引き直す",
+    "cluster": true,
+    "intro": "名前空間 `kansoku` では、気温を測る `sensor` が、集める係の `collect`（8080 番、Service は 80 番）へ値を送ります。記録は `store`（6379 番）にあり、見に来てよいのは、名前空間 `report` の `viewer` だけです。要る線だけを残してください。",
+    "setup": "kubectl create ns kansoku >/dev/null; kubectl create ns report >/dev/null; kubectl -n kansoku run sensor --image=busybox:1.37 --labels=app=sensor -- sleep 3600 >/dev/null; kubectl -n kansoku run collect --image=busybox:1.37 --labels=app=collect -- sh -c 'mkdir -p /www; echo collected > /www/index.html; httpd -f -p 8080 -h /www' >/dev/null; kubectl -n kansoku expose pod collect --port=80 --target-port=8080 >/dev/null; kubectl -n kansoku run store --image=redis:8 --labels=app=store >/dev/null; kubectl -n kansoku expose pod store --port=6379 >/dev/null; kubectl -n report run viewer --image=busybox:1.37 --labels=app=viewer -- sleep 3600 >/dev/null; kubectl -n report run guest --image=busybox:1.37 --labels=app=guest -- sleep 3600 >/dev/null; cat > /home/student/dns.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-dns\n  namespace: kansoku\nspec:\n  podSelector: {}\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n    ports:\n    - port: 53\n      protocol: UDP\n    - port: 53\n      protocol: TCP\nY\nchown student: /home/student/dns.yaml\ncat > /home/student/store-in.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: store-in\n  namespace: kansoku\nspec:\n  podSelector:\n    matchLabels:\n      app: store\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: report\n    - podSelector:\n        matchLabels:\n          app: viewer\n    ports:\n    - port: 6379\nY\nchown student: /home/student/store-in.yaml\nkubectl apply -f /home/student/store-in.yaml >/dev/null; sleep 6",
+    "tasks": [
+      {
+        "ask": "まず全部を閉めます。`kansoku` の全部の Pod について、入る向きと出る向きの両方を閉める NetworkPolicy を、`deny-all` という名前で作ってください。",
+        "hint": "`podSelector: {}` と `policyTypes` だけの、短いファイルです。`metadata` に `namespace: kansoku` を書きます。",
+        "answer": [
+          "cat > deny.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\n  namespace: kansoku\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  - Egress\nY",
+          "kubectl apply -f deny.yaml"
+        ],
+        "check": {
+          "state": "sleep 2; [ \"$(kubectl -n kansoku get networkpolicy deny-all -o jsonpath='{.spec.podSelector}')\" = '{}' ] && ! kubectl -n report exec viewer -- nc -zv -w 2 collect.kansoku 80 && ! kubectl -n kansoku exec sensor -- nslookup collect"
+        },
+        "done": "名前を引く道も閉まりました。`store-in` は残っているので、`store` への入口だけは開いています。"
+      },
+      {
+        "ask": "手元の `dns.yaml` は、DNS への出口を開けるはずの決まりです。ところが、渡しても `sensor` から名前が引けません。直して渡してください。",
+        "hint": "DNS の Pod は `kube-system` にいます。`podSelector` だけでは、`kansoku` の中しか探しません。",
+        "answer": [
+          "sed -i 's/^    - podSelector:/    - namespaceSelector:\\n        matchLabels:\\n          kubernetes.io\\/metadata.name: kube-system\\n      podSelector:/' dns.yaml",
+          "kubectl apply -f dns.yaml"
+        ],
+        "check": {
+          "state": "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: zz-open\n  namespace: kansoku\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  ingress:\n  - {}\nY\nsleep 2; kubectl -n kansoku exec sensor -- nslookup collect && ! kubectl -n kansoku exec sensor -- nc -zv -w 2 collect 80"
+        },
+        "done": "名前が引けるようになりました。`collect` への線は、まだ閉まっています。"
+      },
+      {
+        "ask": "`sensor` から `collect` の 8080 番へ出る許しを、`sensor-out` という名前で作ってください。守られる側は `sensor` です。Pod のラベルは、どれも `app` に Pod の名前が入っています。",
+        "hint": "`dns.yaml` を写して、`podSelector`・`to`・`ports` を書きかえるのが早道です。",
+        "answer": [
+          "cat > sensor-out.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sensor-out\n  namespace: kansoku\nspec:\n  podSelector:\n    matchLabels:\n      app: sensor\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: collect\n    ports:\n    - port: 8080\nY",
+          "kubectl apply -f sensor-out.yaml"
+        ],
+        "check": {
+          "state": "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: zz-open\n  namespace: kansoku\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  ingress:\n  - {}\nY\nsleep 2; kubectl -n kansoku exec sensor -- nc -zv -w 2 collect 80 && ! kubectl -n kansoku exec sensor -- nc -zv -w 2 store 6379"
+        },
+        "done": "半分できました。`collect` の入口が閉まっているので、まだ届きません。"
+      },
+      {
+        "ask": "今度は `collect` の入口です。`sensor` からの 8080 番だけを受け入れる決まりを、`collect-in` という名前で作ってください。`sensor` から `collect` へ届けば完成です。",
+        "hint": "守られる側と相手が、さっきと入れ替わります。`egress` と `to` は、`ingress` と `from` になります。",
+        "answer": [
+          "cat > collect-in.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: collect-in\n  namespace: kansoku\nspec:\n  podSelector:\n    matchLabels:\n      app: collect\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: sensor\n    ports:\n    - port: 8080\nY",
+          "kubectl apply -f collect-in.yaml"
+        ],
+        "check": {
+          "state": "sleep 2; kubectl -n kansoku exec sensor -- nc -zv -w 2 collect 80 && ! kubectl -n report exec viewer -- nc -zv -w 2 collect.kansoku 80"
+        },
+        "done": "1本の線に、決まりが2枚そろいました。"
+      },
+      {
+        "ask": "前からある `store-in`（ファイルは `store-in.yaml`）は、開けすぎです。`report` の `guest` からも記録が見えます。`report` の `viewer` だけが、`store` の 6379 番に入れるように直してください。",
+        "hint": "`describe` の `From:` の数を見ます。`viewer` は `report` にいます。",
+        "answer": [
+          "sed -i 's/^    - podSelector/      podSelector/' store-in.yaml",
+          "kubectl apply -f store-in.yaml"
+        ],
+        "check": {
+          "state": "sleep 2; kubectl -n report exec viewer -- nc -zv -w 2 store.kansoku 6379 && ! kubectl -n report exec guest -- nc -zv -w 2 store.kansoku 6379"
+        },
+        "done": "`From:` が1つになり、両方の条件に合う Pod だけが入れます。"
+      },
+      {
+        "ask": "`collect` は1日に1回、外の気象台 `www.example.com`（192.0.2.10）の 80 番へ値を送ります。そこへだけ出られる許しを、`collect-out` という名前で作ってください。",
+        "hint": "外の相手は `ipBlock` です。1台だけの範囲は `/32` で書きます。",
+        "answer": [
+          "cat > collect-out.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: collect-out\n  namespace: kansoku\nspec:\n  podSelector:\n    matchLabels:\n      app: collect\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - ipBlock:\n        cidr: 192.0.2.10/32\n    ports:\n    - port: 80\nY",
+          "kubectl apply -f collect-out.yaml"
+        ],
+        "check": {
+          "state": "sleep 2; kubectl -n kansoku get networkpolicy collect-out -o yaml | grep -q 'cidr: 192.0.2.10/32' && kubectl -n kansoku exec collect -- wget -qO- -T 3 http://www.example.com && ! kubectl -n kansoku exec sensor -- wget -qO- -T 2 http://www.example.com"
+        },
+        "done": "名前が引けるのは、先に開けた DNS の出口のおかげです。"
+      },
+      {
+        "ask": "最後に、閉まっている側も確かめます。`report` の `guest` から、`store.kansoku` の 6379 番へつないでみてください。",
+        "hint": "`kubectl -n report exec guest -- nc -zv -w 3 相手 番号` です。",
+        "answer": "kubectl -n report exec guest -- nc -zv -w 3 store.kansoku 6379",
+        "check": {
+          "ran": "^kubectl\\s.*exec\\s.*\\bguest\\b.*store\\.kansoku",
+          "fails": true
+        },
+        "done": "時間切れになりました。`viewer` に変えて打つと、`open` と出ます。"
+      }
+    ]
+  }
+}

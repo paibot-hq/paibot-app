@@ -1,0 +1,429 @@
+{
+  "hook": {
+    "title": "外のサイトを1回開くたびに、名前を4回たずねていた",
+    "lead": [
+      "ある新聞社のクラスタで、よそのサイトを見て回るアプリが遅い、という話になりました。CoreDNS の記録を見ると、1回の用事に、同じような名前の問い合わせが4つずつ並んでいます。",
+      "こわれているわけではありません。Pod が名前を聞くときの決まりどおりです。だれに、どんな順で聞いているのかが分かると、遅さも、「名前が引けない」という電話も、同じ地図の上で考えられます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "Pod は、だれに、どう聞くのか",
+      "paragraphs": [
+        "新聞社の記事を書く部屋、という想定の Pod `desk` に入って、名前の聞き方の設定をのぞいてみます。`/etc/resolv.conf` というファイルで、Pod を作るときに kubelet が用意したものです。",
+        "`nameserver` は聞く相手で、`kube-system` にいる CoreDNS の前の Service です。`search` は、短い名前のうしろに順に足して試す言葉です。`photo` とだけ書いても引けるのは、`photo.default.svc.cluster.local` と足して聞いてくれるからでした。",
+        "`search` の先頭には、その Pod の名前空間が入ります。だから、同じ `photo` でも、どの名前空間の Pod が聞くかで答えが変わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec desk -- cat /etc/resolv.conf\nsearch default.svc.cluster.local svc.cluster.local cluster.local\nnameserver 10.96.0.10\noptions ndots:5",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "名前空間 `press` の Pod の `search` は、どの言葉から始まる？",
+        "choices": [
+          "`press.svc.cluster.local`",
+          "`default.svc.cluster.local`",
+          "`kube-system.svc.cluster.local`"
+        ],
+        "answer": "`press.svc.cluster.local`",
+        "why": "`search` の先頭は、Pod のいる名前空間です。CoreDNS のいる `kube-system` ではありません。",
+        "check": {
+          "kind": "out",
+          "setup": "kubectl create ns press >/dev/null; kubectl -n press run a --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 4",
+          "run": "kubectl -n press exec a -- cat /etc/resolv.conf | awk '/search/{print $2}'"
+        }
+      }
+    },
+    {
+      "heading": "点が5つに足りないと、先に身内を探す",
+      "paragraphs": [
+        "残った `ndots:5` は、「点が5つ以上ある名前だけ、そのまま聞く。足りなければ、先に `search` の言葉を足して試す」という決まりです。`www.example.com` の点は2つなので、足りません。",
+        "だから、外のサイトを1回開くだけで、表の順に4回たずねることになります。はじめの3回は「そんな名前はない」と返ってくる空振りです。しかも、多くのプログラムは IPv4 と IPv6 の両方を聞くので、回数はさらに倍になります。",
+        "名前の終わりに点を付けて `www.example.com.` と書くと、「これで全部」という意味になり、1回で済みます。この端末の CoreDNS は、聞かれた名前を書き残すようにしてあります。数えてみてください。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順",
+              "CoreDNS に聞く名前",
+              "答え"
+            ],
+            [
+              "1",
+              "`www.example.com.default.svc.cluster.local`",
+              "ない"
+            ],
+            [
+              "2",
+              "`www.example.com.svc.cluster.local`",
+              "ない"
+            ],
+            [
+              "3",
+              "`www.example.com.cluster.local`",
+              "ない"
+            ],
+            [
+              "4",
+              "`www.example.com`",
+              "`192.0.2.10`"
+            ]
+          ]
+        }
+      ],
+      "demo": {
+        "id": "network-ops/coredns:ask",
+        "spec": "CoreDNS に log を入れたクラスタで、Pod から外のサイトを開き、名前が4回聞かれているのをログで見て、終わりに点を付けると1回になるのを確かめる端末。"
+      },
+      "quick": {
+        "q": "名前空間 `default` の Pod から `photo.press` を呼ぶ。点は1つ。はじめに聞く名前は？",
+        "choices": [
+          "`photo.press`",
+          "`photo.press.default.svc.cluster.local`",
+          "`photo.press.svc.cluster.local`"
+        ],
+        "answer": "`photo.press.default.svc.cluster.local`",
+        "why": "点が5つに足りないので、`search` の先頭から足します。それは空振りになり、2つめの `svc.cluster.local` を足したところで見つかります。"
+      }
+    },
+    {
+      "heading": "Service のほかにも、名前のあるもの",
+      "paragraphs": [
+        "名前が付くのは Service だけではありません。番地を調べる道具の入った Pod `dns` から、`dig` で3つ引いてみました。上から、Service、Pod、ポートです。",
+        "Pod の名前は、番地の点を `-` に替えて、名前空間と `pod` を続けた形です。番地が分かっていないと書けないので、ふだん呼ぶのに使うことはほとんどありません。昔の部品に合わせて残っている形です。",
+        "3つめは SRV という記録で、名前の付いたポートの番号を教えてくれます。答えの443が、その番号です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec dns -- dig +short photo.press.svc.cluster.local\n10.96.1.87\n$ kubectl exec dns -- dig +short 10-244-1-3.press.pod.cluster.local\n10.244.1.3\n$ kubectl exec dns -- dig +short -t SRV \\\n>   _https._tcp.kubernetes.default.svc.cluster.local\n0 100 443 kubernetes.default.svc.cluster.local.",
+          "lang": "shell",
+          "caption": "`dig` は、`search` を使わず、書いた名前をそのまま聞く。`+short` は答えだけを出す指定",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl -n press create deployment photo --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n press expose deployment photo --port=80 --target-port=8080 >/dev/null; kubectl run dns --image=registry.k8s.io/e2e-test-images/jessie-dnsutils:1.3 --command -- sleep infinity >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "名前空間 `press` にいる、番地が `10.244.2.9` の Pod の名前は？",
+        "choices": [
+          "`10.244.2.9.press.pod.cluster.local`",
+          "`10-244-2-9.press.pod.cluster.local`",
+          "`10-244-2-9.press.svc.cluster.local`"
+        ],
+        "answer": "`10-244-2-9.press.pod.cluster.local`",
+        "why": "点を `-` に替え、`svc` ではなく `pod` を続けます。"
+      }
+    },
+    {
+      "heading": "CoreDNS の設定は、1枚のファイル",
+      "paragraphs": [
+        "CoreDNS は `kube-system` の Deployment で、設定は `coredns` という ConfigMap に入っています。中身は Corefile という短いファイルです。ここでは、名前に答える行だけを抜き出しました。",
+        "`.:53` は「どんな名前でも、53番で受ける」。中に並ぶのがプラグインで、`kubernetes` は、`cluster.local` で終わる名前にクラスタの様子を見て答えます。それ以外は `forward` が、ノードの使っている DNS に聞きに行きます。",
+        "空振りの4回も、これで説明できます。はじめの3回は `cluster.local` で終わるので `kubernetes` が「ない」と答え、4回めだけが `forward` で外へ出ていました。"
+      ],
+      "blocks": [
+        {
+          "code": ".:53 {\n    errors\n    kubernetes cluster.local in-addr.arpa ip6.arpa {\n       pods insecure\n    }\n    forward . /etc/resolv.conf\n    cache 30\n    reload\n}",
+          "lang": "conf",
+          "caption": "kubeadm のクラスタの Corefile から、説明に使う行だけを残したもの"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "クラスタの中の名前は引けるのに、`www.example.com` だけ引けない。先に見る行は？",
+        "choices": [
+          "`kubernetes`",
+          "`forward`",
+          "`errors`"
+        ],
+        "answer": "`forward`",
+        "why": "外の名前を受け持つのは `forward` です。その先の DNS が答えているか、書いてある番地が合っているかを調べます。"
+      }
+    },
+    {
+      "heading": "社内の名前だけ、社内の DNS に聞く",
+      "paragraphs": [
+        "社内の資料は `wiki.corp.example.net` にあります。この名前を知っているのは社内の DNS `192.168.1.53` だけなので、いまのままでは引けません。そこで、Corefile の `.:53 { … }` の後ろに、このかたまりを足しました。`corp.example.net` で終わる名前は、こちらが受け持ちます。",
+        "足したあと、すぐには引けないことがあります。ConfigMap の中身が CoreDNS の手元に届き、`reload` が気づいて読み直すまで、1〜2分かかるからです。急ぐなら `kubectl -n kube-system rollout restart deployment coredns` で作り直します。"
+      ],
+      "blocks": [
+        {
+          "code": "corp.example.net:53 {\n    errors\n    cache 30\n    forward . 192.168.1.53\n}",
+          "lang": "conf",
+          "caption": "`.:53` のかたまりとは別に、並べて書く"
+        },
+        {
+          "code": "$ kubectl exec desk -- wget -qO- http://wiki.corp.example.net\n<h1>wiki</h1>",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl -n kube-system get cm coredns -o yaml > /root/cm.yaml; printf '%s\\n' '    corp.example.net:53 {' '        errors' '        cache 30' '        forward . 192.168.1.53' '    }' > /root/add; sed -i '/^kind:/{\nr /root/add\nN\n}' /root/cm.yaml; kubectl apply -f /root/cm.yaml >/dev/null 2>&1; kubectl -n kube-system rollout restart deploy coredns >/dev/null; sleep 20"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "かたまりを足した ConfigMap を `apply` して、10秒後に試したら、まだ引けなかった。Corefile に間違いはない。すすめる次の手は？",
+        "choices": [
+          "1〜2分待つか、CoreDNS を作り直す",
+          "Pod の `/etc/resolv.conf` を書きかえる",
+          "ConfigMap を消して作り直す"
+        ],
+        "answer": "1〜2分待つか、CoreDNS を作り直す",
+        "why": "設定が届くまでに間があります。Pod の側は CoreDNS に聞くだけなので、変える所はありません。"
+      }
+    },
+    {
+      "heading": "引けないときは、「だれが」から始める",
+      "paragraphs": [
+        "「名前が引けない」と言われたら、はじめに確かめるのは範囲です。引けないのは1つの Pod だけか、どの Pod でもか。1つだけなら、その Pod の `/etc/resolv.conf` を見ます。",
+        "どの Pod でも引けないなら、CoreDNS の側です。Pod が動いているか、ログに何と書いてあるか、前に立つ Service のつなぎ先があるか、の順に見ます。この Service の名前は、昔の部品の名前を引き継いで `kube-dns` といいます。",
+        "この端末では、どの名前も引けなくなっています。わけを探して、直してください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl -n kube-system get deployment coredns\nNAME      READY   UP-TO-DATE   AVAILABLE   AGE\ncoredns   2/2     2            2           12d\n$ kubectl -n kube-system get endpointslices \\\n>   -l kubernetes.io/service-name=kube-dns\nNAME             ADDRESSTYPE   PORTS        ENDPOINTS               AGE\nkube-dns-b7ztm   IPv4          53,53,9153   10.244.1.2,10.244.2.2   12d",
+          "lang": "shell",
+          "caption": "ふだんの姿。2つの Pod が、どちらもつなぎ先に入っている",
+          "run": {}
+        }
+      ],
+      "demo": {
+        "id": "network-ops/coredns:down",
+        "spec": "どの Pod からも名前が引けないクラスタで、CoreDNS の Deployment の数が0になっているのを見つけて戻す端末。"
+      },
+      "quick": {
+        "q": "10個の Pod のうち、`batch` だけが `photo` を引けない。ほかは同じ名前空間で、問題なく引ける。はじめに見るものは？",
+        "choices": [
+          "CoreDNS のログ",
+          "`batch` の `/etc/resolv.conf`",
+          "Service `kube-dns` のつなぎ先"
+        ],
+        "answer": "`batch` の `/etc/resolv.conf`",
+        "why": "CoreDNS がこわれていれば、10個とも引けないはずです。1つだけなら、その Pod の聞き方を疑います。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "resolv.conf の中身は dnsPolicy で決まる",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「kubelet が用意したファイル」の中身は、正確には、Pod の `spec.dnsPolicy` で決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`dnsPolicy`",
+              "聞く相手"
+            ],
+            [
+              "`ClusterFirst`（書かないとき）",
+              "CoreDNS"
+            ],
+            [
+              "`Default`",
+              "ノードと同じ DNS。クラスタの中の名前は引けない"
+            ],
+            [
+              "`ClusterFirstWithHostNet`",
+              "CoreDNS。`hostNetwork: true` の Pod に使う"
+            ],
+            [
+              "`None`",
+              "`dnsConfig` に自分で書いた相手だけ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`Default` という名前ですが、既定ではありません。何も書かなければ `ClusterFirst` です。",
+        "取り違えやすい点：`hostNetwork: true` の Pod に何も書かないと、`ClusterFirst` のつもりでも `Default` と同じ動きになります。`ClusterFirstWithHostNet` を書いて、はじめて CoreDNS に聞きます。"
+      ]
+    },
+    {
+      "heading": "ndots を下げる",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「点が5つ」は、正確には、名前に入っている点の数が `ndots` の値より少ないとき、`search` を先に試す、という決まりです。外のサイトばかり呼ぶアプリでは、値を下げて空振りを減らせます。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  template:\n    spec:\n      dnsConfig:\n        options:\n        - name: ndots\n          value: \"2\"",
+          "lang": "yaml",
+          "caption": "Deployment の Pod のひな形に書く。`value` は文字列なので `\"` で囲む"
+        }
+      ],
+      "after": [
+        "`dnsConfig` に書いたものは、`dnsPolicy` が用意した中身に重ねられます。`ndots` だけを書けば、`nameserver` と `search` はそのままです。",
+        "`ndots:2` でも、`photo`（点0個）や `photo.press`（点1個）は今までどおり引けます。`www.example.com` は点が2つあるので、はじめからそのまま聞くようになります。"
+      ]
+    },
+    {
+      "heading": "名前の形を並べると",
+      "fold": null,
+      "paragraphs": [
+        "さっきの3つの名前は、正確にはこの形をしています。終わりの `cluster.local` はクラスタのドメインで、作るときに変えられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "引くもの",
+              "名前の形"
+            ],
+            [
+              "Service",
+              "`photo.press.svc.cluster.local`"
+            ],
+            [
+              "ヘッドレスの下の Pod",
+              "`web-0.web.press.svc.cluster.local`"
+            ],
+            [
+              "Pod の番地",
+              "`10-244-1-3.press.pod.cluster.local`"
+            ],
+            [
+              "名前の付いたポート（SRV）",
+              "`_ポート名._tcp.photo.press.svc.cluster.local`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：Deployment の Pod の名前（`photo-7c5d…`）では引けません。Pod を名前で呼びたいなら、StatefulSet とヘッドレスの Service を使うか、Pod に `hostname` と `subdomain` を書きます。",
+        "番地から作る Pod の名前は、Corefile の `kubernetes` に `pods insecure` か `pods verified` と書いてあるときだけ引けます。kubeadm のクラスタでは、始めから `pods insecure` です。"
+      ]
+    },
+    {
+      "heading": "Corefile の読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「かたまり」は、正確にはサーバーブロックといい、`受け持つ名前:ポート { … }` の形です。いくつかのブロックに合う名前は、いちばん長く合うブロックだけが受け持ちます。足したブロックに `cache` や `errors` を書き直したのは、よそのブロックの設定が効かないからです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "プラグイン",
+              "すること"
+            ],
+            [
+              "`kubernetes`",
+              "Service と Pod の名前に答える"
+            ],
+            [
+              "`forward`",
+              "ほかの DNS に聞きに行く"
+            ],
+            [
+              "`cache`",
+              "答えをしばらく覚えておく"
+            ],
+            [
+              "`log`",
+              "聞かれた名前を全部ログに書く"
+            ],
+            [
+              "`reload`",
+              "ファイルが変わったら読み直す"
+            ],
+            [
+              "`rewrite`",
+              "聞かれた名前を、別の名前に読みかえる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`log` は、名前が CoreDNS まで届いているかを確かめるのに役立ちます。量が多いので、調べ終わったら外します。",
+        "取り違えやすい点：Corefile を書き間違えても、動いている CoreDNS はすぐには止まりません。前の設定のまま動き、ログに `[ERROR]` を出します。次に Pod が作り直されたとき、新しいほうが読めずに `CrashLoopBackOff` になります。直した直後に、必ずログを見ます。",
+        "取り違えやすい点：`kubectl rollout undo` で Deployment を戻しても、ConfigMap は戻りません。書きかえる前に `kubectl -n kube-system get configmap coredns -o yaml > backup.yaml` と控えておきます。"
+      ]
+    },
+    {
+      "heading": "返ってきた言葉で場所を分ける",
+      "fold": null,
+      "paragraphs": [
+        "さっきの順番は、正確には、`nslookup` の答えを見ると半分に縮められます。答えが返ったのか、だれも答えなかったのかで、見る所が違うからです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`nslookup` の答え",
+              "意味",
+              "見る所"
+            ],
+            [
+              "`NXDOMAIN`",
+              "CoreDNS は動いていて「ない」と答えた",
+              "名前のつづり、名前空間"
+            ],
+            [
+              "`SERVFAIL`",
+              "答えを用意できなかった",
+              "`forward` の先、CoreDNS のログ"
+            ],
+            [
+              "`timed out`",
+              "だれも答えない",
+              "CoreDNS の Pod、`kube-dns` のつなぎ先、NetworkPolicy"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`kubernetes.default.svc.cluster.local` は、どのクラスタにも必ずある名前です。これも引けなければ、自分の Service の問題ではないと言えます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "ノードを見張る Pod だけ、名前が引けない",
+      "prompt": "全部のノードに置いた見張りの DaemonSet が、集計のアプリ `http://stats.press` に送れない。ログには `bad address` とある。見張りの Pod には `hostNetwork: true` が書いてある。ほかの Pod からは引ける。",
+      "steps": [
+        "ほかの Pod は引けるので、CoreDNS は無事です。見張りの Pod の `/etc/resolv.conf` を見ます。",
+        "`nameserver` が、CoreDNS の `10.96.0.10` ではなく、ノードの使っている DNS になっていました。",
+        "`hostNetwork: true` で `dnsPolicy` を書いていないので、ノードの設定を引き継いだのです。"
+      ],
+      "answer": "ひな形の `spec` に `dnsPolicy: ClusterFirstWithHostNet` を足す"
+    },
+    {
+      "title": "名前を変えた Service を、古い名前でも呼べるようにする",
+      "prompt": "`press` の `picture` という Service を、`photo` に改名した。古い名前で呼ぶアプリがいくつもの名前空間にあり、全部を直すには時間がかかる。Corefile で、しばらくのあいだ読みかえたい。",
+      "steps": [
+        "名前の読みかえは `rewrite` です。`rewrite name 古い名前 新しい名前` と、どちらも全部の形で書きます。",
+        "`.:53` のブロックの中に書きます。`kubernetes` より先に働くので、書く場所の上下は気にしなくてかまいません。",
+        "アプリからは、古い名前のまま引けます。アプリを直し終えたら、この行は消します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec desk -- wget -qO- http://picture.press\nhello 1.0 from photo-…",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl -n press create deployment photo --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n press expose deployment photo --port=80 --target-port=8080 >/dev/null; kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl -n kube-system get cm coredns -o yaml | sed 's/^        errors/        rewrite name picture.press.svc.cluster.local photo.press.svc.cluster.local\\n        errors/' | kubectl apply -f - >/dev/null 2>&1; kubectl -n kube-system delete pod -l k8s-app=kube-dns >/dev/null; sleep 8",
+            "ignore": [
+              "(?<=photo-).*"
+            ]
+          }
+        }
+      ],
+      "answer": "`rewrite name picture.press.svc.cluster.local photo.press.svc.cluster.local` を足す"
+    }
+  ],
+  "summary": [
+    "Pod は `/etc/resolv.conf` に従って CoreDNS に聞く。点の数が `ndots` に足りない名前は、`search` の言葉を足すほうが先。",
+    "CoreDNS の設定は `kube-system` の ConfigMap `coredns`。クラスタの名前は `kubernetes`、ほかは `forward` が受け持つ。",
+    "引けないときは、1つの Pod だけならその `resolv.conf` と `dnsPolicy`、全部なら CoreDNS の Pod とログと `kube-dns` を見る。"
+  ]
+}

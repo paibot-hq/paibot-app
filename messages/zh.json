@@ -10703,6 +10703,9 @@
         "count": "正式考试的题数没有官方公布，因此本测试设为{count}题。",
         "take": "参加测试：{count}题，{minutes}分钟",
         "preparing": "完整测试正在准备中，题目齐备后即可参加。",
+        "tasks": "官方说明中，正式考试为15至20道操作题。本实操测试设为{count}道。",
+        "takeTasks": "参加实操测试：{count}题，{minutes}分钟",
+        "preparingTasks": "计时实操测试正在准备中，题目齐备后即可参加。",
         "ready": "目前可学习{ready}个项目，其余正在准备中。",
         "unofficial": "根据公开的考试范围制作的非官方教材。"
       },
@@ -10882,23 +10885,23 @@
           "items": {
             "prepare": {
               "title": "准备节点",
-              "topics": "swap とカーネルの設定、コンテナランタイム、kubeadm・kubelet・kubectl、CNI・CSI・CRI"
+              "topics": "swap 与内核设置，容器运行时，kubeadm、kubelet 与 kubectl，CNI、CSI 与 CRI"
             },
             "kubeadm": {
               "title": "用 kubeadm 启动",
-              "topics": "`kubeadm init` と `join`、証明書と設定ファイルの場所、静的 Pod、CNI を入れる"
+              "topics": "`kubeadm init` 与 `join`，证书与配置文件的位置，静态 Pod，安装 CNI 插件"
             },
             "upgrade": {
               "title": "升级集群",
-              "topics": "`kubeadm upgrade`、版の差の決まり、`drain` と `uncordon`"
+              "topics": "`kubeadm upgrade`，版本偏差的规则，`drain` 与 `uncordon`"
             },
             "etcd": {
               "title": "etcd 备份与恢复",
-              "topics": "`etcdctl snapshot save`、`etcdutl snapshot restore`、証明書の指定"
+              "topics": "`etcdctl snapshot save`，`etcdutl snapshot restore`，指定证书"
             },
             "high-availability": {
               "title": "高可用控制平面",
-              "topics": "スタック型と外部 etcd、過半数、ロードバランサー、`--control-plane-endpoint`"
+              "topics": "堆叠式与外部 etcd，过半数，负载均衡器，`--control-plane-endpoint`"
             }
           }
         },
@@ -10907,19 +10910,19 @@
           "items": {
             "rbac": {
               "title": "配置并验证 RBAC",
-              "topics": "Role・ClusterRole と結びつけ、`kubectl auth can-i`、ServiceAccount のトークン"
+              "topics": "Role、ClusterRole 及其绑定，`kubectl auth can-i`，ServiceAccount 的令牌"
             },
             "helm": {
               "title": "用 Helm 安装",
-              "topics": "`helm install`・`upgrade`・`rollback`、values、`helm template`"
+              "topics": "`helm install`、`upgrade` 与 `rollback`，values，`helm template`"
             },
             "kustomize": {
               "title": "用 Kustomize 叠加差异",
-              "topics": "`kubectl apply -k`、patches、生成器、共通のラベル"
+              "topics": "`kubectl apply -k`、patches、生成器、公共标签"
             },
             "operators": {
               "title": "CRD 与 Operator",
-              "topics": "カスタムリソース、オペレーターを入れる・設定する、CRD を調べる"
+              "topics": "自定义资源，安装与配置 Operator，查看 CRD"
             }
           }
         },
@@ -10928,23 +10931,23 @@
           "items": {
             "rollouts": {
               "title": "掌控更新过程",
-              "topics": "maxSurge と maxUnavailable、止まった更新の見つけ方、特定の版へ戻す"
+              "topics": "`maxSurge` 与 `maxUnavailable`，找出更新卡住的原因，回退到指定的版本"
             },
             "config-ops": {
               "title": "配置的传递方式",
-              "topics": "env・envFrom・volume、更新が伝わるもの・伝わらないもの、immutable"
+              "topics": "`env`、`envFrom` 与卷，哪些更改会传到运行中的 Pod、哪些不会，`immutable`"
             },
             "autoscaling": {
               "title": "按负载伸缩",
-              "topics": "HorizontalPodAutoscaler、metrics-server、目標の使用率と台数の計算"
+              "topics": "HorizontalPodAutoscaler，metrics-server，目标使用率与副本数的计算"
             },
             "self-healing": {
               "title": "自愈的应用",
-              "topics": "liveness・readiness・startup プローブ、initContainers、サイドカー、PodDisruptionBudget"
+              "topics": "liveness、readiness、startup 探针，`initContainers`，边车容器，PodDisruptionBudget"
             },
             "placement-ops": {
               "title": "指定 Pod 位置",
-              "topics": "nodeAffinity・podAntiAffinity、taint、topologySpreadConstraints、優先度、LimitRange と ResourceQuota"
+              "topics": "`nodeAffinity` 与 `podAntiAffinity`，污点，`topologySpreadConstraints`，优先级，LimitRange 与 ResourceQuota"
             }
           }
         },
@@ -10953,27 +10956,27 @@
           "items": {
             "pod-network": {
               "title": "Pod 间如何通信",
-              "topics": "Pod の CIDR、CNI プラグイン、kube-proxy、ノードをまたぐ通信"
+              "topics": "Pod CIDR、CNI 插件、kube-proxy、跨节点通信"
             },
             "service-types": {
               "title": "Service 类型与端点",
-              "topics": "ClusterIP・NodePort・LoadBalancer・ヘッドレス・ExternalName、EndpointSlice、externalTrafficPolicy"
+              "topics": "ClusterIP、NodePort、LoadBalancer、无头服务与 ExternalName，EndpointSlice，externalTrafficPolicy"
             },
             "ingress": {
               "title": "配置 Ingress",
-              "topics": "IngressClass、host と path、pathType、TLS"
+              "topics": "IngressClass、host 与 path、pathType、TLS"
             },
             "gateway-api": {
               "title": "配置 Gateway API",
-              "topics": "GatewayClass・Gateway・HTTPRoute、重みで分ける、Ingress から移る"
+              "topics": "GatewayClass、Gateway 与 HTTPRoute，按权重分流，从 Ingress 迁移"
             },
             "network-policies": {
               "title": "编写 NetworkPolicy",
-              "topics": "全部止めてから許す、podSelector・namespaceSelector・ipBlock、and と or、DNS の出口"
+              "topics": "先全部拒绝再放行，podSelector、namespaceSelector 与 ipBlock，“与”和“或”，通往 DNS 的出口"
             },
             "coredns": {
               "title": "排查和配置 CoreDNS",
-              "topics": "Service と Pod の名前、Corefile、`ndots`、名前が引けないとき"
+              "topics": "Service 与 Pod 的名称、Corefile、`ndots`、名称无法解析时"
             }
           }
         },
@@ -10982,15 +10985,15 @@
           "items": {
             "storage-classes": {
               "title": "StorageClass 与动态供应",
-              "topics": "provisioner、既定のクラス、volumeBindingMode、容量を増やす"
+              "topics": "provisioner，默认类，volumeBindingMode，扩容"
             },
             "volume-modes": {
               "title": "类型、访问模式与回收",
-              "topics": "RWO・ROX・RWX・RWOP、reclaimPolicy、hostPath・local・projected"
+              "topics": "RWO、ROX、RWX、RWOP，reclaimPolicy，hostPath、local 与 projected"
             },
             "claims": {
               "title": "绑定 PV 与 PVC",
-              "topics": "結びつく条件、`Pending` の原因、Pod から使う、使い終わったあと"
+              "topics": "绑定条件，`Pending` 的原因，在 Pod 中使用，用完之后"
             }
           }
         },
@@ -10999,23 +11002,23 @@
           "items": {
             "nodes": {
               "title": "修复 NotReady 节点",
-              "topics": "kubelet の状態とログ、`journalctl`、`crictl`、ディスクとメモリの圧迫"
+              "topics": "kubelet 的状态与日志，`journalctl`，`crictl`，磁盘与内存压力"
             },
             "control-plane": {
               "title": "修复控制平面",
-              "topics": "静的 Pod のマニフェスト、API サーバーが応えないとき、証明書の期限、スケジューラーの停止"
+              "topics": "静态 Pod 的清单，API 服务器无响应时的排查，证书有效期，调度器停止"
             },
             "usage": {
               "title": "查看资源使用量",
-              "topics": "`kubectl top`、metrics-server、requests との比べ方、使いすぎの Pod を探す"
+              "topics": "`kubectl top`，metrics-server，与 requests 的比较，找出用量过大的 Pod"
             },
             "output": {
               "title": "解读日志与事件",
-              "topics": "複数のコンテナ、前回のログ、ノードの上のログ、イベントを時間順に"
+              "topics": "多个容器的 Pod，上一次运行的日志，节点上的日志，按时间顺序查看事件"
             },
             "connectivity": {
               "title": "修复连接问题",
-              "topics": "名前・Service・EndpointSlice・Pod・ポリシーの順に切り分ける"
+              "topics": "按名称、Service、EndpointSlice、Pod、策略的顺序逐步排查"
             }
           }
         }

@@ -10703,6 +10703,9 @@
         "count": "The number of questions in the real exam is not officially published, so this test has {count}.",
         "take": "Take a test: {count} questions, {minutes} minutes",
         "preparing": "The full-length test is being prepared. It opens once there are enough problems.",
+        "tasks": "The official guide says the real one has 15–20 tasks. This one has {count}.",
+        "takeTasks": "Take the hands-on test: {count} tasks, {minutes} minutes",
+        "preparingTasks": "The timed hands-on test is being prepared. It opens once there are enough tasks.",
         "ready": "{ready} items can be studied now; the rest are being prepared.",
         "unofficial": "Unofficial material that follows the published scopes."
       },
@@ -10882,23 +10885,23 @@
           "items": {
             "prepare": {
               "title": "Preparing the nodes",
-              "topics": "swap とカーネルの設定、コンテナランタイム、kubeadm・kubelet・kubectl、CNI・CSI・CRI"
+              "topics": "Swap and kernel settings, the container runtime, kubeadm, kubelet and kubectl, CNI, CSI and CRI"
             },
             "kubeadm": {
               "title": "Starting with kubeadm",
-              "topics": "`kubeadm init` と `join`、証明書と設定ファイルの場所、静的 Pod、CNI を入れる"
+              "topics": "`kubeadm init` and `join`, where the certificates and settings files are, static Pods, installing a CNI plugin"
             },
             "upgrade": {
               "title": "Upgrading a cluster",
-              "topics": "`kubeadm upgrade`、版の差の決まり、`drain` と `uncordon`"
+              "topics": "`kubeadm upgrade`, the rules on version skew, `drain` and `uncordon`"
             },
             "etcd": {
               "title": "Backing up etcd",
-              "topics": "`etcdctl snapshot save`、`etcdutl snapshot restore`、証明書の指定"
+              "topics": "`etcdctl snapshot save`, `etcdutl snapshot restore`, giving the certificates"
             },
             "high-availability": {
               "title": "A highly available control plane",
-              "topics": "スタック型と外部 etcd、過半数、ロードバランサー、`--control-plane-endpoint`"
+              "topics": "Stacked and external etcd, a majority, the load balancer, `--control-plane-endpoint`"
             }
           }
         },
@@ -10907,19 +10910,19 @@
           "items": {
             "rbac": {
               "title": "Building and testing RBAC",
-              "topics": "Role・ClusterRole と結びつけ、`kubectl auth can-i`、ServiceAccount のトークン"
+              "topics": "Roles, ClusterRoles and their bindings, `kubectl auth can-i`, ServiceAccount tokens"
             },
             "helm": {
               "title": "Installing with Helm",
-              "topics": "`helm install`・`upgrade`・`rollback`、values、`helm template`"
+              "topics": "`helm install`, `upgrade` and `rollback`, values, `helm template`"
             },
             "kustomize": {
               "title": "Layering with Kustomize",
-              "topics": "`kubectl apply -k`、patches、生成器、共通のラベル"
+              "topics": "`kubectl apply -k`, patches, generators, common labels"
             },
             "operators": {
               "title": "CRDs and operators",
-              "topics": "カスタムリソース、オペレーターを入れる・設定する、CRD を調べる"
+              "topics": "Custom resources, installing and configuring operators, inspecting CRDs"
             }
           }
         },
@@ -10928,23 +10931,23 @@
           "items": {
             "rollouts": {
               "title": "Controlling a rollout",
-              "topics": "maxSurge と maxUnavailable、止まった更新の見つけ方、特定の版へ戻す"
+              "topics": "`maxSurge` and `maxUnavailable`, finding out why a rollout is stuck, going back to a chosen revision"
             },
             "config-ops": {
               "title": "Ways to pass settings",
-              "topics": "env・envFrom・volume、更新が伝わるもの・伝わらないもの、immutable"
+              "topics": "`env`, `envFrom` and volumes, which changes reach a running Pod and which do not, `immutable`"
             },
             "autoscaling": {
               "title": "Scaling with the load",
-              "topics": "HorizontalPodAutoscaler、metrics-server、目標の使用率と台数の計算"
+              "topics": "HorizontalPodAutoscaler, metrics-server, target utilization and working out the number of Pods"
             },
             "self-healing": {
               "title": "Applications that heal",
-              "topics": "liveness・readiness・startup プローブ、initContainers、サイドカー、PodDisruptionBudget"
+              "topics": "Liveness, readiness and startup probes, `initContainers`, sidecars, PodDisruptionBudget"
             },
             "placement-ops": {
               "title": "Directing Pods to nodes",
-              "topics": "nodeAffinity・podAntiAffinity、taint、topologySpreadConstraints、優先度、LimitRange と ResourceQuota"
+              "topics": "`nodeAffinity` and `podAntiAffinity`, taints, `topologySpreadConstraints`, priority, LimitRange and ResourceQuota"
             }
           }
         },
@@ -10953,27 +10956,27 @@
           "items": {
             "pod-network": {
               "title": "How Pods reach each other",
-              "topics": "Pod の CIDR、CNI プラグイン、kube-proxy、ノードをまたぐ通信"
+              "topics": "Pod CIDRs, CNI plugins, kube-proxy, traffic between nodes"
             },
             "service-types": {
               "title": "Service types and endpoints",
-              "topics": "ClusterIP・NodePort・LoadBalancer・ヘッドレス・ExternalName、EndpointSlice、externalTrafficPolicy"
+              "topics": "ClusterIP, NodePort, LoadBalancer, headless and ExternalName, EndpointSlice, externalTrafficPolicy"
             },
             "ingress": {
               "title": "Setting up an Ingress",
-              "topics": "IngressClass、host と path、pathType、TLS"
+              "topics": "IngressClass, host and path, pathType, TLS"
             },
             "gateway-api": {
               "title": "Setting up the Gateway API",
-              "topics": "GatewayClass・Gateway・HTTPRoute、重みで分ける、Ingress から移る"
+              "topics": "GatewayClass, Gateway and HTTPRoute, splitting by weight, moving from Ingress"
             },
             "network-policies": {
               "title": "Writing network policies",
-              "topics": "全部止めてから許す、podSelector・namespaceSelector・ipBlock、and と or、DNS の出口"
+              "topics": "Deny everything, then allow; podSelector, namespaceSelector and ipBlock; and versus or; the way out to DNS"
             },
             "coredns": {
               "title": "Looking into CoreDNS",
-              "topics": "Service と Pod の名前、Corefile、`ndots`、名前が引けないとき"
+              "topics": "Names of Services and Pods, the Corefile, `ndots`, when a name does not resolve"
             }
           }
         },
@@ -10982,15 +10985,15 @@
           "items": {
             "storage-classes": {
               "title": "Storage classes",
-              "topics": "provisioner、既定のクラス、volumeBindingMode、容量を増やす"
+              "topics": "Provisioners, the default class, volumeBindingMode, expanding volumes"
             },
             "volume-modes": {
               "title": "Types, access modes, reclaiming",
-              "topics": "RWO・ROX・RWX・RWOP、reclaimPolicy、hostPath・local・projected"
+              "topics": "RWO, ROX, RWX and RWOP, reclaimPolicy, hostPath, local and projected"
             },
             "claims": {
               "title": "Binding volumes and claims",
-              "topics": "結びつく条件、`Pending` の原因、Pod から使う、使い終わったあと"
+              "topics": "What makes them bind, causes of `Pending`, using claims from Pods, after use"
             }
           }
         },
@@ -10999,23 +11002,23 @@
           "items": {
             "nodes": {
               "title": "Repairing a node",
-              "topics": "kubelet の状態とログ、`journalctl`、`crictl`、ディスクとメモリの圧迫"
+              "topics": "The kubelet's state and logs, `journalctl`, `crictl`, disk and memory pressure"
             },
             "control-plane": {
               "title": "Repairing the control plane",
-              "topics": "静的 Pod のマニフェスト、API サーバーが応えないとき、証明書の期限、スケジューラーの停止"
+              "topics": "Static Pod manifests, when the API server does not answer, certificate expiry, a stopped scheduler"
             },
             "usage": {
               "title": "Watching resource use",
-              "topics": "`kubectl top`、metrics-server、requests との比べ方、使いすぎの Pod を探す"
+              "topics": "`kubectl top`, metrics-server, comparing with requests, finding the Pod that uses too much"
             },
             "output": {
               "title": "Reading logs and events",
-              "topics": "複数のコンテナ、前回のログ、ノードの上のログ、イベントを時間順に"
+              "topics": "Pods with several containers, logs of the run before, logs on the node, events in order of time"
             },
             "connectivity": {
               "title": "Repairing connectivity",
-              "topics": "名前・Service・EndpointSlice・Pod・ポリシーの順に切り分ける"
+              "topics": "Narrowing it down in order: name, Service, EndpointSlice, Pod, policy"
             }
           }
         }

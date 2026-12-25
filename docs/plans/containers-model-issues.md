@@ -13,3 +13,56 @@
 - `--subresource=resize`・`kubectl set subject`: 練習用は使えないと断る
 - docker: `docker history --format` / 練習用は使えないと断る
 - ノードの `pgrep -a nginx`: 本物は worker process も並ぶ / 練習用は master の1行
+- `kubectl -n depot delete pods --field-selector status.phase=Failed`（追い出された Pod をまとめて消す。通しの実技 a1-02）: 本物は合う Pod を全部消す / 練習用は `error: resource(s) were provided, but no name was specified`。`get … -o name | xargs kubectl delete` で書いた
+- Gateway に口（listener）を足した直後（`kubectl patch gateway g --type=json -p … /spec/listeners/-`）の `curl http://<Gateway のアドレス>/`: 本物は、前からある 80 番の口は開いたままのはず / 練習用は、時計が進むまで（1秒ほど）80 番も `Couldn't connect to server` になる（network-ops/gateway-api。判定に `sleep 5` を入れて避けた）
+- `KUBE_EDITOR="sed -i 's/a/b/'" kubectl edit svc web`（引数つきのエディター）: 本物は sed を動かして変更が入る / 練習用は `bash: sed -i …: No such file or directory` で取り消しになる（名前だけの `KUBE_EDITOR=vi` は使える。通しの実技の別解を試していて）
+- **【必要】** 自動で作られた PV（`csi`）を `kubectl edit pv 名前` で直して保存すると、いつも同じ理由で断られる（次の行と同じ原因。`Retain` に変えるのは `kubectl edit pv` でする人が多い。storage-ops/volume-modes の実技4は、ヒントを `patch` にした）
+- `kubectl edit pv 名前`（`nfs:` を `server`・`path` の順で書いて作った PV。何か1つ、たとえば `claimRef` や `persistentVolumeReclaimPolicy` を直して保存）: 本物は `edited` / 練習用は `spec.persistentvolumesource: Forbidden: … is immutable after creation`（項目の並び順まで比べている。storage.ts の COMPLETE.PersistentVolume の JSON.stringify。storage-ops/claims・volume-modes の setup は `path` を先に書いて避けた。`patch` は通る）
+- `selector` を書いた PVC を、担当のドライバーがいるクラス（`shared`）で作る: 本物は、selector のある PVC に PV を自動で作らない（公式の文書）。練習用は `Bound` になる（storage-ops/claims）
+- `kubectl get pv -o custom-columns=MODES:.spec.accessModes`: 本物は `[ReadWriteOnce]` / 練習用は `["ReadWriteOnce"]`（storage-ops/claims）
+- `kubectl exec POD(nginx) -- df -h`: 本物の nginx は Debian なので見出しが `Size  Used Avail Use% Mounted on` で、1Gi の ext4 は 974M ほど / 練習用は busybox と同じ `Used Available`、1001M（storage-ops/storage-classes。授業には出力を載せていない）
+- `helm install metrics practice/metrics-server -n kube-system`（リリースの名前が `metrics-server` でないとき）→ `kubectl top nodes`: 本物はリリースの名前によらず使える / 練習用は `Metrics API not available` のまま（cluster-config/helm。名前を `metrics-server` に決めて避けた）
+- `kubectl delete clusterrolebinding 無い名前 ある名前`: 本物は無いほうの NotFound を出しつつ、あるほうを消す（知識による） / 練習用は NotFound で止まり、あるほうも残る（cluster-config/operators）
+- `kubectl rollout status deployment/a --as=…`（`get` と `patch` だけを許した身分）: 本物は `list`・`watch` も要るので断られるはず（知識による） / 練習用は最後まで進む（cluster-config/rbac。教材では使っていない）
+- CRD の `additionalPrinterColumns` で、値がまだ無い列（`.status.readyReplicas`）: 本物は空白（知識による） / 練習用は `<none>`（cluster-config/operators。出力には出していない）
+- `configMapGenerator` の `literals: [OPEN=10:00]` を `kubectl kustomize`: 本物は `OPEN: "10:00"` と引用符が付くはず（知識による） / 練習用は `OPEN: 10:00`（cluster-config/kustomize。別の値にして避けた）
+- `kubectl auth reconcile -f`: 本物にある / 練習用は無い（使えるものの一覧が出る。cluster-config/rbac では説明だけにした）
+- 書き間違えた Corefile の ConfigMap を入れて `kubectl -n kube-system rollout restart deploy coredns`: 本物は CoreDNS に readinessProbe（8181番の `/ready`）があり、新しい Pod が準備できないので、古い Pod が1つ残って答え続ける / 練習用は古い Pod が2つとも消え、全部 `CrashLoopBackOff`（network-ops/coredns。setup では `delete pod` で壊した。本物でも同じになる）
+- ConfigMap `kube-proxy` の `mode` を変えて、Pod を作り直さずに `curl localhost:10249/proxyMode`: 本物は kube-proxy が始まり直すまで前のモード / 練習用はすぐ変わる。また `mode: ipvs`（`"` なし）だと、ログの `Using … Proxier` が iptables のまま（network-ops/pod-network。setup は `"` 付きで書いた）
+- `kubectl patch service a -p '{"spec":{"type":"NodePort",⏎ "ports":[…]}}'`（JSON の途中で改行）: 本物は通る / 練習用は `yaml: line 1: did not find expected ',' or '}'`（network-ops/service-types。1行で書いた）
+- `type: LoadBalancer` と `externalTrafficPolicy: Local` の Service: 本物は `spec.healthCheckNodePort` が付く / 練習用は無い（network-ops/service-types。文で触れただけ）
+- `targetPort` に無い名前を書いた Service の `kubectl describe service`: 本物は `Endpoints` に番号なしの番地（`10.244.1.3`）が出る（kubectl の describe.go の formatEndpointSlices） / 練習用は空（repair/connectivity。`get endpointslices` の `PORTS` が `<unset>` になるほうで書いた）
+- nginx の設定の `listen 127.0.0.1:80;`: 本物はほかの Pod から断られる / 練習用は届く（repair/connectivity。`listen 8081` に替えた。あると「自分の中でだけ待っているアプリ」の実技が作れる）
+- `dig +short SRV _https._tcp.kubernetes.default.svc.cluster.local`（種類を名前の前に書く）: 本物は答えが出る / 練習用は空（`-t SRV` か、名前の後ろなら出る。network-ops/coredns）
+- `kubectl get endpointslices -l … -o jsonpath='{..addresses}'`: 本物は番地が並ぶ / 練習用は何も出ない（network-ops/coredns）
+- NodePort（`externalTrafficPolicy: Cluster`）で見える送り手: 本物は、受けたノードの Pod 側の網の番地（`10.244.1.1` など）になることが多い / 練習用はノードの `192.168.1.31`（知識による。network-ops/service-types は「このコンピューターの番地ではない」とだけ書いた）
+- ノード `sudo cat /sys/class/dmi/id/product_uuid`: 本物は機械の番号が出る / 練習用は `No such file or directory`（cluster-setup/prepare。授業は言葉だけにした）
+- containerd の `disabled_plugins = ['cri']` のときの `sudo crictl ps`: 本物は `unknown service runtime.v1.RuntimeService` で失敗 / 練習用は空の一覧（`kubeadm init` は正しく断る。cluster-setup/prepare）
+- `kubeadm upgrade plan`（`cluster: "old"`、kubeadm がまだ 1.36.2）: 本物は配布元の最新の版を調べ、v1.37.0 と「先に kubeadm を上げる」と出すはず / 練習用は `Awesome, you're up-to-date!`（cluster-setup/upgrade。授業は `upgrade apply` の断りで書いた）
+- kubeadm v1.37 の既定のイメージ: 本物（release-1.37 の constants.go）は etcd `3.7.0-0`、pause `3.10.2` / 練習用は `3.6.5-0`、`3.10.1`。`upgrade plan` の etcd の行も、本物は上がるはず（授業には etcd の版を出していない）
+- `sudo apt-get install -y --allow-change-held-packages kubeadm=…`: 本物は `hold` のまま入れられる / 練習用は使えないと断る（cluster-setup/upgrade の別解）
+- ノードの `/var/backups`: 本物の Ubuntu には始めからある / 練習用は無い（cluster-setup/etcd。setup で作った）
+- `kubectl -n kube-system exec etcd-cp01 -- etcdctl …`: 本物は Pod の中の `etcdctl` が使える / 練習用は使えないと断る（cluster-setup/etcd）
+- `kubectl get leases -n kube-system`: 本物はリーダー選出の Lease が見える / 練習用は種類が無い（cluster-setup/high-availability。言葉だけにした）
+- `kubeadm init --upload-certs` の Secret `kubeadm-certs`: 本物は2時間で消える / 練習用は2時間たっても残る（cluster-setup/high-availability）
+- `kubectl patch deployment a -p '{"spec":{"strategy":{"rollingUpdate":{"maxSurge":0,"maxUnavailable":0}}}}'`: 本物は `Invalid value: …: may not be 0 when maxSurge is 0` で断る / 練習用は受け付ける（workload-ops/rollouts。授業は「断られる」）
+- `kubectl rollout undo deployment/a --dry-run=client`: 本物は戻る先のひな形を見せるだけ / 練習用は本当に戻してしまう（workload-ops/rollouts。使わずに書いた）
+- `kubectl patch deployment a -p '{"spec":{"strategy":{"type":"Recreate"}}}'`（`rollingUpdate` が残るとき）: 本物は `rollingUpdate: Forbidden: may not be specified when strategy type is 'Recreate'` / 練習用は受け付ける
+- `kubectl get deployment a -o jsonpath='{..image}'`: 本物は中を全部たどって値を出す / 練習用は何も出さない（断りもない）
+- `kubectl describe pod`（`secretKeyRef`・`configMapKeyRef` に `optional: true`）: 本物は `Optional: true` / 練習用は `Optional: false`
+- `kubectl exec busybox の Pod -- printenv A B`: 本物は2つとも出す / 練習用は1つめだけ
+- `immutable: true` の ConfigMap を消して同じ名前で作り直す: 本物では、前からいる Pod のファイルは前のまま（公式の文書は Pod の作り直しを勧める） / 練習用は約1分で新しい中身になる（workload-ops/config-ops。授業は文だけ）
+- `topologySpreadConstraints` の `nodeTaintsPolicy: Honor`: 練習用は「使えません」と断る（workload-ops/placement-ops。直し方は nodeAffinity にし、`nodeTaintsPolicy` は授業の YAML だけ。使えると実技の別解になる）
+- LimitRange の `default` が cpu 300m の名前空間で `requests` だけ 400m の Pod: 本物は `must be less than or equal to cpu limit` で断る / 練習用は予約400m・上限300mの Pod が動く（workload-ops/placement-ops）
+- `kubectl apply edit-last-applied deployment/a`: 本物は使える / 練習用は `must specify one of -f and -k`。`kubectl get apiservices` は種類そのものが無い。`kubectl set env --from=… --keys=…`・`--prefix=…` は使えないと断る
+- kubelet の `/var/lib/kubelet/config.yaml` に知らない項目名（`clusterDns` など）を書いて restart: 本物（v1.35〜v1.37 の codec.go）は `Using lenient decoding as strict decoding failed` と警告して起動する / 練習用は `strict decoding error: unknown field` で倒れつづける。commands.md の「実技で壊すとき」の「項目名のまちがい」も合わない（コロン抜けなど、YAML として読めない間違いなら本物も倒れる。repair/nodes はそちらで書いた）
+- kubelet の `config.yaml` の値の間違い（`healthzPort: abc`・`99999`）: 本物は起動に失敗する / 練習用は何も言わず動く（repair/nodes）
+- containerd の `config.toml` に `disabled_plugins = ["cri"]`、または containerd を止めたとき: 本物は `crictl ps` が `unknown service runtime.v1.RuntimeService` で断られ、kubelet のログにもランタイムのエラーが出つづける / 練習用は、cri を切っても `crictl ps` が一覧を返し、containerd を止めても kubelet のログに何も増えない（repair/nodes）
+- `kubectl logs POD --since=10s`: 本物は最近10秒の行だけ / 練習用は黙って無視し、全部の行を出す（repair/output）
+- `kubectl logs --all-containers`・`--prefix`・`--timestamps`・`--since-time`: 本物は使える / 練習用は使えないと断る（あると repair/output で使える）
+- `ssh node01 sudo systemctl stop kubelet` のあとの `kubectl logs`・`kubectl exec`（node01 の Pod）: 本物は `dial tcp 192.168.1.31:10250: connect: connection refused` / 練習用はふつうに返る（repair/output）
+- `kubectl set env deployment/a -c 準備の係 KEY=値`（initContainers の名前）: 本物は変わる（知識による） / 練習用は `unable to find container named`（repair/output は ConfigMap にした）
+- `kubectl delete pods --field-selector status.phase=Failed`: 本物は合う Pod を消す / 練習用は `resource(s) were provided, but no name was specified`（repair/nodes）
+- `/var/log/pods` のファイルと `crictl logs`: 本物は `>&2` に書いた行が `stderr F` になる / 練習用は全部 `stdout F`（repair/output）
+- metrics-server の `args` から `--kubelet-insecure-tls` を外す: kubeadm の本物は `x509` のエラーで `READY` にならず `top` もエラー / 練習用は変わらず動く。`kubectl get apiservices` は種類がない（repair/usage）
+- `kube-apiserver` が止まって数十秒: 本物は `kube-scheduler` と `kube-controller-manager` もリーダーの更新に失敗して終わり、始め直しをくり返す（知識による） / 練習用は `Running`・`ATTEMPT` 0 のまま（repair/control-plane）

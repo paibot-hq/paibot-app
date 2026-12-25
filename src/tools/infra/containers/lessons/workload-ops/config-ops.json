@@ -1,0 +1,306 @@
+{
+  "hook": {
+    "title": "同じアプリの3つが、ちがう気温を「暑い」と言いだした",
+    "lead": [
+      "いちごの温室で、気温を見て天窓を開けるアプリ `vent` を、3つの Pod で動かしています。暑いとみなす気温を28度から26度に直したのは、きのうの夕方です。けさ見ると、1つは「開けろ」、2つは「まだ待て」と言っています。",
+      "入門では、設定を ConfigMap に置き、環境変数かファイルで渡しました。今度は、直した値がどこまで届いたのかを確かめ、食い違いを直し、あとで困らない渡し方を選びます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "3つの Pod に、聞いて回る",
+      "paragraphs": [
+        "まず、箱の中の値と、Pod が持っている値を比べます。箱は26なのに、2つの Pod は28のままでした。",
+        "環境変数は、コンテナが始まるときに1度だけ手渡されます。夜のあいだに Pod が1つ作り直され、その1つだけが新しい値を受け取ったのです。ノードの故障や数の増減でも同じことが起きるので、直しただけで放っておくと、気づかないうちに新旧が混ざります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get configmap house -o jsonpath='{.data.HOT}{\"\\n\"}'\n26\n$ for p in $(kubectl get pods -l app=vent -o name); do\n>   kubectl exec $p -- printenv HOT; done\n26\n28\n28",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/h.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: house\ndata:\n  HOT: \"28\"\n  COLD: \"12\"\nY\nkubectl apply -f /tmp/h.yaml >/dev/null\ncat > /tmp/v.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: vent\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: vent\n  template:\n    metadata:\n      labels:\n        app: vent\n    spec:\n      containers:\n      - name: vent\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: house\nY\nkubectl apply -f /tmp/v.yaml >/dev/null; sleep 5\nkubectl patch configmap house -p '{\"data\":{\"HOT\":\"26\"}}' >/dev/null; kubectl delete $(kubectl get pods -o name | head -1) >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "環境変数で渡している ConfigMap を直し、そのまま1か月たった。Pod たちが持っている値は？",
+        "choices": [
+          "全部、直す前の値",
+          "全部、直したあとの値",
+          "いつ始まったかによって、ばらばら"
+        ],
+        "answer": "いつ始まったかによって、ばらばら",
+        "why": "直す前から動いているものは古い値、そのあとに始まったものは新しい値を持ちます。直したら、すぐに全部を作り直してそろえます。"
+      }
+    },
+    {
+      "heading": "作り直しても、まだ30のまま",
+      "paragraphs": [
+        "別の温室でも同じように直し、`kubectl rollout restart` で全部を作り直しました。ところが、今度は3つとも30と答えます。箱にない数字です。",
+        "マニフェストを読むと、`envFrom` で箱を丸ごと渡したうえに、`env` で `HOT` が直接書いてありました。試しに変えてみて、消し忘れたのでしょう。同じ名前が重なると、`env` に書いたほうが勝ちます。この端末で、上書きを外してください。"
+      ],
+      "blocks": [
+        {
+          "code": "    envFrom:\n    - configMapRef:\n        name: house\n    env:\n    - name: HOT\n      value: \"30\"",
+          "lang": "yaml"
+        }
+      ],
+      "demo": {
+        "id": "workload-ops/config-ops:override",
+        "spec": "envFrom と env の両方に同じ名前がある Deployment で、効いている値を確かめ、直接書いたほうを外す端末。"
+      },
+      "quick": {
+        "q": "箱 `a` の `MODE` は `day`。Pod には `envFrom` で箱 `a` を渡し、`env` には `MODE` を `night` と書いた。Pod の中の `MODE` は？",
+        "choices": [
+          "`day`",
+          "`night`",
+          "エラーになり、始まらない"
+        ],
+        "answer": "`night`",
+        "why": "`env` に直接書いた値は、`envFrom` でまとめて渡したものより強く効きます。"
+      }
+    },
+    {
+      "heading": "1つ足したら、もとのファイルが消えた",
+      "paragraphs": [
+        "お知らせのページ `news.html` を、イメージに入っているページの隣に足そうとしました。箱をボリュームにして、ページの置き場所 `/usr/share/nginx/html` に付けます。すると、もとからあった `index.html` が見えなくなりました。",
+        "ボリュームを付けると、その場所にもとからあった中身は、下に隠れます。ファイルを1つだけ差し込みたいなら、`mountPath` をファイル名まで書き、`subPath` に箱の中の名前を書きます。ほかのファイルは残りますが、代わりに、箱を直しても新しくなりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec plain -- ls /usr/share/nginx/html\n50x.html\nindex.html\n$ kubectl exec whole -- ls /usr/share/nginx/html\nnews.html",
+          "lang": "shell",
+          "caption": "plain は何も付けていない Pod、whole は丸ごと付けた Pod",
+          "run": {
+            "setup": "kubectl create configmap news --from-literal=news.html=hello >/dev/null; kubectl run plain --image=nginx:1.29 >/dev/null\ncat > /tmp/w.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: whole\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29\n    volumeMounts:\n    - name: news\n      mountPath: /usr/share/nginx/html\n  volumes:\n  - name: news\n    configMap:\n      name: news\nY\nkubectl apply -f /tmp/w.yaml >/dev/null; sleep 5"
+          }
+        },
+        {
+          "code": "    volumeMounts:\n    - name: news\n      mountPath: /usr/share/nginx/html/news.html\n      subPath: news.html",
+          "lang": "yaml",
+          "caption": "1つだけ差し込む書き方"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/etc/app` に、イメージに入っているファイルが5つある。ここへ、ファイル2つ分の ConfigMap をボリュームとして付けた。`/etc/app` に見えるのは？",
+        "choices": [
+          "7つ",
+          "2つ",
+          "5つ"
+        ],
+        "answer": "2つ",
+        "why": "混ざらずに、丸ごと入れ替わって見えます。もとの5つは消えたのではなく、隠れています。"
+      }
+    },
+    {
+      "heading": "ファイルは新しい。答えは古い",
+      "paragraphs": [
+        "温室の入口の表示板 `sign` は、`nginx` の設定ファイルを箱から受け取っています。箱を直して90秒待つと、Pod の中のファイルは26になりました。でも、開いてみると、まだ28と答えます。",
+        "届いたことと、アプリが読んだことは別です。`nginx` は、始まるときに設定を読み、あとはファイルを見ません。読み直しの合図（`nginx -s reload`）を送るか、Pod を作り直して初めて、新しい設定で動きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec sign -- grep -o 'open at [0-9]*' /etc/nginx/conf.d/default.conf\nopen at 26\n$ kubectl exec sign -- curl -s localhost\nopen at 28\n$ kubectl exec sign -- nginx -s reload\n…\n$ kubectl exec sign -- curl -s localhost\nopen at 26",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/default.conf <<'Y'\nserver { listen 80; location / { return 200 \"open at 28\\n\"; } }\nY\nkubectl create configmap sign --from-file=/tmp/default.conf >/dev/null\ncat > /tmp/s.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: sign\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29\n    volumeMounts:\n    - name: conf\n      mountPath: /etc/nginx/conf.d\n  volumes:\n  - name: conf\n    configMap:\n      name: sign\nY\nkubectl apply -f /tmp/s.yaml >/dev/null; sleep 5\ncat > /tmp/default.conf <<'Y'\nserver { listen 80; location / { return 200 \"open at 26\\n\"; } }\nY\nkubectl create configmap sign --from-file=/tmp/default.conf --dry-run=client -o yaml | kubectl replace -f - >/dev/null; sleep 90"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ボリュームで渡した設定ファイルは新しくなった。それでも動きが変わらない。考えられるのは？",
+        "choices": [
+          "アプリが、始まるときにしかファイルを読まない",
+          "ConfigMap がまだ直っていない",
+          "Pod が別の名前空間にある"
+        ],
+        "answer": "アプリが、始まるときにしかファイルを読まない",
+        "why": "Pod の中のファイルが新しいなら、箱から先は届いています。残るのは、アプリが読み直すかどうかです。"
+      }
+    },
+    {
+      "heading": "直すのではなく、新しい箱に替える",
+      "paragraphs": [
+        "混ざるのも、いつ届いたか分からないのも、同じ箱の中身を書きかえるから起こります。そこで、設定にもアプリのように版を付けます。`house-v1` を書きかえず、`house-v2` を作って、Deployment が指す名前のほうを替えるのです。",
+        "ひな形が変わるので、いつもの入れ替えが始まり、全部の Pod がそろって新しくなります。うまくいかなければ、`rollout undo` で箱の名前ごと戻せます。うっかり書きかえないように、箱には `immutable: true` と書いておきます。この端末でやってみてください。"
+      ],
+      "demo": {
+        "id": "workload-ops/config-ops:version",
+        "spec": "immutable の ConfigMap が直せないことを確かめ、新しい名前の ConfigMap を作って Deployment の参照を替える端末。"
+      },
+      "quick": {
+        "q": "Deployment が指す箱の名前を `house-v1` から `house-v2` に替えて `apply` した。何が起きる？",
+        "choices": [
+          "次に Pod が落ちるまで、何も起きない",
+          "ローリングアップデートが始まる",
+          "動いている Pod の環境変数が書きかわる"
+        ],
+        "answer": "ローリングアップデートが始まる",
+        "why": "箱の名前は `template` の中にあります。ひな形が変わったので、イメージを替えたときと同じ入れ替えになります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "同じ名前が重なったら",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「`env` のほうが勝つ」は、正確には、次の順番の後ろが勝つ、ということです。イメージの中の `ENV`、`envFrom` の並びの上から下、最後に `env`。箱を2つ渡して名前が重なれば、下に書いた箱の値になります。`prefix` を付けると、名前の頭に文字を足して、重なりを避けられます。"
+      ],
+      "blocks": [
+        {
+          "code": "    envFrom:\n    - configMapRef:\n        name: house\n    - configMapRef:\n        name: house-east\n    - secretRef:\n        name: gate\n      prefix: GATE_",
+          "lang": "yaml",
+          "caption": "`house` と `house-east` で重なれば、`house-east` の値になる"
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`kubectl set env --from=configmap/house` は、`envFrom` を書くコマンドではありません。そのとき箱にあった名前を1つずつ、`env` に書き出します。あとで箱に名前を足しても、Pod を作り直しても、足した分は渡りません。足した分も渡したいなら、マニフェストに `envFrom` を書きます。"
+      ]
+    },
+    {
+      "heading": "直したあとに、すること",
+      "fold": null,
+      "paragraphs": [
+        "「届くもの、届かないもの」は、正確には、渡し方とアプリの作りの両方で決まります。ボリュームのファイルは、ノードの kubelet が定期的に見直して差し替えます。直した瞬間ではなく、1分ほど遅れることがあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "渡し方",
+              "箱を直したあとにすること"
+            ],
+            [
+              "`env`、`envFrom`",
+              "Pod を作り直す"
+            ],
+            [
+              "ボリューム。読み直すアプリ",
+              "届くのを待つ"
+            ],
+            [
+              "ボリューム。始めに1度読むアプリ",
+              "届いてから読み直しの合図か、作り直し"
+            ],
+            [
+              "`subPath`",
+              "Pod を作り直す"
+            ],
+            [
+              "`immutable: true` の箱",
+              "新しい名前で作り、渡し先を替える"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "作り直しは `kubectl rollout restart deployment/名前` です。箱を直すのと作り直すのは、いつも1組で行うと決めておくと、混ざる時間が短くなります。"
+      ]
+    },
+    {
+      "heading": "ファイルの出し方を選ぶ",
+      "fold": null,
+      "paragraphs": [
+        "「箱の中の名前がファイルの名前になる」のは、正確には、何も指定しなかったときです。`items` を書くと、選んだものだけを、好きなファイル名で出せます。"
+      ],
+      "blocks": [
+        {
+          "code": "  volumes:\n  - name: plan\n    configMap:\n      name: water-plan\n      defaultMode: 0440\n      items:\n      - key: summer.txt\n        path: plan.txt",
+          "lang": "yaml"
+        },
+        {
+          "table": [
+            [
+              "書くもの",
+              "決まること"
+            ],
+            [
+              "`items`",
+              "どれを出すか。`key` が箱の中、`path` がファイルの名前"
+            ],
+            [
+              "`defaultMode`",
+              "ファイルの権限。省くと `0644`"
+            ],
+            [
+              "`subPath`",
+              "箱の中の1つだけを、決まった場所へ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`items` の `key` が箱の中にないと、その Pod は `ContainerCreating` のまま始まりません。わけは `Events` の `FailedMount` に、足りない名前といっしょに出ます。"
+      ]
+    },
+    {
+      "heading": "なくても始めてよい設定",
+      "fold": null,
+      "paragraphs": [
+        "さっきまでの箱は、正確には「必ずあること」が条件でした。箱や名前がなければ、コンテナは始まらずに待ちます。あれば使い、なければアプリの中の既定値でよい、という設定には `optional: true` を付けます。"
+      ],
+      "blocks": [
+        {
+          "code": "    env:\n    - name: PIN\n      valueFrom:\n        secretKeyRef:\n          name: camera-key\n          key: pin\n          optional: true",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "`envFrom` の `configMapRef` や、ボリュームの `configMap` にも書けます。便利な反面、名前を打ち間違えても黙って始まります。無いと困る設定には付けず、止まって知らせてもらうほうが安全です。"
+      ]
+    },
+    {
+      "heading": "immutable の約束",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「うっかり書きかえない」は、正確には、`data` を変える頼みがすべて断られる、ということです。`immutable` を `false` に戻すこともできません。やめたいときは、消して作り直すしかありません。"
+      ],
+      "after": [
+        "kubelet は、変わらないと分かっている箱を見張らなくてよくなります。箱を何万も使うクラスタでは、API サーバーの負担が目に見えて減ります。",
+        "同じ名前で消して作り直すと、前からいる Pod は前の中身を持ちつづけます。Pod のほうも作り直してください。だから、名前を変えるほうが確実です。",
+        "取り違えやすい点：`rollout undo` で戻るのは、箱の中身ではなく、ひな形に書いてある箱の名前です。`house-v1` を先に消してしまうと、戻った Pod が箱を見つけられず、始まりません。古い箱は、戻る見込みがなくなってから片づけます。",
+        "発展：版の名前を手で付ける代わりに、中身から計算した文字列を自動で名前に足す道具もあります。Kustomize の `configMapGenerator` がその1つです。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3つの設定の、渡し方を決める",
+      "prompt": "温室のアプリに、次の3つを渡したい。(1) 起動のときに決まり、めったに変わらないログの細かさ。(2) 毎月新しくなる証明書のファイルで、アプリは変化を見つけて自分で読み直す。(3) イメージの `/etc/app` にたくさんある設定ファイルのうち、`site.ini` の1つだけの差し替え。",
+      "steps": [
+        "(1) は短い値で、始まるときにだけ要ります。環境変数が手軽です。",
+        "(2) は、動いたまま新しくなってほしいものです。ボリュームとして、ほかに何もないフォルダーへ丸ごと付けます。`subPath` にすると届かなくなります。",
+        "(3) を丸ごと付けると、ほかのファイルが隠れます。`subPath` で1つだけ差し込み、直したときは作り直します。"
+      ],
+      "answer": "(1) 環境変数、(2) ボリュームを丸ごと、(3) `subPath`"
+    },
+    {
+      "title": "設定を直して、確かに届いたかを確かめる",
+      "prompt": "環境変数で渡している箱 `house` の `COLD` を10に直し、`vent` の全部の Pod に届いたところまで見届けたい。",
+      "steps": [
+        "箱を直します。この時点では、まだどの Pod にも届いていません。",
+        "`rollout restart` で作り直し、`rollout status` で終わるまで待ちます。",
+        "Pod に聞いて回り、同じ答えがそろえば終わりです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl patch configmap house -p '{\"data\":{\"COLD\":\"10\"}}'\nconfigmap/house patched\n$ kubectl rollout restart deployment/vent\ndeployment.apps/vent restarted\n$ kubectl rollout status deployment/vent | tail -1\ndeployment \"vent\" successfully rolled out\n$ kubectl exec deployment/vent -- printenv COLD\n10",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/h.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: house\ndata:\n  HOT: \"26\"\n  COLD: \"12\"\nY\nkubectl apply -f /tmp/h.yaml >/dev/null\ncat > /tmp/v.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: vent\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: vent\n  template:\n    metadata:\n      labels:\n        app: vent\n    spec:\n      containers:\n      - name: vent\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: house\nY\nkubectl apply -f /tmp/v.yaml >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "answer": "直す、作り直す、聞いて回る、の3つを1組にする"
+    }
+  ],
+  "summary": [
+    "環境変数は、始まったときの値のまま。箱を直したら、作り直しまでを1組で行わないと、Pod ごとに新旧が混ざる。",
+    "ボリュームは届くが、もとの中身を隠し、アプリが読み直すとはかぎらない。`subPath` は1つだけ差し込める代わりに、届かない。",
+    "`immutable: true` の箱に版の名前を付け、指す名前のほうを替えると、設定もアプリと同じように入れ替え、戻せる。"
+  ]
+}
