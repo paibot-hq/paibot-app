@@ -12,28 +12,12 @@
 - `etcdctl endpoint status -w table`: 本物の 3.6 からは `STORAGE VERSION`・`IN USE`・`QUOTA` などの列が増えた（知識による） / 練習用は 3.5 までの列
 - `kubeadm init`・`join`・`upgrade apply`（containerd の `sandbox` が `pause:3.10.1`）: 本物は `detected that the sandbox image … is inconsistent with that used by kubeadm` と警告する（知識による） / 練習用は何も出さない（授業の出力に行が増えるので残した）
 - `kubeadm token list`（`--upload-certs` のあと）: 本物は `Proxy for managing TTL for the kubeadm-certs secret` の行も並ぶ（知識による） / 練習用は無い
-- kubeadm v1.37 の CoreDNS: release-1.37 の constants.go では `v1.14.6`（`v1.36` は `v1.14.2`） / 練習用はどちらも `v1.14.7`
 - `kubectl debug node/node01 -it --image=busybox:1.37 -- ps`: 本物はノードのプロセスが全部並ぶ（hostPID） / 練習用は自分のものだけ
-- `kubectl create token a --duration=0.5h`: 本物は Go の書き方なので 30分として通る。練習用は `invalid duration "0.5h"`（ほかの `--duration`・`--timeout` の小数も同じかもしれない）
-- metrics-server（始めから動くものも、チャートで入れたものも）: 本物は、`metrics.k8s.io` の `pods`・`nodes` を見る ClusterRole（マニフェストでは `system:aggregated-metrics-reader`）が付き、`view`・`edit`・`admin` に集められる。練習用には無いので、`kubectl get clusterrole view -o yaml | grep nodes` が何も出さない
-- `kubectl auth reconcile -f`: 本物にはある。練習用は「can-i と whoami が使えます」と断る（rbac の授業で名前だけ出てくる）
-- `kubectl -n kube-system logs -l k8s-app=kube-dns`: 練習用は `CoreDNS-1.14.7`（network.ts:213、static.ts:153）。kubeadm v1.37.0〜v1.37.3 が入れるのは v1.14.6（cmd/kubeadm/app/constants/constants.go の CoreDNSVersion）（network-ops/coredns の確認で）
-- `kubectl patch deployment s -p '{"spec":{"template":{"spec":{"dnsConfig":{"options":[{"name":"ndots","value":2}]}}}}}'`: 本物は `value` が文字列なので `json: cannot unmarshal number into Go struct field …value of type string` で断る。練習用は `patched` と出て、数のまま入る（network-ops/coredns の確認で）
-- `kubectl create deployment guide …; kubectl expose deployment guide --port=8000 --target-port=8080; kubectl create ingress a --rule="a.example.com/g=guide:80"; kubectl describe ingress a` → 本物（kubectl の describeBackendV1）は、Service の口に名前が無いと、番号が違っていてもかっこに Pod のアドレスを出す（`guide:80 (10.244.1.4:8080)`）。空の `()` になるのは、口に名前があるとき（`create service clusterip --tcp=8000:8080` など）か、準備のできた Pod が無いとき。練習用はいつも `guide:80 ()`（gateway.ts の REPORTS.Ingress）。network-ops/ingress は名前のある口に変えて避けた
-- `kubectl patch sc plate -p '{"provisioner":"x.example.com"}'` → 本物の v1.37 は `provisioner: Invalid value: "x.example.com": field is immutable`（parameters・reclaimPolicy も同じ）。練習用は古い版の `provisioner: Forbidden: updates to provisioner are forbidden.`（storage.ts の121行めあたり）
-- `kubectl get deployment map -o yaml`（`apply` で作った物）: 本物は注釈 `last-applied-configuration` を `: |` と次の行の JSON の2行で出す。練習用は `'{…}'` と同じ行に出す（`grep last-applied` で JSON まで取れてしまう）
-- [cluster-setup の確認] `kubectl patch node node01 -p '{"spec":{"unschedulable":false}}'` → 本物は `node/node01 patched`。練習用は manifest.ts の unknownFields で TypeError が出て落ちる（Node の形が無い）
-- [cluster-setup の確認] `kubeadm init --control-plane-endpoint 名前:6443` のあとの controller-manager.conf と scheduler.conf の `server:` → 本物（v1.37 の kubeconfig.go）は自分の台の API サーバー `https://192.168.1.30:6443`。練習用は共通の名前になる。`join --control-plane` した台では kubelet.conf も自分の台（192.168.1.31 など）になる（join/kubelet.go）
-- [cluster-setup の確認] `version = 3` の config.toml に `disabled_plugins = ['cri']` → 本物の containerd 2 は `invalid disabled plugin URI "cri" expect io.containerd.x.vx` で起動しない（短い `cri` が通るのは version の行がない古い形だけ）。練習用は起動して CRI だけ閉じる。commands.md の壊し方も `io.containerd.grpc.v1.cri` に
+- [cluster-setup の確認] `kubeadm join --control-plane` した台の kubelet.conf の `server:` → 本物（v1.37 の join/kubelet.go）は自分の台の API サーバー（192.168.1.31 など）。練習用は共通の名前になる（足した台の API サーバーが見た目だけなので残した。controller-manager.conf と scheduler.conf は自分の台に直した）
 - [cluster-setup の確認] 中身が 0 だけのファイルに `etcdutl snapshot status` → 本物は bbolt が開けず `Error: invalid database` のはず（ソースを読んだだけ）。練習用は `snapshot file integrity check failed. Expected at least 32 bytes, invalid database`
-- [repair の確認] `practice-cluster certs-expired scheduler.conf` のあとスケジューラーを始め直す → 本物は `Unauthorized` をログに書きながら `Running`（`READY` は `0/1`）のまま試しつづけ、証明書を renew しても始め直すまで古いものを使う（cmd/kube-scheduler/app/server.go・options.go。ソースを読んだだけ）。練習用は `leaderelection lost` で落ちて `CrashLoopBackOff` になり、renew だけで次の回に直る。ログに、取れていないはずの `successfully acquired lease` も出る（static.ts）
-- [repair の確認] ノードの空きを作ったあと: 本物は `evictionPressureTransitionPeriod`（既定5分）のあいだ `DiskPressure`・`MemoryPressure` と taint が残る（kubelet を restart すればすぐ消える）。練習用は1秒ほどで消える（nodes.ts の pressures）
-- [repair の確認] 圧迫での追い出しの順: 本物は「使用量が requests をこえているか → 優先度 → どれだけこえているか」。練習用は memory の requests があるかだけを見る（health.ts の putOut）
-- [repair の確認] `kubectl describe node node01` の `Allocated resources:` → 本物は次に `(Total limits may be over 100 percent, i.e., overcommitted.)` と `Resource  Requests  Limits` の見出しがあり、limits の列と `ephemeral-storage` などの行も出る。練習用は cpu と memory の requests だけ
-- [repair の確認] スケジューラーのイベント（`Scheduled`・`FailedScheduling`）→ 本物は events.k8s.io で書くので `lastTimestamp` は null、`eventTime` に時刻が入り、`get events --sort-by=.lastTimestamp` では先頭に集まる。練習用は `lastTimestamp` に入る
-- [repair の確認] マニフェストの `containers:` のコロンを消す → 本物（go-yaml v2 のソースを読んだだけ）は `yaml: line 13: mapping values are not allowed in this context` のはず。練習用は `line 13: did not find expected key`（番号は同じ）
-- `kubectl replace -f c.yaml`（`apply` で作った物を、注釈の無いファイルで置きかえる）: 本物は中身がファイルのとおりになり、注釈 `last-applied-configuration` は消える。練習用は前の注釈が残る
-- `ssh node01 sudo rm 大きなファイル`（`DiskPressure` のとき）→ 本物は `evictionPressureTransitionPeriod`（既定5分）のあいだ `DiskPressure` が True のまま。練習用は、すぐ False になる
 - `ssh node02 cat /var/lib/kubelet/kubeadm-flags.env` → 本物の v1.37 の kubeadm は、ソケットの場所を `/var/lib/kubelet/instance-config.yaml` と `config.yaml` の `containerRuntimeEndpoint` に書く（`NodeLocalCRISocket`）。練習用は `kubeadm-flags.env` に `--container-runtime-endpoint` を書き、`containerRuntimeEndpoint` は空
-- `ssh cp01 sudo kubeadm certs renew all`（期限切れのあと、再起動なし）→ 本物は、kubeconfig に埋めこまれた証明書を読み直さず、動いたままのスケジューラーとコントローラーマネージャーは `Unauthorized` が続く。練習用は、そのまま働く（実技の題 a1-04 は、コンテナの始まった時刻で見分ける）
-- `ssh cp01 sudo crictl rm -f ID` → 本物はコンテナを消し、kubelet が作り直す。練習用は「使えません」
+- スケジューラーとコントローラーマネージャーのログ: 本物は、API サーバーに断られているあいだ数秒おきに同じ行を書きつづける / 練習用は、わけが変わったときに1行だけ
+- `crictl rm -f` で消した回: 本物は `kubectl logs -p` でも読めなくなる / 練習用は `crictl` から消えるだけ
+- `DiskPressure` での追い出しの順: 本物は Pod がディスクに書いた量をくらべる / 練習用は量を見ず、`ephemeral-storage` の requests と優先度だけ。イベントとメッセージの線と空き（100Mi、81240Ki など）は決まった数
+- containerd が設定のまちがいで起動しないとき: 本物は `Restart=always` で `activating (auto-restart)` をくり返す / 練習用は `failed` で止まる
+- `kubectl patch` に知らない項目を書いたとき: 本物は `Warning: unknown field` を出して、その項目を無視する（知識による） / 練習用は `strict decoding error` で断る

@@ -2,7 +2,7 @@
 // the node's computer (./nodes.ts reads them and tells here what is new); what becomes of the pods, and of the cluster when one of these parts is gone, is plain
 // data of the cluster and moves with its time. Also the manifests kubeadm writes.
 import type { Machine } from '../shell/machine.ts';
-import { add, all, apiDown, BOOT, FAILURES, find, HOLDS, idle, IMAGES, KUBELETS, type Cluster, type Container, type Part, type Spec, type Thing } from './cluster.ts';
+import { add, all, apiDown, BOOT, FAILURES, find, HOLDS, IMAGES, iso, KUBELETS, still, type Cluster, type Container, type Part, type Spec, type Thing } from './cluster.ts';
 import { certAt, PKI, readConfig } from './certs.ts';
 import { readYaml, YamlError, type Obj, type Value } from './yaml.ts';
 
@@ -13,7 +13,9 @@ export const MANIFESTS = '/etc/kubernetes/manifests';
 export interface Fate { after: number; exit: number; says: string[]; missing?: string; last?: string[] }
 export interface Made { name: string; namespace: string; labels: Record<string, string>; annotations: Record<string, string>; spec: Spec }
 // A file of the directory and its pod. `store`: which of etcd's stores lies in its directory; `ran`: the start of the etcd that has read it. `led`: the start of the scheduler or the controllers that hold the lease and work. `due`: when the kubelet acts on what is new of it; `next`: what that is (null: the file is gone, or says nothing it can read).
-export interface Static { path: string; text: string; name: string; namespace: string; part?: Part; fate?: Fate; hold?: string; port?: number; store?: string; ran?: number; led?: number; error?: string; due?: number; next?: Made | null; verdict?: Verdict }
+// `read`: the settings that the scheduler or the controllers took up as they started, which they go on with whatever becomes of the file. `barred`: why the API server
+// does not let them in with those ("{now}" stands for the time), `later`: the same for one that starts from now on; `said`: which of these their log has.
+export interface Static { path: string; text: string; name: string; namespace: string; part?: Part; fate?: Fate; hold?: string; port?: number; store?: string; ran?: number; led?: number; read?: { since: number; config: ReturnType<typeof readConfig> }; barred?: string; later?: string; said?: string; error?: string; due?: number; next?: Made | null; verdict?: Verdict }
 
 const MIRROR = 'kubernetes.io/config.mirror';
 const isMap = (value: unknown): value is Obj => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -72,12 +74,17 @@ const boxOf = (pod: Thing | undefined) => pod?.run?.containers[0];
 const running = (pod: Thing | undefined) => boxOf(pod)?.state === 'running';
 const entryOf = (k: Cluster, part: Part) => { for (const [node, list] of Object.entries(k.statics ?? {})) for (const s of list) { const pod = s.part === part ? podOfStatic(k, s, node) : undefined; if (s.part === part) return { s, pod }; } return undefined; };
 // What makes a part of the control plane end now: something of its own, or, for the API server, that there is no etcd.
-const leaseless = (part: Part) => [`E leaderelection.go:436] error retrieving resource lock kube-system/${part}: Get "https://192.168.1.30:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/${part}?timeout=5s": dial tcp 192.168.1.30:6443: connect: connection refused`];
+const lease = (part: Part, server = 'https://192.168.1.30:6443') => `Get "${server}/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/${part}?timeout=5s": `;
+const leaseless = (k: Cluster, part: Part, why: string) => [`E leaderelection.go:436] error retrieving resource lock kube-system/${part}: ${why.replace('{now}', iso(k.at))}`];
+const isClient = (part: Part | undefined) => part === 'kube-scheduler' || part === 'kube-controller-manager';
+// What keeps the scheduler or the controllers from the API server, or undefined.
+const cutOff = (k: Cluster, s: Static | undefined, part = s?.part) => !isClient(part) ? undefined : apiDown(k) ? `${lease(part!)}dial tcp 192.168.1.30:6443: connect: connection refused` : s?.barred;
 // `begun`: the start of its container, when that runs.
 function fateOf(k: Cluster, s: Static, begun?: number): Fate | undefined {
   if (s.fate) return s.fate;
   // The one at work gives up when it could not renew its lease for some time; begun anew, it waits until there is an API server again.
-  if (s.part === 'kube-scheduler' || s.part === 'kube-controller-manager') return !apiDown(k) || begun === undefined || s.led !== begun ? undefined : { after: 20_000, exit: 1, says: leaseless(s.part), last: s.part === 'kube-scheduler' ? ['E server.go:314] "Leaderelection lost"'] : ['E controllermanager.go:341] "leaderelection lost"'] };
+  const cut = cutOff(k, s);
+  if (isClient(s.part)) return !cut || begun === undefined || s.led !== begun ? undefined : { after: 20_000, exit: 1, says: leaseless(k, s.part!, cut), last: s.part === 'kube-scheduler' ? ['E server.go:314] "Leaderelection lost"'] : ['E controllermanager.go:341] "leaderelection lost"'] };
   if (s.part !== 'kube-apiserver') return undefined;
   const etcd = entryOf(k, 'etcd'), mine = entryOf(k, 'kube-apiserver')?.pod, url = mine && /^(https?):\/\/([^,]+)/.exec(flagsOf(mine.spec)['etcd-servers'] ?? ''), refused = `Error while dialing: dial tcp ${url?.[2] ?? ''}: connect: connection refused`;
   if (!etcd?.pod || !running(etcd.pod) || etcd.s.fate) return noEtcd(url?.[2] ?? '', refused);
@@ -94,8 +101,8 @@ FAILURES.push((k, pod, c) => {
   if (program && program !== want) return { exit: 128, says: [], missing: (c.command ?? c.args)![0] };
   const fate = s && fateOf(k, s);
   if (fate) return { lasts: fate.after, exit: fate.exit, says: said(k, fate.says) };
-  const alone = /scheduler|manager/.test(want) && apiDown(k), greets = (GREET[want] ?? []).filter(line => !alone || !/acquired lease/.test(line)).map(line => greeting(k.at, line, versionIn(pod.spec), s?.port ?? 6443));
-  return { lasts: undefined, exit: 0, says: alone ? [...greets, ...said(k, leaseless(want as Part))] : greets };
+  const alone = cutOff(k, s, want as Part), greets = (GREET[want] ?? []).filter(line => !alone || !/acquired lease/.test(line)).map(line => greeting(k.at, line, versionIn(pod.spec), s?.port ?? 6443));
+  return { lasts: undefined, exit: 0, says: alone ? [...greets, ...said(k, leaseless(k, want as Part, alone))] : greets };
 });
 HOLDS.push((k, pod) => { const hold = staticOf(k, pod)?.hold; return hold ? { reason: 'FailedMount', message: hold } : null; });
 
@@ -107,13 +114,13 @@ KUBELETS.push(k => {
   if (!k.statics) return false;
   let moved = false;
   for (const [node, list] of Object.entries(k.statics)) {
-    if (idle(k, node) && k.health[node]?.why?.runtime !== undefined) continue;
+    if (k.health[node]?.why?.runtime !== undefined) continue;
     for (const s of [...list]) {
       const pod = podOfStatic(k, s, node);
       // A kubelet that is stopped does nothing; one that only cannot reach the API server still minds its files.
-      if (s.due !== undefined && k.at >= s.due && k.health[node]?.silent === undefined) {
+      if (s.due !== undefined && k.at >= s.due && !still(k, node)) {
         const { next, verdict = {} } = s;
-        delete s.due; delete s.next; delete s.verdict; delete s.fate; delete s.hold; delete s.port; delete s.store; moved = true;
+        delete s.due; delete s.next; delete s.verdict; delete s.fate; delete s.hold; delete s.port; delete s.store; delete s.barred; moved = true;
         if (pod) k.things = k.things.filter(t => t !== pod);
         if (!next) { k.statics[node] = k.statics[node].filter(one => one !== s || s.error !== undefined); continue; }
         Object.assign(s, { name: next.name, namespace: next.namespace, part: partOf(next.spec), ...told(verdict) });
@@ -121,7 +128,13 @@ KUBELETS.push(k => {
         dress(k, made, next);
         continue;
       }
-      const box = boxOf(pod), fate = s.part && fateOf(k, s, box?.since);
+      if (s.read && running(pod) && s.read.since !== boxOf(pod)!.since) { if (s.later) s.barred = s.later; else delete s.barred; }
+      const box = boxOf(pod), fate = s.part && fateOf(k, s, box?.since), cut = cutOff(k, s);
+      if (box?.state === 'running' && isClient(s.part) && !box.dying) {
+        // The scheduler is ready only while it hears from the API server; the controllers are not asked. What keeps it away now stands in its log.
+        if (s.part === 'kube-scheduler' && box.ready === !!cut) { box.ready = !cut; moved = true; }
+        if (s.barred && !apiDown(k) && s.said !== `${box.since} ${s.barred}`) { s.said = `${box.since} ${s.barred}`; if (s.led !== box.since && !box.log.at(-1)?.text.includes(s.barred.split('{now}')[0])) box.log.push(...said(k, leaseless(k, s.part!, s.barred)).map(text => ({ at: k.at, text }))); }
+      }
       if (box?.state === 'running' && s.part) {
         if (fate && box.until === undefined) { box.until = k.at + fate.after; box.code = fate.exit; box.log.push(...said(k, fate.says).map(text => ({ at: k.at, text }))); moved = true; }
         else if (!fate && box.until !== undefined) { box.until = undefined; moved = true; }
@@ -131,13 +144,13 @@ KUBELETS.push(k => {
   }
   const before = JSON.stringify(k.down);
   for (const part of PARTS) {
-    const entry = entryOf(k, part), box = boxOf(entry?.pod), up = box?.state === 'running' && !fateOf(k, entry!.s) && k.at - box.since >= WARM[part] && (part !== 'kube-apiserver' || (entry!.s.port ?? 6443) === 6443);
+    const entry = entryOf(k, part), box = boxOf(entry?.pod), up = box?.state === 'running' && !fateOf(k, entry!.s) && !entry!.s.barred && k.at - box.since >= WARM[part] && (part !== 'kube-apiserver' || (entry!.s.port ?? 6443) === 6443);
     if (up) delete k.down[part]; else k.down[part] ??= 'refused';
     if (up && part === 'kube-apiserver') k.version = versionIn(entry!.pod!.spec);
     if (part === 'etcd' && up && entry!.s.store !== undefined && entry!.s.ran !== box.since) { entry!.s.ran = box.since; if (entry!.s.store !== k.store) { for (const change of STORES) change(k, entry!.s.store); moved = true; } }
   }
   // Who works is known from here on; one that had to wait for the API server takes the lease up now.
-  if (!apiDown(k)) for (const [node, list] of Object.entries(k.statics)) for (const s of list) if (s.part === 'kube-scheduler' || s.part === 'kube-controller-manager') {
+  if (!apiDown(k)) for (const [node, list] of Object.entries(k.statics)) for (const s of list) if (isClient(s.part) && !s.barred) {
     const box = boxOf(podOfStatic(k, s, node));
     if (box?.state !== 'running' || s.led === box.since) continue;
     s.led = box.since;
@@ -150,9 +163,10 @@ const hostNet = (spec: Spec) => (spec as unknown as { hostNetwork?: boolean }).h
 // What kubeadm writes
 // `etcd`: the tag of its image, when it is another than that of the kubeadm of `version`.
 export interface Plane { node: string; ip: string; version: string; pods: string; endpoint?: string; etcd?: string }
-export const DNS_IMAGE = 'v1.14.7', PAUSE_IMAGE = '3.10.2';
-// The etcd that a kubeadm brings with it (DefaultEtcdVersion in cmd/kubeadm/app/constants).
+export const PAUSE_IMAGE = '3.10.2';
+// The etcd and the CoreDNS that a kubeadm brings with it (DefaultEtcdVersion, CoreDNSVersion in cmd/kubeadm/app/constants).
 export const etcdOf = (kubeadm: string) => /^v?1\.36\./.test(kubeadm) ? '3.6.8-0' : '3.7.0-0';
+export const dnsOf = (kubeadm: string) => /^v?1\.36\./.test(kubeadm) ? 'v1.14.2' : 'v1.14.6';
 type Mount = [name: string, path: string, type: string, readOnly?: boolean];
 const probe = (kind: string, path: string, port: number, host: string, failures: number, scheme = 'HTTPS') => `    ${kind}:\n      failureThreshold: ${failures}\n      httpGet:\n        host: ${host}\n        path: ${path}\n        port: ${port}\n        scheme: ${scheme}\n${kind === 'readinessProbe' ? '      periodSeconds: 1\n' : '      initialDelaySeconds: 10\n      periodSeconds: 10\n'}      timeoutSeconds: 15\n`;
 function podText(part: Part, image: string, command: string[], cpu: string, [live, ready, start]: [string, string, string], mounts: Mount[], { notes = '', memory = '' } = {}) {
@@ -197,9 +211,12 @@ export function onHost(spec: Spec, path: string): string | null {
 }
 export const flagsOf = (spec: Spec): Record<string, string> => Object.fromEntries([...(spec.containers[0].command ?? []), ...(spec.containers[0].args ?? [])].slice(1).map(word => { const m = /^--?([^=]+)(?:=([\s\S]*))?$/.exec(word); return m ? [m[1], m[2] ?? 'true'] : [word, '']; }));
 // What the verdict says that is set.
-export const told = ({ fate, hold, port, store }: Verdict) => ({ ...(store && { store }), ...(fate && { fate }), ...(hold && { hold }), ...(port && { port }) });
-export interface Verdict { fate?: Fate; hold?: string; port?: number; data?: string; store?: string }
-export function judge(m: Machine, part: Part, spec: Spec): Verdict {
+export const told = ({ fate, hold, port, store, barred }: Verdict) => ({ ...(store && { store }), ...(barred && { barred }), ...(fate && { fate }), ...(hold && { hold }), ...(port && { port }) });
+export interface Verdict { fate?: Fate; hold?: string; port?: number; data?: string; store?: string; barred?: string }
+// The settings by which the scheduler or the controllers reach the API server, as their file has them now.
+export const settingsOf = (m: Machine, part: Part | undefined, spec: Spec) => { const path = isClient(part) ? flagsOf(spec).kubeconfig : undefined, at = path && onHost(spec, path); return at ? readConfig(m, at) : null; };
+// `read`: those that the one that runs started with.
+export function judge(m: Machine, part: Part, spec: Spec, read?: ReturnType<typeof readConfig>): Verdict {
   const flags = flagsOf(spec), known = new Set(FLAGS[part].split(' ')), now = m.now(), { volumes = [] } = spec as unknown as Volumes;
   const end = (says: string[], after = 1000, exit = 1): Verdict => ({ fate: { after, exit, says } });
   for (const { name, hostPath } of volumes) {
@@ -233,12 +250,14 @@ export function judge(m: Machine, part: Part, spec: Spec): Verdict {
     return { port: Number(flags['secure-port'] ?? 6443) };
   }
   // The scheduler and the controllers are clients of the API server.
-  const path = flags.kubeconfig, config = path ? readConfig(m, onHost(spec, path)!) : null;
+  const path = flags.kubeconfig, config = read ?? settingsOf(m, part, spec);
   if (!path) return end([`E run.go:72] "command failed" err="invalid configuration: no configuration has been provided, try setting KUBERNETES_MASTER environment variable"`]);
   if (!config) return end([`E run.go:72] "command failed" err="error loading config file \\"${path}\\": invalid configuration: no configuration has been provided"`]);
-  const server = certAt(m, `${PKI}/apiserver.crt`), at = /^https:\/\/([^:/]+):?(\d+)?/.exec(config.server), lost = (why: string) => end([`E leaderelection.go:436] error retrieving resource lock kube-system/${part}: ${why}`, 'E run.go:72] "command failed" err="leaderelection lost"'], 15_000);
-  if (at?.[2] !== '6443') return lost(`Get "${config.server}/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/${part}?timeout=5s": dial tcp ${at?.[1]}:${at?.[2] ?? 443}: connect: connection refused`);
-  if (config.ca && server && config.ca.key !== server.by) return lost('tls: failed to verify certificate: x509: certificate signed by unknown authority');
-  if (config.cert && config.cert.until < now) return lost('Unauthorized');
+  const server = certAt(m, `${PKI}/apiserver.crt`), at = /^https:\/\/([^:/]+):?(\d+)?/.exec(config.server), get = lease(part, config.server);
+  // It runs all the same and asks again and again; one that worked until then loses its lease, ends, and begins anew.
+  if (at?.[2] !== '6443') return { barred: `${get}dial tcp ${at?.[1]}:${at?.[2] ?? 443}: connect: connection refused` };
+  if (config.ca && server && config.ca.key !== server.by) return { barred: `${get}tls: failed to verify certificate: x509: certificate signed by unknown authority` };
+  if (server && server.until < now) return { barred: `${get}tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time {now} is after ${iso(server.until)}` };
+  if (config.cert && config.cert.until < now) return { barred: 'Unauthorized' };
   return {};
 }

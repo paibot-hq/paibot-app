@@ -60,7 +60,7 @@ test('a kubelet passes over a field it does not know, with a warning, and does w
 test('logs and exec need the kubelet of the node; a container runtime without its CRI answers nobody', async () => {
   const pod = `kubectl run web --image=nginx:1.29 --overrides='{"spec":{"nodeName":"node01"}}'`, config = '/etc/containerd/config.toml';
   const out = await type('nodes', pod, 'sleep 4', 'ssh node01 sudo systemctl stop kubelet', 'kubectl logs web --tail=1', 'kubectl exec web -- ls', 'kubectl port-forward web 8080:80', 'ssh node01 sudo systemctl start kubelet', 'kubectl exec web -- nginx -v',
-    on('node01', `sed -i "s/^disabled_plugins.*/disabled_plugins = ['cri']/" ${config}; systemctl restart containerd; crictl ps`), 'sleep 15', 'kubectl describe node node01', 'ssh node01 sudo journalctl -u kubelet --no-pager -n 5', on('node01', `sed -i "s/^disabled_plugins.*/disabled_plugins = []/" ${config}; systemctl restart containerd; crictl ps`), 'sleep 2', 'kubectl get node node01 --no-headers');
+    on('node01', `sed -i "s/^disabled_plugins.*/disabled_plugins = ['io.containerd.grpc.v1.cri']/" ${config}; systemctl restart containerd; crictl ps`), 'sleep 15', 'kubectl describe node node01', 'ssh node01 sudo journalctl -u kubelet --no-pager -n 5', on('node01', `sed -i "s/^disabled_plugins.*/disabled_plugins = []/" ${config}; systemctl restart containerd; crictl ps`), 'sleep 2', 'kubectl get node node01 --no-headers');
   assert.match(out[3], /^Error from server: Get "https:\/\/192\.168\.1\.31:10250\/containerLogs\/default\/web\/web\?tailLines=1": dial tcp 192\.168\.1\.31:10250: connect: connection refused/);
   assert.match(out[4], /^Error from server: error dialing backend: dial tcp 192\.168\.1\.31:10250: connect: connection refused/); assert.match(out[5], /^error: error upgrading connection: error dialing backend/); assert.match(out[7], /nginx version/);
   assert.match(out[8], /^FATA.*unknown service runtime\.v1\.RuntimeService/); assert.match(out[10], /container runtime is down/); assert.match(out[11], /PLEG[^]*Unimplemented[^]*Skipping pod synchronization/); assert.match(out[12], /Running +web/); assert.match(out[14], / Ready /);
@@ -82,9 +82,13 @@ test('metrics-server must be told not to look at the certificates that the kubel
 test('containerd stopped, a full disk, too little memory', async () => {
   const down = await type('nodes', 'ssh node02 sudo systemctl stop containerd', 'sleep 2', 'kubectl describe node node02', 'ssh node02 sudo crictl ps', 'ssh node02 sudo systemctl start containerd', 'sleep 2', 'kubectl get node node02 --no-headers');
   assert.match(down[2], /Ready +False .*KubeletNotReady +container runtime is down/); assert.match(down[3], /^FATA.*connection refused/); assert.match(down[6], / Ready /);
-  const disk = await type('nodes', 'kubectl create deployment web --image=nginx:1.29 --replicas=4', 'sleep 5', 'ssh node01 sudo fallocate -l 28G /var/lib/big', 'sleep 40', 'kubectl describe node node01', 'kubectl get pods -o wide', 'ssh node01 sudo rm /var/lib/big', 'sleep 5', 'kubectl describe node node01');
+  const disk = await type('nodes', 'kubectl create deployment web --image=nginx:1.29 --replicas=4', 'sleep 5', 'ssh node01 sudo fallocate -l 28G /var/lib/big', 'sleep 40', 'kubectl describe node node01', 'kubectl get pods -o wide', 'ssh node01 sudo rm /var/lib/big', 'sleep 270', 'kubectl describe node node01', 'sleep 40', 'kubectl describe node node01', 'kubectl get pods --no-headers | grep -c Evicted');
   assert.match(disk[4], /disk-pressure:NoSchedule/); assert.match(disk[4], /DiskPressure +True .*KubeletHasDiskPressure/);
-  assert.match(disk[5], /Evicted .*node01/); assert.equal(disk[5].match(/Running/g).length, 4); assert.doesNotMatch(disk[8], /disk-pressure:/);
+  assert.match(disk[5], /Evicted .*node01/); assert.equal(disk[5].match(/Running/g).length, 4); 
+  // It speaks of the pressure for five minutes more, and puts out nobody for that; one that is started anew has forgotten it.
+  assert.match(disk[8], /disk-pressure:NoSchedule/); assert.match(disk[8], /DiskPressure +True /); assert.doesNotMatch(disk[10], /disk-pressure:/); assert.match(disk[10], /DiskPressure +False .*KubeletHasNoDiskPressure/); assert.equal(disk[11], `${disk[5].match(/Evicted/g).length}\n`);
+  const anew = await type('nodes', on('node01', 'fallocate -l 28G /var/lib/big; sleep 15; rm /var/lib/big; sleep 2'), 'kubectl describe node node01', 'ssh node01 sudo systemctl restart kubelet', 'sleep 2', 'kubectl describe node node01');
+  assert.match(anew[1], /DiskPressure +True /); assert.match(anew[4], /DiskPressure +False /); assert.match(anew[4], /Taints: +<none>/);
   const memory = await type('nodes', on('node01', "printf 'evictionHard:\\n  memory.available: 3800Mi\\n' >> /var/lib/kubelet/config.yaml; systemctl restart kubelet"), 'sleep 5', 'kubectl describe node node01');
   assert.match(memory[2], /MemoryPressure +True /);
 });
@@ -174,9 +178,11 @@ test('a second control plane joins with the certificate key; a wrong token or ha
   const hosts = `${PREPARE}\necho 192.168.1.30 k8s-api.example.lan >> /etc/hosts`, HASH = '--discovery-token-ca-cert-hash';
   const out = await type('bare', on('cp01', hosts), on('node01', hosts), 'ssh cp01 sudo kubeadm init --control-plane-endpoint=k8s-api.example.lan:6443 --pod-network-cidr=10.244.0.0/16 --token abcdef.0123456789abcdef > /dev/null', CONFIG,
     `ssh node01 sudo kubeadm join k8s-api.example.lan:6443 --token zzzzzz.0123456789abcdef ${HASH} sha256:1`, `ssh node01 sudo kubeadm join k8s-api.example.lan:6443 --token abcdef.0123456789abcdef ${HASH} sha256:1`,
-    "KEY=$(ssh cp01 sudo kubeadm init phase upload-certs --upload-certs | tail -1)", 'ssh node01 sudo $(ssh cp01 sudo kubeadm token create --print-join-command --certificate-key $KEY)', 'sleep 10', 'ssh cp01 kubeadm token list', 'ssh node01 sudo kubectl --kubeconfig /etc/kubernetes/admin.conf get nodes --no-headers', 'ssh node01 sudo kubectl --kubeconfig /etc/kubernetes/admin.conf get pods -n kube-system --no-headers');
+    "KEY=$(ssh cp01 sudo kubeadm init phase upload-certs --upload-certs | tail -1)", 'ssh node01 sudo $(ssh cp01 sudo kubeadm token create --print-join-command --certificate-key $KEY)', 'sleep 10', 'ssh cp01 kubeadm token list', 'ssh node01 sudo kubectl --kubeconfig /etc/kubernetes/admin.conf get nodes --no-headers', 'ssh node01 sudo kubectl --kubeconfig /etc/kubernetes/admin.conf get pods -n kube-system --no-headers', "ssh cp01 'cd /etc/kubernetes; sudo sed -n s/^.*server:.//p admin.conf controller-manager.conf scheduler.conf'");
   assert.match(out[4], /could not find a JWS signature/); assert.match(out[5], /none of the public keys/); assert.match(out[7], /a new control plane instance was created/);
   assert.match(out[9], /permission denied/); assert.match(out[10], /node01 +NotReady +control-plane/); assert.match(out[11], /etcd-node01 +1\/1 +Running/);
+  // The scheduler and the controllers go to their own computer's API server, not by the common name.
+  assert.equal(out[12], 'https://k8s-api.example.lan:6443\nhttps://192.168.1.30:6443\nhttps://192.168.1.30:6443\n');
 });
 
 test('who a pod sees behind a NodePort: the node, by the address of its way to the pod', async () => {
@@ -243,7 +249,8 @@ test('an image by its digest; a user by name is no proof of not being root', asy
 
 test('what the parts of the cluster ask for shows on the nodes', async () => {
   const text = await last('kubectl describe node node01; kubectl -n kube-system get deploy coredns -o jsonpath={.spec.template.spec.containers[0].resources}');
-  assert.match(text, /coredns-\S+ +100m \(5%\) +70Mi \(1%\)/); assert.match(text, /\{"limits":\{"memory":"170Mi"\},"requests":\{"cpu":"100m","memory":"70Mi"\}\}$/);
+  assert.match(text, /^  Namespace {19}Name +CPU Requests +CPU Limits +Memory Requests +Memory Limits +Age\n/m); assert.match(text, /coredns-\S+ +100m \(5%\) +0 \(0%\) +70Mi \(1%\) +170Mi \(4%\) +12d/);
+  assert.match(text, /Allocated resources:\n  \(Total limits may be over 100 percent, i\.e\., overcommitted\.\)\n  Resource           Requests   Limits\n  --------           --------   ------\n  cpu                100m \(5%\)  0 \(0%\)\n  memory             70Mi \(1%\)  170Mi \(4%\)\n  ephemeral-storage  0 \(0%\)     0 \(0%\)\n/); assert.match(text, /\{"limits":\{"memory":"170Mi"\},"requests":\{"cpu":"100m","memory":"70Mi"\}\}$/);
 });
 
 test('a lab may set up each of the computers, and begin on one of them', async () => {
@@ -254,4 +261,47 @@ test('a lab may set up each of the computers, and begin on one of them', async (
   assert.equal(await run.after('ls', run.sh, ''), false);
   await runLines(run.sh, host, ['sudo mv /root/kube-scheduler.yaml /etc/kubernetes/manifests/']);
   assert.equal(await run.after('sudo mv', run.sh, ''), true);
+});
+
+test('containerd does not start with a short name among the plugins it is to leave out', async () => {
+  const config = '/etc/containerd/config.toml', out = await type('nodes', on('node01', `sed -i "s/^disabled_plugins.*/disabled_plugins = ['cri']/" ${config}; systemctl restart containerd; systemctl is-active containerd; journalctl -u containerd --no-pager | tail -5; crictl ps`), on('node01', `sed -i '/^version/d' ${config}; systemctl restart containerd; systemctl is-active containerd; crictl ps`));
+  assert.match(out[0], /^failed$/m); assert.match(out[0], /containerd: invalid disabled plugin URI "cri" expect io\.containerd\.x\.vx/); assert.match(out[0], /Main process exited/); assert.match(out[0], /connection refused/);
+  assert.match(out[1], /^active$/m); assert.match(out[1], /unknown service runtime\.v1\.RuntimeService/);
+});
+
+test('the scheduler and the controllers go on with the certificate they started with, until they start anew', async () => {
+  const plane = 'kubectl get pods -n kube-system -l tier=control-plane --no-headers', log = 'kubectl logs -n kube-system kube-scheduler-cp01';
+  const out = await type('nodes', 'sudo practice-cluster certs-expired', 'sleep 40', 'ssh cp01 "sudo crictl logs $(ssh cp01 sudo crictl ps -q --name sched) 2>&1"', 'ssh cp01 sudo kubeadm certs renew all', 'sleep 60', plane, log, 'kubectl create deploy web --image=nginx:1.29', 'sleep 10', 'kubectl get deploy web --no-headers',
+    'ssh cp01 "sudo crictl rm $(ssh cp01 sudo crictl ps -q --name sched)"', `ssh cp01 'sudo crictl rm -f $(sudo crictl ps -q --name "sched|manager")'`, 'ssh cp01 sudo crictl ps -a --name sched', 'sleep 30', plane, log, 'kubectl get deploy web --no-headers');
+  assert.match(out[2], /x509: certificate has expired or is not yet valid: current time 2027-01-18T\S+ is after/); assert.doesNotMatch(out[2], /acquired lease/);
+  assert.match(line(out[5], 'scheduler'), /0\/1 +Running +1 /); assert.match(line(out[5], 'controller'), /1\/1 +Running +1 /); assert.match(line(out[5], 'apiserver'), /1\/1 +Running +0 /);
+  assert.match(out[6], /error retrieving resource lock kube-system\/kube-scheduler: Unauthorized$/m); assert.match(out[9], /0\/1 +0 +0/);
+  assert.match(out[10], /^FATA.*is running, please stop it first/); assert.equal(out[11].trim().split('\n').length, 2); assert.doesNotMatch(out[12], /kube-scheduler +1 /);
+  assert.match(line(out[14], 'scheduler'), /1\/1 +Running +2 /); assert.match(out[15], /acquired lease/); assert.match(out[16], /1\/1 +1 +1/);
+});
+
+test('one certificate that has run out stops only the scheduler, and one renewed before it starts is the one it reads', async () => {
+  const stop = `ssh cp01 sudo mv ${MANIFEST}/kube-scheduler.yaml /tmp/`, back = `ssh cp01 sudo mv /tmp/kube-scheduler.yaml ${MANIFEST}/`;
+  const out = await type('nodes', 'sudo practice-cluster certs-expired scheduler.conf', 'sleep 40', 'kubectl run a --image=nginx:1.29', 'sleep 20', 'kubectl get pod a --no-headers', stop, 'sleep 10', back, 'ssh cp01 sudo kubeadm certs renew scheduler.conf', 'sleep 40', 'kubectl get pod a --no-headers', 'kubectl get pod -n kube-system kube-scheduler-cp01 --no-headers');
+  assert.match(out[4], /Pending/); assert.match(out[10], /Running/); assert.match(out[11], /1\/1 +Running +0 /);
+});
+
+test('a node that is short of memory puts out first what uses more than it asked for, then what matters least', async () => {
+  const pod = (name, memory, asked, more = '') => `kubectl run ${name} --image=registry.example.com/hog:1.0 --env=MEMORY=${memory} --overrides='{"spec":{"nodeName":"node01"${more},"containers":[{"name":"${name}","image":"registry.example.com/hog:1.0","env":[{"name":"MEMORY","value":"${memory}"}],"resources":{"requests":{"memory":"${asked}"}}}]}}'`;
+  const out = await type('nodes', 'kubectl create priorityclass high --value=1000', pod('within', '100Mi', '200Mi'), pod('over', '120Mi', '100Mi'), pod('far', '300Mi', '100Mi'), pod('dear', '400Mi', '100Mi', ',"priorityClassName":"high"'), 'sleep 5', on('node01', "printf 'evictionHard:\\n  memory.available: 3900Mi\\n' >> /var/lib/kubelet/config.yaml; systemctl restart kubelet"), 'sleep 60', "kubectl get events --field-selector reason=Evicted -o jsonpath='{range .items[*]}{.firstTimestamp} {.involvedObject.name}{\"\\n\"}{end}' | sort", 'kubectl describe pod far');
+  assert.deepEqual(out[8].trim().split('\n').map(one => one.split(' ')[1]), ['far', 'over', 'dear', 'within']);
+  assert.match(out[9], /Container far was using 307200Ki, request is 100Mi, has larger consumption of memory/);
+});
+
+test('a node is changed like any other object', async () => {
+  const out = await type('nodes', `kubectl patch node node01 -p '{"spec":{"unschedulable":true}}'`, 'kubectl get node node01 --no-headers', `kubectl patch node node01 -p '{"spec":{"unschedulable":false,"taints":[{"key":"a","value":"b","effect":"NoSchedule"}]}}'`, 'kubectl describe node node01 | grep Taints', `KUBE_EDITOR='sed -i s/NoSchedule/NoSched/' kubectl edit node node01`, `KUBE_EDITOR='sed -i /^\\ \\ taints/,/value:.b/d' kubectl edit node node01`, 'kubectl get node node01 -o jsonpath={.spec.taints}', 'kubectl get node node02 -o yaml > n.yaml; sed -i s/^\\ \\ labels:/"&\\n    disk: ssd"/ n.yaml; kubectl apply -f n.yaml', 'kubectl get node -l disk=ssd --no-headers', `kubectl patch node node01 -p '{"spec":{"nope":1}}'`, "sed -i 's/name: node02/name: node09/' n.yaml; kubectl create -f n.yaml");
+  assert.equal(out[0], 'node/node01 patched\n'); assert.match(out[1], /SchedulingDisabled/); assert.match(out[3], /a=b:NoSchedule/);
+  assert.match(out[4], /The Node "node01" is invalid: spec\.taints\[0\]\.effect: Unsupported value: "NoSched"/); assert.match(out[5], /node\/node01 edited/); assert.equal(out[6], ''); assert.match(out[7], /node\/node02 configured/); assert.match(out[8], /^node02 +Ready/);
+  assert.match(out[9], /unknown field "spec\.nope"/); assert.match(out[10], /練習用の環境ではできません/);
+});
+
+test('each kubeadm brings its own CoreDNS', async () => {
+  assert.match(await last('ssh cp01 kubeadm config images list'), /coredns\/coredns:v1\.14\.6/);
+  const old = await type('old', 'kubectl -n kube-system get deploy coredns -o wide --no-headers', 'ssh cp01 kubeadm config images list');
+  assert.match(old[0], /coredns:v1\.14\.2/); assert.match(old[1], /coredns:v1\.14\.2/);
 });

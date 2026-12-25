@@ -55,7 +55,9 @@ export const embed = (pem: string) => btoa(pem);
 export function kubeconfig({ server, ca, user, cluster = 'kubernetes', cert, key, files }: { server: string; ca: string; user: string; cluster?: string; cert?: string; key?: string; files?: string }) {
   return `apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: ${embed(ca)}\n    server: ${server}\n  name: ${cluster}\ncontexts:\n- context:\n    cluster: ${cluster}\n    user: ${user}\n  name: ${user}@${cluster}\ncurrent-context: ${user}@${cluster}\nkind: Config\nusers:\n- name: ${user}\n  user:\n${files ? `    client-certificate: ${files}\n    client-key: ${files}\n` : `    client-certificate-data: ${embed(cert!)}\n    client-key-data: ${embed(key!)}\n`}`;
 }
-export function makeConfig(m: Machine, name: string, server: string, at: number) {
+// The scheduler and the controllers ask the API server of their own computer (`ip`), whatever name the others use.
+export function makeConfig(m: Machine, name: string, common: string, ip: string, at: number) {
+  const server = /^(controller-manager|scheduler)\.conf$/.test(name) ? `https://${ip}:6443` : common;
   const { user, subject } = CONFIGS[name], ca = m.text(`${PKI}/ca.crt`), cert = sign(subject, at, { by: readCert(ca)!, usage: 'client', seed: `${name} ${at}` });
   m.put(`/etc/kubernetes/${name}`, kubeconfig({ server, ca, user, cert: pemOf(cert), key: keyPem(cert.key) }), { mode: 0o600 });
 }
@@ -71,5 +73,5 @@ export function makePki(m: Machine, node: string, ip: string, server: string, at
   for (const [name, { file, subject }] of Object.entries(AUTHORITIES)) if (!m.fs.has(`${PKI}/${file}.crt`)) writePair(m, `${PKI}/${file}`, sign(subject, at, { years: 10, seed: `${name} ${at}` }));
   for (const name of Object.keys(CERTS)) makeCert(m, name, node, ip, at, extra);
   m.put(`${PKI}/sa.key`, keyPem(`sa-${at}`), { mode: 0o600 }); m.put(`${PKI}/sa.pub`, publicPem(`sa-${at}`));
-  for (const name of Object.keys(CONFIGS)) makeConfig(m, name, server, at);
+  for (const name of Object.keys(CONFIGS)) makeConfig(m, name, server, ip, at);
 }

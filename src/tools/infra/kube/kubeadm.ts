@@ -15,7 +15,7 @@ import { GATES } from './kubectl.ts';
 import { Refused } from './manifest.ts';
 import { plug } from './network.ts';
 import { containerdConfig, enrol, KUBELET_CONFIG, NODES, nodePart, noRuntime, observe, register, SOCKET, writeManifests } from './nodes.ts';
-import { DNS_IMAGE, etcdOf, klog, MANIFESTS, manifestOf, PARTS, PAUSE_IMAGE, podOfStatic, PRACTICE, versionIn, type Plane } from './static.ts';
+import { dnsOf, etcdOf, klog, MANIFESTS, manifestOf, PARTS, PAUSE_IMAGE, podOfStatic, PRACTICE, versionIn, type Plane } from './static.ts';
 import { SWITCHES } from './switches.ts';
 import { readYaml, writeYaml, YamlError, type Obj, type Value } from './yaml.ts';
 
@@ -162,7 +162,7 @@ function writeToken(k: Cluster, token: string, ttl: number, description?: string
 const tokensOf = (k: Cluster) => (all(k, 'Secret', 'kube-system') as unknown as Token[]).filter(one => one.metadata.name.startsWith('bootstrap-token-')).map(({ data = {} }) => { const of = (key: string) => atob(data[key] ?? ''); return { token: `${of('token-id')}.${of('token-secret')}`, until: of('expiration') ? Date.parse(of('expiration')) : Infinity, description: of('description') }; }).filter(one => one.until > k.at);
 const pin = (ca: Cert) => `sha256:${hashOf(`public ${ca.key}`, 64)}`;
 const joinLine = (k: Cluster, cp: Machine, token: string, broken = false) => `kubeadm join ${serverOf(settingsIn(k)?.endpoint).slice(8)} --token ${token} ${broken ? '\\\n\t' : ''}--discovery-token-ca-cert-hash ${pin(certAt(cp, `${PKI}/ca.crt`)!)} `;
-const ttlOf = (text = '24h0m0s') => { if (/^0s?$/.test(text)) return 0; const hit = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(text); if (!hit || !text) throw new Fatal(`invalid argument "${text}" for "--ttl" flag: time: invalid duration "${text}"`); return (Number(hit[1] ?? 0) * 3600 + Number(hit[2] ?? 0) * 60 + Number(hit[3] ?? 0)) * 1000; };
+const ttlOf = (text = '24h0m0s') => { if (/^0s?$/.test(text)) return 0; const n = '(\\d+\\.?\\d*|\\.\\d+)', hit = new RegExp(`^(?:${n}h)?(?:${n}m)?(?:${n}s)?$`).exec(text); if (!hit || !text) throw new Fatal(`invalid argument "${text}" for "--ttl" flag: time: invalid duration "${text}"`); return (Number(hit[1] ?? 0) * 3600 + Number(hit[2] ?? 0) * 60 + Number(hit[3] ?? 0)) * 1000; };
 const sealed = (key: string) => btoa(`encrypted ${hashOf(`certificate key ${key}`, 40)}`);
 const uploadCerts = (k: Cluster, key: string) => { put(k, 'Secret', 'kubeadm-certs', 'kube-system', Object.fromEntries(['ca.crt', 'ca.key', 'etcd-ca.crt', 'etcd-ca.key', 'front-proxy-ca.crt', 'front-proxy-ca.key', 'sa.key', 'sa.pub'].map(name => [name, sealed(key)])), { type: 'Opaque' }).metadata.creationTimestamp = iso(k.at); };
 // What the token cleaner of the controllers takes away: tokens whose time is up, and the certificates two hours after they were uploaded.
@@ -287,7 +287,7 @@ async function phase(ctx: Ctx, args: string[]) {
       const path = `/etc/kubernetes/${name}.conf`;
       if (m.fs.has(path)) { ctx.out(`[kubeconfig] Using existing kubeconfig file: "${path}"\n`); continue; }
       ctx.out(`[kubeconfig] Writing "${name}.conf" kubeconfig file\n`);
-      if (name === 'kubelet') m.put(path, kubeconfig({ server, ca: m.text(`${PKI}/ca.crt`), user: `system:node:${m.hostname}`, files: '/var/lib/kubelet/pki/kubelet-client-current.pem' }), { mode: 0o600 }); else makeConfig(m, `${name}.conf`, server, now);
+      if (name === 'kubelet') m.put(path, kubeconfig({ server, ca: m.text(`${PKI}/ca.crt`), user: `system:node:${m.hostname}`, files: '/var/lib/kubelet/pki/kubelet-client-current.pem' }), { mode: 0o600 }); else makeConfig(m, `${name}.conf`, server, ip, now);
     }
   } else if (what === 'control-plane') {
     ctx.out(`[control-plane] Using manifest folder "${MANIFESTS}"\n`);
@@ -421,7 +421,7 @@ const TITLES: Record<string, string> = {
 const certOf = (m: Machine, name: string) => name in CONFIGS ? readConfig(m, `/etc/kubernetes/${name}`)?.cert ?? null : certAt(m, `${PKI}/${pathOf(name)}.crt`);
 const dateOf = (at: number) => { const d = new Date(at).toUTCString(); return `${d.slice(8, 11)} ${d.slice(5, 7)}, ${d.slice(12, 16)} ${d.slice(17, 22)} UTC`; };
 const left = (ms: number) => ms < 0 ? '<invalid>' : ms >= 2 * 365 * DAY ? `${Math.floor(ms / (365 * DAY))}y` : ms >= 2 * DAY ? `${Math.floor(ms / DAY)}d` : ms >= 3 * 3_600_000 ? `${Math.floor(ms / 3_600_000)}h` : `${Math.floor(ms / 60_000)}m`;
-const renewOne = (m: Machine, name: string, settings: Settings) => { if (name in CONFIGS) makeConfig(m, name, serverOf(settings.endpoint), m.now()); else makeCert(m, name, m.hostname, NODES[m.hostname], m.now(), extraOf(settings)); };
+const renewOne = (m: Machine, name: string, settings: Settings) => { if (name in CONFIGS) makeConfig(m, name, serverOf(settings.endpoint), NODES[m.hostname], m.now()); else makeCert(m, name, m.hostname, NODES[m.hostname], m.now(), extraOf(settings)); };
 async function certs(ctx: Ctx, [what, ...args]: string[]) {
   const { flags, words: [which] } = parse(`certs ${what}`, args, 'csr-dir', 'use-api'), { m } = ctx, names = Object.keys(TITLES).filter(name => name !== 'super-admin.conf' || m.fs.has('/etc/kubernetes/super-admin.conf'));
   if (what === 'certificate-key') { ctx.out(`${random(m, 64)}\n`); return; }
@@ -448,12 +448,14 @@ async function certs(ctx: Ctx, [what, ...args]: string[]) {
   for (const name of Object.keys(AUTHORITIES)) { const cert = certOf(m, name); ctx.out(cert ? `${name.padEnd(24)}${dateOf(cert.until).padEnd(25)}${left(cert.until - now).padEnd(16)}no      \n` : `!MISSING! ${name}\n`); }
 }
 // For a lab: certificates that were made more than a year ago. Without names, all but those of etcd (with those too, the API server itself does not run).
-SWITCHES['certs-expired'] = { help: '[名前…|all]（ノードのマシンがあるときだけ。kubeadm の証明書を期限切れにする。名前は kubeadm certs check-expiration のもの。名前が無ければ etcd の分のほかすべて）', run: (_k, words, ctx) => {
+SWITCHES['certs-expired'] = { help: '[名前…|all]（ノードのマシンがあるときだけ。kubeadm の証明書を期限切れにする。名前は kubeadm certs check-expiration のもの。名前が無ければ etcd の分のほかすべて）', run: (k, words, ctx) => {
   const m = ctx.m.world.machine('cp01');
   if (!m) throw new Refused('certs-expired: "cluster": "nodes" の環境でだけ使えます');
   const names = words[0] === 'all' ? Object.keys(TITLES) : words.length ? words : Object.keys(TITLES).filter(name => !name.includes('etcd')), { world } = m, { clock } = world, settings = settingsIn(cluster(m)!) ?? { version: PRACTICE.version, sans: [] };
   world.clock = clock - 366 * DAY;
   try { for (const name of names) { if (!(name in TITLES)) throw new Refused(`certs-expired: ${name} という証明書はありません`); renewOne(m, name, settings); } } finally { world.clock = clock; }
+  // The parts that run have had theirs for as long.
+  for (const s of k.statics?.cp01 ?? []) delete s.read;
   if (names.includes('admin.conf')) for (const home of ['/root', '/home/student']) { const had = m.fs.has(`${home}/.kube/config`); if (had) had.data = m.text('/etc/kubernetes/admin.conf'); }
 } };
 
@@ -461,7 +463,7 @@ SWITCHES['certs-expired'] = { help: '[名前…|all]（ノードのマシンが�
 function askNewest(ctx: Ctx) { const { m } = ctx, mine = versionOn(m, 'kubeadm'); if (minor(RELEASES[0]) > minor(mine)) ctx.err(`${klog(m.now(), `version.go:260] remote version is much newer: v${RELEASES[0]}; falling back to: stable-1.${minor(mine)}`, 'I', ctx.sh.pid)}\n`); }
 
 // ---- config ----
-const IMAGES_OF = (version: string, kubeadm: string) => [...['kube-apiserver', 'kube-controller-manager', 'kube-scheduler', 'kube-proxy'].map(name => `${name}:${version}`), `coredns/coredns:${DNS_IMAGE}`, `pause:${PAUSE_IMAGE}`, `etcd:${etcdOf(kubeadm)}`].map(name => `registry.k8s.io/${name}`);
+const IMAGES_OF = (version: string, kubeadm: string) => [...['kube-apiserver', 'kube-controller-manager', 'kube-scheduler', 'kube-proxy'].map(name => `${name}:${version}`), `coredns/coredns:${dnsOf(kubeadm)}`, `pause:${PAUSE_IMAGE}`, `etcd:${etcdOf(kubeadm)}`].map(name => `registry.k8s.io/${name}`);
 const NODE_PART = (name: string, taints: string) => `nodeRegistration:\n  criSocket: unix:///var/run/containerd/containerd.sock\n  imagePullPolicy: IfNotPresent\n  imagePullSerial: true\n  name: ${name}\n  taints: ${taints}\ntimeouts:\n  controlPlaneComponentHealthCheck: 4m0s\n  discovery: 5m0s\n  etcdAPICall: 2m0s\n  kubeletHealthCheck: 4m0s\n  kubernetesAPICall: 1m0s\n  tlsBootstrap: 5m0s\n  upgradeManifests: 5m0s\n`;
 async function config(ctx: Ctx, [what, ...args]: string[]) {
   const { flags, words: [which] } = parse(`config ${what}`, args, 'kubernetes-version image-repository component-configs feature-gates output', ''), { m } = ctx, version = flags['kubernetes-version'] ? `v${flags['kubernetes-version'].replace(/^v/, '')}` : versionOn(m, 'kubeadm');
@@ -506,7 +508,7 @@ async function upgrade(ctx: Ctx, [what, ...args]: string[]) {
     if (newer(target, now) <= 0) { ctx.out("Awesome, you're up-to-date! Enjoy!\n\n"); return; }
     const list = (rows: string[][]) => { const wide = rows[0].map((_, i) => Math.max(...rows.map(row => row[i].length))); return `${rows.map(row => row.map((cell, i) => i === row.length - 1 ? cell : cell.padEnd(wide[i])).join('   ')).join('\n')}\n`; };
     const proxy = find(k, 'DaemonSet', 'kube-proxy', 'kube-system')?.spec.template.spec.containers[0].image.replace(/^.*:v/, '') ?? now.slice(1);
-    ctx.out(`Components that must be upgraded manually after you have upgraded the control plane with 'kubeadm upgrade apply':\n${list([['COMPONENT', 'NODE', 'CURRENT', 'TARGET'], ...all(k, 'Node').map(node => ['kubelet', node.metadata.name, node.status.nodeInfo!.kubeletVersion, target])])}\nUpgrade to the latest ${minor(target) === minor(now) ? `version in the ${now.replace(/\.\d+$/, '')} series` : 'stable version'}:\n\n${list([['COMPONENT', 'NODE', 'CURRENT', 'TARGET'], ...PARTS.slice(1).map(part => [part, 'cp01', at(k, part), target]), ['kube-proxy', '', proxy, target], ['CoreDNS', '', DNS_IMAGE, DNS_IMAGE], ['etcd', 'cp01', tagOfEtcd(k, 'cp01'), etcdOf(mine)]])}\nYou can now apply the upgrade by executing the following command:\n\n\tkubeadm upgrade apply ${target}\n\n${RULE}\n\nThe table below shows the current state of component configs as understood by this version of kubeadm.\nConfigs that have a "yes" mark in the "MANUAL UPGRADE REQUIRED" column require manual config upgrade or\nresetting to kubeadm defaults before a successful upgrade can be performed. The version to manually\nupgrade to is denoted in the "PREFERRED VERSION" column.\n\nAPI GROUP                 CURRENT VERSION   PREFERRED VERSION   MANUAL UPGRADE REQUIRED\nkubeproxy.config.k8s.io   v1alpha1          v1alpha1            no\nkubelet.config.k8s.io     v1beta1           v1beta1             no\n${RULE}\n`);
+    ctx.out(`Components that must be upgraded manually after you have upgraded the control plane with 'kubeadm upgrade apply':\n${list([['COMPONENT', 'NODE', 'CURRENT', 'TARGET'], ...all(k, 'Node').map(node => ['kubelet', node.metadata.name, node.status.nodeInfo!.kubeletVersion, target])])}\nUpgrade to the latest ${minor(target) === minor(now) ? `version in the ${now.replace(/\.\d+$/, '')} series` : 'stable version'}:\n\n${list([['COMPONENT', 'NODE', 'CURRENT', 'TARGET'], ...PARTS.slice(1).map(part => [part, 'cp01', at(k, part), target]), ['kube-proxy', '', proxy, target], ['CoreDNS', '', tagOfDns(k) ?? dnsOf(now), dnsOf(mine)], ['etcd', 'cp01', tagOfEtcd(k, 'cp01'), etcdOf(mine)]])}\nYou can now apply the upgrade by executing the following command:\n\n\tkubeadm upgrade apply ${target}\n\n${RULE}\n\nThe table below shows the current state of component configs as understood by this version of kubeadm.\nConfigs that have a "yes" mark in the "MANUAL UPGRADE REQUIRED" column require manual config upgrade or\nresetting to kubeadm defaults before a successful upgrade can be performed. The version to manually\nupgrade to is denoted in the "PREFERRED VERSION" column.\n\nAPI GROUP                 CURRENT VERSION   PREFERRED VERSION   MANUAL UPGRADE REQUIRED\nkubeproxy.config.k8s.io   v1alpha1          v1alpha1            no\nkubelet.config.k8s.io     v1beta1           v1beta1             no\n${RULE}\n`);
     return;
   }
   ctx.out(`${READING('upgrade')}[upgrade/preflight] Running preflight checks\n[upgrade] Running cluster health checks\n`);
@@ -524,8 +526,9 @@ async function upgrade(ctx: Ctx, [what, ...args]: string[]) {
   await ctx.sh.wait(2);
   await controlPlane(ctx, k, { ...settings, version: want }, flags);
   uploadConfig(k, m, { ...settings, version: want });
-  const proxy = find(k, 'DaemonSet', 'kube-proxy', 'kube-system');
+  const proxy = find(k, 'DaemonSet', 'kube-proxy', 'kube-system'), dns = find(k, 'Deployment', 'coredns', 'kube-system');
   if (proxy) proxy.spec.template.spec.containers[0].image = `registry.k8s.io/kube-proxy:${want}`;
+  if (dns) dns.spec.template.spec.containers[0].image = `registry.k8s.io/coredns/coredns:${dnsOf(mine)}`;
   ctx.out(`[upload-config] Storing the configuration used in ConfigMap "kubeadm-config" in the "kube-system" Namespace\n[kubelet] Creating a ConfigMap "kubelet-config" in namespace kube-system with the configuration for the kubelets in the cluster\n`);
   kubeletFile(ctx);
   ctx.out(`${RBAC.replace(/\[bootstrap-token\] Creating.*\n.*\n/, '')}[addons] Applied essential addon: CoreDNS\n[addons] Applied essential addon: kube-proxy\n\n[upgrade/successful] SUCCESS! Your cluster was upgraded to "${want}". Enjoy!\n\n[upgrade/kubelet] Now that your control plane is upgraded, please proceed with upgrading your kubelets if you haven't already done so.\n`);
@@ -535,6 +538,7 @@ function kubeletFile(ctx: Ctx) {
   m.put(`${dir}/config.yaml`, m.text('/var/lib/kubelet/config.yaml'));
   ctx.out(`[upgrade] Backing up kubelet config file to ${dir}/config.yaml\n[kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/config.yaml"\n[upgrade/kubelet-config] The kubelet configuration for this node was successfully upgraded!\n`);
 }
+const tagOfDns = (k: Cluster) => find(k, 'Deployment', 'coredns', 'kube-system')?.spec.template.spec.containers[0].image.replace(/^.*:/, '');
 // The manifests one after the other, each time until the kubelet has the new one running.
 async function controlPlane(ctx: Ctx, k: Cluster, settings: Settings, flags: Flags) {
   const { m } = ctx, plane = planeOf(m, settings), stamp = iso(m.now()).replace(/[T:]/g, '-').replace('Z', ''), kept = `/etc/kubernetes/tmp/kubeadm-backup-manifests-${stamp}`, renew = flags['certificate-renewal'] !== 'false', RENEWED: Partial<Record<Part, string[]>> = { etcd: ['etcd-server', 'etcd-peer', 'etcd-healthcheck-client'], 'kube-apiserver': ['apiserver', 'apiserver-kubelet-client', 'front-proxy-client', 'apiserver-etcd-client'], 'kube-controller-manager': ['controller-manager.conf'], 'kube-scheduler': ['scheduler.conf'] };

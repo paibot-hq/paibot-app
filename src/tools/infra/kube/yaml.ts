@@ -35,11 +35,12 @@ class Reader {
   private fault(message: string, line: Line) { return new YamlError(`yaml: line ${this.first + line.n + 1}: ${message}`); }
   read(): Value | undefined {
     if (!this.lines.length) return undefined;
-    const value = this.block(this.lines[0].indent), rest = this.lines[this.at];
+    const value = this.block(this.lines[0].indent, -1), rest = this.lines[this.at];
     if (rest) throw this.fault(KEY.test(rest.text) ? 'did not find expected key' : 'could not find expected \':\'', rest);
     return value;
   }
-  private block(indent: number): Value {
+  // `parent`: how far in stands what it belongs to.
+  private block(indent: number, parent: number): Value {
     const line = this.lines[this.at];
     if (/^-(\s|$)/.test(line.text)) return this.sequence(indent);
     if (KEY.test(line.text)) return this.mapping(indent);
@@ -47,14 +48,19 @@ class Reader {
     // JSON over several lines.
     let whole = line.text;
     while (/^[[{]/.test(whole) && this.lines[this.at] && open(whole)) whole += ` ${this.lines[this.at++].text}`;
+    // Words go on over the lines that are further in; a key among them cannot stand there (the line before it has lost its colon).
+    if (!/^[[{"'|>]/.test(whole)) for (let next = this.lines[this.at]; next && next.indent > parent; next = this.lines[this.at]) {
+      if (/:(\s|$)/.test(next.text)) throw this.fault('mapping values are not allowed in this context', next);
+      whole += ` ${next.text}`; this.at++;
+    }
     return this.inline(whole, line);
   }
   private sequence(indent: number): Value[] {
     const items: Value[] = [];
     for (let line = this.lines[this.at]; line?.indent === indent && /^-(\s|$)/.test(line.text); line = this.lines[this.at]) {
       const rest = line.text.slice(1), inner = indent + 1 + rest.length - rest.trimStart().length;
-      if (!rest.trim()) { this.at++; const next = this.lines[this.at]; items.push(next && next.indent > indent ? this.block(next.indent) : null); continue; }
-      if (KEY.test(rest.trim()) || /^-(\s|$)/.test(rest.trim())) { this.lines[this.at] = { ...line, indent: inner, text: rest.trim() }; items.push(this.block(inner)); continue; }
+      if (!rest.trim()) { this.at++; const next = this.lines[this.at]; items.push(next && next.indent > indent ? this.block(next.indent, indent) : null); continue; }
+      if (KEY.test(rest.trim()) || /^-(\s|$)/.test(rest.trim())) { this.lines[this.at] = { ...line, indent: inner, text: rest.trim() }; items.push(this.block(inner, indent)); continue; }
       this.at++;
       items.push(this.scalar(rest.trim(), line, indent));
     }
@@ -72,7 +78,7 @@ class Reader {
       this.at++;
       const next = this.lines[this.at];
       if (rest) map[key] = this.scalar(rest, line, indent);
-      else map[key] = next && (next.indent > indent || (next.indent === indent && /^-(\s|$)/.test(next.text))) ? this.block(next.indent) : null;
+      else map[key] = next && (next.indent > indent || (next.indent === indent && /^-(\s|$)/.test(next.text))) ? this.block(next.indent, indent) : null;
       const after = this.lines[this.at];
       if (after && after.indent > indent) throw this.fault(rest && KEY.test(after.text) ? 'mapping values are not allowed in this context' : 'did not find expected key', after);
     }

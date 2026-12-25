@@ -18,6 +18,10 @@ test('YAML: maps, lists, blocks, flow, several documents, and what is written re
   assert.deepEqual(readYaml(writeYaml(value)), [value]);
   assert.equal(readYaml('---\na: 1\n---\n# nothing\n---\nb: 2\n').length, 2);
   for (const [bad, line] of [['a:\n  b: 1\n c: 2\n', 3], ['a: 1\n  b: 2\n', 2], ['a: [1, 2\n', 1], ['\ta: 1\n', 1], ['a: b: c\n', 1]]) assert.throws(() => readYaml(bad), new RegExp(`yaml: line ${line}: `), bad);
+  // A key that has lost its colon runs on into the next line; one within a map does not.
+  for (const bad of ['a\nb: 1\n', 's:\n  a\n  - b:\n', 's:\n  a\n    b: 1\n']) assert.throws(() => readYaml(bad), /yaml: line \d: mapping values are not allowed in this context/, bad);
+  assert.throws(() => readYaml('a: 1\nb\n- c\nd: 2\n'), /yaml: line 2: could not find expected ':'/);
+  assert.deepEqual(readYaml('a:\n  one\n  two\n'), [{ a: 'one two' }]);
 });
 
 test('a cluster belongs only to the world that asked for it', async () => {
@@ -217,4 +221,22 @@ test('a pod that runs gets another share without a new start; leases and API ser
   assert.match(out[0], /^Warning: spec\.containers\[0\]\.resources\.requests\[memory\]: fractional byte value "400m" is invalid, must be an integer\npod\/p created/);
   assert.match(out[2], /patched/); assert.equal(out[3], '250m 0'); assert.match(out[4], /only cpu and memory resources are mutable/); assert.match(out[5], /練習用の環境では使えません/);
   assert.match(out[6], /^v1beta1\.metrics\.k8s\.io +kube-system\/metrics-server +True +12d\nv1\.apps +Local +True/); assert.match(out[7], /^kube-scheduler +cp01_/m); assert.match(out[8], /練習用の環境では使えません/);
+});
+
+test('replace puts the file in the place of the object, notes and labels too; what apply keeps is written on two lines', async () => {
+  const file = `cat > a.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\n  labels: {a: b}\nspec:\n  replicas: 2\n  selector:\n    matchLabels: {app: web}\n  template:\n    metadata:\n      labels: {app: web}\n    spec:\n      containers:\n      - name: web\n        image: nginx:1.29\nY`, notes = "kubectl get deploy web -o jsonpath='{.metadata.annotations}'";
+  const out = await type(file, 'kubectl apply -f a.yaml', 'kubectl get deploy web -o yaml | sed -n "/last-applied/,+1p"', 'kubectl apply -f a.yaml', 'kubectl annotate deploy web x=y', `kubectl patch deploy web -p '{"metadata":{"annotations":{"x":null}}}'`, notes, "KUBE_EDITOR='sed -i s/replicas:.*/replicas:\\ 3/' kubectl edit deploy web", 'kubectl apply view-last-applied deploy/web', "sed -i '/labels: {a: b}/d' a.yaml; kubectl replace -f a.yaml", notes, "kubectl get deploy web -o jsonpath='{.metadata.labels}{.spec.replicas}'", 'kubectl apply view-last-applied deploy/web', 'kubectl apply -f a.yaml', 'kubectl replace --save-config -f a.yaml', notes);
+  assert.match(out[2], /last-applied-configuration: \|\n {6}\{"apiVersion":"apps\/v1","kind":"Deployment","metadata":\{"annotations":\{\},"labels":/); assert.match(out[3], /unchanged/); assert.doesNotMatch(out[6], /"x"/); assert.match(out[6], /last-applied/);
+  assert.match(out[8], /replicas: 2/); assert.equal(out[10], '{"deployment.kubernetes.io/revision":"1"}'); assert.equal(out[11], '2'); assert.match(out[12], /no last-applied-configuration annotation found/); assert.match(out[13], /missing the kubectl[^]*configured/); assert.match(out[15], /last-applied/);
+});
+
+test('the events of the scheduler have an eventTime and no lastTimestamp', async () => {
+  const out = await type('kubectl run a --image=nginx:1.29', 'sleep 5', 'kubectl get events --sort-by=.lastTimestamp --no-headers', `kubectl get events -o jsonpath='{range .items[?(@.reason=="Scheduled")]}{.lastTimestamp}|{.eventTime}{end}'`);
+  assert.match(out[2], /^\S+ +Normal +Scheduled/); assert.match(out[3], /^\|2027-01-18T\d\d:\d\d:\d\d\.\d{6}Z$/);
+});
+
+test('times with a part of an hour or a minute', async () => {
+  const out = await type("kubectl create token default --duration=0.5h | cut -d. -f2", 'kubectl create token default --duration=1h30', 'kubectl run a --image=nginx:1.29', 'kubectl wait pod/a --for=condition=Ready --timeout=0.25m', 'kubectl wait pod/a --for=condition=Ready --timeout=abc');
+  const { iat, exp } = JSON.parse(atob(out[0].trim().replace(/-/g, '+').replace(/_/g, '/'))); assert.equal(exp - iat, 1800);
+  assert.match(out[1], /invalid duration "1h30"/); assert.match(out[3], /condition met/); assert.match(out[4], /invalid argument "abc" for "--timeout" flag/);
 });

@@ -15,19 +15,22 @@ import { EFFECTS } from '../shell/commands/packages-effects.ts';
 import { certAt, DAY, kubeconfig, makePki, pemOf, keyPem, PKI, readCert, readConfig, sign } from './certs.ts';
 import { addNode, advance, all, apiDown, find, iso, step, taggedOf, tell, WORLDS, type Box, type Cluster, type Container, type Health, type Thing } from './cluster.ts';
 import { offer, stock, versionOn } from './apt.ts';
+import { SETTLE } from './health.ts';
 import { GATES, LINES } from './kubectl.ts';
-import { judge, klog, MANIFESTS, manifestOf, partOf, PARTS, PAUSE_IMAGE, podOfStatic, PRACTICE, readStatic, staticOf, told, type Plane, type Static } from './static.ts';
+import { judge, klog, MANIFESTS, manifestOf, partOf, PARTS, PAUSE_IMAGE, podOfStatic, PRACTICE, readStatic, settingsOf, staticOf, told, type Plane, type Static } from './static.ts';
 import { readYaml, YamlError, type Obj, type Value } from './yaml.ts';
 
 export const NODES: Record<string, string> = { cp01: '192.168.1.30', node01: '192.168.1.31', node02: '192.168.1.32' };
 const WAS = '192.168.1.10';
 export const CP = NODES.cp01, API = `https://${CP}:6443`, SOCKET = '/run/containerd/containerd.sock';
 // What the kubelet that runs has read of its settings; the processes of the containers, by the container's id; how much of each log is written.
+// `settle`: how long it still speaks of a pressure that is over, in milliseconds.
 // `odd`: fields of its settings that it did not know, passed over. `dns`: the name servers it gives to pods. `shut`: it was told no authority for its clients, and lets none in.
-interface Live { version: string; statics: string; server: string; host: string; port: string; eviction: Record<string, string>; odd?: string; dns: string[]; shut?: true }
+interface Live { version: string; statics: string; server: string; host: string; port: string; eviction: Record<string, string>; settle: number; odd?: string; dns: string[]; shut?: true }
 // `mute`: containerd was started with its CRI plugin switched off.
 // `cni`: whose settings lie in /etc/cni/net.d.
-interface NodePart { live?: Live; cni?: string; mute?: true; pids: Record<string, number>; shims: Record<string, number>; logs: Record<string, number>; told: number; checked: number; pressure: NonNullable<Health['pressure']>; trouble?: string }
+// `removed`: the containers that `crictl rm` took away.
+interface NodePart { removed?: Record<string, true>; live?: Live; cni?: string; mute?: true; pids: Record<string, number>; shims: Record<string, number>; logs: Record<string, number>; told: number; checked: number; pressure: NonNullable<Health['pressure']>; trouble?: string }
 export const nodePart = (m: Machine): NodePart => m.part('kube-node', () => ({ pids: {}, shims: {}, logs: {}, told: 0, checked: 0, pressure: [] }));
 export const isMap = (value: unknown): value is Obj => !!value && typeof value === 'object' && !Array.isArray(value);
 const at = (value: Value | undefined, ...path: string[]): Value | undefined => path.reduce<Value | undefined>((v, key) => isMap(v) ? v[key] : undefined, value);
@@ -186,11 +189,23 @@ v=\${1:-1.37}
 } > /dev/null 2>&1
 `;
 function socket(m: Machine) { if (m.fs.has(SOCKET)) return; const dir = m.fs.mkdirp('/run/containerd'), node = m.fs.create('s', 0o660, ROOT); m.fs.link(dir, 'containerd.sock', node); }
-UNIT_CHECKS['containerd.service'] = (m, _unit, action) => { if (action !== 'start' || !m.parts.has('kube-node')) return null; socket(m); systemd(m).programs['containerd.service'] = TOOLS.containerd; const part = nodePart(m); if (/^\s*disabled_plugins\s*=\s*\[[^\]]*["'](io\.containerd\.grpc\.v1\.)?cri["']/m.test(m.text('/etc/containerd/config.toml'))) part.mute = true; else delete part.mute; return null; };
+UNIT_CHECKS['containerd.service'] = (m, _unit, action) => {
+  if (action !== 'start' || !m.parts.has('kube-node')) return null;
+  systemd(m).programs['containerd.service'] = TOOLS.containerd;
+  const part = nodePart(m), text = m.text('/etc/containerd/config.toml'), off = [...(/^\s*disabled_plugins\s*=\s*\[([^\]]*)\]/m.exec(text)?.[1] ?? '').matchAll(/"([^"]*)"|'([^']*)'/g)].map(hit => hit[1] ?? hit[2]);
+  // Short names are only for settings of the first form, without a version.
+  const short = /^\s*version\s*=\s*[23]\b/m.test(text) ? off.find(name => !/^io\.containerd\.[^.]+\.[^.]+/.test(name)) : undefined;
+  if (short !== undefined) return [`containerd: invalid disabled plugin URI "${short}" expect io.containerd.x.vx`];
+  socket(m);
+  if (off.some(name => /^(io\.containerd\.grpc\.v1\.)?cri$/.test(name))) part.mute = true; else delete part.mute;
+  return null;
+};
 // Why nothing on this computer can speak with a container runtime there, or null.
 export const noRuntime = (m: Machine, at = SOCKET) => at.replace(/^\/var\/run\//, '/run/') !== SOCKET || !m.fs.has(SOCKET) ? `rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial unix ${at}: connect: no such file or directory"` : findUnit(m, 'containerd')?.active !== 'active' ? `rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial unix ${at}: connect: connection refused"` : nodePart(m).mute ? 'rpc error: code = Unimplemented desc = unknown service runtime.v1.RuntimeService' : null;
 
 // The kubelet
+// '5m0s' in milliseconds.
+const spanOf = (text: string) => [...text.matchAll(/(\d+\.?\d*|\.\d+)(ms|h|m|s)/g)].reduce((sum, [, n, unit]) => sum + Number(n) * ({ h: 3_600_000, m: 60_000, s: 1000, ms: 1 }[unit] ?? 0), 0);
 const FLAGS = new Set('address anonymous-auth authentication-token-webhook authorization-mode bootstrap-kubeconfig cert-dir cgroup-driver cgroup-root client-ca-file cloud-provider cluster-dns cluster-domain config config-dir container-log-max-files container-log-max-size container-runtime-endpoint cpu-manager-policy enable-server eviction-hard eviction-soft eviction-soft-grace-period eviction-minimum-reclaim eviction-max-pod-grace-period fail-swap-on feature-gates healthz-bind-address healthz-port hostname-override image-credential-provider-bin-dir image-credential-provider-config image-gc-high-threshold image-gc-low-threshold kube-api-burst kube-api-qps kube-reserved kubeconfig max-pods node-ip node-labels node-status-update-frequency pod-cidr pod-manifest-path pods-per-core port protect-kernel-defaults provider-id read-only-port register-node register-with-taints resolv-conf root-dir rotate-certificates runtime-request-timeout seccomp-default serialize-image-pulls sync-frequency system-reserved tls-cert-file tls-private-key-file topology-manager-policy v vmodule volume-plugin-dir'.split(' '));
 const FIELDS = new Set('apiVersion kind address allowedUnsafeSysctls authentication authorization cgroupDriver cgroupRoot cgroupsPerQOS clusterDNS clusterDomain configMapAndSecretChangeDetectionStrategy containerLogMaxFiles containerLogMaxSize containerLogMaxWorkers containerLogMonitorInterval containerRuntimeEndpoint contentType cpuCFSQuota cpuCFSQuotaPeriod cpuManagerPolicy cpuManagerPolicyOptions cpuManagerReconcilePeriod crashLoopBackOff enableContentionProfiling enableControllerAttachDetach enableDebugFlagsHandler enableDebuggingHandlers enableProfilingHandler enableServer enableSystemLogHandler enableSystemLogQuery enforceNodeAllocatable eventBurst eventRecordQPS evictionHard evictionMaxPodGracePeriod evictionMinimumReclaim evictionPressureTransitionPeriod evictionSoft evictionSoftGracePeriod failCgroupV1 failSwapOn featureGates fileCheckFrequency hairpinMode healthzBindAddress healthzPort httpCheckFrequency imageGCHighThresholdPercent imageGCLowThresholdPercent imageMaximumGCAge imageMinimumGCAge imageServiceEndpoint kernelMemcgNotification kubeAPIBurst kubeAPIQPS kubeReserved kubeReservedCgroup kubeletCgroups localStorageCapacityIsolation logging makeIPTablesUtilChains maxOpenFiles maxParallelImagePulls maxPods memoryManagerPolicy memorySwap memoryThrottlingFactor mergeDefaultEvictionSettings nodeLeaseDurationSeconds nodeStatusMaxImages nodeStatusReportFrequency nodeStatusUpdateFrequency oomScoreAdj podCIDR podLogsDir podPidsLimit podsPerCore port protectKernelDefaults providerID qosReserved readOnlyPort registerNode registerWithTaints registryBurst registryPullQPS reservedMemory reservedSystemCPUs resolvConf rotateCertificates runOnce runtimeRequestTimeout seccompDefault serializeImagePulls serverTLSBootstrap showHiddenMetricsForVersion shutdownGracePeriod shutdownGracePeriodByPodPriority shutdownGracePeriodCriticalPods staticPodPath staticPodURL staticPodURLHeader streamingConnectionIdleTimeout syncFrequency systemCgroups systemReserved systemReservedCgroup tlsCertFile tlsCipherSuites tlsMinVersion tlsPrivateKeyFile topologyManagerPolicy topologyManagerPolicyOptions topologyManagerScope tracing userNamespaces volumePluginDir volumeStatsAggPeriod'.split(' '));
 for (const name of ['memoryReservationPolicy', 'imagePullCredentialsVerificationPolicy', 'preloadedImagesVerificationAllowlist', 'defaultPodSysctls']) FIELDS.add(name);
@@ -288,7 +303,7 @@ function checkKubelet(m: Machine, unit: Unit): string[] | null {
   const threshold = isMap(eviction) ? Object.entries(eviction).map(([key, value]) => !SIGNALS.includes(key) ? `unsupported eviction signal ${key}` : /^\d+(\.\d+)?(%|[numkKMGTPE]i?)?$/.test(String(value)) ? '' : "quantities must match the regular expression '^([+-]?[0-9.]+)([eEinumkKMGTP]*[-+]?[0-9]*)$'").find(Boolean) : '';
   if (threshold) return fatal(m, `failed to run Kubelet: ${threshold}`);
   unit.ports = [{ proto: 'tcp', port: Number(at(doc, 'port') ?? 10250) || 10250 }, ...(health ? [{ proto: 'tcp' as const, port: health, addr: String(at(doc, 'healthzBindAddress') || '127.0.0.1') }] : []), ...(Number(at(doc, 'readOnlyPort') ?? 0) ? [{ proto: 'tcp' as const, port: Number(at(doc, 'readOnlyPort')) }] : [])];
-  nodePart(m).live = { version: versionOn(m, 'kubelet'), statics: String(at(doc, 'staticPodPath') ?? ''), server: config.server, host: url?.[1] ?? '', port: url?.[2] ?? '443', eviction: isMap(eviction) ? Object.fromEntries(Object.entries(eviction).map(([key, value]) => [key, String(value)])) : {}, ...(unknown && { odd: unknown }), dns: Array.isArray(names) ? names.map(String).filter(ip => /^\d+(\.\d+){3}$/.test(ip)) : [], ...(!ca && at(doc, 'authentication', 'anonymous', 'enabled') !== true && { shut: true as const }) };
+  nodePart(m).live = { version: versionOn(m, 'kubelet'), statics: String(at(doc, 'staticPodPath') ?? ''), server: config.server, host: url?.[1] ?? '', port: url?.[2] ?? '443', eviction: isMap(eviction) ? Object.fromEntries(Object.entries(eviction).map(([key, value]) => [key, String(value)])) : {}, settle: spanOf(String(at(doc, 'evictionPressureTransitionPeriod') ?? '')) || SETTLE, ...(unknown && { odd: unknown }), dns: Array.isArray(names) ? names.map(String).filter(ip => /^\d+(\.\d+){3}$/.test(ip)) : [], ...(!ca && at(doc, 'authentication', 'anonymous', 'enabled') !== true && { shut: true as const }) };
   return null;
 }
 UNIT_CHECKS['kubelet.service'] = (m, unit, action) => action === 'start' && m.parts.has('kube-node') ? checkKubelet(m, unit) : null;
@@ -297,9 +312,11 @@ UNIT_STARTED['kubelet.service'] = m => {
   greet(m, m.now(), m.hostname);
   if (!k) return;
   advance(k, pc!.now());
-  const { live } = nodePart(m), node = find(k, 'Node', m.hostname) ?? (k.statics && live && !apiDown(k) && !trouble(m, live) ? register(m, k) : undefined);
+  const { live } = nodePart(m), sick = k.health[m.hostname], node = find(k, 'Node', m.hostname) ?? (k.statics && live && !apiDown(k) && !trouble(m, live) ? register(m, k) : undefined);
+  // What it was short of before is not known to it; it looks anew.
+  if (sick) { delete sick.pressure; delete sick.eased; }
   if (node && !apiDown(k)) { tell(k, node, 'Starting', 'Starting kubelet.', 'kubelet'); for (const [reason] of [['NodeHasSufficientMemory'], ['NodeHasNoDiskPressure'], ['NodeHasSufficientPID']]) tell(k, node, reason, `Node ${m.hostname} status is now: ${reason}`, 'kubelet'); tell(k, node, 'NodeAllocatableEnforced', 'Updated Node Allocatable limit across pods', 'kubelet'); }
-  observe(m.world, k);
+  observe(m.world, k, false, true);
 };
 // A kubelet that the API server lets in makes its node known: not ready until it has said more of itself.
 export function register(m: Machine, k: Cluster, control = false): Thing {
@@ -379,7 +396,7 @@ function processes(m: Machine, k: Cluster): boolean {
     const main = m.spawn({ args, ppid: shim.pid, stat: 'Ssl', rss: RSS[image] ?? 7_200, vsz: 1_290_000, start, ...(image === 'nginx' && { comm: 'nginx' }) });
     // Those that work for a web server.
     for (let n = args.startsWith('nginx: master') ? 2 : args === COMMANDS.httpd ? 3 : 0; n > 0; n--) m.spawn({ args: image === 'nginx' ? 'nginx: worker process' : args, ppid: main.pid, comm: image, uid: image === 'nginx' ? 101 : 33, stat: 'S', rss: 4_100, vsz: 1_290_000, start });
-    part.pids[id] = main.pid; part.shims[id] = shim.pid;
+    part.pids[id] = main.pid; part.shims[id] = shim.pid; delete part.removed?.[id];
     if (/registry\.k8s\.io\//.test(c.image)) for (const { port, addr } of image === 'kube-apiserver' ? [{ port: staticOf(k, pod)?.port ?? 6443, addr: undefined }] : PORTS[image] ?? []) list.push({ proto: 'tcp', port, addr: addr ?? '*', pid: main.pid, comm: main.comm, inbox: '', done: false });
   }
   for (const [id, pid] of Object.entries(part.pids)) if (!alive.has(id)) {
@@ -467,12 +484,17 @@ function readManifests(m: Machine, k: Cluster, dir: string, first: boolean): boo
 }
 // Judges the control plane's settings again by what lies on the disk now.
 function assess(m: Machine, k: Cluster): boolean {
-  const list = k.statics![m.hostname] ?? [], state = () => JSON.stringify(list.map(s => [s.fate, s.hold, s.port, s.store])), before = state();
+  const list = k.statics![m.hostname] ?? [], state = () => JSON.stringify(list.map(s => [s.fate, s.hold, s.port, s.store, s.barred])), before = state();
   for (const s of list) {
-    const spec = podOfStatic(k, s, m.hostname)?.spec;
+    const pod = podOfStatic(k, s, m.hostname), spec = pod?.spec, box = pod?.run?.containers[0];
+    if (s.next && s.due !== undefined) { const part = partOf(s.next.spec); if (part) s.verdict = judge(m, part, s.next.spec); }
     if (!s.part || !spec) continue;
-    const verdict = judge(m, s.part, spec);
-    delete s.fate; delete s.hold; delete s.port; Object.assign(s, told({ ...verdict, store: undefined }));
+    // What it read as it started it keeps: a certificate that was renewed since is nothing to it.
+    if (box?.state !== 'running') delete s.read; else if (s.read?.since !== box.since) s.read = { since: box.since, config: settingsOf(m, s.part, spec) };
+    const verdict = judge(m, s.part, spec, s.read?.config);
+    delete s.fate; delete s.hold; delete s.port; delete s.barred; delete s.later;
+    const later = s.read && judge(m, s.part, spec).barred;
+    if (later) s.later = later; Object.assign(s, told({ ...verdict, store: undefined }));
     // Only as it starts does etcd look at what is in its directory; where there is nothing it makes a new, empty store.
     if (verdict.data !== undefined && s.ran !== podOfStatic(k, s, m.hostname)?.run?.containers[0]?.since) {
       const file = `${verdict.data}/member/snap/db`, id = verdict.store ?? `new${++k.made}`;
@@ -505,11 +527,17 @@ export function observe(world: World, k: Cluster, first = false, sure = first) {
     const node = find(k, 'Node', name);
     if (node && runs && part.live && !why && !apiDown(k)) node.status.nodeInfo!.kubeletVersion = part.live.version;
     if (!runs || why) health.silent ??= Math.min(k.at, !runs && unit?.since ? Math.max(unit.since, k.at - 600_000) : k.at); else if (!apiDown(k) || health.silent === undefined || up) delete health.silent;
+    if (runs && why) health.cut = true; else delete health.cut;
     const reasons = { ...health.why };
     if (runtime) delete reasons.runtime; else reasons.runtime = 'container runtime is down';
     if (Object.keys(reasons).length) health.why = reasons; else delete health.why;
     if (runs && part.live && (k.at - part.checked >= 1000 || sure)) { part.checked = k.at; part.pressure = pressures(m, part.live); }
-    if (part.pressure.length) health.pressure = [...part.pressure]; else { delete health.pressure; delete health.evicted; }
+    // What is over it goes on saying for some minutes, so as not to waver (./health.ts counts them); a kubelet that has just started knows nothing of it.
+    const now = part.pressure, eased = { ...health.eased }, shown = [...new Set([...now, ...health.pressure ?? []])];
+    for (const type of shown) if (now.includes(type)) delete eased[type]; else eased[type] ??= k.at;
+    if (shown.length) { health.pressure = shown; health.settle = part.live?.settle; } else { delete health.pressure; delete health.settle; }
+    if (Object.keys(eased).length) health.eased = eased; else delete health.eased;
+    if (!now.length) delete health.evicted;
     if (JSON.stringify(health) !== JSON.stringify(had)) { k.health[name] = health; if (!Object.keys(health).length) delete k.health[name]; moved = true; }
     if (processes(m, k)) moved = true;
     writeLogs(m, k); plugged(m, k);

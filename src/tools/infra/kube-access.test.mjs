@@ -205,3 +205,8 @@ test('a value that has not been given yet leaves its column of a custom kind emp
   const crd = file('w.yaml', 'apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata: {name: tasks.data.example.com}\nspec:\n  group: data.example.com\n  scope: Namespaced\n  names: {kind: Task, plural: tasks}\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    additionalPrinterColumns: [{name: Ready, type: integer, jsonPath: .status.ready}, {name: N, type: integer, jsonPath: .spec.n}]\n    schema: {openAPIV3Schema: {type: object, properties: {spec: {type: object, properties: {n: {type: integer}}}, status: {type: object, properties: {ready: {type: integer}}}}}}');
   assert.match(await last(crd, 'kubectl apply -f w.yaml', file('t.yaml', 'apiVersion: data.example.com/v1\nkind: Task\nmetadata: {name: t}\nspec: {n: 3}'), 'kubectl apply -f t.yaml', 'kubectl get tasks'), /^NAME +READY +N\nt +3$/);
 });
+
+test('who may view may see the figures of metrics-server too, as long as there is one', async () => {
+  const out = await type('kubectl get clusterrole system:aggregated-metrics-reader -o jsonpath={.rules[0].resources}', 'kubectl create rolebinding v --clusterrole=view --user=x', 'kubectl run a --image=nginx:1.29', 'sleep 30', 'kubectl top pods --as=x', 'sudo practice-cluster metrics-server off', 'sleep 2', 'kubectl describe clusterrole edit | grep -c metrics.k8s.io');
+  assert.equal(out[0], '["pods","nodes"]'); assert.match(out[4], /^a +\d+m/m); assert.equal(out[7], '0\n');
+});

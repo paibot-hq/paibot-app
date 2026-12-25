@@ -211,3 +211,9 @@ test('a ConfigMap that may not change stays in the pods that have it, though ano
   const out = await type(map('one'), of('a'), 'sleep 5', 'kubectl delete cm c', map('two'), 'sleep 150', 'kubectl exec a -- cat /c/a', of('b'), 'sleep 5', 'kubectl exec b -- cat /c/a', 'kubectl exec a -- printenv HOSTNAME nope PATH');
   assert.equal(out[6].trim(), 'one'); assert.equal(out[9].trim(), 'two'); assert.match(out[10], /^a\n\/usr.*\ncommand terminated with exit code 1/);
 });
+
+test('what makes a class what it is cannot be changed', async () => {
+  const out = await type(CSI, `kubectl patch sc standard -p '{"provisioner":"x.example.com"}'`, `kubectl patch sc standard -p '{"parameters":{"a":"b"},"reclaimPolicy":"Retain"}'`, `kubectl patch sc standard -p '{"allowVolumeExpansion":false}'`);
+  assert.equal(out[1], 'The StorageClass "standard" is invalid: provisioner: Invalid value: "x.example.com": field is immutable\n');
+  assert.match(out[2], /\* parameters: Invalid value: \{"a":"b"\}: field is immutable\n\* reclaimPolicy: Invalid value: "Retain": field is immutable/); assert.match(out[3], /patched/);
+});

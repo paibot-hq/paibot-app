@@ -1,7 +1,8 @@
 // What kubectl prints: the tables of `get`, the reports of `describe`, and the fields picked out with -o jsonpath.
-import { all, apiVersion, asks, CPU, find, isReady, iso, KINDS, matches, MEMORY, revision, TAINT, type Cluster, type Kind, type Thing, qosOf, type Box, type Container, type Probe, type Spec, type Taint } from './cluster.ts';
+import { all, apiVersion, CPU, find, isReady, iso, KINDS, matches, MEMORY, revision, sumOf, TAINT, type Cluster, type Kind, type Thing, qosOf, type Box, type Container, type Probe, type Spec, type Taint } from './cluster.ts';
 import { Refused } from './manifest.ts';
 import { isMap } from './merge.ts';
+import { canonical } from './quantity.ts';
 import { allSlices } from './traffic.ts';
 import type { Obj, Value } from './yaml.ts';
 
@@ -60,7 +61,8 @@ export function getTable(k: Cluster, kind: Kind, things: Thing[], { wide = false
   return table(header ? [shown.map(([title]) => title), ...rows] : rows);
 }
 // An event as an object of its own, for -o yaml and for sorting.
-export const eventThing = (e: Cluster['events'][number], i: number): Thing => { const [kind, name] = e.object.split('/'); return { apiVersion: 'v1', kind: 'Event', metadata: { name: `${name}.${(e.first + i * 7919).toString(16)}`, namespace: e.namespace, uid: '', creationTimestamp: iso(e.first) }, count: e.count, firstTimestamp: iso(e.first), involvedObject: { kind: KINDS.find(one => one.kind.toLowerCase() === kind)?.kind ?? kind, name, namespace: e.namespace }, lastTimestamp: iso(e.at), message: e.message, reason: e.reason, source: { component: e.from }, type: e.type } as unknown as Thing; };
+// The scheduler writes the new kind of event, which has an eventTime and leaves the older times empty.
+export const eventThing = (e: Cluster['events'][number], i: number): Thing => { const [kind, name] = e.object.split('/'), late = e.from === 'default-scheduler'; return { apiVersion: 'v1', kind: 'Event', metadata: { name: `${name}.${(e.first + i * 7919).toString(16)}`, namespace: e.namespace, uid: '', creationTimestamp: iso(e.first) }, ...(late ? { action: e.reason === 'Preempted' ? 'Preempting' : e.reason === 'Scheduled' ? 'Binding' : 'Scheduling', eventTime: iso(e.first).replace('Z', '.000000Z'), ...(e.count > 1 && { series: { count: e.count, lastObservedTime: iso(e.at).replace('Z', '.000000Z') } }) } : { count: e.count, eventTime: null }), firstTimestamp: late ? null : iso(e.first), involvedObject: { kind: KINDS.find(one => one.kind.toLowerCase() === kind)?.kind ?? kind, name, namespace: e.namespace }, lastTimestamp: late ? null : iso(e.at), message: e.message, reason: e.reason, reportingComponent: e.from, source: late ? {} : { component: e.from }, type: e.type } as unknown as Thing; };
 export function eventTable(k: Cluster, namespace: string | undefined, about?: string, picks: (e: Cluster['events'][number]) => boolean = () => true, { order, header = true }: { order?: string; header?: boolean } = {}) {
   const events = k.events.filter(e => (!namespace || e.namespace === namespace) && (!about || e.object === about) && picks(e)).sort((a, b) => a.at - b.at), key = (e: Cluster['events'][number]) => jsonPath(`{.${order!.replace(/^\{?\.?|\}$/g, '')}}`, JSON.parse(JSON.stringify(eventThing(e, 0))) as Obj);
   if (order) { const by = new Map(events.map(e => [e, key(e)])); events.sort((a, b) => by.get(a)! < by.get(b)! ? -1 : by.get(a)! > by.get(b)! ? 1 : 0); }
@@ -70,6 +72,8 @@ export function eventTable(k: Cluster, namespace: string | undefined, about?: st
 }
 
 // describe
+// What a node's disk holds for its pods, in MiB.
+const DISK = 38 * 1024;
 export const when = (at: number) => { const d = new Date(at + 9 * 3_600_000).toUTCString(); return `${d.slice(0, 4)} ${d.slice(5, 25)} +0900`; };
 export const field = (name: string, value: string, wide = 18, pad = '') => `${pad}${`${name}:`.padEnd(wide)}${value}\n`;
 // Columns under their titles, as describe sets them: two spaces between.
@@ -132,12 +136,15 @@ export function describe(k: Cluster, t: Thing): string {
       + (rollingUpdate ? field('RollingUpdateStrategy', `${rollingUpdate.maxUnavailable} max unavailable, ${rollingUpdate.maxSurge} max surge`, w) : '') + pods + (up.conditions?.length ? `Conditions:\n  Type           Status  Reason\n  ----           ------  ------\n${up.conditions.map(c => `  ${c.type.padEnd(15)}${c.status.padEnd(8)}${c.reason ?? ''}\n`).join('')}` : '') + field('OldReplicaSets', old.map(say).join(', ') || '<none>', 17) + field('NewReplicaSet', now ? say(now) : '<none>', 17) + eventsOf(k, t);
   }
   if (t.kind === 'Node') {
-    const here = all(k, 'Pod').filter(p => p.spec.nodeName === meta.name && !['Succeeded', 'Failed'].includes(p.status.phase ?? '')), w = 20, sum = here.map(asks).reduce((a, b) => ({ cpu: a.cpu + b.cpu, memory: a.memory + b.memory }), { cpu: 0, memory: 0 });
+    const here = all(k, 'Pod').filter(p => p.spec.nodeName === meta.name && !['Succeeded', 'Failed'].includes(p.status.phase ?? '')).sort((a, b) => a.metadata.namespace!.localeCompare(b.metadata.namespace!) || (a.metadata.name < b.metadata.name ? -1 : 1)), w = 20;
+    // Of `cpu` in millicores, of the others in MiB: the amount and its share of the node.
+    const part = (n: number, what: string) => { const of = { cpu: CPU, memory: MEMORY, 'ephemeral-storage': DISK }[what] ?? 0; return `${canonical(what === 'cpu' ? `${n}m` : `${Math.round(n * 1024)}Ki`)} (${of ? Math.floor(n / of * 100) : 0}%)`; };
+    const share = (list: Thing[], what: string, side: 'requests' | 'limits') => part(list.reduce((n, p) => n + sumOf(p, what, side), 0), what);
     const info = t.status.nodeInfo!, rows = (map: Obj | undefined) => Object.entries(map ?? {}).map(([key, value]) => `  ${`${key}:`.padEnd(10)}${value}\n`).join('');
     return field('Name', meta.name, w) + field('Roles', TAINT in (meta.labels ?? {}) ? 'control-plane' : '<none>', w) + field('Labels', lines(meta.labels, w), w) + field('Annotations', notes(t, w), w) + field('CreationTimestamp', when(Date.parse(meta.creationTimestamp)), w) + field('Taints', spec.taints?.map(x => `${x.key}${x.value ? `=${x.value}` : ''}:${x.effect}`).join(`\n${' '.repeat(w)}`) || '<none>', w) + field('Unschedulable', String(Boolean(spec.unschedulable)), w)
       + `Conditions:\n${table([['  Type', 'Status', 'LastHeartbeatTime', 'LastTransitionTime', 'Reason', 'Message'], ['  ----', '------', '-----------------', '------------------', '------', '-------'], ...(t.status.conditions ?? []).map(c => [`  ${c.type}`, c.status, when(Date.parse(c.lastHeartbeatTime ?? meta.creationTimestamp)), when(Date.parse(c.lastTransitionTime ?? meta.creationTimestamp)), c.reason ?? '', c.message ?? ''])])}`
       + `Addresses:\n${t.status.addresses!.map(a => `  ${a.type}:  ${a.address}\n`).join('')}Capacity:\n${rows(t.status.capacity)}Allocatable:\n${rows(t.status.allocatable)}System Info:\n${[['Kernel Version', info.kernelVersion], ['OS Image', info.osImage], ['Operating System', 'linux'], ['Architecture', 'amd64'], ['Container Runtime Version', info.containerRuntimeVersion], ['Kubelet Version', info.kubeletVersion]].map(([key, value]) => `  ${`${key}:`.padEnd(28)}${value}\n`).join('')}`
-      + ('podCIDR' in spec ? `PodCIDR:                      ${String(spec.podCIDR)}\nPodCIDRs:                     ${String(spec.podCIDR)}\n` : '') + `Non-terminated Pods:          (${here.length} in total)\n${table([['  Namespace', 'Name', 'CPU Requests', 'Memory Requests'], ...here.map(p => { const need = asks(p); return [`  ${p.metadata.namespace}`, p.metadata.name, `${need.cpu ? `${need.cpu}m` : '0'} (${Math.floor(need.cpu / CPU * 100)}%)`, `${need.memory ? `${need.memory}Mi` : '0'} (${Math.floor(need.memory / MEMORY * 100)}%)`]; })])}Allocated resources:\n  cpu      ${sum.cpu}m (${Math.floor(sum.cpu / CPU * 100)}%)\n  memory   ${sum.memory}Mi (${Math.floor(sum.memory / MEMORY * 100)}%)\n` + eventsOf(k, t);
+      + ('podCIDR' in spec ? `PodCIDR:                      ${String(spec.podCIDR)}\nPodCIDRs:                     ${String(spec.podCIDR)}\n` : '') + `Non-terminated Pods:          (${here.length} in total)\n${plain([['Namespace'.padEnd(26), 'Name', '', 'CPU Requests', 'CPU Limits', 'Memory Requests', 'Memory Limits', 'Age'], ['---------', '----', '', '------------', '----------', '---------------', '-------------', '---'], ...here.map(p => [p.metadata.namespace!, p.metadata.name, '', ...['cpu', 'memory'].flatMap(what => (['requests', 'limits'] as const).map(side => share([p], what, side))), age(k.at - Date.parse(p.metadata.creationTimestamp))])])}Allocated resources:\n  (Total limits may be over 100 percent, i.e., overcommitted.)\n${plain([['Resource', 'Requests', 'Limits'], ['--------', '--------', '------'], ...['cpu', 'memory', 'ephemeral-storage', 'hugepages-1Gi', 'hugepages-2Mi'].map(what => [what, share(here, what, 'requests'), share(here, what, 'limits')])])}` + eventsOf(k, t);
   }
   const head = field('Name', meta.name, 14) + (meta.namespace ? field('Namespace', meta.namespace, 14) : '') + field('Labels', lines(meta.labels, 14), 14) + field('Annotations', notes(t, 14), 14);
   if (t.kind === 'ConfigMap') return `${head}\nData\n====\n${Object.entries(t.data ?? {}).map(([key, value]) => `${key}:\n----\n${value}\n\n`).join('')}\nBinaryData\n====\n\n${eventsOf(k, t)}`;

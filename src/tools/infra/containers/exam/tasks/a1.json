@@ -149,7 +149,7 @@
         "`cp01` の利用者 `student` の `~/.kube/config` も新しくし、`cp01` の上の `kubectl get nodes` が通るようにする。",
         "更新したあとの API サーバーの証明書の有効期限（`notAfter=` で始まる行）を、`cp01` の `/home/student/expiry.txt` に書く。"
       ],
-      "setup": "practice-cluster certs-expired >/dev/null; sleep 5",
+      "setup": "practice-cluster certs-expired >/dev/null; sleep 40",
       "checks": [
         {
           "what": "pc01 の `kubectl` が使える",

@@ -80,7 +80,7 @@
             "state": "[ \"$(du -xsm /var/log | cut -f1)\" -lt 2000 ]",
             "on": "node01"
           },
-          "done": "空きが戻りました。`DiskPressure` と taint は自動で消えます（実際のノードでは、念のため5分ほど待ってからです）。`kubectl get pods` には、`Evicted` の記録が残っています。"
+          "done": "空きが戻りました。`DiskPressure` と taint は、5分ほど様子を見てから自動で消えます。`kubectl get pods` には、`Evicted` の記録が残っています。"
         }
       ]
     }
@@ -169,8 +169,7 @@
         "answer": [
           "kubectl describe node node02 | grep -E 'Taints|Pressure'",
           "ssh node02 sudo sed -i s/3800Mi/100Mi/ /var/lib/kubelet/config.yaml",
-          "ssh node02 sudo systemctl restart kubelet",
-          "sleep 5"
+          "ssh node02 sudo systemctl restart kubelet"
         ],
         "check": {
           "state": "kubectl get node node02 -o jsonpath='{.status.conditions[?(@.type==\"MemoryPressure\")].status}' | grep -qx False"

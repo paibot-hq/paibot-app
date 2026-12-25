@@ -1,11 +1,13 @@
 // How the nodes stand: what each kubelet reports of its computer, and what the control plane makes of a node that is not well or no longer
 // heard of (conditions, taints, events). It reads `k.health` (./cluster.ts), which ./nodes.ts writes from the computers of a lab that has them;
 // a lab without them may be given a sick node by hand. What becomes of the pods of a tainted node is ./workloads.ts's.
-import { all, asks, CONTROLLERS, iso, KUBELETS, tell, type Cluster, type Condition, type Health, type Taint, type Thing } from './cluster.ts';
+import { all, CONTROLLERS, iso, KUBELETS, memoryOf, tell, type Cluster, type Condition, type Health, type Pressure, type Taint, type Thing } from './cluster.ts';
+import { usageOf } from './usage.ts';
 
 // The control plane waits 50 seconds for a sign of life (--node-monitor-grace-period), and the last came up to 10 before.
 const GRACE = 45_000;
-type Pressure = NonNullable<Health['pressure']>[number];
+// How long a kubelet still speaks of a pressure that is over.
+export const SETTLE = 300_000;
 const PRESSURES: Record<Pressure, { fine: [string, string]; short: [string, string]; taint: string }> = {
   MemoryPressure: { fine: ['KubeletHasSufficientMemory', 'kubelet has sufficient memory available'], short: ['KubeletHasInsufficientMemory', 'kubelet has insufficient memory available'], taint: 'node.kubernetes.io/memory-pressure' },
   DiskPressure: { fine: ['KubeletHasNoDiskPressure', 'kubelet has no disk pressure'], short: ['KubeletHasDiskPressure', 'kubelet has disk pressure'], taint: 'node.kubernetes.io/disk-pressure' },
@@ -40,6 +42,7 @@ KUBELETS.push(k => {
   for (const node of all(k, 'Node')) {
     const h = k.health[node.metadata.name] ?? {};
     if (h.silent !== undefined) continue;
+    for (const [type, at] of Object.entries(h.eased ?? {}) as [Pressure, number][]) if (k.at >= at + (h.settle ?? SETTLE)) { h.pressure = h.pressure?.filter(one => one !== type); delete h.eased![type]; }
     const before = node.status.conditions ?? [], want = conditionsOf(h);
     if (set(k, node, want)) {
       moved = true;
@@ -51,7 +54,7 @@ KUBELETS.push(k => {
         else if (old.status !== 'Unknown') say(k, node, 'NodeNotReady', 'kubelet');
       }
     }
-    if (h.pressure?.length && k.at >= (h.evicted ?? 0) + 10_000 && putOut(k, node, h)) moved = true;
+    if (h.pressure?.some(type => h.eased?.[type] === undefined) && k.at >= (h.evicted ?? 0) + 10_000 && putOut(k, node, h)) moved = true;
     // Every five minutes it writes its status though nothing is new.
     for (const c of node.status.conditions!) if (k.at - Date.parse(c.lastHeartbeatTime ?? node.metadata.creationTimestamp) >= 300_000) c.lastHeartbeatTime = iso(k.at - (k.at - Date.parse(node.metadata.creationTimestamp)) % 300_000);
     for (const pod of all(k, 'Pod')) if (pod.run?.lost && pod.spec.nodeName === node.metadata.name && !h.why) { delete pod.run.lost; moved = true; }
@@ -59,16 +62,21 @@ KUBELETS.push(k => {
   return moved;
 });
 
-// Short of memory or disk, a kubelet puts out one pod after the other until it has enough: those first that ask for nothing. The cluster's own stay.
+// By how much a pod uses more than its requests, in MiB. What it has written to the disk of its node is not measured here: a little.
+function overBy(k: Cluster, pod: Thing, what: 'memory' | 'ephemeral-storage'): number {
+  return pod.spec.containers.reduce((n, c) => n + (what === 'memory' ? usageOf(k, pod, c).memory : 1) - memoryOf(c.resources?.requests?.[what]), 0);
+}
+// Short of memory or disk, a kubelet puts out one pod after the other until it has enough: those first that use more than they asked for, then those of low
+// priority, then those that are furthest over. The cluster's own stay.
 function putOut(k: Cluster, node: Thing, h: Health): boolean {
-  const { name } = node.metadata, memory = h.pressure!.includes('MemoryPressure'), what = memory ? 'memory' : 'ephemeral-storage';
-  if (!memory && !h.pressure!.includes('DiskPressure')) return false;
+  const { name } = node.metadata, now = h.pressure!.filter(type => h.eased?.[type] === undefined), memory = now.includes('MemoryPressure'), what = memory ? 'memory' : 'ephemeral-storage';
+  if (!memory && !now.includes('DiskPressure')) return false;
   if (h.evicted === undefined) tell(k, node, 'EvictionThresholdMet', `Attempting to reclaim ${what}`, 'kubelet', 'Warning');
   h.evicted = k.at;
-  const pod = all(k, 'Pod').filter(p => p.spec.nodeName === name && p.run && p.status.phase === 'Running' && !p.metadata.deletionTimestamp && p.metadata.namespace !== 'kube-system' && p.metadata.ownerReferences?.[0]?.kind !== 'DaemonSet').sort((a, b) => Number(asks(a).memory > 0) - Number(asks(b).memory > 0))[0];
+  const pod = all(k, 'Pod').filter(p => p.spec.nodeName === name && p.run && p.status.phase === 'Running' && !p.metadata.deletionTimestamp && p.metadata.namespace !== 'kube-system' && p.metadata.ownerReferences?.[0]?.kind !== 'DaemonSet').map(p => ({ p, over: overBy(k, p, what) })).sort((a, b) => Number(b.over > 0) - Number(a.over > 0) || (a.p.spec.priority ?? 0) - (b.p.spec.priority ?? 0) || b.over - a.over)[0]?.p;
   if (!pod) return true;
-  const { name: box, resources } = pod.spec.containers[0], request = String(resources?.requests?.memory ?? 0);
-  const message = memory ? `The node was low on resource: memory. Threshold quantity: 100Mi, available: 81240Ki. Container ${box} was using 9216Ki, request is ${request}, has larger consumption of memory. ` : 'The node was low on resource: ephemeral-storage. Threshold quantity: 6155036262, available: 3481932Ki. ';
+  const { name: box } = pod.spec.containers[0], greedy = pod.spec.containers.map(c => ({ c, used: usageOf(k, pod, c).memory })).filter(({ c, used }) => used > memoryOf(c.resources?.requests?.memory));
+  const message = memory ? `The node was low on resource: memory. Threshold quantity: 100Mi, available: 81240Ki. ${greedy.map(({ c, used }) => `Container ${c.name} was using ${used * 1024}Ki, request is ${String(c.resources?.requests?.memory ?? 0)}, has larger consumption of memory. `).join('')}` : 'The node was low on resource: ephemeral-storage. Threshold quantity: 6155036262, available: 3481932Ki. ';
   tell(k, pod, 'Evicted', message, 'kubelet', 'Warning');
   tell(k, pod, 'Killing', `Stopping container ${box}`, 'kubelet');
   pod.run!.told.over = true; pod.run!.containers = []; pod.run!.init = undefined;

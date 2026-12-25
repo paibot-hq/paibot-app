@@ -323,7 +323,7 @@ function bring(c: Call, r: Release, last?: Release) {
     const { name, namespace } = thing.metadata, had = find(k, kind.kind, name, namespace);
     thing.metadata.labels = { ...thing.metadata.labels, [MANAGED]: 'Helm' }; thing.metadata.annotations = { ...thing.metadata.annotations, [`${NOTE}name`]: r.name, [`${NOTE}namespace`]: r.namespace };
     WARNED.length = 0;
-    try { c.may(had ? 'patch' : 'create', kind, had ? { name, ns: namespace } : { ns: namespace }); c.stamp(thing); put(k, { kind, thing }, had ? 'replace' : 'create'); } catch (error) { throw had ? new Halt(`cannot patch "${name}" with kind ${kind.kind}: ${said(error).message}`) : new Halt(`${error instanceof Refused && /namespaces ".*" not found/.test(error.message) ? 'create: failed to create: ' : `failed to create resource: `}${said(error).message}`); }
+    try { c.may(had ? 'patch' : 'create', kind, had ? { name, ns: namespace } : { ns: namespace }); c.stamp(thing); put(k, { kind, thing }, had ? 'upgrade' : 'create'); } catch (error) { throw had ? new Halt(`cannot patch "${name}" with kind ${kind.kind}: ${said(error).message}`) : new Halt(`${error instanceof Refused && /namespaces ".*" not found/.test(error.message) ? 'create: failed to create: ' : `failed to create resource: `}${said(error).message}`); }
     for (const word of WARNED.splice(0)) c.ctx.err(`level=WARN msg=${JSON.stringify(word)}\n`);
   }
   if (last) away(c, before.filter(doc => { const meta = doc.metadata as Obj; return !now.some(({ kind, thing }) => kind.kind === doc.kind && thing.metadata.name === meta.name); }), r.namespace);
@@ -350,7 +350,7 @@ function waiting(k: Cluster, r: Release): string[] {
     return have < want ? [`resource ${t.kind}/${ns}/${t.metadata.name} not ready. status: InProgress, message: Available: ${have}/${want}`] : [];
   });
 }
-const span = (text = '5m0s') => { const parts = [...text.matchAll(/(\d+)(h|m|s)/g)]; if (!parts.length) throw new Halt(`invalid argument "${text}" for "--timeout" flag: time: invalid duration "${text}"`); return parts.reduce((n, [, count, unit]) => n + Number(count) * { h: 3600, m: 60, s: 1 }[unit as 'h' | 'm' | 's'], 0); };
+const span = (text = '5m0s') => { const parts = [...text.matchAll(/(\d+\.?\d*|\.\d+)(h|m|s)/g)]; if (!parts.length) throw new Halt(`invalid argument "${text}" for "--timeout" flag: time: invalid duration "${text}"`); return parts.reduce((n, [, count, unit]) => n + Number(count) * { h: 3600, m: 60, s: 1 }[unit as 'h' | 'm' | 's'], 0); };
 async function settle(c: Call, r: Release) {
   for (let left = span(c.flags.timeout?.at(-1)); ; left -= 0.5) { cluster(c.ctx.m); const not = waiting(c.k, r); if (!not.length) return; if (left <= 0) throw new Halt(`${not.join('\n')}\ncontext deadline exceeded`); await c.ctx.sh.wait(0.5); }
 }

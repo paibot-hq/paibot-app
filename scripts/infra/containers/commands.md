@@ -15,6 +15,10 @@
 - `-o jsonpath`・`custom-columns`・`--sort-by`: `.a.b`・`[0]`・`[-1:]`・`[0:2]`・`[*]`・`['a','b']`・`..image`（どこにあっても）・`[?(@.a=="b")]`（`!=`・`<`・`>`・`>=`・`<=` と、`[?(@.a)]` も）。読めない書き方は日本語で断る。`custom-columns` のリストは本物と同じ `[ReadWriteOnce]`
 - `logs`: `-c`・`-p`・`-f`（いくつでもいっしょに。5つをこえると `--max-log-requests` が要る）・`--tail`・`--since=10s`・`--since-time`・`--timestamps`・`--prefix`・`--all-containers`・`--all-pods`・`--ignore-errors`・`-l`。`deployment/名前` で Pod が2つ以上あると、先に `Found 3 pods, using pod/…` が標準エラーに出る
 - `delete`: `--field-selector status.phase=Failed`・`-l`・`--all`・`--ignore-not-found`・`-o name`・`--dry-run`。無い名前が混ざっていても、ある物は消える（NotFound は最後に出る）
+- `replace -f` はファイルのとおりに置きかえる。ファイルに無いラベルと注釈は、`last-applied-configuration` も含めて消える（コントローラーが書く注釈は残る）。`last-applied-configuration` は `-o yaml` で `: |` と次の行の JSON の2行になる
+- Node も `patch`・`edit`・`apply`・`replace` で変えられる（ラベル・taint・`unschedulable`）。`create` で足すことはできない
+- イベントのうち、スケジューラーが書くもの（`Scheduled`・`FailedScheduling`）は `eventTime` だけで、`lastTimestamp` は空。`--sort-by=.lastTimestamp` では先頭に集まる
+- `describe node` の `Allocated resources` には requests と limits の列があり、`ephemeral-storage` などの行も出る
 - `edit` は `KUBE_EDITOR="sed -i 's/a/b/'"` のように引数や引用符のあるエディターも使える。`apply view-last-applied|edit-last-applied|set-last-applied`（注釈だけが変わり、物は変わらない）
 - `patch`・`edit` の `--subresource=resize`: 動いている Pod の cpu と memory だけを、再起動なしで変える（QoS が変わる変更と、ノードの空きをこえる変更はできない）
 - `memory: 400m` は `Warning: … fractional byte value "400m" is invalid, must be an integer` を出して通る
@@ -98,7 +102,7 @@
 - Pod: いくつものコンテナ、initContainers、サイドカー（initContainers の `restartPolicy: Always`）、startup・readiness・liveness の httpGet・tcpSocket・exec、lifecycle の preStop、terminationGracePeriodSeconds、requests と limits、QoS
 - 置き場所: nodeName・nodeSelector・nodeAffinity・podAffinity・podAntiAffinity・topologySpreadConstraints（`nodeTaintsPolicy`・`nodeAffinityPolicy` も）・tolerations・hostPort・PriorityClass（追い出しも）。`kubectl taint nodes node01 a=b:NoSchedule`（外すのは最後に `-`）、`cordon`・`uncordon`・`drain`（`--ignore-daemonsets`・`--delete-emptydir-data`・`--force`・`--grace-period`・`--timeout`・`--pod-selector`・`--disable-eviction`）、`create priorityclass|pdb|quota`
 - `kubectl top nodes|pods`（`-A`・`-l`・`--containers`・`--sort-by=cpu|memory`）、HPA（autoscaling/v2、Resource の cpu・memory、`behavior`）、LimitRange、ResourceQuota、PodDisruptionBudget
-- `kubectl get events --field-selector type=Warning`（`reason`・`involvedObject.kind`・`involvedObject.name` も）
+- `kubectl get events --field-selector type=Warning`（`reason`・`involvedObject.kind`・`involvedObject.name` も。`-o` といっしょでも使える）
 
 **用意してある名前**
 
@@ -170,25 +174,25 @@
 **使えるもの**
 
 - kubelet: `systemctl status|stop|start|restart|enable kubelet`、`journalctl -u kubelet`、`/var/lib/kubelet/config.yaml`、`/var/lib/kubelet/kubeadm-flags.env`、`/etc/kubernetes/kubelet.conf`、`/etc/default/kubelet`。変えたら restart するまで効かない。止めると、そのノードの Pod への `kubectl logs`・`exec`・`port-forward` は `dial tcp 192.168.1.31:10250: connect: connection refused`。`healthzPort` を変えると聞く番号も変わる
-- `crictl ps [-a]`・`pods`・`logs`・`images`・`inspect`・`inspectp`・`pull`・`stop`（sudo が要る）。`ps`・`pgrep`（nginx・httpd は働き手のプロセスも）・`ss`・`/var/log/pods`・`/var/log/containers`（標準エラーに書いた行は `stderr F`。`crictl logs` も分けて出す）・`/etc/cni/net.d`・`/sys/class/dmi/id/product_uuid`・`/var/backups` も本物と同じ場所
+- `crictl ps [-a]`・`pods`・`logs`・`images`・`inspect`・`inspectp`・`pull`・`stop`・`rm [-f] [-a]`（sudo が要る。`rm` は動いているものを `-f` 無しでは消さない。止めたり消したりしたコンテナは、kubelet が次の `ATTEMPT` で始め直す）。`ps`・`pgrep`（nginx・httpd は働き手のプロセスも）・`ss`・`/var/log/pods`・`/var/log/containers`（標準エラーに書いた行は `stderr F`。`crictl logs` も分けて出す）・`/etc/cni/net.d`・`/sys/class/dmi/id/product_uuid`・`/var/backups` も本物と同じ場所
 - 静的 Pod: `/etc/kubernetes/manifests/*.yaml` を直すと約4秒で作り直しが始まる。apiserver が答えるまでは約15秒。node01 に置いたふつうの Pod も `web-node01` として見える
 - kubeadm: `init`（`--pod-network-cidr` `--control-plane-endpoint` `--upload-certs` `--config` `--apiserver-cert-extra-sans` `--ignore-preflight-errors` ほか）、`init phase certs|kubeconfig|etcd local|control-plane|upload-certs`、`token create [--print-join-command] [--ttl]|list|delete`、`join`（`--control-plane --certificate-key` も）、`reset [-f]`、`upgrade plan|apply|node`、`certs check-expiration|renew`、`config images list|pull`・`print init-defaults|join-defaults`・`validate`、`version [-o short]`
 - パッケージ: `pkgs.k8s.io/core:/stable:/v1.36|v1.37/deb/`（鍵は `curl … Release.key | sudo gpg --dearmor -o …`）、`apt-cache madison kubeadm`、`apt-get install kubeadm='1.37.0-*'`、`apt-mark hold|unhold`、`--allow-change-held-packages`（hold のまま入れかえる）。kubelet は入れかえたあと restart するまで `get nodes` の VERSION が変わらない
 - CNI は `sudo practice-cluster manifest calico|flannel > cni.yaml` を setup で置いておき、学ぶ人に `kubectl apply -f` させる。入れるまでノードは `NotReady`、CoreDNS は `Pending`
-- etcd: cp01 に `etcdctl`（`snapshot save`・`endpoint health|status`・`member list`・`get --prefix --keys-only`）と `etcdutl`（`snapshot status|restore`）。証明書の3つのオプションが無いと本物のように断られる。戻すのは、別の `--data-dir` に restore して etcd.yaml の hostPath を直す。v1.37 の kubeadm は etcd 3.7.0-0・pause 3.10.2、v1.36 は 3.6.8-0・3.10.2 で、`upgrade apply` は etcd も上げる。3.6 から `etcdctl snapshot restore` は無い。`kubectl -n kube-system exec etcd-cp01 -- etcdctl …` も使える（証明書の3つのオプションが要る。`sh` は無い）
+- etcd: cp01 に `etcdctl`（`snapshot save`・`endpoint health|status`・`member list`・`get --prefix --keys-only`）と `etcdutl`（`snapshot status|restore`）。証明書の3つのオプションが無いと本物のように断られる。戻すのは、別の `--data-dir` に restore して etcd.yaml の hostPath を直す。v1.37 の kubeadm は etcd 3.7.0-0・pause 3.10.2・CoreDNS v1.14.6、v1.36 は 3.6.8-0・3.10.2・v1.14.2 で、`upgrade apply` は etcd と CoreDNS も上げる。3.6 から `etcdctl snapshot restore` は無い。`kubectl -n kube-system exec etcd-cp01 -- etcdctl …` も使える（証明書の3つのオプションが要る。`sh` は無い）
 - `kubectl delete node`・`openssl x509 -in … -noout -dates|-subject|-text`
 
 **実技で壊すとき**
 
-- kubelet: `systemctl stop kubelet`（45秒ほどで `NotReady`、状態は `Unknown`）、config.yaml を YAML として読めなくする（コロン抜けなど）か値をまちがえる（`healthzPort: abc`・`99999`、`syncFrequency: 10`、`topologyManagerPolicy` の打ちまちがい）、`clientCAFile` の名前、kubelet.conf の `server:` の番号ちがい、`swapon`、`systemctl stop containerd`、config.toml の `disabled_plugins = ["cri"]` にして containerd を restart（`crictl` は `unknown service runtime.v1.RuntimeService`、kubelet のログに `GenericPLEG` などのエラーが10秒ごと）
+- kubelet: `systemctl stop kubelet`（45秒ほどで `NotReady`、状態は `Unknown`）、config.yaml を YAML として読めなくする（コロン抜けなど）か値をまちがえる（`healthzPort: abc`・`99999`、`syncFrequency: 10`、`topologyManagerPolicy` の打ちまちがい）、`clientCAFile` の名前、kubelet.conf の `server:` の番号ちがい、`swapon`、`systemctl stop containerd`、config.toml を `disabled_plugins = ['io.containerd.grpc.v1.cri']` にして containerd を restart（短い `'cri'` だと、`version = 3` のファイルでは containerd そのものが起動しない。`crictl` は `unknown service runtime.v1.RuntimeService`、kubelet のログに `GenericPLEG` などのエラーが10秒ごと）
 - **kubelet の項目名のまちがいでは倒れない**（本物と同じ）: ログに `Using lenient decoding as strict decoding failed` と出して、その項目が無いものとして動く。`clusterDns` なら、そのあと作った Pod がノードの DNS を使い、Service の名前を引けない（イベント `MissingClusterDNS`）。`clientCaFile` なら `kubectl logs` が `You must be logged in to the server`、`staticPodpath` なら静的 Pod が消える
 - metrics-server: `args` から `--kubelet-insecure-tls` を抜いて作り直すと、ログに `x509: cannot validate certificate`、`READY` は `0/1`、`top` は `Metrics API not available`。チャート `practice/metrics-server` は初めから付いていないので、`--set 'args={--kubelet-insecure-tls}'` が要る。動いているものから抜いただけなら、前の Pod が残るので `top` は使える
-- 資源: `fallocate -l 28G /var/lib/big`（`DiskPressure`。Pod が `Evicted`）、config.yaml に `evictionHard: {memory.available: 3800Mi}`（`MemoryPressure`）
+- 資源: `fallocate -l 28G /var/lib/big`（`DiskPressure`。Pod が `Evicted`。空きを戻しても、5分は `DiskPressure` と taint が残る。kubelet を restart するとすぐ消える。長さは config.yaml の `evictionPressureTransitionPeriod`）、config.yaml に `evictionHard: {memory.available: 3800Mi}`（`MemoryPressure`）。追い出す順は、使用量が requests をこえているもの → 優先度の低いもの → こえた量の多いもの
 - コントロールプレーン: kube-scheduler.yaml を動かす（新しい Pod が、イベントも無く `Pending`）、kube-controller-manager.yaml（Deployment を作っても Pod ができない）、kube-apiserver.yaml のオプション名・`--etcd-servers` の番号・証明書の道（kubectl は refused。わけは `crictl ps -a` と `crictl logs`。20秒ほどでスケジューラーとコントローラーマネージャーもリーダーの更新に失敗して一度終わり、`ATTEMPT` 1 で API サーバーを待つ。戻ると働きだす）、etcd.yaml の `--data-dir`
-- 期限切れ: `practice-cluster certs-expired [名前…|all]`（setup だけ。何も書かなければ etcd の分のほかすべて）。`kubectl` は `x509: certificate has expired`。`kubeadm certs renew all` で直り、`~/.kube/config` は写し直しが要る（cp01 だけ。pc01 の設定は別の証明書）
+- 期限切れ: `practice-cluster certs-expired [名前…|all]`（setup だけ。何も書かなければ etcd の分のほかすべて）。`kubectl` は `x509: certificate has expired`。`kubeadm certs renew all` で `kubectl` は戻るが、スケジューラーとコントローラーマネージャーは始まったときの証明書を持ちつづける（`Running` のまま、ログに `Unauthorized`。スケジューラーは `0/1`）。静的 Pod を始め直すまで、新しい Pod は `Pending` か、作られもしない。`certs-expired` のあと20秒ほどで、この2つは一度終わって `ATTEMPT` 1 になる。`~/.kube/config` は写し直しが要る（cp01 だけ。pc01 の設定は別の証明書）
 - kubeadm: `ip_forward` が 0・containerd が無い・前の init の残り → preflight のエラー。swap は警告だけで、そのあと kubelet が起きずに止まる。`--pod-network-cidr` を忘れて flannel を入れると、flannel が `CrashLoopBackOff`
 
-**本物と違う所**: `kubeadm init` は cp01 でだけ使える。`--control-plane` で足した2台目は見た目だけで、cp01 が止まると API も止まる。Pod のアドレスは、別の範囲を書いてもいつも 10.244.x.x。`renew` は再起動しなくても効く（手順としては再起動まで書く）。kubeadm の長い待ち（4分など）は数秒で終わる。`SystemdCgroup = false` のままでも動く（containerd 2 と v1.34 以降では kubelet が合わせる。推奨は true）。`br_netfilter` が無くても preflight は通る（今の文書どおり）。containerd の `ctr` は使えない
+**本物と違う所**: `kubeadm init` は cp01 でだけ使える。`--control-plane` で足した2台目は見た目だけで、cp01 が止まると API も止まる。Pod のアドレスは、別の範囲を書いてもいつも 10.244.x.x。`renew` のあと、API サーバーは始め直さなくても新しい証明書を使う（本物も自分で読み直す）。kubeadm の長い待ち（4分など）は数秒で終わる。`SystemdCgroup = false` のままでも動く（containerd 2 と v1.34 以降では kubelet が合わせる。推奨は true）。`br_netfilter` が無くても preflight は通る（今の文書どおり）。containerd の `ctr` は使えない
 
 ## docker build（shell/commands/container-build.ts、クラスタ側は kube/build.ts）
 

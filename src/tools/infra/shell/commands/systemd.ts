@@ -474,7 +474,9 @@ function show(m: Machine, unit: Unit, config: Config): Outcome {
   if (wrong) {
     const pid = m.nextPid++;
     for (const line of wrong) log(m, unit.comm, line, { pid, unit: name, priority: 3 });
-    run.pre = values(config, 'Service', 'ExecStartPre').length ? [{ key: 'ExecStartPre', pid, command: values(config, 'Service', 'ExecStartPre')[0], status: name.startsWith('ssh') ? 255 : 1 }] : [];
+    // The one before it is what looks at the settings; one with a dash may fail, and is not meant.
+    const first = values(config, 'Service', 'ExecStartPre').find(command => !command.startsWith('-'));
+    run.pre = first !== undefined ? [{ key: 'ExecStartPre', pid, command: first, status: name.startsWith('ssh') ? 255 : 1 }] : [];
     if (!run.pre.length) run.main = { pid, command: unit.exec, status: name.startsWith('ssh') ? 255 : 1 };
     const exit = run.pre[0] ?? run.main!;
     say(m, unit, `${name}: ${run.pre.length ? 'Control' : 'Main'} process exited, ${killedText(exit)}`, 5);

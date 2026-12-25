@@ -3,6 +3,7 @@
 import { addKind, all, asks, BOOT, CONTROLLERS, cpuOf, find, IMAGES, iso, isReady, KUBELETS, memoryOf, REFUSALS, remove, setConditions, TAINT, tell, UNREADY, type Cluster, type Condition, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
 import { ADMISSION, COMPLETE, names, put, readThing, Refused, SHAPES, TOP, type Shape } from './manifest.ts';
 import { ALONE, change, COMMANDS, CREATE, kindFor, make, named, pairs, VALUED } from './kubectl.ts';
+import { quietly } from './access.ts';
 import { deployment, seed, settle, wait } from './network.ts';
 import { AGE, eventsOf, field, kindOf, lines, NAME, notes, plain as plainTable, refOf, REPORTS, table, TABLES, when, type Column } from './print.ts';
 import { asSelector, readSelector } from './selector.ts';
@@ -22,7 +23,9 @@ IMAGES['registry.k8s.io/metrics-server/metrics-server'] = { tags: /^v0\.\d+\.\d+
 IMAGES['registry.example.com/hog'] = { tags: /^1\.0$/, log: () => ['hog 1.0: using what MEMORY and CPU say'] };
 // On the control plane's node, so that the others stand empty for the lessons.
 const METER = () => deployment(METRICS, 'kube-system', { 'k8s-app': METRICS }, 1, { containers: [{ args: ['--cert-dir=/tmp', '--secure-port=10250', '--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname', '--kubelet-use-node-status-port', '--metric-resolution=15s', '--kubelet-insecure-tls'], image: 'registry.k8s.io/metrics-server/metrics-server:v0.9.0', name: METRICS, ports: [{ containerPort: 10250, name: 'https' }], resources: { requests: { cpu: '100m', memory: '200Mi' } } }], nodeSelector: { [TAINT]: '' }, priorityClassName: 'system-cluster-critical', tolerations: [{ effect: 'NoSchedule', key: TAINT, operator: 'Exists' }] });
-BOOT.push((k, born) => settle(k, born, () => seed(k, METER(), born)));
+// What it measures may be read by whoever may read the rest (view, edit, admin).
+const READER = 'system:aggregated-metrics-reader', meterRole = (k: Cluster, at: number) => { if (!find(k, 'ClusterRole', READER)) quietly(k, { apiVersion: 'rbac.authorization.k8s.io/v1', kind: 'ClusterRole', metadata: { labels: { 'k8s-app': METRICS, ...Object.fromEntries(['admin', 'edit', 'view'].map(to => [`rbac.authorization.k8s.io/aggregate-to-${to}`, 'true'])) }, name: READER }, rules: [{ apiGroups: ['metrics.k8s.io'], resources: ['pods', 'nodes'], verbs: ['get', 'list', 'watch'] }] }, at); };
+BOOT.push((k, born) => { meterRole(k, born); settle(k, born, () => seed(k, METER(), born)); });
 // The certificates that the kubelets of kubeadm make for themselves nobody has signed: only when told not to look at them does it get any figures, and is it ready.
 const METER_IMAGE = /^registry\.k8s\.io\/metrics-server\//, distrusts = (c: Container) => METER_IMAGE.test(c.image) && ![...(c.command ?? []), ...(c.args ?? [])].some(word => /^--kubelet-insecure-tls(=true)?$/.test(word));
 UNREADY.push((_k, _pod, c) => distrusts(c));
@@ -38,7 +41,7 @@ KUBELETS.push(k => {
 SWITCHES[METRICS] = { help: 'on（始めから）| off（metrics-server が無い。`kubectl top` と HPA が値を取れない）', run: (k, [to]) => {
   if (!['on', 'off'].includes(to)) throw new Refused('metrics-server: on か off を書いてください');
   const had = find(k, 'Deployment', METRICS, 'kube-system');
-  if (to === 'off') { if (had) remove(k, had); k.things = k.things.filter(t => !(t.kind === 'Pod' && t.metadata.labels?.['k8s-app'] === METRICS)); } else { seed(k, METER(), k.at); wait(k, () => measured(k)); }
+  if (to === 'off') { k.things = k.things.filter(t => t.kind !== 'ClusterRole' || t.metadata.name !== READER); if (had) remove(k, had); k.things = k.things.filter(t => !(t.kind === 'Pod' && t.metadata.labels?.['k8s-app'] === METRICS)); } else { meterRole(k, k.at); seed(k, METER(), k.at); wait(k, () => measured(k)); }
 } };
 // The figures of a pod come with the first round after it has started.
 const metered = (k: Cluster, pod: Thing) => pod.status?.phase === 'Running' && !pod.metadata.deletionTimestamp && !!pod.run?.containers.some(b => b.state === 'running') && k.at - Date.parse(pod.metadata.creationTimestamp) >= 15_000;

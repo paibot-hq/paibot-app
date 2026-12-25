@@ -59,9 +59,14 @@ export type Part = 'etcd' | 'kube-apiserver' | 'kube-controller-manager' | 'kube
 // `silent`: since when its kubelet has posted nothing (stopped, or it cannot reach the API server). `why`: what the kubelet itself holds against being Ready, by
 // who says so (`net`, `runtime`). `pressure`: what it is short of. What follows from them (conditions, taints, events) is worked out in ./health.ts.
 // `evicted`: when a pod was last put out for that. `wiped`: `kubeadm reset` took everything off its computer.
-export interface Health { wiped?: true; evicted?: number; silent?: number; why?: Record<string, string>; pressure?: ('DiskPressure' | 'MemoryPressure' | 'PIDPressure')[] }
+// `eased`: since when there is enough again of what it still says to be short of, and `settle` for how long it goes on saying so (evictionPressureTransitionPeriod).
+// `cut`: it is silent because it cannot reach the API server, and minds what it has all the same.
+export interface Health { cut?: true; wiped?: true; evicted?: number; eased?: Partial<Record<Pressure, number>>; settle?: number; silent?: number; why?: Record<string, string>; pressure?: Pressure[] }
+export type Pressure = 'DiskPressure' | 'MemoryPressure' | 'PIDPressure';
 // Whether the kubelet of a node does nothing for its pods now: what runs there goes on, nothing is started or taken away.
 export const idle = (k: Cluster, node: string) => { const h = k.health[node]; return h !== undefined && (h.silent !== undefined || h.why?.runtime !== undefined); };
+// Whether it does not even mind the containers that it has: one that only cannot reach the API server does.
+export const still = (k: Cluster, node: string) => { const h = k.health[node]; return h !== undefined && ((h.silent !== undefined && !h.cut) || h.why?.runtime !== undefined); };
 export const apiDown = (k: Cluster) => k.down['kube-apiserver'] !== undefined || k.down.etcd !== undefined;
 
 export interface Kind { kind: string; plural: string; short: string[]; group: string; version: string; namespaced: boolean }
@@ -340,15 +345,13 @@ function replicaSet(k: Cluster, rs: Thing) {
 export const cpuOf = (v: Value | undefined) => v === undefined || v === null ? 0 : typeof v === 'string' && v.endsWith('m') ? parseFloat(v) : amountOf(v) * 1000 || 0;
 export const memoryOf = (v: Value | undefined) => v === undefined || v === null ? 0 : amountOf(v) / 1048576 || 0;
 // What a pod asks for: its containers and sidecars together, or the most that an init container asks for with the sidecars before it, if that is more.
-export const asks = (pod: Thing) => {
-  const of = (what: 'cpu' | 'memory') => {
-    const one = (c: Container) => (what === 'cpu' ? cpuOf : memoryOf)(c.resources?.requests?.[what] ?? c.resources?.limits?.[what]);
-    let sides = 0, most = 0;
-    for (const c of pod.spec.initContainers ?? []) if (c.restartPolicy === 'Always') most = Math.max(most, sides += one(c)); else most = Math.max(most, sides + one(c));
-    return Math.max(most, sides + pod.spec.containers.reduce((n: number, c) => n + one(c), 0));
-  };
-  return { cpu: of('cpu'), memory: of('memory') };
-};
+export const asks = (pod: Thing) => ({ cpu: sumOf(pod, 'cpu', 'requests'), memory: sumOf(pod, 'memory', 'requests') });
+export function sumOf(pod: Thing, what: string, side: 'requests' | 'limits'): number {
+  const one = (c: Container) => (what === 'cpu' ? cpuOf : memoryOf)(c.resources?.[side]?.[what] ?? c.resources?.limits?.[what]);
+  let sides = 0, most = 0;
+  for (const c of pod.spec.initContainers ?? []) if (c.restartPolicy === 'Always') most = Math.max(most, sides += one(c)); else most = Math.max(most, sides + one(c));
+  return Math.max(most, sides + pod.spec.containers.reduce((n: number, c) => n + one(c), 0));
+}
 // What a node has too little of for a pod, beside those on it (`without`: those that would go).
 export const livesOn = (k: Cluster, node: string) => k.things.filter(t => t.kind === 'Pod' && t.spec.nodeName === node && !['Succeeded', 'Failed'].includes(t.status?.phase ?? ''));
 export function lacks(k: Cluster, pod: Thing, node: string, without: Thing[] = []): ('cpu' | 'memory')[] {
@@ -434,7 +437,9 @@ export function envOf(k: Cluster, pod: Thing, c: Container): { env: [string, str
 const freshBox = (k: Cluster, reason: string): Box => ({ state: 'waiting', reason, since: k.at, restarts: 0, ready: false, log: [], old: [] });
 function kubelet(k: Cluster, pod: Thing): boolean {
   const run = pod.run ??= { containers: [], told: {} }, node: string = pod.spec.nodeName, inits = pod.spec.initContainers ?? [];
-  if (idle(k, node) || !find(k, 'Node', node)) return false;
+  if (still(k, node) || !find(k, 'Node', node)) return false;
+  // Of what is new to the API server it does not hear.
+  if (k.health[node]?.cut && (run.gone !== undefined || (!run.containers.length && !pod.metadata.annotations?.['kubernetes.io/config.mirror']))) return false;
   if (run.gone !== undefined) { if (k.at >= run.gone) { k.things = k.things.filter(t => t !== pod); return true; } return false; }
   if (run.told.over) return false;
   if (!run.containers.length) {

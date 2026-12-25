@@ -3,7 +3,7 @@
 import { Input, Killed, type Ctx } from '../shell/shell.ts';
 import { FsError } from '../shell/vfs.ts';
 import { all, apiDown, apiVersion, cluster, endpoints, envOf, fetchPage, find, findKind, isReady, KINDS, lacks, matches, qosOf, remove, resolve, revision, step, VERSION, type Box, type Cluster, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
-import { checkLabels, completePod, count, labelValue, LAST, plainThing, put, readThing, Refused, WARNED, type Read } from './manifest.ts';
+import { checkLabels, completePod, count, labelValue, LAST, lastOf, plainThing, put, readThing, Refused, WARNED, type Read } from './manifest.ts';
 import { copy, isMap, stable, strategic } from './merge.ts';
 import { bytesOf } from './files.ts';
 import { versionOn } from './apt.ts';
@@ -107,7 +107,7 @@ export async function named(c: Call, words: string[], { every = false } = {}): P
 const fieldsOf = (text: string) => {
   const parts = text.split(',').map(part => { const m = /^([\w.]+)(==|=|!=)(.*)$/.exec(part.trim()); if (!m) throw new Refused(`Error from server (BadRequest): invalid field selector: "${text}"; can't understand '${part}'`); return m; });
   return (t: Thing, kind: Kind) => parts.every(([, path, how, value]) => {
-    if (!/^metadata\.(name|namespace)$/.test(path) && !(kind.kind === 'Pod' && /^(status\.(phase|podIP)|spec\.(nodeName|restartPolicy|schedulerName|serviceAccountName))$/.test(path)) && !(kind.kind === 'Node' && path === 'spec.unschedulable') && !(kind.kind === 'Secret' && path === 'type')) throw new Refused(`Error from server (BadRequest): Unable to find "${kind.group ? kind.group : ''}/${kind.version}, Resource=${kind.plural}" that match label selector "", field selector "${text}": field label not supported: ${path}`);
+    if (!/^metadata\.(name|namespace)$/.test(path) && !(kind.kind === 'Pod' && /^(status\.(phase|podIP)|spec\.(nodeName|restartPolicy|schedulerName|serviceAccountName))$/.test(path)) && !(kind.kind === 'Node' && path === 'spec.unschedulable') && !(kind.kind === 'Secret' && path === 'type') && !(kind.kind === 'Event' && /^(type|reason|source|reportingComponent|involvedObject\.(kind|name|namespace|uid))$/.test(path))) throw new Refused(`Error from server (BadRequest): Unable to find "${kind.group ? kind.group : ''}/${kind.version}, Resource=${kind.plural}" that match label selector "", field selector "${text}": field label not supported: ${path}`);
     return (jsonPath(`{.${path}}`, plainThing(t)) === value) === (how !== '!=');
   });
 };
@@ -146,7 +146,7 @@ export function place(c: Call, read: Read, how: 'apply' | 'create' | 'replace', 
   if (how === 'apply') try { c.may('get', kind, at); } catch (error) { throw about(error, `error when retrieving current configuration of:\nResource: "${apiVersion(kind)}, Resource=${kind.plural}", GroupVersionKind: "${apiVersion(kind)}, Kind=${kind.kind}"\nName: "${at.name}", Namespace: "${at.ns ?? ''}"\nfrom server for: "${file}": `); }
   try {
     c.may(how === 'replace' ? 'update' : how === 'apply' && had ? 'patch' : 'create', kind, how === 'apply' && !had || how === 'create' ? { ns: at.ns } : at);
-    if (how !== 'apply' && c.on('save-config')) thing.metadata.annotations = { ...thing.metadata.annotations, [LAST]: JSON.stringify(thing) };
+    if (how !== 'apply' && c.on('save-config')) thing.metadata.annotations = { ...thing.metadata.annotations, [LAST]: lastOf(thing) };
     c.stamp?.(thing);
     const what = put(c.k, read, how, dry);
     for (const word of WARNED.splice(0)) c.ctx.err(`Warning: ${word}\n`);
@@ -179,7 +179,7 @@ const sorted = (value: Value): Value => Array.isArray(value) ? value.map(sorted)
 export async function until(c: Call, seconds: number, holds: () => boolean): Promise<boolean> {
   for (let left = seconds; ; left -= 0.5) { cluster(c.ctx.m); if (holds()) return true; if (left <= 0) return false; await c.ctx.sh.wait(0.5); }
 }
-export const seconds = (text: string | undefined, otherwise: number) => { const m = /^(\d+)(ms|s|m|h)?$/.exec(text ?? ''); return m ? Number(m[1]) * ({ ms: 0.001, s: 1, m: 60, h: 3600 }[m[2] ?? 's'] ?? 1) : otherwise; };
+export const seconds = (text: string | undefined, otherwise: number) => text === undefined || text === '' ? otherwise : /^\d+$/.test(text) ? Number(text) : duration(text, 'timeout');
 
 // `kubectl create <type>` of a kind that a family adds: gets the words after the type.
 export const CREATE: Record<string, (c: Call, words: string[]) => Promise<void> | void> = {};
@@ -583,11 +583,14 @@ export const COMMANDS: Record<string, (c: Call) => Promise<number | void>> = {
     const { ctx } = c, { kind, things: [t] } = (await named(c, c.words))[0], path = `/tmp/kubectl-edit-${c.k.made + 1000}.yaml`, shown = plainThing(t);
     delete (shown.metadata as Obj).ownerReferences;
     const annotations = (shown.metadata as Obj).annotations as Obj | undefined;
-    if (annotations) delete annotations['kubectl.kubernetes.io/last-applied-configuration'];
+    const last = annotations?.[LAST];
+    if (last) delete annotations[LAST];
     const sub = c.flag('subresource');
     if (sub && sub !== 'resize') throw new Refused(`--subresource=${sub}: kubectl edit では、練習用の環境では使えません（resize が使えます）`);
     const doc = await edited(c, path, `# Please edit the object below. Lines beginning with a '#' will be ignored,\n# and an empty file will abort the edit. If an error occurs while saving this file will be\n# reopened with the relevant failures.\n#\n${writeYaml(shown)}`);
     if (doc === undefined) return;
+    // What `apply` keeps there is not shown, and stays.
+    if (last && isMap(doc) && isMap(doc.metadata)) doc.metadata.annotations = { ...(doc.metadata.annotations as Obj), [LAST]: last };
     if (sub) resize(c, t, readThing(doc, path, c.ns).thing); else put(c.k, { ...readThing(doc, path, c.ns), kind }, 'replace');
     for (const word of WARNED.splice(0)) ctx.err(`Warning: ${word}\n`);
     ctx.m.fs.unlink(path, ctx.sh.cred);
@@ -641,11 +644,11 @@ async function lastApplied(c: Call) {
   if (what === 'set-last-applied') {
     if (!c.flags.filename) throw new Refused('error: must specify one of -f');
     for (const { kind, thing } of await manifests(c)) {
-      const t = find(c.k, kind.kind, thing.metadata.name, thing.metadata.namespace), said = plainThing(thing);
+      const t = find(c.k, kind.kind, thing.metadata.name, thing.metadata.namespace);
       if (!t) throw notFound(kind, thing.metadata.name);
       c.may('patch', kind, { name: thing.metadata.name, ns: thing.metadata.namespace });
       if (!t.metadata.annotations?.[LAST] && !c.on('create-annotation')) throw new Refused(`error: no last-applied-configuration annotation found on resource: ${thing.metadata.name}, to create the annotation, run the command with --create-annotation`);
-      t.metadata.annotations = { ...t.metadata.annotations, [LAST]: JSON.stringify(said) };
+      t.metadata.annotations = { ...t.metadata.annotations, [LAST]: lastOf(thing) };
       ctx.out(`${refOf(t)} configured\n`);
     }
     return;
@@ -660,7 +663,7 @@ async function lastApplied(c: Call) {
     c.may('patch', kindOf(t), { name: t.metadata.name, ns: t.metadata.namespace });
     const path = `/tmp/kubectl-edit-${c.k.made + 1000}.${how}`, doc = await edited(c, path, `# Please edit the 'last-applied-configuration' annotations below.\n# Lines beginning with a '#' will be ignored, and an empty file will abort the edit.\n#\n${shown}`);
     if (doc === undefined) continue;
-    t.metadata.annotations![LAST] = JSON.stringify(plainThing(readThing(doc, path, c.ns).thing));
+    t.metadata.annotations![LAST] = lastOf(readThing(doc, path, c.ns).thing);
     ctx.m.fs.unlink(path, ctx.sh.cred);
     ctx.out(`${refOf(t)} edited\n`);
   }

@@ -86,7 +86,8 @@ TABLES.IngressClass = { columns: [NAME, ['CONTROLLER', t => classOf(t).controlle
 REPORTS.IngressClass = (k, t) => field('Name', t.metadata.name, 14) + field('Labels', lines(t.metadata.labels, 14), 14) + field('Annotations', notes(t, 14), 14) + field('Controller', classOf(t).controller, 14) + eventsOf(k, t, 14);
 REPORTS.Ingress = (k, t) => {
   const { metadata: meta } = t, spec = specOf(t), w = 18, rules = (spec.rules ?? []).filter(r => r.http);
-  const backend = (b: Backend) => { const service = find(k, 'Service', b.service!.name, meta.namespace), word = `${b.service!.name}:${portWord(b)}`; if (!service) return `${word} (<error: services "${b.service!.name}" not found>)`; const port = portOf(service, b); return `${word} (${port ? reach(k, service, port) : ''})`; };
+  const backend = (b: Backend) => { const service = find(k, 'Service', b.service!.name, meta.namespace), word = `${b.service!.name}:${portWord(b)}`; if (!service) return `${word} (<error: services "${b.service!.name}" not found>)`; // One it does not find counts for kubectl as one without a name.
+    const port = portOf(service, b) ?? service.spec.ports?.find(p => !p.name); return `${word} (${port ? reach(k, service, port) : ''})`; };
   const last = spec.defaultBackend ? backend(spec.defaultBackend) : '<default>', hosts = Math.max(4, ...rules.map(r => (r.host || '*').length)) + 2, paths = Math.max(4, ...rules.flatMap(r => r.http!.paths.map(p => (p.path ?? '').length + 1))) + 2;
   return field('Name', meta.name, w) + field('Labels', lines(meta.labels, w), w) + field('Namespace', meta.namespace!, w) + field('Address', balancerIps(t).join(','), w) + field('Ingress Class', spec.ingressClassName ?? '<none>', w) + field('Default backend', last, w)
     + (spec.tls?.length ? `TLS:\n${spec.tls.map(one => `  ${one.secretName ?? 'SNI routes'} terminates ${one.hosts?.join(',') ?? ''}\n`).join('')}` : '')

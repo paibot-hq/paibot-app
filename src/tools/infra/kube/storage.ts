@@ -117,9 +117,9 @@ COMPLETE.StorageClass = (_, thing, faults, had) => {
   if (!/^(Immediate|WaitForFirstConsumer)$/.test(sc.volumeBindingMode)) faults.push(`volumeBindingMode: Unsupported value: ${JSON.stringify(sc.volumeBindingMode)}: supported values: "Immediate", "WaitForFirstConsumer"`);
   if (!had || faults.length) return;
   const old = classOf(had);
-  if (stable(old.parameters ?? {}) !== stable(sc.parameters ?? {})) faults.push('parameters: Forbidden: updates to parameters are forbidden.');
-  if (old.provisioner !== sc.provisioner) faults.push('provisioner: Forbidden: updates to provisioner are forbidden.');
-  if (old.reclaimPolicy !== sc.reclaimPolicy) faults.push('reclaimPolicy: Forbidden: updates to reclaimPolicy are forbidden.');
+  if (stable(old.parameters ?? {}) !== stable(sc.parameters ?? {})) faults.push(invalid('parameters', sc.parameters ?? null, 'field is immutable'));
+  if (old.provisioner !== sc.provisioner) faults.push(invalid('provisioner', sc.provisioner, 'field is immutable'));
+  if (old.reclaimPolicy !== sc.reclaimPolicy) faults.push(invalid('reclaimPolicy', sc.reclaimPolicy, 'field is immutable'));
   if (old.volumeBindingMode !== sc.volumeBindingMode) faults.push(invalid('volumeBindingMode', sc.volumeBindingMode, 'field is immutable'));
 };
 COMPLETE.CSIDriver = (_, thing) => { const spec = thing.spec as unknown as Obj; spec.attachRequired ??= true; spec.podInfoOnMount ??= false; spec.fsGroupPolicy ??= 'ReadWriteOnceWithFSType'; spec.volumeLifecycleModes ??= ['Persistent']; spec.storageCapacity ??= false; spec.requiresRepublish ??= false; };

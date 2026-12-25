@@ -264,3 +264,13 @@ test('a listener that is added leaves the others of a gateway open', async () =>
   const out = await typed(GATEWAY, ...WEB, gateway(HTTP), route('[{backendRefs: [{name: web, port: 80}]}]'), 'sleep 10', ip, 'curl -s -H "Host: shop.example.com" http://$IP/', add, 'curl -s -H "Host: shop.example.com" http://$IP/', 'sleep 5', 'curl -s -H "Host: shop.example.com" http://$IP:8080/');
   for (const n of [8, 10, 12]) assert.match(out[n], /^hello 1\.0 from web/);
 });
+
+test('describe ingress: a port that the service does not have shows the pods all the same, unless the ports have names', async () => {
+  const out = await type(`kubectl create deployment guide --image=${HELLO}:1.0`, 'kubectl expose deployment guide --port=8000 --target-port=8080', 'kubectl create service clusterip named --tcp=8000:8080', `kubectl patch service named -p '{"spec":{"selector":{"app":"guide"}}}'`, 'kubectl create ingress a --rule=a.example.com/g=guide:80 --rule=a.example.com/n=named:80 --rule=a.example.com/m=named:8000', 'sleep 4', 'kubectl describe ingress a');
+  assert.match(out[6], /\/g +guide:80 \(10\.244\.\d\.\d+:8080\)/); assert.match(out[6], /\/n +named:80 \(\)/); assert.match(out[6], /\/m +named:8000 \(10\.244\.\d\.\d+:8080\)/);
+});
+
+test('the value of a DNS option is a string', async () => {
+  const patch = value => `kubectl patch deployment a -p '{"spec":{"template":{"spec":{"dnsConfig":{"options":[{"name":"ndots","value":${value}}]}}}}}'`, out = await type('kubectl create deployment a --image=nginx:1.29', patch('2'), patch('"2"'));
+  assert.match(out[1], /json: cannot unmarshal number into Go struct field PodDNSConfigOption\.spec\.template\.spec\.dnsConfig\.options\.value of type string/); assert.match(out[2], /patched/);
+});

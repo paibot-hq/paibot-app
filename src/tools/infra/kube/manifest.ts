@@ -31,6 +31,7 @@ export const SHAPES: Record<string, Shape> = {
   ConfigMap: { ...TOP, data: null, binaryData: null, immutable: null },
   Secret: { ...TOP, data: null, stringData: null, type: null, immutable: null },
   Namespace: { ...TOP, spec: null },
+  Node: { ...TOP, spec: { ...names('podCIDR podCIDRs providerID unschedulable'), taints: names('key value effect timeAdded') } },
 };
 // What ./explain.ts knows of the types of the fields: what stands where another type belongs, in the words of the server's reader, or null; and the
 // quantities of an object put into their usual form ("0.5" is kept as "500m").
@@ -46,7 +47,7 @@ export function readThing(value: Value, from: string, namespace: string): Read {
   if (!isMap(value)) throw new Refused(`error: error validating "${from}": error validating data: invalid object to validate; if you choose to ignore these errors, turn validation off with --validate=false`);
   const missing = ['apiVersion', 'kind'].filter(field => !value[field]);
   if (missing.length) throw new Refused(`error: error validating "${from}": error validating data: ${missing.length > 1 ? '[apiVersion not set, kind not set]' : `${missing[0]} not set`}; if you choose to ignore these errors, turn validation off with --validate=false`);
-  const kind = KINDS.find(k => k.kind === value.kind && apiVersion(k) === value.apiVersion) ?? KINDS.find(k => k.kind === value.kind);
+  const kind = [(k: Kind) => k.kind === value.kind && apiVersion(k) === value.apiVersion, (k: Kind) => k.kind === value.kind].map(fits => KINDS.find(k => fits(k) && SHAPES[k.kind])).find(Boolean);
   if (!kind || apiVersion(kind) !== value.apiVersion) {
     if (!kind && /^[A-Z]/.test(String(value.kind)) && KNOWN.has(String(value.kind))) throw new Refused(`${value.kind} は、この練習用の環境ではまだ使えません`);
     throw new Refused(`error: resource mapping not found for name: "${isMap(value.metadata) ? value.metadata.name ?? '' : ''}" namespace: "${isMap(value.metadata) ? value.metadata.namespace ?? '' : ''}" from "${from}": no matches for kind "${value.kind}" in version "${value.apiVersion}"\nensure CRDs are installed first`);
@@ -63,7 +64,7 @@ export function readThing(value: Value, from: string, namespace: string): Read {
   if (kind.namespaced) thing.metadata.namespace ??= namespace; else delete thing.metadata.namespace;
   return { kind, thing, from };
 }
-const KNOWN = new Set('StatefulSet DaemonSet Job CronJob PersistentVolume PersistentVolumeClaim StorageClass HorizontalPodAutoscaler ResourceQuota LimitRange PriorityClass PodDisruptionBudget'.split(' '));
+const KNOWN = new Set('Event StatefulSet DaemonSet Job CronJob PersistentVolume PersistentVolumeClaim StorageClass HorizontalPodAutoscaler ResourceQuota LimitRange PriorityClass PodDisruptionBudget'.split(' '));
 
 // The same for a pod's spec, wherever it stands: in a pod, or in the template of what makes pods.
 export function completePod(p: Spec | undefined, path: string, faults: string[]) {
@@ -122,9 +123,24 @@ export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
   }
   if (kind.kind === 'Pod' && had && !faults.length) {
     const kept = (t: Thing) => stable({ ...t.spec, nodeName: undefined, tolerations: undefined, terminationGracePeriodSeconds: undefined, activeDeadlineSeconds: undefined, initContainers: t.spec.initContainers?.map(c => ({ ...c, image: '' })), containers: t.spec.containers.map(c => ({ ...c, image: '' })) });
-    if (kept(thing) !== kept(had)) faults.push('spec: Forbidden: pod updates may not change fields other than `spec.containers[*].image`,`spec.initContainers[*].image`,`spec.activeDeadlineSeconds`,`spec.tolerations` (only additions to existing tolerations),`spec.terminationGracePeriodSeconds` (allow it to be set to 1 if it was previously negative)');
+    // Those of the cluster itself were not all written out in full when they were made.
+    const before = structuredClone({ ...had, run: undefined }), own = before.spec as Spec & { serviceAccountName?: string; serviceAccount?: string };
+    completePod(own, 'spec', []); own.serviceAccountName ??= own.serviceAccount ?? 'default'; own.serviceAccount = own.serviceAccountName;
+    if (kept(thing) !== kept(before)) faults.push('spec: Forbidden: pod updates may not change fields other than `spec.containers[*].image`,`spec.initContainers[*].image`,`spec.activeDeadlineSeconds`,`spec.tolerations` (only additions to existing tolerations),`spec.terminationGracePeriodSeconds` (allow it to be set to 1 if it was previously negative)');
   }
   COMPLETE[kind.kind]?.(k, thing, faults, had);
+  if (kind.kind === 'Node') {
+    if (!had) throw new Refused('Node をマニフェストから作ることは、練習用の環境ではできません（kubeadm join で足します）');
+    for (const [i, t] of (spec.taints ?? []).entries()) {
+      const at = `spec.taints[${i}]`, why = t.key ? labelKey(t.key) : 'name part must be non-empty', off = labelValue(String(t.value ?? ''));
+      if (why) faults.push(`${at}.key: Invalid value: "${t.key ?? ''}": ${why}`);
+      if (off) faults.push(`${at}.value: Invalid value: "${t.value}": ${off}`);
+      if (!t.effect) faults.push(`${at}.effect: Required value`); else if (!['NoSchedule', 'PreferNoSchedule', 'NoExecute'].includes(t.effect)) faults.push(`${at}.effect: Unsupported value: "${t.effect}": supported values: "NoExecute", "NoSchedule", "PreferNoSchedule"`);
+      if (spec.taints!.findIndex(o => o.key === t.key && o.effect === t.effect) < i) faults.push(`${at}: Duplicate value: {"key":"${t.key}","effect":"${t.effect}"}`);
+    }
+    if (!spec.taints?.length) delete spec.taints;
+    if (!spec.unschedulable) delete spec.unschedulable;
+  }
   if (thing.stringData) { thing.data = { ...thing.data, ...Object.fromEntries(Object.entries(thing.stringData).map(([key, value]) => [key, enc64(String(value))])) }; delete thing.stringData; }
   if (kind.kind === 'Secret') thing.type ??= 'Opaque';
   if (['ConfigMap', 'Secret', 'Namespace'].includes(kind.kind)) delete (thing as Partial<Thing>).spec;
@@ -154,19 +170,23 @@ export function count(t: Thing) {
 }
 export const LAST = 'kubectl.kubernetes.io/last-applied-configuration';
 const plainly = (thing: Thing): Obj => { const { run: _, aside: _a, status: _s, ...rest } = thing; return JSON.parse(JSON.stringify(rest)) as Obj; };
-// Puts an object into the cluster in the way of apply, create or replace, and says what became of it. `dry`: only what would become of it, in `thing`.
-export function put(k: Cluster, { kind, thing }: Read, how: 'apply' | 'create' | 'replace', dry = false): 'created' | 'configured' | 'unchanged' | 'replaced' {
+// What `apply` keeps of a file on the object, as kubectl writes it: in the order of the alphabet, with a line's end.
+export const lastOf = (thing: Thing) => { const { [LAST]: _, ...annotations } = thing.metadata.annotations ?? {}; return `${stable({ ...plainly(thing), metadata: { ...thing.metadata, annotations } })}\n`; };
+// Notes that the controllers write; they would put them back when they are taken away.
+const THEIRS = /^(deployment|pv|volume(\.beta)?)\.kubernetes\.io\//;
+// Puts an object into the cluster in the way of apply, create or replace (`upgrade`: helm's, which leaves the labels and notes of others), and says what became of it. `dry`: only what would become of it, in `thing`.
+export function put(k: Cluster, { kind, thing }: Read, how: 'apply' | 'create' | 'replace' | 'upgrade', dry = false): 'created' | 'configured' | 'unchanged' | 'replaced' {
   const had = find(k, kind.kind, thing.metadata.name, thing.metadata.namespace), said = structuredClone(thing);
   if (said.metadata.annotations?.[LAST]) delete said.metadata.annotations[LAST];
   if (had && how === 'create') throw new Refused(`Error from server (AlreadyExists): ${kind.plural}${kind.group ? `.${kind.group}` : ''} "${thing.metadata.name}" already exists`);
-  if (had?.metadata.deletionTimestamp && how !== 'replace') throw new Refused(`Error from server (AlreadyExists): object is being deleted: ${kind.plural} "${thing.metadata.name}" already exists`);
+  if (had?.metadata.deletionTimestamp && how !== 'replace' && how !== 'upgrade') throw new Refused(`Error from server (AlreadyExists): object is being deleted: ${kind.plural} "${thing.metadata.name}" already exists`);
   let same = false;
   if (how === 'apply') {
-    const words = JSON.stringify(said);
+    const words = lastOf(said);
     if (had) {
       // What the server alone writes says nothing in a file.
       const now = plainly(said), live = plainly(had), old = JSON.parse(had.metadata.annotations?.[LAST] ?? 'null') as Obj | null;
-      for (const doc of [now, old]) if (doc) { delete doc.status; const { creationTimestamp: _c, uid: _u, resourceVersion: _r, generation: _g, managedFields: _m, ...meta } = (doc.metadata ?? {}) as Obj; doc.metadata = meta; }
+      for (const doc of [now, old]) if (doc) { delete doc.status; const { creationTimestamp: _c, uid: _u, resourceVersion: _r, generation: _g, managedFields: _m, ...meta } = (doc.metadata ?? {}) as Obj; if (isMap(meta.annotations) && !Object.keys(meta.annotations).length) delete meta.annotations; doc.metadata = meta; }
       if (!old) WARNED.push(`resource ${kind.plural}${kind.group ? `.${kind.group}` : ''}/${thing.metadata.name} is missing the ${LAST} annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.`);
       const next = applied(live, old, now, !/\./.test(kind.group) || kind.group.endsWith('k8s.io'));
       same = stable(next) === stable(live) && stable(old) === stable(now);
@@ -180,7 +200,7 @@ export function put(k: Cluster, { kind, thing }: Read, how: 'apply' | 'create' |
   } else complete(k, kind, thing, had);
   if (dry) { if (had) thing.aside = { asked: had.aside?.asked ?? null }; count(thing); return !had ? 'created' : same ? 'unchanged' : 'configured'; }
   if (!had) { add(k, thing); count(thing); thing.status ??= {}; step(k); return 'created'; }
-  const meta: Meta = how === 'apply' ? thing.metadata : { ...had.metadata, labels: thing.metadata.labels ?? had.metadata.labels, annotations: { ...had.metadata.annotations, ...thing.metadata.annotations }, ...(had.metadata.finalizers && { finalizers: thing.metadata.finalizers }) };
+  const meta: Meta = how === 'apply' ? thing.metadata : { ...had.metadata, labels: thing.metadata.labels ?? (how === 'replace' ? undefined : had.metadata.labels), annotations: { ...(how === 'replace' ? Object.fromEntries(Object.entries(had.metadata.annotations ?? {}).filter(([key]) => THEIRS.test(key))) : had.metadata.annotations), ...thing.metadata.annotations }, ...(had.metadata.finalizers && { finalizers: thing.metadata.finalizers }) };
   const before = beside(had), after = beside(thing), was = had.spec;
   if (thing.spec) had.spec = kind.kind === 'Pod' ? { ...thing.spec, nodeName: had.spec.nodeName } : thing.spec;
   if (thing.data || had.data) had.data = thing.data;

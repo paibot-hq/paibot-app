@@ -4,11 +4,12 @@
 import { Killed } from '../shell/shell.ts';
 import type { Machine } from '../shell/machine.ts';
 import { FAR, inNetwork, listeners, listening, net, verdict, type Listener } from '../shell/state.ts';
-import { add, all, BOOT, cluster, CONTROLLERS, FAILURES, find, HOLDS, imageOf, IMAGES, isReady, KINDS, KUBELETS, nextNodePort, nextServiceIp, remove, step, tell, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
+import { add, all, BOOT, cluster, CONTROLLERS, FAILURES, find, HOLDS, imageOf, IMAGES, isReady, KINDS, KUBELETS, nextNodePort, nextServiceIp, remove, step, tell, VERSION, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
 import { ALONE, COMMANDS, CREATE, LINES, make, podOf, VALUED } from './kubectl.ts';
 import { ADMISSION, complete, COMPLETE, names, POD, PODS, Refused, SHAPES, TOP } from './manifest.ts';
 import { AGE, eventsOf, field, lines, NAME, notes, REPORTS, TABLES } from './print.ts';
 import { COMPANY, COREFILE, corefileOf, readCorefile } from './dns.ts';
+import { dnsOf } from './static.ts';
 import { SWITCHES } from './switches.ts';
 import { balancerIps, behind, certOf, connect, localhost, network, opens, replyOf, slicesOf, type Forward, type NetworkState, type ServicePort, type ServiceSpec, type Slice } from './traffic.ts';
 import { writeYaml, type Obj, type Value } from './yaml.ts';
@@ -210,7 +211,7 @@ BOOT.push((k, born) => {
     seed(k, { apiVersion: 'v1', data: { 'config.conf': PROXY_CONF, 'kubeconfig.conf': 'apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    certificate-authority: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt\n    server: https://192.168.1.30:6443\n  name: default\ncontexts:\n- context:\n    cluster: default\n    namespace: default\n    user: default\n  name: default\ncurrent-context: default\nusers:\n- name: default\n  user:\n    tokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token\n' }, kind: 'ConfigMap', metadata: { labels: { app: 'kube-proxy' }, name: 'kube-proxy', namespace: 'kube-system' } }, born);
     if (has('DaemonSet')) seed(k, daemon('kube-proxy', 'kube-system', { 'k8s-app': 'kube-proxy' }, `registry.k8s.io/kube-proxy:${k.version ?? 'v1.37.0'}`, { command: ['/usr/local/bin/kube-proxy', '--config=/var/lib/kube-proxy/config.conf', '--hostname-override=$(NODE_NAME)'], env: [{ name: 'NODE_NAME', valueFrom: { fieldRef: { fieldPath: 'spec.nodeName' } } }] }), born);
     seed(k, deployment('coredns', 'kube-system', { 'k8s-app': 'kube-dns' }, 2, {
-      containers: [{ args: ['-conf', '/etc/coredns/Corefile'], image: 'registry.k8s.io/coredns/coredns:v1.14.7', name: 'coredns', ports: [{ containerPort: 53, name: 'dns', protocol: 'UDP' }, { containerPort: 53, name: 'dns-tcp', protocol: 'TCP' }, { containerPort: 9153, name: 'metrics', protocol: 'TCP' }], volumeMounts: [{ mountPath: '/etc/coredns', name: 'config-volume', readOnly: true }], readinessProbe: { failureThreshold: 3, httpGet: { path: '/ready', port: 8181, scheme: 'HTTP' }, periodSeconds: 10, successThreshold: 1, timeoutSeconds: 1 }, resources: { limits: { memory: '170Mi' }, requests: { cpu: '100m', memory: '70Mi' } } }],
+      containers: [{ args: ['-conf', '/etc/coredns/Corefile'], image: `registry.k8s.io/coredns/coredns:${dnsOf(k.version ?? VERSION)}`, name: 'coredns', ports: [{ containerPort: 53, name: 'dns', protocol: 'UDP' }, { containerPort: 53, name: 'dns-tcp', protocol: 'TCP' }, { containerPort: 9153, name: 'metrics', protocol: 'TCP' }], volumeMounts: [{ mountPath: '/etc/coredns', name: 'config-volume', readOnly: true }], readinessProbe: { failureThreshold: 3, httpGet: { path: '/ready', port: 8181, scheme: 'HTTP' }, periodSeconds: 10, successThreshold: 1, timeoutSeconds: 1 }, resources: { limits: { memory: '170Mi' }, requests: { cpu: '100m', memory: '70Mi' } } }],
       dnsPolicy: 'Default', nodeSelector: { 'kubernetes.io/os': 'linux' }, priorityClassName: 'system-cluster-critical', tolerations: [{ key: 'CriticalAddonsOnly', operator: 'Exists' }, { effect: 'NoSchedule', key: 'node-role.kubernetes.io/control-plane' }], volumes: [{ configMap: { items: [{ key: 'Corefile', path: 'Corefile' }], name: 'coredns' }, name: 'config-volume' }],
     }, { strategy: { rollingUpdate: { maxSurge: '25%', maxUnavailable: 1 }, type: 'RollingUpdate' } }), born);
   });

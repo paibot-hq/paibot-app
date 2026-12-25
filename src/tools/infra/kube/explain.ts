@@ -37,13 +37,18 @@ matchLabels map[string]string Labels that must all be there with these values.`,
   LabelSelectorRequirement: `key string! The label key the selector applies to.
 operator string! How the key relates to the values: In, NotIn, Exists or DoesNotExist.
 values []string The values. Needed for In and NotIn, empty for the others.`,
+  PodDNSConfig: `nameservers []string Name servers to ask, beside those that follow from dnsPolicy.
+options []PodDNSConfigOption Options of the resolver. One given here takes the place of the usual one of the same name.
+searches []string Domains to try for short names, beside the usual ones.`,
+  PodDNSConfigOption: `name string Name of the option.
+value string Its value, as a string.`,
   PodTemplateSpec: `metadata ObjectMeta Standard object's metadata.
 spec PodSpec What the pods made from this template are to be.`,
   PodSpec: `activeDeadlineSeconds integer Seconds the pod may be active on its node before the system tries to end it.
 affinity Affinity The pod's scheduling constraints.
 automountServiceAccountToken boolean Whether a service account token is mounted by itself.
 containers []Container! The containers of the pod. At least one. Cannot be added or removed later.
-dnsConfig Object DNS settings of the pod, added to those that follow from dnsPolicy.
+dnsConfig PodDNSConfig DNS settings of the pod, added to those that follow from dnsPolicy.
 dnsPolicy string {ClusterFirst,ClusterFirstWithHostNet,Default,None} How names are resolved. Defaults to "ClusterFirst".
 enableServiceLinks boolean Whether variables for the services of the namespace are put into the environment. Defaults to true.
 ephemeralContainers []EphemeralContainer Containers added to a running pod for debugging. Only through the ephemeralcontainers subresource.

@@ -92,7 +92,8 @@
             "sleep 40"
           ],
           "check": {
-            "state": "[ \"$(kubectl get pods -n kube-system -l tier=control-plane -o jsonpath='{range .items[*]}{.status.containerStatuses[0].state.running.startedAt}{\"\\n\"}{end}' | grep -c 2027-01-18)\" = 4 ]"
+            "state": "KUBECONFIG=/etc/kubernetes/admin.conf kubectl get nodes || exit 1\nfor n in etcd:pki/etcd/server.crt kube-apiserver:pki/apiserver.crt kube-controller-manager:controller-manager.conf kube-scheduler:scheduler.conf; do id=$(crictl ps -q --name ${n%%:*} | head -1); [ -n \"$id\" ] || exit 1; began=$(crictl inspect $id | sed -n 's/.*\"startedAt\": \"\\(.*\\)\".*/\\1/p'); [ \"$(date -d \"$began\" +%s)\" -ge \"$(stat -c %Y /etc/kubernetes/${n#*:})\" ] || exit 1; done",
+            "on": "cp01"
           },
           "done": "4つとも新しい証明書で動き出しました。次に切れるのは1年後です。"
         }

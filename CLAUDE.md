@@ -151,8 +151,8 @@ and have it reviewed blind before it is published.
 ## Containers practice
 
 `/infra/containers` (`src/tools/infra/containers/`; plan: `docs/plans/containers-practice.md`) teaches containers and Kubernetes over the published scopes
-of two exams: an entry-level one (areas k1-k4) and, in the units named 運用編, a hands-on one for administrators (a1-a5). It is being written:
-items without problems show as not ready. `exam/` has the entry-level one's full-length test (`/infra/containers/exam/kcna`, 60 problems in 90
+of two exams: an entry-level one (areas k1-k4) and, in the units named 運用編, a hands-on one for administrators (a1-a5). All 58 items are
+written and reviewed. `exam/` has the entry-level one's full-length test (`/infra/containers/exam/kcna`, 60 problems in 90
 minutes, marked in per cent; made of `src/tools/infra/exam/`), which opens by itself once each area has enough published problems (`canDraw`).
 It also has the hands-on one's timed test (`/infra/containers/exam/cka`, 16 tasks in 120 minutes, 100 points): `exam/tasks/<area>.json` holds the tasks, one
 cluster each, marked in parts by what stands there when the learner leaves them; `exam/tasks.ts` says what a task is and how a paper is drawn (one task of each

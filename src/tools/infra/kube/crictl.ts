@@ -2,9 +2,9 @@
 // does not answer. All of it is worked out from the cluster (./cluster.ts) and the names ./nodes.ts gives to the containers.
 import { programs, type Ctx } from '../shell/shell.ts';
 import { hashOf } from '../shell/commands/container-image.ts';
-import { cluster, imageOf, fullImage, iso, type Box, type Cluster, type Container, type Thing } from './cluster.ts';
+import { cluster, imageOf, fullImage, iso, WORLDS, type Box, type Cluster, type Container, type Thing } from './cluster.ts';
 import { versionOn } from './apt.ts';
-import { boxesOf, byErr, cidOf, dirOf, noRuntime, podsOn, sandboxOf, SOCKET } from './nodes.ts';
+import { boxesOf, byErr, cidOf, dirOf, nodePart, noRuntime, podsOn, sandboxOf, SOCKET } from './nodes.ts';
 import { klog } from './static.ts';
 
 class Fatal extends Error {}
@@ -21,20 +21,21 @@ export const sizeMb = (image: string) => { const name = image.replace(/^.*\//, '
 const short = (id: string) => id.slice(0, 13);
 
 function ranOn(k: Cluster, node: string): Ran[] {
+  const at = WORLDS.get(k)?.machine(node), gone = at && nodePart(at).removed;
   return podsOn(k, node).flatMap(pod => boxesOf(pod).flatMap(({ c, box }) => {
     const now: Ran[] = box.state === 'running' ? [{ id: cidOf(pod, c, box.restarts), pod, c, attempt: box.restarts, state: 'Running', from: box.since, exit: 0, log: box.log }] : [];
     // The one before it, or the one that ended last.
     const attempt = box.state === 'running' ? box.restarts - 1 : box.restarts;
     if (box.last && attempt >= 0) now.push({ id: cidOf(pod, c, attempt), pod, c, attempt, state: 'Exited', from: box.last.from, to: box.last.to, exit: box.last.exit, reason: box.last.reason, log: box.state === 'running' ? box.old : box.log });
-    return now;
+    return now.filter(one => !gone?.[one.id]);
   })).sort((a, b) => b.from - a.from || a.c.name.localeCompare(b.c.name));
 }
 const VALUED = new Set(['name', 'state', 'pod', 'label', 'image', 'last', 'latest', 'output', 'namespace', 'tail', 'since', 'template', 'runtime-endpoint', 'image-endpoint', 'timeout', 'config', 'creds']);
 const SHORT: Record<string, Record<string, string>> = {
   ps: { a: 'all', q: 'quiet', o: 'output', p: 'pod', s: 'state', n: 'last', l: 'latest' }, pods: { q: 'quiet', o: 'output', s: 'state', n: 'last', l: 'latest', v: 'verbose' }, images: { q: 'quiet', o: 'output', v: 'verbose' }, logs: { f: 'follow', p: 'previous', t: 'timestamps' },
-  inspect: { o: 'output', q: 'quiet' }, inspectp: { o: 'output', q: 'quiet' }, inspecti: { o: 'output', q: 'quiet' }, rm: { a: 'all', f: 'force' }, rmi: { a: 'all', q: 'prune' }, stop: { t: 'grace' }, '': { r: 'runtime-endpoint', i: 'image-endpoint', t: 'timeout', c: 'config', D: 'debug', h: 'help' },
+  inspect: { o: 'output', q: 'quiet' }, inspectp: { o: 'output', q: 'quiet' }, inspecti: { o: 'output', q: 'quiet' }, rm: { a: 'all', f: 'force', k: 'keep-logs' }, rmi: { a: 'all', q: 'prune' }, stop: { t: 'grace' }, '': { r: 'runtime-endpoint', i: 'image-endpoint', t: 'timeout', c: 'config', D: 'debug', h: 'help' },
 };
-const KNOWN: Record<string, string> = { ps: 'all quiet output pod state last latest name image no-trunc', pods: 'quiet output state last latest name namespace no-trunc', images: 'quiet output no-trunc', logs: 'tail follow timestamps', inspect: 'output', inspectp: 'output', inspecti: 'output', rm: 'all force', rmi: 'prune', stop: 'grace', '': 'runtime-endpoint image-endpoint timeout config debug help', pull: '', version: '', info: '', stopp: '', rmp: 'force' };
+const KNOWN: Record<string, string> = { ps: 'all quiet output pod state last latest name image no-trunc', pods: 'quiet output state last latest name namespace no-trunc', images: 'quiet output no-trunc', logs: 'tail follow timestamps', inspect: 'output', inspectp: 'output', inspecti: 'output', rm: 'all force keep-logs', rmi: 'prune', stop: 'grace', '': 'runtime-endpoint image-endpoint timeout config debug help', pull: '', version: '', info: '', stopp: '', rmp: 'force' };
 function parse(name: string, args: string[]) {
   const flags: Record<string, string> = {}, rest: string[] = [], known = new Set((KNOWN[name] ?? '').split(' '));
   for (let i = 0; i < args.length; i++) {
@@ -52,6 +53,7 @@ function parse(name: string, args: string[]) {
 const pick = <T extends { id: string }>(list: T[], word: string, what: string, does: string): T => { const got = list.filter(one => one.id.startsWith(word)); if (!got.length) throw new Fatal(`${does} "${word}": rpc error: code = NotFound desc = an error occurred when try to find ${what} "${word}": not found`); return got[0]; };
 const stamped = (at: number) => `${new Date(at + 9 * 3_600_000).toISOString().replace('Z', '')}000000+09:00`;
 
+const halt = (ctx: Ctx, one: Ran) => { const pid = nodePart(ctx.m).pids[one.id]; if (pid !== undefined) ctx.m.procs.delete(pid); };
 const COMMANDS: Record<string, (ctx: Ctx, k: Cluster, args: string[]) => Promise<number | void> | number | void> = {
   ps(ctx, k, args) {
     const { flags, rest } = parse('ps', args), node = ctx.m.hostname;
@@ -111,8 +113,18 @@ const COMMANDS: Record<string, (ctx: Ctx, k: Cluster, args: string[]) => Promise
   stop(ctx, k, args) {
     const { rest } = parse('stop', args);
     if (!rest.length) throw new Fatal('ID cannot be empty');
-    const part = ctx.m.parts.get('kube-node') as { pids: Record<string, number> };
-    for (const id of rest) { const one = pick(ranOn(k, ctx.m.hostname), id, 'container', 'stopping the container'); if (part.pids[one.id] !== undefined) ctx.m.procs.delete(part.pids[one.id]); ctx.out(`${id}\n`); }
+    for (const id of rest) { halt(ctx, pick(ranOn(k, ctx.m.hostname), id, 'container', 'stopping the container')); ctx.out(`${id}\n`); }
+  },
+  // What is taken away here the kubelet makes anew, as after any other end.
+  rm(ctx, k, args) {
+    const { flags, rest } = parse('rm', args), list = flags.all ? ranOn(k, ctx.m.hostname) : rest.map(id => pick(ranOn(k, ctx.m.hostname), id, 'container', 'getting container status'));
+    if (!flags.all && !rest.length) throw new Fatal('ID cannot be empty');
+    for (const [i, one] of list.entries()) {
+      const id = rest[i] ?? one.id;
+      if (one.state === 'Running') { if (!flags.force) throw new Fatal(`container "${id}" is running, please stop it first`); halt(ctx, one); }
+      (nodePart(ctx.m).removed ??= {})[one.id] = true;
+      ctx.out(`${id}\n`);
+    }
   },
   version(ctx) { ctx.out('Version:  0.1.0\nRuntimeName:  containerd\nRuntimeVersion:  2.2.1\nRuntimeApiVersion:  v1\n'); },
 };

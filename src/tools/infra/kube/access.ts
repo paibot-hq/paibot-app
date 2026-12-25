@@ -8,7 +8,7 @@ import { lookup } from '../shell/state.ts';
 import { embed, keyPem, PKI, pemOf, readCert, readKey, sign, type Cert } from './certs.ts';
 import { add, addKind, all, apiVersion, BOOT, CONTROLLERS, FAILURES, find, findKind, IMAGES, imageOf, iso, KINDS, matches, MISFITS, pushedOf, REFUSALS, taggedOf, type Cluster, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
 import { numberOf } from './build.ts';
-import { ALONE, COMMANDS, CREATE, GATES, inside, LABELED, make, named, notFound, place, podOf, SESSION, until, VALUED, type Call } from './kubectl.ts';
+import { ALONE, COMMANDS, CREATE, duration, GATES, inside, LABELED, make, named, notFound, place, podOf, SESSION, until, VALUED, type Call } from './kubectl.ts';
 import { ADMISSION, COMPLETE, names, POD, readThing, Refused, SHAPES, TOP, WARNED } from './manifest.ts';
 import { mountsOf, USERS } from './files.ts';
 import { AGE, age, eventsOf, field, jsonPath, lines, NAME, notes, refOf, REPORTS, table, TABLES, type Column } from './print.ts';
@@ -141,8 +141,7 @@ function byToken(k: Cluster, token: string): Who | null {
     return find(k, 'ServiceAccount', name, namespace)?.metadata.uid === uid && (!body.exp || body.exp * 1000 > k.at) ? asAccount(namespace, name) : null;
   } catch { return null; }
 }
-const TIMES: Record<string, number> = { s: 1, m: 60, h: 3600 };
-const lasting = (text: string) => { const parts = [...text.matchAll(/(\d+)(h|m|s)/g)]; if (!parts.length || parts.map(p => p[0]).join('') !== text) throw new Refused(`error: invalid argument "${text}" for "--duration" flag: time: invalid duration "${text}"`); return parts.reduce((n, [, count, unit]) => n + Number(count) * TIMES[unit], 0); };
+const lasting = (text: string) => Math.round(duration(text, 'duration'));
 
 // ---- The kubeconfig ----
 type Entry = Obj & { name: string };
