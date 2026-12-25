@@ -99,7 +99,9 @@ try {
     const kept = async () => JSON.parse(await phone.evaluate(() => localStorage.getItem('containers-exam:v1:cka')));
     assert.deepEqual((await kept()).run.marks[number - 1], task.checks.map(() => true), `${task.id} as marked in the page`);
     await load(phone, hands);
-    assert.equal(await phone.getByText(task.why.slice(0, 12).split('`')[0]).count(), 0, 'no answer before the end');
+    // The longest stretch of the explanation without code in it.
+    const said = task.why.split('`').filter((_, part) => part % 2 === 0).sort((a, b) => b.length - a.length)[0].trim();
+    assert.ok(said.length > 5 && !(await phone.content()).includes(said), 'no answer before the end');
     // Two seconds before the end.
     await phone.evaluate(() => { const key = 'containers-exam:v1:cka', state = JSON.parse(localStorage.getItem(key)); state.run.seconds = 7198; localStorage.setItem(key, JSON.stringify(state)); });
     await phone.reload();
