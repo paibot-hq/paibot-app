@@ -3,7 +3,7 @@ import type { Ctx } from '../shell/shell.ts';
 import { bin, FsError, normalize } from '../shell/vfs.ts';
 import { sha256 } from '../shell/commands/text-digest.ts';
 import { add, find, KINDS, step, type Thing } from './cluster.ts';
-import { ALONE, COMMANDS, KUSTOMIZE, manifests, named, place, REMOTE, VALUED, VERBS } from './kubectl.ts';
+import { ALONE, COMMANDS, dryText, KUSTOMIZE, manifests, named, place, REMOTE, resize, VALUED, VERBS } from './kubectl.ts';
 import { plainThing, put, readThing, Refused, WARNED } from './manifest.ts';
 import { copy, isMap, strategic } from './merge.ts';
 import { refOf } from './print.ts';
@@ -203,7 +203,7 @@ COMMANDS.patch = async c => {
   const text = c.flag('patch') ?? (c.flag('patch-file') ? c.ctx.m.fs.read(c.flag('patch-file')!, c.ctx.sh.cred, c.ctx.sh.cwd) : undefined), how = c.flag('type') ?? 'strategic', dry = c.flag('dry-run') ?? 'none', sub = c.flag('subresource');
   if (text === undefined) throw new Refused('error: must specify --patch or --patch-file containing the contents of the patch');
   if (!['strategic', 'merge', 'json'].includes(how)) throw new Refused(`error: --type must be one of [json merge strategic], not "${how}"`);
-  if (sub && sub !== 'status') throw new Refused(`--subresource=${sub}: 練習用の環境では使えません`);
+  if (sub && sub !== 'status' && sub !== 'resize') throw new Refused(`--subresource=${sub}: 練習用の環境では使えません`);
   let patch: Value;
   try { [patch] = readYaml(text); } catch (error) { throw error instanceof YamlError ? new Refused(`error: unable to parse "${text}": ${error.message}`) : error; }
   for (const { kind, things } of await named(c, c.words)) for (const t of things) {
@@ -218,6 +218,7 @@ COMMANDS.patch = async c => {
       if (how === 'strategic' && custom) throw new Refused('Error from server (UnsupportedMediaType): the body of the request was in an unknown format - accepted media types include: application/json-patch+json, application/merge-patch+json, application/apply-patch+yaml, application/apply-patch+cbor');
       next = strategic(now, patch, { lists: how === 'strategic' })!;
     }
+    if (sub === 'resize') { const same_ = same(next, now); if (!same_) resize(c, t, next as unknown as Thing, dry !== 'none'); c.ctx.out(`${refOf(t)} patched${same_ ? ' (no change)' : ''}${dryText(dry)}\n`); continue; }
     if (sub) { t.status = (next as Obj).status as unknown as Thing['status']; step(c.k); c.ctx.out(`${refOf(t)} patched\n`); continue; }
     const same_ = same(next, now), read = { ...readThing(next, 'STDIN', c.ns), kind }; delete read.from; WARNED.length = 0;
     c.stamp?.(read.thing);

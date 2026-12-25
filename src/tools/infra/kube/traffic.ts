@@ -5,14 +5,14 @@ import { addressesOf, COMPANY, lookup, ROUTER } from './dns.ts';
 import { inPod } from './script.ts';
 import { all, apiDown, BARRIERS, imageOf, isReady, matches, taggedOf, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
 
-// What the network family keeps of a cluster, not shown. `wired`: the nodes on which the CNI plugin has been put to work. `loaded`: the Corefile each CoreDNS pod runs with, by its uid. `turn`: counted up at every
+// What the network family keeps of a cluster, not shown. `wired`: the nodes on which the CNI plugin has been put to work. `loaded`: the Corefile each CoreDNS pod runs with, by its uid. `modes`: how kube-proxy works on each node, as it read it when it started. `turn`: counted up at every
 // choice among several, for what is chance in a real cluster. `forwards`: the port-forwards that run, with the process of each.
-export interface NetworkState { cni: 'calico' | 'flannel' | 'none'; wired: Record<string, true>; loaded: Record<string, { text: string; warned?: string }>; corefile?: { text?: string; at: number }; turn: number; counts: Record<string, number>; sticky: Record<string, { ip: string; at: number }>; forwards: Forward[]; addresses: number }
+export interface NetworkState { cni: 'calico' | 'flannel' | 'none'; wired: Record<string, true>; loaded: Record<string, { text: string; warned?: string }>; corefile?: { text?: string; at: number }; turn: number; counts: Record<string, number>; modes?: Record<string, string>; sticky: Record<string, { ip: string; at: number }>; forwards: Forward[]; addresses: number }
 export interface Forward { machine: string; pid: number; port: number; addr: string; namespace: string; pod: string; to: number; asked: number }
 export const network = (k: Cluster): NetworkState => (k as Cluster & { network?: NetworkState }).network ??= { cni: 'none', wired: {}, loaded: {}, turn: 0, counts: {}, sticky: {}, forwards: [], addresses: 0 };
 
 export type ServicePort = Spec['ports'][number];
-export type ServiceSpec = Spec & { externalName?: string; sessionAffinity?: string; sessionAffinityConfig?: { clientIP?: { timeoutSeconds?: number } }; externalTrafficPolicy?: string; internalTrafficPolicy?: string; publishNotReadyAddresses?: boolean };
+export type ServiceSpec = Spec & { externalName?: string; sessionAffinity?: string; sessionAffinityConfig?: { clientIP?: { timeoutSeconds?: number } }; externalTrafficPolicy?: string; healthCheckNodePort?: number; internalTrafficPolicy?: string; publishNotReadyAddresses?: boolean };
 export interface Endpoint { addresses: string[]; conditions?: { ready?: boolean; serving?: boolean; terminating?: boolean }; hostname?: string; nodeName?: string; targetRef?: { kind: string; name: string; namespace: string; uid: string } }
 export interface Slice extends Thing { addressType: string; endpoints?: Endpoint[]; ports?: { name?: string; port?: number; protocol?: string }[] }
 export interface Behind { ip: string; port: number; node?: string; hostname?: string }
@@ -70,10 +70,11 @@ export function connect(k: Cluster, ip: string, port: number, from: Thing | null
     if (!list.length) return end({ error: 'refused' });
     const outer = !within, near = from?.spec.nodeName;
     if (outer && spec.externalTrafficPolicy === 'Local') { if (node) list = list.filter(b => b.node === node.metadata.name); }
-    else if (outer) source = node ? ip : nodeIp(k, list[0].node ?? '') ?? source;
     if (!outer && spec.internalTrafficPolicy === 'Local') list = list.filter(b => b.node === near);
     if (!list.length) return end({ error: 'timeout' });
-    const to = choose(k, service, list, source), next = connect(k, to.ip, to.port, from, { protocol, source, picked: true });
+    const to = choose(k, service, list, source);
+    if (outer && spec.externalTrafficPolicy !== 'Local') source = across(k, node?.metadata.name ?? list[0].node ?? '', to) ?? source;
+    const next = connect(k, to.ip, to.port, from, { protocol, source, picked: true });
     return { ...next, ip };
   }
   if (node) {
@@ -89,6 +90,12 @@ export function connect(k: Cluster, ip: string, port: number, from: Thing | null
   if (/^192\.168\.1\.(10|20)$/.test(ip)) return end({ error: 'refused' });
   const outside = [...OUTSIDE, ...COMPANY.hosts].find(host => host.ip === ip);
   return outside?.ports.includes(port) ? end({ outside }) : end({ error: 'timeout' });
+}
+// Who a pod sees behind a connection from outside that a node hands on: that node, by the address of the way it takes to the pod. On the same node that is flannel's bridge
+// (calico has none, and the node's own address is taken); to another node, the end of the tunnel.
+function across(k: Cluster, node: string, to: Behind): string | undefined {
+  const own = nodeIp(k, node), { cni } = network(k), net = `10.244.${Number(own?.split('.')[3] ?? 30) - 30}`;
+  return !own || !to.ip.startsWith('10.244.') ? own : to.node !== node ? `${net}.0` : cni === 'flannel' ? `${net}.1` : own;
 }
 const hostPort = (c: Container, port: number) => c.ports?.find(p => (p as { hostPort?: number }).hostPort === port)?.containerPort;
 // Which of the pods behind a service gets this connection: one after another, or with sessionAffinity the one that this client had.
@@ -124,12 +131,12 @@ export const API: { page: (k: Cluster, from: Thing | null, asked: Asked) => Page
 const nameOf = (c: Container) => taggedOf(c.image).replace(/:[^/:]*$/, '');
 const listens = (c: Container): number[] => { const { serve } = imageOf(c.image)?.image ?? {}; return serve && !c.command ? [serve.port] : []; };
 // The page a pod gives on a port, or null when nothing listens there.
-export function pageAt(k: Cluster, pod: Thing, port: number, asked: Asked): Page | null {
+export function pageAt(k: Cluster, pod: Thing, port: number, asked: Asked, inner = false): Page | null {
   for (const [i, c] of pod.spec.containers.entries()) {
     const program = PROGRAMS[nameOf(c)];
     if (program && pod.run?.containers[i].state === 'running' && program.ports(k, pod).includes(port)) return program.page(k, pod, port, asked);
   }
-  const got = inPod({ k, pod, at: k.at }, port, asked.path);
+  const got = inPod({ k, pod, at: k.at }, port, asked.path, inner);
   if ('error' in got) return null;
   const page: Page = { status: got.status ?? 200, body: got.page }, i = pod.spec.containers.findIndex(c => /^(docker\.io\/)?(library\/)?(nginx|httpd)$/.test(nameOf(c)) && listens(c).includes(port));
   if (i >= 0) pod.run!.containers[i].log.push({ at: k.at, text: `${asked.source} - - [${new Date(k.at).toUTCString().replace(/^\w+, (\d+) (\w+) (\d+) ([\d:]+).*$/, '$1/$2/$3:$4 +0000')}] "${asked.method} ${asked.path} HTTP/1.1" ${page.status} ${page.body.length} "-" "${asked.headers.find(([key]) => /^user-agent$/i.test(key))?.[1] ?? '-'}" "-"` });
@@ -149,8 +156,8 @@ export function fetchPage(k: Cluster, host: string, port: number, namespace: str
   const asked: Asked = { method: 'GET', path: '/', headers: [], ...ask, host: ask.host ?? `${host}${port === (ask.secure ? 443 : 80) ? '' : `:${port}`}`, source: link.source };
   return replyOf(k, link, asked, from);
 }
-// Whether something listens on a port of a pod.
-export const opens = (k: Cluster, pod: Thing, port: number) => pod.spec.containers.some((c, i) => pod.run?.containers[i]?.state === 'running' && PROGRAMS[nameOf(c)]?.ports(k, pod).includes(port)) || !('error' in inPod({ k, pod, at: k.at }, port));
+// Whether something listens on a port of a pod. `inner`: asked at 127.0.0.1, where what listens only there is found too.
+export const opens = (k: Cluster, pod: Thing, port: number, inner = false) => pod.spec.containers.some((c, i) => pod.run?.containers[i]?.state === 'running' && PROGRAMS[nameOf(c)]?.ports(k, pod).includes(port)) || !('error' in inPod({ k, pod, at: k.at }, port, '/', inner));
 // The certificate shown at the end of a connection for a name, or null where no TLS is spoken.
 export function certOf(k: Cluster, link: Link, host: string): Cert | null {
   if (link.api) return { subject: 'kube-apiserver', issuer: 'kubernetes', names: ['kubernetes', 'kubernetes.default', 'kubernetes.default.svc', 'kubernetes.default.svc.cluster.local', 'cp01'] };
@@ -164,10 +171,10 @@ export function replyOf(k: Cluster, link: Link, asked: Asked, from: Thing | null
   if (link.api) { if (!asked.secure) page = { status: 400, body: 'Client sent an HTTP request to an HTTPS server.\n' }; else page = API.page(k, from, asked); }
   else if (link.outside) { const path = asked.path.replace(/[?#].*$/, ''), body = link.outside.pages?.[path]; page = body === undefined ? errorPage(404, 'nginx') : { status: 200, body, type: 'text/html' }; }
   else if (link.pod) {
-    const { pod, port } = link;
-    if (!opens(k, pod, port)) return { error: 'refused', ip };
+    const { pod, port } = link, inner = /^127\./.test(ip);
+    if (!opens(k, pod, port, inner)) return { error: 'refused', ip };
     if (asked.secure && !cert) return { error: 'tls', ip };
-    page = !asked.secure && certOf(k, link, asked.host) ? { status: 400, body: 'Client sent an HTTP request to an HTTPS server.\n' } : pageAt(k, pod, port, asked);
+    page = !asked.secure && certOf(k, link, asked.host) ? { status: 400, body: 'Client sent an HTTP request to an HTTPS server.\n' } : pageAt(k, pod, port, asked, inner);
   }
   if (!page) return { error: 'refused', ip };
   const headers: [string, string][] = [...(page.server ? [['Server', page.server] as [string, string]] : []), ['Date', new Date(k.at).toUTCString()], ['Content-Type', page.type ?? (page.body.startsWith('<') ? 'text/html' : 'text/plain; charset=utf-8')], ['Content-Length', String(new TextEncoder().encode(page.body).length)], ...page.headers ?? []];

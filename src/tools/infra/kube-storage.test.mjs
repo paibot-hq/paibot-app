@@ -197,3 +197,17 @@ test("with the nodes' computers, a host path is their own directory", async () =
   const out = (await runLines(sh, host, ["ssh node01 'sudo mkdir /mnt/data; echo theirs | sudo tee /mnt/data/a'", apply(pod('a', { more: '\n  nodeName: node01', mounts: on('/d'), volumes: '  - name: v\n    hostPath: {path: /mnt/data, type: Directory}' })), 'sleep 4', "kubectl exec a -- sh -c 'cat /d/a; echo mine > /d/b; rm /d/a'", "ssh node01 'ls /mnt/data; cat /mnt/data/b'"])).map(r => r.out);
   assert.equal(out[3], 'theirs\n'); assert.equal(out[4], 'b\nmine\n');
 });
+
+test('a volume is edited whatever the order it was written in; its source stays', async () => {
+  const nfs = volume('disk', { source: '  nfs:\n    server: 192.168.1.20\n    path: /srv' }), out = await type(CSI, apply(nfs), apply(claim('data')), 'KUBE_EDITOR="sed -i s/Retain/Delete/" kubectl edit pv disk', 'KUBE_EDITOR="sed -i s,/srv,/other," kubectl edit pv disk', apply(claim('made', { mode: 'ReadWriteMany', cls: 'shared' })), 'sleep 5', 'KUBE_EDITOR="sed -i s/Delete/Retain/" kubectl edit pv $(kubectl get pvc made -o jsonpath={.spec.volumeName})', "kubectl get pv -o custom-columns=P:.spec.persistentVolumeReclaimPolicy,M:.spec.accessModes --no-headers");
+  assert.match(out[3], /^persistentvolume\/disk edited/); assert.match(out[4], /immutable after creation/); assert.match(out[7], /edited$/m); assert.match(out[8], /^Retain +\[ReadWriteMany\]$/m);
+});
+test('no volume is made for a claim that chooses by labels', async () => {
+  const out = await type(CSI, apply(claim('pick', { mode: 'ReadWriteMany', cls: 'shared', more: '\n  selector: {matchLabels: {kind: old}}' })), 'sleep 10', cell('pvc pick', 2), 'kubectl describe pvc pick');
+  assert.equal(out[3], 'Pending\n'); assert.match(out[4], /claim Selector is not supported/);
+});
+test('a ConfigMap that may not change stays in the pods that have it, though another takes its place', async () => {
+  const map = text => apply(`apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c}\nimmutable: true\ndata: {a: ${text}}`), of = name => apply(pod(name, { mounts: on('/c'), volumes: '  - name: v\n    configMap: {name: c}' }));
+  const out = await type(map('one'), of('a'), 'sleep 5', 'kubectl delete cm c', map('two'), 'sleep 150', 'kubectl exec a -- cat /c/a', of('b'), 'sleep 5', 'kubectl exec b -- cat /c/a', 'kubectl exec a -- printenv HOSTNAME nope PATH');
+  assert.equal(out[6].trim(), 'one'); assert.equal(out[9].trim(), 'two'); assert.match(out[10], /^a\n\/usr.*\ncommand terminated with exit code 1/);
+});

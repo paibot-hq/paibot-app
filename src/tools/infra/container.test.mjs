@@ -275,3 +275,13 @@ test('limits of memory and processors', async () => {
   assert.match((await run('docker run -m x alpine:3.22')).out, /^invalid argument "x" for "-m, --memory" flag: invalid size: 'x'\n/);
   assert.match((await run('docker run --cpus 3 alpine:3.22')).out, /range of CPUs is from 0\.01 to 2\.00/);
 });
+
+test('a server that may not write to its places gives up; busybox has a top of its own; history in the form asked for', async () => {
+  const { run } = await open({ user: 'root', setup: DOCKER });
+  await run('mkdir -m 777 /c /r; docker run -d --name aa -u 1000 nginx:1.29; docker run -d --name bb -u 1000 -v /c:/var/cache/nginx -v /r:/run nginx:1.29; docker run -d --name cc alpine:3.22 sleep 300');
+  assert.equal((await run("docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' aa bb")).out, 'exited 1\nrunning 0\n');
+  assert.match((await run('docker logs aa')).out, /\[emerg\] 1#1: mkdir\(\) "\/var\/cache\/nginx\/client_temp" failed \(13: Permission denied\)/);
+  assert.match((await run('docker exec cc top -b -n1')).out, /^Mem: \d+K used[^]*\n {2}PID {2}PPID USER +STAT +VSZ %VSZ CPU %CPU COMMAND\n +1 +0 root +S .* sleep 300\n/);
+  assert.match((await run('docker exec cc top')).out, /使えません/);
+  assert.match((await run("docker history --format '{{.Size}} {{.CreatedBy}}' nginx:1.29 | head -1")).out, /^0B EXPOSE map\[80\/tcp:\{\}\]\n$/);
+});

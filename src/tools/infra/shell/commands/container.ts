@@ -267,13 +267,18 @@ BEFORE_RUN.push(m => { for (const c of (m.parts.get('docker') as Docker | undefi
 
 // What a server image writes as it starts, and what makes it give up.
 const PREPARES = ['/docker-entrypoint.d/ is not empty, will attempt to perform configuration', 'Looking for shell scripts in /docker-entrypoint.d/', 'Launching /docker-entrypoint.d/20-envsubst-on-templates.sh', 'Launching /docker-entrypoint.d/30-tune-worker-processes.sh', 'Configuration complete; ready for start up'].map(text => `/docker-entrypoint.sh: ${text}`).join('\n');
+// Whether something is laid over a place in the container that who runs there may write to.
+const laid = (m: Machine, c: Container, path: string) => c.binds.some(bind => { const node = m.fs.has(bind.from), { uid } = person(machineOf(m, c)!, c.user) as User; return path.startsWith(`${bind.to.replace(/^\/var\/run/, '/run').replace(/\/$/, '')}/`) && !!node && !!(node.uid === uid ? node.mode & 0o200 : node.mode & 0o002); });
 function greeting(m: Machine, c: Container): number | null {
-  const { name } = imageOf(c), at = m.now(), day = stampOf(at);
+  const { name } = imageOf(c), at = m.now(), day = stampOf(at), lesser = !/^(root|0)?(:|$)/.test(c.user);
   if (name === 'nginx') {
     const note = (text: string) => `${day.slice(0, 10).replace(/-/g, '/')} ${day.slice(11, 19)} [notice] 1#1: ${text}`;
     write(c, at, PREPARES);
+    // Anyone but root may not write to the places of its image that it needs.
+    const barred = lesser ? ['/var/cache/nginx/client_temp', '/run/nginx.pid'].find(path => !laid(m, c, path)) : undefined;
+    if (barred) { const why = `${barred.endsWith('pid') ? 'open()' : 'mkdir()'} "${barred}" failed (13: Permission denied)`; write(c, at, `${note('').replace('[notice]', '[emerg]')}${why}\nnginx: [emerg] ${why}`, true); return 1; }
     write(c, at, ['using the "epoll" event method', 'nginx/1.29.4', 'start worker processes'].map(note).join('\n'), true);
-  } else if (name === 'httpd') write(c, at, `AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ${c.ip ?? '127.0.0.1'}. Set the 'ServerName' directive globally to suppress this message\n[${new Date(at).toUTCString().replace(/^(\w+), (\d+) (\w+) (\d+) ([\d:]+).*/, '$1 $3 $2 $5.120483 $4')}] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.66 (Unix) configured -- resuming normal operations`, true);
+  } else if (name === 'httpd' && lesser && !laid(m, c, '/usr/local/apache2/logs/httpd.pid')) { write(c, at, '(13)Permission denied: AH00099: could not create /usr/local/apache2/logs/httpd.pid.aBcDeF\nAH00100: httpd could not log pid to file /usr/local/apache2/logs/httpd.pid', true); return 1; } else if (name === 'httpd') write(c, at, `AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ${c.ip ?? '127.0.0.1'}. Set the 'ServerName' directive globally to suppress this message\n[${new Date(at).toUTCString().replace(/^(\w+), (\d+) (\w+) (\d+) ([\d:]+).*/, '$1 $3 $2 $5.120483 $4')}] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.66 (Unix) configured -- resuming normal operations`, true);
   else if (name === 'mariadb') {
     const note = (kind: string, text: string) => `${day.slice(0, 10)} ${day.slice(11, 19)}+00:00 [${kind}] [Entrypoint]: ${text}`;
     write(c, at, note('Note', 'Entrypoint script for MariaDB Server 1:11.8.5+maria~ubu2404 started.'));
@@ -805,12 +810,12 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
   },
   buildx(ctx, [verb, ...rest]) { return verb === 'build' ? COMMANDS.build(ctx, rest, 'buildx build') : absent(ctx, `buildx${verb ? ` ${verb}` : ''}`); },
   async history(ctx, args, name) {
-    const use = '[OPTIONS] IMAGE', { on, rest } = parse(name, args, use, { q: 'on', 'no-trunc': 'on', H: 'none', format: 'none' }, { quiet: 'q', human: 'H' });
+    const use = '[OPTIONS] IMAGE', { on, get, rest } = parse(name, args, use, { q: 'on', 'no-trunc': 'on', H: 'none', format: 'value' }, { quiet: 'q', human: 'H' });
     need(name, use, rest, 1, 1);
     await daemon(ctx);
     const held = heldFor(ctx.m, rest[0]), { history } = await import('./container-build.ts');
     if (!held) throw daemonSays(`No such image: ${refOf(rest[0]).name}:${refOf(rest[0]).tag}`);
-    history(ctx, imageById(ctx.m, held.id), ago, { whole: on.has('no-trunc'), quiet: on.has('q') });
+    history(ctx, imageById(ctx.m, held.id), ago, { whole: on.has('no-trunc'), quiet: on.has('q'), ...(get('format') && { shape: (rows: Record<string, string>[]) => formatted(get('format'), rows, { ID: 'IMAGE', CreatedSince: 'CREATED', CreatedAt: 'CREATED AT', CreatedBy: 'CREATED BY', Size: 'SIZE', Comment: 'COMMENT' }, ['ID', 'CreatedSince', 'CreatedBy', 'Size', 'Comment']) }) });
     return 0;
   },
   async push(ctx, args, name) {

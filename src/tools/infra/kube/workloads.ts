@@ -1,7 +1,7 @@
 // The controllers beside the Deployment: Job and CronJob, DaemonSet, StatefulSet, what `kubectl create` and `kubectl rollout` do with them, and the pods that
 // have to leave a node with a NoExecute taint. How pods run at all is the kubelet's (./cluster.ts, ./probes.ts), where they may stand ./scheduling.ts's.
 import { add, addKind, admitted, alive, all, available, CONTROLLERS, cpuOf, drop, find, hashOf, iso, isReady, KINDS, memoryOf, own, owned, remove, setConditions, share, step, suffix, tell, tolerates, type Cluster, type Condition, type Selector, type Spec, type Taint, type Thing } from './cluster.ts';
-import { complete, COMPLETE, completePod, names, POD, PODS, Refused, SHAPES, TEMPLATE, TOP, META, type Shape } from './manifest.ts';
+import { complete, COMPLETE, completePod, names, POD, PODS, Refused, SHAPES, TEMPLATE, TOP, META, WARNED, type Shape } from './manifest.ts';
 import { AGE, age, eventsOf, field, lines, listOf, NAME, notes, refOf, REPORTS, TABLES, templateText, when, type Column } from './print.ts';
 import { CREATE, make, ROLLOUTS, seconds, until, VALUED, type Call } from './kubectl.ts';
 import type { Obj, Value } from './yaml.ts';
@@ -62,6 +62,7 @@ PODS.push((spec, path, faults) => {
       if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([KMGTPE]i|[numkMGTPE]|[eE][+-]?\d+)?$/.test(String(value))) throw new Refused(`Error from server (BadRequest): unable to parse quantity's suffix (${at}.resources.${which}.${what}: "${String(value)}")`);
       if (!/^(cpu|memory|ephemeral-storage|hugepages-\w+)$/.test(what) && !what.includes('/')) faults.push(`${at}.resources.${which}[${what}]: Invalid value: "${what}": must be a standard resource type or fully qualified`);
     }
+    for (const which of ['limits', 'requests'] as const) { const much = c.resources?.[which]?.memory; if (typeof much === 'string' && /m$/.test(much)) WARNED.push(`${at}.resources.${which}[memory]: fractional byte value "${much}" is invalid, must be an integer`); }
     for (const what of ['cpu', 'memory'] as const) { const ask = c.resources?.requests?.[what], most = c.resources?.limits?.[what], size = what === 'cpu' ? cpuOf : memoryOf; if (ask !== undefined && most !== undefined && size(ask) > size(most)) faults.push(`${at}.resources.requests: Invalid value: "${String(ask)}": must be less than or equal to ${what} limit of ${String(most)}`); }
   });
 });
@@ -480,6 +481,8 @@ const undo = (c: Call, t: Thing) => {
   const list = revisionsOf(c.k, t), to = Number(c.flag('to-revision') ?? 0), found = to ? list.find(r => numberOf(r) === to) : list.at(-2);
   if (!found) throw new Refused(to ? `error: unable to find specified revision ${to} in history` : 'error: no last revision to roll back to');
   if (found === list.at(-1)) { c.ctx.out(`${refOf(t)} skipped rollback (current template already matches revision ${to})\n`); return; }
+  const dry = c.flag('dry-run') ?? 'none';
+  if (dry !== 'none') { c.ctx.out(`${refOf(t)} ${dry === 'server' ? 'rolled back (server dry run)' : `${templateText(templateIn(found))} (dry run)`}\n`); return; }
   t.spec.template = structuredClone(templateIn(found)); step(c.k);
   c.ctx.out(`${refOf(t)} rolled back\n`);
 };

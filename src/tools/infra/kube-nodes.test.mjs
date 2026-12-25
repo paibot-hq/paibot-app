@@ -36,7 +36,9 @@ test('a kubelet with wrong settings gives up, says why in the log, and is starte
   };
   const file = '/var/lib/kubelet/config.yaml';
   await broken(`sed -i s/ca.crt/CA.crt/ ${file}`, /unable to load client CA file \/etc\/kubernetes\/pki\/CA\.crt: open .*no such file or directory/, `sed -i s/CA.crt/ca.crt/ ${file}`);
-  await broken(`sed -i s/clusterDNS/clusterDns/ ${file}`, /strict decoding error: unknown field \\"clusterDns/, `sed -i s/clusterDns/clusterDNS/ ${file}`);
+  await broken(`sed -i 's/^clusterDomain:/clusterDomain/' ${file}`, /failed to load Kubelet config file .*error failed to decode: .*yaml: line \d+/, `sed -i 's/^clusterDomain/clusterDomain:/' ${file}`);
+  await broken(`sed -i s/10248/abc/ ${file}`, /json: cannot unmarshal string into Go struct field KubeletConfiguration\.healthzPort of type int32/, `sed -i s/abc/10248/ ${file}`);
+  await broken(`sed -i s/10248/99999/ ${file}`, /invalid configuration: healthzPort \(--healthz-port\) 99999 must be between 1 and 65535, inclusive/, `sed -i s/99999/10248/ ${file}`);
   await broken('fallocate -l 512M /swap; chmod 600 /swap; mkswap /swap; swapon /swap', /running with swap on is not supported/, 'swapoff -a');
   await broken('systemctl stop containerd', /validate CRI v1 runtime API for endpoint/, 'systemctl start containerd');
   const program = '/usr/lib/systemd/system/kubelet.service.d/10-kubeadm.conf';
@@ -44,6 +46,37 @@ test('a kubelet with wrong settings gives up, says why in the log, and is starte
   // Running, but asking at the wrong door.
   const out = await type('nodes', on('node01', 'sed -i s/6443/6553/ /etc/kubernetes/kubelet.conf; systemctl restart kubelet'), 'sleep 50', 'kubectl get node node01 --no-headers', 'ssh node01 systemctl is-active kubelet', 'ssh node01 journalctl -u kubelet -n 1 --no-pager');
   assert.match(out[2], /NotReady/); assert.equal(out[3], 'active\n'); assert.match(out[4], /dial tcp 192\.168\.1\.30:6553: connect: connection refused/);
+});
+
+test('a kubelet passes over a field it does not know, with a warning, and does without it', async () => {
+  const file = '/var/lib/kubelet/config.yaml', run = name => `kubectl run ${name} --image=busybox:1.37 --overrides='{"spec":{"nodeName":"node01"}}' -- sleep 9999`;
+  const out = await type('nodes', on('node01', `sed -i s/clusterDNS/clusterDns/ ${file}; systemctl restart kubelet; journalctl -u kubelet --no-pager | grep lenient`), run('a'), 'sleep 50', 'kubectl get node node01 --no-headers', 'kubectl exec a -- cat /etc/resolv.conf', 'kubectl describe pod a', on('node01', `sed -i s/clusterDns/clusterDNS/ ${file}; systemctl restart kubelet`), run('b'), 'sleep 5', 'kubectl exec b -- cat /etc/resolv.conf',
+    on('node01', `sed -i s/clientCAFile/clientCaFile/ ${file}; systemctl restart kubelet; journalctl -u kubelet --no-pager | tail -9`), 'kubectl logs b');
+  assert.match(out[0], /"Using lenient decoding as strict decoding failed" err="strict decoding error: unknown field \\"clusterDns\\""/); assert.match(out[3], / Ready /);
+  assert.equal(out[4], 'nameserver 192.168.1.1\n'); assert.match(out[5], /MissingClusterDNS/); assert.match(out[9], /nameserver 10\.96\.0\.10/);
+  assert.match(out[10], /unknown field \\"authentication\.x509\.clientCaFile/); assert.match(out[11], /You must be logged in to the server/);
+});
+
+test('logs and exec need the kubelet of the node; a container runtime without its CRI answers nobody', async () => {
+  const pod = `kubectl run web --image=nginx:1.29 --overrides='{"spec":{"nodeName":"node01"}}'`, config = '/etc/containerd/config.toml';
+  const out = await type('nodes', pod, 'sleep 4', 'ssh node01 sudo systemctl stop kubelet', 'kubectl logs web --tail=1', 'kubectl exec web -- ls', 'kubectl port-forward web 8080:80', 'ssh node01 sudo systemctl start kubelet', 'kubectl exec web -- nginx -v',
+    on('node01', `sed -i "s/^disabled_plugins.*/disabled_plugins = ['cri']/" ${config}; systemctl restart containerd; crictl ps`), 'sleep 15', 'kubectl describe node node01', 'ssh node01 sudo journalctl -u kubelet --no-pager -n 5', on('node01', `sed -i "s/^disabled_plugins.*/disabled_plugins = []/" ${config}; systemctl restart containerd; crictl ps`), 'sleep 2', 'kubectl get node node01 --no-headers');
+  assert.match(out[3], /^Error from server: Get "https:\/\/192\.168\.1\.31:10250\/containerLogs\/default\/web\/web\?tailLines=1": dial tcp 192\.168\.1\.31:10250: connect: connection refused/);
+  assert.match(out[4], /^Error from server: error dialing backend: dial tcp 192\.168\.1\.31:10250: connect: connection refused/); assert.match(out[5], /^error: error upgrading connection: error dialing backend/); assert.match(out[7], /nginx version/);
+  assert.match(out[8], /^FATA.*unknown service runtime\.v1\.RuntimeService/); assert.match(out[10], /container runtime is down/); assert.match(out[11], /PLEG[^]*Unimplemented[^]*Skipping pod synchronization/); assert.match(out[12], /Running +web/); assert.match(out[14], / Ready /);
+});
+
+test('without the API server the scheduler and the controllers lose their lease, start once more and wait for it', async () => {
+  const out = await type('nodes', `ssh cp01 sudo mv ${MANIFEST}/kube-apiserver.yaml /tmp/`, 'sleep 60', "ssh cp01 \"sudo crictl ps -a --name 'sched|manager'\"", 'ssh cp01 "sudo crictl logs \\$(sudo crictl ps -aq --state exited --name sched) 2>&1"', 'ssh cp01 "sudo crictl logs \\$(sudo crictl ps -q --name manager) 2>&1"', `ssh cp01 sudo mv /tmp/kube-apiserver.yaml ${MANIFEST}/`, 'sleep 20', 'kubectl create deployment web --image=nginx:1.29', 'sleep 5', 'kubectl get deploy web --no-headers', 'kubectl get pod -n kube-system kube-scheduler-cp01 --no-headers');
+  assert.equal(out[2].match(/Running +kube-\S+ +1 /g).length, 2); assert.equal(out[2].match(/Exited +kube-\S+ +0 /g).length, 2);
+  assert.match(out[3], /failed to renew lease[^]*"Leaderelection lost"/); assert.match(out[4], /error retrieving resource lock/); assert.doesNotMatch(out[4], /acquired lease/);
+  assert.match(out[9], /1\/1/); assert.match(out[10], /1\/1 +Running +1 \(/);
+});
+
+test('metrics-server must be told not to look at the certificates that the kubelets made themselves', async () => {
+  const out = await type('nodes', 'kubectl -n kube-system get deploy metrics-server -o yaml | grep -v insecure-tls > m.yaml; kubectl -n kube-system delete deploy metrics-server; kubectl apply -f m.yaml', 'sleep 40', 'kubectl -n kube-system get pods -l k8s-app=metrics-server --no-headers', 'kubectl -n kube-system logs deploy/metrics-server', 'kubectl top nodes',
+    `kubectl -n kube-system patch deploy metrics-server --type=json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'`, 'sleep 20', 'kubectl top nodes');
+  assert.match(out[2], /0\/1 +Running/); assert.match(out[3], /x509: cannot validate certificate for 192\.168\.1\.31 because it doesn't contain any IP SANs/); assert.match(out[4], /Metrics API not available/); assert.match(out[7], /^node01/m);
 });
 
 test('containerd stopped, a full disk, too little memory', async () => {
@@ -95,6 +128,21 @@ test('etcd: a snapshot brings back what was deleted, once etcd reads the directo
   assert.match(bare[0], /Error: context deadline exceeded/); assert.match(bare[1], /certificate signed by unknown authority/); assert.match(bare[2], /started, cp01, https:\/\/192\.168\.1\.30:2380/); assert.match(bare[3], /unknown command "restore"/);
 });
 
+test('etcdctl in the container of etcd needs the certificates too, and sees only what is laid into it', async () => {
+  const inside = 'kubectl -n kube-system exec etcd-cp01 --', certs = ETCD.replace(/--endpoints=\S+ /, '');
+  const out = await type('nodes', `${inside} etcdctl version`, `${inside} etcdctl endpoint health`, `${inside} etcdctl ${certs} endpoint health`, `${inside} etcdctl ${certs} snapshot save /var/lib/etcd/a.db`, 'ssh cp01 sudo etcdutl snapshot status /var/lib/etcd/a.db', `${inside} etcdctl ${certs} snapshot save /tmp/b.db`, 'ssh cp01 ls /tmp/b.db', `${inside} etcdctl --cacert=/etc/kubernetes/pki/ca.crt endpoint health`, `${inside} sh`);
+  assert.match(out[0], /etcdctl version: 3\.7\.0\nAPI version: 3\.7/); assert.match(out[1], /unhealthy cluster/); assert.match(out[2], /is healthy/); assert.match(out[3], /Snapshot saved at \/var\/lib\/etcd\/a\.db/); assert.match(out[4], /MB/);
+  assert.match(out[5], /Snapshot saved/); assert.match(out[6], /No such file/); assert.match(out[7], /open \/etc\/kubernetes\/pki\/ca\.crt: no such file/); assert.match(out[8], /executable file not found/);
+  assert.match((await type(true, `${inside} etcdctl endpoint health`))[0], /使えません/);
+});
+
+test('what a program wrote to standard error is told from the rest on its node; a web server has its workers there', async () => {
+  const at = name => `--overrides='{"spec":{"nodeName":"node01"}}'`, out = await type('nodes', `kubectl run talk --image=busybox:1.37 ${at()} -- sh -c 'echo one; echo two >&2; sleep 9999'`, `kubectl run web --image=nginx:1.29 ${at()}`, 'sleep 4', "ssh node01 'sudo cat /var/log/pods/default_talk*/talk/0.log'", "ssh node01 'sudo crictl logs $(sudo crictl ps -q --name talk) 2>/dev/null'", 'kubectl logs talk', 'ssh node01 pgrep -a nginx', 'ssh node01 pkill -o -9 nginx; ssh node01 sudo pkill -o -9 nginx', 'sleep 3', 'ssh node01 pgrep -c nginx',
+    'kubectl debug web -it --image=busybox:1.37 -- ps', "ssh node01 'sudo cat /sys/class/dmi/id/product_uuid; ls -d /var/backups'");
+  assert.match(out[3], /stdout F one\n.*stderr F two\n/); assert.equal(out[4], 'one\n'); assert.match(out[5], /^one\ntwo\n/); assert.match(out[6], /master process[^]*worker process\n[^]*worker process\n/); assert.equal(out[9], '3\n');
+  assert.match(out[10], /^ +1 root +0:00 ps$/m); assert.match(out[11], /^[\da-f]{8}-[\da-f-]{27}\n\/var\/backups/);
+});
+
 // What a node needs before kubeadm, as the documentation has it.
 const PREPARE = `swapoff -a
 echo net.ipv4.ip_forward=1 > /etc/sysctl.d/k8s.conf; sysctl --system > /dev/null
@@ -131,6 +179,17 @@ test('a second control plane joins with the certificate key; a wrong token or ha
   assert.match(out[9], /permission denied/); assert.match(out[10], /node01 +NotReady +control-plane/); assert.match(out[11], /etcd-node01 +1\/1 +Running/);
 });
 
+test('who a pod sees behind a NodePort: the node, by the address of its way to the pod', async () => {
+  const make = `kubectl run web --image=nginx:1.29 --overrides='{"spec":{"nodeName":"node01"}}'; kubectl expose pod web --type=NodePort --port=80; sleep 4; kubectl patch svc web -p '{"spec":{"ports":[{"port":80,"nodePort":30080}]}}'`, ask = 'curl -s -o /dev/null http://192.168.1.31:30080; curl -s -o /dev/null http://192.168.1.32:30080; kubectl logs web --tail=2 | cut -d" " -f1';
+  const out = await type('nodes', make, ask, 'sudo practice-cluster cni flannel; sleep 5', ask, `kubectl patch svc web -p '{"spec":{"externalTrafficPolicy":"Local"}}'`, 'curl -s -o /dev/null http://192.168.1.31:30080; kubectl logs web --tail=1 | cut -d" " -f1');
+  assert.equal(out[1], '192.168.1.31\n10.244.2.0\n'); assert.equal(out[3], '10.244.1.1\n10.244.2.0\n'); assert.equal(out[5], '192.168.1.10\n');
+});
+
+test('the uploaded certificates are gone after two hours, and a token when its time is up', async () => {
+  const out = await type('nodes', 'ssh cp01 sudo kubeadm init phase upload-certs --upload-certs', 'ssh cp01 sudo kubeadm token create --ttl 1h', 'sleep 3500', 'kubectl -n kube-system get secrets --no-headers', 'sleep 4000', 'kubectl -n kube-system get secrets');
+  assert.match(out[3], /bootstrap-token-[^]*kubeadm-certs/); assert.match(out[5], /No resources found/);
+});
+
 test('certificates run out and are renewed', async () => {
   const { sh, host } = await openScript(await clusterWorld('pc01', 'nodes')), run = async (...lines) => (await runLines(sh, host, lines)).map(r => r.out);
   const out = await run('sudo practice-cluster certs-expired', 'kubectl get nodes', 'ssh cp01 sudo kubeadm certs check-expiration', 'ssh cp01 sudo kubeadm certs renew all', 'sleep 5', 'kubectl get nodes --no-headers', 'ssh cp01 sudo kubeadm certs check-expiration');
@@ -143,6 +202,14 @@ test('from one version to the next: kubeadm first, then the control plane, then 
   assert.equal(out[0].match(/v1\.36\.2/g).length, 3); assert.match(out[1], /higher than the kubeadm minor release \(37 > 36\)/); assert.match(out[3], /kubeadm \| 1\.37\.0-1\.1 \| https:\/\/pkgs\.k8s\.io\/core:\/stable:\/v1\.37\/deb {2}Packages/);
   assert.match(out[4], /kubeadm upgrade apply v1\.37\.0/); assert.match(out[5], /SUCCESS! Your cluster was upgraded to "v1\.37\.0"/); assert.match(out[6], /Server Version: v1\.37\.0/);
   assert.match(out[7], /v1\.36\.2/); assert.match(out[9], /v1\.36\.2/); assert.match(out[12], /v1\.37\.0/); assert.match(out[13], /kube-apiserver:v1\.37\.0/); assert.match(out[15], /successfully upgraded!/);
+});
+
+test('the images that a kubeadm brings, and etcd that goes up with the control plane; a package on hold only when told so', async () => {
+  const newer = 'sed -i s/v1.36/v1.37/ /etc/apt/sources.list.d/kubernetes.list; apt-get update -qq';
+  const out = await type('old', 'ssh cp01 sudo kubeadm config images list', 'ssh cp01 sudo kubeadm upgrade plan', on('cp01', `${newer}; apt-get install -y kubeadm=1.37.0-1.1`), on('cp01', 'apt-get install -y --allow-change-held-packages kubeadm=1.37.0-1.1; apt-mark showhold'), 'ssh cp01 sudo kubeadm config images list', 'ssh cp01 sudo kubeadm upgrade plan', 'ssh cp01 sudo kubeadm upgrade apply -y v1.37.0', "kubectl -n kube-system get pod etcd-cp01 -o jsonpath='{.spec.containers[0].image}'");
+  assert.match(out[0], /etcd:3\.6\.8-0/); assert.match(out[1], /remote version is much newer: v1\.37\.0; falling back to: stable-1\.36[^]*up-to-date/); assert.match(out[2], /E: Held packages were changed/);
+  assert.match(out[3], /The following held packages will be changed:\n {2}kubeadm[^]*Setting up kubeadm \(1\.37\.0-1\.1\)[^]*\nkubeadm\n/); assert.match(out[4], /pause:3\.10\.2\n.*etcd:3\.7\.0-0/); assert.match(out[5], /etcd +cp01 +3\.6\.8-0 +3\.7\.0-0/);
+  assert.match(out[6], /Component "etcd" upgraded successfully!/); assert.equal(out[7], 'registry.k8s.io/etcd:3.7.0-0');
 });
 
 // Docker's own image building, on pc01 beside the cluster.

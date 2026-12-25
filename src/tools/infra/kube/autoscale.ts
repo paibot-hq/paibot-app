@@ -1,11 +1,12 @@
 // How much the pods use and what follows from it: metrics-server and `kubectl top`, the HorizontalPodAutoscaler, and the bounds of a namespace (LimitRange,
 // ResourceQuota). Also `kubectl set resources` and `set env`. The numbers themselves are made up in ./usage.ts.
-import { addKind, all, asks, BOOT, CONTROLLERS, cpuOf, find, IMAGES, iso, isReady, memoryOf, REFUSALS, remove, setConditions, TAINT, tell, type Cluster, type Condition, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
+import { addKind, all, asks, BOOT, CONTROLLERS, cpuOf, find, IMAGES, iso, isReady, KUBELETS, memoryOf, REFUSALS, remove, setConditions, TAINT, tell, UNREADY, type Cluster, type Condition, type Container, type Kind, type Spec, type Thing } from './cluster.ts';
 import { ADMISSION, COMPLETE, names, put, readThing, Refused, SHAPES, TOP, type Shape } from './manifest.ts';
 import { ALONE, change, COMMANDS, CREATE, kindFor, make, named, pairs, VALUED } from './kubectl.ts';
 import { deployment, seed, settle, wait } from './network.ts';
 import { AGE, eventsOf, field, kindOf, lines, NAME, notes, plain as plainTable, refOf, REPORTS, table, TABLES, when, type Column } from './print.ts';
 import { asSelector, readSelector } from './selector.ts';
+import { klog } from './static.ts';
 import { SWITCHES } from './switches.ts';
 import { measured, nodeUsage, usageOf } from './usage.ts';
 import { templateOf, without } from './workloads.ts';
@@ -22,6 +23,18 @@ IMAGES['registry.example.com/hog'] = { tags: /^1\.0$/, log: () => ['hog 1.0: usi
 // On the control plane's node, so that the others stand empty for the lessons.
 const METER = () => deployment(METRICS, 'kube-system', { 'k8s-app': METRICS }, 1, { containers: [{ args: ['--cert-dir=/tmp', '--secure-port=10250', '--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname', '--kubelet-use-node-status-port', '--metric-resolution=15s', '--kubelet-insecure-tls'], image: 'registry.k8s.io/metrics-server/metrics-server:v0.9.0', name: METRICS, ports: [{ containerPort: 10250, name: 'https' }], resources: { requests: { cpu: '100m', memory: '200Mi' } } }], nodeSelector: { [TAINT]: '' }, priorityClassName: 'system-cluster-critical', tolerations: [{ effect: 'NoSchedule', key: TAINT, operator: 'Exists' }] });
 BOOT.push((k, born) => settle(k, born, () => seed(k, METER(), born)));
+// The certificates that the kubelets of kubeadm make for themselves nobody has signed: only when told not to look at them does it get any figures, and is it ready.
+const METER_IMAGE = /^registry\.k8s\.io\/metrics-server\//, distrusts = (c: Container) => METER_IMAGE.test(c.image) && ![...(c.command ?? []), ...(c.args ?? [])].some(word => /^--kubelet-insecure-tls(=true)?$/.test(word));
+UNREADY.push((_k, _pod, c) => distrusts(c));
+KUBELETS.push(k => {
+  for (const pod of all(k, 'Pod')) for (const [i, c] of pod.spec.containers.entries()) {
+    const box = pod.run?.containers[i];
+    if (box?.state !== 'running' || !distrusts(c) || k.at - Math.max(box.since, box.log.findLast(line => line.text.includes('Failed to scrape'))?.at ?? 0) < 15_000) continue;
+    for (const node of all(k, 'Node')) { const ip = node.status.addresses?.[0].address; box.log.push({ at: k.at, text: klog(k.at, `scraper.go:149] "Failed to scrape node" err="Get \\"https://${ip}:10250/metrics/resource\\": tls: failed to verify certificate: x509: cannot validate certificate for ${ip} because it doesn't contain any IP SANs" node="${node.metadata.name}"`, 'E') }); }
+    box.log.push({ at: k.at, text: klog(k.at, 'server.go:192] "Failed probe" probe="metric-storage-ready" err="no metrics to serve"') });
+    tell(k, pod, 'Unhealthy', 'Readiness probe failed: HTTP probe failed with statuscode: 500', 'kubelet', 'Warning');
+  }
+});
 SWITCHES[METRICS] = { help: 'on（始めから）| off（metrics-server が無い。`kubectl top` と HPA が値を取れない）', run: (k, [to]) => {
   if (!['on', 'off'].includes(to)) throw new Refused('metrics-server: on か off を書いてください');
   const had = find(k, 'Deployment', METRICS, 'kube-system');
@@ -31,7 +44,7 @@ SWITCHES[METRICS] = { help: 'on（始めから）| off（metrics-server が無�
 const metered = (k: Cluster, pod: Thing) => pod.status?.phase === 'Running' && !pod.metadata.deletionTimestamp && !!pod.run?.containers.some(b => b.state === 'running') && k.at - Date.parse(pod.metadata.creationTimestamp) >= 15_000;
 const boxed = (pod: Thing) => [...pod.spec.containers, ...(pod.spec.initContainers ?? []).filter(c => c.restartPolicy === 'Always')];
 
-for (const one of ['cpu', 'memory', 'min', 'max', 'cpu-percent', 'hard', 'scopes']) VALUED.add(one);
+for (const one of ['cpu', 'memory', 'min', 'max', 'cpu-percent', 'hard', 'scopes', 'keys', 'prefix']) VALUED.add(one);
 for (const one of ['containers', 'sum']) ALONE.add(one);
 COMMANDS.top = async c => {
   const { k, ctx } = c, [what, name] = c.words, by = c.flag('sort-by');
@@ -234,7 +247,10 @@ function bound(k: Cluster, pod: Thing): string | null {
     if (l.type === 'Container') for (const one of spec.containers) check(l, (which, what) => { const value = one.resources?.[which]?.[what]; return value === undefined ? undefined : size(what, value); });
     if (l.type === 'Pod') check(l, (which, what) => { const list = spec.containers.map(one => one.resources?.[which]?.[what]); return list.some(v => v !== undefined) ? list.reduce((n: number, v) => n + size(what, v), 0) : undefined; });
   }
-  return wrong.length ? `pods "${pod.metadata.name}" is forbidden: ${wrong.length > 1 ? `[${wrong.join(', ')}]` : wrong[0]}` : null;
+  if (wrong.length) return `pods "${pod.metadata.name}" is forbidden: ${wrong.length > 1 ? `[${wrong.join(', ')}]` : wrong[0]}`;
+  // What was filled in is looked at once more, with what the pod said itself: a request above the usual limit.
+  const faults = (['initContainers', 'containers'] as const).flatMap(list => (spec[list] ?? []).flatMap((one, i) => (['cpu', 'memory'] as const).flatMap(what => { const ask = one.resources?.requests?.[what], most = one.resources?.limits?.[what]; return ask !== undefined && most !== undefined && size(what, ask) > size(what, most) ? [`spec.${list}[${i}].resources.requests: Invalid value: "${String(ask)}": must be less than or equal to ${what} limit of ${String(most)}`] : []; })));
+  return faults.length ? `Pod "${pod.metadata.name}" is invalid: ${faults.length > 1 ? `[${faults.join(', ')}]` : faults[0]}` : null;
 }
 
 // ResourceQuota: how much a namespace may have in all
@@ -278,7 +294,7 @@ function exceeded(k: Cluster, t: Thing): string | null {
   return null;
 }
 REFUSALS.push(bound, exceeded);
-ADMISSION.push((k, thing, had) => { if (had || !thing.metadata.namespace) return; const why = (thing.kind === 'Pod' ? bound(k, thing) : null) ?? exceeded(k, thing); if (why) throw new Refused(`Error from server (Forbidden): ${why}`); });
+ADMISSION.push((k, thing, had) => { if (had || !thing.metadata.namespace) return; const why = (thing.kind === 'Pod' ? bound(k, thing) : null) ?? exceeded(k, thing); if (why) throw new Refused(why.startsWith('Pod "') ? `The ${why}` : `Error from server (Forbidden): ${why}`); });
 CONTROLLERS.push(k => { for (const quota of all(k, 'ResourceQuota')) quota.status = { hard: { ...hardOf(quota) }, used: Object.fromEntries(Object.entries(usedOf(k, quota)).map(([key, n]) => [key, value(key, n)])) } as unknown as Thing['status']; });
 const usedText = (t: Thing, key: string) => String(as<{ used?: Sizes }>(t.status).used?.[key] ?? 0), some = (limits: boolean): Column => [limits ? 'LIMIT' : 'REQUEST', t => Object.keys(hardOf(t)).filter(key => key.startsWith('limits.') === limits).sort().map(key => `${key}: ${usedText(t, key)}/${String(hardOf(t)[key])}`).join(', ')];
 TABLES.ResourceQuota = { columns: [NAME, some(false), some(true), AGE] };
@@ -309,14 +325,15 @@ COMMANDS.set = async c => {
   if (what === 'resources' && !c.flags.requests && !c.flags.limits) throw new Refused('error: you must specify an update to requests or limits (in the form of --requests/--limits)');
   if (what === 'env' && !changes.length && !c.on('list') && !c.flag('from')) throw new Refused('error: at least one environment variable must be provided');
   for (const { things } of await named(c, from >= 0 && what === 'env' ? words.slice(0, from) : words, { every: true })) for (const t of things) {
-    const boxesIn = (one: Thing): Container[] => (templateOf(one)?.spec?.containers ?? []).filter(box => !only || only === '*' || box.name === only), boxes = boxesIn(t);
+    const boxesIn = (one: Thing): Container[] => [...templateOf(one)?.spec?.containers ?? [], ...templateOf(one)?.spec?.initContainers ?? []].filter(box => !only || only === '*' || box.name === only), boxes = boxesIn(t);
     if (!templateOf(t)?.spec?.containers) throw new Refused(`error: ${refOf(t)} にはコンテナがありません`);
-    if (!boxes.length) throw new Refused(`error: unable to find container named "${only}"`);
+    if (!boxes.length && what === 'env') { c.ctx.err(`warning: ${t.kind}/${t.metadata.name} does not have any containers matching ${JSON.stringify(only)}\n`); continue; }
+    if (!boxes.length) throw new Refused(`error: unable to find container named ${only}`);
     if (c.on('list')) { c.ctx.out(boxes.map(one => `# ${kindOf(t).plural} ${t.metadata.name}, container ${one.name}\n${(one.env ?? []).map(e => e.valueFrom ? `# ${e.name} from ${sourceOf(e.valueFrom)}\n` : `${e.name}=${e.value ?? ''}\n`).join('')}`).join('')); continue; }
     change(c, t, next => { for (const one of boxesIn(next)) {
       if (what === 'resources') for (const which of ['requests', 'limits'] as const) if (c.flags[which]) one.resources = { ...one.resources, [which]: { ...one.resources?.[which], ...pairs(c.flags[which]) } };
-      for (const change of changes) { const i = change.indexOf('='), key = i < 0 ? change.slice(0, -1) : change.slice(0, i), list = (one.env ?? []).filter(e => i >= 0 || e.name !== key), had = list.find(e => e.name === key); if (i >= 0) { if (had) { had.value = change.slice(i + 1); delete had.valueFrom; } else list.push({ name: key, value: change.slice(i + 1) }); } if (list.length) one.env = list; else delete one.env; }
-      if (what === 'env' && c.flag('from')) { const [type, id] = c.flag('from')!.split('/'), kind = kindFor(type), source = find(c.k, kind.kind, id, c.ns); if (!source) throw new Refused(`Error from server (NotFound): ${kind.plural} "${id}" not found`); for (const key of Object.keys(source.data ?? {})) { const name = key.toUpperCase().replace(/[^A-Z0-9_]/g, '_'); one.env = [...(one.env ?? []).filter(e => e.name !== name), { name, valueFrom: { [kind.kind === 'Secret' ? 'secretKeyRef' : 'configMapKeyRef']: { key, name: id } } }]; } }
+      for (const change of changes) { const i = change.indexOf('='), key = i < 0 ? change.slice(0, -1) : (c.flag('prefix') ?? '') + change.slice(0, i), list = (one.env ?? []).filter(e => i >= 0 || e.name !== key), had = list.find(e => e.name === key); if (i >= 0) { if (had) { had.value = change.slice(i + 1); delete had.valueFrom; } else list.push({ name: key, value: change.slice(i + 1) }); } if (list.length) one.env = list; else delete one.env; }
+      if (what === 'env' && c.flag('from')) { const [type, id] = c.flag('from')!.split('/'), kind = kindFor(type), source = find(c.k, kind.kind, id, c.ns); if (!source) throw new Refused(`Error from server (NotFound): ${kind.plural} "${id}" not found`); const keys = c.flags.keys?.flatMap(text => text.split(',')); for (const key of Object.keys(source.data ?? {})) { if (keys && !keys.includes(key)) continue; const name = (c.flag('prefix') ?? '') + key.toUpperCase().replace(/[^A-Z0-9_]/g, '_'); one.env = [...(one.env ?? []).filter(e => e.name !== name), { name, valueFrom: { [kind.kind === 'Secret' ? 'secretKeyRef' : 'configMapKeyRef']: { key, name: id } } }]; } }
     } }, what === 'env' ? 'env updated' : 'resource requirements updated');
   }
 };

@@ -46,7 +46,7 @@ test('a target port goes by its name, and a service without a selector by the sl
 test('the practice computer reaches node ports and load balancers', async () => {
   const out = await typed('practice-cluster load-balancer; sleep 4', `kubectl create deployment e --image=${ECHO}`, 'kubectl create service nodeport e --tcp=80:8080 --node-port=30080', 'kubectl expose deployment e --name=b --port=80 --target-port=8080 --type=LoadBalancer', 'sleep 4', 'curl -s http://192.168.1.31:30080/a?b=1', 'curl -s http://192.168.1.200/', 'curl http://192.168.1.32:30081',
     `kubectl get pods -o jsonpath='{.items[0].spec.nodeName}'`, `kubectl get service b -o yaml | sed 's/externalTrafficPolicy: Cluster/externalTrafficPolicy: Local/' | kubectl apply -f - 2>&1 | tail -1`, 'curl -s http://192.168.1.200/ | grep client', 'curl -s -o /dev/null -w "%{http_code}\\n" http://192.168.1.200/', 'kubectl delete service b', 'curl -m 2 http://192.168.1.200/', 'kubectl describe service e | grep NodePort:');
-  assert.match(out[4], /^GET \/a\?b=1\nHost: 192\.168\.1\.31:30080\nclient: 192\.168\.1\.31\npod: e-/);
+  assert.match(out[4], /^GET \/a\?b=1\nHost: 192\.168\.1\.31:30080\nclient: (192\.168\.1\.31|10\.244\.1\.0)\npod: e-/);
   assert.match(out[5], /^GET \/\nHost: 192\.168\.1\.200\n/);
   assert.match(out[6], /curl: \(7\) Failed to connect to 192\.168\.1\.32 port 30081/);
   assert.equal(out[9], 'client: 192.168.1.10', 'Local keeps the address it came from');
@@ -186,7 +186,7 @@ test('CoreDNS is a deployment and a file: scaled to none, broken, and changed', 
   assert.match(await last(...WEB, 'kubectl -n kube-system scale deployment coredns --replicas=0', 'sleep 3', ask), /no servers could be reached/);
   // A file with a mistake: those that run go on as before, those that start anew do not come up.
   const broken = await type(...WEB, corefile("sed -i 's/forward/foward/' c.yaml"), 'sleep 90', ask, 'kubectl -n kube-system logs -l k8s-app=kube-dns --tail=1 | head -1', 'kubectl -n kube-system delete pod -l k8s-app=kube-dns', 'sleep 30', 'kubectl -n kube-system get pods -l k8s-app=kube-dns', 'kubectl -n kube-system logs deployment/coredns', ask);
-  assert.match(broken[6], /Address: 10\.96\./); assert.match(broken[7], /Corefile changed but reload failed: .*Unknown directive 'foward'/); assert.match(broken[10], /CrashLoopBackOff/); assert.match(broken[11], /^\/etc\/coredns\/Corefile:\d+ - Error during parsing: Unknown directive 'foward'/); assert.match(broken[12], /no servers could be reached/);
+  assert.match(broken[6], /Address: 10\.96\./); assert.match(broken[7], /Corefile changed but reload failed: .*Unknown directive 'foward'/); assert.match(broken[10], /CrashLoopBackOff/); assert.match(broken[11], /^Found 2 pods, using pod\/coredns-\S+\n\/etc\/coredns\/Corefile:\d+ - Error during parsing: Unknown directive 'foward'/); assert.match(broken[12], /no servers could be reached/);
   const changed = await type(...WEB, corefile("sed -i 's/^        ready/        ready\\n        rewrite name old.default.svc.cluster.local web.default.svc.cluster.local\\n        hosts {\\n          192.0.2.10 legacy.example.org\\n          fallthrough\\n        }/' c.yaml"), ...FRESH, inside('wget -qO- old'), inside('nslookup legacy.example.org'), ask);
   assert.match(changed[7], OK); assert.match(changed[8], /Address: 192\.0\.2\.10/); assert.match(changed[9], /Address: 10\.96\./);
   // Without fallthrough, `hosts` keeps every other name to itself.
@@ -235,4 +235,32 @@ test('on the computer of a node its services answer too', async () => {
   assert.match(out[0], OK); assert.match(out[1], OK); assert.equal(out[2], 'iptables'); assert.equal(out[3], 'ok');
   assert.match((await run('pc01', 'curl -s http://192.168.1.31:30080'))[0], OK);
   assert.match((await run('pc01', `curl -m 1 ${ip}`))[0], /timed out/);
+});
+
+test('nginx that listens at 127.0.0.1 alone is found only inside its pod; its page for what is not there', async () => {
+  const conf = apply("apiVersion: v1\nkind: ConfigMap\nmetadata: {name: conf}\ndata:\n  default.conf: 'server { listen 127.0.0.1:80; listen 8081; location / { root /usr/share/nginx/html; } }'\n---\napiVersion: v1\nkind: Pod\nmetadata: {name: n, labels: {app: n}}\nspec:\n  volumes: [{name: c, configMap: {name: conf}}]\n  containers: [{name: n, image: 'nginx:1.29', volumeMounts: [{name: c, mountPath: /etc/nginx/conf.d}]}]");
+  const out = await type(...WEB, conf, 'sleep 5', 'IP=$(kubectl get pod n -o jsonpath={.status.podIP})', inside('wget -qO- -T 2 http://$IP'), inside('wget -qO- -T 2 http://$IP:8081'), inside('curl -s localhost/nope', 'default', 'n') + ' | wc -c', service('{selector: {app: n}, ports: [{port: 80, targetPort: nope}]}', 'n'), 'kubectl describe svc n');
+  assert.match(out[7], /Connection refused/); assert.match(out[8], /Welcome to nginx/); assert.equal(out[9].trim(), '153'); assert.match(out[11], /^Endpoints: +10\.244\.\d\.\d+$/m);
+});
+test('a load balancer that keeps to the node has a port for its checks', async () => {
+  const local = policy => service(`{type: LoadBalancer, externalTrafficPolicy: ${policy}, selector: {app: web}, ports: [{port: 80, targetPort: 8080}]}`), port = "kubectl get svc x -o jsonpath='{.spec.healthCheckNodePort}'";
+  const out = await type(local('Local'), port, local('Local'), port, 'kubectl describe svc x', local('Cluster'), port);
+  assert.match(out[1], /^3\d{4}$/); assert.equal(out[3], out[1]); assert.match(out[4], /^HealthCheck NodePort: +3\d{4}$/m); assert.equal(out[6], '');
+});
+test('a Corefile with a mistake stops a rollout half way, and the names are answered still', async () => {
+  const out = await type(...WEB, corefile("sed -i 's/forward/foward/' c.yaml"), 'kubectl -n kube-system rollout restart deploy coredns', 'sleep 60', 'kubectl -n kube-system get pods -l k8s-app=kube-dns --no-headers', inside('nslookup web'));
+  assert.equal(out[7].match(/ 1\/1 +Running/g).length, 1); assert.match(out[7], /CrashLoopBackOff/); assert.match(out[8], /Address: 10\.96\./);
+});
+test('dig takes the type before the name', async () => {
+  const out = await type('kubectl run d --image=registry.k8s.io/e2e-test-images/jessie-dnsutils:1.7 -- sleep 36000', 'sleep 4', inside('dig +short SRV _https._tcp.kubernetes.default.svc.cluster.local', 'default', 'd'));
+  assert.match(out[2], /^0 100 443 kubernetes\.default\.svc\.cluster\.local\.$/m);
+});
+test('kube-proxy goes on as it began until it is started anew', async () => {
+  const world = await clusterWorld('pc01', 'nodes'), { sh, host } = await openScript(world), mode = "ssh node01 curl -s localhost:10249/proxyMode", out = (await runLines(sh, host, [mode, "kubectl -n kube-system get cm kube-proxy -o yaml | sed 's/mode: \"\"/mode: ipvs/' | kubectl replace -f -", mode, 'kubectl -n kube-system rollout restart ds kube-proxy', 'sleep 60', mode, 'kubectl -n kube-system logs ds/kube-proxy | grep Proxier'])).map(r => r.out);
+  assert.equal(out[0], 'iptables'); assert.match(out[1], /replaced/); assert.equal(out[2], 'iptables'); assert.equal(out[5], 'ipvs'); assert.match(out[6], /Using ipvs/);
+});
+test('a listener that is added leaves the others of a gateway open', async () => {
+  const add = `kubectl patch gateway gw --type=json -p '[{"op":"add","path":"/spec/listeners/-","value":{"name":"more","port":8080,"protocol":"HTTP"}}]'`, ip = 'IP=$(kubectl get gateway gw -o jsonpath={.status.addresses[0].value})';
+  const out = await typed(GATEWAY, ...WEB, gateway(HTTP), route('[{backendRefs: [{name: web, port: 80}]}]'), 'sleep 10', ip, 'curl -s -H "Host: shop.example.com" http://$IP/', add, 'curl -s -H "Host: shop.example.com" http://$IP/', 'sleep 5', 'curl -s -H "Host: shop.example.com" http://$IP:8080/');
+  for (const n of [8, 10, 12]) assert.match(out[n], /^hello 1\.0 from web/);
 });

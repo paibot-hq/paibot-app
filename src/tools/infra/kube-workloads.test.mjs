@@ -298,3 +298,22 @@ test('ps from beside a server shows its processes', async () => {
   assert.match(out[3], / 1 root +0:00 nginx: master process nginx -g daemon off;\n +\d+ 101 +0:00 nginx: worker process\n/);
   assert.match(out[4], / 1 root +0:00 httpd -DFOREGROUND\n/);
 });
+
+test('a request above the usual limit of a namespace is refused, for a pod and for a deployment', async () => {
+  const range = 'apiVersion: v1\nkind: LimitRange\nmetadata: {name: l}\nspec: {limits: [{type: Container, default: {cpu: 300m}}]}', big = one('resources: {requests: {cpu: 400m}}');
+  const out = await play({ range, p: pod('p', `{containers: [${big}]}`), d: deploy('d', big) }, 'kubectl apply -f range.yaml', 'kubectl apply -f p.yaml', 'kubectl apply -f d.yaml', 'sleep 3', 'kubectl describe rs');
+  assert.match(out[1], /^The Pod "p" is invalid: spec\.containers\[0\]\.resources\.requests: Invalid value: "400m": must be less than or equal to cpu limit of 300m/);
+  assert.match(out[4], /FailedCreate .*Pod "d-\S+" is invalid: .*cpu limit of 300m/);
+});
+test('spread: nodes whose taint keeps the pods away count, unless nodeTaintsPolicy says Honor', async () => {
+  const spread = policy => deploy('w', one(), 'replicas: 4', `topologySpreadConstraints: [{maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: DoNotSchedule, labelSelector: {matchLabels: {app: w}}${policy}}]`), running = "kubectl get pods --no-headers | grep -c Running";
+  const out = async policy => (await play({ w: spread(policy) }, 'kubectl apply -f w.yaml', 'sleep 5', running)).at(-1).trim();
+  assert.equal(await out(''), '2'); assert.equal(await out(', nodeTaintsPolicy: Honor'), '4');
+  assert.match((await play({ w: spread(', nodeTaintsPolicy: Yes') }, 'kubectl apply -f w.yaml'))[0], /nodeTaintsPolicy: Unsupported value: "Yes": supported values: "Honor", "Ignore"/);
+});
+test('set env reaches the init containers too, takes some keys and puts a word before them', async () => {
+  const d = deploy('d', one(), '', "initContainers: [{name: wait, image: 'busybox:1.37', command: ['true']}]");
+  const out = await play({ d }, 'kubectl apply -f d.yaml', 'kubectl create cm c --from-literal=user=a --from-literal=host=b', 'kubectl set env deploy/d -c wait X=1', 'kubectl set env deploy/d --from=cm/c --keys=user --prefix DB_', 'kubectl set env deploy/d --list', 'kubectl set env deploy/d -c nope X=1');
+  assert.match(out[4], /container a\n# DB_USER from configmap c, key user\n# deployments d, container wait\nX=1\n/); assert.doesNotMatch(out[4], /HOST/);
+  assert.match(out[5], /does not have any containers matching "nope"/);
+});

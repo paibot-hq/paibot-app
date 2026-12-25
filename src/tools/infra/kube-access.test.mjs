@@ -133,7 +133,8 @@ test('helm: a chart of one\'s own', async () => {
   assert.match(await last('helm create shop', 'helm install a shop', 'helm upgrade a shop --set image.tag=0.1 --rollback-on-failure --timeout 20s', 'helm list'), /a +\tdefault +\t3/);
 });
 test('helm: metrics-server in the place of the one that a cluster has', async () => {
-  assert.match(await last('sudo practice-cluster metrics-server off', REPO, 'helm install metrics-server practice/metrics-server -n kube-system', 'sleep 60', 'kubectl top nodes'), /^NAME +CPU\(cores\)/);
+  // Its release may have any name.
+  assert.match(await last('sudo practice-cluster metrics-server off', REPO, "helm install metrics practice/metrics-server -n kube-system --set 'args={--kubelet-insecure-tls}'", 'sleep 60', 'kubectl top nodes'), /^NAME +CPU\(cores\)/);
 });
 test('helm: mistakes', async () => {
   for (const [line, says] of [['helm install web practice/web -n nope', /namespaces "nope" not found/], ['helm install practice/web', /must either provide a name or specify --generate-name/], ['helm install a other/web', /repo other not found/], ['helm install a practice/web --version 9.9.9', /no chart version found for web-9\.9\.9/], ['helm upgrade a practice/web', /UPGRADE FAILED: "a" has no deployed releases/], ['helm rollback a', /release: not found/], ['helm repo add x https://x.example.org', /is not a valid chart repository or cannot be reached/], ['kubectl create svc clusterip a-web --tcp=80; helm install a practice/web', /cannot be imported into the current release: invalid ownership metadata/]]) assert.match(await last(REPO, line), says, line);
@@ -193,4 +194,14 @@ test('kubectl debug: a container beside, a copy, a node', async () => {
   assert.match(await last(...up, 'kubectl debug web -it --image=busybox:1.37 --copy-to=web2 -- hostname'), /web2$/);
   assert.match(await last(...up, 'kubectl debug node/node01 -it --image=busybox:1.37 -- hostname'), /^Creating debugging pod node-debugger-node01-\w{5} with container debugger on node node01\./);
   assert.match(await last(...up, 'kubectl debug web -it --image=busybox:1.37 --target=wab -- ls'), /target container "wab" not found/);
+});
+
+test('rollout status is watched, and so needs more than get', async () => {
+  const up = verbs => ['kubectl create deploy a --image=nginx:1.29', `kubectl create role r --verb=${verbs} --resource=deployments`, 'kubectl create rolebinding r --role=r --user=mika', 'kubectl rollout status deploy/a --as=mika'];
+  assert.match(await last(...up('get,patch')), /cannot list resource "deployments"/); assert.match(await last(...up('get,list,watch')), /successfully rolled out/);
+});
+test('a value that has not been given yet leaves its column of a custom kind empty; 10:00 is quoted', async () => {
+  assert.match(await last('kubectl apply -f /opt/practice/website-operator.yaml', file('kustomization.yaml', 'configMapGenerator:\n- name: c\n  literals: [OPEN=10:00]'), 'kubectl kustomize .'), /OPEN: "10:00"/);
+  const crd = file('w.yaml', 'apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata: {name: tasks.data.example.com}\nspec:\n  group: data.example.com\n  scope: Namespaced\n  names: {kind: Task, plural: tasks}\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    additionalPrinterColumns: [{name: Ready, type: integer, jsonPath: .status.ready}, {name: N, type: integer, jsonPath: .spec.n}]\n    schema: {openAPIV3Schema: {type: object, properties: {spec: {type: object, properties: {n: {type: integer}}}, status: {type: object, properties: {ready: {type: integer}}}}}}');
+  assert.match(await last(crd, 'kubectl apply -f w.yaml', file('t.yaml', 'apiVersion: data.example.com/v1\nkind: Task\nmetadata: {name: t}\nspec: {n: 3}'), 'kubectl apply -f t.yaml', 'kubectl get tasks'), /^NAME +READY +N\nt +3$/);
 });

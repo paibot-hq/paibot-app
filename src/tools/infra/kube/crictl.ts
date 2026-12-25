@@ -1,11 +1,10 @@
 // crictl on a node of the practice cluster: the containers, the pods and the images as containerd has them, which is what is left to look at when the API server
 // does not answer. All of it is worked out from the cluster (./cluster.ts) and the names ./nodes.ts gives to the containers.
 import { programs, type Ctx } from '../shell/shell.ts';
-import { findUnit } from '../shell/state.ts';
 import { hashOf } from '../shell/commands/container-image.ts';
 import { cluster, imageOf, fullImage, iso, type Box, type Cluster, type Container, type Thing } from './cluster.ts';
 import { versionOn } from './apt.ts';
-import { boxesOf, cidOf, dirOf, podsOn, sandboxOf, SOCKET } from './nodes.ts';
+import { boxesOf, byErr, cidOf, dirOf, noRuntime, podsOn, sandboxOf, SOCKET } from './nodes.ts';
 import { klog } from './static.ts';
 
 class Fatal extends Error {}
@@ -82,7 +81,7 @@ const COMMANDS: Record<string, (ctx: Ctx, k: Cluster, args: string[]) => Promise
     const { flags, rest: [id] } = parse('logs', args);
     if (!id) throw new Fatal('requires at least 1 argument');
     const one = pick(ranOn(k, ctx.m.hostname), id, 'container', 'container status of'), tail = flags.tail === undefined ? -1 : Number(flags.tail);
-    const say = (lines: Box['log']) => { const text = lines.map(line => `${flags.timestamps ? `${stamped(line.at)} ` : ''}${line.text}\n`).join(''); if (/registry\.k8s\.io/.test(one.c.image)) ctx.err(text); else ctx.out(text); };
+    const say = (lines: Box['log']) => { for (const line of lines) (byErr(one.c, line) ? ctx.err : ctx.out)(`${flags.timestamps ? `${stamped(line.at)} ` : ''}${line.text}\n`); };
     say(one.log.slice(tail >= 0 ? Math.max(0, one.log.length - tail) : 0));
     if (flags.follow && one.state === 'Running') for (let shown = one.log.length; !ctx.sh.host.instant;) { await ctx.sh.wait(0.5); cluster(ctx.m); say(one.log.slice(shown)); shown = one.log.length; }
   },
@@ -127,10 +126,9 @@ programs({
       const run = COMMANDS[name];
       if (!run) throw new Absent(`crictl ${name}: このサブコマンドは練習用の環境では使えません（使えるもの: ${Object.keys(COMMANDS).join('、')}）`);
       const k = cluster(ctx.m), where = (flags['runtime-endpoint'] ?? /^runtime-endpoint:\s*"?([^\s"]+)/m.exec(ctx.m.text('/etc/crictl.yaml'))?.[1] ?? `unix://${SOCKET}`).replace(/^unix:\/\//, '').replace(/^\/var\/run\//, '/run/');
-      const dial = (why: string) => new Fatal(`validate service connection: validate CRI v1 runtime API for endpoint "unix://${where}": rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial unix ${where}: connect: ${why}"`);
-      if (!ctx.m.fs.has(where)) throw dial('no such file or directory');
-      if (ctx.sh.cred.uid !== 0) throw dial('permission denied');
-      if (findUnit(ctx.m, 'containerd')?.active !== 'active') throw dial('connection refused');
+      const cannot = (why: string) => new Fatal(`validate service connection: validate CRI v1 runtime API for endpoint "unix://${where}": ${why}`), mute = noRuntime(ctx.m, where);
+      if (ctx.m.fs.has(where) && ctx.sh.cred.uid !== 0) throw cannot(`rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial unix ${where}: connect: permission denied"`);
+      if (mute) throw cannot(mute);
       return await run(ctx, k ?? ({ at: ctx.m.now(), things: [], pulled: {} } as unknown as Cluster), more) ?? 0;
     } catch (error) {
       if (error instanceof Absent) { ctx.err(`${error.message}\n`); return 2; }

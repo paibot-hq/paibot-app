@@ -5,12 +5,12 @@ import { Killed } from '../shell/shell.ts';
 import type { Machine } from '../shell/machine.ts';
 import { FAR, inNetwork, listeners, listening, net, verdict, type Listener } from '../shell/state.ts';
 import { add, all, BOOT, cluster, CONTROLLERS, FAILURES, find, HOLDS, imageOf, IMAGES, isReady, KINDS, KUBELETS, nextNodePort, nextServiceIp, remove, step, tell, type Cluster, type Container, type Spec, type Thing } from './cluster.ts';
-import { ALONE, COMMANDS, CREATE, make, podOf, VALUED } from './kubectl.ts';
+import { ALONE, COMMANDS, CREATE, LINES, make, podOf, VALUED } from './kubectl.ts';
 import { ADMISSION, complete, COMPLETE, names, POD, PODS, Refused, SHAPES, TOP } from './manifest.ts';
 import { AGE, eventsOf, field, lines, NAME, notes, REPORTS, TABLES } from './print.ts';
 import { COMPANY, COREFILE, corefileOf, readCorefile } from './dns.ts';
 import { SWITCHES } from './switches.ts';
-import { balancerIps, behind, certOf, connect, localhost, network, opens, replyOf, type Forward, type NetworkState, type ServicePort, type ServiceSpec, type Slice } from './traffic.ts';
+import { balancerIps, behind, certOf, connect, localhost, network, opens, replyOf, slicesOf, type Forward, type NetworkState, type ServicePort, type ServiceSpec, type Slice } from './traffic.ts';
 import { writeYaml, type Obj, type Value } from './yaml.ts';
 
 const specOf = (s: Thing) => s.spec as ServiceSpec;
@@ -21,7 +21,7 @@ const TYPES = ['ClusterIP', 'ExternalName', 'LoadBalancer', 'NodePort'];
 const one = (value: unknown, list: string[], path: string, faults: string[]) => { if (value !== undefined && !list.includes(String(value))) faults.push(`${path}: Unsupported value: ${JSON.stringify(value)}: supported values: ${list.map(v => `"${v}"`).join(', ')}`); };
 COMPLETE.Service = (k, thing, faults, had) => {
   const spec = specOf(thing), was = had && specOf(had);
-  for (const name of ['externalIPs', 'loadBalancerIP', 'loadBalancerSourceRanges', 'allocateLoadBalancerNodePorts', 'healthCheckNodePort', 'trafficDistribution']) if (name in spec) throw new Refused(`spec.${name}: このフィールドは、練習用の環境では使えません`);
+  for (const name of ['externalIPs', 'loadBalancerIP', 'loadBalancerSourceRanges', 'allocateLoadBalancerNodePorts', 'trafficDistribution']) if (name in spec) throw new Refused(`spec.${name}: このフィールドは、練習用の環境では使えません`);
   spec.type ??= 'ClusterIP';
   one(spec.type, TYPES, 'spec.type', faults);
   const none = spec.clusterIP === 'None', outer = spec.type === 'NodePort' || spec.type === 'LoadBalancer';
@@ -61,22 +61,28 @@ COMPLETE.Service = (k, thing, faults, had) => {
   spec.sessionAffinity ??= 'None'; spec.internalTrafficPolicy ??= 'Cluster';
   if (spec.sessionAffinity === 'ClientIP') spec.sessionAffinityConfig = { clientIP: { timeoutSeconds: 10800, ...spec.sessionAffinityConfig?.clientIP } };
   if (outer) spec.externalTrafficPolicy ??= 'Cluster';
+  // Where a load balancer asks which nodes have a pod of their own.
+  if (spec.type === 'LoadBalancer' && spec.externalTrafficPolicy === 'Local') spec.healthCheckNodePort ??= was?.healthCheckNodePort ?? checkPort(k, `${thing.metadata.namespace}/${thing.metadata.name}`);
+  else if (spec.healthCheckNodePort && spec.healthCheckNodePort !== was?.healthCheckNodePort) faults.push(`spec.healthCheckNodePort: Invalid value: ${spec.healthCheckNodePort}: may only be set when \`type\` is 'LoadBalancer' and \`externalTrafficPolicy\` is 'Local'`);
+  else delete spec.healthCheckNodePort;
   Object.assign(spec, { ipFamilies: ['IPv4'], ipFamilyPolicy: 'SingleStack' });
   if (!had) thing.status = { loadBalancer: {} } as Thing['status'];
 };
+const checkPort = (k: Cluster, name: string) => { const taken = all(k, 'Service').flatMap(s => [specOf(s).healthCheckNodePort, ...(s.spec.ports ?? []).map(p => p.nodePort)]); let port = 30000 + [...name].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 2768, 7); while (taken.includes(port)) port = 30000 + (port - 29999) % 2768; return port; };
 const external = (s: Thing) => { const { type, externalName } = specOf(s), ips = balancerIps(s); return type === 'ExternalName' ? externalName! : type === 'LoadBalancer' ? ips.join(',') || '<pending>' : '<none>'; };
 const portsOf = (s: Thing) => (s.spec.ports ?? []).map(p => `${p.port}${p.nodePort ? `:${p.nodePort}` : ''}/${p.protocol ?? 'TCP'}`).join(',') || '<none>';
 const pairs = (map: Record<string, string> | undefined) => map && Object.keys(map).length ? Object.keys(map).sort().map(key => `${key}=${map[key]}`).join(',') : '<none>';
 TABLES.Service = { columns: [NAME, ['TYPE', s => s.spec.type!], ['CLUSTER-IP', s => s.spec.clusterIP || '<none>'], ['EXTERNAL-IP', external], ['PORT(S)', portsOf], AGE], wide: [['SELECTOR', s => pairs(s.spec.selector)]] };
 // Three of a list, and how many more there are.
 export const few = (list: string[]) => list.length > 3 ? `${list.slice(0, 3).join(',')} + ${list.length - 3} more...` : list.join(',');
-export const reach = (k: Cluster, s: Thing, port: ServicePort) => few(behind(k, s, port).map(b => `${b.ip}:${b.port}`));
+// Pods without the port that is asked for stand there by their address alone.
+export const reach = (k: Cluster, s: Thing, port: ServicePort) => few([...behind(k, s, port).map(b => `${b.ip}:${b.port}`), ...slicesOf(k, s).filter(slice => !slice.ports?.length).flatMap(slice => (slice.endpoints ?? []).filter(e => e.conditions?.ready !== false).map(e => e.addresses[0]))]);
 REPORTS.Service = (k, s) => {
   const w = 26, { metadata: meta } = s, spec = specOf(s), named = spec.type === 'ExternalName', line = (name: string, value: string) => field(name, value, w);
   return line('Name', meta.name) + line('Namespace', meta.namespace!) + line('Labels', lines(meta.labels, w)) + line('Annotations', notes(s, w)) + line('Selector', pairs(spec.selector)) + line('Type', spec.type!)
     + (named ? '' : line('IP Family Policy', 'SingleStack') + line('IP Families', 'IPv4')) + line('IP', spec.clusterIP ?? '') + (named ? line('External Name', spec.externalName!) : line('IPs', spec.clusterIP)) + (balancerIps(s).length ? line('LoadBalancer Ingress', balancerIps(s).map(ip => `${ip} (VIP)`).join(', ')) : '')
     + (spec.ports ?? []).map(p => { const name = p.name || '<unset>'; return line('Port', `${name}  ${p.port}/${p.protocol}`) + line('TargetPort', `${p.targetPort}/${p.protocol}`) + (p.nodePort ? line('NodePort', `${name}  ${p.nodePort}/${p.protocol}`) : '') + (named ? '' : line('Endpoints', reach(k, s, p))); }).join('')
-    + line('Session Affinity', spec.sessionAffinity ?? 'None') + (spec.externalTrafficPolicy ? line('External Traffic Policy', spec.externalTrafficPolicy) : '') + (spec.internalTrafficPolicy ? line('Internal Traffic Policy', spec.internalTrafficPolicy) : '') + eventsOf(k, s, w);
+    + line('Session Affinity', spec.sessionAffinity ?? 'None') + (spec.externalTrafficPolicy ? line('External Traffic Policy', spec.externalTrafficPolicy) : '') + (spec.internalTrafficPolicy ? line('Internal Traffic Policy', spec.internalTrafficPolicy) : '') + (spec.healthCheckNodePort ? line('HealthCheck NodePort', String(spec.healthCheckNodePort)) : '') + eventsOf(k, s, w);
 };
 for (const name of ['external-name', 'node-port', 'protocol', 'cluster-ip', 'session-affinity', 'address', 'pod-running-timeout']) VALUED.add(name);
 CREATE.service = CREATE.svc = (c, words) => {
@@ -173,7 +179,8 @@ export const CNI: Record<'calico' | 'flannel', Obj[]> = {
   flannel: [{ apiVersion: 'v1', kind: 'Namespace', metadata: { labels: { 'pod-security.kubernetes.io/enforce': 'privileged' }, name: 'kube-flannel' } }, daemon('kube-flannel-ds', 'kube-flannel', { app: 'flannel' }, 'ghcr.io/flannel-io/flannel:v0.27.4', { resources: { requests: { cpu: '100m', memory: '50Mi' } } })],
 };
 const PROXY_CONF = 'apiVersion: kubeproxy.config.k8s.io/v1alpha1\nbindAddress: 0.0.0.0\nclientConnection:\n  kubeconfig: /var/lib/kube-proxy/kubeconfig.conf\nclusterCIDR: 10.244.0.0/16\nkind: KubeProxyConfiguration\nmetricsBindAddress: ""\nmode: ""\n';
-export const proxyMode = (k: Cluster) => /^mode: *"?(\w*)"?/m.exec(find(k, 'ConfigMap', 'kube-proxy', 'kube-system')?.data?.['config.conf'] ?? '')?.[1] || 'iptables';
+// What the settings say now, and how the kube-proxy of a node works, which read them when it started.
+export const proxyMode = (k: Cluster, node?: string) => (node && network(k).modes?.[node]) || /^mode: *"?(\w*)"?/m.exec(find(k, 'ConfigMap', 'kube-proxy', 'kube-system')?.data?.['config.conf'] ?? '')?.[1] || 'iptables';
 const has = (kind: string) => KINDS.some(one => one.kind === kind);
 // Lets the cluster stand as after a while of running, though it was made just now. Numbers of its own, so that what a lesson makes is named as before.
 export function settle(k: Cluster, at: number, put: () => void) {
@@ -203,7 +210,7 @@ BOOT.push((k, born) => {
     seed(k, { apiVersion: 'v1', data: { 'config.conf': PROXY_CONF, 'kubeconfig.conf': 'apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    certificate-authority: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt\n    server: https://192.168.1.30:6443\n  name: default\ncontexts:\n- context:\n    cluster: default\n    namespace: default\n    user: default\n  name: default\ncurrent-context: default\nusers:\n- name: default\n  user:\n    tokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token\n' }, kind: 'ConfigMap', metadata: { labels: { app: 'kube-proxy' }, name: 'kube-proxy', namespace: 'kube-system' } }, born);
     if (has('DaemonSet')) seed(k, daemon('kube-proxy', 'kube-system', { 'k8s-app': 'kube-proxy' }, `registry.k8s.io/kube-proxy:${k.version ?? 'v1.37.0'}`, { command: ['/usr/local/bin/kube-proxy', '--config=/var/lib/kube-proxy/config.conf', '--hostname-override=$(NODE_NAME)'], env: [{ name: 'NODE_NAME', valueFrom: { fieldRef: { fieldPath: 'spec.nodeName' } } }] }), born);
     seed(k, deployment('coredns', 'kube-system', { 'k8s-app': 'kube-dns' }, 2, {
-      containers: [{ args: ['-conf', '/etc/coredns/Corefile'], image: 'registry.k8s.io/coredns/coredns:v1.14.7', name: 'coredns', ports: [{ containerPort: 53, name: 'dns', protocol: 'UDP' }, { containerPort: 53, name: 'dns-tcp', protocol: 'TCP' }, { containerPort: 9153, name: 'metrics', protocol: 'TCP' }], volumeMounts: [{ mountPath: '/etc/coredns', name: 'config-volume', readOnly: true }], resources: { limits: { memory: '170Mi' }, requests: { cpu: '100m', memory: '70Mi' } } }],
+      containers: [{ args: ['-conf', '/etc/coredns/Corefile'], image: 'registry.k8s.io/coredns/coredns:v1.14.7', name: 'coredns', ports: [{ containerPort: 53, name: 'dns', protocol: 'UDP' }, { containerPort: 53, name: 'dns-tcp', protocol: 'TCP' }, { containerPort: 9153, name: 'metrics', protocol: 'TCP' }], volumeMounts: [{ mountPath: '/etc/coredns', name: 'config-volume', readOnly: true }], readinessProbe: { failureThreshold: 3, httpGet: { path: '/ready', port: 8181, scheme: 'HTTP' }, periodSeconds: 10, successThreshold: 1, timeoutSeconds: 1 }, resources: { limits: { memory: '170Mi' }, requests: { cpu: '100m', memory: '70Mi' } } }],
       dnsPolicy: 'Default', nodeSelector: { 'kubernetes.io/os': 'linux' }, priorityClassName: 'system-cluster-critical', tolerations: [{ key: 'CriticalAddonsOnly', operator: 'Exists' }, { effect: 'NoSchedule', key: 'node-role.kubernetes.io/control-plane' }], volumes: [{ configMap: { items: [{ key: 'Corefile', path: 'Corefile' }], name: 'coredns' }, name: 'config-volume' }],
     }, { strategy: { rollingUpdate: { maxSurge: '25%', maxUnavailable: 1 }, type: 'RollingUpdate' } }), born);
   });
@@ -275,7 +282,8 @@ KUBELETS.push(k => {
   for (const pod of all(k, 'Pod')) for (const [i, c] of pod.spec.containers.entries()) {
     const box = pod.run?.containers[i], tag = c.image.replace(/^.*:/, '');
     if (box?.state !== 'running' || box.log.length || !/^(registry\.k8s\.io\/(coredns|kube-proxy)|quay\.io\/calico|ghcr\.io\/flannel-io|registry\.example\.com\/(load-balancer|ingress-controller|gateway|echo))/.test(c.image)) continue;
-    const mode = /^mode: *"(\w+)"/m.exec(find(k, 'ConfigMap', 'kube-proxy', 'kube-system')?.data?.['config.conf'] ?? '')?.[1];
+    const mode = /^mode: *("?)(\w+)\1/m.exec(find(k, 'ConfigMap', 'kube-proxy', 'kube-system')?.data?.['config.conf'] ?? '')?.[2];
+    if (c.name === 'kube-proxy') (network(k).modes ??= {})[pod.spec.nodeName] = proxyMode(k);
     const lines = c.name === 'coredns' ? ['.:53', '[INFO] plugin/reload: Running configuration SHA512 = 1b226df79860026c6a52e67daa10d7f0d57ec5b023288ec00c5e05f93523c894564e15b91770d3a07ae1cfbe861d15b37d4a0027e69c546ab112970993a3b03b', `CoreDNS-${tag.slice(1)}`, 'linux/amd64, go1.26.3, dd1df4f']
       : c.name === 'kube-proxy' ? ['"Successfully retrieved node IP(s)"', ...(mode ? [] : ['"Using iptables proxy mode by default; the default will change to nftables in a future release"']), `"Using ${mode ?? 'iptables'} Proxier"`, `"Version info" version="${tag}"`, '"Starting service config controller"', '"Starting endpoint slice config controller"', '"Caches are synced" controller="service config"'] : imageOf(c.image)?.image.log?.(tag) ?? [];
     box.log.push(...lines.map(text => ({ at: box.since, text })));
@@ -322,6 +330,8 @@ COMMANDS['port-forward'] = async c => {
     const to = !at ? wanted : service!.spec.clusterIP === 'None' ? at.port : typeof at.targetPort === 'string' ? pod.spec.containers.flatMap(b => b.ports ?? []).find(p => p.name === at.targetPort)?.containerPort ?? 0 : at.targetPort ?? at.port;
     return { port: parts[1] ? Number(parts[1]) : text.startsWith(':') ? 30000 + (++k.made * 7919) % 20000 : wanted, to };
   });
+  const lost = LINES.map(ask => ask(k, pod.spec.nodeName)).find(Boolean);
+  if (lost) throw new Refused(`error: error upgrading connection: ${lost === 'Unauthorized' ? 'unable to upgrade connection: Unauthorized' : `error dialing backend: ${lost}`}`);
   const addrs = (c.flag('address') ?? 'localhost').split(',').map(addr => addr === 'localhost' ? '127.0.0.1' : addr), pid = sh.running?.pid ?? 0, state = network(k), mine: Forward[] = [], heard: Listener[] = [];
   const busy = (port: number) => listeners(m).some(l => l.port === port && l.proto === 'tcp' && m.procs.has(l.pid));
   for (const { port, to } of list) for (const addr of addrs) {
@@ -360,7 +370,7 @@ FAR.push((m, ip, port, proto) => {
   if (forward) {
     const pod = all(k, 'Pod').find(p => p.metadata.uid === forward.pod), end = pod && { ip, port: forward.to, source: '127.0.0.1', pod };
     return { ok: true, far: { cert: host => end ? certOf(k, end, host) : null, page: ask => {
-      const got = pod && pod.status.phase === 'Running' && opens(k, pod, forward.to);
+      const got = pod && pod.status.phase === 'Running' && opens(k, pod, forward.to, true);
       forward.asked = got ? Math.max(0, forward.asked) + 1 : -1;
       m.procs.get(forward.pid)?.signal?.(KNOCK);
       if (!got) return null;
@@ -369,7 +379,7 @@ FAR.push((m, ip, port, proto) => {
     } } };
   }
   // kube-proxy tells how it works to whoever asks on its node.
-  if (self && inner && port === 10249 && up(k, 'kube-system', { 'k8s-app': 'kube-proxy' })) return { ok: true, far: { cert: () => null, page: ({ path }) => { const body = path === '/proxyMode' ? proxyMode(k) : '404 page not found\n', status = path === '/proxyMode' ? 200 : 404; return { status, reason: status === 200 ? 'OK' : 'Not Found', headers: [['Content-Type', 'text/plain; charset=utf-8'], ['Content-Length', String(body.length)]], body }; } } };
+  if (self && inner && port === 10249 && up(k, 'kube-system', { 'k8s-app': 'kube-proxy' })) return { ok: true, far: { cert: () => null, page: ({ path }) => { const body = path === '/proxyMode' ? proxyMode(k, self.metadata.name) : '404 page not found\n', status = path === '/proxyMode' ? 200 : 404; return { status, reason: status === 200 ? 'OK' : 'Not Found', headers: [['Content-Type', 'text/plain; charset=utf-8'], ['Content-Length', String(body.length)]], body }; } } };
   const nodes = all(k, 'Node').map(n => n.status.addresses![0].address), balanced = all(k, 'Service').some(s => balancerIps(s).includes(ip));
   const target = self && inner ? self.status.addresses![0].address : ip, isNode = nodes.includes(target), real = m.world.machines.some(other => net(other).links.some(link => link.addresses.some(a => a.ip === target)));
   if (!isNode && !balanced && !COMPANY.hosts.some(host => host.ip === ip) && !(self && /^10\.(9[6-9]|1[01]\d|244)\./.test(ip))) return null;

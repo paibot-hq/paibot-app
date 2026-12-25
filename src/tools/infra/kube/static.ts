@@ -2,17 +2,18 @@
 // the node's computer (./nodes.ts reads them and tells here what is new); what becomes of the pods, and of the cluster when one of these parts is gone, is plain
 // data of the cluster and moves with its time. Also the manifests kubeadm writes.
 import type { Machine } from '../shell/machine.ts';
-import { add, all, BOOT, FAILURES, find, HOLDS, idle, IMAGES, KUBELETS, type Cluster, type Container, type Part, type Spec, type Thing } from './cluster.ts';
+import { add, all, apiDown, BOOT, FAILURES, find, HOLDS, idle, IMAGES, KUBELETS, type Cluster, type Container, type Part, type Spec, type Thing } from './cluster.ts';
 import { certAt, PKI, readConfig } from './certs.ts';
 import { readYaml, YamlError, type Obj, type Value } from './yaml.ts';
 
 export const PARTS: Part[] = ['etcd', 'kube-apiserver', 'kube-controller-manager', 'kube-scheduler'];
 export const MANIFESTS = '/etc/kubernetes/manifests';
 // Why a container ends: after how long, with what status, what it says before.
-export interface Fate { after: number; exit: number; says: string[]; missing?: string }
+// `last`: the words with which it ends then.
+export interface Fate { after: number; exit: number; says: string[]; missing?: string; last?: string[] }
 export interface Made { name: string; namespace: string; labels: Record<string, string>; annotations: Record<string, string>; spec: Spec }
-// A file of the directory and its pod. `store`: which of etcd's stores lies in its directory; `ran`: the start of the etcd that has read it. `due`: when the kubelet acts on what is new of it; `next`: what that is (null: the file is gone, or says nothing it can read).
-export interface Static { path: string; text: string; name: string; namespace: string; part?: Part; fate?: Fate; hold?: string; port?: number; store?: string; ran?: number; error?: string; due?: number; next?: Made | null; verdict?: Verdict }
+// A file of the directory and its pod. `store`: which of etcd's stores lies in its directory; `ran`: the start of the etcd that has read it. `led`: the start of the scheduler or the controllers that hold the lease and work. `due`: when the kubelet acts on what is new of it; `next`: what that is (null: the file is gone, or says nothing it can read).
+export interface Static { path: string; text: string; name: string; namespace: string; part?: Part; fate?: Fate; hold?: string; port?: number; store?: string; ran?: number; led?: number; error?: string; due?: number; next?: Made | null; verdict?: Verdict }
 
 const MIRROR = 'kubernetes.io/config.mirror';
 const isMap = (value: unknown): value is Obj => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -55,7 +56,7 @@ export const staticOf = (k: Cluster, pod: Thing): Static | undefined => pod.meta
 
 // Images of the cluster's own pods.
 const VERSIONS = /^v1\.3[5-7]\.\d+$/;
-Object.assign(IMAGES, Object.fromEntries([['kube-apiserver', VERSIONS], ['kube-controller-manager', VERSIONS], ['kube-scheduler', VERSIONS], ['kube-proxy', VERSIONS], ['etcd', /^3\.[56]\.\d+-\d+$/], ['coredns/coredns', /^v1\.1\d\.\d+$/], ['coredns', /^v1\.1\d\.\d+$/], ['pause', /^3\.\d+(\.\d+)?$/]].map(([name, tags]) => [`registry.k8s.io/${name as string}`, { tags: tags as RegExp }])));
+Object.assign(IMAGES, Object.fromEntries([['kube-apiserver', VERSIONS], ['kube-controller-manager', VERSIONS], ['kube-scheduler', VERSIONS], ['kube-proxy', VERSIONS], ['etcd', /^3\.[5-7]\.\d+-\d+$/], ['coredns/coredns', /^v1\.1\d\.\d+$/], ['coredns', /^v1\.1\d\.\d+$/], ['pause', /^3\.\d+(\.\d+)?$/]].map(([name, tags]) => [`registry.k8s.io/${name as string}`, { tags: tags as RegExp }])));
 
 const GREET: Record<string, string[]> = {
   etcd: ['{"level":"info","caller":"etcdmain/etcd.go:73","msg":"Running: ","args":["etcd"]}', '{"level":"info","caller":"embed/etcd.go:138","msg":"configuring client listeners","listen-client-urls":["https://127.0.0.1:2379"]}', '{"level":"info","caller":"etcdmain/main.go:44","msg":"notifying init daemon"}', '{"level":"info","caller":"embed/serve.go:250","msg":"serving client traffic securely","traffic":"grpc+http","address":"127.0.0.1:2379"}'],
@@ -71,8 +72,12 @@ const boxOf = (pod: Thing | undefined) => pod?.run?.containers[0];
 const running = (pod: Thing | undefined) => boxOf(pod)?.state === 'running';
 const entryOf = (k: Cluster, part: Part) => { for (const [node, list] of Object.entries(k.statics ?? {})) for (const s of list) { const pod = s.part === part ? podOfStatic(k, s, node) : undefined; if (s.part === part) return { s, pod }; } return undefined; };
 // What makes a part of the control plane end now: something of its own, or, for the API server, that there is no etcd.
-function fateOf(k: Cluster, s: Static): Fate | undefined {
+const leaseless = (part: Part) => [`E leaderelection.go:436] error retrieving resource lock kube-system/${part}: Get "https://192.168.1.30:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/${part}?timeout=5s": dial tcp 192.168.1.30:6443: connect: connection refused`];
+// `begun`: the start of its container, when that runs.
+function fateOf(k: Cluster, s: Static, begun?: number): Fate | undefined {
   if (s.fate) return s.fate;
+  // The one at work gives up when it could not renew its lease for some time; begun anew, it waits until there is an API server again.
+  if (s.part === 'kube-scheduler' || s.part === 'kube-controller-manager') return !apiDown(k) || begun === undefined || s.led !== begun ? undefined : { after: 20_000, exit: 1, says: leaseless(s.part), last: s.part === 'kube-scheduler' ? ['E server.go:314] "Leaderelection lost"'] : ['E controllermanager.go:341] "leaderelection lost"'] };
   if (s.part !== 'kube-apiserver') return undefined;
   const etcd = entryOf(k, 'etcd'), mine = entryOf(k, 'kube-apiserver')?.pod, url = mine && /^(https?):\/\/([^,]+)/.exec(flagsOf(mine.spec)['etcd-servers'] ?? ''), refused = `Error while dialing: dial tcp ${url?.[2] ?? ''}: connect: connection refused`;
   if (!etcd?.pod || !running(etcd.pod) || etcd.s.fate) return noEtcd(url?.[2] ?? '', refused);
@@ -89,7 +94,8 @@ FAILURES.push((k, pod, c) => {
   if (program && program !== want) return { exit: 128, says: [], missing: (c.command ?? c.args)![0] };
   const fate = s && fateOf(k, s);
   if (fate) return { lasts: fate.after, exit: fate.exit, says: said(k, fate.says) };
-  return { lasts: undefined, exit: 0, says: (GREET[want] ?? []).map(line => greeting(k.at, line, versionIn(pod.spec), s?.port ?? 6443)) };
+  const alone = /scheduler|manager/.test(want) && apiDown(k), greets = (GREET[want] ?? []).filter(line => !alone || !/acquired lease/.test(line)).map(line => greeting(k.at, line, versionIn(pod.spec), s?.port ?? 6443));
+  return { lasts: undefined, exit: 0, says: alone ? [...greets, ...said(k, leaseless(want as Part))] : greets };
 });
 HOLDS.push((k, pod) => { const hold = staticOf(k, pod)?.hold; return hold ? { reason: 'FailedMount', message: hold } : null; });
 
@@ -115,10 +121,11 @@ KUBELETS.push(k => {
         dress(k, made, next);
         continue;
       }
-      const box = boxOf(pod), fate = s.part && fateOf(k, s);
+      const box = boxOf(pod), fate = s.part && fateOf(k, s, box?.since);
       if (box?.state === 'running' && s.part) {
         if (fate && box.until === undefined) { box.until = k.at + fate.after; box.code = fate.exit; box.log.push(...said(k, fate.says).map(text => ({ at: k.at, text }))); moved = true; }
         else if (!fate && box.until !== undefined) { box.until = undefined; moved = true; }
+        else if (fate?.last && box.until! <= k.at && !box.log.at(-1)?.text.includes('lost')) box.log.push(...said(k, [`I leaderelection.go:297] failed to renew lease kube-system/${s.part}: context deadline exceeded`, ...fate.last]).map(text => ({ at: k.at, text })));
       }
     }
   }
@@ -129,13 +136,23 @@ KUBELETS.push(k => {
     if (up && part === 'kube-apiserver') k.version = versionIn(entry!.pod!.spec);
     if (part === 'etcd' && up && entry!.s.store !== undefined && entry!.s.ran !== box.since) { entry!.s.ran = box.since; if (entry!.s.store !== k.store) { for (const change of STORES) change(k, entry!.s.store); moved = true; } }
   }
+  // Who works is known from here on; one that had to wait for the API server takes the lease up now.
+  if (!apiDown(k)) for (const [node, list] of Object.entries(k.statics)) for (const s of list) if (s.part === 'kube-scheduler' || s.part === 'kube-controller-manager') {
+    const box = boxOf(podOfStatic(k, s, node));
+    if (box?.state !== 'running' || s.led === box.since) continue;
+    s.led = box.since;
+    if (!box.log.some(line => line.text.includes('acquired lease'))) box.log.push({ at: k.at, text: klog(k.at, `leaderelection.go:271] successfully acquired lease kube-system/${s.part}`) });
+  }
   return moved || before !== JSON.stringify(k.down);
 });
 const hostNet = (spec: Spec) => (spec as unknown as { hostNetwork?: boolean }).hostNetwork === true;
 
 // What kubeadm writes
-export interface Plane { node: string; ip: string; version: string; pods: string; endpoint?: string }
-export const ETCD_IMAGE = '3.6.5-0', DNS_IMAGE = 'v1.14.7', PAUSE_IMAGE = '3.10.1';
+// `etcd`: the tag of its image, when it is another than that of the kubeadm of `version`.
+export interface Plane { node: string; ip: string; version: string; pods: string; endpoint?: string; etcd?: string }
+export const DNS_IMAGE = 'v1.14.7', PAUSE_IMAGE = '3.10.2';
+// The etcd that a kubeadm brings with it (DefaultEtcdVersion in cmd/kubeadm/app/constants).
+export const etcdOf = (kubeadm: string) => /^v?1\.36\./.test(kubeadm) ? '3.6.8-0' : '3.7.0-0';
 type Mount = [name: string, path: string, type: string, readOnly?: boolean];
 const probe = (kind: string, path: string, port: number, host: string, failures: number, scheme = 'HTTPS') => `    ${kind}:\n      failureThreshold: ${failures}\n      httpGet:\n        host: ${host}\n        path: ${path}\n        port: ${port}\n        scheme: ${scheme}\n${kind === 'readinessProbe' ? '      periodSeconds: 1\n' : '      initialDelaySeconds: 10\n      periodSeconds: 10\n'}      timeoutSeconds: 15\n`;
 function podText(part: Part, image: string, command: string[], cpu: string, [live, ready, start]: [string, string, string], mounts: Mount[], { notes = '', memory = '' } = {}) {
@@ -143,9 +160,9 @@ function podText(part: Part, image: string, command: string[], cpu: string, [liv
     + `    volumeMounts:\n${mounts.map(([name, path, , readOnly]) => `    - mountPath: ${path}\n      name: ${name}\n${readOnly ? '      readOnly: true\n' : ''}`).join('')}  hostNetwork: true\n  priority: 2000001000\n  priorityClassName: system-node-critical\n  securityContext:\n    seccompProfile:\n      type: RuntimeDefault\n  volumes:\n${mounts.map(([name, path, type]) => `  - hostPath:\n      path: ${path}\n      type: ${type}\n    name: ${name}\n`).join('')}`;
 }
 const CAS: Mount[] = [['ca-certs', '/etc/ssl/certs', 'DirectoryOrCreate', true], ['etc-ca-certificates', '/etc/ca-certificates', 'DirectoryOrCreate', true], ['k8s-certs', PKI, 'DirectoryOrCreate', true], ['usr-local-share-ca-certificates', '/usr/local/share/ca-certificates', 'DirectoryOrCreate', true], ['usr-share-ca-certificates', '/usr/share/ca-certificates', 'DirectoryOrCreate', true]];
-export function manifestOf(part: Part, { node, ip, version, pods }: Plane): string {
+export function manifestOf(part: Part, { node, ip, version, pods, etcd = etcdOf(version) }: Plane): string {
   const image = (name: string) => `${name}:${version}`;
-  if (part === 'etcd') return podText(part, `etcd:${ETCD_IMAGE}`, ['etcd', `--advertise-client-urls=https://${ip}:2379`, '--cert-file=/etc/kubernetes/pki/etcd/server.crt', '--client-cert-auth=true', '--data-dir=/var/lib/etcd', '--feature-gates=InitialCorruptCheck=true', `--initial-advertise-peer-urls=https://${ip}:2380`, `--initial-cluster=${node}=https://${ip}:2380`, '--key-file=/etc/kubernetes/pki/etcd/server.key', `--listen-client-urls=https://127.0.0.1:2379,https://${ip}:2379`, '--listen-metrics-urls=http://127.0.0.1:2381', `--listen-peer-urls=https://${ip}:2380`, `--name=${node}`, '--peer-cert-file=/etc/kubernetes/pki/etcd/peer.crt', '--peer-client-cert-auth=true', '--peer-key-file=/etc/kubernetes/pki/etcd/peer.key', '--peer-trusted-ca-file=/etc/kubernetes/pki/etcd/ca.crt', '--snapshot-count=10000', '--trusted-ca-file=/etc/kubernetes/pki/etcd/ca.crt', '--watch-progress-notify-interval=5s'], '100m',
+  if (part === 'etcd') return podText(part, `etcd:${etcd}`, ['etcd', `--advertise-client-urls=https://${ip}:2379`, '--cert-file=/etc/kubernetes/pki/etcd/server.crt', '--client-cert-auth=true', '--data-dir=/var/lib/etcd', '--feature-gates=InitialCorruptCheck=true', `--initial-advertise-peer-urls=https://${ip}:2380`, `--initial-cluster=${node}=https://${ip}:2380`, '--key-file=/etc/kubernetes/pki/etcd/server.key', `--listen-client-urls=https://127.0.0.1:2379,https://${ip}:2379`, '--listen-metrics-urls=http://127.0.0.1:2381', `--listen-peer-urls=https://${ip}:2380`, `--name=${node}`, '--peer-cert-file=/etc/kubernetes/pki/etcd/peer.crt', '--peer-client-cert-auth=true', '--peer-key-file=/etc/kubernetes/pki/etcd/peer.key', '--peer-trusted-ca-file=/etc/kubernetes/pki/etcd/ca.crt', '--snapshot-count=10000', '--trusted-ca-file=/etc/kubernetes/pki/etcd/ca.crt', '--watch-progress-notify-interval=5s'], '100m',
     [probe('livenessProbe', '/livez', 2381, '127.0.0.1', 8, 'HTTP'), probe('readinessProbe', '/readyz', 2381, '127.0.0.1', 3, 'HTTP'), probe('startupProbe', '/readyz', 2381, '127.0.0.1', 24, 'HTTP')], [['etcd-data', '/var/lib/etcd', 'DirectoryOrCreate'], ['etcd-certs', '/etc/kubernetes/pki/etcd', 'DirectoryOrCreate']], { notes: `  annotations:\n    kubeadm.kubernetes.io/etcd.advertise-client-urls: https://${ip}:2379\n`, memory: '100Mi' });
   if (part === 'kube-apiserver') return podText(part, image(part), [part, `--advertise-address=${ip}`, '--allow-privileged=true', '--authorization-mode=Node,RBAC', '--client-ca-file=/etc/kubernetes/pki/ca.crt', '--enable-admission-plugins=NodeRestriction', '--enable-bootstrap-token-auth=true', '--etcd-cafile=/etc/kubernetes/pki/etcd/ca.crt', '--etcd-certfile=/etc/kubernetes/pki/apiserver-etcd-client.crt', '--etcd-keyfile=/etc/kubernetes/pki/apiserver-etcd-client.key', '--etcd-servers=https://127.0.0.1:2379', '--kubelet-client-certificate=/etc/kubernetes/pki/apiserver-kubelet-client.crt', '--kubelet-client-key=/etc/kubernetes/pki/apiserver-kubelet-client.key', '--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname', '--proxy-client-cert-file=/etc/kubernetes/pki/front-proxy-client.crt', '--proxy-client-key-file=/etc/kubernetes/pki/front-proxy-client.key', '--requestheader-allowed-names=front-proxy-client', '--requestheader-client-ca-file=/etc/kubernetes/pki/front-proxy-ca.crt', '--requestheader-extra-headers-prefix=X-Remote-Extra-', '--requestheader-group-headers=X-Remote-Group', '--requestheader-username-headers=X-Remote-User', '--secure-port=6443', '--service-account-issuer=https://kubernetes.default.svc.cluster.local', '--service-account-key-file=/etc/kubernetes/pki/sa.pub', '--service-account-signing-key-file=/etc/kubernetes/pki/sa.key', '--service-cluster-ip-range=10.96.0.0/12', '--tls-cert-file=/etc/kubernetes/pki/apiserver.crt', '--tls-private-key-file=/etc/kubernetes/pki/apiserver.key'], '250m',
     [probe('livenessProbe', '/livez', 6443, ip, 8), probe('readinessProbe', '/readyz', 6443, ip, 3), probe('startupProbe', '/livez', 6443, ip, 24)], CAS, { notes: `  annotations:\n    kubeadm.kubernetes.io/kube-apiserver.advertise-address.endpoint: ${ip}:6443\n` });

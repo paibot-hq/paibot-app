@@ -22,17 +22,17 @@ const plural = (n: number, one: string, many: string) => n === 1 ? one : many;
 export const counted = (m: Machine) => 71402 + installed(m).reduce((n, entry) => n + entry.files.length, 0);
 export const reading = (m: Machine) => `(Reading database ... ${counted(m)} files and directories currently installed.)\n`;
 
-interface Options { yes: boolean; no: boolean; quiet: number; simulate: boolean; recommends: boolean; purge: boolean; reinstall: boolean; downgrade: boolean; upgradeOnly: boolean; fix: boolean; download: boolean; auto: boolean; installed: boolean; upgradable: boolean; all: boolean; names: boolean }
+interface Options { yes: boolean; no: boolean; quiet: number; simulate: boolean; recommends: boolean; purge: boolean; reinstall: boolean; downgrade: boolean; held: boolean; upgradeOnly: boolean; fix: boolean; download: boolean; auto: boolean; installed: boolean; upgradable: boolean; all: boolean; names: boolean }
 const FLAGS: Record<string, (o: Options) => void> = {
   '-y': o => { o.yes = true; }, '--yes': o => { o.yes = true; }, '--assume-yes': o => { o.yes = true; }, '--assume-no': o => { o.no = true; }, '-q': o => { o.quiet++; }, '--quiet': o => { o.quiet++; }, '-qq': o => { o.quiet = 2; o.yes = true; },
   '-s': o => { o.simulate = true; }, '--simulate': o => { o.simulate = true; }, '--dry-run': o => { o.simulate = true; }, '--just-print': o => { o.simulate = true; }, '--no-act': o => { o.simulate = true; },
-  '--no-install-recommends': o => { o.recommends = false; }, '--install-recommends': o => { o.recommends = true; }, '--purge': o => { o.purge = true; }, '--reinstall': o => { o.reinstall = true; }, '--allow-downgrades': o => { o.downgrade = true; },
+  '--no-install-recommends': o => { o.recommends = false; }, '--install-recommends': o => { o.recommends = true; }, '--purge': o => { o.purge = true; }, '--reinstall': o => { o.reinstall = true; }, '--allow-downgrades': o => { o.downgrade = true; }, '--allow-change-held-packages': o => { o.held = true; },
   '--only-upgrade': o => { o.upgradeOnly = true; }, '-f': o => { o.fix = true; }, '--fix-broken': o => { o.fix = true; }, '-d': o => { o.download = true; }, '--download-only': o => { o.download = true; }, '--auto-remove': o => { o.auto = true; }, '--autoremove': o => { o.auto = true; },
   '--installed': o => { o.installed = true; }, '--upgradable': o => { o.upgradable = true; }, '--upgradeable': o => { o.upgradable = true; }, '-a': o => { o.all = true; }, '--all-versions': o => { o.all = true; }, '-n': o => { o.names = true; }, '--names-only': o => { o.names = true; },
   '-m': () => {}, '--fix-missing': () => {}, '--ignore-missing': () => {}, '--no-show-progress': () => {},
 };
 function parse(ctx: Ctx, args: string[]): { options: Options; words: string[] } | number {
-  const options: Options = { yes: false, no: false, quiet: 0, simulate: false, recommends: true, purge: false, reinstall: false, downgrade: false, upgradeOnly: false, fix: false, download: false, auto: false, installed: false, upgradable: false, all: false, names: false };
+  const options: Options = { yes: false, no: false, quiet: 0, simulate: false, recommends: true, purge: false, reinstall: false, downgrade: false, held: false, upgradeOnly: false, fix: false, download: false, auto: false, installed: false, upgradable: false, all: false, names: false };
   const words: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -215,6 +215,8 @@ async function carryOut(ctx: Ctx, o: Options, plan: Plan, { ask = true, asked = 
   if (plan.kept.length) say(`The following packages have been kept back:${names(plan.kept)}\n`);
   if (up.length) say(`The following packages will be upgraded:${names(up.map(change => change.spec.n))}\n`);
   if (down.length) say(`The following packages will be DOWNGRADED:${names(down.map(change => change.spec.n))}\n`);
+  const held = o.held ? up.concat(down).map(change => change.spec.n).filter(name => w.held.includes(name)) : [];
+  if (held.length) say(`The following held packages will be changed:${names(held)}\n`);
   const waiting = upgrades(m).filter(spec => !plan.changes.some(change => change.spec.n === spec.n) && !gone.has(spec.n)).length;
   say(`${up.length} upgraded, ${fresh.length} newly installed, ${again.length ? `${again.length} reinstalled, ` : ''}${down.length ? `${down.length} downgraded, ` : ''}${plan.remove.length} to remove and ${waiting} not upgraded.\n`);
   if (w.half.length) say(`${w.half.length} not fully installed or removed.\n`);
@@ -489,7 +491,7 @@ async function change(ctx: Ctx, o: Options, words: string[], action: 'install' |
   }
   const missing = gather(m, plan, from, o.recommends);
   if (missing.length) { ctx.err(`Some packages could not be installed. This may mean that you have\nrequested an impossible situation or if you are using the unstable\ndistribution that some required packages have not yet been created\nor been moved out of Incoming.\nThe following information may help to resolve the situation:\n\nThe following packages have unmet dependencies:\n${missing.map(text => ` ${text}\n`).join('')}E: Unable to correct problems, you have held broken packages.\n`); return 100; }
-  for (const name of asked) if (name && plan.changes.length && w.held.includes(name) && plan.changes.some(one => one.spec.n === name && one.kind === 'upgrade')) { ctx.err('E: Held packages were changed and -y was used without --allow-change-held-packages.\n'); return 100; }
+  if (!o.held) for (const name of asked) if (name && plan.changes.length && w.held.includes(name) && plan.changes.some(one => one.spec.n === name && one.kind === 'upgrade')) { ctx.err('E: Held packages were changed and -y was used without --allow-change-held-packages.\n'); return 100; }
   return carryOut(ctx, o, plan, { asked, ask: plan.changes.length !== wanted || plan.remove.length > 0 });
 }
 async function upgrade(ctx: Ctx, o: Options): Promise<number> {

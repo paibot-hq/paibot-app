@@ -12,6 +12,7 @@ import { firstConfig } from './access.ts';
 import './explain.ts';
 import './kustomize.ts';
 import { OPERATOR_YAML } from './custom.ts';
+import './served.ts';
 import { helm } from './helm.ts';
 import './config.ts';
 import { STORAGE_YAML } from './storage.ts';

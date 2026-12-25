@@ -110,7 +110,7 @@ function fits(s: Obj, value: Value, path: string, faults: string[]): Value {
 
 // ---- What get and describe show ----
 const tableOf = ({ additionalPrinterColumns: own }: Version): { columns: Column[]; wide?: Column[] } => {
-  const cell = (c: Column_): Column => [c.name.toUpperCase(), (t, k) => { const text = jsonPath(`{${c.jsonPath.startsWith('.') ? '' : '.'}${c.jsonPath}}`, plainThing(t)); return text === '' ? '<none>' : c.type === 'date' ? age(k.at - Date.parse(text)) : text; }];
+  const cell = (c: Column_): Column => [c.name.toUpperCase(), (t, k) => { const text = jsonPath(`{${c.jsonPath.startsWith('.') ? '' : '.'}${c.jsonPath}}`, plainThing(t)); return text === '' ? '' : c.type === 'date' ? age(k.at - Date.parse(text)) : text; }];
   return own?.length ? { columns: [NAME, ...own.filter(c => !c.priority).map(cell)], wide: own.filter(c => c.priority).map(cell) } : { columns: [NAME, AGE] };
 };
 const title = (key: string) => key === 'uid' ? 'UID' : key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()).replace(/\bIP\b|\bIp\b/g, 'IP');

@@ -1,6 +1,6 @@
 // top: printed (-b), or on the whole screen, where its numbers follow the clock and its keys work.
 import type { Machine, Process } from '../machine.ts';
-import { cpuSeconds, CPU, cpuUse, memory, MEM_TOTAL } from '../hardware.ts';
+import { cpuSeconds, CPU, cpuUse, load, memory, MEM_TOTAL } from '../hardware.ts';
 import { signalNumber, signalProcess } from '../builtins.ts';
 import { programs, type Ctx, type Screen, type Shell } from '../shell.ts';
 import { absent, getopt } from './getopt.ts';
@@ -194,4 +194,18 @@ async function top(ctx: Ctx, args: string[]): Promise<number> {
   }
   return 0;
 }
-programs({ top });
+// busybox's, in the images made on Alpine: only as a list (-b).
+async function busy(ctx: Ctx, args: string[]): Promise<number> {
+  const { m, sh } = ctx, { list, rest, error } = getopt(args, 'bmHn:d:', {}), get = (key: string) => list.findLast(([k]) => k === key)?.[1], most = Number(get('n') ?? Infinity), delay = Number(get('d') ?? 5);
+  if (error || rest.length || !(most > 0) || !(delay >= 0) || list.some(([k]) => k === 'm' || k === 'H')) { ctx.err(`top ${args.join(' ')}: 練習用の環境の alpine と busybox では、top は -b、-n 回数、-d 秒数 だけが使えます\n`); return 2; }
+  if (!list.some(([k]) => k === 'b')) { ctx.err('top: 練習用の環境の alpine と busybox では、画面を使う top は使えません。top -b -n1 と打ってください\n'); return 2; }
+  for (let k = 0; k < most; k++) {
+    if (k) await sh.wait(delay);
+    const { free, shared, buffers, cached } = memory(m), { us, sy, id } = cpuUse(m), whole = (n: number) => String(Math.round(n)).padStart(3), procs = [...m.procs.values()].sort((p, q) => q.cpu - p.cpu || q.vsz - p.vsz || p.pid - q.pid);
+    ctx.out(`Mem: ${MEM_TOTAL - free}K used, ${free}K free, ${shared}K shrd, ${buffers}K buff, ${cached}K cached\nCPU: ${whole(us)}% usr ${whole(sy)}% sys   0% nic ${whole(id)}% idle   0% io   0% irq   0% sirq\nLoad average: ${load(m).map(n => n.toFixed(2)).join(' ')} ${Math.max(1, procs.filter(p => p.stat[0] === 'R').length)}/${procs.length} ${Math.max(...procs.map(p => p.pid))}\n  PID  PPID USER     STAT   VSZ %VSZ CPU %CPU COMMAND\n`
+      + procs.map(p => `${String(p.pid).padStart(5)} ${String(p.ppid).padStart(5)} ${m.userName(p.uid).slice(0, 8).padEnd(8)} ${p.stat[0].padEnd(4)} ${String(p.vsz).padStart(5)} ${whole(p.vsz / MEM_TOTAL * 100)}%   0 ${whole(p.cpu / CPU.count)}% ${p.args}\n`).join(''));
+    if (k > 100 && sh.host.instant) break;
+  }
+  return 0;
+}
+programs({ top: (ctx, args) => ctx.m.parts.has('container') && ctx.m.fs.has('/etc/alpine-release') ? busy(ctx, args) : top(ctx, args) });

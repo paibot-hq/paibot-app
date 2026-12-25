@@ -129,7 +129,7 @@ function nslookup(k: Cluster, pod: Thing, args: string[], bind: boolean): Got {
 function dig(k: Cluster, pod: Thing, args: string[]): Got {
   const flags = args.filter(one => one.startsWith('+')), back = args.indexOf('-x'), odd = args.find((one, i) => one.startsWith('-') && !['-x', '-t', '-4'].includes(one) && args[i - 1] !== '-t') ?? flags.find(one => !/^\+(short|search|noall|answer|nocmd|nocomments|noquestion|nostats|tries=\d+|time=\d+|timeout=\d+)$/.test(one));
   if (odd) throw new Odd(`dig: ${odd}`);
-  const plain = args.filter((one, i) => !/^[-+@]/.test(one) && args[i - 1] !== '-x' && args[i - 1] !== '-t'), kinds = ['A', 'AAAA', 'CNAME', 'SRV', 'PTR', 'ANY'], type = back >= 0 ? 'PTR' : (args[args.indexOf('-t') + 1 || args.length] ?? plain.find(one => kinds.includes(one.toUpperCase()) && one !== plain[0]) ?? 'A').toUpperCase();
+  const plain = args.filter((one, i) => !/^[-+@]/.test(one) && args[i - 1] !== '-x' && args[i - 1] !== '-t'), kinds = ['A', 'AAAA', 'CNAME', 'SRV', 'PTR', 'ANY', 'MX', 'NS', 'SOA', 'TXT'], type = back >= 0 ? 'PTR' : (args[args.indexOf('-t') + 1 || args.length] ?? plain.find(one => kinds.includes(one.toUpperCase())) ?? 'A').toUpperCase();
   const name = back >= 0 ? backwards(args[back + 1] ?? '') : plain.find(one => !kinds.includes(one.toUpperCase())) ?? '.', at = server(pod, args), to = isIp(at) ? at : addressesOf(lookup(k, pod, at))[0];
   const told = !to ? null : flags.includes('+search') ? lookup(k, pod, name, undefined, type) : query(k, pod, to, name, type), short = flags.includes('+short');
   const banner = `\n; <<>> DiG 9.18.33 <<>> ${args.join(' ')}\n;; global options: +cmd\n`;

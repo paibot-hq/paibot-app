@@ -171,8 +171,9 @@ export interface Resolv { search: string[]; servers: string[]; options: string[]
 interface PodDns { dnsPolicy?: string; dnsConfig?: { nameservers?: string[]; searches?: string[]; options?: { name: string; value?: string }[] }; hostNetwork?: boolean }
 export function resolvOf(pod: Thing | null, namespace = pod?.metadata.namespace ?? 'default'): Resolv {
   const { dnsPolicy = 'ClusterFirst', dnsConfig: own, hostNetwork } = (pod?.spec ?? {}) as unknown as PodDns;
-  const inCluster = dnsPolicy === 'ClusterFirstWithHostNet' || (dnsPolicy === 'ClusterFirst' && !hostNetwork);
-  const base: Resolv = dnsPolicy === 'None' ? { search: [], servers: [], options: [] } : inCluster ? { search: [`${namespace}.svc.${DOMAIN}`, `svc.${DOMAIN}`, DOMAIN], servers: [DNS_IP], options: ['ndots:5'] } : { search: [], servers: [ROUTER], options: [] };
+  const given = pod?.run?.dns ?? [DNS_IP];
+  const inCluster = given.length > 0 && (dnsPolicy === 'ClusterFirstWithHostNet' || (dnsPolicy === 'ClusterFirst' && !hostNetwork));
+  const base: Resolv = dnsPolicy === 'None' ? { search: [], servers: [], options: [] } : inCluster ? { search: [`${namespace}.svc.${DOMAIN}`, `svc.${DOMAIN}`, DOMAIN], servers: given, options: ['ndots:5'] } : { search: [], servers: [ROUTER], options: [] };
   const added = (own?.options ?? []).map(o => o.value === undefined ? o.name : `${o.name}:${o.value}`), nameOf = (option: string) => option.split(':')[0];
   return { search: [...new Set([...base.search, ...own?.searches ?? []])], servers: [...new Set([...base.servers, ...own?.nameservers ?? []])].slice(0, 3), options: [...base.options.filter(o => !added.some(n => nameOf(n) === nameOf(o))), ...added] };
 }

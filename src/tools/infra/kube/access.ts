@@ -725,7 +725,7 @@ COMMANDS.debug = async c => {
   const box = { image, name: id, ...(target && { targetContainerName: target }), ...secured } as unknown as Container & { targetContainerName?: string }, why = against(k, pod.metadata.namespace, { ...(pod.spec as unknown as PodLike), ephemeralContainers: [box as Boxed] }, 'enforce');
   if (why) throw new Refused(`Error from server (Forbidden): pods "${pod.metadata.name}" is forbidden: ${why.replace('violate ', 'violates ')}`);
   // What became of it stands beside the pod's own containers, which it does not count among.
-  const state = boxed();
+  const state = { ...boxed(), typed: words.length ? words : ['sh'] };
   (pod.spec.ephemeralContainers ??= []).push(box); ((pod.run as Run & { debug?: Run['containers'] }).debug ??= []).push(state);
   if (words.length && !c.on('stdin')) box.command = words;
   if (!imageOf(image)) { if (!c.on('stdin')) return 0; await until(c, 60, () => false); throw new Refused('error: timed out waiting for the condition'); }

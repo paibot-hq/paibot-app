@@ -1,5 +1,7 @@
 // What kubectl prints: the tables of `get`, the reports of `describe`, and the fields picked out with -o jsonpath.
 import { all, apiVersion, asks, CPU, find, isReady, iso, KINDS, matches, MEMORY, revision, TAINT, type Cluster, type Kind, type Thing, qosOf, type Box, type Container, type Probe, type Spec, type Taint } from './cluster.ts';
+import { Refused } from './manifest.ts';
+import { isMap } from './merge.ts';
 import { allSlices } from './traffic.ts';
 import type { Obj, Value } from './yaml.ts';
 
@@ -84,10 +86,10 @@ export function eventsOf(k: Cluster, t: Thing, at = 18) {
 }
 const envLines = (c: Thing['spec']['containers'][number], pad: string) => {
   let out = '';
-  if (c.envFrom?.length) out += `${pad}Environment Variables from:\n${c.envFrom.map(f => `${pad}  ${(f.configMapRef ?? f.secretRef)?.name}  ${f.configMapRef ? 'ConfigMap' : 'Secret'}  Optional: false\n`).join('')}`;
+  if (c.envFrom?.length) out += `${pad}Environment Variables from:\n${c.envFrom.map(f => `${pad}  ${(f.configMapRef ?? f.secretRef)?.name}  ${f.configMapRef ? 'ConfigMap' : 'Secret'}  Optional: ${!!(f.configMapRef ?? f.secretRef)?.optional}\n`).join('')}`;
   if (!c.env?.length) return `${out}${pad}Environment:  <none>\n`;
   const wide = Math.max(...c.env.map(e => e.name.length)) + 2;
-  return `${out}${pad}Environment:\n${c.env.map(({ name, value, valueFrom: from }) => `${pad}  ${`${name}:`.padEnd(wide)} ${from ? from.fieldRef ? ` (v1:${from.fieldRef.fieldPath})` : from.resourceFieldRef ? ` (${from.resourceFieldRef.resource})` : `<set to the key '${(from.configMapKeyRef ?? from.secretKeyRef)?.key}' ${from.configMapKeyRef ? 'of config map' : 'in secret'} '${(from.configMapKeyRef ?? from.secretKeyRef)?.name}'>  Optional: false` : value ?? ''}\n`).join('')}`;
+  return `${out}${pad}Environment:\n${c.env.map(({ name, value, valueFrom: from }) => `${pad}  ${`${name}:`.padEnd(wide)} ${from ? from.fieldRef ? ` (v1:${from.fieldRef.fieldPath})` : from.resourceFieldRef ? ` (${from.resourceFieldRef.resource})` : `<set to the key '${(from.configMapKeyRef ?? from.secretKeyRef)?.key}' ${from.configMapKeyRef ? 'of config map' : 'in secret'} '${(from.configMapKeyRef ?? from.secretKeyRef)?.name}'>  Optional: ${!!(from.configMapKeyRef ?? from.secretKeyRef)?.optional}` : value ?? ''}\n`).join('')}`;
 };
 const sizes = (c: Thing['spec']['containers'][number], pad: string) => (['limits', 'requests'] as const).map(which => { const map = c.resources?.[which]; return map && Object.keys(map).length ? `${pad}${which === 'limits' ? 'Limits' : 'Requests'}:\n${Object.keys(map).sort().map(key => `${pad}  ${`${key}:`.padEnd(9)}${map[key]}\n`).join('')}` : ''; }).join('');
 // Of volumes the storage family tells: what is laid into a container, and what the volumes of a pod are.
@@ -147,10 +149,11 @@ export const kindOf = (t: Thing) => KINDS.find(one => one.kind === t.kind)!;
 export const refOf = (t: Thing) => { const kind = kindOf(t); return `${kind.kind.toLowerCase()}${kind.group ? `.${kind.group}` : ''}/${t.metadata.name}`; };
 export const apiOf = apiVersion;
 
+const inOrder = (value: Value): Value => Array.isArray(value) ? value.map(inOrder) : isMap(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, inOrder(value[key])])) : value;
 // {.items[*].metadata.name}, {.spec.containers[0].image}, {range .items[*]}...{end}, {"\n"}, [?(@.a=="b")].
 export function jsonPath(template: string, root: Value): string {
   const tokens = template.match(/\{[^}]*\}|[^{]+/g) ?? [];
-  const text = (value: Value) => value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+  const text = (value: Value) => value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(inOrder(value)) : String(value);
   const run = (from: number, at: Value): [string, number] => {
     let out = '', i = from;
     for (; i < tokens.length; i++) {
@@ -166,18 +169,29 @@ export function jsonPath(template: string, root: Value): string {
   };
   return run(0, root)[0];
 }
-function pick(path: string, root: Value): Value[] {
-  let values: Value[] = [root];
-  for (const m of path.replace(/^[$@]/, '').matchAll(/\.?\[\?\(@\.([\w.]+)\s*==\s*["']?([^"')]*)["']?\)\]|\[(\*|-?\d+)\]|\['([^']+)'\]|\.((?:[\w-]|\\\.|\/)+)|\.\*/g)) {
-    values = values.flatMap(value => {
-      if (value === null || typeof value !== 'object') return [];
-      if (m[1]) return (Array.isArray(value) ? value : []).filter(one => pick(`.${m[1]}`, one).some(got => String(got) === m[2]));
-      if (m[3] === '*' || m[0] === '.*') return Object.values(value);
-      if (m[3]) return Array.isArray(value) ? [value.at(Number(m[3]))].filter(one => one !== undefined) : [];
-      const got = (value as Obj)[(m[4] ?? m[5]).replace(/\\/g, '')];
-      return got === undefined ? [] : [got];
-    });
+// The values that a path leads to: .a.b, ['a'], ["a","b"], [0], [-1], [0:2], [*], .*, ..a (wherever it stands), [?(@.a=="b")]. What it cannot read is told, never passed over.
+export function pick(path: string, root: Value): Value[] {
+  let values: Value[] = [root], rest = path.trim().replace(/^[$@]/, '');
+  const field = (one: Value, name: string): Value[] => { const got = isMap(one) ? one[name] : undefined; return got === undefined ? [] : [got]; };
+  const every = (one: Value): Value[] => one !== null && typeof one === 'object' ? isMap(one) ? Object.keys(one).sort().map(key => one[key]) : one : [], deep = (one: Value): Value[] => { const under = every(one); return under.length ? [one, ...under.flatMap(deep)] : []; };
+  while (rest && rest !== '.') {
+    let m: RegExpExecArray | null;
+    const eat = (how: RegExp) => (m = how.exec(rest)) && (rest = rest.slice(m[0].length), true);
+    if (eat(/^\.\.(?=[\w[*\\])/)) { values = values.flatMap(deep); if (/^[\w\\*]/.test(rest)) rest = `.${rest}`; }
+    else if (eat(/^\.(?=\[)/)) continue;
+    else if (eat(/^\.\*|^\[\*\]/)) values = values.flatMap(every);
+    else if (eat(/^\.((?:[\w/-]|\\.)+)/)) { const name = m![1].replace(/\\/g, ''); values = values.flatMap(one => field(one, name)); }
+    else if (eat(/^\[((?:'[^']*'|"[^"]*")(?:\s*,\s*(?:'[^']*'|"[^"]*"))*)\]/)) { const names = m![1].match(/'[^']*'|"[^"]*"/g)!.map(one => one.slice(1, -1)); values = values.flatMap(one => names.flatMap(name => field(one, name.replace(/\\/g, '')))); }
+    else if (eat(/^\[(-?\d+(?:\s*,\s*-?\d+)*)\]/)) { const at = m![1].split(',').map(Number); values = values.flatMap(one => Array.isArray(one) ? at.flatMap(i => one.at(i) ?? []) : []); }
+    else if (eat(/^\[(-?\d*):(-?\d*)(?::(\d+))?\]/)) { const [, from, to, by] = m!; values = values.flatMap(one => Array.isArray(one) ? one.slice(from ? Number(from) : 0, to ? Number(to) : undefined).filter((_, i) => i % Number(by || 1) === 0) : []); }
+    else if (eat(/^\[\?\(\s*@((?:[^\s"'()=!<>]|\\.)*)\s*(?:(==|!=|<=|>=|<|>)\s*("[^"]*"|'[^']*'|[^\s"')]+)\s*)?\)\]/)) {
+      const [, at, how, said] = m!, want = said?.replace(/^(["'])(.*)\1$/, '$2');
+      const fits = (got: Value) => { const [a, b] = typeof got === 'number' && !/^["']/.test(said!) ? [got, Number(want)] : [String(got), want!]; return how === '==' ? a === b : how === '!=' ? a !== b : how === '<' ? a < b : how === '>' ? a > b : how === '<=' ? a <= b : a >= b; };
+      values = values.flatMap(one => Array.isArray(one) ? one.filter(entry => { const got = pick(at, entry); return how ? got.length > 0 && fits(got[0]) : got.length > 0; }) : []);
+    } else throw new Refused(`jsonpath の「${rest}」は、書き方がまちがっているか、練習用の環境では使えない書き方です`);
   }
   return values;
 }
+// A value in the words of Go, as custom-columns shows it: [a b], map[key:value].
+export const goText = (value: Value): string => value === null ? '<nil>' : Array.isArray(value) ? `[${value.map(goText).join(' ')}]` : isMap(value) ? `map[${Object.keys(value).sort().map(key => `${key}:${goText(value[key])}`).join(' ')}]` : String(value);
 export { matches };

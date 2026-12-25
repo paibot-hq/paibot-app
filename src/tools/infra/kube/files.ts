@@ -292,12 +292,15 @@ export function volume(k: Cluster, pod: Thing, v: Volume): Laid {
 }
 // ConfigMaps and Secrets that have changed: the kubelet sees to its volumes about once a minute.
 const LATE = 60_000;
+const settled = (k: Cluster, pod: Thing, v: Volume) => { const from = v.projected ? v.projected.sources : [v], list = from.flatMap(one => [...(one.configMap ? [['ConfigMap', one.configMap.name]] : []), ...(one.secret ? [['Secret', (one.secret as { secretName?: string }).secretName ?? (one.secret as { name?: string }).name]] : [])]); return list.length > 0 && !from.some(one => one.downwardAPI) && list.every(([kind, name]) => (find(k, kind!, name ?? '', pod.metadata.namespace) as { immutable?: boolean } | undefined)?.immutable); };
 export function refresh(k: Cluster, pod: Thing): boolean {
   let moved = false;
   for (const v of volumesOf(pod.spec)) {
     const had = pod.run?.volumes?.[v.name];
-    if (!had || !isMade(v)) continue;
+    if (!had || !isMade(v) || had.fixed) continue;
     const now = made(k, pod, v);
+    // What is said to be immutable is not looked at again, though another be made in its place.
+    if (now.lack === undefined && gist(now.tree) === gist(had.tree) && settled(k, pod, v)) had.fixed = true;
     if (now.lack !== undefined || gist(now.tree) === gist(had.tree)) { delete had.stale; continue; }
     had.stale ??= k.at;
     if (k.at >= had.stale + LATE) { pod.run!.volumes![v.name] = { tree: now.tree }; moved = true; }

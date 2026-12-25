@@ -3,6 +3,7 @@
 import { add, addKind, all, CONTROLLERS, find, FILTERS, HOLDS, iso, KUBELETS, matches, memoryOf, PREBIND, SCORES, STOPS, tell, idle, type Cluster, type Meta, type Spec, type Thing } from './cluster.ts';
 import { bytesOf, CLAIMS, clean, diskOf, enc64, hostAt, hostPath, mountsOf, refresh, securityOf, volume, volumesOf, weight, type Laid } from './files.ts';
 import { COMPLETE, names, POD, PODS, Refused, SHAPES, TOP, type Shape } from './manifest.ts';
+import { stable } from './merge.ts';
 import { AGE, eventsOf, field, lines, NAME, notes, REPORTS, STORED, TABLES, when } from './print.ts';
 import type { Obj, Value } from './yaml.ts';
 
@@ -71,7 +72,7 @@ function modes(list: string[] | undefined, faults: string[], claim: boolean) {
 }
 // What a manifest that is applied again leaves out stays: only an edit of the whole object (with its uid) takes it away.
 const keep = <T extends object>(now: T, had: T, ...fields: (keyof T)[]) => { for (const one of fields) if (now[one] === undefined && had[one] !== undefined) now[one] = had[one]; };
-const less = (spec: object, ...fields: string[]) => JSON.stringify(Object.entries(spec).filter(([key, value]) => !fields.includes(key) && value !== undefined).sort(([a], [b]) => a < b ? -1 : 1));
+const less = (spec: object, ...fields: string[]) => stable(Object.fromEntries(Object.entries(spec).filter(([key, value]) => !fields.includes(key) && value !== undefined)));
 COMPLETE.PersistentVolumeClaim = (k, thing, faults, had) => {
   const spec = claimOf(thing);
   if (had && !thing.metadata.uid) keep(spec, claimOf(had), 'volumeName', 'storageClassName', 'volumeMode');
@@ -105,7 +106,7 @@ COMPLETE.PersistentVolume = (_, thing, faults, had) => {
   if (spec.csi && !spec.csi.volumeHandle) faults.push('spec.csi.volumeHandle: Required value');
   if (spec.claimRef && !spec.claimRef.namespace) faults.push('spec.claimRef.namespace: Required value');
   if (!had) { delete (thing as Partial<Thing>).status; thing.metadata.finalizers = [KEEP_VOLUME]; return; }
-  if (!faults.length && SOURCES.some(one => JSON.stringify(spec[one]) !== JSON.stringify(pvOf(had)[one]))) faults.push('spec.persistentvolumesource: Forbidden: spec.persistentvolumesource is immutable after creation');
+  if (!faults.length && SOURCES.some(one => stable(spec[one]) !== stable(pvOf(had)[one]))) faults.push('spec.persistentvolumesource: Forbidden: spec.persistentvolumesource is immutable after creation');
 };
 COMPLETE.StorageClass = (_, thing, faults, had) => {
   const sc = classOf(thing);
@@ -116,7 +117,7 @@ COMPLETE.StorageClass = (_, thing, faults, had) => {
   if (!/^(Immediate|WaitForFirstConsumer)$/.test(sc.volumeBindingMode)) faults.push(`volumeBindingMode: Unsupported value: ${JSON.stringify(sc.volumeBindingMode)}: supported values: "Immediate", "WaitForFirstConsumer"`);
   if (!had || faults.length) return;
   const old = classOf(had);
-  if (JSON.stringify(old.parameters ?? {}) !== JSON.stringify(sc.parameters ?? {})) faults.push('parameters: Forbidden: updates to parameters are forbidden.');
+  if (stable(old.parameters ?? {}) !== stable(sc.parameters ?? {})) faults.push('parameters: Forbidden: updates to parameters are forbidden.');
   if (old.provisioner !== sc.provisioner) faults.push('provisioner: Forbidden: updates to provisioner are forbidden.');
   if (old.reclaimPolicy !== sc.reclaimPolicy) faults.push('reclaimPolicy: Forbidden: updates to reclaimPolicy are forbidden.');
   if (old.volumeBindingMode !== sc.volumeBindingMode) faults.push(invalid('volumeBindingMode', sc.volumeBindingMode, 'field is immutable'));
@@ -242,6 +243,7 @@ function provision(k: Cluster, claim: Thing, sc: Thing & ClassFields) {
   if (!installed(k, provisioner)) return;
   const driver = DRIVERS[provisioner], bad = (spec.accessModes ?? []).find(mode => !driver.modes.includes(mode));
   say(k, claim, 'Provisioning', `External provisioner is provisioning volume for claim "${namespace}/${name}"`, by);
+  if (spec.selector) { say(k, claim, 'ProvisioningFailed', `failed to provision volume with StorageClass "${sc.metadata.name}": claim Selector is not supported`, by, 'Warning'); return; }
   if (bad) { say(k, claim, 'ProvisioningFailed', `failed to provision volume with StorageClass "${sc.metadata.name}": rpc error: code = InvalidArgument desc = volume access mode ${bad} is not supported by this driver (supported: ${driver.modes.join(', ')})`, by, 'Warning'); return; }
   if (!takes(k, `${uid} provision`, 1500)) return;
   const id = `pvc-${uid}`;

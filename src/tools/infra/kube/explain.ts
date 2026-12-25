@@ -733,6 +733,15 @@ status Object Whether it is attached.`,
   VolumeAttachmentSpec: `attacher string! The driver that is to do it.
 nodeName string! The node.
 source Object! The volume.`,
+  APIService: `# APIService tells the API server who answers for one version of an API group: itself (Local), or a service in the cluster.
+spec APIServiceSpec Which group and version, and who answers.`,
+  APIServiceSpec: `caBundle string The certificate authority that the service's certificate is checked with.
+group string The API group.
+groupPriorityMinimum integer! The place of the group among the others.
+insecureSkipTLSVerify boolean Whether the service's certificate is not checked.
+service Object The service that answers. None: the API server itself.
+version string The version, as v1.
+versionPriority integer! The place of the version within its group.`,
   Lease: `# Lease is used by programs to agree on who leads, and by kubelets to say that they are alive.
 spec LeaseSpec Who holds it and until when.`,
   LeaseSpec: `acquireTime string When it was taken.
@@ -835,13 +844,13 @@ COMMANDS.explain = async c => {
     if (!here && i < path.length - 1) { if (found.field.type.endsWith('Object')) throw new Refused(`${path.slice(0, i + 2).join('.')}: この先の説明は、練習用の環境にはありません`); throw new Refused(`error: field "${path[i + 1]}" does not exist`); }
   }
   at = here ?? { text: '', fields: [] };
-  const head = (kind.group ? `GROUP:      ${kind.group}\n` : '') + `KIND:       ${kind.kind}\nVERSION:    ${kind.version}\n\n` + (last ? `FIELD: ${last.name} <${last.type}>\n\n` : ''), choice = (f: Field, pad: string) => f.choice ? `${pad}enum: ${f.choice.split(',').join(', ')}\n` : '';
+  const head = (kind.group ? `GROUP:      ${kind.group}\n` : '') + `KIND:       ${kind.kind}\nVERSION:    ${kind.version}\n\n` + (last ? `FIELD: ${last.name} <${last.type}>\n${last.choice ? `ENUM:\n${last.choice.split(',').map(one => `    ${one || '""'}\n`).join('')}` : ''}\n` : ''), choice = (f: Field, pad: string) => f.choice ? `${pad}enum: ${f.choice.split(',').slice(0, 4).map(one => one || '""').join(', ')}${f.choice.split(',').length > 4 ? ', ....' : ''}\n` : '';
   const seen = (type: Type, s: Obj | null, pad: string, trail: string[]): string => type.fields.map(f => {
     const found = step(type, s, f.name)!, name = fold(f.type);
     return `${pad}${f.name}\t<${f.type}>${f.must ? ' -required-' : ''}\n${choice(f, pad)}${found.next && !trail.includes(name) ? seen(found.next, found.schema, `${pad}  `, found.schema ? trail : [...trail, name]) : ''}`;
   }).join('');
   const list = !at.fields.length ? '' : `FIELDS:\n${c.on('recursive') ? seen(at, schema, '  ', []) : at.fields.map(f => `  ${f.name}\t<${f.type}>${f.must ? ' -required-' : ''}\n${choice(f, '  ')}${wrap(f.text, '    ')}\n`).join('')}\n`;
-  c.ctx.out(`${head}${last ? choice(last, '') : ''}DESCRIPTION:\n${wrap(last ? last.text : at.text || '<empty>', '    ')}    \n${list}`);
+  c.ctx.out(`${head}DESCRIPTION:\n${wrap(last ? last.text : at.text || '<empty>', '    ')}    \n${list}`);
 };
 
 // ---- kubectl api-resources, api-versions ----
@@ -861,7 +870,7 @@ COMMANDS['api-versions'] = async c => { c.ctx.out([...new Set([...KINDS.map(apiV
 // ---- kubectl get --raw ----
 const json = (value: Value) => JSON.stringify(value);
 RAW['/healthz'] = () => 'ok'; RAW['/livez'] = () => 'ok'; RAW['/readyz'] = () => 'ok';
-RAW['/version'] = k => { const version = k.version ?? VERSION, [major, minor] = version.slice(1).split('.'); return JSON.stringify({ major, minor, gitVersion: version, gitTreeState: 'clean', goVersion: 'go1.26.0', compiler: 'gc', platform: 'linux/amd64' }, null, 2); };
+RAW['/version'] = k => { const version = k.version ?? VERSION, [major, minor] = version.slice(1).split('.'); return JSON.stringify({ major, minor, emulationMajor: major, emulationMinor: minor, minCompatibilityMajor: major, minCompatibilityMinor: String(Number(minor) - 1), gitVersion: version, gitTreeState: 'clean', goVersion: 'go1.26.0', compiler: 'gc', platform: 'linux/amd64' }, null, 2); };
 RAW['/api'] = () => json({ kind: 'APIVersions', versions: ['v1'], serverAddressByClientCIDRs: [{ clientCIDR: '0.0.0.0/0', serverAddress: '192.168.1.30:6443' }] });
 RAW['/apis'] = () => json({ kind: 'APIGroupList', apiVersion: 'v1', groups: [...new Set(KINDS.map(k => k.group).filter(Boolean))].map(name => { const versions = [...new Set(KINDS.filter(k => k.group === name).map(k => k.version))].map(version => ({ groupVersion: `${name}/${version}`, version })); return { name, versions, preferredVersion: versions[0] }; }) });
 const VERBS = LISTED.split(','), SCALED = ['Deployment', 'ReplicaSet', 'StatefulSet'];

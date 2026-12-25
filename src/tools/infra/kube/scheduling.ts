@@ -12,7 +12,7 @@ interface Rule { key: string; operator: string; values?: string[] }
 interface NodeTerm { matchExpressions?: Rule[]; matchFields?: Rule[] }
 interface PodTerm { labelSelector?: LabelSelector; topologyKey: string; namespaces?: string[] }
 interface PodRules { requiredDuringSchedulingIgnoredDuringExecution?: PodTerm[]; preferredDuringSchedulingIgnoredDuringExecution?: { weight: number; podAffinityTerm: PodTerm }[] }
-interface Spread { maxSkew: number; topologyKey: string; whenUnsatisfiable: string; labelSelector?: LabelSelector }
+interface Spread { maxSkew: number; topologyKey: string; whenUnsatisfiable: string; labelSelector?: LabelSelector; nodeAffinityPolicy?: string; nodeTaintsPolicy?: string }
 type Placed = Spec & {
   affinity?: { nodeAffinity?: { requiredDuringSchedulingIgnoredDuringExecution?: { nodeSelectorTerms: NodeTerm[] }; preferredDuringSchedulingIgnoredDuringExecution?: { weight: number; preference: NodeTerm }[] }; podAffinity?: PodRules; podAntiAffinity?: PodRules };
   topologySpreadConstraints?: Spread[]; priorityClassName?: string; preemptionPolicy?: string; volumes?: { name: string; emptyDir?: Obj }[];
@@ -58,7 +58,8 @@ PODS.push((p, path, faults) => {
   }
   spec.topologySpreadConstraints?.forEach((one, i) => {
     const where = `${path}.topologySpreadConstraints[${i}]`;
-    without(one, 'minDomains matchLabelKeys nodeAffinityPolicy nodeTaintsPolicy', where);
+    without(one, 'minDomains matchLabelKeys', where);
+    for (const which of ['nodeAffinityPolicy', 'nodeTaintsPolicy'] as const) if (one[which] !== undefined && !/^(Honor|Ignore)$/.test(one[which])) faults.push(`${where}.${which}: Unsupported value: "${one[which]}": supported values: "Honor", "Ignore"`);
     if (!(one.maxSkew > 0)) faults.push(`${where}.maxSkew: Invalid value: ${one.maxSkew ?? 0}: must be greater than zero`);
     if (!one.topologyKey) faults.push(`${where}.topologyKey: Required value: can not be empty`);
     if (!['DoNotSchedule', 'ScheduleAnyway'].includes(one.whenUnsatisfiable)) faults.push(`${where}.whenUnsatisfiable: Unsupported value: "${one.whenUnsatisfiable ?? ''}": supported values: "DoNotSchedule", "ScheduleAnyway"`);
@@ -78,8 +79,9 @@ const standing = (k: Cluster) => all(k, 'Pod').filter(p => p.spec.nodeName && al
 const meant = (term: PodTerm, home: string | undefined, p: Thing) => (term.namespaces ?? [home]).includes(p.metadata.namespace) && chooses(term.labelSelector, p.metadata.labels);
 const together = (k: Cluster, term: PodTerm, home: string | undefined, node: Thing, pods: Thing[]) => { const place = node.metadata.labels?.[term.topologyKey], by = nodesOf(k); return place === undefined ? [] : pods.filter(p => by.get(p.spec.nodeName)?.metadata.labels?.[term.topologyKey] === place && meant(term, home, p)); };
 const countOf = (k: Cluster, pod: Thing, s: Spread) => {
-  const by = nodesOf(k), counts = new Map<string, number>();
-  for (const node of by.values()) { const place = node.metadata.labels?.[s.topologyKey]; if (place !== undefined && WANTS.node(pod.spec, node)) counts.set(place, 0); }
+  const by = nodesOf(k), counts = new Map<string, number>(), taints = (node: Thing): Taint[] => [...node.spec.taints ?? [], ...(node.spec.unschedulable ? [{ key: 'node.kubernetes.io/unschedulable', effect: 'NoSchedule' }] : [])];
+  // Only the nodes that the pod could go to by its affinity, and with nodeTaintsPolicy: Honor by its tolerations too, and the pods on them.
+  for (const [name, node] of by) { const place = node.metadata.labels?.[s.topologyKey]; if (place !== undefined && (s.nodeAffinityPolicy === 'Ignore' || WANTS.node(pod.spec, node)) && !(s.nodeTaintsPolicy === 'Honor' && taints(node).some(t => t.effect !== 'PreferNoSchedule' && !tolerates(pod.spec.tolerations, t)))) counts.set(place, 0); else by.delete(name); }
   for (const p of standing(k)) { const place = by.get(p.spec.nodeName)?.metadata.labels?.[s.topologyKey]; if (place !== undefined && counts.has(place) && p.metadata.namespace === pod.metadata.namespace && chooses(s.labelSelector, p.metadata.labels)) counts.set(place, counts.get(place)! + 1); }
   return counts;
 };

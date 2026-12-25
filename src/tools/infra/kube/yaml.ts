@@ -44,7 +44,10 @@ class Reader {
     if (/^-(\s|$)/.test(line.text)) return this.sequence(indent);
     if (KEY.test(line.text)) return this.mapping(indent);
     this.at++;
-    return this.inline(line.text, line);
+    // JSON over several lines.
+    let whole = line.text;
+    while (/^[[{]/.test(whole) && this.lines[this.at] && open(whole)) whole += ` ${this.lines[this.at++].text}`;
+    return this.inline(whole, line);
   }
   private sequence(indent: number): Value[] {
     const items: Value[] = [];
@@ -81,7 +84,6 @@ class Reader {
     if (block) return this.literal(line, indent, block[1], block[2] || block[4], Number(block[3]));
     if (!/^[[{"']/.test(text) && KEY.test(text)) throw this.fault('mapping values are not allowed in this context', line);
     let whole = text;
-    const open = (s: string) => (s.match(/[[{]/g)?.length ?? 0) > (s.match(/[\]}]/g)?.length ?? 0);
     while (this.lines[this.at] && (this.lines[this.at].indent > indent || (/^[[{]/.test(text) && open(whole)))) {
       const next = this.lines[this.at];
       if (!/^[[{"']/.test(text) && KEY.test(next.text)) throw this.fault('mapping values are not allowed in this context', next);
@@ -141,6 +143,8 @@ class Reader {
   }
 }
 
+// Whether a list or a map in brackets goes on; brackets within quotes do not count.
+const open = (text: string) => { const s = text.replace(/"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'/g, ''); return (s.match(/[[{]/g)?.length ?? 0) > (s.match(/[\]}]/g)?.length ?? 0); };
 // A line without its comment.
 function bare(line: string): string {
   let quote = '';
@@ -180,9 +184,10 @@ export function writeYaml(value: Value, indent = 0): string {
 // A text of several lines, two further in than what it belongs to. One that begins with a space or an empty line says how far that is; spaces at the end of a line would be lost to the eye.
 const lines = (text: string, pad: string) => / \n| $|\t|\r/.test(text) || !text.trim() ? `${JSON.stringify(text)}\n` : `|${/^[ \n]/.test(text) ? '2' : ''}${/\n\n$/.test(text) ? '+' : text.endsWith('\n') ? '' : '-'}\n${text.replace(/\n$/, '').split('\n').map(line => line && `${pad}  ${line}`).join('\n')}\n`;
 const simple = (value: Value) => value === null || typeof value !== 'object' || !Object.keys(value).length;
+// '10:00' too was a number once, and is quoted.
 function word(value: Value): string {
   if (value !== null && typeof value === 'object') return Array.isArray(value) ? '[]' : '{}';
   if (typeof value !== 'string') return String(value);
-  if (value === '' || typeof plain(value) !== 'string' || /^(yes|no|on|off|y|n)$/i.test(value) || /^\d{4}-\d\d-\d\dT/.test(value)) return JSON.stringify(value);
+  if (value === '' || typeof plain(value) !== 'string' || /^(yes|no|on|off|y|n)$/i.test(value) || /^\d{4}-\d\d-\d\dT/.test(value) || /^[-+]?\d[\d_]*(:[0-5]?\d)+(\.[\d_]*)?$/.test(value)) return JSON.stringify(value);
   return /^[\s\-?:,[\]{}#&*!|>'"%@`]|: |\s#|:$|\s$/.test(value) && !/^-[^\s]/.test(value) ? `'${value.replace(/'/g, "''")}'` : value;
 }

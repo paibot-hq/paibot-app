@@ -111,12 +111,12 @@ export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
     const labels = spec.template?.metadata?.labels, selector = spec.selector as { matchLabels?: Record<string, string> } | undefined;
     if (!selector?.matchLabels) faults.push('spec.selector: Required value');
     else if (!Object.entries(selector.matchLabels).every(([key, value]) => labels?.[key] === value)) faults.push(`spec.template.metadata.labels: Invalid value: ${JSON.stringify(labels ?? {})}: \`selector\` does not match template \`labels\``);
-    else if (had && JSON.stringify(had.spec.selector) !== JSON.stringify(selector)) faults.push(`spec.selector: Invalid value: ${JSON.stringify(selector)}: field is immutable`);
+    else if (had && stable(had.spec.selector) !== stable(selector)) faults.push(`spec.selector: Invalid value: ${JSON.stringify(selector)}: field is immutable`);
     pod(spec.template?.spec, 'spec.template.spec');
     spec.replicas ??= 1;
     if (kind.kind === 'Deployment') {
       spec.strategy ??= { type: 'RollingUpdate' }; spec.strategy.type ??= 'RollingUpdate';
-      if (spec.strategy.type === 'RollingUpdate') spec.strategy.rollingUpdate = { maxSurge: '25%', maxUnavailable: '25%', ...spec.strategy.rollingUpdate };
+      checkStrategy(spec.strategy, faults);
       spec.revisionHistoryLimit ??= 10; spec.progressDeadlineSeconds ??= 600;
     }
   }
@@ -130,6 +130,19 @@ export function complete(k: Cluster, kind: Kind, thing: Thing, had?: Thing) {
   if (['ConfigMap', 'Secret', 'Namespace'].includes(kind.kind)) delete (thing as Partial<Thing>).spec;
   if (faults.length) throw new Refused(`The ${kind.kind} "${meta.name}" is invalid: ${faults.length > 1 ? `\n${faults.map(f => `* ${f}`).join('\n')}` : faults[0]}`);
   for (const admit of ADMISSION) admit(k, thing, had);
+}
+// How a Deployment changes its pods over: the defaults, and what does not go together.
+function checkStrategy(strategy: Spec['strategy'], faults: string[]) {
+  const at = 'spec.strategy.rollingUpdate', say = (which: string, value: unknown, why: string) => faults.push(`${at}.${which}: Invalid value: ${JSON.stringify(value)}: ${why}`);
+  if (strategy.type !== 'RollingUpdate') {
+    if (strategy.type !== 'Recreate') faults.push(`spec.strategy.type: Unsupported value: ${JSON.stringify(strategy.type)}: supported values: "Recreate", "RollingUpdate"`);
+    else if (strategy.rollingUpdate) faults.push(`${at}: Forbidden: may not be specified when strategy \`type\` is 'Recreate'`); else delete strategy.rollingUpdate;
+    return;
+  }
+  const { maxSurge, maxUnavailable } = strategy.rollingUpdate = { ...strategy.rollingUpdate, maxSurge: strategy.rollingUpdate?.maxSurge ?? '25%', maxUnavailable: strategy.rollingUpdate?.maxUnavailable ?? '25%' };
+  for (const [which, value] of [['maxUnavailable', maxUnavailable], ['maxSurge', maxSurge]] as const) if (typeof value === 'string' && !/^\d+%$/.test(value)) say(which, value, `a valid percent string must be a numeric string followed by an ending '%' (e.g. '1%',  or '93%', regex used for validation is '[0-9]+%')`); else if (Number(value) < 0) say(which, value, 'must be greater than or equal to 0');
+  if (parseInt(String(maxUnavailable)) === 0 && parseInt(String(maxSurge)) === 0) say('maxUnavailable', maxUnavailable, 'may not be 0 when `maxSurge` is 0');
+  if (/%$/.test(String(maxUnavailable)) && parseInt(String(maxUnavailable)) > 100) say('maxUnavailable', maxUnavailable, 'must not be greater than 100%');
 }
 // Counted up whenever what is asked for changes (metadata.generation), whoever changed it; for the kinds of which the server counts it.
 export function count(t: Thing) {

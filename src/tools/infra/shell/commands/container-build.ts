@@ -404,11 +404,12 @@ async function runStep(ctx: Ctx, step: Step, how: How, list: string[] | null, lo
 
 // ---- history, push ----
 const sizeText = (mb: number) => mb >= 1000 ? `${Number((mb / 1000).toPrecision(3))}GB` : mb >= 1 ? `${Number(mb.toPrecision(3))}MB` : mb >= 0.001 ? `${Number((mb * 1000).toPrecision(3))}kB` : `${Math.round(mb * 1e6)}B`;
-export function history(ctx: Ctx, image: Image, ago: (ms: number) => string, { whole = false, quiet = false } = {}) {
+export function history(ctx: Ctx, image: Image, ago: (ms: number) => string, { whole = false, quiet = false, shape }: { whole?: boolean; quiet?: boolean; shape?: (rows: Record<string, string>[]) => string } = {}) {
   const { m } = ctx, built = image.built as Built | undefined, base = built ? baseOf(built) : image, old = m.now() - base.days * 86400_000, rows: { by: string; mb: number; at: number; note: string }[] = (built?.steps ?? []).map(step => ({ ...step, note: 'buildkit.dockerfile.v0' }));
   if (base !== NONE) rows.push(...[...base.port ? [`EXPOSE map[${base.port}/tcp:{}]`] : [], `CMD [${base.cmd.map(one => JSON.stringify(one)).join(' ')}]`, ...base.entry ? [`ENTRYPOINT [${base.entry.map(one => JSON.stringify(one)).join(' ')}]`] : [], ...(base.env ?? []).map(one => `ENV ${one}`)].map(by => ({ by, mb: 0, at: old, note: 'buildkit.dockerfile.v0' })), ...base.layers.slice(1).map((_, i) => ({ by: `RUN /bin/sh -c # ${base.name} のレイヤー ${base.layers.length - i}`, mb: base.mb * 0.35 / (base.layers.length - 1), at: old, note: 'buildkit.dockerfile.v0' })), { by: 'ADD rootfs.tar.xz / # buildkit', mb: base.layers.length > 1 ? base.mb * 0.65 : base.mb, at: old, note: '' });
   const id = (i: number) => i ? '<missing>' : whole ? `sha256:${image.digest}` : image.digest.slice(0, 12), cut = (text: string) => whole || text.length <= 45 ? text : `${text.slice(0, 44)}…`;
   if (quiet) { ctx.out(rows.map((_, i) => `${id(i)}\n`).join('')); return; }
+  if (shape) { ctx.out(shape(rows.map((row, i) => ({ Comment: row.note, CreatedAt: `${new Date(row.at + 9 * 3_600_000).toISOString().slice(0, 19)}+09:00`, CreatedBy: cut(row.by), CreatedSince: `${ago(m.now() - row.at)} ago`, ID: id(i), Size: sizeText(row.mb) })))); return; }
   const cells = [['IMAGE', 'CREATED', 'CREATED BY', 'SIZE', 'COMMENT'], ...rows.map((row, i) => [id(i), `${ago(m.now() - row.at)} ago`, cut(row.by), sizeText(row.mb), row.note])], wide = cells[0].map((_, i) => Math.max(...cells.map(row => row[i].length)) + 3);
   ctx.out(cells.map(row => `${row.map((cell, i) => i === row.length - 1 ? cell : cell.padEnd(wide[i])).join('')}\n`).join(''));
 }

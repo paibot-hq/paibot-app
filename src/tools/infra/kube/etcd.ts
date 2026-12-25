@@ -5,10 +5,16 @@ import { programs, type Ctx } from '../shell/shell.ts';
 import { lookup, reach } from '../shell/state.ts';
 import { FsError, ROOT } from '../shell/vfs.ts';
 import { cluster, KINDS, type Cluster, type Thing } from './cluster.ts';
+import { INSIDE } from './kubectl.ts';
+import { cidOf } from './nodes.ts';
 import { certAt, PKI, readCert, readKey } from './certs.ts';
-import { flagsOf, STORES } from './static.ts';
+import { flagsOf, onHost, STORES } from './static.ts';
 
-export const ETCD_VERSION = '3.6.5';
+// The programs put on cp01; in etcd's own container they are of the version of its image. `api`: "3.7".
+export const ETCD_VERSION = '3.7.0';
+const api = (v: string) => v.replace(/\.\d+$/, '');
+// What runs in the cluster, by the tag of its image.
+const served = (k: Cluster) => /:(\d+\.\d+\.\d+)/.exec(k.things.find(t => t.kind === 'Pod' && t.metadata.name === 'etcd-cp01' && t.metadata.namespace === 'kube-system')?.spec.containers[0].image ?? '')?.[1] ?? ETCD_VERSION;
 const isMirror = (t: Thing) => t.metadata.annotations?.['kubernetes.io/config.mirror'] !== undefined;
 const revisionOf = (k: Cluster) => 1_036_000 + Math.floor((k.at - Date.UTC(2027, 0, 18)) / 1500) + k.made * 3;
 const pack = (k: Cluster) => ({ things: JSON.stringify(k.things), at: k.at, revision: revisionOf(k) });
@@ -53,7 +59,7 @@ const hash = (text: string) => { let h = 2166136261; for (const c of text) h = M
 const read = (ctx: Ctx, path: string) => ctx.m.fs.read(path, ctx.sh.cred, ctx.sh.cwd);
 
 // The member behind the endpoints, or how the connection ends.
-async function dial(ctx: Ctx, flags: Record<string, string>, method: string): Promise<{ k: Cluster; endpoint: string }> {
+async function dial(ctx: Ctx, flags: Record<string, string>, method: string, v: string): Promise<{ k: Cluster; endpoint: string }> {
   const { m, sh } = ctx, env = (name: string) => sh.env(`ETCDCTL_${name}`), endpoint = (flags.endpoints ?? env('ENDPOINTS') ?? '127.0.0.1:2379').split(',')[0], files = { ca: flags.cacert ?? env('CACERT'), cert: flags.cert ?? env('CERT'), key: flags.key ?? env('KEY') };
   if (Boolean(files.cert) !== Boolean(files.key)) throw new Fatal(files.cert ? 'KeyFile and CertFile must both be present[key: , cert: ' + `${files.cert}]` : `KeyFile and CertFile must both be present[key: ${files.key}, cert: ]`);
   const given = Object.fromEntries(Object.entries(files).filter(([, path]) => path).map(([what, path]) => { try { return [what, read(ctx, path!)]; } catch (error) { if (error instanceof FsError) throw new Fatal(`open ${path}: ${error.message.toLowerCase()}`); throw error; } })) as Partial<Record<'ca' | 'cert' | 'key', string>>;
@@ -62,7 +68,7 @@ async function dial(ctx: Ctx, flags: Record<string, string>, method: string): Pr
   const [, scheme, host, port = '2379'] = /^(?:(https?):\/\/)?([^:/]+)(?::(\d+))?/.exec(endpoint) ?? [], secure = scheme === 'https' || (scheme === undefined && files.ca !== undefined);
   const fail = async (why: string): Promise<never> => {
     await sh.wait(5);
-    ctx.err(line(m.now(), 'warn', `v3@v${ETCD_VERSION}/retry_interceptor.go:65`, 'retrying of unary invoker failed', { target: `etcd-endpoints://0xc0003f45a0/${host}:${port}`, method, attempt: 0, error: `rpc error: code = DeadlineExceeded desc = latest balancer error: last connection error: connection error: desc = "${why}"` }, 'etcd-client'));
+    ctx.err(line(m.now(), 'warn', `v3@v${v}/retry_interceptor.go:65`, 'retrying of unary invoker failed', { target: `etcd-endpoints://0xc0003f45a0/${host}:${port}`, method, attempt: 0, error: `rpc error: code = DeadlineExceeded desc = latest balancer error: last connection error: connection error: desc = "${why}"` }, 'etcd-client'));
     throw new Fatal('context deadline exceeded');
   };
   const got = reach(m, host, Number(port)), ip = lookup(m, host) ?? host, k = cluster(m);
@@ -94,7 +100,7 @@ function status(ctx: Ctx, path: string | undefined, how: string) {
   if (!path) throw new Fatal('snapshot status requires exactly one argument');
   const { id, size } = snapshotAt(ctx, path), found = cluster(ctx.m)?.stores?.[id], revision = found?.revision ?? 1, keys = found ? (JSON.parse(found.things) as unknown[]).length + 312 : 0, sum = hash(id + (found?.things ?? ''));
   if (how === 'table') ctx.out(table([['HASH', 'REVISION', 'TOTAL KEYS', 'TOTAL SIZE'], [sum, String(revision), String(keys), human(size)]]));
-  else if (how === 'json') ctx.out(`${JSON.stringify({ hash: parseInt(sum, 16), revision, totalKey: keys, totalSize: size, version: '3.6.0' })}\n`);
+  else if (how === 'json') ctx.out(`${JSON.stringify({ hash: parseInt(sum, 16), revision, totalKey: keys, totalSize: size, version: `${api(ETCD_VERSION)}.0` })}\n`);
   else ctx.out(`${sum}, ${revision}, ${keys}, ${human(size)}\n`);
 }
 function snapshotAt(ctx: Ctx, path: string): { id: string; size: number; whole: boolean } {
@@ -123,9 +129,9 @@ function restore(ctx: Ctx, path: string | undefined, flags: Record<string, strin
   say('restored snapshot', { path, 'wal-dir': `${given}/member/wal`, 'data-dir': given, 'snap-dir': `${given}/member/snap`, 'initial-memory-map-size': 0 }, 'snapshot/v3_snapshot.go:293');
 }
 const unknown = (word: string, name: string) => new Fatal(`unknown command "${word}" for "${name}"\nRun '${name} --help' for usage.`);
-async function etcdctl(ctx: Ctx, args: string[]): Promise<number> {
+async function etcdctl(ctx: Ctx, args: string[], v = ETCD_VERSION): Promise<number> {
   const { flags, words } = parse(args, 'etcdctl'), [group, verb, ...rest] = words, { m, sh } = ctx, how = flags['write-out'] ?? 'simple';
-  if (group === 'version') { ctx.out(`etcdctl version: ${ETCD_VERSION}\nAPI version: 3.6\n`); return 0; }
+  if (group === 'version') { ctx.out(`etcdctl version: ${v}\nAPI version: ${api(v)}\n`); return 0; }
   if (!group || flags.help) { ctx.out('練習用の etcdctl で使えるもの: snapshot save、endpoint health、endpoint status、member list、get、version\n'); return 0; }
   if (group === 'snapshot') {
     if (verb === 'status' || verb === 'restore') throw unknown(verb, 'etcdctl snapshot');
@@ -135,44 +141,44 @@ async function etcdctl(ctx: Ctx, args: string[]): Promise<number> {
     try { m.fs.write(`${sh.path(path)}.part`, '', sh.cred); } catch (error) { if (error instanceof FsError) throw new Fatal(`could not open ${path}.part (open ${path}.part: ${error.message.toLowerCase()})`); throw error; }
     said('created temporary db file', 'snapshot/v3_snapshot.go:65', { path: `${path}.part` });
     let k: Cluster, endpoint: string;
-    try { ({ k, endpoint } = await dial(ctx, flags, '/etcdserverpb.Maintenance/Snapshot')); } catch (error) { m.fs.unlink(`${sh.path(path)}.part`, sh.cred); throw error; }
-    said('opened snapshot stream; downloading', `v3@v${ETCD_VERSION}/maintenance.go:236`, {}, 'client');
+    try { ({ k, endpoint } = await dial(ctx, flags, '/etcdserverpb.Maintenance/Snapshot', v)); } catch (error) { m.fs.unlink(`${sh.path(path)}.part`, sh.cred); throw error; }
+    said('opened snapshot stream; downloading', `v3@v${v}/maintenance.go:236`, {}, 'client');
     said('fetching snapshot', 'snapshot/v3_snapshot.go:73', { endpoint });
     await sh.wait(0.1);
-    said('completed snapshot read; closing', `v3@v${ETCD_VERSION}/maintenance.go:302`, {}, 'client');
+    said('completed snapshot read; closing', `v3@v${v}/maintenance.go:302`, {}, 'client');
     const id = `snapshot${++k.made}`, size = sizeOf(k);
     (k.stores ??= {})[id] = pack(k);
     m.fs.unlink(`${sh.path(path)}.part`, sh.cred);
     const node = m.fs.write(path, `etcd-snapshot ${id}\n`, sh.cred, sh.cwd, { mode: 0o600 });
     node.size = size;
-    said('fetched snapshot', 'snapshot/v3_snapshot.go:89', { endpoint, size: human(size), took: '102.4ms', 'etcd-version': '3.6.0' });
+    said('fetched snapshot', 'snapshot/v3_snapshot.go:89', { endpoint, size: human(size), took: '102.4ms', 'etcd-version': `${api(served(k))}.0` });
     said('saved', 'snapshot/v3_snapshot.go:98', { path });
-    ctx.out(`Snapshot saved at ${path}\nServer version 3.6.0\n`);
+    ctx.out(`Snapshot saved at ${path}\nServer version ${api(served(k))}.0\n`);
     return 0;
   }
   if (group === 'endpoint' && verb === 'health') {
     const shown = (flags.endpoints ?? sh.env('ETCDCTL_ENDPOINTS') ?? '127.0.0.1:2379').split(',')[0];
     let error = '';
-    try { await dial(ctx, flags, '/etcdserverpb.KV/Range'); } catch (caught) { if (!(caught instanceof Fatal) || caught.message !== 'context deadline exceeded') throw caught; error = caught.message; }
+    try { await dial(ctx, flags, '/etcdserverpb.KV/Range', v); } catch (caught) { if (!(caught instanceof Fatal) || caught.message !== 'context deadline exceeded') throw caught; error = caught.message; }
     if (how === 'table') ctx.out(table([['ENDPOINT', 'HEALTH', 'TOOK', 'ERROR'], [shown, String(!error), error ? '5.001823461s' : '8.214163ms', error]])); else if (how === 'json') ctx.out(`${JSON.stringify([{ endpoint: shown, health: !error, took: error ? '5.001823461s' : '8.214163ms', ...(error && { error }) }])}\n`);
     else (error ? ctx.err : ctx.out)(error ? `${shown} is unhealthy: failed to commit proposal: ${error}\n` : `${shown} is healthy: successfully committed proposal: took = 8.214163ms\n`);
     if (error) throw new Fatal('unhealthy cluster');
     return 0;
   }
   if (group === 'endpoint' && verb === 'status') {
-    const { k, endpoint } = await dial(ctx, flags, '/etcdserverpb.Maintenance/Status'), index = String(revisionOf(k) + 98_211), row = [endpoint, '8e9e05c52164694d', ETCD_VERSION, human(sizeOf(k)), 'true', 'false', '2', index, index, ''];
-    ctx.out(how === 'table' ? table([['ENDPOINT', 'ID', 'VERSION', 'DB SIZE', 'IS LEADER', 'IS LEARNER', 'RAFT TERM', 'RAFT INDEX', 'RAFT APPLIED INDEX', 'ERRORS'], row]) : how === 'json' ? `${JSON.stringify([{ Endpoint: endpoint, Status: { header: { member_id: 10276657743932975000, revision: revisionOf(k), raft_term: 2 }, version: ETCD_VERSION, dbSize: sizeOf(k), leader: 10276657743932975000, raftIndex: Number(index), raftTerm: 2 } }])}\n` : `${row.join(', ')}\n`);
+    const { k, endpoint } = await dial(ctx, flags, '/etcdserverpb.Maintenance/Status', v), index = String(revisionOf(k) + 98_211), row = [endpoint, '8e9e05c52164694d', served(k), human(sizeOf(k)), 'true', 'false', '2', index, index, ''];
+    ctx.out(how === 'table' ? table([['ENDPOINT', 'ID', 'VERSION', 'DB SIZE', 'IS LEADER', 'IS LEARNER', 'RAFT TERM', 'RAFT INDEX', 'RAFT APPLIED INDEX', 'ERRORS'], row]) : how === 'json' ? `${JSON.stringify([{ Endpoint: endpoint, Status: { header: { member_id: 10276657743932975000, revision: revisionOf(k), raft_term: 2 }, version: served(k), dbSize: sizeOf(k), leader: 10276657743932975000, raftIndex: Number(index), raftTerm: 2 } }])}\n` : `${row.join(', ')}\n`);
     return 0;
   }
   if (group === 'member' && verb === 'list') {
-    const { k } = await dial(ctx, flags, '/etcdserverpb.Cluster/MemberList'), homes = Object.entries(k.statics ?? {}).filter(([, list]) => list.some(s => s.part === 'etcd')).map(([name]) => ({ name, ip: k.things.find(t => t.kind === 'Node' && t.metadata.name === name)?.status.addresses?.[0].address ?? '' }));
+    const { k } = await dial(ctx, flags, '/etcdserverpb.Cluster/MemberList', v), homes = Object.entries(k.statics ?? {}).filter(([, list]) => list.some(s => s.part === 'etcd')).map(([name]) => ({ name, ip: k.things.find(t => t.kind === 'Node' && t.metadata.name === name)?.status.addresses?.[0].address ?? '' }));
     const rows = homes.map(({ name, ip }) => [name === 'cp01' ? '8e9e05c52164694d' : hash(name).padStart(8, '4').repeat(2), 'started', name, `https://${ip}:2380`, `https://${ip}:2379`, 'false']);
     ctx.out(how === 'table' ? table([['ID', 'STATUS', 'NAME', 'PEER ADDRS', 'CLIENT ADDRS', 'IS LEARNER'], ...rows]) : rows.map(row => `${row.join(', ')}\n`).join(''));
     return 0;
   }
   if (group === 'get') {
     if (verb === undefined) throw new Fatal('get command needs one argument as key and an optional argument as range_end');
-    const { k } = await dial(ctx, flags, '/etcdserverpb.KV/Range');
+    const { k } = await dial(ctx, flags, '/etcdserverpb.KV/Range', v);
     let list = keysOf(k).filter(([key]) => flags.prefix ? key.startsWith(verb) : key === verb);
     if (flags.limit) list = list.slice(0, Number(flags.limit));
     ctx.out(list.map(([key, t]) => flags['keys-only'] ? `${key}\n\n` : `${flags['print-value-only'] ? '' : `${key}\n`}${valueOf(ctx, k, t)}\n`).join(''));
@@ -181,19 +187,34 @@ async function etcdctl(ctx: Ctx, args: string[]): Promise<number> {
   if (/^(put|del|txn|watch|lease|alarm|auth|user|role|defrag|compaction|move-leader|elect|lock|check|make-mirror|downgrade|completion)$/.test(group) || group === 'member' || group === 'endpoint') throw new Absent(`etcdctl ${group}${verb && group !== 'put' ? ` ${verb}` : ''}: このコマンドは練習用の環境では使えません`);
   throw unknown(group, 'etcdctl');
 }
-function etcdutl(ctx: Ctx, args: string[]): number {
+function etcdutl(ctx: Ctx, args: string[], v = ETCD_VERSION): number {
   const { flags, words: [group, verb, path] } = parse(args, 'etcdutl');
-  if (group === 'version') { ctx.out(`etcdutl version: ${ETCD_VERSION}\nAPI version: 3.6\n`); return 0; }
+  if (group === 'version') { ctx.out(`etcdutl version: ${v}\nAPI version: ${api(v)}\n`); return 0; }
   if (!group || flags.help) { ctx.out('練習用の etcdutl で使えるもの: snapshot status、snapshot restore、version\n'); return 0; }
   if (group !== 'snapshot') { if (/^(backup|defrag|migrate|hashkv|check|completion)$/.test(group)) throw new Absent(`etcdutl ${group}: このコマンドは練習用の環境では使えません`); throw unknown(group, 'etcdutl'); }
   if (verb === 'status') status(ctx, path, flags['write-out'] ?? 'simple'); else if (verb === 'restore') restore(ctx, path, flags); else throw unknown(verb ?? '', 'etcdutl snapshot');
   return 0;
 }
-const guard = (run: (ctx: Ctx, args: string[]) => Promise<number> | number) => async (ctx: Ctx, args: string[]) => {
-  try { return await run(ctx, args); } catch (error) {
+const guard = (run: (ctx: Ctx, args: string[], v?: string) => Promise<number> | number) => async (ctx: Ctx, args: string[], v?: string) => {
+  try { return await run(ctx, args, v); } catch (error) {
     if (error instanceof Absent) { ctx.err(`${error.message}\n`); return 2; }
     if (error instanceof Fatal) { ctx.err(`Error: ${error.message}\n`); return 1; }
     throw error;
   }
 };
-programs({ etcdctl: guard(etcdctl), etcdutl: guard(etcdutl) });
+const run = { etcdctl: guard(etcdctl), etcdutl: guard(etcdutl) };
+programs({ etcdctl: (ctx, args) => run.etcdctl(ctx, args), etcdutl: (ctx, args) => run.etcdutl(ctx, args) });
+// The same in etcd's own container (`kubectl exec etcd-cp01 -- etcdctl …`), as root: it sees of its node the network and what its volumes hold, and else only the files of its image.
+for (const name of ['etcdctl', 'etcdutl'] as const) INSIDE[name] = async ({ ctx, k }, pod, args) => {
+  const node = ctx.m.world.machine(pod.spec.nodeName), box = pod.run?.containers[0], version = /etcd:(\d+\.\d+\.\d+)/.exec(pod.spec.containers[0].image)?.[1];
+  if (!version || !box) return null;
+  if (!node || !k.statics) { ctx.err(`${name}: この練習用の環境では使えません（証明書のあるノードがありません）\n`); return 2; }
+  const root = `/run/containerd/io.containerd.runtime.v2.task/k8s.io/${cidOf(pod, pod.spec.containers[0], box.restarts)}/rootfs`, { fs } = node, there = (path: string) => { const full = path.startsWith('/') ? path : `/${path}`; return onHost(pod.spec, full) ?? root + full; };
+  if (!fs.has(root)) fs.mkdirp(`${root}/tmp`);
+  const seen = Object.assign(Object.create(fs) as typeof fs, {
+    read: (path: string, cred: typeof ROOT) => fs.read(there(path), cred), has: (path: string, cred?: typeof ROOT) => fs.has(there(path), cred), unlink: (path: string, cred: typeof ROOT) => fs.unlink(there(path), cred), mkdir: (path: string, mode: number, cred: typeof ROOT) => fs.mkdir(there(path), mode, cred),
+    write: (path: string, data: string, cred: typeof ROOT, _: string, how?: { mode?: number }) => fs.write(there(path), data, cred, '/', how),
+  });
+  const m = Object.create(node, { fs: { value: seen } }) as typeof node, sh = Object.create(ctx.sh, { cred: { value: ROOT }, cwd: { value: '/' }, env: { value: () => undefined }, path: { value: (path: string) => path.startsWith('/') ? path : `/${path}` } }) as typeof ctx.sh;
+  return run[name]({ ...ctx, m, sh }, args, version);
+};

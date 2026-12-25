@@ -1,6 +1,6 @@
 // How much of a node the containers of the practice cluster take up: made-up numbers that follow from the image, from what a pod is asked to do, and from
 // settings that a lab may give. Read by the kubelet (a container over its memory limit is killed), `kubectl top` and the autoscaler.
-import { all, CPU, cpuOf, endpoints, find, imageOf, matches, MEMORY, memoryOf, resolve, type Box, type Cluster, type Container, type Thing } from './cluster.ts';
+import { all, CPU, cpuOf, endpoints, imageOf, matches, MEMORY, memoryOf, resolve, type Box, type Cluster, type Container, type Thing } from './cluster.ts';
 
 export interface Usage { cpu: number; memory: number }
 // Millicores and MiB of a program at rest.
@@ -41,4 +41,5 @@ export function nodeUsage(k: Cluster, node: Thing): Usage {
   return { cpu: Math.min(CPU, sum.cpu + 45), memory: Math.min(MEMORY, sum.memory + 420) };
 }
 // The resource metrics are there while a metrics-server runs.
-export const measured = (k: Cluster) => { const d = find(k, 'Deployment', 'metrics-server', 'kube-system'); return !!d && (d.status.availableReplicas ?? 0) > 0; };
+// Whatever the deployment is called (a release of the chart has a name of its own).
+export const measured = (k: Cluster) => all(k, 'Deployment').some(d => d.spec.template.spec.containers.some(c => /\/metrics-server:/.test(c.image)) && (d.status.availableReplicas ?? 0) > 0);

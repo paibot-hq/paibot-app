@@ -169,3 +169,52 @@ test('diff: the generation counts up, the revision stays; a Secret is masked', a
   const secret = pass => `kubectl create secret generic s --from-literal=p=${pass} --dry-run=client -o yaml > s.yaml`;
   assert.match(await last(secret('one'), 'kubectl apply -f s.yaml', secret('two'), 'kubectl diff -f s.yaml'), /-  p: '\*\*\* \(before\)'\n\+  p: '\*\*\* \(after\)'/);
 });
+
+const TRIO = `cat > d.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: web}\nspec:\n  replicas: 3\n  selector: {matchLabels: {app: web}}\n  template:\n    metadata: {labels: {app: web}}\n    spec:\n      initContainers:\n      - {name: wait, image: 'busybox:1.37', command: [sh, -c, 'echo ready']}\n      containers:\n      - {name: app, image: '${HELLO}:1.0', env: [{name: A, valueFrom: {configMapKeyRef: {name: x, key: y, optional: true}}}]}\n      - {name: side, image: 'busybox:1.37', command: [sh, -c, 'while true; do echo tick; sleep 5; done']}\nY`;
+test('logs: of one pod among several, of every container, with names and times, and only the latest', async () => {
+  const out = await type(TRIO, 'kubectl apply -f d.yaml', 'sleep 20', 'kubectl logs deploy/web', 'kubectl logs deploy/web --all-containers --prefix', 'kubectl logs deploy/web -c side --since=8s', 'kubectl logs deploy/web -c side --timestamps --tail=1', 'kubectl logs -l app=web --all-containers --prefix --tail=1', 'kubectl logs deploy/web --since=10', 'kubectl logs deploy/web -c side --all-containers', 'kubectl logs -f -l app=web --all-containers', 'kubectl logs deploy/web --all-pods -c wait');
+  assert.match(out[3], /^Found 3 pods, using pod\/(web-\S+)\nDefaulted container "app" out of: app, side, wait \(init\)\nhello 1\.0 listening/);
+  assert.match(out[4], /^Found.*\n\[pod\/web-\S+\/wait\] ready\n\[pod\/web-\S+\/app\] hello.*\n(\[pod\/web-\S+\/side\] tick\n)+$/);
+  assert.match(out[5], /^Found.*\n(tick\n){1,2}$/);
+  assert.match(out[6], /\n\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{9}\+09:00 tick\n$/);
+  assert.equal(out[7].match(/\/side\] tick$/gm).length, 3);
+  assert.match(out[8], /invalid argument "10" for "--since" flag: time: missing unit in duration "10"/);
+  assert.match(out[9], /--all-containers=true should not be specified with container name side/);
+  assert.match(out[10], /attempting to follow 9 log streams, but maximum allowed concurrency is 5/);
+  assert.equal(out[11].match(/^\[pod\/web-\S+\/wait\] ready$/gm).length, 3);
+});
+test('delete: by a field, with a name that is not there, and only tried', async () => {
+  const RUN = ['kubectl run bad --image=busybox:1.37 --restart=Never -- sh -c "exit 1"', 'kubectl run good --image=nginx:1.29', 'sleep 5'];
+  const out = await type(...RUN, 'kubectl delete pods --field-selector status.phase=Failed', 'kubectl get pods -o name', 'kubectl delete pod nope good --dry-run=client', 'kubectl delete pod nope good -o name', 'kubectl get pods', 'kubectl delete pod nope --ignore-not-found', 'kubectl delete pods', 'kubectl delete pods --all -l a=b');
+  assert.equal(out[3], 'pod "bad" deleted from default namespace\n'); assert.equal(out[4], 'pod/good\n');
+  assert.equal(out[5], 'pod "good" deleted from default namespace (dry run)\nError from server (NotFound): pods "nope" not found\n');
+  assert.equal(out[6], 'pod/good\nError from server (NotFound): pods "nope" not found\n'); assert.match(out[7], /^No resources found/);
+  assert.equal(out[8], 'No resources found\n'); assert.match(out[9], /no name was specified/); assert.match(out[10], /cannot set --all and --selector at the same time/);
+});
+test('jsonpath and custom-columns: wherever a field stands, parts of lists, and Go\'s words for them', async () => {
+  const out = await type(TRIO, 'kubectl apply -f d.yaml', "kubectl get deploy web -o jsonpath='{..image}'", "kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[?(@.name!=\"app\")].name} {.spec.template.spec.containers[0:1].name} {.spec.template.spec.containers[-1:].name}'", 'kubectl get node cp01 -o custom-columns=A:.status.addresses[*].type,B:.spec.taints,C:.spec.nope --no-headers', "kubectl get deploy web -o jsonpath='{.spec[}'");
+  assert.equal(out[2], `${HELLO}:1.0 busybox:1.37 busybox:1.37`); assert.equal(out[3], 'side app side');
+  assert.match(out[4], /^InternalIP,Hostname +\[map\[effect:NoSchedule key:node-role\.kubernetes\.io\/control-plane\]\] +<none>\n$/);
+  assert.match(out[5], /練習用の環境では使えない/);
+});
+test('rollouts: what does not go together is refused, and an undo that is only tried changes nothing', async () => {
+  const how = text => `kubectl patch deploy web -p '{"spec":{"strategy":${text}}}'`;
+  const out = await type('kubectl create deploy web --image=nginx:1.28', how('{"rollingUpdate":{"maxSurge":0,"maxUnavailable":0}}'), how('{"type":"Recreate"}'), how('{"rollingUpdate":{"maxSurge":"x"}}'), how('{"type":"Recreate","rollingUpdate":null}'), 'kubectl set image deploy/web nginx=nginx:1.29', 'kubectl rollout undo deploy/web --dry-run=client', 'kubectl rollout undo deploy/web --dry-run=server', "kubectl get deploy web -o jsonpath='{..image}'", 'kubectl rollout restart deploy/web --dry-run=client', 'kubectl scale deploy web --replicas=4 --dry-run=client', "kubectl get deploy web -o jsonpath='{.spec.replicas}'", 'kubectl cordon node01 --dry-run=client');
+  assert.match(out[1], /maxUnavailable: Invalid value: 0: may not be 0 when `maxSurge` is 0/); assert.match(out[2], /rollingUpdate: Forbidden: may not be specified when strategy `type` is 'Recreate'/); assert.match(out[3], /maxSurge: Invalid value: "x"/); assert.match(out[4], /patched/);
+  assert.match(out[6], /^deployment\.apps\/web Pod Template:\n[\s\S]*nginx:1\.28[\s\S]*\(dry run\)\n$/); assert.equal(out[7], 'deployment.apps/web rolled back (server dry run)\n'); assert.equal(out[8], 'nginx:1.29');
+  assert.match(out[9], /unknown flag: --dry-run/); assert.match(out[10], /scaled \(dry run\)/); assert.equal(out[11], '1'); assert.match(out[12], /練習用の環境では使えません/);
+});
+test('an editor with words of its own, the last applied file, and JSON over several lines', async () => {
+  const out = await type(TRIO, 'kubectl apply -f d.yaml', `KUBE_EDITOR="sed -i 's/replicas: 3/replicas: 2/'" kubectl edit deploy web`, 'KUBE_EDITOR="sed -i s/replicas:.*/replicas:\\ 1/" kubectl edit deploy web', "kubectl get deploy web -o jsonpath='{.spec.replicas}'", 'KUBE_EDITOR=true kubectl edit deploy web',
+    `KUBE_EDITOR="sed -i 's/replicas: 3/replicas: 5/'" kubectl apply edit-last-applied deploy/web`, 'kubectl apply view-last-applied deploy/web | grep replicas', "kubectl get deploy web -o jsonpath='{.spec.replicas}'", 'kubectl apply nonsense', `kubectl patch deploy web -p '{"spec":\n{"replicas": 4,\n "paused": false}}'`, 'kubectl get deploy web -o json > w.json; kubectl replace -f w.json', 'kubectl describe deploy web | grep optional -i', 'kubectl explain cronjob.spec.concurrencyPolicy', 'kubectl version -o json | tr -d ,');
+  assert.match(out[2], /edited/); assert.match(out[3], /edited/); assert.equal(out[4], '1'); assert.equal(out[5], 'Edit cancelled, no changes made.\n');
+  assert.match(out[6], /edited/); assert.match(out[7], /5/); assert.equal(out[8], '1'); assert.match(out[9], /Unexpected args: \[nonsense\]/); assert.match(out[10], /patched/); assert.match(out[11], /replaced/);
+  assert.match(out[12], /Optional.*true/); assert.match(out[13], /FIELD: concurrencyPolicy <string>\nENUM:\n {4}Allow\n {4}Forbid\n {4}Replace\n\nDESCRIPTION/); assert.match(out[14], /"emulationMajor": "1"\n.*"emulationMinor": "37"/);
+});
+test('a pod that runs gets another share without a new start; leases and API services are there to be seen', async () => {
+  const pod = `kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: p}\nspec: {containers: [{name: p, image: 'nginx:1.29', resources: {requests: {cpu: 100m, memory: 400m}}}]}\nY`, size = text => `kubectl patch pod p --subresource=resize -p '{"spec":{"containers":[{"name":"p",${text}}]}}'`;
+  const out = await type(pod, 'sleep 3', size('"resources":{"requests":{"cpu":"250m"}}'), "kubectl get pod p -o jsonpath='{..requests.cpu} {..restartCount}'", size('"image":"nginx:1.28"'), size('"resources":{"requests":{"cpu":"64"}}'), 'kubectl get apiservices v1beta1.metrics.k8s.io v1.apps --no-headers', 'kubectl get lease -n kube-system', 'kubectl delete lease node01 -n kube-node-lease');
+  assert.match(out[0], /^Warning: spec\.containers\[0\]\.resources\.requests\[memory\]: fractional byte value "400m" is invalid, must be an integer\npod\/p created/);
+  assert.match(out[2], /patched/); assert.equal(out[3], '250m 0'); assert.match(out[4], /only cpu and memory resources are mutable/); assert.match(out[5], /練習用の環境では使えません/);
+  assert.match(out[6], /^v1beta1\.metrics\.k8s\.io +kube-system\/metrics-server +True +12d\nv1\.apps +Local +True/); assert.match(out[7], /^kube-scheduler +cp01_/m); assert.match(out[8], /練習用の環境では使えません/);
+});

@@ -37,13 +37,14 @@ export interface Thing { apiVersion: string; kind: string; metadata: Meta; spec:
 // What the kubelet knows of a pod, not shown: each container's present state and its log.
 // `ready`: since when all of it is ready. `init`: the boxes of its init containers, sidecars among them; `up`: these are through, the others may start.
 // `why`, `asked`: what kept it from a node, and when that was told.
-interface Run { lost?: true; gone?: number; ready?: number; init?: Box[]; up?: true; containers: Box[]; pulling?: number; why?: string; asked?: number; told: Record<string, true>;
-  // The files of its own volumes (./files.ts), by the volume's name; `stale`: since when what they are made of has been changed.
-  volumes?: Record<string, { tree: Tree; stale?: number }> }
-// `started`: past its startup probe. `dying`: it was told to end, and will with this status. `env`: the variables it started with. `procs`: how
-// far its command is (./pod-shell.ts runs it as time passes), `shell` and `part`: what it runs in, and a line begun in the log; `code`: how it ended. `layer`: the files
+// `dns`: the name servers that the kubelet gave it, where these are not the usual one.
+interface Run { dns?: string[]; lost?: true; gone?: number; ready?: number; init?: Box[]; up?: true; containers: Box[]; pulling?: number; why?: string; asked?: number; told: Record<string, true>;
+  // The files of its own volumes (./files.ts), by the volume's name; `stale`: since when what they are made of has been changed; `fixed`: that is immutable.
+  volumes?: Record<string, { tree: Tree; stale?: number; fixed?: true }> }
+// `typed`: what a debug container was begun with (./access.ts). `started`: past its startup probe. `dying`: it was told to end, and will with this status. `env`: the variables it started with. `procs`: how
+// far its command is (./pod-shell.ts runs it as time passes), `shell`, `part` and `partErr`: what it runs in, and a line begun in the log (`err` there: it came by standard error); `code`: how it ended. `layer`: the files
 // of its image and what it has written over them, `kept`: what is laid in by subPath and no longer changes (./files.ts). `busy`: when it last asked something of an address, for who works for that (./autoscale.ts).
-export interface Box { layer?: Tree; kept?: Record<string, Tree>; procs?: Proc[]; shell?: string; part?: string; code?: number; started?: boolean; dying?: { exit: number; reason?: string }; env?: [string, string][]; busy?: Record<string, number>; probes?: Partial<Record<'startup' | 'liveness' | 'readiness', { next: number; good: number; bad: number }>>; state: 'waiting' | 'running' | 'terminated'; reason?: string; message?: string; since: number; until?: number; exit?: number; restarts: number; spared?: number; ready: boolean; last?: { exit: number; reason: string; from: number; to: number }; log: { at: number; text: string }[]; old: { at: number; text: string }[] }
+export interface Box { layer?: Tree; kept?: Record<string, Tree>; procs?: Proc[]; typed?: string[]; shell?: string; part?: string; partErr?: string; code?: number; started?: boolean; dying?: { exit: number; reason?: string }; env?: [string, string][]; busy?: Record<string, number>; probes?: Partial<Record<'startup' | 'liveness' | 'readiness', { next: number; good: number; bad: number }>>; state: 'waiting' | 'running' | 'terminated'; reason?: string; message?: string; since: number; until?: number; exit?: number; restarts: number; spared?: number; ready: boolean; last?: { exit: number; reason: string; from: number; to: number }; log: { at: number; text: string; err?: true }[]; old: { at: number; text: string; err?: true }[] }
 export interface Happening { at: number; first: number; count: number; type: 'Normal' | 'Warning'; reason: string; object: string; namespace: string; from: string; message: string }
 export interface Cluster { at: number; things: Thing[]; events: Happening[]; made: number; ip: Record<string, number>; service: number; pulled: Record<string, true>;
   // How the computers behind the nodes stand (./health.ts), by the node's name; nothing: all is well. And the parts of the control plane that do not run, with why.
@@ -52,7 +53,8 @@ export interface Cluster { at: number; things: Thing[]; events: Happening[]; mad
   disks?: Record<string, Tree>;
   // The pods that a node's kubelet makes of the files in its manifests directory (./static.ts), and which of etcd's stores the objects are from (./etcd.ts).
   // `version`: what the API server that ran last is (VERSION when left out).
-  statics?: Record<string, Static[]>; version?: string; store?: string; stores?: Record<string, { things: string; at: number; revision: number }> }
+  // `dns`: the name servers a node's kubelet gives to its pods, where its settings have others than the usual one.
+  dns?: Record<string, string[]>; statics?: Record<string, Static[]>; version?: string; store?: string; stores?: Record<string, { things: string; at: number; revision: number }> }
 export type Part = 'etcd' | 'kube-apiserver' | 'kube-controller-manager' | 'kube-scheduler';
 // `silent`: since when its kubelet has posted nothing (stopped, or it cannot reach the API server). `why`: what the kubelet itself holds against being Ready, by
 // who says so (`net`, `runtime`). `pressure`: what it is short of. What follows from them (conditions, taints, events) is worked out in ./health.ts.
@@ -96,6 +98,9 @@ export const REFUSALS: ((k: Cluster, pod: Thing) => string | null)[] = [];
 export const MISFITS: ((k: Cluster, pod: Thing, c: Container) => string | null)[] = [];
 // (`lasts` in milliseconds, at once when left out; undefined: it runs for good.)
 export const FAILURES: ((k: Cluster, pod: Thing, c: Container) => { lasts?: number; exit: number; says: string[]; missing?: string } | null)[] = [];
+// Whether a program that only stands there would say that it is not ready, without a probe in its spec that says so.
+export const UNREADY: ((k: Cluster, pod: Thing, c: Container) => boolean)[] = [];
+const unready = (k: Cluster, pod: Thing, c: Container) => UNREADY.some(ask => ask(k, pod, c));
 // Whether a pod may speak to another (network policies). `from`: null when it comes from outside the cluster.
 // `to`: null for an address outside of it. `how`: the address it comes from as the other side sees it, the one it asked for, and TCP or UDP.
 export const BARRIERS: ((k: Cluster, from: Thing | null, to: Thing | null, port: number, how: { source: string; target: string; protocol: string }) => boolean)[] = [];
@@ -164,7 +169,7 @@ export function makeCluster(m: Machine, { born = m.now() - 12 * 86_400_000, only
   for (const [name, node, labels] of [['coredns-5d78c9869d-7xk2m', 'node01', { 'k8s-app': 'kube-dns' }], ['coredns-5d78c9869d-q4zt9', 'node02', { 'k8s-app': 'kube-dns' }], ['etcd-cp01', 'cp01', { component: 'etcd' }], ['kube-apiserver-cp01', 'cp01', { component: 'kube-apiserver' }], ['kube-controller-manager-cp01', 'cp01', { component: 'kube-controller-manager' }], ['kube-proxy-4bd6n', 'cp01', { 'k8s-app': 'kube-proxy' }], ['kube-proxy-h9w5s', 'node01', { 'k8s-app': 'kube-proxy' }], ['kube-proxy-vl8jc', 'node02', { 'k8s-app': 'kube-proxy' }], ['kube-scheduler-cp01', 'cp01', { component: 'kube-scheduler' }]] as [string, string, Record<string, string>][]) {
     if (only && node !== only) continue;
     const host = !name.startsWith('coredns');
-    const pod = add(k, { apiVersion: 'v1', kind: 'Pod', metadata: { name, namespace: 'kube-system', labels }, spec: { nodeName: node, containers: [{ name: name.replace(/-(cp01|\w{5}|\w{10}-\w{5})$/, ''), image: `registry.k8s.io/${name.replace(/-(cp01|\w{5}|\w{10}-\w{5})$/, '')}:${name.startsWith('coredns') ? 'v1.12.4' : name.startsWith('etcd') ? '3.6.5-0' : version ?? VERSION}` }], restartPolicy: 'Always' } }, born);
+    const pod = add(k, { apiVersion: 'v1', kind: 'Pod', metadata: { name, namespace: 'kube-system', labels }, spec: { nodeName: node, containers: [{ name: name.replace(/-(cp01|\w{5}|\w{10}-\w{5})$/, ''), image: `registry.k8s.io/${name.replace(/-(cp01|\w{5}|\w{10}-\w{5})$/, '')}:${name.startsWith('coredns') ? 'v1.12.4' : name.startsWith('etcd') ? '3.7.0-0' : version ?? VERSION}` }], restartPolicy: 'Always' } }, born);
     pod.run = { containers: [{ state: 'running', since: born, restarts: 0, ready: true, log: [], old: [] }], told: {} };
     pod.status = { phase: 'Running', podIP: host ? NODES.find(n => n[0] === node)![1] : ipOn(k, node) };
   }
@@ -516,14 +521,16 @@ const again = (policy: string, box: Box) => policy === 'Always' || (policy === '
 const ipFor = (k: Cluster, pod: Thing): string => (pod.spec as Spec & { hostNetwork?: boolean }).hostNetwork ? find(k, 'Node', pod.spec.nodeName)?.status.addresses?.[0].address ?? '' : ipOn(k, pod.spec.nodeName);
 function start(k: Cluster, pod: Thing, c: Container, box: Box, from: string) {
   // Its address is there before its containers are.
+  const servers = !pod.status.podIP && k.dns?.[pod.spec.nodeName];
+  if (servers) { pod.run!.dns = servers; if (!servers.length && (pod.spec.dnsPolicy ?? 'ClusterFirst') === 'ClusterFirst' && !(pod.spec as Spec & { hostNetwork?: boolean }).hostNetwork) tell(k, pod, 'MissingClusterDNS', `pod: "${pod.metadata.name}_${pod.metadata.namespace}(${pod.metadata.uid})". kubelet does not have ClusterDNS IP configured and cannot create Pod using "ClusterFirst" policy. Falling back to "Default" policy.`, from, 'Warning'); }
   pod.status.podIP ??= ipFor(k, pod);
   tell(k, pod, 'Created', `Created container: ${c.name}`, from);
   if (box.last) box.old = box.log;
   delete box.probes; delete box.dying; delete box.busy;
-  Object.assign(box, { state: 'running', reason: undefined, message: undefined, since: k.at, until: undefined, started: !c.startupProbe, ready: !c.startupProbe && !c.readinessProbe, exit: undefined });
+  Object.assign(box, { state: 'running', reason: undefined, message: undefined, since: k.at, until: undefined, started: !c.startupProbe, ready: !c.startupProbe && !c.readinessProbe && !unready(k, pod, c), exit: undefined });
   // The parts of the cluster itself only stand there. What runs in the others is in ./pod-shell.ts.
   const upset = FAILURES.map(ask => ask(k, pod, c)).find(Boolean), still = c.image.startsWith('registry.k8s.io/'), fault = upset ? upset.missing === undefined ? null : `exec: "${upset.missing}": executable file not found in $PATH` : still ? null : begin(k, pod, c, box);
-  if (upset) Object.assign(box, { log: upset.says.map(text => ({ at: k.at, text })), until: 'lasts' in upset ? upset.lasts === undefined ? undefined : k.at + upset.lasts : k.at, code: upset.exit });
+  if (upset) Object.assign(box, { log: upset.says.map(text => ({ at: k.at, text, err: true as const })), until: 'lasts' in upset ? upset.lasts === undefined ? undefined : k.at + upset.lasts : k.at, code: upset.exit });
   else if (still) box.log = (imageOf(c.image)?.image.log?.(imageOf(c.image)!.tag) ?? []).map(text => ({ at: k.at, text }));
   if (fault) {
     box.log = [];

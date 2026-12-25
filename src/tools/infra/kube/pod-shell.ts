@@ -9,7 +9,8 @@ import { envOf, imageOf, pushedOf, taggedOf, type Box, type Cluster, type Contai
 import { clean, dec64, enc64, familyOf, filesOf, imageName, lastOf, sizeOf, topOf, Trouble, unpack, whoIs, type File, type Files } from './files.ts';
 
 // What a server answers with: files under `root`, a text of its own (`say`), or what the image itself says.
-export interface Site { port: number; root?: string; places?: { path: string; root?: string; alias?: string; say?: string; code?: number }[]; own?: true; by: string }
+// `only`: it listens at 127.0.0.1 alone, and nobody outside the pod reaches it.
+export interface Site { port: number; only?: true; root?: string; places?: { path: string; root?: string; alias?: string; say?: string; code?: number }[]; own?: true; by: string }
 export interface Proc {
   src: string; args: string[]; pc: number; at: number; status: number; cwd: string; vars: Record<string, string>; shown: string[]; lists: Record<string, string[]>; to: { fd: number; path?: string; dup?: number }[][];
   // set -e; what a TERM does; it waits for good; its end; the file whose growth it prints (tail -f); what it answers as a server.
@@ -97,10 +98,10 @@ function steps(script: Script): Op[] {
 const MANY = 5000;
 // Runs scripts in one container, for as long as one command takes.
 class Runner {
-  k: Cluster; pod: Thing; c: Container; box: Box; now: number; busy: boolean; shell = 'sh'; steps = 0; line: (text: string) => void;
+  k: Cluster; pod: Thing; c: Container; box: Box; now: number; busy: boolean; shell = 'sh'; steps = 0; line: (text: string, err?: boolean) => void;
   // Whether something in the pod listens on a port already: its containers have one address between them.
   taken(port: number) { return boxesOf(this.pod).some(([, box]) => box?.state === 'running' && box.procs?.some(proc => !proc.done && proc.sites?.some(site => site.port === port))); }
-  constructor(k: Cluster, pod: Thing, c: Container, box: Box, now: number, line: (text: string) => void) { this.k = k; this.pod = pod; this.c = c; this.box = box; this.now = now; this.busy = familyOf(c.image) !== 'debian'; this.line = line; }
+  constructor(k: Cluster, pod: Thing, c: Container, box: Box, now: number, line: (text: string, err?: boolean) => void) { this.k = k; this.pod = pod; this.c = c; this.box = box; this.now = now; this.busy = familyOf(c.image) !== 'debian'; this.line = line; }
   get files(): Files { const files = filesOf(this.k, this.pod, this.c, this.box); files.now = this.now; return files; }
   // How the shell begins what it complains of.
   get me() { return this.busy ? `${this.shell}: ` : this.shell === 'bash' ? 'bash: line 1: ' : `${this.shell}: 1: `; }
@@ -155,7 +156,7 @@ class Runner {
     if (path === '/dev/null') return () => {};
     if (path === '/dev/stdout') return io.out;
     if (path === '/dev/stderr') return io.err;
-    if (/^\/proc\/1\/fd\/[12]$/.test(path)) return this.line;
+    if (/^\/proc\/1\/fd\/[12]$/.test(path)) return text => this.line(text, path.endsWith('2'));
     return text => { if (text) this.files.write(path, text, { append: true }); };
   }
   private *aims(redirects: Redirect[], proc: Proc, io: Io): Going<Proc['to'][number]> {
@@ -531,7 +532,7 @@ const TOOLS: Record<string, Tool> = {
   },
   *sleep(args, io) { const n = lengthOf(args); if (typeof n === 'string') { io.err(n); return 1; } yield { sleep: n }; return 0; },
   pwd(_, io, proc) { io.out(`${proc.cwd}\n`); return 0; },
-  env(args, io, proc, name) { if (args.length && name === 'printenv') { const got = proc.shown.includes(args[0]) ? proc.vars[args[0]] : undefined; if (got === undefined) return 1; io.out(`${got}\n`); return 0; } io.out([...new Set(proc.shown)].filter(key => proc.vars[key] !== undefined).map(key => `${key}=${proc.vars[key]}\n`).join('')); return 0; },
+  env(args, io, proc, name) { if (args.length && name === 'printenv') { const got = args.map(one => proc.shown.includes(one) ? proc.vars[one] : undefined); io.out(got.filter(one => one !== undefined).map(one => `${one}\n`).join('')); return got.includes(undefined) ? 1 : 0; } io.out([...new Set(proc.shown)].filter(key => proc.vars[key] !== undefined).map(key => `${key}=${proc.vars[key]}\n`).join('')); return 0; },
   hostname(args, io) { io.out(`${args[0] === '-i' ? this.pod.status.podIP : this.pod.metadata.name}\n`); return 0; },
   whoami(_, io) { const { user } = whoIs(this.pod, this.c); if (user) { io.err(this.busy ? `whoami: unknown uid ${user}\n` : `whoami: cannot find name for user ID ${user}\n`); return 1; } io.out('root\n'); return 0; },
   id(args, io) { const { user, group, groups } = whoIs(this.pod, this.c), named = (n: number) => n ? String(n) : '0(root)'; io.out(args[0] === '-u' ? `${user}\n` : args[0] === '-g' ? `${group}\n` : `uid=${named(user)} gid=${named(group)} groups=${[...new Set([group, ...groups])].map(named).join(',')}\n`); return 0; },
@@ -579,6 +580,8 @@ const TOOLS: Record<string, Tool> = {
   nproc(_, io) { io.out('2\n'); return 0; },
   *timeout(args, io, proc) { const { rest } = split(args.slice(0, 2)), limit = lengthOf([args[0]]); if (typeof limit === 'string' || rest.length < 2) return few(io, 'timeout'); let left = limit; const run = this.invoke(args.slice(1), proc, io); for (let got = run.next(); ;) { if (got.done) return got.value; if ('sleep' in got.value) { if (got.value.sleep > left) { yield { sleep: left }; return this.busy ? 143 : 124; } left -= got.value.sleep; } else if ('follow' in got.value || 'sites' in got.value || 'hang' in got.value) { yield { sleep: left }; return this.busy ? 143 : 124; } got = run.next(yield got.value); } },
   ps(_, io) {
+    // One beside a pod's own (`kubectl debug`) sees only what it was begun with.
+    const { typed } = this.box;
     const to = (this.c as { targetContainerName?: string }).targetContainerName, at = to ? this.pod.spec.containers.findIndex(one => one.name === to) : -1, c = this.pod.spec.containers[at] ?? this.c, box = this.pod.run?.containers[at] ?? this.box;
     const { user } = whoIs(this.pod, c), who = (id: number) => id ? /^nginx/.test(imageName(this.c.image)) && id === 101 ? 'nginx' : id === 33 && this.files.has('/etc/passwd') && /^www-data:/m.test(this.files.read('/etc/passwd')) ? 'www-data' : String(id) : 'root', line = (pid: number, id: number, text: string) => `${String(pid).padStart(5)} ${who(id).padEnd(8)}  0:00 ${text.slice(0, 80)}\n`;
     const main = (box.procs ?? []).flatMap((proc, i) => {
@@ -589,6 +592,7 @@ const TOOLS: Record<string, Tool> = {
       if (!i && by === 'own' && one === 'redis') return [line(1, user || 999, 'redis-server *:6379')];
       return [line(i ? i + 6 : 1, user, i ? proc.src : words.join(' '))];
     });
+    if (typed && !to) { const { user: me } = whoIs(this.pod, this.c), alone = lastOf(typed[0]) === 'ps'; io.out(`PID   USER     TIME  COMMAND\n${alone ? '' : line(1, me, typed.join(' '))}${line(alone ? 1 : 7, me, alone ? typed.join(' ') : 'ps')}`); return 0; }
     io.out(`PID   USER     TIME  COMMAND\n${main.join('')}${line(42, whoIs(this.pod, this.c).user, 'ps')}`);
     return 0;
   },
@@ -660,17 +664,19 @@ function nginxConf(r: Runner): Site[] | string {
   if (typeof top === 'string') return top;
   const http = top.find(one => one.words[0] === 'http')?.inner ?? [], get = (list: Block[], name: string) => list.find(one => one.words[0] === name)?.words;
   const say = (list: Block[]) => { const words = get(list, 'return'); return words ? /^\d+$/.test(words[1]) ? { code: Number(words[1]), say: escapes(words[2] ?? '') } : { say: '', code: 302 } : {}; };
-  return http.filter(one => one.words[0] === 'server').map(({ inner = [] }) => ({ port: Number((get(inner, 'listen')?.[1] ?? '80').replace(/^.*:/, '')), root: get(inner, 'root')?.[1] ?? get(http, 'root')?.[1] ?? '/etc/nginx/html', by: 'nginx', places: [
-    ...inner.filter(one => one.words[0] === 'location' && !/^[~=]/.test(one.words[1])).map(one => ({ path: one.words.at(-1)!, root: get(one.inner ?? [], 'root')?.[1], alias: get(one.inner ?? [], 'alias')?.[1], ...say(one.inner ?? []) })).sort((a, b) => b.path.length - a.path.length), ...(get(inner, 'return') ? [{ path: '/', ...say(inner) }] : [])] }));
+  // A server listens on 80 when it says nothing, and at every address when it says only a port.
+  const ears = (list: Block[]) => { const said = list.filter(one => one.words[0] === 'listen').map(one => one.words[1] ?? '80'), all = (said.length ? said : ['80']).map(one => ({ port: Number(/(?:^|:)(\d+)$/.exec(one)?.[1] ?? 80), ...(/^(127\.|localhost|\[::1\])/.test(one) && { only: true as const }) })); return all.filter((one, i) => !all.some((other, j) => other.port === one.port && (one.only && !other.only || j < i && one.only === other.only))); };
+  return http.filter(one => one.words[0] === 'server').flatMap(({ inner = [] }) => ears(inner).map(ear => ({ ...ear, root: get(inner, 'root')?.[1] ?? get(http, 'root')?.[1] ?? '/etc/nginx/html', by: 'nginx', places: [
+    ...inner.filter(one => one.words[0] === 'location' && !/^[~=]/.test(one.words[1])).map(one => ({ path: one.words.at(-1)!, root: get(one.inner ?? [], 'root')?.[1], alias: get(one.inner ?? [], 'alias')?.[1], ...say(one.inner ?? []) })).sort((a, b) => b.path.length - a.path.length), ...(get(inner, 'return') ? [{ path: '/', ...say(inner) }] : [])] })));
 }
 // What a pod answers on a port, asked from inside it or by the kubelet: any of its containers, since they share an address.
-export function answer(k: Cluster, pod: Thing, port: number, path = '/', at = k.at): { status: number; page: string } | null {
+export function answer(k: Cluster, pod: Thing, port: number, path = '/', at = k.at, inner = false): { status: number; page: string } | null {
   for (const [c, box] of boxesOf(pod)) {
-    const site = box?.state === 'running' ? box.procs?.flatMap(proc => proc.sites ?? []).find(one => one.port === port) : undefined, env = (name: string) => box?.env?.find(([key]) => key === name)?.[1];
+    const site = box?.state === 'running' ? box.procs?.flatMap(proc => proc.sites ?? []).find(one => one.port === port && (inner || !one.only)) : undefined, env = (name: string) => box?.env?.find(([key]) => key === name)?.[1];
     if (!box || !site || at < box.since + Number(env('START_DELAY') ?? 0) * 1000) continue;
     const ask = path.replace(/[?#].*$/, '');
     if (site.own) { const { image, tag } = imageOf(c.image)!, status = image.serve!.answer?.(ask, { env, up: (at - box.since) / 1000, tag }) ?? 200; return { status, page: status === 200 ? image.serve!.page(pod, tag) : `${status} ${REASONS[status] ?? ''}\n` }; }
-    const place = site.places?.find(one => ask.startsWith(one.path)), files = filesOf(k, pod, c, box), bad = (status: number) => ({ status, page: `<html>\n<head><title>${status} ${REASONS[status]}</title></head>\n<body>\n<center><h1>${status} ${REASONS[status]}</h1></center>\n${site.by === 'nginx' ? `<hr><center>nginx/${versionOf(c.image)}</center>\n` : ''}</body>\n</html>\n` });
+    const place = site.places?.find(one => ask.startsWith(one.path)), files = filesOf(k, pod, c, box), bad = (status: number) => ({ status, page: (site.by === 'nginx' ? (text: string) => text.replace(/\n/g, '\r\n') : (text: string) => text)(`<html>\n<head><title>${status} ${REASONS[status]}</title></head>\n<body>\n<center><h1>${status} ${REASONS[status]}</h1></center>\n${site.by === 'nginx' ? `<hr><center>nginx/${versionOf(c.image)}</center>\n` : ''}</body>\n</html>\n`) });
     if (place?.say !== undefined) return { status: place.code ?? 200, page: place.say };
     if (site.by === 'nginx') { files.uid = files.uid || 101; files.groups = [101, ...files.groups.filter(Boolean)]; }
     const file = clean(place?.alias ? `${place.alias}/${ask.slice(place.path.length)}` : `${place?.root ?? site.root}/${ask}`);
@@ -721,15 +727,15 @@ function programOf(r: Runner, words: string[], cwd: string): { fault: string } |
 }
 const MOST = 3000;
 // Lines into a container's log.
-function logTo(box: Box, at: number, text: string) {
-  const lines = ((box.part ?? '') + text).split('\n');
-  box.part = lines.pop() || undefined;
-  for (const line of lines) box.log.push({ at, text: line });
+function logTo(box: Box, at: number, text: string, err = false) {
+  const begun = err ? 'partErr' : 'part', lines = ((box[begun] ?? '') + text).split('\n');
+  box[begun] = lines.pop() || undefined;
+  for (const line of lines) box.log.push({ at, text: line, ...(err && { err }) });
   if (box.log.length > MOST) box.log.splice(0, box.log.length - MOST);
 }
 // Begins a container's command: the runtime's words when it cannot be started.
 export function begin(k: Cluster, pod: Thing, c: Container, box: Box): string | null {
-  box.env = environment(k, pod, c); box.log = []; delete box.part; delete box.procs; delete box.until; delete box.code;
+  box.env = environment(k, pod, c); box.log = []; delete box.part; delete box.partErr; delete box.procs; delete box.until; delete box.code;
   const wrong = unpack(k, pod, c, box);
   if (wrong) return wrong;
   const cwd = placeOf(c), { files } = new Runner(k, pod, c, box, k.at, () => {});
@@ -746,15 +752,15 @@ export function go(k: Cluster, pod: Thing, c: Container, box: Box) {
   if (box.state === 'terminated' || !box.procs?.some(proc => !proc.done && (proc.follow || (!proc.stuck && proc.at <= k.at)))) return;
   for (let i = 0; i < box.procs.length && !(box.procs[0].done); i++) if (!box.procs[i].done) pursue(k, pod, c, box, box.procs[i]);
   const [main] = box.procs;
-  if (main.done && box.until === undefined) { if (box.part) logTo(box, main.at, '\n'); box.until = main.at; box.code = main.status; }
+  if (main.done && box.until === undefined) { for (const err of [false, true]) if (box[err ? 'partErr' : 'part']) logTo(box, main.at, '\n', err); box.until = main.at; box.code = main.status; }
 }
 function pursue(k: Cluster, pod: Thing, c: Container, box: Box, proc: Proc) {
-  const log = (text: string) => logTo(box, proc.at, text), io: Io = { in: { text: '', pos: 0 }, out: log, err: log }, r = new Runner(k, pod, c, box, proc.at, log);
+  const log = (text: string) => logTo(box, proc.at, text), fault = (text: string) => logTo(box, proc.at, text, true), io: Io = { in: { text: '', pos: 0 }, out: log, err: fault }, r = new Runner(k, pod, c, box, proc.at, (text, err) => logTo(box, proc.at, text, err));
   r.shell = box.shell ?? 'sh';
   if (proc.follow) { const at = Math.max(proc.at, k.at), text = r.files.has(proc.follow.path) ? r.files.read(proc.follow.path) : ''; if (text.length < proc.follow.seen) proc.follow.seen = 0; if (text.length > proc.follow.seen) { logTo(box, at, text.slice(proc.follow.seen)); proc.follow.seen = text.length; } proc.at = at; return; }
   if (proc.stuck) return;
   let code: Op[];
-  try { code = compile(proc.src); } catch (error) { if (!(error instanceof SyntaxFault)) throw error; log(`${r.me}${r.busy ? 'syntax error' : 'Syntax error'}: ${bare(error)}\n`); proc.status = 2; proc.done = true; return; }
+  try { code = compile(proc.src); } catch (error) { if (!(error instanceof SyntaxFault)) throw error; fault(`${r.me}${r.busy ? 'syntax error' : 'Syntax error'}: ${bare(error)}\n`); proc.status = 2; proc.done = true; return; }
   for (let n = 0; proc.at <= k.at && !proc.done && !proc.stuck; ) {
     if (proc.pc >= code.length) { proc.done = true; return; }
     r.now = proc.at; r.steps = 0;
@@ -768,7 +774,7 @@ function pursue(k: Cluster, pod: Thing, c: Container, box: Box, proc: Proc) {
         // A loop that hardly rests (one that makes load) goes round a few times a second; more would show nothing more.
         if ('sleep' in ask) { wait += Math.max(ask.sleep * 1000, ask.sleep ? 150 : 0); r.now = proc.at + wait; }
         else if ('call' in ask) { const now = outside(k, pod, c, box, ask.call, ask.args, ask.io); if (now) { reply = now.status; wait += Math.max(now.took * 1000, 100); } }
-        else if ('sites' in ask) { if (ask.behind) box.procs!.push({ ...newProc('', [], proc.at, '/', []), stuck: true, sites: ask.sites }); else { proc.sites = ask.sites; proc.stuck = true; for (const line of imageOf(c.image)?.image.log?.(imageOf(c.image)!.tag) ?? []) log(`${line}\n`); return; } }
+        else if ('sites' in ask) { if (ask.behind) box.procs!.push({ ...newProc('', [], proc.at, '/', []), stuck: true, sites: ask.sites }); else { proc.sites = ask.sites; proc.stuck = true; for (const line of imageOf(c.image)?.image.log?.(imageOf(c.image)!.tag) ?? []) (/^(nginx|httpd)$/.test(imageName(c.image)) && !line.startsWith('/') ? fault : log)(`${line}\n`); return; } }
         else if ('follow' in ask) { proc.follow = { path: ask.follow, seen: ask.seen }; return; }
         else if ('hang' in ask) { proc.stuck = true; return; }
         got = step.next(reply);
@@ -795,7 +801,7 @@ export function outside(k: Cluster, pod: Thing, c: Container, box: Box, name: st
 // A command in a container that runs, at once: for probes and hooks. `took`: how many seconds it slept or waited.
 export function runIn(k: Cluster, pod: Thing, c: Container, box: Box, words: string[]): { status: number; out: string; took: number } {
   let text = '', took = 0;
-  const io: Io = { in: { text: '', pos: 0 }, out: more => { text += more; }, err: more => { text += more; } }, r = new Runner(k, pod, c, box, k.at, more => logTo(box, k.at, more)), run = execute(r, words, io);
+  const io: Io = { in: { text: '', pos: 0 }, out: more => { text += more; }, err: more => { text += more; } }, r = new Runner(k, pod, c, box, k.at, (more, err) => logTo(box, k.at, more, err)), run = execute(r, words, io);
   if ('fault' in run) return { status: 126, out: run.fault, took };
   for (let got = run.steps.next(); ;) {
     if (got.done) return { status: got.value, out: text, took };
@@ -822,7 +828,7 @@ function execute(r: Runner, words: string[], io: Io): { fault: string } | { step
 export class Interrupted extends Error {}
 export interface Outer { call(name: string, args: string[], io: Io): Promise<number | null>; wait(seconds: number): Promise<boolean>; fault(words: string): number }
 export async function session(k: Cluster, pod: Thing, c: Container, box: Box, words: string[], io: Io, outer: Outer, ask?: (prompt: string) => Promise<string | null>): Promise<number> {
-  const r = new Runner(k, pod, c, box, k.at, more => logTo(box, k.at, more));
+  const r = new Runner(k, pod, c, box, k.at, (more, err) => logTo(box, k.at, more, err));
   const drive = async (run: Going<number | void>): Promise<number> => {
     for (let got = run.next(); ;) {
       if (got.done) return got.value ?? 0;

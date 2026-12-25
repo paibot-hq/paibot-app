@@ -13,17 +13,18 @@ import { newHostKeys, serverKeys } from '../shell/commands/ssh-server.ts';
 import { systemd, reloadQuietly } from '../shell/commands/systemd.ts';
 import { EFFECTS } from '../shell/commands/packages-effects.ts';
 import { certAt, DAY, kubeconfig, makePki, pemOf, keyPem, PKI, readCert, readConfig, sign } from './certs.ts';
-import { addNode, advance, all, apiDown, find, iso, step, taggedOf, tell, type Box, type Cluster, type Container, type Health, type Thing } from './cluster.ts';
+import { addNode, advance, all, apiDown, find, iso, step, taggedOf, tell, WORLDS, type Box, type Cluster, type Container, type Health, type Thing } from './cluster.ts';
 import { offer, stock, versionOn } from './apt.ts';
-import { GATES } from './kubectl.ts';
-import { judge, klog, MANIFESTS, manifestOf, partOf, PARTS, podOfStatic, PRACTICE, readStatic, staticOf, told, type Plane, type Static } from './static.ts';
+import { GATES, LINES } from './kubectl.ts';
+import { judge, klog, MANIFESTS, manifestOf, partOf, PARTS, PAUSE_IMAGE, podOfStatic, PRACTICE, readStatic, staticOf, told, type Plane, type Static } from './static.ts';
 import { readYaml, YamlError, type Obj, type Value } from './yaml.ts';
 
 export const NODES: Record<string, string> = { cp01: '192.168.1.30', node01: '192.168.1.31', node02: '192.168.1.32' };
 const WAS = '192.168.1.10';
 export const CP = NODES.cp01, API = `https://${CP}:6443`, SOCKET = '/run/containerd/containerd.sock';
 // What the kubelet that runs has read of its settings; the processes of the containers, by the container's id; how much of each log is written.
-interface Live { version: string; statics: string; server: string; host: string; port: string; eviction: Record<string, string> }
+// `odd`: fields of its settings that it did not know, passed over. `dns`: the name servers it gives to pods. `shut`: it was told no authority for its clients, and lets none in.
+interface Live { version: string; statics: string; server: string; host: string; port: string; eviction: Record<string, string>; odd?: string; dns: string[]; shut?: true }
 // `mute`: containerd was started with its CRI plugin switched off.
 // `cni`: whose settings lie in /etc/cni/net.d.
 interface NodePart { live?: Live; cni?: string; mute?: true; pids: Record<string, number>; shims: Record<string, number>; logs: Record<string, number>; told: number; checked: number; pressure: NonNullable<Health['pressure']>; trouble?: string }
@@ -53,6 +54,8 @@ function rename(m: Machine, name: string) {
   net(m).links.forEach(link => link.addresses.forEach(one => { one.dynamic = undefined; }));
   for (const kind of ['rsa', 'ecdsa', 'ed25519']) for (const end of ['', '.pub']) if (fs.has(`/etc/ssh/ssh_host_${kind}_key${end}`)) fs.unlink(`/etc/ssh/ssh_host_${kind}_key${end}`, ROOT);
   newHostKeys(m, seeded(`host keys of ${name}`)); serverKeys(m);
+  const id = hashOf(`board of ${name}`, 32);
+  m.put('/sys/class/dmi/id/product_uuid', `${id.slice(0, 8)}-${id.slice(8, 12)}-4${id.slice(13, 16)}-a${id.slice(17, 20)}-${id.slice(20)}\n`, { mode: 0o400 }); fs.mkdirp('/var/backups');
   m.put('/etc/machine-id', `${hashOf(`machine ${name}`, 32)}\n`);
   for (const entry of (m.parts.get('journal') as { entries: { host: string; message: string }[] } | undefined)?.entries ?? []) { entry.host = name; entry.message = entry.message.replaceAll(was, name).replaceAll(WAS, NODES[name]); }
   for (const node of fs.nodes.values()) if (node.type === 'f' && !node.gen && !node.bin && node.data.includes(WAS) ) node.data = node.data.replaceAll(WAS, NODES[name]);
@@ -127,6 +130,7 @@ export function writeManifests(m: Machine, plane: Plane) { for (const part of PA
 const CRICTL = `runtime-endpoint: unix://${SOCKET}\nimage-endpoint: unix://${SOCKET}\ntimeout: 10\n`;
 export const setUp = (m: Machine, name: string) => { const unit = findUnit(m, name)!; unit.active = 'active'; unit.sub = 'running'; unit.since = m.bootedAt + 21_000; unit.pid = m.spawn({ args: unit.exec, comm: unit.comm, stat: 'Ssl', unit: unit.name, start: unit.since, rss: name === 'kubelet' ? 92_400 : 61_300, vsz: 1_938_000 }).pid; };
 function equip(m: Machine, version: string) { prepareNode(m); stock(m, version); installRuntime(m, true); installKubelet(m); m.put('/etc/crictl.yaml', CRICTL); reloadQuietly(m); }
+// The one that containerd takes for its sandboxes; kubeadm has its own beside it on the control plane.
 export const NODE_IMAGES = ['registry.k8s.io/pause:3.10.1'];
 // A cluster that has run for some days on its three computers.
 // The keys come first: the learner's kubeconfig on pc01 is signed with them.
@@ -157,6 +161,7 @@ export function raiseNodes(world: World, k: Cluster) {
   for (const tool of ['etcdctl', 'etcdutl']) place(cp, tool, 17_000_000);
   for (const [home, id] of [['/root', 0], ['/home/student', 1000]] as const) { cp.put(`${home}/.kube/config`, cp.text('/etc/kubernetes/admin.conf'), { mode: 0o600, uid: id, gid: id }); const dir = cp.fs.has(`${home}/.kube`)!; dir.uid = dir.gid = id; }
   for (const node of all(k, 'Node')) for (const image of NODE_IMAGES) k.pulled[`${node.metadata.name} ${image}`] = true;
+  k.pulled[`cp01 registry.k8s.io/pause:${PAUSE_IMAGE}`] = true;
   for (const pod of all(k, 'Pod')) for (const c of pod.spec.containers) k.pulled[`${pod.spec.nodeName} ${c.image}`] = true;
   observe(world, k, true);
   const etcd = k.statics.cp01.find(s => s.part === 'etcd')!;
@@ -188,6 +193,55 @@ export const noRuntime = (m: Machine, at = SOCKET) => at.replace(/^\/var\/run\//
 // The kubelet
 const FLAGS = new Set('address anonymous-auth authentication-token-webhook authorization-mode bootstrap-kubeconfig cert-dir cgroup-driver cgroup-root client-ca-file cloud-provider cluster-dns cluster-domain config config-dir container-log-max-files container-log-max-size container-runtime-endpoint cpu-manager-policy enable-server eviction-hard eviction-soft eviction-soft-grace-period eviction-minimum-reclaim eviction-max-pod-grace-period fail-swap-on feature-gates healthz-bind-address healthz-port hostname-override image-credential-provider-bin-dir image-credential-provider-config image-gc-high-threshold image-gc-low-threshold kube-api-burst kube-api-qps kube-reserved kubeconfig max-pods node-ip node-labels node-status-update-frequency pod-cidr pod-manifest-path pods-per-core port protect-kernel-defaults provider-id read-only-port register-node register-with-taints resolv-conf root-dir rotate-certificates runtime-request-timeout seccomp-default serialize-image-pulls sync-frequency system-reserved tls-cert-file tls-private-key-file topology-manager-policy v vmodule volume-plugin-dir'.split(' '));
 const FIELDS = new Set('apiVersion kind address allowedUnsafeSysctls authentication authorization cgroupDriver cgroupRoot cgroupsPerQOS clusterDNS clusterDomain configMapAndSecretChangeDetectionStrategy containerLogMaxFiles containerLogMaxSize containerLogMaxWorkers containerLogMonitorInterval containerRuntimeEndpoint contentType cpuCFSQuota cpuCFSQuotaPeriod cpuManagerPolicy cpuManagerPolicyOptions cpuManagerReconcilePeriod crashLoopBackOff enableContentionProfiling enableControllerAttachDetach enableDebugFlagsHandler enableDebuggingHandlers enableProfilingHandler enableServer enableSystemLogHandler enableSystemLogQuery enforceNodeAllocatable eventBurst eventRecordQPS evictionHard evictionMaxPodGracePeriod evictionMinimumReclaim evictionPressureTransitionPeriod evictionSoft evictionSoftGracePeriod failCgroupV1 failSwapOn featureGates fileCheckFrequency hairpinMode healthzBindAddress healthzPort httpCheckFrequency imageGCHighThresholdPercent imageGCLowThresholdPercent imageMaximumGCAge imageMinimumGCAge imageServiceEndpoint kernelMemcgNotification kubeAPIBurst kubeAPIQPS kubeReserved kubeReservedCgroup kubeletCgroups localStorageCapacityIsolation logging makeIPTablesUtilChains maxOpenFiles maxParallelImagePulls maxPods memoryManagerPolicy memorySwap memoryThrottlingFactor mergeDefaultEvictionSettings nodeLeaseDurationSeconds nodeStatusMaxImages nodeStatusReportFrequency nodeStatusUpdateFrequency oomScoreAdj podCIDR podLogsDir podPidsLimit podsPerCore port protectKernelDefaults providerID qosReserved readOnlyPort registerNode registerWithTaints registryBurst registryPullQPS reservedMemory reservedSystemCPUs resolvConf rotateCertificates runOnce runtimeRequestTimeout seccompDefault serializeImagePulls serverTLSBootstrap showHiddenMetricsForVersion shutdownGracePeriod shutdownGracePeriodByPodPriority shutdownGracePeriodCriticalPods staticPodPath staticPodURL staticPodURLHeader streamingConnectionIdleTimeout syncFrequency systemCgroups systemReserved systemReservedCgroup tlsCertFile tlsCipherSuites tlsMinVersion tlsPrivateKeyFile topologyManagerPolicy topologyManagerPolicyOptions topologyManagerScope tracing userNamespaces volumePluginDir volumeStatsAggPeriod'.split(' '));
+for (const name of ['memoryReservationPolicy', 'imagePullCredentialsVerificationPolicy', 'preloadedImagesVerificationAllowlist', 'defaultPodSysctls']) FIELDS.add(name);
+const SIGNALS = ['memory.available', 'nodefs.available', 'nodefs.inodesFree', 'imagefs.available', 'imagefs.inodesFree', 'containerfs.available', 'containerfs.inodesFree', 'allocatableMemory.available', 'pid.available'];
+// The types of the fields, as far as a mistake in them is likely; the fields of those that have some of their own.
+const TYPES: Record<string, string> = Object.fromEntries([
+  ['int32', 'port readOnlyPort healthzPort eventBurst eventRecordQPS registryBurst registryPullQPS maxPods podsPerCore kubeAPIBurst kubeAPIQPS imageGCHighThresholdPercent imageGCLowThresholdPercent containerLogMaxFiles containerLogMaxWorkers oomScoreAdj nodeStatusMaxImages nodeLeaseDurationSeconds evictionMaxPodGracePeriod maxParallelImagePulls'], ['int64', 'podPidsLimit maxOpenFiles'],
+  ['bool', 'enableServer rotateCertificates serverTLSBootstrap enableDebuggingHandlers enableContentionProfiling cgroupsPerQOS cpuCFSQuota serializeImagePulls protectKernelDefaults failSwapOn failCgroupV1 makeIPTablesUtilChains registerNode enableControllerAttachDetach seccompDefault localStorageCapacityIsolation runOnce enableSystemLogHandler enableSystemLogQuery'],
+  ['string', 'staticPodPath staticPodURL address tlsCertFile tlsPrivateKeyFile tlsMinVersion healthzBindAddress clusterDomain cgroupDriver cgroupRoot containerLogMaxSize resolvConf containerRuntimeEndpoint imageServiceEndpoint podCIDR hairpinMode topologyManagerPolicy topologyManagerScope cpuManagerPolicy memoryManagerPolicy volumePluginDir providerID podLogsDir systemCgroups kubeletCgroups'],
+  ['Duration', 'syncFrequency fileCheckFrequency httpCheckFrequency streamingConnectionIdleTimeout nodeStatusUpdateFrequency nodeStatusReportFrequency imageMinimumGCAge imageMaximumGCAge volumeStatsAggPeriod cpuManagerReconcilePeriod runtimeRequestTimeout evictionPressureTransitionPeriod shutdownGracePeriod shutdownGracePeriodCriticalPods cpuCFSQuotaPeriod containerLogMonitorInterval'],
+  ['[]string', 'clusterDNS enforceNodeAllocatable allowedUnsafeSysctls tlsCipherSuites'], ['map[string]string', 'evictionHard evictionSoft evictionSoftGracePeriod evictionMinimumReclaim systemReserved kubeReserved'], ['map[string]bool', 'featureGates'],
+].flatMap(([type, names]) => names.split(' ').map(name => [name, type])));
+interface Fields { [name: string]: string | Fields }
+const WITHIN: Fields = { authentication: { anonymous: { enabled: 'bool' }, webhook: { enabled: 'bool', cacheTTL: 'Duration' }, x509: { clientCAFile: 'string' } }, authorization: { mode: 'string', webhook: { cacheAuthorizedTTL: 'Duration', cacheUnauthorizedTTL: 'Duration' } }, memorySwap: { swapBehavior: 'string' }, crashLoopBackOff: { maxContainerRestartPeriod: 'Duration' } };
+// The fields of a kubelet's settings that it does not know, and what cannot be read as the type it should be, in the words of Go's JSON.
+function readSettings(doc: Obj): { odd: string[]; wrong?: string } {
+  const odd: string[] = [];
+  let wrong: string | undefined;
+  const isA = (value: Value) => Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value === 'boolean' ? 'bool' : typeof value;
+  const fits = (value: Value | undefined, type: string, path: string): void => {
+    if (value === null || value === undefined || wrong) return;
+    const is = isA(value), no = (what: string, to: string) => { wrong = `json: cannot unmarshal ${what} into Go struct field KubeletConfiguration.${path} of type ${to}`; };
+    if (type === 'Duration') { if (is !== 'string') wrong = `json: cannot unmarshal ${is} into Go value of type string`; else if (!/^([-+]?(\d+(\.\d*)?|\.\d+)(ns|us|µs|ms|s|m|h))+$|^0$/.test(String(value))) wrong = `time: ${/^\d+$/.test(String(value)) ? 'missing unit in' : 'invalid'} duration "${String(value)}"`; } else if (/^int/.test(type)) { if (is !== 'number') no(is, type); else if (!Number.isInteger(value)) no(`number ${String(value)}`, type); } else if (type === '[]string') { if (is !== 'array') no(is, type); else for (const one of value as Value[]) fits(one, 'string', path); } else if (type.startsWith('map')) { if (!isMap(value)) no(is, type); else for (const one of Object.values(value)) fits(one, type.slice(11), path); } else if (is !== type) no(is, type);
+  };
+  const walk = (at_: Obj, fields: Fields | null, path: string) => {
+    for (const [name, value] of Object.entries(at_)) {
+      const here = path + name, known = fields ? fields[name] : FIELDS.has(name) ? TYPES[name] ?? WITHIN[name] ?? '' : undefined;
+      if (known === undefined) odd.push(here); else if (typeof known === 'string') { if (known) fits(value, known, here); } else if (isMap(value)) walk(value, known, `${here}.`); else if (value !== null) fits(value, `v1beta1.Kubelet${name[0].toUpperCase()}${name.slice(1)}`, here);
+    }
+  };
+  walk(doc, null, '');
+  return { odd, ...(wrong && { wrong }) };
+}
+// What the kubelet holds against the values (pkg/kubelet/apis/config/validation), those that a slip of the hand makes.
+function faultsIn(doc: Obj): string[] {
+  const out: string[] = [], n = (name: string) => typeof doc[name] === 'number' ? doc[name] : undefined, text = (name: string) => typeof doc[name] === 'string' && doc[name] !== '' ? doc[name] : undefined;
+  const range = (name: string, flag: string, low: number, high: number, zero = false) => { const value = n(name); if (value !== undefined && (value < low || value > high) && !(zero && value === 0)) out.push(`${name} (--${flag}) ${value} must be between ${name === 'readOnlyPort' ? 0 : low} and ${high}, inclusive`); };
+  for (const [name, flag] of [['eventBurst', 'event-burst'], ['eventRecordQPS', 'event-qps']]) if ((n(name) ?? 0) < 0) out.push(`${name} (--${flag}) ${n(name)} must not be a negative number`);
+  range('healthzPort', 'healthz-port', 1, 65_535, true); range('imageGCHighThresholdPercent', 'image-gc-high-threshold', 0, 100); range('imageGCLowThresholdPercent', 'image-gc-low-threshold', 0, 100);
+  const low = n('imageGCLowThresholdPercent') ?? 80, high = n('imageGCHighThresholdPercent') ?? 85;
+  if (low >= high) out.push(`imageGCLowThresholdPercent (--image-gc-low-threshold) ${low} must be less than imageGCHighThresholdPercent (--image-gc-high-threshold) ${high}`);
+  for (const [name, flag] of [['kubeAPIBurst', 'kube-api-burst'], ['kubeAPIQPS', 'kube-api-qps'], ['maxOpenFiles', 'max-open-files'], ['maxPods', 'max-pods']]) if ((n(name) ?? 0) < 0) out.push(`${name} (--${flag}) ${n(name)} must not be a negative number`);
+  range('oomScoreAdj', 'oom-score-adj', -1000, 1000);
+  if ((n('podsPerCore') ?? 0) < 0) out.push(`podsPerCore (--pods-per-core) ${n('podsPerCore')} must not be a negative number`);
+  range('port', 'port', 1, 65_535, true); range('readOnlyPort', 'read-only-port', 1, 65_535, true);
+  for (const [name, flag] of [['registryBurst', 'registry-burst'], ['registryPullQPS', 'registry-qps']]) if ((n(name) ?? 0) < 0) out.push(`${name} (--${flag}) ${n(name)} must not be a negative number`);
+  if (text('topologyManagerPolicy') && !['none', 'best-effort', 'restricted', 'single-numa-node'].includes(text('topologyManagerPolicy')!)) out.push(`topologyManagerPolicy (--topology-manager-policy) "${text('topologyManagerPolicy')}" must be one of: ["none" "best-effort" "restricted" "single-numa-node"]`);
+  if (text('hairpinMode') && !['none', 'hairpin-veth', 'promiscuous-bridge'].includes(text('hairpinMode')!)) out.push(`option "${text('hairpinMode')}" specified for hairpinMode (--hairpin-mode). Valid options are "none", "hairpin-veth" or "promiscuous-bridge"`);
+  if ((n('containerLogMaxFiles') ?? 5) <= 1) out.push('containerLogMaxFiles must be greater than 1');
+  return out;
+}
 // The command line that the unit and its files make.
 function commandOf(m: Machine): string {
   const env: Record<string, string> = {}, unit = [m.text('/usr/lib/systemd/system/kubelet.service'), ...[DROPIN_AT, ...['/etc/systemd/system/kubelet.service.d', '/usr/lib/systemd/system/kubelet.service.d'].flatMap(dir => { const node = m.fs.has(dir); return node?.type === 'd' ? m.fs.list(node).filter(name => name.endsWith('.conf') && `${dir}/${name}` !== DROPIN_AT).map(name => `${dir}/${name}`) : []; })].map(path => m.text(path))].join('\n');
@@ -203,14 +257,19 @@ function checkKubelet(m: Machine, unit: Unit): string[] | null {
   const command = commandOf(m), flags = Object.fromEntries(command.split(' ').slice(1).map(word => { const hit = /^--?([^=]+)=?(.*)$/.exec(word); return hit ? [hit[1], hit[2]] : [word, '']; })), odd = Object.keys(flags).find(name => !FLAGS.has(name));
   unit.exec = command;
   if (odd !== undefined) return fatal(m, `failed to parse kubelet flag: unknown flag: --${odd}`).slice(1);
-  let doc: Value = {};
+  let doc: Value = {}, unknown: string | undefined;
   const path = flags.config, bad = (why: string) => fatal(m, `failed to load kubelet config file, path: ${path}, error: failed to load Kubelet config file ${path}, error ${why}`).slice(1);
   if (path) {
     if (m.fs.has(path)?.type !== 'f') return bad(`failed to read kubelet config file "${path}", error: open ${path}: no such file or directory`);
+    if (!m.text(path).trim()) return bad(`kubelet config file "${path}" was empty`);
     try { [doc] = readYaml(m.text(path)); } catch (error) { if (error instanceof YamlError) return bad(`failed to decode: ${error.message}`); throw error; }
     if (!isMap(doc) || doc.kind !== 'KubeletConfiguration' || doc.apiVersion !== 'kubelet.config.k8s.io/v1beta1') return bad(`failed to decode: ${isMap(doc) && doc.kind ? `no kind "${String(doc.kind)}" is registered for version "${String(doc.apiVersion ?? '')}"` : "Object 'Kind' is missing"}`);
-    const unknown = Object.keys(doc).find(key => !FIELDS.has(key));
-    if (unknown) return bad(`failed to decode: strict decoding error: unknown field "${unknown}"`);
+    // A field that it does not know is only warned of; a value of the wrong type, or one that makes no sense, it does not start with.
+    const { odd: names, wrong } = readSettings(doc);
+    if (wrong) return bad(`failed to decode: ${wrong}`);
+    if (names.length) unknown = `strict decoding error: ${names.map(name => `unknown field "${name}"`).join(', ')}`;
+    const faults = faultsIn(doc).map(why => `invalid configuration: ${why}`);
+    if (faults.length) return fatal(m, `failed to validate kubelet configuration, error: ${faults.length > 1 ? `[${faults.join(', ')}]` : faults[0]}, path: ${path}`).slice(1);
   }
   const areas = swap(m).areas;
   if (areas.length && at(doc, 'failSwapOn') !== false && flags['fail-swap-on'] !== 'false') return fatal(m, `failed to run Kubelet: running with swap on is not supported, please disable swap or set --fail-swap-on flag to false. /proc/swaps contained: [${swapTable(m).trim().split('\n').join(' ')}]`);
@@ -223,8 +282,13 @@ function checkKubelet(m: Machine, unit: Unit): string[] | null {
   if (!config.cert) return fatal(m, `failed to run Kubelet: unable to read client-cert /var/lib/kubelet/pki/kubelet-client-current.pem for system:node:${m.hostname} due to open /var/lib/kubelet/pki/kubelet-client-current.pem: no such file or directory`);
   const endpoint = (flags['container-runtime-endpoint'] || String(at(doc, 'containerRuntimeEndpoint') || `unix://${SOCKET}`)).replace(/^unix:\/\//, ''), mute = noRuntime(m, endpoint);
   if (mute) return fatal(m, `failed to run Kubelet: validate service connection: validate CRI v1 runtime API for endpoint "unix://${endpoint}": ${mute}`);
-  const url = /^https?:\/\/([^:/]+):?(\d+)?/.exec(config.server), eviction = at(doc, 'evictionHard');
-  nodePart(m).live = { version: versionOn(m, 'kubelet'), statics: String(at(doc, 'staticPodPath') ?? ''), server: config.server, host: url?.[1] ?? '', port: url?.[2] ?? '443', eviction: isMap(eviction) ? Object.fromEntries(Object.entries(eviction).map(([key, value]) => [key, String(value)])) : {} };
+  const mode = at(doc, 'authorization', 'mode');
+  if (mode && !['Webhook', 'AlwaysAllow'].includes(String(mode))) return fatal(m, `failed to run Kubelet: unknown authorization mode ${String(mode)}`);
+  const url = /^https?:\/\/([^:/]+):?(\d+)?/.exec(config.server), eviction = at(doc, 'evictionHard'), health = Number(at(doc, 'healthzPort') ?? 10248), names = at(doc, 'clusterDNS');
+  const threshold = isMap(eviction) ? Object.entries(eviction).map(([key, value]) => !SIGNALS.includes(key) ? `unsupported eviction signal ${key}` : /^\d+(\.\d+)?(%|[numkKMGTPE]i?)?$/.test(String(value)) ? '' : "quantities must match the regular expression '^([+-]?[0-9.]+)([eEinumkKMGTP]*[-+]?[0-9]*)$'").find(Boolean) : '';
+  if (threshold) return fatal(m, `failed to run Kubelet: ${threshold}`);
+  unit.ports = [{ proto: 'tcp', port: Number(at(doc, 'port') ?? 10250) || 10250 }, ...(health ? [{ proto: 'tcp' as const, port: health, addr: String(at(doc, 'healthzBindAddress') || '127.0.0.1') }] : []), ...(Number(at(doc, 'readOnlyPort') ?? 0) ? [{ proto: 'tcp' as const, port: Number(at(doc, 'readOnlyPort')) }] : [])];
+  nodePart(m).live = { version: versionOn(m, 'kubelet'), statics: String(at(doc, 'staticPodPath') ?? ''), server: config.server, host: url?.[1] ?? '', port: url?.[2] ?? '443', eviction: isMap(eviction) ? Object.fromEntries(Object.entries(eviction).map(([key, value]) => [key, String(value)])) : {}, ...(unknown && { odd: unknown }), dns: Array.isArray(names) ? names.map(String).filter(ip => /^\d+(\.\d+){3}$/.test(ip)) : [], ...(!ca && at(doc, 'authentication', 'anonymous', 'enabled') !== true && { shut: true as const }) };
   return null;
 }
 UNIT_CHECKS['kubelet.service'] = (m, unit, action) => action === 'start' && m.parts.has('kube-node') ? checkKubelet(m, unit) : null;
@@ -248,6 +312,8 @@ export function register(m: Machine, k: Cluster, control = false): Thing {
 }
 const write = (m: Machine, when: number, text: string, level = 'I') => { const unit = findUnit(m, 'kubelet'); log(m, 'kubelet', klog(when, text, level, unit?.pid ?? 1), { at: when, pid: unit?.pid, unit: 'kubelet.service', priority: level === 'E' ? 3 : 6 }); };
 function greet(m: Machine, when: number, name: string) {
+  const odd = nodePart(m).live?.odd;
+  if (odd) write(m, when, `codec.go:98] "Using lenient decoding as strict decoding failed" err=${JSON.stringify(odd)}`);
   for (const text of [`server.go:532] "Kubelet version" kubeletVersion="${nodePart(m).live?.version ?? versionOn(m, 'kubelet')}"`, 'server.go:534] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""', `dynamic_cafile_content.go:161] "Starting controller" name="client-ca-bundle::${PKI}/ca.crt"`, `kubelet.go:480] "Attempting to sync node with API server"`, `kubelet.go:386] "Adding static pod path" path="${nodePart(m).live?.statics ?? MANIFESTS}"`, 'server.go:1262] "Started kubelet"', `kubelet_node_status.go:75] "Attempting to register node" node="${name}"`]) write(m, when, text);
 }
 
@@ -278,6 +344,15 @@ GATES.push((m, k) => {
   return theirs && theirs.until < m.now() ? `Unable to connect to the server: tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time ${stampOf(m.now())} is after ${stampOf(theirs.until)}` : null;
 });
 
+// The API server's way to the kubelet of a node, for logs and exec.
+LINES.push((k, node) => {
+  const world = WORLDS.get(k), m = k.statics && world?.machine(node), cp = world?.machine('cp01');
+  if (!m || !cp) return null;
+  const ip = NODES[node], port = findUnit(m, 'kubelet')?.ports?.[0].port ?? 10250, got = reach(cp, ip, port), { live } = nodePart(m);
+  if (!got.ok || findUnit(m, 'kubelet')?.active !== 'active') return `dial tcp ${ip}:${port}: ${got.ok || got.why === 'refused' ? 'connect: connection refused' : got.why === 'route' ? 'connect: no route to host' : 'i/o timeout'}`;
+  return live?.shut ? 'Unauthorized' : null;
+});
+
 // Between the computers and the cluster
 export const cidOf = (pod: Thing, c: Container, attempt: number) => hashOf(`container ${pod.metadata.annotations?.['kubernetes.io/config.hash'] ?? pod.metadata.uid} ${c.name} ${attempt}`);
 export const sandboxOf = (pod: Thing) => hashOf(`sandbox ${pod.metadata.annotations?.['kubernetes.io/config.hash'] ?? pod.metadata.uid}`);
@@ -301,11 +376,14 @@ function processes(m: Machine, k: Cluster): boolean {
     if (pid !== undefined) continue;
     const image = nameOfImage(c), args = [...(c.command ?? (c.args && COMMANDS[image] ? [COMMANDS[image].split(' ')[0]] : [])), ...(c.args ?? [])].join(' ') || (COMMANDS[image] ?? image).replace('{node}', name), start = Math.max(box.since, m.bootedAt + 40_000), sandbox = sandboxOf(pod);
     const shim = m.spawn({ args: `/usr/bin/containerd-shim-runc-v2 -namespace k8s.io -id ${sandbox} -address ${SOCKET}`, comm: 'containerd-shim', stat: 'Sl', rss: 12_400, vsz: 1_238_000, start });
-    const main = m.spawn({ args, ppid: shim.pid, stat: 'Ssl', rss: RSS[image] ?? 7_200, vsz: 1_290_000, start });
+    const main = m.spawn({ args, ppid: shim.pid, stat: 'Ssl', rss: RSS[image] ?? 7_200, vsz: 1_290_000, start, ...(image === 'nginx' && { comm: 'nginx' }) });
+    // Those that work for a web server.
+    for (let n = args.startsWith('nginx: master') ? 2 : args === COMMANDS.httpd ? 3 : 0; n > 0; n--) m.spawn({ args: image === 'nginx' ? 'nginx: worker process' : args, ppid: main.pid, comm: image, uid: image === 'nginx' ? 101 : 33, stat: 'S', rss: 4_100, vsz: 1_290_000, start });
     part.pids[id] = main.pid; part.shims[id] = shim.pid;
     if (/registry\.k8s\.io\//.test(c.image)) for (const { port, addr } of image === 'kube-apiserver' ? [{ port: staticOf(k, pod)?.port ?? 6443, addr: undefined }] : PORTS[image] ?? []) list.push({ proto: 'tcp', port, addr: addr ?? '*', pid: main.pid, comm: main.comm, inbox: '', done: false });
   }
   for (const [id, pid] of Object.entries(part.pids)) if (!alive.has(id)) {
+    for (const [other, { ppid }] of [...m.procs]) if (ppid === pid) m.procs.delete(other);
     m.procs.delete(pid); m.procs.delete(part.shims[id]);
     for (let i = list.length - 1; i >= 0; i--) if (list[i].pid === pid) list.splice(i, 1);
     delete part.pids[id]; delete part.shims[id];
@@ -313,18 +391,20 @@ function processes(m: Machine, k: Cluster): boolean {
   return moved;
 }
 // /var/log/pods and /var/log/containers
+// The parts of the cluster write their logs to standard error, all but CoreDNS.
+export const byErr = (c: Container, line: Box['log'][number]) => line.err === true || /^registry\.k8s\.io\/(?!coredns|e2e)/.test(c.image);
 function writeLogs(m: Machine, k: Cluster) {
   const { logs } = nodePart(m), seen = new Set<string>();
-  const line = (one: { at: number; text: string }, err: boolean) => `${new Date(one.at + 9 * 3_600_000).toISOString().replace('Z', '')}000000+09:00 ${err ? 'stderr' : 'stdout'} F ${one.text}\n`;
+  const line = (one: Box['log'][number], err: boolean) => `${new Date(one.at + 9 * 3_600_000).toISOString().replace('Z', '')}000000+09:00 ${err ? 'stderr' : 'stdout'} F ${one.text}\n`;
   for (const pod of podsOn(k, m.hostname)) for (const { c, box } of boxesOf(pod)) {
     if (box.state === 'waiting' && !box.last) continue;
-    const dir = `/var/log/pods/${dirOf(pod)}/${c.name}`, own = /registry\.k8s\.io\//.test(c.image);
+    const dir = `/var/log/pods/${dirOf(pod)}/${c.name}`;
     for (const [n, list] of [[box.restarts - 1, box.old], [box.restarts, box.log]] as const) {
       if (n < 0 || (n < box.restarts && !(`${dir}/${n}.log` in logs) && !list.length)) continue;
       const path = `${dir}/${n}.log`, had = logs[path];
       seen.add(path);
       if (had === list.length) continue;
-      if (had === undefined || had > list.length) m.put(path, list.map(one => line(one, own)).join(''), { mode: 0o640 }); else m.append(path, list.slice(had).map(one => line(one, own)).join(''));
+      if (had === undefined || had > list.length) m.put(path, list.map(one => line(one, byErr(c, one))).join(''), { mode: 0o640 }); else m.append(path, list.slice(had).map(one => line(one, byErr(c, one))).join(''));
       logs[path] = list.length;
       if (had === undefined) { m.fs.mkdirp('/var/log/containers'); m.fs.symlink(path, `/var/log/containers/${pod.metadata.name}_${pod.metadata.namespace}_${c.name}-${cidOf(pod, c, n)}.log`, ROOT); }
     }
@@ -338,7 +418,7 @@ function writeLogs(m: Machine, k: Cluster) {
   }
 }
 // What the kubelet goes on writing while something is wrong: at most some lines for the time that has passed.
-function complain(m: Machine, k: Cluster, why: string | null) {
+function complain(m: Machine, k: Cluster, why: string | null, mute: string | null) {
   const part = nodePart(m), now = k.at, from = Math.max(part.told, now - 50_000), pods = podsOn(k, m.hostname);
   if (now - part.told < 10_000) return;
   for (let when = from + 10_000; when <= now; when += 10_000) {
@@ -346,6 +426,11 @@ function complain(m: Machine, k: Cluster, why: string | null) {
     if (error) {
       write(m, when, `controller.go:145] "Failed to ensure lease exists, will retry" err=${JSON.stringify(error.replace(`/api/v1/nodes/${m.hostname}`, `/apis/coordination.k8s.io/v1/namespaces/kube-node-lease/leases/${m.hostname}`))} interval="7s"`, 'E');
       write(m, when, `kubelet_node_status.go:473] "Error updating node status, will retry" err=${JSON.stringify(`error getting node "${m.hostname}": ${error}`)}`, 'E');
+    }
+    if (mute && when >= (findUnit(m, 'containerd')?.since ?? 0)) {
+      const gone = JSON.stringify(mute.replace(SOCKET, '/var/run/containerd/containerd.sock'));
+      write(m, when, `log.go:32] "ListPodSandbox with filter from runtime service failed" err=${gone} filter="nil"`, 'E'); write(m, when, `kuberuntime_sandbox.go:305] "Failed to list pod sandboxes" err=${gone}`, 'E'); write(m, when, `generic.go:256] "GenericPLEG: Unable to retrieve pods" err=${gone}`, 'E');
+      write(m, when, `kubelet.go:3012] "Container runtime sanity check failed" err=${gone}`, 'E'); write(m, when, 'kubelet.go:2536] "Skipping pod synchronization" err="container runtime is down"', 'E');
     }
     for (const s of k.statics?.[m.hostname] ?? []) if (s.error) write(m, when, `file.go:109] "Unable to process watch event" err=${JSON.stringify(`can't process config file "${s.path}": ${s.path}: couldn't parse as pod(${s.error}), please check config file`)}`, 'E');
     for (const pod of pods) for (const { c, box } of boxesOf(pod)) if (box.state === 'waiting' && box.message && /BackOff|ErrImagePull/.test(box.reason ?? '')) write(m, when, `pod_workers.go:1324] "Error syncing pod, skipping" err=${JSON.stringify(`failed to "StartContainer" for "${c.name}" with ${box.reason}: ${JSON.stringify(box.message)}`)} pod="${pod.metadata.namespace}/${pod.metadata.name}" podUID="${pod.metadata.uid}"`, 'E');
@@ -410,7 +495,7 @@ export function observe(world: World, k: Cluster, first = false, sure = first) {
   for (const m of world.machines) {
     const part = m.parts.get('kube-node') as NodePart | undefined, name = m.hostname;
     if (!part || (!find(k, 'Node', name) && !k.statics?.[name]?.length && !part.live && !Object.keys(part.pids).length)) continue;
-    const unit = findUnit(m, 'kubelet'), runs = unit?.active === 'active', runtime = findUnit(m, 'containerd')?.active === 'active', had = k.health[name] ?? {}, health: Health = { ...had };
+    const unit = findUnit(m, 'kubelet'), runs = unit?.active === 'active', mute = noRuntime(m), runtime = !mute, had = k.health[name] ?? {}, health: Health = { ...had };
     const up = net(m).links.some(link => link.type !== 'loopback' && link.up);
     if (runs && part.live) {
       if (readManifests(m, k, part.live.statics, first)) moved = true;
@@ -428,7 +513,8 @@ export function observe(world: World, k: Cluster, first = false, sure = first) {
     if (JSON.stringify(health) !== JSON.stringify(had)) { k.health[name] = health; if (!Object.keys(health).length) delete k.health[name]; moved = true; }
     if (processes(m, k)) moved = true;
     writeLogs(m, k); plugged(m, k);
-    if (runs) complain(m, k, why); else part.told = k.at;
+    if (runs && part.live && String(part.live.dns) !== '10.96.0.10') (k.dns ??= {})[name] = part.live.dns; else if (runs && k.dns) delete k.dns[name];
+    if (runs) complain(m, k, why, mute); else part.told = k.at;
   }
   if (moved && !first) { step(k); for (const m of world.machines) if (m.parts.has('kube-node') && find(k, 'Node', m.hostname)) { processes(m, k); writeLogs(m, k); } }
 }
