@@ -1,0 +1,369 @@
+{
+  "hook": {
+    "title": "一面だけを差し替える機械に、クラスタの鍵を1時間だけ貸す",
+    "lead": [
+      "新聞社のサイトでは、夜中の2時に、クラスタの外にある機械 `courier` が新しい紙面を届けます。することは、一面を出すアプリ `frontpage` のイメージの版を変えること。それだけです。",
+      "名前空間を丸ごと `edit` で渡せば、すぐ動きます。でもその鍵が漏れたら、過去の記事も消されてしまいます。「この1つを、変えるだけ、1時間だけ」という細い鍵は作れるでしょうか。作って、わざと断らせて、直しながら仕上げます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "「どの種類か」の先、「どれか」まで書く",
+      "paragraphs": [
+        "入門では、動詞と種類で許しを書きました。`--resource-name` を足すと、相手を名前でしぼれます。下の Role `swap` は、名前空間 `press` の Deployment のうち `frontpage` にだけ、`get` と `patch` を許すものです。",
+        "`can-i` で聞くときも、`種類/名前` の形で1つを指します。`frontpage` は `yes`、隣の `archive` は `no`。名前を言わずに「Deployment 全部を」と聞くと、これも `no` です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create role swap --verb=get,patch \\\n> --resource=deployments --resource-name=frontpage -n press\nrole.rbac.authorization.k8s.io/swap created\n$ kubectl create rolebinding courier-swap \\\n> --role=swap --serviceaccount=press:courier -n press\nrolebinding.rbac.authorization.k8s.io/courier-swap created\n$ who=system:serviceaccount:press:courier\n$ kubectl auth can-i patch deployment/frontpage -n press --as=$who\nyes\n$ kubectl auth can-i patch deployment/archive -n press --as=$who\nno",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Role で `resourceNames: [\"frontpage\"]` としぼった。`kubectl auth can-i patch deployments -n press` と、名前なしで聞くと？",
+        "choices": [
+          "`yes`",
+          "`no`",
+          "エラーになる"
+        ],
+        "answer": "`no`",
+        "why": "名前なしの質問は「どの Deployment でも変えてよいか」という意味です。許しているのは1つだけなので、`no` になります。",
+        "check": {
+          "kind": "out",
+          "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3; kubectl create role swap --verb=get,patch --resource=deployments --resource-name=frontpage -n press >/dev/null; kubectl create rolebinding courier-swap --role=swap --serviceaccount=press:courier -n press >/dev/null",
+          "run": "kubectl auth can-i patch deployments -n press --as=system:serviceaccount:press:courier 2>/dev/null",
+          "values": [
+            "yes",
+            "no",
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "断られた文から、足りない行を書く",
+      "paragraphs": [
+        "紙面の公開と同時に Pod も増やしたい、と頼まれました。`courier` になりきって `scale` を打つと断られます。`get` も `patch` も許してあるのに、なぜでしょう。",
+        "文の中の `resource` は、`deployments` ではなく `deployments/scale` です。数を変える窓口は、本体とは別の名前になっています。`resource`・`API group`・動詞の3つを写せば、そのまま `rules` に足す行になります。この端末では、書きまちがえた Role を、エラーの文だけを頼りに直してみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl scale deployment frontpage --replicas=3 \\\n> -n press --as=$who 2>&1 | fold -s -w 60\nError from server (Forbidden): deployments.apps \"frontpage\"\nis forbidden: User \"system:serviceaccount:press:courier\"\ncannot patch resource \"deployments/scale\" in API group\n\"apps\" in the namespace \"press\"",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              " +$"
+            ],
+            "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3; kubectl create role swap --verb=get,patch --resource=deployments --resource-name=frontpage -n press >/dev/null; kubectl create rolebinding courier-swap --role=swap --serviceaccount=press:courier -n press >/dev/null; echo 'who=system:serviceaccount:press:courier' >> /home/student/.bashrc"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-config/rbac:rule",
+        "spec": "書きまちがえた Role を、Forbidden の文を読んで直し、イメージの差し替えが通るようにする端末。"
+      },
+      "quick": {
+        "q": "`cannot patch resource \"deployments/scale\" in API group \"apps\"` と断られた。`rules` の `apiGroups` に書くのは？",
+        "choices": [
+          "`\"\"`",
+          "`\"apps\"`",
+          "`\"scale\"`"
+        ],
+        "answer": "`\"apps\"`",
+        "why": "エラーの `API group` の所が、そのまま `apiGroups` の値です。`\"\"` は、Pod や ConfigMap のグループです。"
+      }
+    },
+    {
+      "heading": "1時間だけ効く鍵を渡す",
+      "paragraphs": [
+        "`--as` でなりきれるのは、管理者だからです。外の機械には、本物の鍵が要ります。`kubectl create token` は、ServiceAccount のトークンをその場で発行するコマンドです。`--duration=1h` と書けば、1時間ほどで使えなくなります。",
+        "受け取った側は、トークンを `kubeconfig` に利用者として登録します。クラスタ・利用者・名前空間の組に名前を付けたものがコンテキストで、`--context` で選べます。`auth whoami` で「自分はだれに見えているか」を聞くと、`courier` になっていました。"
+      ],
+      "blocks": [
+        {
+          "code": "$ TOKEN=$(kubectl create token courier -n press --duration=1h)\n$ kubectl config set-credentials courier --token=$TOKEN\nUser \"courier\" set.\n$ kubectl config set-context night --cluster=practice \\\n> --user=courier --namespace=press\nContext \"night\" created.\n$ kubectl --context=night auth whoami | grep Username\nUsername    system:serviceaccount:press:courier",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3; kubectl create role swap --verb=get,patch --resource=deployments --resource-name=frontpage -n press >/dev/null; kubectl create rolebinding courier-swap --role=swap --serviceaccount=press:courier -n press >/dev/null"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-config/rbac:token",
+        "spec": "ServiceAccount のトークンを発行して kubeconfig に登録し、その身分で通ることと断られることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`kubectl create token courier -n press --duration=1h` を打つと、何が起きる？",
+        "choices": [
+          "`courier` に、紙面を変える許しが1時間だけ付く",
+          "`courier` だと示すトークンが、画面に出る",
+          "トークンの入った Secret が `press` にできる"
+        ],
+        "answer": "`courier` だと示すトークンが、画面に出る",
+        "why": "トークンが示すのは「だれか」だけです。何をしてよいかは、いつも Role と結びつけが決めます。クラスタの中に Secret は残りません。"
+      }
+    },
+    {
+      "heading": "1枚の紙を、2つの部屋で使う",
+      "paragraphs": [
+        "`courier` に、写真の名前空間 `photo` の ConfigMap も読ませたくなりました。身分は `press` にいるままでかまいません。結びつけのほうを `photo` に作り、受け取る相手を `press:courier` と書きます。",
+        "読む部屋が増えそうなら、紙は ClusterRole で1枚だけ作ります。あとは部屋ごとに RoleBinding を置くだけです。`press` には結んでいないので、同じ紙を使っていても、そちらの ConfigMap は見えません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create clusterrole cm-reader \\\n> --verb=get,list --resource=configmaps\nclusterrole.rbac.authorization.k8s.io/cm-reader created\n$ kubectl create rolebinding courier-cm -n photo \\\n> --clusterrole=cm-reader --serviceaccount=press:courier\nrolebinding.rbac.authorization.k8s.io/courier-cm created\n$ who=system:serviceaccount:press:courier\n$ for n in photo press; do\n> kubectl auth can-i list configmaps -n $n --as=$who; done\nyes\nno",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3; kubectl create ns photo >/dev/null"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`press` の ServiceAccount に、`photo` の中を見せたい。RoleBinding を作る名前空間は？",
+        "choices": [
+          "`press`",
+          "`photo`",
+          "`default`"
+        ],
+        "answer": "`photo`",
+        "why": "効くのは、結びつけを置いた部屋の中です。相手がどこに住んでいるかは、`subjects` の `namespace` に書きます。"
+      }
+    },
+    {
+      "heading": "だれが何を持っているか、数え直す",
+      "paragraphs": [
+        "細い鍵を作っても、別の所で太い鍵が渡っていれば意味がありません。`-o wide` を付けて結びつけを並べると、渡した相手まで1行で読めます。",
+        "`night-shift` という行が、`courier` に `edit` を渡していました。だれかが急いで動かしたときの残りでしょう。渡す紙を `view` に変えようとすると断られます。結びつけの `roleRef` は作ったあとで変えられないので、消して作り直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get rolebinding -n press -o wide --no-headers \\\n> | awk '{print $1, $2, $4}'\ncourier-swap Role/swap press/courier\nnight-shift ClusterRole/edit press/courier\n$ kubectl patch rolebinding night-shift -n press \\\n> -p '{\"roleRef\":{\"name\":\"view\"}}' 2>&1 | grep -o 'cannot change.*'\ncannot change roleRef",
+          "lang": "shell",
+          "caption": "`awk` で、名前・紙・相手の3つだけを取り出したところ",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl create sa courier -n press >/dev/null; for d in frontpage archive; do kubectl create deployment $d --image=registry.example.com/hello:1.0 -n press >/dev/null; done; sleep 3; kubectl create role swap --verb=get,patch --resource=deployments --resource-name=frontpage -n press >/dev/null; kubectl create rolebinding courier-swap --role=swap --serviceaccount=press:courier -n press >/dev/null; kubectl create rolebinding night-shift --clusterrole=edit --serviceaccount=press:courier -n press >/dev/null"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "RoleBinding が指している Role を、別の Role に変えたい。どうする？",
+        "choices": [
+          "`kubectl edit` で `roleRef` を書きかえる",
+          "消して、新しい `roleRef` で作り直す",
+          "もとの Role の名前を変える"
+        ],
+        "answer": "消して、新しい `roleRef` で作り直す",
+        "why": "変えられるのは、受け取る相手の `subjects` だけです。`roleRef` の書きかえは断られます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "`rules` の1行を正しく組む",
+      "fold": null,
+      "paragraphs": [
+        "さっきエラーから写した3つは、正確には `apiGroups`・`resources`・`verbs` です。1つの規則の中では、書いた組み合わせの全部が許されます。グループの違う種類は、規則を分けて書くのが安全です。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: swap\n  namespace: press\nrules:\n- apiGroups: [\"apps\"]\n  resources: [\"deployments\", \"deployments/scale\"]\n  resourceNames: [\"frontpage\"]\n  verbs: [\"get\", \"patch\"]\n- apiGroups: [\"\"]\n  resources: [\"pods\"]\n  verbs: [\"list\"]",
+          "lang": "yaml"
+        },
+        {
+          "table": [
+            [
+              "種類",
+              "`apiGroups`"
+            ],
+            [
+              "Pod・ConfigMap・Secret・ノード",
+              "`\"\"`"
+            ],
+            [
+              "Deployment・DaemonSet",
+              "`\"apps\"`"
+            ],
+            [
+              "Job・CronJob",
+              "`\"batch\"`"
+            ],
+            [
+              "NetworkPolicy・Ingress",
+              "`\"networking.k8s.io\"`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "どのグループか迷ったら、`kubectl api-resources` の `APIVERSION` の列で分かります。`apps/v1` なら、`/` の前の `apps` がグループの名前です。`v1` だけなら `\"\"` です。",
+        "取り違えやすい点：グループを間違えた Role も、エラーにならずに作れます。気づくのは、使う人が断られたときです。作ったら `can-i` で確かめます。"
+      ]
+    },
+    {
+      "heading": "名前でしぼれない動詞",
+      "fold": null,
+      "paragraphs": [
+        "「どれか」まで書く欄は、正確には `resourceNames` といいます。書かなければ、その種類の全部が相手です。動詞によっては、うまくしぼれません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "動詞",
+              "`resourceNames` を付けると"
+            ],
+            [
+              "`get`・`update`・`patch`・`delete`",
+              "その名前のものだけに効く"
+            ],
+            [
+              "`create`",
+              "しぼれない。作る前には名前が決まっていないため"
+            ],
+            [
+              "`list`・`watch`",
+              "`metadata.name` で1つに限った頼み方だけが通る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "だから、名前でしぼった相手に `kubectl get deployments` を打たせると断られます。`kubectl get deployment frontpage` なら通ります。"
+      ]
+    },
+    {
+      "heading": "トークンの寿命と、取り消し方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1時間だけの鍵」は、正確には TokenRequest という API が出す、期限つきのトークンです。`--duration` を省くと、ふつうは1時間です。10分より短くは頼めません。クラスタの設定によっては、頼んだ長さと違う期限になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "方法"
+            ],
+            [
+              "外の機械に短く貸す",
+              "`kubectl create token`"
+            ],
+            [
+              "Pod の中から使う",
+              "`serviceAccountName` を書く。トークンは自動で入り、自動で新しくなる"
+            ],
+            [
+              "いま出したトークンを無効にする",
+              "ServiceAccount を消す。または期限を待つ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "上のように出したトークンは、クラスタに控えが残らないので、1つだけ選んで取り消せません。漏れたときに止めやすいよう、期限は短く、許しは細くしておきます。",
+        "取り違えやすい点：証明書で入る設定の `kubectl` に `--token` を足しても、証明書もいっしょに送られ、そちらが先に調べられるので、管理者のままに見えます。試すときは、上のようにトークンだけの利用者を登録して `--context` で選びます。",
+        "発展：期限のないトークンが要るときは、`kubernetes.io/service-account-token` 型の Secret を自分で作る方法も残っています。漏れると使われつづけるので、公式の文書は期限つきのほうを勧めています。v1.24 より前のように、ServiceAccount を作っただけで Secret ができることは、もうありません。"
+      ]
+    },
+    {
+      "heading": "持っていない許しは、配れない",
+      "fold": null,
+      "paragraphs": [
+        "名前空間の `admin` を渡された人は、その中で Role や RoleBinding を作れます。では、自分に `cluster-admin` を渡せるかというと、渡せません。正確には、紙を作る人も結ぶ人も、中に書かれた許しを自分が全部持っている必要があります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create rolebinding up -n press --as=rin \\\n> --clusterrole=cluster-admin --user=rin 2>&1 \\\n> | grep -o 'attempting to grant.*'\nattempting to grant RBAC permissions not currently held:",
+          "lang": "shell",
+          "caption": "`rin` は、`press` の `admin` を持っている",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl create rolebinding rin-admin --clusterrole=admin --user=rin -n press >/dev/null"
+          }
+        }
+      ],
+      "after": [
+        "発展：例外は、`roles` への `escalate` か、渡す紙への `bind` という動詞を持つ人です。どちらも、自分の許しを好きなだけ広げられる動詞なので、配るときは相手を選びます。"
+      ]
+    },
+    {
+      "heading": "結びつけは、紙を変えられない",
+      "fold": null,
+      "paragraphs": [
+        "`cannot change roleRef` と断られた理由は2つあります。1つは、渡す相手の名簿だけを人に任せられるようにするため。もう1つは、紙が変われば、名簿の全員にそれを渡してよいかを考え直すべきだからです。"
+      ],
+      "after": [
+        "`kubectl auth reconcile -f ファイル` は、ファイルに書いた許しと相手を、いまの Role と結びつけに足すコマンドです。`roleRef` が違うときは、消して作り直すところまでしてくれます。`apply` では、そこで止まります。",
+        "取り違えやすい点：無い Role の名前を書いた結びつけも、作れてしまいます。使う人のエラーの終わりに `RBAC: … not found` と出ていたら、この打ちまちがいです。"
+      ]
+    },
+    {
+      "heading": "集めて作られる ClusterRole",
+      "fold": "advanced",
+      "paragraphs": [
+        "`view` や `edit` の中身は、正確には、決まったラベルの付いた ClusterRole を集めたものです。これを集約（aggregation）といいます。`rbac.authorization.k8s.io/aggregate-to-view: \"true\"` のラベルを付けた ClusterRole を作ると、その規則が `view` に加わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create clusterrole see-nodes \\\n> --verb=get,list --resource=nodes\nclusterrole.rbac.authorization.k8s.io/see-nodes created\n$ kubectl label clusterrole see-nodes \\\n> rbac.authorization.k8s.io/aggregate-to-view=true\nclusterrole.rbac.authorization.k8s.io/see-nodes labeled\n$ sleep 2; kubectl describe clusterrole view \\\n> | awk '$1 == \"nodes\" {print $1, $4, $5}'\nnodes [get list]",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "`view` の `rules` を直接書きかえてはいけません。集め直されたときに消えてしまいます。あとから増やした種類（カスタムリソース）を `view` の人にも見せたいときに、このラベルを使います。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "監視係に、ノードと Pod を見せる",
+      "prompt": "ServiceAccount `press:watcher` に、全部の名前空間の Pod と、ノードの一覧を見せたい。`press` に RoleBinding を作ったが、ノードが断られる。どう直すか。",
+      "steps": [
+        "ノードは、どの名前空間にも入っていません。RoleBinding の効く範囲は部屋の中なので、ノードには届きません。",
+        "紙は ClusterRole のままで合っています。結ぶほうを ClusterRoleBinding に変えます。",
+        "Pod も「全部の名前空間」なので、同じ1つの結びつけで足ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ who=system:serviceaccount:press:watcher\n$ kubectl get nodes --as=$who 2>&1 | grep -o 'at the.*'\nat the cluster scope\n$ kubectl create clusterrolebinding watcher \\\n> --clusterrole=watch-all --serviceaccount=press:watcher\nclusterrolebinding.rbac.authorization.k8s.io/watcher created\n$ kubectl get nodes --as=$who -o name\nnode/cp01\nnode/node01\nnode/node02",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl create sa watcher -n press >/dev/null; kubectl create clusterrole watch-all --verb=get,list --resource=nodes,pods >/dev/null; kubectl create rolebinding watcher --clusterrole=watch-all --serviceaccount=press:watcher -n press >/dev/null"
+          }
+        }
+      ],
+      "answer": "ClusterRoleBinding で `press:watcher` に渡す"
+    },
+    {
+      "title": "見るだけの人を、編集できる人に",
+      "prompt": "`sora` は `press` の `view` を、結びつけ `sora` で持っている。来月から編集もする。どう変えるか。",
+      "steps": [
+        "`kubectl edit rolebinding sora` で `view` を `edit` に直しても、`roleRef` は変えられないと断られます。",
+        "いまの結びつけを消し、同じ名前で `edit` の結びつけを作ります。あいだの数秒、`sora` は何も見えません。",
+        "それが困るなら、先に別の名前で `edit` を結び、`can-i` で確かめてから、古いほうを消します。許しは足し算なので、重なっていてもかまいません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create rolebinding sora-edit -n press \\\n> --clusterrole=edit --user=sora\nrolebinding.rbac.authorization.k8s.io/sora-edit created\n$ kubectl delete rolebinding sora -n press\nrolebinding.rbac.authorization.k8s.io \"sora\" deleted from press namespace\n$ kubectl auth can-i patch deployments -n press --as=sora\nyes",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns press >/dev/null; kubectl create rolebinding sora --clusterrole=view --user=sora -n press >/dev/null"
+          }
+        }
+      ],
+      "answer": "新しい結びつけを作り、古いほうを消す"
+    }
+  ],
+  "summary": [
+    "断られた文の `resource`・`API group`・動詞が、`rules` に足す行になる。相手は `resourceNames` で1つにしぼれる。",
+    "`kubectl create token` は期限つきの身分証を出すだけ。できることは Role と結びつけが決め、`auth whoami` と `auth can-i` で確かめる。",
+    "効く範囲は結びつけの置き場所で決まる。渡す紙を変えたいときは、結びつけを消して作り直す。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

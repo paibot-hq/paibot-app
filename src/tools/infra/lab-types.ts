@@ -23,9 +23,12 @@ export interface LabTask {
 export interface Lab {
   title: string;
   intro?: string;
-  // pc01: Ubuntu 24.04. server01: AlmaLinux 9.
-  machine?: 'pc01' | 'server01';
+  // pc01: Ubuntu 24.04. server01: AlmaLinux 9. The others: a node, where `cluster` brings their computers.
+  machine?: 'pc01' | 'server01' | 'cp01' | 'node01' | 'node02';
   user?: string; cwd?: string; login?: boolean;
+  // kubectl and a cluster behind the computer (./kube). 'nodes': with the computers cp01, node01 and node02 too, reached by ssh. 'bare': these three with no
+  // cluster on them yet, nothing prepared, for kubeadm. 'old': as 'nodes', at the version before (v1.36), for an upgrade.
+  cluster?: true | 'nodes' | 'bare' | 'old';
   // Run by root before the learner starts: a script, or one for each computer.
   setup?: string | Record<string, string>;
   tasks: LabTask[];

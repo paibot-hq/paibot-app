@@ -1,0 +1,162 @@
+{
+  "demos": {
+    "config": {
+      "title": "休館日を1行だけ変える",
+      "cluster": true,
+      "cwd": "/home/student/cinema",
+      "intro": "映画館のサイトは、`overlays/prod` で名前空間 `prod` に反映してあります。base の設定では `CLOSED=tue` です。",
+      "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\nY\nchown -R student: /home/student/cinema\nkubectl apply -k overlays/prod >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "`overlays/prod/kustomization.yaml` に、`seats-config` の生成器を足しましょう。`behavior: merge` で、`CLOSED=wed` だけを重ねます。",
+          "hint": "`vi overlays/prod/kustomization.yaml` で開き、`configMapGenerator:` のあとに `- name: seats-config`、`  behavior: merge`、`  literals:`、`  - CLOSED=wed` の順に書きます。",
+          "answer": "cat >> overlays/prod/kustomization.yaml <<'E'\nconfigMapGenerator:\n- name: seats-config\n  behavior: merge\n  literals:\n  - CLOSED=wed\nE",
+          "check": {
+            "state": "kubectl kustomize /home/student/cinema/overlays/prod > /tmp/k && grep -q 'CLOSED: wed' /tmp/k && grep -q 'SCREENS: \"3\"' /tmp/k && grep -q CLOSED=tue /home/student/cinema/base/kustomization.yaml"
+          },
+          "done": "組み立てると、`SCREENS` は base のまま、`CLOSED` だけが変わります。"
+        },
+        {
+          "ask": "反映しましょう。",
+          "hint": "`kubectl apply -k` に、overlay のフォルダを渡します。",
+          "answer": "kubectl apply -k overlays/prod",
+          "check": {
+            "state": "d=$(kubectl get deployment seats -n prod -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}'); [ \"$(kubectl get configmap $d -n prod -o jsonpath='{.data.CLOSED}')\" = wed ]"
+          },
+          "done": "`configmap` の行は `created`、`deployment.apps` の行は `configured` でした。Pod の入れ替えが始まっています。"
+        },
+        {
+          "ask": "`prod` の ConfigMap の一覧を見て、前の設定がどうなったかを確かめましょう。",
+          "hint": "`kubectl get configmaps -n prod` です。",
+          "answer": "kubectl get configmaps -n prod",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+(?=.*\\b(cm|configmaps?)\\b)(?=.*(-n\\s*=?|--namespace[= ]|-A)\\s*(prod)?)"
+          },
+          "done": "終わりの文字だけが違うものが、2つ並んでいます。使われているのは新しいほうです。"
+        }
+      ]
+    },
+    "patch": {
+      "title": "重ならないパッチ",
+      "cluster": true,
+      "cwd": "/home/student/cinema",
+      "intro": "本番のメモリの上限を決めるパッチ `overlays/prod/memory.yaml` を書きました。ところが、反映できません。",
+      "setup": "kubectl create ns prod >/dev/null; mkdir -p /home/student/cinema/base /home/student/cinema/overlays/prod; cd /home/student/cinema\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: seats\n  template:\n    metadata:\n      labels:\n        app: seats\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: seats-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: seats\nspec:\n  selector:\n    app: seats\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\n- service.yaml\nconfigMapGenerator:\n- name: seats-config\n  literals:\n  - SCREENS=3\n  - CLOSED=tue\nY\ncat > overlays/prod/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: prod\npatches:\n- path: memory.yaml\nY\ncat > overlays/prod/memory.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: seats\nspec:\n  template:\n    spec:\n      containers:\n      - name: seats\n        resources:\n          limits:\n            memory: 256Mi\nY\nchown -R student: /home/student/cinema",
+      "tasks": [
+        {
+          "ask": "まず `overlays/prod` を反映してみて、エラーを読みましょう。",
+          "hint": "`kubectl apply -k overlays/prod` です。",
+          "answer": "kubectl apply -k overlays/prod",
+          "check": {
+            "ran": "^kubectl\\s+apply\\s+.*(-k|--kustomize)",
+            "fails": true
+          },
+          "done": "`containers[0].image: Required value`。イメージの無いコンテナがある、と言っています。`kubectl kustomize` で組み立てた結果を見ると、コンテナが2つあります。"
+        },
+        {
+          "ask": "パッチを直して、もとからあるコンテナにメモリの上限が付くようにし、反映しましょう。",
+          "hint": "`base/deployment.yaml` のコンテナの `name` は `hello` です。`memory.yaml` のほうをそろえます。",
+          "answer": [
+            "sed -i 's/- name: seats/- name: hello/' overlays/prod/memory.yaml",
+            "kubectl apply -k overlays/prod"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get deployment seats -n prod -o jsonpath='{.spec.template.spec.containers[*].name} {.spec.template.spec.containers[0].image} {.spec.template.spec.containers[0].resources.limits.memory}')\" = 'hello registry.example.com/hello:1.0 256Mi' ]"
+          },
+          "done": "コンテナは1つのまま、上限だけが足されました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "遊園地の待ち時間ボード",
+    "cluster": true,
+    "cwd": "/home/student/park",
+    "intro": "遊園地の待ち時間を出すアプリ `board` を引き継ぎました。`base` と本番用の `overlays/live` があり、名前空間 `park` で動いています。前の担当は、手を入れている途中でした。",
+    "setup": "kubectl create ns park >/dev/null; kubectl create ns park-test >/dev/null; mkdir -p /home/student/park/base /home/student/park/overlays/live; cd /home/student/park\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: board\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: board\n  template:\n    metadata:\n      labels:\n        app: board\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: board-config\n        ports:\n        - containerPort: 8080\nY\ncat > base/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: board\nspec:\n  selector:\n    app: board\n  ports:\n  - port: 80\n    targetPort: 8080\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\nconfigMapGenerator:\n- name: board-config\n  literals:\n  - TITLE=waiting\n  - NOTICE=none\nY\ncat > overlays/live/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: park\nY\nkubectl apply -k overlays/live >/dev/null\ncat > overlays/live/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamespace: park\npatches:\n- path: size.yaml\nY\ncat > overlays/live/size.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: bord\nspec:\n  replicas: 2\n  template:\n    spec:\n      containers:\n      - name: hello\n        resources:\n          limits:\n            memory: 128Mi\nY\nchown -R student: /home/student/park; sleep 3",
+    "tasks": [
+      {
+        "ask": "`overlays/live` が組み立てられなくなっています。Pod を2つにして、メモリの上限 `128Mi` を付けるつもりだったようです。直して反映してください。",
+        "hint": "`kubectl kustomize overlays/live` のエラーに、探しても見つからなかった名前が出ています。",
+        "answer": [
+          "sed -i 's/name: bord/name: board/' overlays/live/size.yaml",
+          "kubectl apply -k overlays/live"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment board -n park -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[*].name} {.spec.template.spec.containers[0].resources.limits.memory}')\" = '2 hello 128Mi' ]"
+        },
+        "done": "パッチの相手は、`metadata.name` で決まります。`bord` という Deployment は、どこにもありませんでした。"
+      },
+      {
+        "ask": "Service `board` が、クラスタにありません。`base/service.yaml` は書いてあります。一式に入るようにして、反映してください。",
+        "hint": "フォルダに置くだけでは読まれません。`base/kustomization.yaml` の `resources` を見てください。",
+        "answer": [
+          "sed -i 's/^- deployment.yaml/- deployment.yaml\\n- service.yaml/' base/kustomization.yaml",
+          "kubectl apply -k overlays/live"
+        ],
+        "check": {
+          "state": "kubectl get service board -n park && kubectl kustomize /home/student/park/base | grep -q 'kind: Service'"
+        },
+        "done": "base に足したので、これから作る overlay にも入ります。"
+      },
+      {
+        "ask": "本番だけ、お知らせの `NOTICE` を `parade` に変えます。`base` は触らず、`TITLE` は base の値のままにして、反映してください。",
+        "hint": "`overlays/live` に同じ名前の生成器を書きます。重ねるための `behavior` が要ります。",
+        "answer": [
+          "cat >> overlays/live/kustomization.yaml <<'E'\nconfigMapGenerator:\n- name: board-config\n  behavior: merge\n  literals:\n  - NOTICE=parade\nE",
+          "kubectl apply -k overlays/live"
+        ],
+        "check": {
+          "state": "d=$(kubectl get deployment board -n park -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}'); [ \"$(kubectl get configmap $d -n park -o jsonpath='{.data.TITLE} {.data.NOTICE}')\" = 'waiting parade' ] && grep -q NOTICE=none /home/student/park/base/kustomization.yaml"
+        },
+        "done": "新しい ConfigMap ができ、Pod も入れ替わりました。"
+      },
+      {
+        "ask": "前の設定の ConfigMap が、`park` に残っています。いまの Deployment が使っていないほうだけを消してください。",
+        "hint": "`kubectl get deployment board -n park -o yaml` で、`configMapRef` の名前を見ます。それではないほうの `board-config-…` を消します。",
+        "answer": "kubectl get configmaps -n park -o name | grep board-config | grep -v $(kubectl get deployment board -n park -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}') | xargs kubectl delete -n park",
+        "check": {
+          "state": "d=$(kubectl get deployment board -n park -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}'); [ \"$(kubectl get configmaps -n park -o name | grep board-config)\" = configmap/$d ]"
+        },
+        "done": "Pod の入れ替えが済んだあとなら、消してもこまりません。前の設定に戻す見込みがあるうちは、残しておきます。"
+      },
+      {
+        "ask": "本番の物の全部に、ラベル `season: autumn` を付けてください。Pod にも付けます。動いている Deployment なので、`selector` は変えられません。",
+        "hint": "`labels` に `pairs` を書き、ひな形にも付ける指定を足します。",
+        "answer": [
+          "cat >> overlays/live/kustomization.yaml <<'E'\nlabels:\n- pairs:\n    season: autumn\n  includeTemplates: true\nE",
+          "kubectl apply -k overlays/live"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment board -n park -o jsonpath='{.metadata.labels.season} {.spec.template.metadata.labels.season} {.spec.selector.matchLabels.season}')\" = 'autumn autumn ' ] && [ \"$(kubectl get service board -n park -o jsonpath='{.metadata.labels.season}{.spec.selector.season}')\" = autumn ]"
+        },
+        "done": "Service の `selector` も前のままなので、通信は途切れません。"
+      },
+      {
+        "ask": "本番の Service `board` のポートだけを、80から8000に変えてください。`base` は触りません。",
+        "hint": "`target` に Service を書き、`/spec/ports/0/port` を `replace` します。`patches:` の欄はもうあるので、その下に1つ足します。",
+        "answer": [
+          "sed -i 's/^- path: size.yaml/- path: size.yaml\\n- target:\\n    kind: Service\\n    name: board\\n  patch: |-\\n    - op: replace\\n      path: \\/spec\\/ports\\/0\\/port\\n      value: 8000/' overlays/live/kustomization.yaml",
+          "kubectl apply -k overlays/live"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get service board -n park -o jsonpath='{.spec.ports[*].port} {.spec.ports[0].targetPort}')\" = '8000 8080' ] && kubectl kustomize /home/student/park/overlays/live | grep -q 'port: 8000' && grep -q 'port: 80$' /home/student/park/base/service.yaml"
+        },
+        "done": "小さな YAML に `port: 8000` と書くと、置きかわらずに2つめのポートとして足されます。ポートの一覧は、番号で見分けられるからです。"
+      },
+      {
+        "ask": "検証用の overlay を `overlays/test` に作り、反映してください。名前空間は `park-test`、名前の頭に `test-` を付け、イメージの版は `2.0` にします。ほかは base のままです。",
+        "hint": "`kustomization.yaml` に、`resources`・`namespace`・`namePrefix`・`images` の4つを書きます。`images` には、イメージの名前と `newTag` が要ります。",
+        "answer": [
+          "mkdir overlays/test",
+          "cat > overlays/test/kustomization.yaml <<'E'\nresources:\n- ../../base\nnamespace: park-test\nnamePrefix: test-\nimages:\n- name: registry.example.com/hello\n  newTag: \"2.0\"\nE",
+          "kubectl apply -k overlays/test"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment test-board -n park-test -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '1 registry.example.com/hello:2.0' ] && kubectl get service test-board -n park-test && [ \"$(kubectl get deployment board -n park -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:1.0 ]"
+        },
+        "done": "ポートの変更もラベルも、本番の overlay に書いたので、検証用には付いていません。"
+      }
+    ]
+  }
+}

@@ -1,21 +1,21 @@
 // Types command lines on a fresh practice computer and prints what comes out, for whoever writes or checks the Linux book.
-//   node scripts/infra/try.mjs [--real] [--root] [--on server01] [--cwd dir] [--setup 'script run by root'] 'line' ['line' ...]
+//   node scripts/infra/try.mjs [--real] [--cluster | --cluster=nodes | --cluster=bare | --cluster=old] [--root] [--on server01] [--cwd dir] [--setup 'script run by root'] 'line' ['line' ...]
 // A line may end in ' <<< typed' + 'typed' for its prompts or its screen: 'vi memo <<< ihello<Esc>:wq<Enter>'.
 // --real: on a real Ubuntu 24.04 too (a new container; scripts/infra/real/Dockerfile), below the practice one where they differ.
 import { spawnSync } from 'node:child_process';
-import { asRoot, newWorld } from '../../src/tools/infra/lab.ts';
+import { asRoot, clusterWorld, newWorld } from '../../src/tools/infra/lab.ts';
 import { openScript, runLines } from '../../src/tools/infra/shell/driver.ts';
 import { normal } from './normal.mjs';
 
 const argv = process.argv.slice(2);
 const options = { user: 'student', machine: 'pc01', cwd: '', setup: '' };
-let real = false;
+let real = false, cluster = false;
 while (argv[0]?.startsWith('--')) {
   const flag = argv.shift();
-  if (flag === '--real') real = true; else if (flag === '--root') options.user = 'root'; else if (flag === '--on') options.machine = argv.shift(); else if (flag === '--cwd') options.cwd = argv.shift(); else if (flag === '--setup') options.setup = argv.shift(); else throw new Error(`unknown ${flag}`);
+  if (flag === '--real') real = true; else if (flag === '--cluster') cluster = true; else if (/^--cluster=(nodes|bare|old)$/.test(flag)) cluster = flag.slice(10); else if (flag === '--root') options.user = 'root'; else if (flag === '--on') options.machine = argv.shift(); else if (flag === '--cwd') options.cwd = argv.shift(); else if (flag === '--setup') options.setup = argv.shift(); else throw new Error(`unknown ${flag}`);
 }
 const lines = argv.map(line => { const [run, ...type] = line.split(' <<< '); return { run, ...(type.length && { type }) }; });
-const world = newWorld();
+const world = cluster ? await clusterWorld(cluster === true ? options.machine : 'pc01', cluster) : newWorld();
 if (options.setup) { const { out } = await asRoot(world, options.setup, options.machine); if (out) console.log(`[setup prints] ${out}`); }
 const { sh, host } = await openScript(world, options);
 const mine = await runLines(sh, host, lines);

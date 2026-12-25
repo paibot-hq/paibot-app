@@ -1,0 +1,600 @@
+{
+  "problems": [
+    {
+      "id": "workloads-001",
+      "item": "deployments",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Deployment `web` は Pod を3つ保っている。そのうち1つを `kubectl delete pod` で消した。しばらくすると、どうなるか。",
+      "choices": [
+        "2つのまま動きつづける",
+        "消したのと同じ名前の Pod が、同じノードに戻る",
+        "新しい名前の Pod が作られ、また3つになる",
+        "残りの2つも消えて、3つとも作り直される"
+      ],
+      "answerIndex": 2,
+      "explanation": "目標の3つより少なくなったので、足りない1つが新しく作られます。元の Pod を直すのではなく別の Pod を作るので、名前もアドレスも変わり、置かれるノードも同じとはかぎりません。残りの2つには何も起きません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment web --image=nginx:1.29 --replicas=3 >/dev/null; sleep 3; kubectl get pods -o name | sort > /tmp/before",
+        "lines": [
+          "kubectl delete $(kubectl get pods -o name | head -1) > /dev/null",
+          "sleep 4"
+        ],
+        "run": "echo $(kubectl get pods -o name | wc -l) $(kubectl get pods -o name | sort | comm -12 - /tmp/before | wc -l)",
+        "values": [
+          "2 2",
+          "3 3",
+          "3 2",
+          "3 0"
+        ]
+      }
+    },
+    {
+      "id": "workloads-002",
+      "item": "deployments",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Deployment `api` の Pod は、いま4つある。`kubectl scale deployment api --replicas=6` を実行すると、Pod はいくつになるか。",
+      "choices": [
+        "6つ",
+        "10個",
+        "2つ",
+        "4つ（次に作り直すときから6つ）"
+      ],
+      "answerIndex": 0,
+      "explanation": "`--replicas` に書くのは増やす数ではなく、目標の数です。いまの4つに2つが足されて、6つになります。反映はすぐに始まり、ほかの操作を待つ必要はありません。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "kubectl create deployment api --image=nginx:1.29 --replicas=4",
+          "sleep 3",
+          "kubectl scale deployment api --replicas=6",
+          "sleep 3"
+        ],
+        "run": "kubectl get pods --no-headers | wc -l",
+        "values": [
+          "6",
+          "10",
+          "2",
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "workloads-003",
+      "item": "deployments",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`kubectl get all` で、`pod/cart-6f9c7d5b48-tq7wz` という行が見えた。この Pod を直接作り、数を保っているものはどれか。",
+      "choices": [
+        "Deployment `cart`",
+        "ReplicaSet `cart-6f9c7d5b48`",
+        "Service `cart`",
+        "ノードの上の kubelet"
+      ],
+      "answerIndex": 1,
+      "explanation": "Deployment は ReplicaSet を作り、その ReplicaSet が Pod を作って数を保ちます。Pod の名前は、ReplicaSet の名前に5文字を足したものです。Service は通信を届ける役、kubelet は割り当てられた Pod のコンテナを動かす役で、どちらも Pod の数は決めません。"
+    },
+    {
+      "id": "workloads-004",
+      "item": "deployments",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次の `spec` を持つ Deployment `api` を `apply` した。結果として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "spec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n        team: blue\n    spec:\n      containers:\n      - name: api\n        image: nginx:1.29",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`selector` に `team: blue` がないので、エラーになる",
+        "2つの Pod が作られ、どちらにも `app: api` と `team: blue` のラベルが付く",
+        "`team: blue` のラベルは無視され、`app: api` だけが付いた Pod が2つ作られる",
+        "`app: api` の Pod と `team: blue` の Pod が、1つずつ作られる"
+      ],
+      "answerIndex": 1,
+      "explanation": "`selector` の目印が、ひな形の `labels` に全部含まれていれば受け付けられます。ひな形のほうに余分なラベルがあるのはかまいません。Pod は同じひな形から作られるので、2つとも両方のラベルを持ちます。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /home/student/api.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n        team: blue\n    spec:\n      containers:\n      - name: api\n        image: nginx:1.29\nY\nchown student: /home/student/api.yaml",
+        "lines": [
+          "kubectl apply -f api.yaml > /dev/null 2>&1",
+          "sleep 3"
+        ],
+        "run": "echo $(kubectl get pods --no-headers -l app=api | wc -l) $(kubectl get pods --no-headers -l app=api,team=blue | wc -l)",
+        "values": [
+          "0 0",
+          "2 2",
+          "2 0",
+          "1 0"
+        ]
+      }
+    },
+    {
+      "id": "workloads-005",
+      "item": "deployments",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Deployment `front`（`replicas: 3`、セレクターは `app=front`）の Pod のうち1つのラベルを、`kubectl label pod … app=debug --overwrite` で書きかえた。1分後の Pod のようすとして正しいものはどれか。",
+      "choices": [
+        "ラベルを変えた Pod は消され、`app=front` の Pod が3つある",
+        "`app=front` の Pod が2つ、`app=debug` の Pod が1つある",
+        "ラベルが自動で `app=front` に戻され、Pod は3つのままである",
+        "`app=front` の Pod が3つ、`app=debug` の Pod が1つ、合わせて4つある"
+      ],
+      "answerIndex": 3,
+      "explanation": "ReplicaSet は、セレクターに合うラベルの Pod を数えます。1つが外れて2つに見えるので、新しく1つを作って3つに戻します。外れた Pod は、だれの持ち物でもなくなりますが、消されずに動きつづけます。ラベルを元に戻すしくみはありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment front --image=nginx:1.29 --replicas=3 >/dev/null; sleep 3",
+        "lines": [
+          "kubectl label $(kubectl get pods -o name | head -1) app=debug --overwrite > /dev/null",
+          "sleep 60"
+        ],
+        "run": "echo $(kubectl get pods --no-headers -l app=front | wc -l) $(kubectl get pods --no-headers -l app=debug | wc -l)",
+        "values": [
+          "3 0",
+          "2 1",
+          "3 0 ",
+          "3 1"
+        ]
+      }
+    },
+    {
+      "id": "workloads-006",
+      "item": "updates",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `gallery` を新しい版に更新したら、画面の表示が崩れていた。1つ前の版に戻すコマンドはどれか。版はこれまでに2つ出している。",
+      "choices": [
+        "`kubectl rollout restart deployment/gallery`",
+        "`kubectl rollout undo deployment/gallery`",
+        "`kubectl rollout history deployment/gallery`",
+        "`kubectl delete pods -l app=gallery`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`rollout undo` は、とってある1つ前のひな形を使って、入れ替えをもう一度行います。`rollout restart` は、いまの版のまま Pod を新しくするだけです。`rollout history` は番号の一覧を見せるだけ、Pod を消しても、いまのひな形から同じ版が作り直されます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create deployment gallery --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4; kubectl set image deployment/gallery hello=registry.example.com/hello:2.0 >/dev/null; sleep 10",
+        "test": "[ \"$(kubectl get deployment gallery -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:1.0 ]"
+      }
+    },
+    {
+      "id": "workloads-007",
+      "item": "updates",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`replicas: 5` の Deployment `radio` を、`kubectl set image` で新しい版に更新し、`kubectl rollout status` が成功で終わった。このとき `kubectl get replicasets` で見えるものはどれか。それまでに更新したことはなかった。",
+      "choices": [
+        "数が5の ReplicaSet が1つだけ",
+        "数が5の ReplicaSet と、数が0の ReplicaSet",
+        "数が5の ReplicaSet が2つ",
+        "数が3の ReplicaSet と、数が2の ReplicaSet"
+      ],
+      "answerIndex": 1,
+      "explanation": "版ごとに ReplicaSet が作られ、更新が済むと新しいほうが5、古いほうが0になります。古いほうは、戻すときのために残されます。両方が Pod を持っているのは、入れ替えの途中だけです。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment radio --image=registry.example.com/hello:1.0 --replicas=5 >/dev/null; sleep 4",
+        "lines": [
+          "kubectl set image deployment/radio hello=registry.example.com/hello:2.0",
+          "sleep 30"
+        ],
+        "run": "echo $(kubectl get replicasets -o jsonpath='{range .items[*]}{.spec.replicas}{\"\\n\"}{end}' | sort -rn)",
+        "values": [
+          "5",
+          "5 0",
+          "5 5",
+          "3 2"
+        ]
+      }
+    },
+    {
+      "id": "workloads-008",
+      "item": "updates",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `wiki` に、次のどれか1つを行う。Pod の入れ替え（ロールアウト）が始まるのはどれか。",
+      "choices": [
+        "`kubectl scale deployment wiki --replicas=6`",
+        "`kubectl label deployment wiki season=winter`",
+        "`kubectl set env deployment/wiki LANG=ja`",
+        "`kubectl rollout pause deployment/wiki`"
+      ],
+      "answerIndex": 2,
+      "explanation": "入れ替えは、`spec.template` が変わったときにだけ始まります。環境変数はひな形の中のコンテナに書かれるので、足せば新しい Pod に替わります。`scale` が変えるのは数、`label deployment` が付けるのは Deployment 自身の目印で、どちらもひな形の外です。`pause` は、始まるのを止めておく操作です。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create deployment wiki --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 4",
+        "test": "sleep 15; [ \"$(kubectl get replicasets --no-headers | wc -l)\" = 2 ]"
+      }
+    },
+    {
+      "id": "workloads-009",
+      "item": "updates",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `stamp` の `kubectl rollout history` には、リビジョン 1・2・3 が並んでいる。中身はどれも違う。`kubectl rollout undo deployment/stamp --to-revision=2` のあと、並ぶ番号はどうなるか。",
+      "choices": [
+        "1・2",
+        "1・2・3",
+        "1・2・3・4",
+        "1・3・4"
+      ],
+      "answerIndex": 3,
+      "explanation": "2番の中身が使われて、いちばん新しい4番になります。同じ中身を2つの番号で持つことはないので、2番は一覧から消えます。1番と3番はそのまま残るので、あとからどちらへも戻せます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment stamp --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 4; kubectl set image deployment/stamp hello=registry.example.com/hello:2.0 >/dev/null; sleep 10; kubectl set image deployment/stamp hello=registry.example.com/hello:3.0 >/dev/null; sleep 10",
+        "lines": [
+          "kubectl rollout undo deployment/stamp --to-revision=2",
+          "sleep 3"
+        ],
+        "run": "echo $(kubectl rollout history deployment/stamp | grep -o '^[0-9]*')",
+        "values": [
+          "1 2",
+          "1 2 3",
+          "1 2 3 4",
+          "1 3 4"
+        ]
+      }
+    },
+    {
+      "id": "workloads-010",
+      "item": "updates",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`replicas: 4`、`strategy` は既定のままの Deployment `chat` を、存在しない版のイメージに更新した。2分後のようすとして正しいものはどれか。更新の前は4つとも使えていた。",
+      "choices": [
+        "古い Pod が3つ動き、新しい Pod が2つ、イメージを取れずにいる",
+        "古い Pod が4つ動き、新しい Pod は1つも作られていない",
+        "古い Pod はなくなり、新しい Pod が4つ、イメージを取れずにいる",
+        "自動で前の版に戻り、古い Pod が4つ動いている"
+      ],
+      "answerIndex": 0,
+      "explanation": "4の25%は1なので、使える数は1つまで減らせ、全体は5つまで増やせます。古い Pod を1つ減らして3つにし、新しい Pod を2つ作ったところで、合わせて5つになります。新しいほうが使えるようにならないので、それ以上は減らせも増やせもせず、そこで止まります。自動で戻ることもありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment chat --image=registry.example.com/hello:1.0 --replicas=4 >/dev/null; sleep 4",
+        "lines": [
+          "kubectl set image deployment/chat hello=registry.example.com/hello:8.8",
+          "sleep 120"
+        ],
+        "run": "echo $(kubectl get pods --no-headers | grep -c ' Running ') $(kubectl get pods --no-headers | grep -vc ' Running ')",
+        "values": [
+          "3 2",
+          "4 0",
+          "0 4",
+          "4 0 "
+        ]
+      }
+    },
+    {
+      "id": "workloads-011",
+      "item": "other-workloads",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "8台のノードそれぞれについて、温度を測って送る小さなプログラムを動かしつづけたい。ノードは来月にも増える予定で、増えた分にも自動で入ってほしい。何で動かすのが合っているか。",
+      "choices": [
+        "数を8にした Deployment",
+        "毎分動く CronJob",
+        "数を8にした StatefulSet",
+        "DaemonSet"
+      ],
+      "answerIndex": 3,
+      "explanation": "ノードごとに1つ、増えればその分も、という願いに合うのは DaemonSet です。Deployment や StatefulSet で数を8にしても、1台に2つ乗ることがあり、ノードが増えても数は8のままです。CronJob は時刻で動かすもので、置くノードは選べず、動きつづけてもくれません。"
+    },
+    {
+      "id": "workloads-012",
+      "item": "other-workloads",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`replicas: 3` の StatefulSet `queue` が動いていて、すべて使える状態にある。`kubectl scale statefulset queue --replicas=2` と打って、落ち着いたあとに残っている Pod はどれか。",
+      "choices": [
+        "`queue-1` と `queue-2`",
+        "`queue-0` と `queue-1`",
+        "`queue-0` と `queue-2`",
+        "3つのうちの2つで、どれが残るかは決まっていない"
+      ],
+      "answerIndex": 1,
+      "explanation": "減らすときは、番号の大きいほうから消えます。3つは0・1・2番なので、消えるのは2番です。番号は1からではなく0から始まることにも気をつけます。どれが消えるか決まっているのが、Deployment との違いです。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /home/student/db.yaml <<'Y'\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: queue\nspec:\n  serviceName: db\n  replicas: 3\n  selector:\n    matchLabels:\n      app: queue\n  template:\n    metadata:\n      labels:\n        app: queue\n    spec:\n      containers:\n      - name: queue\n        image: redis:8\nY\nchown student: /home/student/db.yaml; kubectl apply -f /home/student/db.yaml >/dev/null; sleep 8",
+        "lines": [
+          "kubectl scale statefulset queue --replicas=2",
+          "sleep 35"
+        ],
+        "run": "echo $(kubectl get pods --no-headers -o name)",
+        "values": [
+          "pod/queue-1 pod/queue-2",
+          "pod/queue-0 pod/queue-1",
+          "pod/queue-0 pod/queue-2",
+          "pod/queue-2"
+        ]
+      }
+    },
+    {
+      "id": "workloads-013",
+      "item": "other-workloads",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の Job は、何度動かしても必ず失敗する。しばらく待って、Job の状態が `Failed` になったとき、この Job の Pod はいくつあるか。",
+      "blocks": [
+        {
+          "code": "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: scan\nspec:\n  backoffLimit: 2\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n      - name: scan\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"echo 読めません; exit 1\"]",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "1つ",
+        "2つ",
+        "3つ",
+        "7つ"
+      ],
+      "answerIndex": 2,
+      "explanation": "`backoffLimit: 2` は、やり直しを2回まで、という意味です。最初の1回と合わせて3回動きます。`restartPolicy: Never` では、やり直すたびに新しい Pod を作るので、失敗した Pod が3つ残ります。何も書かなければやり直しは6回で、7つになるところです。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /home/student/scan.yaml <<'Y'\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: scan\nspec:\n  backoffLimit: 2\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n      - name: scan\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"echo 読めません; exit 1\"]\nY\nchown student: /home/student/scan.yaml",
+        "lines": [
+          "kubectl apply -f scan.yaml",
+          "sleep 300"
+        ],
+        "run": "kubectl get pods --no-headers | wc -l",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "7"
+        ]
+      }
+    },
+    {
+      "id": "workloads-014",
+      "item": "other-workloads",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "動作を試すために、すでにある CronJob `digest` と同じ中身を、いま1回だけ動かしたい。`digest` の時刻表は変えたくない。どのコマンドを使うか。",
+      "choices": [
+        "`kubectl create job digest-now --from=cronjob/digest`",
+        "`kubectl create cronjob digest-now --image=busybox:1.37 --schedule='* * * * *' -- date`",
+        "`kubectl rollout restart cronjob/digest`",
+        "`kubectl patch cronjob digest -p '{\"spec\":{\"schedule\":\"* * * * *\"}}'`"
+      ],
+      "answerIndex": 0,
+      "explanation": "CronJob のひな形から、ふつうの Job を1つ作るのが `--from` です。1回で終わり、時刻表には触れません。`create cronjob` で新しく作ると、毎分動きつづけます。`rollout restart` は CronJob には使えません。`patch` は時刻表そのものを毎分に変えてしまいます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create cronjob digest --image=busybox:1.37 --schedule='0 5 * * *' -- date >/dev/null",
+        "test": "sleep 150; [ \"$(kubectl get jobs --no-headers | wc -l)\" = 1 ] && [ \"$(kubectl get cronjob digest -o jsonpath='{.spec.schedule}')\" = '0 5 * * *' ]"
+      }
+    },
+    {
+      "id": "workloads-015",
+      "item": "other-workloads",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "5分ごとに動く CronJob `sync` がある。以前は1分で終わっていたが、データが増えて、いまは1回に12分かかる。`concurrencyPolicy` は書いていない。1時間後のようすとして正しいものはどれか。",
+      "choices": [
+        "前の回が終わるまで次は始まらず、いつも1つだけ動いている",
+        "次の時刻が来るたびに前の回が止められ、最後まで終わる回がない",
+        "10分を過ぎた回が失敗とされ、CronJob が止まっている",
+        "終わらないうちに次が始まり、2つか3つが同時に動いている"
+      ],
+      "answerIndex": 3,
+      "explanation": "書かなければ `Allow` なので、前の Job が動いていても、時刻が来れば次を始めます。12分のあいだに2回分の時刻が来るため、いつも2つか3つが重なります。前を待って見送るのは `Forbid`、前を止めるのは `Replace` です。1回の長さに、決まった上限はありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create cronjob sync --image=busybox:1.37 --schedule='*/5 * * * *' -- sleep 720 >/dev/null",
+        "lines": [
+          "sleep 3700"
+        ],
+        "run": "n=$(kubectl get cronjob sync -o jsonpath='{.status.active[*].name}' | wc -w); d=$(kubectl get jobs --no-headers | grep -c Complete); [ $n -ge 2 ] && [ $n -le 3 ] && [ $d -ge 1 ] && echo overlap || echo \"$n $d\"",
+        "values": [
+          "1 3",
+          "1 0",
+          "0 0",
+          "overlap"
+        ]
+      }
+    },
+    {
+      "id": "workloads-016",
+      "item": "config",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "同じチームの人から、Secret の YAML の一部だという `PIN: NDgyNw==` という行が送られてきた。この PIN について正しいものはどれか。",
+      "choices": [
+        "クラスタの鍵がないと、元の値は分からない",
+        "`base64 -d` に通せば、4827 だとすぐ分かる",
+        "読めない文字に直されていて、元の値には戻せない",
+        "`NDgyNw==` が、アプリに渡る PIN そのものである"
+      ],
+      "answerIndex": 1,
+      "explanation": "Secret の `data` は、暗号ではなく Base64 で書き表されています。鍵は要らず、`base64 -d` で 4827 に戻ります。アプリに環境変数やファイルで渡るのは、戻したあとの 4827 です。送った時点で PIN を知らせたのと同じなので、替えたほうが安全です。",
+      "check": {
+        "kind": "out",
+        "run": "echo NDgyNw== | base64 -d",
+        "values": [
+          "?",
+          "4827",
+          "-",
+          "NDgyNw=="
+        ]
+      }
+    },
+    {
+      "id": "workloads-017",
+      "item": "config",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次のうち、ConfigMap ではなく Secret に置くのが合っているものはどれか。",
+      "choices": [
+        "画面に出す会社の名前",
+        "1ページに並べる件数",
+        "外部の決済サービスを使うための鍵",
+        "ログにどこまで詳しく書くかの指定"
+      ],
+      "answerIndex": 2,
+      "explanation": "知られると、他人に使われて困るのは決済サービスの鍵です。Secret に置けば、ConfigMap とは別に読む許可を絞れます。会社の名前、件数、ログの詳しさは、見られても困らない設定なので ConfigMap で足ります。"
+    },
+    {
+      "id": "workloads-018",
+      "item": "config",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ConfigMap `rate` の `yen` を、ある Pod に2通りで渡している。1つは環境変数 `RATE`。もう1つは、次の `volumeMounts` で見せているファイル `/etc/app/yen` で、`rate` はボリューム `r` として付けてある。値は 150 だった。`yen` を 160 に直して5分たった。Pod は作り直していない。コンテナの中で見える値はどれか。",
+      "blocks": [
+        {
+          "code": "    volumeMounts:\n    - name: r\n      mountPath: /etc/app/yen\n      subPath: yen",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`RATE` は 160、ファイルは 160",
+        "`RATE` は 150、ファイルは 160",
+        "`RATE` は 160、ファイルは 150",
+        "`RATE` は 150、ファイルは 150"
+      ],
+      "answerIndex": 3,
+      "explanation": "ボリュームのファイルはしばらくすると新しくなりますが、`subPath` で一部だけを見せているファイルは別で、Pod を作り直すまで変わりません。環境変数も、コンテナが始まるときに手渡されたままです。どちらにも 160 を届けるには、Pod を作り直します。`subPath` を使わずフォルダごと付けていれば、ファイルのほうは 160 になっていました。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create configmap rate --from-literal=yen=150 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: calc\nspec:\n  containers:\n  - name: calc\n    image: nginx:1.29\n    env:\n    - name: RATE\n      valueFrom:\n        configMapKeyRef:\n          name: rate\n          key: yen\n    volumeMounts:\n    - name: r\n      mountPath: /etc/app/yen\n      subPath: yen\n  volumes:\n  - name: r\n    configMap:\n      name: rate\nY\nsleep 4",
+        "lines": [
+          "kubectl patch configmap rate -p '{\"data\":{\"yen\":\"160\"}}'",
+          "sleep 300"
+        ],
+        "run": "echo $(kubectl exec calc -- printenv RATE) $(kubectl exec calc -- cat /etc/app/yen)",
+        "values": [
+          "160 160",
+          "150 160",
+          "160 150",
+          "150 150"
+        ]
+      }
+    },
+    {
+      "id": "workloads-019",
+      "item": "config",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ConfigMap `ui` には、`color` が `green`、`size` が `large` で入っている。次の `env` を持つ Pod の中で `printenv` を使うと、どう見えるか。",
+      "blocks": [
+        {
+          "code": "    env:\n    - name: THEME\n      valueFrom:\n        configMapKeyRef:\n          name: ui\n          key: color",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`color=green` が見える",
+        "`THEME=green` が見える",
+        "`THEME=color` が見える",
+        "`color=green` と `size=large` の両方が見える"
+      ],
+      "answerIndex": 1,
+      "explanation": "`name` に書いた `THEME` が、コンテナの中での名前です。`key` は箱の中のどの値を使うかの指定で、値は `green` になります。選んだのは `color` だけなので、`size` は渡りません。全部をそのままの名前で渡すのは `envFrom` です。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create configmap ui --from-literal=color=green --from-literal=size=large >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ui\nspec:\n  containers:\n  - name: ui\n    image: nginx:1.29\n    env:\n    - name: THEME\n      valueFrom:\n        configMapKeyRef:\n          name: ui\n          key: color\nY\nsleep 4",
+        "run": "echo $(kubectl exec ui -- printenv | grep -E 'green|large|color')",
+        "values": [
+          "color=green",
+          "THEME=green",
+          "THEME=color",
+          "color=green size=large"
+        ]
+      }
+    },
+    {
+      "id": "workloads-020",
+      "item": "config",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod `sender` が `CreateContainerConfigError` で始まらない。Pod は、環境変数 `MAIL_PORT` に、ConfigMap `mail` の `port` という `key` を渡すように書いてある。`mail` の `data` は次のとおり。Pod を作り直さずに動き出させるコマンドはどれか。",
+      "blocks": [
+        {
+          "code": "data:\n  Port: \"2525\"\n  host: smtp.example.com",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`kubectl create configmap mail --from-literal=port=2525`",
+        "`kubectl create configmap port --from-literal=port=2525`",
+        "`kubectl patch configmap mail -p '{\"data\":{\"port\":\"2525\"}}'`",
+        "`kubectl create secret generic mail --from-literal=port=2525`"
+      ],
+      "answerIndex": 2,
+      "explanation": "箱にあるのは `Port` で、Pod が探しているのは `port` です。大文字と小文字は区別されるので、見つかりません。`patch` で `port` を足せば、そのうち Pod が試し直して始まります。`mail` はもうあるので `create` は断られ、`port` という名前の箱や Secret を作っても、Pod が見に行く先ではありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create configmap mail --from-literal=host=smtp.example.com --from-literal=Port=2525 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: sender\nspec:\n  containers:\n  - name: sender\n    image: nginx:1.29\n    env:\n    - name: MAIL_PORT\n      valueFrom:\n        configMapKeyRef:\n          name: mail\n          key: port\nY\nsleep 10",
+        "test": "sleep 60; [ \"$(kubectl get pod sender -o jsonpath='{.status.phase}')\" = Running ]"
+      }
+    }
+  ]
+}

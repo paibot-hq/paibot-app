@@ -1,0 +1,184 @@
+{
+  "demos": {
+    "spread": {
+      "title": "2人とも席に着かせる",
+      "cluster": true,
+      "intro": "Deployment `gakufu` の Pod は、2台のノードに1つずつ分かれる決まりです。片方が `ContainerCreating` で止まっています。`gakufu-all.yaml` は、共有フォルダーのクラス `shared` で RWX を頼む PVC です。",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gakufu\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: gakufu\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: gakufu\n  template:\n    metadata:\n      labels:\n        app: gakufu\n    spec:\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: gakufu\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: gakufu\nY\nsleep 8\ncat > /home/student/gakufu-all.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gakufu-all\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteMany\n  resources:\n    requests:\n      storage: 2Gi\nY\nchown student: /home/student/gakufu-all.yaml\n",
+      "tasks": [
+        {
+          "ask": "止まっているわけを、イベントで確かめましょう。",
+          "hint": "`kubectl get events` か、`kubectl describe pod -l app=gakufu` です。",
+          "answer": "kubectl get events --field-selector type=Warning",
+          "check": {
+            "ran": "\\bkubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          },
+          "done": "`Multi-Attach error` です。ディスクは、もう1つの Pod がいるノードにつながっています。"
+        },
+        {
+          "ask": "`gakufu-all.yaml` で、新しい PVC を作りましょう。",
+          "hint": "`kubectl apply -f` です。",
+          "answer": "kubectl apply -f gakufu-all.yaml",
+          "check": {
+            "state": "[ \"$(kubectl get pvc gakufu-all -o jsonpath='{.spec.accessModes[0]}')\" = ReadWriteMany ]"
+          },
+          "done": "何台からでも使える置き場所ができました。まだだれも使っていません。"
+        },
+        {
+          "ask": "Deployment `gakufu` の `claimName` を、`gakufu` から `gakufu-all` に替えましょう。",
+          "hint": "`kubectl edit deploy gakufu` で開き、いちばん下のほうの `claimName:` を直します。",
+          "answer": "kubectl patch deploy gakufu -p '{\"spec\":{\"template\":{\"spec\":{\"volumes\":[{\"name\":\"data\",\"persistentVolumeClaim\":{\"claimName\":\"gakufu-all\"}}]}}}}'",
+          "check": {
+            "state": "[ \"$(kubectl get deploy gakufu -o jsonpath='{.spec.template.spec.volumes[0].persistentVolumeClaim.claimName}')\" = gakufu-all ]"
+          },
+          "done": "Pod が作り直されます。10秒ほどで、2つとも `Running` になります。新しい置き場所は空なので、本番では先に中身を写します。"
+        }
+      ]
+    },
+    "local": {
+      "title": "SSD は node01 にある",
+      "cluster": "nodes",
+      "intro": "node01 の `/mnt/ssd` に、速いディスクが付いています。`ssd.yaml` は、それを使うための `local` の PV です。PVC と Pod `mix` は作ってありますが、PV がないので `Pending` です。",
+      "unreal": "クラスタのノードを使うため",
+      "setup": {
+        "node01": "mkdir -p /mnt/ssd",
+        "pc01": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/ssd.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: ssd-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: local-ssd\n  local:\n    path: /mnt/ssd\nY\nchown student: /home/student/ssd.yaml\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-ssd\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mix\nspec:\n  storageClassName: local-ssd\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: mix\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: mix\nY\nsleep 3"
+      },
+      "tasks": [
+        {
+          "ask": "`ssd.yaml` を、そのまま `apply` してみましょう。",
+          "hint": "`kubectl apply -f ssd.yaml` です。",
+          "answer": "kubectl apply -f ssd.yaml",
+          "check": {
+            "ran": "\\bkubectl\\s+(apply|create)\\s+.*ssd\\.yaml",
+            "fails": true
+          },
+          "done": "`Local volume requires node affinity` と断られました。どのノードのディスクなのかが、書かれていません。"
+        },
+        {
+          "ask": "`ssd.yaml` の `spec` に、node01 を指す `nodeAffinity` を足して、作りましょう。",
+          "hint": "`kubectl explain pv.spec.nodeAffinity --recursive` で段の深さを見られます。`local:` と同じ深さに、授業で見た `nodeAffinity:` からの9行を書きます。",
+          "answer": [
+            "cat >> ssd.yaml <<'Y'\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node01\nY",
+            "kubectl apply -f ssd.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get pv ssd-1 -o jsonpath='{.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].values[0]}')\" = node01 ]"
+          },
+          "done": "受け付けられました。PV は `kubernetes.io/hostname` というラベルで、ノードを指しています。"
+        },
+        {
+          "ask": "待っていた Pod `mix` が、どのノードに置かれたか見ましょう。",
+          "hint": "数秒待ってから、`kubectl get pod mix -o wide` です。",
+          "answer": [
+            "sleep 5",
+            "kubectl get pod mix -o wide"
+          ],
+          "check": {
+            "ran": "\\bkubectl\\s+(get|describe)\\s+.*\\b(po|pods?)\\b",
+            "state": "[ \"$(kubectl get pod mix -o jsonpath='{.spec.nodeName}')\" = node01 ]"
+          },
+          "done": "node01 です。Pod には、ノードのことを何も書いていません。PV の側の決まりが効きました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "演奏会の前の、楽団のクラスタ",
+    "cluster": "nodes",
+    "intro": "楽団のアプリを引き継ぎました。楽譜の `gakufu` は、2台のノードのうち片方だけが動き、名簿の `meibo` は、きのうの更新が途中で止まっています。ホームには、前の担当者の `kaikei.yaml`・`ssd.yaml`・`shirabe.yaml`・`annai.yaml` があります。",
+    "unreal": "クラスタのノードを使うため",
+    "setup": {
+      "node01": "mkdir -p /mnt/ssd",
+      "pc01": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/kaikei.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kaikei\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nchown student: /home/student/kaikei.yaml\ncat > /home/student/ssd.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: ssd-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: local-ssd\n  local:\n    path: /mnt/ssd\nY\nchown student: /home/student/ssd.yaml\ncat > /home/student/shirabe.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: shirabe\nspec:\n  containers:\n  - name: app\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\n    volumeMounts:\n    - name: data\n      mountPath: /log\n  volumes:\n  - name: data\n    hostPath:\n      path: /var/logs/pods\n      type: Directory\nY\nchown student: /home/student/shirabe.yaml\ncat > /home/student/annai.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: annai\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: kaijo\n      mountPath: /etc/annai\n    - name: kagi\n      mountPath: /etc/annai\n  volumes:\n  - name: kaijo\n    configMap:\n      name: kaijo\n  - name: kagi\n    secret:\n      secretName: kagi\nY\nchown student: /home/student/annai.yaml\nkubectl create ns kiroku >/dev/null; kubectl create configmap kaijo --from-literal=hall.txt=大ホール >/dev/null; kubectl create secret generic kagi --from-literal=aikotoba.txt=たいこ >/dev/null; \nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: meibo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: meibo\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: meibo\n  template:\n    metadata:\n      labels:\n        app: meibo\n    spec:\n      containers:\n      - name: app\n        image: registry.example.com/hello:1.0\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: meibo\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: rokuon\n  namespace: kiroku\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 3Gi\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: shashin\n  namespace: kiroku\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 2Gi\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kari\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nkubectl apply -f /home/student/kaikei.yaml >/dev/null; sleep 6\nkubectl set image deploy/meibo app=registry.example.com/hello:2.0 >/dev/null; sleep 4\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gakufu\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: gakufu\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: gakufu\n  template:\n    metadata:\n      labels:\n        app: gakufu\n    spec:\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: gakufu\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: gakufu\n---\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-ssd\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: henkyoku\nspec:\n  storageClassName: local-ssd\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: henkyoku\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: henkyoku\nY\nkubectl apply -f /home/student/shirabe.yaml >/dev/null; sleep 8"
+    },
+    "tasks": [
+      {
+        "ask": "まず `gakufu` です。2台のノードの Pod から使える PVC `gakufu-all` を、クラス `shared`、大きさ `2Gi` で作り、Deployment `gakufu` をそちらにつなぎ替えてください。楽譜の控えは手元にあるので、中身は写さなくてかまいません。",
+        "hint": "何台ものノードから読み書きするモードは `ReadWriteMany` です。PVC を作ったら、`kubectl edit deploy gakufu` で `claimName` を直します。",
+        "answer": [
+          "cat > gakufu-all.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: gakufu-all\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteMany\n  resources:\n    requests:\n      storage: 2Gi\nY",
+          "kubectl apply -f gakufu-all.yaml",
+          "kubectl patch deploy gakufu -p '{\"spec\":{\"template\":{\"spec\":{\"volumes\":[{\"name\":\"data\",\"persistentVolumeClaim\":{\"claimName\":\"gakufu-all\"}}]}}}}'"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get pvc gakufu-all -o jsonpath='{.spec.accessModes[0]} {.spec.storageClassName} {.spec.resources.requests.storage}')\" = 'ReadWriteMany shared 2Gi' ] && [ \"$(kubectl get deploy gakufu -o jsonpath='{.spec.template.spec.volumes[0].persistentVolumeClaim.claimName}')\" = gakufu-all ]"
+        },
+        "done": "2つの Pod が、同じ共有フォルダーを使えるようになりました。"
+      },
+      {
+        "ask": "次は `meibo` です。Pod は1つで足り、置き場所は RWO のディスクのままです。止まっている更新が進み、これからの更新でもディスクを取り合わないように、Deployment を直してください。",
+        "hint": "古い Pod を先に止める更新のしかたは `Recreate` です。`strategy` の `rollingUpdate` は、いっしょに消します。",
+        "answer": [
+          "kubectl patch deploy meibo -p '{\"spec\":{\"strategy\":{\"type\":\"Recreate\",\"rollingUpdate\":null}}}'"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deploy meibo -o jsonpath='{.spec.strategy.type} {.spec.replicas} {.spec.template.spec.containers[0].image} {.spec.template.spec.volumes[0].persistentVolumeClaim.claimName}')\" = 'Recreate 1 registry.example.com/hello:2.0 meibo' ]"
+        },
+        "done": "古い Pod がディスクを離し、新しい Pod につながります。30秒ほどで更新が終わります。"
+      },
+      {
+        "ask": "会計の PVC `kaikei` は、クラスタ全体で1つの Pod だけに使わせたいのに、RWO で作られています。まだ使っている Pod はありません。`kaikei.yaml` を直して、作り直してください。",
+        "hint": "モードは `ReadWriteOncePod` です。作ったあとでは変えられないので、消してから作ります。",
+        "answer": [
+          "sed -i 's/ReadWriteOnce$/ReadWriteOncePod/' kaikei.yaml",
+          "kubectl delete pvc kaikei",
+          "kubectl apply -f kaikei.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get pvc kaikei -o jsonpath='{.spec.accessModes[*]}')\" = ReadWriteOncePod ]"
+        },
+        "done": "2つめの Pod が現れても、`Pending` で待たされます。帳簿に書くのは、いつも1つです。"
+      },
+      {
+        "ask": "名前空間 `kiroku` の PVC は、だれかがまちがって消しても、中身が残るようにします。そこにある PVC の PV を全部、消しても残る決まりに変えてください。ほかの名前空間の PV は変えません。",
+        "hint": "`kubectl get pv` で、`CLAIM` の列が `kiroku/` で始まるものを探します。`kubectl edit pv 名前` で開き、`persistentVolumeReclaimPolicy` を `Retain` に直します。",
+        "answer": [
+          "kubectl get pv",
+          "for p in $(kubectl get pvc -n kiroku -o jsonpath='{.items[*].spec.volumeName}'); do kubectl patch pv $p -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'; done"
+        ],
+        "check": {
+          "state": "for c in rokuon shashin; do [ \"$(kubectl get pv $(kubectl get pvc $c -n kiroku -o jsonpath='{.spec.volumeName}') -o jsonpath='{.spec.persistentVolumeReclaimPolicy}')\" = Retain ] || exit 1; done; [ \"$(kubectl get pv $(kubectl get pvc kari -o jsonpath='{.spec.volumeName}') -o jsonpath='{.spec.persistentVolumeReclaimPolicy}')\" = Delete ]"
+        },
+        "done": "録音と写真の PV だけが `Retain` になりました。クラスの決まりは `Delete` のままなので、これから作る PVC には効きません。"
+      },
+      {
+        "ask": "編曲用の Pod `henkyoku` は、node01 の `/mnt/ssd` にある速いディスクを待っています。`ssd.yaml` は断られて作れません。直して PV を作り、Pod を動かしてください。",
+        "hint": "`local` の PV には `nodeAffinity` が要ります。`kubernetes.io/hostname` が node01、と書きます。",
+        "answer": [
+          "cat >> ssd.yaml <<'Y'\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node01\nY",
+          "kubectl apply -f ssd.yaml"
+        ],
+        "check": {
+          "state": "sleep 6; [ \"$(kubectl get pod henkyoku -o jsonpath='{.spec.nodeName} {.status.phase}') $(kubectl get pvc henkyoku -o jsonpath='{.spec.volumeName}')\" = 'node01 Running ssd-1' ]"
+        },
+        "done": "Pod は、ディスクのある node01 に置かれました。"
+      },
+      {
+        "ask": "Pod `shirabe` は、ノードの `/var/log/pods` を読んで、ほかの Pod のログを調べる係です。`ContainerCreating` で止まっているわけを調べ、`shirabe.yaml` を直して動かしてください。読むだけの係なので、`/log` には書けないようにします。",
+        "hint": "`Events` に、見つからないフォルダーの名前が出ています。直したら、`volumeMounts` に `readOnly: true` を足し、Pod を消して作り直します。",
+        "answer": [
+          "kubectl describe pod shirabe | tail -3",
+          "sed -i 's,/var/logs/pods,/var/log/pods,; s,mountPath: /log,mountPath: /log\\n      readOnly: true,' shirabe.yaml",
+          "kubectl replace --force -f shirabe.yaml"
+        ],
+        "check": {
+          "state": "sleep 35; [ \"$(kubectl get pod shirabe -o jsonpath='{.spec.volumes[0].hostPath.path} {.status.phase}')\" = '/var/log/pods Running' ] && [ \"$(kubectl get pod shirabe -o jsonpath='{.spec.containers[0].volumeMounts[0].readOnly}')\" = true ]"
+        },
+        "done": "フォルダーの名前が1文字多いだけでした。`type: Directory` と書いてあったので、空のフォルダーを読み続けずに済んでいます。"
+      },
+      {
+        "ask": "`annai.yaml` の Pod は、ConfigMap `kaijo` と Secret `kagi` のファイルを、どちらも `/etc/annai` に置きたいのに、断られて作れません。1つの `projected` ボリュームにまとめて、作ってください。",
+        "hint": "`volumeMounts` も1つにします。`projected` の `sources` の中では、Secret も `secretName` ではなく `name` です。",
+        "answer": [
+          "cat > annai.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: annai\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: all\n      mountPath: /etc/annai\n  volumes:\n  - name: all\n    projected:\n      sources:\n      - configMap:\n          name: kaijo\n      - secret:\n          name: kagi\nY",
+          "kubectl apply -f annai.yaml"
+        ],
+        "check": {
+          "state": "sleep 5; [ -n \"$(kubectl get pod annai -o jsonpath='{.spec.volumes[*].projected.sources}')\" ] && kubectl exec annai -- test -s /etc/annai/hall.txt && kubectl exec annai -- test -s /etc/annai/aikotoba.txt"
+        },
+        "done": "2つのファイルが、同じ `/etc/annai` に並びました。これで演奏会を迎えられます。"
+      }
+    ]
+  }
+}

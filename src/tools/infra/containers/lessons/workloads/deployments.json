@@ -1,0 +1,312 @@
+{
+  "hook": {
+    "title": "夜中に1台落ちた。朝、だれも直していないのに3台そろっていた",
+    "lead": [
+      "ネットショップの画面を出すアプリを、3つ並べて動かしていたとします。夜中にそのうち1つが落ちました。ところが朝に見ると、ちゃんと3つ動いています。",
+      "直したのは人ではなく、Deployment（デプロイメント）です。「いつも3つ」と書いて渡しておくと、減れば足し、多ければ減らしてくれます。その働きを、わざと Pod を消して確かめてみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "「1つ動かして」ではなく「3つある状態にして」",
+      "paragraphs": [
+        "`kubectl run` は、Pod を1つ作る頼み方でした。`kubectl create deployment` は違います。頼むのは「このイメージの Pod が3つある」という状態です。",
+        "一覧に出た Pod の名前を見てください。`web` のあとに、長い文字が2つ続いています。名前を付けたのは自分ではなく、Deployment の側です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create deployment web --image=nginx:1.29 --replicas=3\ndeployment.apps/web created\n$ sleep 3; kubectl get deployment web\nNAME   READY   UP-TO-DATE   AVAILABLE   AGE\nweb    3/3     3            3           3s",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`--replicas=3` で伝えているのは？",
+        "choices": [
+          "Pod を作る命令を3回出すこと",
+          "Pod が3つある状態を保つこと",
+          "1つの Pod にコンテナを3つ入れること"
+        ],
+        "answer": "Pod が3つある状態を保つこと",
+        "why": "1回作って終わりではありません。3つという数が、これからも守る目標になります。"
+      }
+    },
+    {
+      "heading": "1つ消してみる",
+      "paragraphs": [
+        "Pod を1つ、手で消してみます。`run` で作った Pod なら、それきりでした。今度は、消した直後に新しい名前の Pod が現れます。",
+        "決まった数と、いまある数を比べ、違いがあれば埋める。クラスタの中のコントローラーが、これをずっとくり返しています。名前が変わったのは、元の Pod を直したのではなく、別の Pod を作ったからです。この端末で確かめてみてください。"
+      ],
+      "demo": {
+        "id": "workloads/deployments:heal",
+        "spec": "Deployment で3つ並べた Pod の1つを消し、すぐに新しい Pod が作られるのを一覧で見る端末。"
+      },
+      "quick": {
+        "q": "消えた Pod の代わりに現れた Pod について、正しいのは？",
+        "choices": [
+          "消えた Pod が、同じ名前とアドレスで戻ってきた",
+          "新しく作られた、別の Pod である",
+          "ほかの Pod が、消えた分のコンテナを引き受けた"
+        ],
+        "answer": "新しく作られた、別の Pod である",
+        "why": "名前もアドレスも新しくなります。中に書いてあったファイルも引き継がれません。"
+      }
+    },
+    {
+      "heading": "数を変えるのは1行",
+      "paragraphs": [
+        "混み合う時間に備えて、3つを5つに増やします。`kubectl scale` に新しい数を渡すだけで、足りない2つが作られました。",
+        "減らすときも同じです。数を2にすれば、3つが選ばれて消えます。どちらの場合も、人がするのは目標の数を書きかえることだけです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl scale deployment web --replicas=5\ndeployment.apps/web scaled\n$ sleep 3; kubectl get deployment web\nNAME   READY   UP-TO-DATE   AVAILABLE   AGE\nweb    5/5     5            5           6s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment web --image=nginx:1.29 --replicas=3 >/dev/null; sleep 3"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod が5つあるとき、`kubectl scale deployment web --replicas=2` と打つと？",
+        "choices": [
+          "Pod が2つ増えて、7つになる",
+          "Pod が2つ消えて、3つになる",
+          "Pod が3つ消えて、2つになる"
+        ],
+        "answer": "Pod が3つ消えて、2つになる",
+        "why": "渡すのは増減の数ではなく、目標の数です。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "kubectl create deployment web --image=nginx:1.29 --replicas=5",
+            "sleep 3",
+            "kubectl scale deployment web --replicas=2",
+            "sleep 3"
+          ],
+          "run": "kubectl get pods --no-headers | wc -l",
+          "values": [
+            "7",
+            "3",
+            "2"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "あいだにいる ReplicaSet",
+      "paragraphs": [
+        "`kubectl get deployment,replicaset,pod` と並べて見ると、3段になっているのが分かります。Deployment が ReplicaSet（レプリカセット）を作り、ReplicaSet が Pod を作っています。",
+        "数を数えて埋めているのは、じつは真ん中の ReplicaSet です。Deployment の役目は、どの ReplicaSet を使うかを決めること。アプリの版を入れ替えるときに、この分担が効いてきます。Pod の名前の1つめの文字列は、ReplicaSet の名前から来ています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "作るもの",
+              "名前の形",
+              "役目"
+            ],
+            [
+              "Deployment",
+              "`web`",
+              "版を管理する"
+            ],
+            [
+              "ReplicaSet",
+              "`web-7c5d9f8b6`",
+              "数を保つ"
+            ],
+            [
+              "Pod",
+              "`web-7c5d9f8b6-x2k4p`",
+              "アプリを動かす"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod の名前が `web-7c5d9f8b6-x2k4p` だった。この Pod を作った ReplicaSet の名前は？",
+        "choices": [
+          "`web`",
+          "`web-7c5d9f8b6`",
+          "`x2k4p`"
+        ],
+        "answer": "`web-7c5d9f8b6`",
+        "why": "Deployment の名前に文字列を1つ足したのが ReplicaSet、さらに1つ足したのが Pod です。"
+      }
+    },
+    {
+      "heading": "どれが自分の Pod か、目印で見分ける",
+      "paragraphs": [
+        "ReplicaSet は、作った Pod の名前を帳面に控えているわけではありません。Pod に付いたラベルという目印を見て、「`app: web` と書いてあるのが自分の分」と数えます。",
+        "この目印の指定がセレクターです。YAML のファイルに書くときは、`selector` と、`template`（Pod のひな形）の中の `labels` に、同じ目印を書きます。食い違っていると、クラスタは受け付けてくれません。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29",
+          "lang": "yaml",
+          "caption": "上の `create deployment` とほぼ同じ内容を、ファイルに書いたもの"
+        }
+      ],
+      "demo": {
+        "id": "workloads/deployments:manifest",
+        "spec": "書きかけの YAML を apply し、selector と labels の食い違いのエラーを読んで直す端末。"
+      },
+      "quick": {
+        "q": "Deployment の `selector` に `app: web`、`template` の `labels` に `app: shop` と書いて `apply` した。どうなる？",
+        "choices": [
+          "`shop` の Pod が作られる",
+          "エラーになり、何も作られない",
+          "`selector` のほうに自動でそろえられる"
+        ],
+        "answer": "エラーになり、何も作られない",
+        "why": "自分で作った Pod を自分のものと数えられなくなるので、受け付ける前に断られます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "あるべき姿と、いまの姿",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「違いがあれば埋める」は、正確には調整ループ（reconciliation loop）といいます。`spec` に書いた、あるべき姿と、`status` に記録された、いまの姿をコントローラーが見比べ、差をなくす向きに動きます。",
+        "これは Kubernetes 全体に共通する考え方です。手順ではなく、なってほしい状態を渡すので、宣言的といいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`kubectl get deployment` の列",
+              "意味"
+            ],
+            [
+              "`READY`",
+              "使える数/目標の数"
+            ],
+            [
+              "`UP-TO-DATE`",
+              "いまのひな形で作られた数"
+            ],
+            [
+              "`AVAILABLE`",
+              "利用者に出せる状態の数"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：Deployment が見ているのは Pod の数と、使える状態かどうかです。アプリの計算が間違っていても、動いているかぎり気づきません。"
+      ]
+    },
+    {
+      "heading": "マニフェストの形",
+      "fold": null,
+      "paragraphs": [
+        "さっきのファイルは、正確には Deployment のマニフェストです。`spec` の下に、数の `replicas`、見分けるための `selector`、Pod のひな形の `template` が並びます。`template` の中身は、Pod のマニフェストから `apiVersion` と `kind` を除いた形です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "場所",
+              "決まり"
+            ],
+            [
+              "`apiVersion`",
+              "`apps/v1`（Pod の `v1` とは違う）"
+            ],
+            [
+              "`spec.selector`",
+              "必ず書く。作ったあとは変えられない"
+            ],
+            [
+              "`spec.template.metadata.labels`",
+              "`selector` の目印を全部含むこと"
+            ],
+            [
+              "`spec.replicas`",
+              "省くと1"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`kubectl create deployment 名前 --image=イメージ --dry-run=client -o yaml` と打つと、何も作らずに、この形のひな形だけを表示できます。ファイルに保存して直すのが、書きまちがいの少ない始め方です。"
+      ]
+    },
+    {
+      "heading": "目印が変わると",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「目印を見て数える」は、正確には、セレクターに合うラベルを持つ Pod を数える、ということです。だから、動いている Pod のラベルを書きかえると、その Pod は ReplicaSet の数から外れます。足りなくなった分は新しく作られ、外れた Pod は動いたまま残ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl label pod -l app=web app=check --overwrite\npod/web-…\n$ sleep 3; kubectl get pods --show-labels --no-headers | wc -l\n2",
+          "lang": "shell",
+          "caption": "1つだけの Deployment で、Pod の目印を変えると2つになる",
+          "run": {
+            "setup": "kubectl create deployment web --image=nginx:1.29 >/dev/null; sleep 3",
+            "ignore": [
+              "^pod/web-.*"
+            ]
+          }
+        }
+      ],
+      "after": [
+        "発展：この性質は、調べものに使えます。ようすのおかしい Pod の目印を変えると、利用者からの通信と数の管理からは外し、止めずに中を調べられます。"
+      ]
+    },
+    {
+      "heading": "消すときの順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの3段の関係には、正確には持ち主（owner）という記録があります。Deployment を消すと、持ち物の ReplicaSet と Pod もいっしょに消えます。"
+      ],
+      "after": [
+        "取り違えやすい点：Pod を消してもアプリは止まりません。作り直されるだけです。止めたいなら、Deployment を消すか、数を0にします。数を0にすれば設定は残るので、あとで元の数に戻せます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "一時的に止めて、また動かす",
+      "prompt": "夜だけ使わない Deployment `report`（3つ）がある。設定を残したまま Pod を全部止め、朝に3つへ戻したい。",
+      "steps": [
+        "Pod を消しても作り直されるので、変えるのは目標の数です。",
+        "夜は `--replicas=0` にします。Deployment は残り、Pod だけがなくなります。",
+        "朝に `--replicas=3` に戻すと、同じひな形から3つ作られます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl scale deployment report --replicas=0\ndeployment.apps/report scaled\n$ sleep 3; kubectl get deployment report\nNAME     READY   UP-TO-DATE   AVAILABLE   AGE\nreport   0/0     0            0           6s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment report --image=nginx:1.29 --replicas=3 >/dev/null; sleep 3"
+          }
+        }
+      ],
+      "answer": "`kubectl scale deployment report --replicas=0`、朝に `--replicas=3`"
+    },
+    {
+      "title": "`READY` が `2/3` のまま動かない",
+      "prompt": "`READY` が `2/3` の Deployment がある。どこを見れば理由が分かるか。",
+      "steps": [
+        "Deployment の行からは、3つのうち1つが使えない、としか分かりません。",
+        "`kubectl get pods` で、`READY` が `0/1` の Pod の名前を見つけます。`Running` と出ていても、準備ができていないことがあります。",
+        "あとは Pod のときと同じです。`describe` の `Events` と `logs` で、その Pod の事情を読みます。"
+      ],
+      "answer": "使えない Pod を `get pods` で見つけ、その Pod を `describe` する"
+    }
+  ],
+  "summary": [
+    "Deployment に渡すのは「Pod がいくつある状態か」。減れば作り足され、数は `kubectl scale` で変えられる。",
+    "数を保つのは ReplicaSet、版を管理するのが Deployment。Pod の名前には、作った側の名前が入っている。",
+    "自分の Pod はラベルで見分けるので、`selector` と `template` の `labels` は必ずそろえる。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

@@ -1,0 +1,187 @@
+{
+  "demos": {
+    "priority": {
+      "title": "地図に、場所を譲ってもらう",
+      "cluster": true,
+      "clock": true,
+      "intro": "集計の `stats` が4つで、2台のノードはもういっぱいです。避難所の地図 `shelter` は、2つとも `Pending` のまま。マニフェストは、ホームの `shelter.yaml` です。",
+      "setup": "cat > /tmp/stats.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: stats\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: stats\n  template:\n    metadata:\n      labels:\n        app: stats\n    spec:\n      containers:\n      - name: stats\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 800m\nY\nkubectl apply -f /tmp/stats.yaml >/dev/null; sleep 5; cat > /home/student/shelter.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shelter\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: shelter\n  template:\n    metadata:\n      labels:\n        app: shelter\n    spec:\n      containers:\n      - name: shelter\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 500m\nY\nchown student: /home/student/shelter.yaml\nkubectl apply -f /home/student/shelter.yaml >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "`disaster` という名前で、値が100000の PriorityClass を作りましょう。",
+          "hint": "`kubectl create priorityclass 名前 --value=数` です。",
+          "answer": "kubectl create priorityclass disaster --value=100000",
+          "check": {
+            "state": "[ \"$(kubectl get priorityclass disaster -o jsonpath='{.value}')\" = 100000 ]"
+          },
+          "done": "まだ、どの Pod にも付いていません。"
+        },
+        {
+          "ask": "`shelter.yaml` の Pod のひな形に `priorityClassName: disaster` を書き足して、`apply` しましょう。",
+          "hint": "`containers:` と同じ深さに書きます。",
+          "answer": [
+            "sed -i 's/^      containers:/      priorityClassName: disaster\\n&/' shelter.yaml",
+            "kubectl apply -f shelter.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get deployment shelter -o jsonpath='{.spec.template.spec.priorityClassName}')\" = disaster ]"
+          },
+          "done": "新しい `shelter` の Pod が、列の先頭に並びました。"
+        },
+        {
+          "ask": "30秒ほど待って、Pod の一覧を見ましょう。",
+          "hint": "`sleep 30` か、時計を進めるボタンを使ってから、`kubectl get pods` です。",
+          "answer": "sleep 30; kubectl get pods",
+          "check": {
+            "ran": "kubectl\\s+(get|describe)\\s+.*\\b(po|pods?|all|deploy|deployments?)\\b",
+            "state": "[ \"$(kubectl get deployment shelter -o jsonpath='{.status.availableReplicas}')\" = 2 ]"
+          },
+          "done": "地図が動き、どいた集計の分が `Pending` に回りました。集計は、空きができればまた置かれます。"
+        }
+      ]
+    },
+    "spread": {
+      "title": "数えなくてよいノードを外す",
+      "cluster": true,
+      "clock": true,
+      "intro": "番号札の `tag` は4つのはずなのに、2つしか動いていません。`tag.yaml` には、`node01` と `node02` にならして置くつもりの決まりが書いてあります。",
+      "setup": "cat > /home/student/affinity.txt <<'Y'\n      affinity:\n        nodeAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n            nodeSelectorTerms:\n            - matchExpressions:\n              - key: node-role.kubernetes.io/control-plane\n                operator: DoesNotExist\nY\nchown student: /home/student/affinity.txt\ncat > /home/student/tag.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tag\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: tag\n  template:\n    metadata:\n      labels:\n        app: tag\n    spec:\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: tag\n      containers:\n      - name: tag\n        image: nginx:1.29\nY\nchown student: /home/student/tag.yaml\nkubectl apply -f /home/student/tag.yaml >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "置けないわけを読みましょう。",
+          "hint": "`Pending` の Pod の `Events` です。`kubectl describe pod -l app=tag` で、まとめて読めます。",
+          "answer": "kubectl describe pod -l app=tag",
+          "check": {
+            "ran": "kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(-n\\s*\\S+\\s+)?(ev|events?)\\b)"
+          },
+          "done": "taint で断る1台と、散らし方の決まりに合わない2台。空きの話は出てきません。"
+        },
+        {
+          "ask": "コントロールプレーンを候補から外して、4つとも置かれるようにしましょう。`tag.yaml` に、`node-role.kubernetes.io/control-plane` という目印のないノードだけを選ぶ nodeAffinity を書き足して、`apply` します。同じ書き方の見本が、ホームの `affinity.txt` にあります。",
+          "hint": "`topologySpreadConstraints:` と同じ深さに `affinity:` を置きます。`operator` は `DoesNotExist` です。",
+          "answer": [
+            "sed -i '/^    spec:/r affinity.txt' tag.yaml",
+            "kubectl apply -f tag.yaml"
+          ],
+          "check": {
+            "state": "kubectl get deployment tag -o yaml | grep -q 'operator: DoesNotExist' && kubectl get deployment tag -o yaml | grep -q topologySpread"
+          },
+          "done": "`cp01` は、もう数に入りません。"
+        },
+        {
+          "ask": "どのノードにいくつ置かれたかを、一覧で確かめましょう。",
+          "hint": "`-o wide` を付けると、ノードの名前が出ます。",
+          "answer": "kubectl rollout status deployment/tag; kubectl get pods -o wide",
+          "check": {
+            "ran": "kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b.*wide",
+            "state": "[ \"$(kubectl get deployment tag -o jsonpath='{.status.updatedReplicas} {.status.availableReplicas}')\" = \"4 4\" ]"
+          },
+          "done": "4つとも動き、両方のノードに分かれました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "市役所の相乗りクラスタを、雨に備えて整える",
+    "cluster": true,
+    "clock": true,
+    "intro": "大雨の予報が出ています。防災課の地図 `shelter`、番号札の `tag`、書類の読み取りの `scan`、名前空間 `koho` にいる広報課の `news` を見て回ります。マニフェストは、`news` のほかはホームにあります。`shelter` には、2つを別々のノードに分ける `podAntiAffinity` と、先に減らしてから足す `strategy` が、もう書いてあります。",
+    "setup": "kubectl label node node01 floor=2 disk=hdd >/dev/null; kubectl label node node02 floor=2 disk=ssd >/dev/null; cat > /tmp/stats.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: stats\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: stats\n  template:\n    metadata:\n      labels:\n        app: stats\n    spec:\n      containers:\n      - name: stats\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 800m\nY\nkubectl apply -f /tmp/stats.yaml >/dev/null; sleep 5; cat > /home/student/shelter.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shelter\nspec:\n  replicas: 2\n  strategy:\n    rollingUpdate:\n      maxSurge: 0\n      maxUnavailable: 1\n  selector:\n    matchLabels:\n      app: shelter\n  template:\n    metadata:\n      labels:\n        app: shelter\n    spec:\n      affinity:\n        podAntiAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n          - labelSelector:\n              matchLabels:\n                app: shelter\n            topologyKey: kubernetes.io/hostname\n      containers:\n      - name: shelter\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 500m\nY\nchown student: /home/student/shelter.yaml\ncat > /home/student/tag.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tag\nspec:\n  replicas: 6\n  selector:\n    matchLabels:\n      app: tag\n  template:\n    metadata:\n      labels:\n        app: tag\n    spec:\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: tag\n      containers:\n      - name: tag\n        image: nginx:1.29\nY\nchown student: /home/student/tag.yaml\ncat > /home/student/scan.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: scan\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: scan\n  template:\n    metadata:\n      labels:\n        app: scan\n    spec:\n      affinity:\n        nodeAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n            nodeSelectorTerms:\n            - matchExpressions:\n              - key: floor\n                operator: In\n                values: [\"2\"]\n            - matchExpressions:\n              - key: disk\n                operator: In\n                values: [\"ssd\"]\n      containers:\n      - name: scan\n        image: nginx:1.29\nY\nchown student: /home/student/scan.yaml\nfor f in shelter tag scan; do kubectl apply -f /home/student/$f.yaml >/dev/null; done; kubectl create namespace koho >/dev/null; kubectl create quota waku -n koho --hard=requests.cpu=500m,requests.memory=512Mi,pods=6 >/dev/null; kubectl create deployment news -n koho --image=nginx:1.29 --replicas=3 >/dev/null; sleep 5; sleep 10",
+    "tasks": [
+      {
+        "ask": "地図の `shelter` は `Pending` です。置けないわけを読んでください。",
+        "hint": "目印 `app=shelter` の Pod を `describe` します。",
+        "answer": "kubectl describe pod -l app=shelter",
+        "check": {
+          "ran": "kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(-n\\s*\\S+\\s+)?(ev|events?)\\b)"
+        },
+        "done": "CPU の空きがなく、譲ってもらえる相手もいません。"
+      },
+      {
+        "ask": "値が100000の PriorityClass `disaster` を作り、`shelter` に付けて、2つとも動くところまで見届けてください。集計の `stats` は、減ってもかまいません。",
+        "hint": "`shelter.yaml` のひな形に `priorityClassName` を足します。終わりは `kubectl rollout status` で待てます。",
+        "answer": [
+          "kubectl create priorityclass disaster --value=100000",
+          "sed -i 's/^      containers:/      priorityClassName: disaster\\n&/' shelter.yaml",
+          "kubectl apply -f shelter.yaml",
+          "kubectl rollout status deployment/shelter"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get priorityclass disaster -o jsonpath='{.value}')\" = 100000 ] && [ \"$(kubectl get deployment shelter -o jsonpath='{.spec.template.spec.priorityClassName} {.status.updatedReplicas} {.status.availableReplicas}')\" = \"disaster 2 2\" ]"
+        },
+        "done": "集計がどいて、地図が動きました。"
+      },
+      {
+        "ask": "番号札の `tag` は、6つのうち2つしか動いていません。「差は1つまで、守れなければ置かない」という決まりは残したまま、6つとも動くように直してください。",
+        "hint": "数に入っている3台めがいます。コントロールプレーンの目印 `node-role.kubernetes.io/control-plane` のないノードだけを、nodeAffinity で候補にします。",
+        "answer": [
+          "sed -i 's#^    spec:#&\\n      affinity:\\n        nodeAffinity:\\n          requiredDuringSchedulingIgnoredDuringExecution:\\n            nodeSelectorTerms:\\n            - matchExpressions:\\n              - key: node-role.kubernetes.io/control-plane\\n                operator: DoesNotExist#' tag.yaml",
+          "kubectl apply -f tag.yaml",
+          "kubectl rollout status deployment/tag"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment tag -o jsonpath='{.spec.replicas} {.status.updatedReplicas} {.status.availableReplicas} {.spec.template.spec.topologySpreadConstraints[0].maxSkew} {.spec.template.spec.topologySpreadConstraints[0].whenUnsatisfiable}')\" = \"6 6 6 1 DoNotSchedule\" ]"
+        },
+        "done": "`cp01` を数えなくなり、6つとも置かれました。"
+      },
+      {
+        "ask": "`scan` は、`floor=2` で、しかも `disk=ssd` のノードにだけ置きたいアプリです。ところが、`disk=hdd` の `node01` にも置かれています。`scan.yaml` の条件を直してください。",
+        "hint": "条件が2組に分かれています。分かれていると「または」です。",
+        "answer": [
+          "sed -i '0,/values: ..2../!{/- matchExpressions:/d}' scan.yaml",
+          "kubectl apply -f scan.yaml"
+        ],
+        "check": {
+          "state": "J=$(kubectl get deployment scan -o jsonpath='{.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[1]}|{.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[*].key} {.spec.template.spec.nodeSelector}'); echo \"$J\" | grep -q '^|' && echo \"$J\" | grep -q floor && echo \"$J\" | grep -q disk"
+        },
+        "done": "1つの組に並べたので、両方に合う `node02` だけが候補になりました。"
+      },
+      {
+        "ask": "広報課の `news` は、`koho` の中に Pod が1つもありません。わけの書いてある所を読んでください。",
+        "hint": "Pod がないなら、Pod を作る側に聞きます。`-n koho` を忘れずに。",
+        "answer": "kubectl describe replicaset -n koho",
+        "check": {
+          "ran": "kubectl\\s+(-n\\s*\\S+\\s+)?(describe\\s+.*\\b(rs|replicasets?)\\b|events?\\b|get\\s+.*\\b(ev|events?)\\b|(get|describe)\\s+.*\\b(rs|replicasets?|deploy|deployments?)\\b.*)"
+        },
+        "done": "枠があるのに、`requests` が書いてありませんでした。"
+      },
+      {
+        "ask": "広報課のアプリは、これからも書き忘れそうです。`koho` に、CPU `50m`、メモリ `64Mi` を `requests` の既定値にする LimitRange `usual` を置き、`news` の3つが動くところまで見届けてください。",
+        "hint": "`type: Container` の `defaultRequest` です。`news` は、`kubectl rollout restart` を打つと、待たずに作り直しが始まります。",
+        "answer": [
+          "printf 'apiVersion: v1\\nkind: LimitRange\\nmetadata:\\n  name: usual\\n  namespace: koho\\nspec:\\n  limits:\\n  - type: Container\\n    defaultRequest:\\n      cpu: 50m\\n      memory: 64Mi\\n' > usual.yaml",
+          "kubectl apply -f usual.yaml",
+          "kubectl rollout restart deployment/news -n koho",
+          "kubectl rollout status deployment/news -n koho"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get limitrange usual -n koho -o jsonpath='{.spec.limits[0].defaultRequest.cpu} {.spec.limits[0].defaultRequest.memory}')\" = \"50m 64Mi\" ] && [ \"$(kubectl get deployment news -n koho -o jsonpath='{.status.availableReplicas}')\" = 3 ]"
+        },
+        "done": "既定の値が入り、枠の中で3つとも動きました。`kubectl describe quota -n koho` で、使った量が見られます。"
+      },
+      {
+        "ask": "`node02` の上で雨漏りが始まりました。印を付けてアプリを追い出しますが、地図だけは、1時間（3600秒）は残れるようにします。先に `shelter` に、`leak` という印（値は何でも、効き方は `NoExecute`）への、期限付きの許しを書き、入れ替わるまで見届けてください。",
+        "hint": "`tolerations` に、`key`、`operator: Exists`、`effect`、`tolerationSeconds` を書きます。",
+        "answer": [
+          "sed -i 's/^      containers:/      tolerations:\\n      - key: leak\\n        operator: Exists\\n        effect: NoExecute\\n        tolerationSeconds: 3600\\n&/' shelter.yaml",
+          "kubectl apply -f shelter.yaml",
+          "kubectl rollout status deployment/shelter"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment shelter -o jsonpath='{.spec.template.spec.tolerations[0].key} {.spec.template.spec.tolerations[0].operator} {.spec.template.spec.tolerations[0].effect} {.spec.template.spec.tolerations[0].tolerationSeconds}')\" = \"leak Exists NoExecute 3600\" ] && kubectl rollout status deployment/shelter --timeout=1s"
+        },
+        "done": "許しは、書いた Pod にだけ効きます。"
+      },
+      {
+        "ask": "`node02` に、`leak=yes:NoExecute` という taint を付け、少し待ってから、ノードの分かる Pod の一覧を見てください。",
+        "hint": "`kubectl taint nodes` のあと、`-o wide` の一覧です。",
+        "answer": "kubectl taint nodes node02 leak=yes:NoExecute; sleep 40; kubectl get pods -o wide",
+        "check": {
+          "state": "kubectl get node node02 -o jsonpath='{.spec.taints[*].key}/{.spec.taints[*].effect}' | grep -q 'leak.*NoExecute'",
+          "ran": "kubectl\\s+(get|describe)\\s+.*\\b(po|pods?|all)\\b"
+        },
+        "done": "`node02` に残ったのは、許しを持つ地図だけです。ほかは `node01` へ移るか、行き先がなくて待っています。修理が済んだら、最後に `-` を付けて印を外します。"
+      }
+    ]
+  }
+}

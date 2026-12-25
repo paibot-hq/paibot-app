@@ -1,0 +1,159 @@
+{
+  "demos": {
+    "across": {
+      "title": "となりのノードの Pod を番地で呼ぶ",
+      "cluster": true,
+      "intro": "`probe` は `node01` に、`fan` は `node02` にいます。Service はありません。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: probe\n  labels:\n    app: probe\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: probe\n    image: busybox:1.37\n    command: [sh, -c, 'sleep 36000']\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: fan\n  labels:\n    app: fan\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: fan\n    image: nginx:1.29\nY\nsleep 6",
+      "tasks": [
+        {
+          "ask": "2つの Pod の番地と、いるノードを表示しましょう。",
+          "hint": "`kubectl get pods` に `-o wide` を付けます。",
+          "answer": "kubectl get pods -o wide",
+          "check": {
+            "ran": "^kubectl\\s+(get\\s+.*\\b(po|pods?|all)\\b.*(-o\\s*=?\\s*|--output[= ])(wide|yaml|json|custom)|describe\\s+(po|pods?)\\b)"
+          },
+          "done": "番地の3つめの数が、ノードごとに違います。"
+        },
+        {
+          "ask": "`probe` の中から、`fan` の番地を直接開きましょう。",
+          "hint": "`kubectl exec probe -- wget -qO- http://` のあとに、一覧で見た `fan` の番地を続けます。",
+          "answer": "kubectl exec probe -- wget -qO- http://$(kubectl get pod fan -o jsonpath={.status.podIP})",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*\\bprobe\\b.*\\b(wget|nc|ping)\\b.*(10\\.244\\.2\\.\\d+|podIP)",
+            "state": "kubectl logs fan | grep -q '^10.244.1.' || true"
+          },
+          "done": "名前も Service も使わずに、別のノードの Pod が答えました。"
+        },
+        {
+          "ask": "`fan` のログの最後の行で、送り手の番地を確かめましょう。",
+          "hint": "`kubectl logs` に `--tail=1` を付けます。",
+          "answer": "kubectl logs fan --tail=1",
+          "check": {
+            "ran": "^kubectl\\s+logs\\s+.*\\bfan\\b"
+          },
+          "done": "行の先頭にあるのは、ノードの番地ではなく `probe` の番地です。"
+        }
+      ]
+    },
+    "plug": {
+      "title": "配線の係を入れる",
+      "cluster": true,
+      "intro": "CNI プラグインを入れずに作ったクラスタです。ホームの `net.yaml` は、Flannel というプラグインのマニフェストを短くしたものです。",
+      "setup": "practice-cluster cni none; practice-cluster manifest flannel > /home/student/net.yaml; chown student: /home/student/net.yaml; sleep 5",
+      "tasks": [
+        {
+          "ask": "`node01` の `describe` で、`Ready` の行に書いてある理由を読みましょう。",
+          "hint": "`kubectl describe node node01` です。長いので、`| grep Ready` とつなぐと見つけやすくなります。",
+          "answer": "kubectl describe node node01 | grep Ready",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(no|nodes?)\\b|get\\s+(no|nodes?)\\b.*(yaml|json))"
+          },
+          "done": "`NetworkPluginNotReady` とあります。ノードの故障ではありません。"
+        },
+        {
+          "ask": "`net.yaml` を `apply` して、3台とも `Ready` になるまで待ちましょう。",
+          "hint": "待つには、`kubectl wait --for=condition=Ready node --all --timeout=60s` が便利です。",
+          "answer": [
+            "kubectl apply -f net.yaml",
+            "kubectl wait --for=condition=Ready node --all --timeout=60s"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get nodes --no-headers | grep -c ' Ready ')\" = 3 ]"
+          },
+          "done": "係の Pod が各ノードに入り、配線が済みました。"
+        },
+        {
+          "ask": "待っていた CoreDNS がどうなったかを見ましょう。名前空間は `kube-system` です。",
+          "hint": "`kubectl -n kube-system get pods` です。",
+          "answer": "kubectl -n kube-system get pods -o wide",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?|all|deploy|deployments?)\\b)(?=.*(kube-system|\\s-A\\b|--all-namespaces))"
+          },
+          "done": "何もしなくても、番地をもらって動き出しています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "温室の見張りを始められない",
+    "cluster": "nodes",
+    "intro": "苗を育てる温室の、温度を見張るクラスタを引き継ぎました。前の担当者は「プラグインの `net.yaml` は渡しておいた」と言いますが、ノードは `NotReady` のままです。温度計の `probe`（`node01` 用）と、換気扇の `fan`（`node02` 用）の Pod も待っています。",
+    "setup": "practice-cluster cni none; practice-cluster manifest flannel | sed '/ tolerations:/,/^ *updateStrategy/{/updateStrategy/!d}' > /home/student/net.yaml; chown student: /home/student/net.yaml\nkubectl apply -f /home/student/net.yaml >/dev/null\nkubectl -n kube-system get cm kube-proxy -o yaml | sed 's/mode: \"\"/mode: \"ipvs\"/' | kubectl apply -f - >/dev/null 2>&1; kubectl -n kube-system rollout restart ds kube-proxy >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: probe\n  labels:\n    app: probe\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: probe\n    image: busybox:1.37\n    command: [sh, -c, 'sleep 36000']\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: fan\n  labels:\n    app: fan\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: fan\n    image: registry.example.com/hello:1.0\nY\nsleep 15",
+    "tasks": [
+      {
+        "ask": "渡したはずのプラグインが、どうなっているかを調べます。全部の名前空間の DaemonSet を一覧に出してください。",
+        "hint": "`kubectl get daemonsets` に `-A` を付けます。",
+        "answer": "kubectl get daemonsets -A",
+        "check": {
+          "ran": "^kubectl\\s+(?=.*\\b(get|describe)\\b)(?=.*\\b(ds|daemonsets?|daemonsets\\.apps)\\b)"
+        },
+        "done": "`kube-flannel-ds` の `DESIRED` は0です。失敗したのではなく、どのノードにも置く気がありません。"
+      },
+      {
+        "ask": "`kube-flannel-ds` を直して、3台とも `Ready` にしてください。`NoSchedule` の taint は、どれが付いていても入れるようにします。",
+        "hint": "`kubectl -n kube-flannel edit daemonset kube-flannel-ds` で、`template` の `spec` の下に `tolerations:` を足します。中身は `- operator: Exists` と、次の行の `effect: NoSchedule` です。",
+        "answer": [
+          "kubectl -n kube-flannel patch daemonset kube-flannel-ds -p '{\"spec\":{\"template\":{\"spec\":{\"tolerations\":[{\"operator\":\"Exists\",\"effect\":\"NoSchedule\"}]}}}}'",
+          "kubectl wait --for=condition=Ready node --all --timeout=60s"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get nodes --no-headers | grep -c ' Ready ')\" = 3 ] && [ \"$(kubectl -n kube-flannel get ds kube-flannel-ds -o jsonpath='{.status.desiredNumberScheduled}')\" = 3 ]"
+        },
+        "done": "`NotReady` のノードにも係が入れるようになり、輪がほどけました。待っていた2つの Pod も動き出します。"
+      },
+      {
+        "ask": "Pod の番地の割り振りを控えます。`node02` に渡された範囲（`podCIDR`）を、`range.txt` に書いてください。",
+        "hint": "`kubectl get node node02 -o jsonpath='{.spec.podCIDR}'` で、値だけを取り出せます。",
+        "answer": "kubectl get node node02 -o jsonpath='{.spec.podCIDR}' > range.txt",
+        "check": {
+          "state": "grep -qF 10.244.2.0/24 /home/student/range.txt && ! grep -qF 10.244.1.0/24 /home/student/range.txt"
+        },
+        "done": "`10.244.2.` で始まる Pod は、`node02` にいると分かります。"
+      },
+      {
+        "ask": "ノードをまたぐ道を確かめます。`probe` の中から、`fan` の番地の8080番を直接呼び、その返事を `reply.txt` に保存してください。",
+        "hint": "`fan` の番地は `kubectl get pods -o wide` で分かります。`kubectl exec probe -- wget -qO- http://番地:8080 > reply.txt` の形です。Pod が動き出すまでは、少し待ちます。",
+        "answer": [
+          "kubectl wait --for=condition=Ready pod --all --timeout=60s",
+          "kubectl exec probe -- wget -qO- http://$(kubectl get pod fan -o jsonpath={.status.podIP}):8080 > reply.txt"
+        ],
+        "check": {
+          "state": "grep -q 'from fan' /home/student/reply.txt"
+        },
+        "done": "`node01` から `node02` まで、番地だけで届きました。"
+      },
+      {
+        "ask": "次は kube-proxy です。`node01` の kube-proxy が、どのモードで動いているかを聞いてください。ノードの上では、`localhost:10249/proxyMode` が答えます。",
+        "hint": "`ssh node01` でノードに入るか、`ssh node01` のあとに `curl` の行を続けます。",
+        "answer": "ssh node01 curl -s localhost:10249/proxyMode",
+        "check": {
+          "ran": "(curl\\b.*10249/proxyMode|^kubectl\\b.*\\bkube-proxy\\b)"
+        },
+        "done": "`ipvs` でした。非推奨になったモードです。"
+      },
+      {
+        "ask": "kube-proxy のモードを `nftables` に替えてください。設定は `kube-system` の ConfigMap `kube-proxy` にあります。書きかえたあと、kube-proxy の Pod を全部作り直すところまでします。",
+        "hint": "`kubectl -n kube-system edit configmap kube-proxy` で `mode` を直し、DaemonSet を `rollout restart` します。終わったかどうかは `rollout status` で見ます。",
+        "answer": [
+          "kubectl -n kube-system get configmap kube-proxy -o yaml | sed 's/ipvs/nftables/' | kubectl apply -f -",
+          "kubectl -n kube-system rollout restart daemonset kube-proxy",
+          "kubectl -n kube-system rollout status daemonset kube-proxy"
+        ],
+        "check": {
+          "state": "kubectl -n kube-system get cm kube-proxy -o jsonpath='{.data.config\\.conf}' | grep -Eq '^ *mode: *\"?nftables\"? *$' && [ \"$(kubectl -n kube-system get pods -l k8s-app=kube-proxy --no-headers | grep -c Running)\" = 3 ] && ! kubectl -n kube-system logs -l k8s-app=kube-proxy --tail=-1 | grep -q 'ipvs Proxier'"
+        },
+        "done": "3台とも、新しい設定で始まりました。モードを書いておけば、アップグレードで既定が変わっても驚きません。"
+      },
+      {
+        "ask": "仕上げに、3台ともそろっているかを数で確かめます。kube-proxy とプラグインの `DESIRED` と `READY` を、もう一度見てください。",
+        "hint": "はじめと同じコマンドです。",
+        "answer": "kubectl get daemonsets -A",
+        "check": {
+          "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(ds|daemonsets?)\\b)"
+        },
+        "done": "どちらも3と3です。ノードを足したときも、まずこの数を見ます。"
+      }
+    ]
+  }
+}

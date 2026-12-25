@@ -1,0 +1,399 @@
+{
+  "hook": {
+    "title": "「削除しました」。消えたのは試し用ではなく、本番の棚だった",
+    "lead": [
+      "古本屋の在庫を扱うアプリが、クラスタで動いています。夜の片づけのつもりで名前空間を1つ消したら、端末の向き先が本番でした。Deployment も、設定も、鍵も、いっぺんに消えました。",
+      "YAML が全部手もとにあるとはかぎりません。そんなとき頼りになるのが、クラスタの記憶そのものの控えです。取り方と戻し方を、消してしまう前に練習しておきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "クラスタの記憶は、1つの倉庫に入っている",
+      "paragraphs": [
+        "クラスタに頼んだことは、全部 etcd というデータベースに入っています。Deployment も Secret も、ノードの名簿も、だれに何を許すかもです。反対に、倉庫に入らないものもあります。この表で見分けてください。",
+        "つまり etcd の控えがあれば、「何を、どういう形で動かしていたか」は取り戻せます。お客さんの注文の記録のような、アプリのデータは戻りません。そちらは、アプリごとに別の控えが要ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "etcd に入っている",
+              "入っていない"
+            ],
+            [
+              "Deployment、Service",
+              "PV の中のファイル"
+            ],
+            [
+              "ConfigMap、Secret",
+              "コンテナのイメージ"
+            ],
+            [
+              "ノードの名簿、RBAC",
+              "コンテナのログ"
+            ],
+            [
+              "PVC と PV の「結びつき」",
+              "`/etc/kubernetes` の証明書"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "etcd の控えから取り戻せるのは？",
+        "choices": [
+          "データベースの Pod が、PV に書いた注文の記録",
+          "消してしまった Secret の中身",
+          "ノードに置いてあったコンテナのイメージ"
+        ],
+        "answer": "消してしまった Secret の中身",
+        "why": "Secret はクラスタの物なので、etcd に入っています。PV の中身やイメージは、別の場所にあります。"
+      }
+    },
+    {
+      "heading": "名乗らない客には、返事もしない",
+      "paragraphs": [
+        "etcd に話しかける道具は `etcdctl` です。`cp01` で、何も付けずに健康かどうかを聞くと、5秒待たされて断られました。壊れているのではなく、通信の相手が証明書を出すまで中へ入れない決まりだからです。",
+        "要るのは3つです。相手が本物かを確かめる認証局の証明書、自分を名乗る証明書、その鍵。場所を覚える必要はありません。etcd 自身のマニフェスト `etcd.yaml` に、同じファイルが書いてあります。",
+        "この表の左を見つけて、右のオプションに写します。名前が少し違うのに気をつけてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo etcdctl endpoint health 2>&1 | tail -2\n127.0.0.1:2379 is unhealthy: … context deadline exceeded\nError: unhealthy cluster",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "machine": "cp01",
+            "ignore": [
+              "(?<=unhealthy: ).*(?=context)"
+            ]
+          }
+        },
+        {
+          "table": [
+            [
+              "`etcd.yaml` の行",
+              "`etcdctl` のオプション"
+            ],
+            [
+              "`--trusted-ca-file=…/etcd/ca.crt`",
+              "`--cacert`"
+            ],
+            [
+              "`--cert-file=…/etcd/server.crt`",
+              "`--cert`"
+            ],
+            [
+              "`--key-file=…/etcd/server.key`",
+              "`--key`"
+            ],
+            [
+              "`--listen-client-urls=https://127.0.0.1:2379,…`",
+              "`--endpoints`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`etcdctl` の `--cacert` に渡すのは、`etcd.yaml` のどの行の値？",
+        "choices": [
+          "`--cert-file`",
+          "`--trusted-ca-file`",
+          "`--key-file`"
+        ],
+        "answer": "`--trusted-ca-file`",
+        "why": "`ca` は認証局のことです。`--cert-file` は `--cert` に、`--key-file` は `--key` に写します。"
+      }
+    },
+    {
+      "heading": "動かしたまま、写しを取る",
+      "paragraphs": [
+        "証明書がそろえば、控えは `snapshot save` にファイル名を渡すだけです。etcd は止めません。この端末で、場所を調べるところからやってみてください。",
+        "取れたファイルが使えるかは、`etcdutl snapshot status` で確かめます。`etcdctl` は動いている etcd と話す道具、`etcdutl` は手もとのファイルを扱う道具です。ファイルを見るだけなので、証明書は要りません。",
+        "控えは、`cp01` に置いたままにしません。`cp01` ごと壊れたら、いっしょになくなります。Secret も丸ごと入っているので、暗号にして別の場所へ移します。"
+      ],
+      "blocks": [
+        {
+          "code": "sudo etcdctl --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key \\\n  snapshot save /var/backups/etcd.db",
+          "lang": "bash",
+          "caption": "1つのコマンドを、`\\` で折り返して書いたもの"
+        }
+      ],
+      "demo": {
+        "id": "cluster-setup/etcd:save",
+        "spec": "cp01 で etcd.yaml から証明書の場所を調べ、etcdctl で控えを取り、etcdutl で中身を確かめる端末。"
+      },
+      "quick": {
+        "q": "写した控えのファイルを、別の機械で `etcdutl snapshot status` にかけた。証明書は？",
+        "choices": [
+          "3つとも要る",
+          "認証局の証明書だけ要る",
+          "要らない"
+        ],
+        "answer": "要らない",
+        "why": "動いている etcd に話しかけるわけではないからです。だからこそ、既定のままだと、控えのファイルを手に入れた人はだれでも中身を読めてしまいます。"
+      }
+    },
+    {
+      "heading": "戻す先は、新しいフォルダー",
+      "paragraphs": [
+        "戻すのは `etcdutl snapshot restore` です。いまのデータがある `/var/lib/etcd` を指すと、「空ではない」と断られました。上書きで、いまの記憶までなくすのを防いでいます。",
+        "そこで `--data-dir` に、まだない名前を渡します。すると、控えの中身を持った新しいフォルダーができあがります。",
+        "これだけでは、クラスタは何も変わりません。動いている etcd は、まだ古いフォルダーを見ているからです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cd /var/backups\n$ sudo etcdutl --data-dir /var/lib/etcd snapshot restore etcd.db\nError: data-dir \"/var/lib/etcd\" not empty or could not be read\n$ sudo etcdutl --data-dir /var/lib/etcd-new snapshot restore etcd.db\n…\n$ sudo ls /var/lib/etcd-new\nmember",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "machine": "cp01",
+            "setup": {
+              "cp01": "mkdir -p /var/backups; etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd.db >/dev/null 2>&1"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`etcdutl --data-dir /var/lib/etcd-restored snapshot restore …` が成功した直後、`kubectl get deployments` は？",
+        "choices": [
+          "控えの時点の一覧になる",
+          "いままでと同じ一覧のまま",
+          "エラーになる"
+        ],
+        "answer": "いままでと同じ一覧のまま",
+        "why": "できたのはフォルダーだけです。etcd の行き先を切りかえるまで、だれもそれを見ていません。"
+      }
+    },
+    {
+      "heading": "窓口を閉めてから、行き先を切りかえる",
+      "paragraphs": [
+        "記憶を入れ替えるあいだ、API サーバーには休んでもらいます。静的 Pod なので、`kube-apiserver.yaml` をフォルダーの外へ移すだけで止まります。",
+        "次に `etcd.yaml` の終わりのほう、`etcd-data` という名前のボリュームの `path` を、新しいフォルダーに直します。kubelet が気づいて、etcd を作り直します。最後に `kube-apiserver.yaml` を戻せば、クラスタは控えの時点の姿で目をさまします。",
+        "`path` を打ちまちがえると、`type: DirectoryOrCreate` のせいで空のフォルダーが作られ、空っぽのクラスタが立ち上がります。この端末は、そうなってしまったところです。落ち着いて直してみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "  volumes:\n  - hostPath:\n      path: /var/lib/etcd-new\n      type: DirectoryOrCreate\n    name: etcd-data",
+          "lang": "yaml",
+          "caption": "`etcd.yaml` の、書きかえる所"
+        }
+      ],
+      "demo": {
+        "id": "cluster-setup/etcd:typo",
+        "spec": "etcd.yaml のフォルダー名を打ちまちがえて空になったクラスタで、本当のフォルダー名と見比べて直す端末。"
+      },
+      "quick": {
+        "q": "`etcd.yaml` で書きかえるのは、どれ？",
+        "choices": [
+          "`--data-dir` の値だけ",
+          "`etcd-certs` のボリュームの `path`",
+          "`etcd-data` のボリュームの、ノード側の `path`"
+        ],
+        "answer": "`etcd-data` のボリュームの、ノード側の `path`",
+        "why": "コンテナの中の置き場は `/var/lib/etcd` のままで、そこにつなぐノードのフォルダーだけを替えます。`--data-dir` だけを変えると、どこにもつながっていない空の場所を見てしまいます。"
+      }
+    },
+    {
+      "heading": "戻ってくるのは「あの時」の姿",
+      "paragraphs": [
+        "控えが夕方5時のものなら、戻したクラスタも5時の姿です。5時半に足した Deployment は、もう名簿にありません。5時半に消したものは、また現れます。",
+        "Pod そのものは、ノードの kubelet が動かしています。戻したあと、名簿とノードのようすが食い違えば、コントローラーと kubelet が名簿のほうに合わせます。",
+        "だから、戻す前に「いま」の控えも取っておきます。5時のあとの変更を、あとで拾い出せるかもしれないからです。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "夕方5時の控えを取ったあと、`stock` の数を2から6に増やした。控えを戻すと、`stock` の数は？",
+        "choices": [
+          "2",
+          "6",
+          "0"
+        ],
+        "answer": "2",
+        "why": "数の変更は、控えのあとのできごとです。戻したあとは、控えに書いてある2に合わせて Pod が減ります。",
+        "check": {
+          "kind": "out",
+          "cluster": "nodes",
+          "machine": "cp01",
+          "setup": {
+            "pc01": "kubectl create deployment stock --image=nginx:1.29 --replicas=2 >/dev/null; sleep 5",
+            "cp01": "mkdir -p /var/backups; etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd.db >/dev/null 2>&1"
+          },
+          "lines": [
+            "kubectl scale deployment stock --replicas=6 >/dev/null; sleep 5",
+            "sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/",
+            "sudo etcdutl --data-dir /var/lib/etcd-new snapshot restore /var/backups/etcd.db 2>/dev/null",
+            "sudo sed -i 's#path: /var/lib/etcd$#path: /var/lib/etcd-new#' /etc/kubernetes/manifests/etcd.yaml",
+            "sudo mv /root/kube-apiserver.yaml /etc/kubernetes/manifests/",
+            "sleep 40"
+          ],
+          "run": "kubectl get deployment stock -o jsonpath='{.spec.replicas}'",
+          "values": [
+            "2",
+            "6",
+            "0"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "`etcdctl` と `etcdutl`",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「話す道具」と「ファイルを扱う道具」は、正確には、ネットワークごしに etcd の API を呼ぶのが `etcdctl`、データのファイルを直接読み書きするのが `etcdutl` です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "コマンド",
+              "証明書"
+            ],
+            [
+              "控えを取る",
+              "`etcdctl snapshot save`",
+              "要る"
+            ],
+            [
+              "健康かを聞く",
+              "`etcdctl endpoint health`",
+              "要る"
+            ],
+            [
+              "控えを確かめる",
+              "`etcdutl snapshot status`",
+              "要らない"
+            ],
+            [
+              "控えから戻す",
+              "`etcdutl snapshot restore`",
+              "要らない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：古い手順書には `etcdctl snapshot restore` と `etcdctl snapshot status` が出てきますが、etcd 3.6 でなくなりました。`ETCDCTL_API=3` を前に付ける書き方も見かけます。いまは付けなくても同じです。"
+      ]
+    },
+    {
+      "heading": "etcd に入るための証明書",
+      "fold": null,
+      "paragraphs": [
+        "「名乗る」は、正確には相互の TLS 認証です。`kubeadm` の etcd は `--client-cert-auth=true` で動き、etcd 専用の認証局 `/etc/kubernetes/pki/etcd/ca.crt` が署名した証明書を持つ相手だけを通します。"
+      ],
+      "after": [
+        "取り違えやすい点：`/etc/kubernetes/pki/ca.crt` は、クラスタの API のほうの認証局です。名前は同じ `ca.crt` でも、etcd には通じません。`etcd` のフォルダーの中のものを使います。",
+        "鍵のファイルは root だけが読めるので、`etcdctl` にも `sudo` が要ります。etcd に入れる人は、RBAC を通らずに全部を読み書きできます。つまり、クラスタの管理者と同じ力を持ちます。"
+      ]
+    },
+    {
+      "heading": "戻すときの順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「窓口を閉めてから」は、正確には、API サーバーが動いているあいだに etcd を入れ替えない、という決まりです。何台かあるなら、全部を止めます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順番",
+              "すること"
+            ],
+            [
+              "1",
+              "いまの控えも取っておく"
+            ],
+            [
+              "2",
+              "`kube-apiserver.yaml` を外へ移し、API サーバーを止める"
+            ],
+            [
+              "3",
+              "`etcdutl --data-dir 新しい場所 snapshot restore 控え`"
+            ],
+            [
+              "4",
+              "`etcd.yaml` の `etcd-data` の `path` を直す"
+            ],
+            [
+              "5",
+              "`kube-apiserver.yaml` を戻す"
+            ],
+            [
+              "6",
+              "`kube-scheduler`・`kube-controller-manager`・kubelet も再起動する"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "6番は、古い記憶をもとに動きつづけるのを防ぐためです。",
+        "etcd が3台で組になっているなら、1つの同じ控えから、3台とも戻します。1台だけ戻して、残りにそろえてもらうことはできません。"
+      ]
+    },
+    {
+      "heading": "`kubeadm` にも、引っ越しを知らせる",
+      "fold": null,
+      "paragraphs": [
+        "「行き先を切りかえる」は、正確には、静的 Pod のマニフェストを手で直しただけです。`kubeadm` は、クラスタを作ったときの設定を ConfigMap `kubeadm-config` に持っていて、そこには古い場所が `etcd.local.dataDir` として残っています。",
+        "このままだと、次の `kubeadm upgrade` が、古いフォルダーを見る `etcd.yaml` を書いてしまいます。`kubectl -n kube-system edit configmap kubeadm-config` で、`dataDir` を新しい場所に直しておきます。"
+      ]
+    },
+    {
+      "heading": "戻した記憶の番号",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「あの時の姿」に戻るのは、中身だけではありません。etcd の記憶には、正確にはリビジョンという、書きこむたびに増える番号があります。控えから戻すと、番号も昔に戻ります。物の一覧を手もとに覚えているコントローラーは、番号が戻ったことに気づかず、古い覚えを使いつづけることがあります。",
+        "etcd の文書は、Kubernetes では `--bump-revision 1000000000 --mark-compacted` を付けて戻すよう勧めています。番号を大きく進め、前の覚えを無効にする指定です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "手順書のとおりに打ったのに、「そんなコマンドはない」",
+      "prompt": "数年前の手順書を見ながら控えを戻そうとしたら、下のように言われた。どう読みかえるか。",
+      "steps": [
+        "`etcdctl` はありますが、`snapshot` の仲間に `restore` がありません。etcd 3.6 で外されたからです。",
+        "控えはファイルなので、いまは `etcdutl` が受け持ちます。オプションの `--data-dir` は同じ名前です。",
+        "手順書にある `--cacert` などの証明書のオプションは、`etcdutl` には要りません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo etcdctl snapshot restore /var/backups/etcd.db\nError: unknown command \"restore\" for \"etcdctl snapshot\"\n…",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "machine": "cp01",
+            "setup": {
+              "cp01": "mkdir -p /var/backups; etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd.db >/dev/null 2>&1"
+            }
+          }
+        }
+      ],
+      "answer": "`sudo etcdutl --data-dir /var/lib/etcd-restored snapshot restore /var/backups/etcd.db`"
+    },
+    {
+      "title": "どの控えを使うか",
+      "prompt": "在庫のアプリの名前空間を、9時40分に消してしまった。控えは毎時0分に取っていて、9時の分と10時の分がある。気づいたのは10時15分。どちらを戻し、何を伝えるか。",
+      "steps": [
+        "10時の控えは、消したあとの姿です。戻しても、名前空間はありません。使うのは9時の分です。",
+        "9時から10時15分までの、ほかのチームの変更も消えます。先に、いまの控えを取り、変更した人がいないかを聞きます。",
+        "アプリが PV に書いた在庫の数は、etcd の控えには入っていません。PV が残っているか、別の控えがあるかを確かめます。"
+      ],
+      "answer": "9時の控えを戻す。9時からあとの変更はやり直しが要ることと、アプリのデータは別の控えが要ることを伝える"
+    }
+  ],
+  "summary": [
+    "クラスタに頼んだ内容は全部 etcd に入っている。PV の中身やイメージは入っていない。",
+    "取るのは `etcdctl snapshot save` で、証明書が3つ要る。場所は `etcd.yaml` に書いてある。確かめる・戻すのは `etcdutl`。",
+    "API サーバーを止め、新しいフォルダーに戻し、`etcd.yaml` の `etcd-data` の `path` を直して、API サーバーを戻す。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

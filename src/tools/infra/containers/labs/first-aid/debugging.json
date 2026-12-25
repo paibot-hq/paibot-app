@@ -1,0 +1,133 @@
+{
+  "demos": {
+    "inside": {
+      "title": "404 のわけを中で確かめる",
+      "cluster": true,
+      "intro": "案内ページの Pod `pool` は動いていますが、見られないという電話が来ています。",
+      "setup": "kubectl run pool --image=nginx:1.29 >/dev/null; kubectl expose pod pool --port=80 >/dev/null\nkubectl run phone --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5\nkubectl exec pool -- sh -c 'echo 開放は10時からです > /usr/share/nginx/html/times.html; rm /usr/share/nginx/html/index.html'\nkubectl exec phone -- wget -qO- http://pool/time.html >/dev/null 2>&1; true",
+      "tasks": [
+        {
+          "ask": "`pool` のログの終わりを読み、どのページが見つからなかったのかを確かめましょう。",
+          "hint": "`kubectl logs pool` です。`--tail=3` を付けると、終わりの3行だけになります。",
+          "answer": "kubectl logs pool --tail=3",
+          "check": {
+            "ran": "^kubectl\\s+logs\\s+.*\\bpool\\b"
+          },
+          "done": "`GET /time.html` に、404 を返しています。"
+        },
+        {
+          "ask": "`pool` の中の `/usr/share/nginx/html` に、どんなファイルがあるかを見ましょう。",
+          "hint": "`kubectl exec pool --` のあとに、`ls` と場所を書きます。",
+          "answer": "kubectl exec pool -- ls /usr/share/nginx/html",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*\\bpool\\b"
+          },
+          "done": "あるのは `times.html` です。案内したページの名前のほうが、s を1つ落としていました。"
+        }
+      ]
+    },
+    "toolbox": {
+      "title": "道具箱を横付けする",
+      "cluster": true,
+      "intro": "`pool` のイメージには、`ps` も `wget` も入っていません。",
+      "setup": "kubectl run pool --image=nginx:1.29 >/dev/null; kubectl expose pod pool --port=80 >/dev/null\nkubectl run phone --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5\nkubectl exec pool -- sh -c 'echo 開放は10時からです > /usr/share/nginx/html/times.html; rm /usr/share/nginx/html/index.html'\n",
+      "tasks": [
+        {
+          "ask": "`busybox:1.37` を `pool` に横付けして、中で動いているプログラムを `ps` で見ましょう。調べる相手のコンテナの名前も `pool` です。",
+          "hint": "`kubectl debug -it pool --image=busybox:1.37 --target=pool -- ps` です。",
+          "answer": "kubectl debug -it pool --image=busybox:1.37 --target=pool -- ps",
+          "check": {
+            "ran": "^kubectl\\s+debug\\b(?=.*\\bpool\\b)",
+            "state": "kubectl get pod pool -o jsonpath='{.spec.ephemeralContainers[*].image}' | grep -q busybox"
+          },
+          "done": "持ち込んだ `ps` から、`nginx` が見えました。"
+        },
+        {
+          "ask": "同じやり方で、今度は `wget -qO- localhost/times.html` を動かし、アプリがその場で答えるかを確かめましょう。",
+          "hint": "`--` のあとの命令を替えるだけです。横付けしたものは、アプリと同じ `localhost` を使います。",
+          "answer": "kubectl debug -it pool --image=busybox:1.37 --target=pool -- wget -qO- localhost/times.html",
+          "check": {
+            "ran": "^kubectl\\s+debug\\b(?=.*\\bpool\\b)(?=.*(\\bwget\\b.*(localhost|127\\.0\\.0\\.1)|--\\s+sh\\s*$))"
+          },
+          "done": "アプリは答えています。`kubectl get pods` で見ても、`pool` は一度も再起動していません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "図書館のおはなし会が映らない",
+    "cluster": true,
+    "intro": "図書館の入口の画面 `kiosk` は、`story` というアプリから、おはなし会の予定を受け取って映します。今朝から何も映りません。どの Pod も `Running` です。",
+    "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: kiosk\nspec:\n  selector:\n    matchLabels:\n      app: kiosk\n  template:\n    metadata:\n      labels:\n        app: kiosk\n    spec:\n      containers:\n      - name: kiosk\n        image: busybox:1.37\n        env:\n        - name: API_URL\n          value: http://stroy\n        command:\n        - sh\n        - -c\n        - while true; do wget -q -T 3 -O /tmp/a $API_URL && echo $API_URL から受け取りました || echo $API_URL に届きません; sleep 5; done\nY\nkubectl create deployment story --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment story --port=80 >/dev/null; sleep 25",
+    "tasks": [
+      {
+        "ask": "まず、`kiosk` が何と言っているかを、ログの終わりの数行で読んでください。Pod の名前の代わりに `deployment/kiosk` と書けます。",
+        "hint": "`kubectl logs` に `--tail` を付けます。",
+        "answer": "kubectl logs deployment/kiosk --tail=3",
+        "check": {
+          "ran": "^kubectl\\s+logs\\s+.*\\bkiosk\\b"
+        },
+        "done": "呼んでいる相手の名前を、よく見てください。"
+      },
+      {
+        "ask": "その宛先は、環境変数 `API_URL` から来ているはずです。`kiosk` の中で、値を確かめてください。",
+        "hint": "中でコマンドを動かします。`printenv 名前` で、環境変数の値が出ます。",
+        "answer": "kubectl exec deployment/kiosk -- printenv API_URL",
+        "check": {
+          "ran": "^kubectl\\s+exec\\s+.*\\bkiosk\\b.*\\b(printenv|env|echo|sh)\\b"
+        },
+        "done": "`http://stroy`。`story` の打ち間違いです。"
+      },
+      {
+        "ask": "`API_URL` を `http://story` に直してください。中で書きかえるのではなく、Deployment のほうを直します。",
+        "hint": "`kubectl set env deployment/kiosk 名前=値` です。",
+        "answer": "kubectl set env deployment/kiosk API_URL=http://story",
+        "check": {
+          "state": "[ \"$(kubectl get deployment kiosk -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==\"API_URL\")].value}')\" = http://story ]"
+        },
+        "done": "新しい Pod に替わりました。でも、ログを見ると、まだ「届きません」と出ます。"
+      },
+      {
+        "ask": "`story` のアプリは無事でしょうか。Service を通さずに確かめます。手もとの8080番を、`deployment/story` の8080番につなぎ、`curl` で `localhost:8080` を開いてください。",
+        "hint": "`kubectl port-forward` の行の終わりに `&` を付けると、続けて `curl` を打てます。",
+        "answer": [
+          "kubectl port-forward deployment/story 8080:8080 &",
+          "curl -s localhost:8080"
+        ],
+        "check": {
+          "ran": "^curl\\s+.*(localhost|127\\.0\\.0\\.1):\\d+"
+        },
+        "done": "直接なら答えました。アプリも、待っている番号も無事です。"
+      },
+      {
+        "ask": "残るは Service です。`story` の `describe` を見て、おかしな所を1つ直してください。",
+        "hint": "`TargetPort` と、いま直接つないで答えた番号を比べます。`kubectl edit service story` で直せます。",
+        "answer": [
+          "kubectl describe service story",
+          "kubectl patch service story -p '{\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":8080}]}}'"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get service story -o jsonpath='{.spec.ports[0].port} {.spec.ports[0].targetPort} {.spec.selector.app}')\" = \"80 8080 story\" ]"
+        },
+        "done": "だれも待っていない80番へ送っていました。"
+      },
+      {
+        "ask": "`kiosk` のログを流しながら見張り、受け取れるようになったのを確かめてください。見届けたら Ctrl+C で終わります。",
+        "hint": "`-f` を付けます。`--tail=3` もいっしょに付けると、古い行が流れません。",
+        "answer": [
+          {
+            "run": "kubectl logs -f deployment/kiosk --tail=3",
+            "type": [
+              "<C-c>"
+            ]
+          }
+        ],
+        "check": {
+          "ran": "^kubectl\\b(?=.*\\blogs\\b)(?=.*\\s(-f|--follow)\\b)(?=.*\\bkiosk\\b)",
+          "fails": true
+        },
+        "done": "「受け取りました」が続けば、入口の画面に予定が戻っています。"
+      }
+    ]
+  }
+}

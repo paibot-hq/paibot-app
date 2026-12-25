@@ -1,0 +1,130 @@
+{
+  "demos": {
+    "switch": {
+      "title": "青から緑へ",
+      "cluster": true,
+      "intro": "版 `1.0` の `ticket-blue` と、版 `2.0` の `ticket-green` が動いています。Service `ticket` の設定は、ホームの `service.yaml` です。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-blue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: ticket\n      version: blue\n  template:\n    metadata:\n      labels:\n        app: ticket\n        version: blue\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-green\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: ticket\n      version: green\n  template:\n    metadata:\n      labels:\n        app: ticket\n        version: green\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:2.0\nY\ncat > /home/student/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: ticket\nspec:\n  selector:\n    app: ticket\n    version: blue\n  ports:\n  - port: 80\n    targetPort: 8080\nY\nchown student: /home/student/service.yaml; kubectl apply -f /home/student/service.yaml >/dev/null\nkubectl run client --image=busybox:1.37 -- sleep 86400 >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "客の代わりに、Pod `client` の中から `http://ticket` を開いて、いまの版を確かめましょう。",
+          "hint": "`kubectl exec client -- wget -qO- http://ticket` です。",
+          "answer": "kubectl exec client -- wget -qO- http://ticket",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*client.*ticket"
+          },
+          "done": "`hello 1.0` と返りました。客に見えているのは青です。"
+        },
+        {
+          "ask": "`service.yaml` の `version` を `green` に変えて、反映しましょう。",
+          "hint": "`vi service.yaml` で直し、`kubectl apply -f service.yaml` です。",
+          "answer": [
+            "sed -i 's/version: blue/version: green/' service.yaml",
+            "kubectl apply -f service.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get service ticket -o jsonpath='{.spec.selector.app} {.spec.selector.version}')\" = 'ticket green' ]"
+          },
+          "done": "宛先が緑に替わりました。"
+        },
+        {
+          "ask": "もう一度、同じように開いてみましょう。",
+          "hint": "上矢印キーで、前に打った行を呼び出せます。",
+          "answer": "kubectl exec client -- wget -qO- http://ticket",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*client.*ticket"
+          },
+          "done": "何度開いても `hello 2.0` です。青の Pod も動いたままなので、`blue` に書き直せば、すぐ戻せます。"
+        }
+      ]
+    },
+    "share": {
+      "title": "5回に1回だけ、新しい版",
+      "cluster": true,
+      "intro": "版 `1.0` の `ticket-stable` が4つ、版 `2.0` の `ticket-canary` が1つ。Service は、両方に付いている目印 `app: ticket` だけを見ています。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-stable\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: ticket\n      track: stable\n  template:\n    metadata:\n      labels:\n        app: ticket\n        track: stable\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-canary\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: ticket\n      track: canary\n  template:\n    metadata:\n      labels:\n        app: ticket\n        track: canary\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:2.0\nY\ncat > /home/student/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: ticket\nspec:\n  selector:\n    app: ticket\n  ports:\n  - port: 80\n    targetPort: 8080\nY\nchown student: /home/student/service.yaml; kubectl apply -f /home/student/service.yaml >/dev/null\nkubectl run client --image=busybox:1.37 -- sleep 86400 >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "Pod `client` の中から、`http://ticket` を5回続けて開きましょう。",
+          "hint": "`kubectl exec client -- sh -c '…'` の中に、`for i in 1 2 3 4 5; do wget -qO- http://ticket; done` と書きます。",
+          "answer": "kubectl exec client -- sh -c \"for i in 1 2 3 4 5; do wget -qO- http://ticket; done\"",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*client.*ticket"
+          },
+          "done": "5回のうち1回が `hello 2.0` でした。練習用のクラスタは順番に配るのできっちり1回ですが、本物では、だいたいの割合になります。"
+        },
+        {
+          "ask": "問題がなさそうです。`ticket-canary` を4つに増やしましょう。",
+          "hint": "`kubectl scale deployment 名前 --replicas=数` です。",
+          "answer": "kubectl scale deployment ticket-canary --replicas=4",
+          "check": {
+            "state": "[ \"$(kubectl get deployment ticket-canary -o jsonpath='{.spec.replicas}')\" = 4 ]"
+          },
+          "done": "新旧が4つずつになり、およそ半分が新しい版に当たります。"
+        },
+        {
+          "ask": "最後に、古い `ticket-stable` を0にして、全員を新しい版に移しましょう。",
+          "hint": "同じコマンドで、数を0にします。",
+          "answer": "kubectl scale deployment ticket-stable --replicas=0",
+          "check": {
+            "state": "[ \"$(kubectl get deployment ticket-stable -o jsonpath='{.spec.replicas}')\" = 0 ] && [ \"$(kubectl get deployment ticket-canary -o jsonpath='{.spec.replicas}')\" -gt 0 ]"
+          },
+          "done": "1人も待たせずに移れました。Deployment は残っているので、数を戻せば、古い版にも帰れます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "どの出し方が合う？",
+    "intro": "いろいろな現場の事情です。書いてある条件に、いちばん合う出し方を選んでください。",
+    "bins": [
+      "作り直し",
+      "ローリング",
+      "ブルーグリーン",
+      "カナリア"
+    ],
+    "cards": [
+      {
+        "text": "社内の掲示板。昼も使うので止めたくないが、新旧が少しのあいだ混ざってもかまわない。余分な機械は1台分しかない。手間もかけたくない。",
+        "bin": 1,
+        "why": "止めず、余分も少しで済み、Deployment の初めの設定のまま使えます。"
+      },
+      {
+        "text": "おすすめの映画を選ぶ計算を変えた。結果が良くなるかは、本物の客に使ってもらわないと分からない。まず20人に1人で試したい。",
+        "bin": 3,
+        "why": "少しの人から始めて、数字を見て広げるのがカナリアです。"
+      },
+      {
+        "text": "在庫を数えるアプリ。2つの版が同時に台帳へ書くと、数が壊れる。日曜の朝なら10分止めてよい。機械は増やせない。",
+        "bin": 0,
+        "why": "混ざることだけは避けたく、止まるのはかまいません。機械を2組分用意する余裕もありません。"
+      },
+      {
+        "text": "料金の改定。0時ちょうどに、全員を同じ瞬間に新料金の画面へ移す。前日のうちに、新しい画面を社内で確かめておきたい。",
+        "bin": 2,
+        "why": "隣に用意して先に試し、合図で全員を一度に移せます。混ざると、人によって料金が違って見えます。"
+      },
+      {
+        "text": "決済の部品を入れ替える。失敗すると損害が大きいので、まず通信の1%だけに流し、失敗の割合を1時間見てから増やす。",
+        "bin": 3,
+        "why": "不具合に出会う範囲を小さくし、数字で進むかを決めています。"
+      },
+      {
+        "text": "検証用の環境。使うのは自分だけで、1分くらい止まっても困らない。前の版の Pod が残っていると、どちらを見ているか紛らわしい。機械は1組分だけ。",
+        "bin": 0,
+        "why": "古いものを先に全部止めるので、いま見ているのは必ず新しい版です。"
+      },
+      {
+        "text": "チケットの発売前夜に、新しい版へ替える。機械は2組分ある。発売中に不具合が出たら、数秒で全員を前の版に戻したい。",
+        "bin": 2,
+        "why": "前の版を動かしたまま残しておき、宛先を戻すだけで済みます。"
+      },
+      {
+        "text": "毎日何回も、小さな直しを出している。そのたびに2組の機械を用意したり、割合を見張ったりはできない。新旧は、いつでも並んで動くように作ってある。",
+        "bin": 1,
+        "why": "新旧が並んでも平気なら、少しずつ入れ替えるローリングが、いちばん手軽です。"
+      }
+    ]
+  }
+}

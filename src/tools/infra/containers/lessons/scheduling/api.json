@@ -1,0 +1,428 @@
+{
+  "hook": {
+    "title": "自分は消せた。となりの席の人が同じ行を打つと、断られた",
+    "lead": [
+      "天文台で、観測データを見せるアプリを動かしているとします。同じクラスタに、同じ `kubectl delete` を打ったのに、自分には「消した」、新しく入った人には `Forbidden` と返りました。端末が壊れているわけでも、打ち間違えたわけでもありません。",
+      "`kubectl` の1行は、クラスタに届くと、記録される前にいくつかの関所を通ります。どこで何を調べられているかが分かれば、断られたときに、だれに何を頼めばよいかも分かります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "kubectl は、API サーバーに手紙を出している",
+      "paragraphs": [
+        "`kubectl` そのものは、何も動かしていません。打った行を HTTP の頼みごとに直し、API サーバーに送って、返事を読みやすく並べているだけです。ブラウザがページを開くときと同じ通信のしかたです。",
+        "その証拠に、`kubectl get --raw` を使うと、返事をそのまま見られます。`/version` という場所を読むと、「版は 1.37」という返事が、JSON という形で返ってきました。API とは、このように、決まった場所と形で頼みごとを受け付ける窓口のことです。",
+        "だから、`kubectl` でなくても頼めます。ほかの道具も自動化のプログラムも、クラスタの中の部品も、同じ窓口に並び、同じように調べられます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get --raw /version | head -3\n{\n  \"major\": \"1\",\n  \"minor\": \"37\",",
+          "lang": "shell",
+          "run": {},
+          "caption": "`head -3` は、はじめの3行だけを出す"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubectl get pods` と打ったとき、`kubectl` がしていることは？",
+        "choices": [
+          "API サーバーに問い合わせ、返事を表にして見せる",
+          "各ノードを順に回って、コンテナを数える",
+          "手もとに控えてある一覧を表示する"
+        ],
+        "answer": "API サーバーに問い合わせ、返事を表にして見せる",
+        "why": "ノードにも控えにも聞きに行きません。相手はいつも API サーバーです。"
+      }
+    },
+    {
+      "heading": "1つめの関所：あなたはだれか",
+      "paragraphs": [
+        "API サーバーがまず確かめるのは、送ってきたのがだれかです。これを認証といいます。`kubectl auth whoami` と打つと、クラスタから見た自分の名前とグループが分かります。",
+        "名前を打った覚えはないのに `student` と分かるのは、`kubectl` が設定ファイルの中の証明書を添えて送っているからです。設定ファイルは、ふつうホームの `.kube/config` にあります。",
+        "添えたものが偽物だったり、期限が切れていたりすると、ここで `Unauthorized` と断られます。だれなのか分からない、という意味です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl auth whoami | head -3\nATTRIBUTE                                           VALUE\nUsername                                            student\nGroups                                              [kubeadm:cluster-admins …\n$ kubectl config set-credentials ghost --token=abc\nUser \"ghost\" set.\n$ kubectl get pods --user=ghost\nerror: You must be logged in to the server (Unauthorized)",
+          "lang": "shell",
+          "caption": "でたらめなトークンを持つ `ghost` を設定に足して、名のらせてみたもの",
+          "run": {
+            "ignore": [
+              "(?<=cluster-admins ).*"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Unauthorized` と断られた。疑うのは？",
+        "choices": [
+          "してよいことの一覧に、その動作が入っていないこと",
+          "添えている証明書やトークンが正しくないこと",
+          "頼んだ物の名前のつづり"
+        ],
+        "answer": "添えている証明書やトークンが正しくないこと",
+        "why": "名のりが認められなかった段階です。何をしてよいかを調べるところまで、まだ進んでいません。"
+      }
+    },
+    {
+      "heading": "2つめの関所：それをしてよいか",
+      "paragraphs": [
+        "だれか分かったら、次は、その人がその動作をしてよいかを調べます。これが認可です。新しく入った `haru` には、見ることだけを許してあります。`--as=haru` を付けると、管理する人が「`haru` だったらどうなるか」を試せます。",
+        "一覧は見られて、消すほうは断られました。文を左から読むと、`haru` は、`pods` を、`delete` できない、とあります。だれが、何を、どうしようとしたかが、全部書いてあるのです。",
+        "試しに消してみなくても、`kubectl auth can-i` で「してよいか」だけを聞けます。答えは `yes` か `no` です。この端末で、最初の話のわけを確かめてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods --as=haru\nNAME   READY   STATUS    RESTARTS   AGE\ndome   1/1     Running   0          4s\n$ kubectl delete pod dome --as=haru\nError from server (Forbidden): … User \"haru\" cannot delete resource \"pods\" …\n$ kubectl auth can-i delete pods --as=haru\nno",
+          "lang": "shell",
+          "caption": "`…` の所は省いています",
+          "run": {
+            "setup": "kubectl create rolebinding haru-view --clusterrole=view --user=haru >/dev/null; kubectl run dome --image=nginx:1.29 >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=Forbidden\\): ).*(?=User)",
+              "(?<=resource \"pods\" ).*"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "scheduling/api:gates",
+        "spec": "見るだけを許された haru として一覧と削除を試し、can-i で許されていることを聞く端末。"
+      },
+      "quick": {
+        "q": "`User \"haru\" cannot create resource \"pods\"` と断られた。何が起きた？",
+        "choices": [
+          "`haru` という人が、クラスタに認めてもらえなかった",
+          "`haru` に、Pod を作ることが許されていなかった",
+          "Pod の数が、決められた上限に達していた"
+        ],
+        "answer": "`haru` に、Pod を作ることが許されていなかった",
+        "why": "名前が文に出ているので、だれかは分かっています。足りないのは、`pods` を `create` する許しです。"
+      }
+    },
+    {
+      "heading": "3つめの関所：中身は決まりに合っているか",
+      "paragraphs": [
+        "何でもしてよい管理者なら、何を頼んでも通るのでしょうか。Pod は1つまで、という上限を付けた名前空間で、2つめを頼んでみました。管理者の `student` でも断られます。",
+        "ここで働いたのが、アドミッション（受け入れの審査）です。頼みごとの中身を見て、決まりに合わなければ断ります。それだけでなく、書かれていない項目に既定の値を足すように、中身を直すこともあります。",
+        "この関所を通るのは、作る、変える、消すといった頼みごとだけです。一覧を見るだけの `get` は通りません。全部を通ると、ようやく etcd に記録されます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl auth can-i create pods\nyes\n$ kubectl run moon --image=nginx:1.29\nError from server (Forbidden): pods \"moon\" is forbidden: exceeded quota: …",
+          "lang": "shell",
+          "caption": "`exceeded quota` は、上限をこえたという意味",
+          "run": {
+            "setup": "kubectl create quota small --hard=pods=1 >/dev/null; kubectl run star --image=nginx:1.29 >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=exceeded quota: ).*"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "アドミッションの関所を通らないのは？",
+        "choices": [
+          "`kubectl get pods`",
+          "`kubectl run star --image=nginx:1.29`",
+          "`kubectl delete pod star`"
+        ],
+        "answer": "`kubectl get pods`",
+        "why": "読むだけの頼みごとは、認証と認可だけで答えが返ります。中身を審査するものがないからです。"
+      }
+    },
+    {
+      "heading": "どのクラスタに、だれとして頼むか",
+      "paragraphs": [
+        "練習用と本番の2つのクラスタを、1台の端末から扱うことはよくあります。設定ファイルには、あて先のクラスタ、名のる利用者、いつも見る名前空間を1組にして、名前を付けておけます。この組をコンテキストといいます。",
+        "`kubectl config get-contexts` で並べると、`*` の付いた行が、いま使っている組です。`use-context` で切りかえると、そのあとの `kubectl` は全部、新しい組のあて先に届きます。",
+        "怖いのは、本番に切りかえたのを忘れて `delete` を打つことです。消す前には `kubectl config current-context` を見る、と決めておくと安心です。この端末で、行き来してみましょう。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl config get-contexts\nCURRENT   NAME       CLUSTER    AUTHINFO   NAMESPACE\n*         practice   practice   student\n          stage      practice   student    stage\n$ kubectl config use-context stage\nSwitched to context \"stage\".\n$ kubectl get pods\nNAME   READY   STATUS    RESTARTS   AGE\nlens   1/1     Running   0          4s",
+          "lang": "shell",
+          "caption": "この練習では、あて先は同じクラスタで、名前空間だけが違う",
+          "run": {
+            "setup": "kubectl create namespace stage >/dev/null; kubectl run lens --image=nginx:1.29 -n stage >/dev/null; kubectl run dome --image=nginx:1.29 >/dev/null; KUBECONFIG=/home/student/.kube/config kubectl config set-context stage --cluster=practice --user=student --namespace=stage >/dev/null; chown student: /home/student/.kube/config; sleep 4"
+          }
+        }
+      ],
+      "demo": {
+        "id": "scheduling/api:contexts",
+        "spec": "2つのコンテキストを並べ、切りかえると見える Pod が変わるのを確かめて、元に戻す端末。"
+      },
+      "quick": {
+        "q": "1回だけ `stage` の組で一覧を見たい。いま使っている組は変えたくない。打つものは？",
+        "choices": [
+          "`kubectl config use-context stage`",
+          "`kubectl get pods --context=stage`",
+          "`kubectl config set-context stage`"
+        ],
+        "answer": "`kubectl get pods --context=stage`",
+        "why": "`--context` は、その1行だけに効きます。`use-context` だと、次からもずっと `stage` のままです。"
+      }
+    },
+    {
+      "heading": "書き方は、クラスタに聞けばよい",
+      "paragraphs": [
+        "マニフェストの `apiVersion` に何と書くか、全部を覚える必要はありません。`kubectl api-resources` は、そのクラスタで使える種類の一覧です。種類の名前、短い呼び名、`apiVersion`、名前空間に入るかどうかが並びます。",
+        "`spec` に何を書けるかは、`kubectl explain` が答えます。`cronjob.spec.schedule` のように、点で道すじをつないで聞きます。検索で見つけた記事は古いかもしれませんが、こちらは、いま話しているクラスタの版の答えです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl api-resources --api-group=batch\nNAME       SHORTNAMES   APIVERSION   NAMESPACED   KIND\ncronjobs   cj           batch/v1     true         CronJob\njobs                    batch/v1     true         Job\n$ kubectl explain cronjob.spec.schedule | grep FIELD\nFIELD: schedule <string>",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Deployment の `spec` に書ける項目を調べたい。打つものは？",
+        "choices": [
+          "`kubectl describe deployment.spec`",
+          "`kubectl explain deployment.spec`",
+          "`kubectl api-resources deployment`"
+        ],
+        "answer": "`kubectl explain deployment.spec`",
+        "why": "`explain` は書き方の説明、`describe` は、もうある物のいまのようすです。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "頼みごとが通る段階",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「関所」は、正確には、API サーバーが順に行う3つの段階です。その手前で、通信は TLS で暗号化されます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "段階",
+              "調べること",
+              "通らないと"
+            ],
+            [
+              "認証",
+              "だれからの頼みごとか",
+              "`Unauthorized`（401）"
+            ],
+            [
+              "認可",
+              "その人が、その動作をしてよいか",
+              "`Forbidden`（403）"
+            ],
+            [
+              "アドミッション",
+              "中身が決まりに合うか。足りない所を直すことも",
+              "すぐに断る（`Forbidden` と出ることが多い）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "認証と認可では、いくつかのやり方を並べておけて、どれか1つが認めれば次へ進みます。アドミッションは反対で、1つでも断ればそこで終わりです。中身を直す役が先に、確かめるだけの役があとに働きます。",
+        "取り違えやすい点：同じ `Forbidden` でも、直し方は違います。`User \"…\" cannot …` なら認可なので、許しをもらいます。`exceeded quota` のように決まりの名前が出ていればアドミッションなので、許しを増やしても通りません。頼む中身か、決まりのほうを変えます。",
+        "名のらなかった頼みごとは、`system:anonymous` という名前の、だれでもない人として扱われる設定がふつうです。そのため、`curl` で証明書を付けずに問い合わせると、401 ではなく 403 が返ることがあります。"
+      ]
+    },
+    {
+      "heading": "名のり方と、許し方",
+      "fold": null,
+      "paragraphs": [
+        "「証明書を添えている」は、正確には、クライアント証明書による認証です。証明書の中の CN が利用者の名前に、O がグループになります。ほかに、トークンを添える方法や、会社のログインのしくみ（OpenID Connect）とつなぐ方法があります。",
+        "許すほうは、ふつう RBAC（役割に応じたアクセス制御）で決めます。「どの種類に、どの動作をしてよいか」をまとめた役割を作り、人や部品に結び付けます。組み方は「守る」の単元で学びます。"
+      ],
+      "after": [
+        "取り違えやすい点：Kubernetes の中に、人の利用者を登録した名簿はありません。`kubectl get users` のような一覧も出せません。正しい証明書やトークンを持ってきた人を、そこに書かれた名前で扱います。いっぽう、Pod の中のプログラムが名のるための ServiceAccount は、クラスタの中に物としてあります。"
+      ]
+    },
+    {
+      "heading": "設定ファイルとコンテキスト",
+      "fold": null,
+      "paragraphs": [
+        "`.kube/config` は、正確には kubeconfig と呼ばれる形のファイルで、3つの一覧と、いま使う組の名前（`current-context`）が入っています。"
+      ],
+      "blocks": [
+        {
+          "code": "clusters:\n- name: practice\n  cluster:\n    server: https://192.168.1.30:6443\nusers:\n- name: student\ncontexts:\n- name: practice\n  context:\n    cluster: practice\n    user: student\ncurrent-context: practice",
+          "lang": "yaml",
+          "caption": "形だけを抜き出したもの。証明書などは省いている"
+        },
+        {
+          "table": [
+            [
+              "読むファイルの決まり方",
+              "強さ"
+            ],
+            [
+              "`--kubeconfig` で指定したファイル",
+              "1番"
+            ],
+            [
+              "環境変数 `KUBECONFIG` に書いたファイル（いくつもつなげる）",
+              "2番"
+            ],
+            [
+              "ホームの `.kube/config`",
+              "3番"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "このファイルには、名のるための鍵が入っています。渡した相手は、自分として何でもできるようになるので、人に送ったり、Git に入れたりしません。",
+        "人からもらった kubeconfig も、そのまま使わず中を確かめます。`kubectl` で使うだけで、書いてあるプログラムが手もとで動くように作ることもできるからです。"
+      ]
+    },
+    {
+      "heading": "API のグループと版",
+      "fold": null,
+      "paragraphs": [
+        "「`apiVersion` に何と書くか」は、正確には、API のグループと、その中の版の組です。グループは種類のまとまりで、別々に育てられるように分けてあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`apiVersion`",
+              "グループ",
+              "場所"
+            ],
+            [
+              "`v1`",
+              "コア（名前は書かない）",
+              "`/api/v1`"
+            ],
+            [
+              "`apps/v1`",
+              "`apps`",
+              "`/apis/apps/v1`"
+            ],
+            [
+              "`batch/v1`",
+              "`batch`",
+              "`/apis/batch/v1`"
+            ],
+            [
+              "`networking.k8s.io/v1`",
+              "`networking.k8s.io`",
+              "`/apis/networking.k8s.io/v1`"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "版の名前",
+              "段階"
+            ],
+            [
+              "`v1alpha1` など",
+              "試作。初めは使えず、予告なく変わるか、なくなる"
+            ],
+            [
+              "`v1beta1` など",
+              "よく試されているが、形が変わることがある。新しいものは、初めは使えない"
+            ],
+            [
+              "`v1`、`v2` など",
+              "安定版。長く使える"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ベータ版は、新しい版に置きかえられると、しばらくしてなくなります。古い記事のマニフェストが `no matches for kind` と断られるのは、多くがこれです。`kubectl api-versions` で、そのクラスタが受け付ける版を一覧にできます。",
+        "取り違えやすい点：`apiVersion` の版は、Kubernetes そのものの版（v1.37 など）とも、自分のアプリの版とも関係ありません。"
+      ]
+    },
+    {
+      "heading": "explain の読み方",
+      "fold": null,
+      "paragraphs": [
+        "「点で道すじをつなぐ」は、正確には、種類の名前から始めて、`spec` の下の欄を1段ずつたどる書き方です。名前の右に、入れるものの型が出ます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "型の書き方",
+              "入れるもの"
+            ],
+            [
+              "`<string>`",
+              "文字"
+            ],
+            [
+              "`<integer>`",
+              "整数"
+            ],
+            [
+              "`<boolean>`",
+              "`true` か `false`"
+            ],
+            [
+              "`<[]Container>`",
+              "`-` で並べる。1つ1つの形は、もう1段下を見る"
+            ],
+            [
+              "`-required-`",
+              "書かないと断られる。1段上を見たとき、型の右に付く"
+            ],
+            [
+              "`enum: …`",
+              "この中から選ぶ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`--recursive` を付けると、下の段の名前まで全部を木のように並べます。項目の名前はうろ覚えでも、どの段にあるかを探せます。"
+      ]
+    },
+    {
+      "heading": "だれが何をしたかの記録",
+      "fold": "advanced",
+      "paragraphs": [
+        "3つの段階とは別に、API サーバーには、受けた頼みごとを時間順に残す監査（audit）のしくみがあります。何を、どこまでくわしく残すかは、管理する人が方針を書いて決めます。「だれが消したのか」をあとから調べるときに使います。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "断りの文から、頼む相手を決める",
+      "prompt": "`mio` が Deployment を作ろうとして、`deployments.apps is forbidden: User \"mio\" cannot create resource \"deployments\" in API group \"apps\" in the namespace \"default\"` と断られた。証明書を作り直してもらうべきか。",
+      "steps": [
+        "文に `mio` の名前が出ているので、だれかは分かっています。認証は通っていて、証明書に問題はありません。",
+        "`cannot create resource \"deployments\"` とあるので、止めたのは認可です。",
+        "クラスタを管理する人に、「`default` で `deployments` を `create` する許しがほしい」と伝えます。必要なことは、全部この1文に入っています。"
+      ],
+      "answer": "証明書ではなく、`deployments` を作る許しを頼む"
+    },
+    {
+      "title": "`apiVersion` をクラスタに聞く",
+      "prompt": "毎晩2時に観測のまとめを作る CronJob を書きたい。`kind: CronJob` までは書けたが、`apiVersion` が分からない。",
+      "steps": [
+        "`kubectl api-resources` で、`KIND` が `CronJob` の行を探します。",
+        "`APIVERSION` の列に `batch/v1` とあります。これをそのまま写します。",
+        "`spec` の書き方は、続けて `kubectl explain cronjob.spec` で調べられます。"
+      ],
+      "answer": "`batch/v1`",
+      "check": {
+        "kind": "out",
+        "run": "kubectl api-resources --no-headers | awk '$NF == \"CronJob\" {print $(NF-2)}'"
+      }
+    }
+  ],
+  "summary": [
+    "`kubectl` の頼みごとは API サーバーに届き、だれか（認証）、してよいか（認可）、中身が決まりに合うか（アドミッション）を順に調べられる。",
+    "あて先のクラスタ、名のる利用者、名前空間の組がコンテキスト。消す前に `current-context` を確かめる。",
+    "`apiVersion` は `kubectl api-resources`、`spec` の書き方は `kubectl explain` で、クラスタ自身に聞ける。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

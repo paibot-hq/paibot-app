@@ -26,7 +26,9 @@ export function sources(m: Machine): { list: Source[]; error?: string } {
         if (!uri || !/^(https?|file|cdrom):/.test(uri)) return wrong('URI parse');
         if (!suite) return wrong('Suite');
         if (!comps.length && !suite.endsWith('/')) return wrong('Component');
-        if (type === 'deb') list.push({ uri: uri.replace(/\/?$/, '/'), suite, comps, signed: /signed-by=(\S+)/.exec(options)?.[1], file });
+        // A repository without suites ("… /").
+        const flat = suite === '/';
+        if (type === 'deb') list.push({ uri: uri.replace(/\/?$/, '/'), suite: flat ? '' : suite, comps: flat ? [''] : comps, signed: /signed-by=(\S+)/.exec(options)?.[1], file });
       }
     } else if (file.endsWith('.sources')) {
       const stanzas = m.text(file).split('\n').filter(line => !line.startsWith('#')).join('\n').split(/\n\s*\n/).filter(text => text.trim());
@@ -71,10 +73,16 @@ export function unreachable(m: Machine, host: string, port = 80): string | null 
 }
 
 // What a source offers: the part of the catalogue its suite and component hold.
-export type Shelf = 'n' | 'u' | 's' | 'b' | 'docker';
+export type Shelf = 'n' | 'u' | 's' | 'b' | 'docker' | 'k8s';
+// The minor version a repository of Kubernetes has: https://pkgs.k8s.io/core:/stable:/v1.37/deb/
+const minorOf = (source: Source) => /^https:\/\/pkgs\.k8s\.io\/core:\/stable:\/v(1\.\d+)\/deb\/$/.exec(source.uri)?.[1];
+export const MINORS = new Set<string>();
+// How apt names a source and what it holds: "http://… noble/main amd64", and for one without suites the address alone.
+export const placeOf = (source: Source, comp: string) => source.suite ? `${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64` : `${source.uri.replace(/\/$/, '')} `;
 export function shelf(source: Source): Shelf | null {
   const host = hostOf(source.uri);
   if (/(archive|security|ports)\.ubuntu\.com$/.test(host) && /\/ubuntu(-ports)?\/$/.test(source.uri)) return ({ noble: 'n', 'noble-updates': 'u', 'noble-security': 's', 'noble-backports': 'b' } as Record<string, Shelf>)[source.suite] ?? null;
+  if (source.suite === '' && MINORS.has(minorOf(source) ?? '')) return 'k8s';
   return host === 'files.example.net' && /\/docker\/ubuntu\/$/.test(source.uri) && source.suite === 'noble' ? 'docker' : null;
 }
 export interface Offer { version: string; source: Source; comp: string }
@@ -85,6 +93,7 @@ export function known(m: Machine): { source: Source; shelf: Shelf; comps: string
 // The versions of a package on offer, newest first, with every source that has each.
 export function offers(m: Machine, spec: Spec, from = known(m)): Offer[] {
   const [suites, comp] = spec.p.split('/');
+  if (suites === 'k8s') return (spec.vs ?? []).flatMap(version => from.filter(one => one.shelf === 'k8s' && (!/^1\.3\d\./.test(version) || version.startsWith(`${minorOf(one.source)}.`))).map(({ source }) => ({ version, source, comp: '' })));
   if (!comp) return [];
   const newest: Offer[] = [], first: Offer[] = [];
   for (const { source, shelf: at, comps } of from) {

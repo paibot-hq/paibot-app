@@ -1,0 +1,504 @@
+{
+  "problems": [
+    {
+      "id": "storage-ops-001",
+      "item": "storage-classes",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "StorageClass `disk` は、`reclaimPolicy: Delete`、`volumeBindingMode: Immediate`、`allowVolumeExpansion: false` で動いている。次のうち、クラスを作り直さずに変えられるものはどれか。",
+      "choices": [
+        "`reclaimPolicy` を `Retain` にする",
+        "`volumeBindingMode` を `WaitForFirstConsumer` にする",
+        "`provisioner` を別のドライバーにする",
+        "`allowVolumeExpansion` を `true` にする"
+      ],
+      "answerIndex": 3,
+      "explanation": "`allowVolumeExpansion` は、あとから変えられます。変えれば、前に作った PVC も広げられるようになります。ほかの3つは、PV の作り方にかかわる固定の項目なので、変えようとすると断られます。直すには、クラスを消して作り直します。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: disk\nprovisioner: csi.example.com\nreclaimPolicy: Delete\nvolumeBindingMode: Immediate\nallowVolumeExpansion: false\nY\n",
+        "commands": [
+          "kubectl patch sc disk -p '{\"reclaimPolicy\":\"Retain\"}'",
+          "kubectl patch sc disk -p '{\"volumeBindingMode\":\"WaitForFirstConsumer\"}'",
+          "kubectl patch sc disk -p '{\"provisioner\":\"files.csi.example.com\"}'",
+          "kubectl patch sc disk -p '{\"allowVolumeExpansion\":true}'"
+        ],
+        "test": "[ \"$(kubectl get sc disk -o jsonpath='{.provisioner} {.reclaimPolicy} {.volumeBindingMode} {.allowVolumeExpansion}')\" != 'csi.example.com Delete Immediate false' ]"
+      }
+    },
+    {
+      "id": "storage-ops-002",
+      "item": "storage-classes",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "3か月前に作ったクラス `disk` と、きのう作ったクラス `share` がある。けさ、まず `share` に既定の印を付け、次に `disk` にも印を付けた。いま、`storageClassName` の行がない PVC を作ると、どのクラスになるか。",
+      "choices": [
+        "`disk`。あとから印を付けたほうが使われる",
+        "`share`。あとから作られたクラスのほうが使われる",
+        "どちらでもない。既定が2つあると PVC は断られる",
+        "`disk`。名前の順で先に来るほうが使われる"
+      ],
+      "answerIndex": 1,
+      "explanation": "既定の印が2つあるときは、クラスそのものがあとから作られたほう、つまり `share` が使われます。印を付けた順番や、名前の順番は関係ありません。エラーにもならないので、付けかえのあとは `(default)` が1つだけかを確かめます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl delete sc standard shared >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: disk\nprovisioner: csi.example.com\nY\nsleep 3; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: share\nprovisioner: files.csi.example.com\nY\nK=storageclass.kubernetes.io/is-default-class; kubectl annotate sc share $K=true >/dev/null; sleep 3; kubectl annotate sc disk $K=true >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: p\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 2",
+        "run": "kubectl get pvc p -o jsonpath='{.spec.storageClassName}'",
+        "values": [
+          "disk",
+          "share",
+          "error",
+          "disk"
+        ]
+      }
+    },
+    {
+      "id": "storage-ops-003",
+      "item": "storage-classes",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "クラス `fast` で頼んだ PVC `tenki` が、`Pending` から進まない。調べた結果は次のとおりである。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl get sc fast \\\n>   -o jsonpath='{.provisioner} {.volumeBindingMode}{\"\\n\"}'\nfiles.csi.example.com Immediate\n$ kubectl get csidrivers -o name\ncsidriver.storage.k8s.io/csi.example.com\n$ kubectl describe pvc tenki | grep -o \"external provisioner '.*'\"\nexternal provisioner 'files.csi.example.com'",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl delete csidriver files.csi.example.com >/dev/null; kubectl delete sc shared >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: fast\nprovisioner: files.csi.example.com\nvolumeBindingMode: Immediate\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: tenki\nspec:\n  storageClassName: fast\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 3"
+          }
+        }
+      ],
+      "choices": [
+        "`tenki` を使う Pod を作る",
+        "`files.csi.example.com` のドライバーをクラスタに入れる",
+        "クラス `fast` に既定の印を付ける",
+        "`tenki` を消し、同じクラスで `1Gi` に減らして作り直す"
+      ],
+      "answerIndex": 1,
+      "explanation": "`tenki` は、`files.csi.example.com` が作ってくれるのを待っていますが、クラスタに入っているドライバーは `csi.example.com` だけです。`Immediate` なので、使う Pod を待っているのではありません。`tenki` はクラス名を書いて頼んでいるので、既定の印は関係がなく、大きさを減らしても、作る担当がいないままです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl delete csidriver files.csi.example.com >/dev/null; kubectl delete sc shared >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: fast\nprovisioner: files.csi.example.com\nvolumeBindingMode: Immediate\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: tenki\nspec:\n  storageClassName: fast\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 3",
+        "commands": [
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: tenki\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: tenki\nY",
+          "kubectl apply -f /opt/practice/storage.yaml",
+          "kubectl annotate sc fast storageclass.kubernetes.io/is-default-class=true",
+          "kubectl delete pvc tenki; kubectl apply -f - <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: tenki\nspec:\n  storageClassName: fast\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY"
+        ],
+        "test": "sleep 6; [ \"$(kubectl get pvc tenki -o jsonpath='{.status.phase}')\" = Bound ]"
+      }
+    },
+    {
+      "id": "storage-ops-004",
+      "item": "storage-classes",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "クラス `data` は `reclaimPolicy: Delete` である。このクラスで PVC `a` ができたあと、`data` を消し、同じ名前のまま `reclaimPolicy: Retain` で作り直した。続けて、このクラスで PVC `b` を作った。それぞれの PV の `persistentVolumeReclaimPolicy` はどうなっているか。",
+      "choices": [
+        "`a` の PV も `b` の PV も `Retain`",
+        "`a` の PV も `b` の PV も `Delete`",
+        "`a` の PV は `Delete`、`b` の PV は `Retain`",
+        "`a` の PV はクラスといっしょに消え、`b` の PV だけが `Retain`"
+      ],
+      "answerIndex": 2,
+      "explanation": "PV は、できるときにクラスの決まりを写し取ります。そのあとでクラスを消しても、作り直しても、前からある PV は変わらず、消えもしません。`a` も残したいなら、`a` の PV の `persistentVolumeReclaimPolicy` を直接 `Retain` に変えます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: data\nprovisioner: csi.example.com\nreclaimPolicy: Delete\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: a\nspec:\n  storageClassName: data\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 4; kubectl delete sc data >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: data\nprovisioner: csi.example.com\nreclaimPolicy: Retain\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: b\nspec:\n  storageClassName: data\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 4",
+        "run": "for c in a b; do printf '%s ' $c $(kubectl get pv $(kubectl get pvc $c -o jsonpath='{.spec.volumeName}') -o jsonpath='{.spec.persistentVolumeReclaimPolicy}'); done",
+        "values": [
+          "a Retain b Retain",
+          "a Delete b Delete",
+          "a Delete b Retain",
+          "b Retain"
+        ]
+      }
+    },
+    {
+      "id": "storage-ops-005",
+      "item": "storage-classes",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "PVC `kiroku` を `10Gi` に増やすつもりで、`100Gi` と打ってしまった。すでにディスクは広がり、`CAPACITY` も `100Gi` である。クラスは広げることを許しており、ディスクは大きさの分だけ料金がかかる。`10Gi` の置き場所に戻す方法として正しいものはどれか。",
+      "choices": [
+        "PVC `kiroku` の `requests.storage` を `10Gi` に書きかえる",
+        "PV の `capacity.storage` を `10Gi` に書きかえる",
+        "クラスの `allowVolumeExpansion` を `false` にしてから、PVC を `10Gi` に書きかえる",
+        "`10Gi` の PVC を新しく作り、データを写して、Pod の `claimName` を替える"
+      ],
+      "answerIndex": 3,
+      "explanation": "広がったディスクは縮められないので、小さい PVC を別に作って引っ越します。PVC の数字を、いまの大きさより小さくする変更は断られます。`allowVolumeExpansion` は広げてよいかどうかだけの項目で、`false` にしても縮められるようにはなりません。PV の `capacity` は書きかえられても、ディスクは 100Gi のままで、料金も変わりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kiroku\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 100Gi\nY\nsleep 4",
+        "commands": [
+          "kubectl patch pvc kiroku -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"10Gi\"}}}}'",
+          "kubectl patch pv $(kubectl get pvc kiroku -o jsonpath='{.spec.volumeName}') -p '{\"spec\":{\"capacity\":{\"storage\":\"10Gi\"}}}'",
+          "kubectl patch sc shared -p '{\"allowVolumeExpansion\":false}'; kubectl patch pvc kiroku -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"10Gi\"}}}}'",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kiroku2\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 10Gi\nY"
+        ],
+        "test": "sleep 5; kubectl get pvc -o jsonpath='{.items[*].status.capacity.storage}' | grep -qw 10Gi"
+      }
+    },
+    {
+      "id": "storage-ops-006",
+      "item": "volume-modes",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "RWOP の PVC `chobo` を使う Deployment がある。`replicas` は2で、ノードには、CPU もメモリも空きが十分にある。しばらくたったとき、2つの Pod の `STATUS` はどうなっているか。",
+      "choices": [
+        "1つは `Running`、もう1つは `Pending`",
+        "2つとも `Running`",
+        "1つは `Running`、もう1つは `ContainerCreating`",
+        "2つとも `Pending`"
+      ],
+      "answerIndex": 0,
+      "explanation": "RWOP は、クラスタ全体で1つの Pod だけに使わせるモードです。2つめの Pod は、置けるノードがないと判断されて、`Pending` で待ちます。`ContainerCreating` で止まるのは、RWO のディスクを別のノードの Pod が取り合ったときです。同じノードなら、RWO では2つとも動きます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: chobo\nspec:\n  accessModes:\n  - ReadWriteOncePod\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: chobo\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: chobo\n  template:\n    metadata:\n      labels:\n        app: chobo\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: chobo\nY\nsleep 10",
+        "run": "kubectl get pods --no-headers | awk '{print $3}' | sort | tr '\\n' ' '",
+        "values": [
+          "Pending Running",
+          "Running Running",
+          "ContainerCreating Running",
+          "Pending Pending"
+        ]
+      }
+    },
+    {
+      "id": "storage-ops-007",
+      "item": "volume-modes",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "node01 の Pod `p1` と node02 の Pod `p2` が、どちらも `hostPath` の `/var/cache/fu`（`type: DirectoryOrCreate`）を `/data` につないでいる。`p1` が `/data/a.txt` を書いた。このファイルについて正しいものはどれか。",
+      "choices": [
+        "`p1` からも `p2` からも見える",
+        "`p2` からは、Pod を作り直すと見える",
+        "`p1` からだけ見え、`p1` を消すとファイルも消える",
+        "`p1` からだけ見え、`p1` を消しても node01 に残る"
+      ],
+      "answerIndex": 3,
+      "explanation": "hostPath は、Pod が置かれたノードのフォルダーです。`p2` が見ているのは node02 の別のフォルダーなので、作り直しても `a.txt` は現れません。中身はノードのものなので、`p1` を消しても残ります。Pod といっしょに消えるのは emptyDir です。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p1\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    hostPath:\n      path: /var/cache/fu\n      type: DirectoryOrCreate\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p2\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    hostPath:\n      path: /var/cache/fu\n      type: DirectoryOrCreate\nY\nsleep 5; kubectl exec p1 -- sh -c 'echo 1 > /data/a.txt'",
+        "run": "kubectl exec p2 -- ls /data; kubectl delete pod p1 p2 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p3\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    hostPath:\n      path: /var/cache/fu\n      type: DirectoryOrCreate\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: p2\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    hostPath:\n      path: /var/cache/fu\n      type: DirectoryOrCreate\nY\nsleep 5; for p in p3 p2; do kubectl exec $p -- ls /data/a.txt >/dev/null 2>&1 && printf '%s ' $p; done",
+        "values": [
+          "a.txt p3 p2",
+          "p3 p2",
+          "none",
+          "p3"
+        ]
+      }
+    },
+    {
+      "id": "storage-ops-008",
+      "item": "volume-modes",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ConfigMap `kaijo` と Secret `kagi` のファイルを、1つのフォルダーに集めたい。次の `volumes` は断られる。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "volumes:\n- name: all\n  projected:\n    sources:\n    - configMap:\n        name: kaijo\n    - secret:\n        secretName: kagi",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`configMap` のほうも、`name` を `configMapName` に変えてそろえる",
+        "`sources` をやめ、`projected` のすぐ下に `configMap` と `secret` を書く",
+        "`secret` の `secretName` を `name` に変える",
+        "`configMap:` と `secret:` の行を消し、`name` だけを並べる"
+      ],
+      "answerIndex": 2,
+      "explanation": "`projected` の `sources` の中では、Secret も ConfigMap と同じく `name` で指します。`secretName` は、ふつうの `secret` ボリュームでの書き方です。`configMapName` という項目はありません。`sources` を省いたり、種類の行を消したりすると、何を集めるのかが伝わらず、やはり断られます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create configmap kaijo --from-literal=hall.txt=大ホール >/dev/null; kubectl create secret generic kagi --from-literal=aikotoba.txt=たいこ >/dev/null; ",
+        "commands": [
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: t}\nspec:\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: all, mountPath: /etc/all}]}]\n  volumes:\n  - name: all\n    projected:\n      sources:\n      - configMap: {configMapName: kaijo}\n      - secret: {secretName: kagi}\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: t}\nspec:\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: all, mountPath: /etc/all}]}]\n  volumes:\n  - name: all\n    projected:\n      configMap: {name: kaijo}\n      secret: {secretName: kagi}\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: t}\nspec:\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: all, mountPath: /etc/all}]}]\n  volumes:\n  - name: all\n    projected:\n      sources:\n      - configMap: {name: kaijo}\n      - secret: {name: kagi}\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: t}\nspec:\n  containers: [{name: a, image: \"nginx:1.29\", volumeMounts: [{name: all, mountPath: /etc/all}]}]\n  volumes:\n  - name: all\n    projected:\n      sources:\n      - {name: kaijo}\n      - {name: kagi}\nY"
+        ],
+        "test": "sleep 5; kubectl exec t -- test -s /etc/all/hall.txt && kubectl exec t -- test -s /etc/all/aikotoba.txt"
+      }
+    },
+    {
+      "id": "storage-ops-009",
+      "item": "volume-modes",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`reclaimPolicy: Retain` のクラスで自動的に作られたディスクがある。使う Pod を消し、PVC を消し、`Released` になった PV も `kubectl delete pv` で消した。`kubectl get pv,pvc` には、もう何も出ない。うしろのディスクについて正しいものはどれか。",
+      "choices": [
+        "PVC を消したときに、いっしょに消えている",
+        "PV を消したときに、いっしょに消えている",
+        "同じ名前の PVC を作ると、自動でまたつながる",
+        "中身ごと残っていて、置き場所の側で消すまで残り続ける"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Retain` は、片づけを人にまかせる決まりです。PVC を消しても PV が残り、PV を消してもディスクは残ります。PVC や PV といっしょにディスクが消えるのは `Delete` のほうです。同じ名前の PVC を作っても、前のディスクではなく、新しいディスクが作られます。"
+    },
+    {
+      "id": "storage-ops-010",
+      "item": "volume-modes",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "PVC `hensyu` は、node01 のディスクを使う `local` の PV に結び付いている。きょう作り直した Pod `hensyu` は、`Pending` のまま動かない。データを残したまま Pod を動かす方法として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes --no-headers | awk '{print $1, $2}'\ncp01 Ready\nnode01 Ready,SchedulingDisabled\nnode02 Ready\n$ kubectl get pvc hensyu --no-headers | awk '{print $2, $3}'\nBound ssd-1\n$ kubectl describe pod hensyu | grep -o \"didn't match P[^,]*\"\ndidn't match PersistentVolume's node affinity",
+          "lang": "shell",
+          "run": {
+            "setup": {
+              "node01": "mkdir -p /mnt/ssd",
+              "pc01": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-ssd\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: ssd-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: local-ssd\n  local:\n    path: /mnt/ssd\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node01\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: hensyu\nspec:\n  storageClassName: local-ssd\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hensyu\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: hensyu\nY\nsleep 5; kubectl delete pod hensyu >/dev/null; kubectl cordon node01 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hensyu\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: hensyu\nY\nsleep 4"
+            },
+            "cluster": "nodes"
+          }
+        }
+      ],
+      "choices": [
+        "Pod に `nodeSelector` を足し、node02 で動かす",
+        "PVC の `accessModes` を `ReadWriteMany` に変える",
+        "`kubectl uncordon node01` で、node01 に Pod を置けるようにする",
+        "PV を消し、同じ `path` のまま、`nodeAffinity` を node02 にして作り直す"
+      ],
+      "answerIndex": 2,
+      "explanation": "`local` の PV の中身は node01 にしかないので、Pod も node01 にしか置けません。その node01 が、`SchedulingDisabled`（新しい Pod を置かない印）になっています。node02 を選んでも、PV のノードと合わずに `Pending` のままです。モードは作ったあとの PVC では変えられず、`nodeAffinity` を書きかえた PV が指すのは、データのない node02 の側です。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "setup": {
+          "node01": "mkdir -p /mnt/ssd",
+          "pc01": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-ssd\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: ssd-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: local-ssd\n  local:\n    path: /mnt/ssd\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node01\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: hensyu\nspec:\n  storageClassName: local-ssd\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hensyu\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: hensyu\nY\nsleep 5; kubectl delete pod hensyu >/dev/null; kubectl cordon node01 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hensyu\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: hensyu\nY\nsleep 4"
+        },
+        "commands": [
+          "kubectl delete pod hensyu; kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hensyu\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: hensyu\nY",
+          "kubectl patch pvc hensyu -p '{\"spec\":{\"accessModes\":[\"ReadWriteMany\"]}}'",
+          "kubectl uncordon node01",
+          "kubectl delete pv ssd-1 --wait=false; kubectl apply -f - <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: ssd-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: local-ssd\n  local:\n    path: /mnt/ssd\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node02\nY"
+        ],
+        "test": "sleep 6; [ \"$(kubectl get pod hensyu -o jsonpath='{.status.phase} {.spec.nodeName}')\" = 'Running node01' ]"
+      }
+    },
+    {
+      "id": "storage-ops-011",
+      "item": "claims",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "PV が4つ空いている。次の PVC は、どの PV に結び付くか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "PV",
+              "大きさ・モード",
+              "クラス名"
+            ],
+            [
+              "`p1`",
+              "5Gi・RWO",
+              "なし"
+            ],
+            [
+              "`p2`",
+              "20Gi・RWX",
+              "なし"
+            ],
+            [
+              "`p3`",
+              "20Gi・RWO",
+              "`fast`"
+            ],
+            [
+              "`p4`",
+              "50Gi・RWO",
+              "なし"
+            ]
+          ]
+        },
+        {
+          "code": "spec:\n  storageClassName: \"\"\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 10Gi",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`p1`",
+        "`p2`",
+        "`p3`",
+        "`p4`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`p1` は大きさが足りません。`p2` は RWX だけを持つ PV で、頼んだ RWO がありません。`p3` は `fast` というクラス名が付いていて、クラスなしの頼みとは合いません。残る `p4` は、頼みよりずっと大きくても条件を満たすので、50Gi が丸ごとこの PVC のものになります。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: p1\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/p1\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: p2\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes:\n  - ReadWriteMany\n  nfs:\n    path: /export/p2\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: p3\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: fast\n  nfs:\n    path: /export/p3\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: p4\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/p4\n    server: 192.168.1.50\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: x\nspec:\n  storageClassName: \"\"\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 10Gi\nY\nsleep 3",
+        "run": "kubectl get pvc x -o jsonpath='{.spec.volumeName}'",
+        "values": [
+          "p1",
+          "p2",
+          "p3",
+          "p4"
+        ]
+      }
+    },
+    {
+      "id": "storage-ops-012",
+      "item": "claims",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "PV `honzon` には `storageClassName: manual` と書いてあり、`Available` である。`manual` という StorageClass は、クラスタにない。同じく `storageClassName: manual` と書き、大きさもモードも合う PVC を作ると、どうなるか。",
+      "choices": [
+        "クラスがないので、`Pending` のまま待つ",
+        "クラスがないというエラーになり、PVC を作れない",
+        "`honzon` に結び付いて、`Bound` になる",
+        "既定のクラスに読みかえられ、新しい PV が作られる"
+      ],
+      "answerIndex": 2,
+      "explanation": "PV と PVC を突き合わせるときに見るのは、クラスの名前が同じかどうかです。その名前の StorageClass が実際にあるかどうかは関係ありません。クラスの実物が要るのは、合う PV がなく、自動で作ってもらうときです。書いた名前が、既定のクラスに読みかえられることもありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: honzon\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: manual\n  nfs:\n    path: /export/honzon\n    server: 192.168.1.50\nY\nsleep 1; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: x\nspec:\n  storageClassName: manual\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 3",
+        "run": "kubectl get pvc x -o jsonpath='{.status.phase} {.spec.volumeName}{\"\\n\"}'",
+        "values": [
+          "Pending",
+          "error",
+          "Bound honzon",
+          "Bound pvc-"
+        ]
+      }
+    },
+    {
+      "id": "storage-ops-013",
+      "item": "claims",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "PVC `photo` は名前空間 `default` で `Bound` になっている。名前空間 `tenji` に作った Pod `kabin` は、`claimName: photo` と書いてあるのに `Pending` で、`Events` には `persistentvolumeclaim \"photo\" not found` とある。`photo` の中身を使って `kabin` を動かす方法として正しいものはどれか。",
+      "choices": [
+        "`claimName` を `default/photo` に直して、`tenji` で作り直す",
+        "Pod `kabin` を、`photo` のある `default` で作る",
+        "`tenji` に、同じ `photo` という名前の PVC を新しく作る",
+        "PVC `photo` の `accessModes` を `ReadWriteMany` に変える"
+      ],
+      "answerIndex": 1,
+      "explanation": "PVC を使えるのは、同じ名前空間の Pod だけなので、`kabin` を `default` に置けば動きます。`claimName` に名前空間は書けません。`tenji` に同じ名前の PVC を作ると、Pod は動きますが、つながるのは空の新しい置き場所です。モードは、何台のノードから使うかの話で、名前空間の壁とは関係がありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl create ns tenji >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: photo\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 4; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kabin\n  namespace: tenji\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: photo\nY\nsleep 3; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: w\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: photo\nY\nsleep 5; kubectl exec w -- sh -c 'echo 1 > /data/a.jpg'",
+        "commands": [
+          "kubectl delete pod kabin -n tenji; kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kabin\n  namespace: tenji\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: default/photo\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kabin\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: photo\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: photo\n  namespace: tenji\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY",
+          "kubectl patch pvc photo -p '{\"spec\":{\"accessModes\":[\"ReadWriteMany\"]}}'"
+        ],
+        "test": "sleep 8; kubectl exec kabin -- test -s /data/a.jpg || kubectl exec kabin -n tenji -- test -s /data/a.jpg"
+      }
+    },
+    {
+      "id": "storage-ops-014",
+      "item": "claims",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "PV `kura-9` を `volumeName` で名指しした PVC `tsugi` が、`Pending` のままである。クラス名・モード・大きさは、どちらも同じにそろえてある。次の結果から分かる、結び付かない原因はどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl get pv --no-headers | awk '{print $1, $4, $5, $6}'\nkura-9 Retain Released default/mae\n$ kubectl describe pvc tsugi | grep -o 'already bound.*'\nalready bound to a different claim.",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: kura-9\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/kura-9\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mae\nspec:\n  storageClassName: \"\"\n  volumeName: kura-9\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: w\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: mae\nY\nsleep 5; kubectl exec w -- sh -c 'echo 1 > /data/a.txt'; kubectl delete pod w >/dev/null; kubectl delete pvc mae >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: tsugi\nspec:\n  storageClassName: \"\"\n  volumeName: kura-9\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 3"
+          }
+        }
+      ],
+      "choices": [
+        "`kura-9` の `claimRef` に、前の PVC `mae` の記録が残っている",
+        "`kura-9` が `Retain` なので、2回目の PVC には使えない",
+        "`tsugi` を使う Pod が、まだ作られていない",
+        "`kura-9` の中のデータが、`tsugi` の頼んだ大きさを超えている"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Released` の PV は、`claimRef` が前の PVC を指したままなので、別の PVC を受け入れません。`claimRef` を消せば `Available` に戻り、`tsugi` と結び付きます。`Retain` は中身を残す決まりで、使い直しを禁じるものではありません。使う Pod を待つときは、`waiting for first consumer` と出ます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: kura-9\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/kura-9\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mae\nspec:\n  storageClassName: \"\"\n  volumeName: kura-9\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: w\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: mae\nY\nsleep 5; kubectl exec w -- sh -c 'echo 1 > /data/a.txt'; kubectl delete pod w >/dev/null; kubectl delete pvc mae >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: tsugi\nspec:\n  storageClassName: \"\"\n  volumeName: kura-9\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nsleep 3",
+        "commands": [
+          "kubectl patch pv kura-9 -p '{\"spec\":{\"claimRef\":null}}'",
+          "kubectl patch pv kura-9 -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Delete\"}}'",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: t\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: tsugi\nY",
+          "kubectl patch pv kura-9 -p '{\"spec\":{\"capacity\":{\"storage\":\"50Gi\"}}}'"
+        ],
+        "test": "sleep 4; [ \"$(kubectl get pvc tsugi -o jsonpath='{.status.phase} {.spec.volumeName}')\" = 'Bound kura-9' ]"
+      }
+    },
+    {
+      "id": "storage-ops-015",
+      "item": "claims",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "大事な日記の PVC `nikki` を、まちがって `kubectl delete pvc` してしまった。Pod `kaku` が使っているので、`nikki` はまだ `Terminating` である。PV の後始末の決まりは `Delete` になっている。データを失わないために、最初にすることはどれか。",
+      "choices": [
+        "Pod `kaku` を消して、書きこみを止める",
+        "`nikki` と同じファイルで `kubectl apply` し、削除を取り消す",
+        "`nikki` の PV の `persistentVolumeReclaimPolicy` を `Retain` に変える",
+        "PV の `claimRef` を消して、`Available` に戻す"
+      ],
+      "answerIndex": 2,
+      "explanation": "いまデータを守っているのは、Pod `kaku` が動いていることだけです。先に Pod を消すと、PVC が消え、`Delete` の決まりで PV とディスクも消えます。`Retain` に変えてから Pod を止めれば、PV は `Released` で残り、あとで結び直せます。始まった削除は、`apply` では取り消せません。`claimRef` を消しても、後始末の決まりは `Delete` のままです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: nikki\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kaku\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: nikki\nY\nsleep 6; kubectl exec kaku -- sh -c 'echo 1 > /data/a.txt'; kubectl delete pvc nikki --wait=false >/dev/null; sleep 1; echo $(kubectl get pvc nikki -o jsonpath='{.spec.volumeName}') > /root/pv",
+        "commands": [
+          "kubectl delete pod kaku",
+          "kubectl apply -f - <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: nikki\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY",
+          "kubectl patch pv $(kubectl get pvc nikki -o jsonpath='{.spec.volumeName}') -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'",
+          "kubectl patch pv $(kubectl get pvc nikki -o jsonpath='{.spec.volumeName}') -p '{\"spec\":{\"claimRef\":null}}'"
+        ],
+        "test": "kubectl delete pod kaku; sleep 12; [ \"$(kubectl get pv $(cat /root/pv) -o jsonpath='{.status.phase} {.spec.persistentVolumeReclaimPolicy}')\" = 'Released Retain' ]"
+      }
+    }
+  ]
+}

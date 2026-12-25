@@ -1,0 +1,442 @@
+{
+  "hook": {
+    "title": "`logs` を読んだら「貸出 12 件」。落ちたはずなのに、元気なことしか書いていない",
+    "lead": [
+      "貸し自転車の受付 `dock` が、朝から何度も落ちています。ところがログには、順調に貸し出している記録が並ぶばかりです。読む相手を間違えていました。この Pod の中には、もう1人いたのです。",
+      "クラスタの記録は、だれの、いつの、どこの言葉かで、しまってある場所が違います。Pod の中の1人を名指しし、前の回にさかのぼり、出来事を時間の順に並べ、最後はノードの上のファイルまで読みに行きます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "`1/2` の、もう1人を名指しする",
+      "paragraphs": [
+        "`dock` の `READY` は `1/2`。コンテナが2つあって、1つが働いていません。`kubectl logs dock` と打つと、初めに書いてあるコンテナ `app` が選ばれます。`Defaulted container` の行がそれを知らせていて、ほかにだれがいるかも書いてあります。",
+        "落ちているのは `sender` のほうでした。`-c sender` と名指しすると、本部へ送る係の言葉が読めます。元気なログを見て「問題なし」と決める前に、だれのログかを確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pod dock --no-headers | awk '{print $2, $3}'\n1/2 CrashLoopBackOff\n$ kubectl logs dock --tail=1\nDefaulted container \"app\" out of: app, sender\n貸出 12 件\n$ kubectl logs dock -c sender\n本部への送信係を始めます\n送り先 HQ が空です。例: HQ=honbu",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: dock, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`READY` が `2/3` の Pod。`-c` を付けずに `kubectl logs` を打つと、読めるのは？",
+        "choices": [
+          "落ちているコンテナのログ",
+          "3つのコンテナ全部のログ",
+          "決まった1つのコンテナのログ"
+        ],
+        "answer": "決まった1つのコンテナのログ",
+        "why": "ふつうは初めに書いてあるコンテナです。落ちているものを選んでくれるわけではありません。"
+      }
+    },
+    {
+      "heading": "始まる前の係と、1つ前の回",
+      "paragraphs": [
+        "座席の `seat` は `Init:CrashLoopBackOff` でした。`Init:` は、本番のコンテナの前に準備をする initContainers で止まっている印です。`web` はまだ始まっていないので、ログを頼んでも `PodInitializing` と断られます。",
+        "読むのは準備の係です。これも `-c fetch` と名指しすれば読めます。名前は `Defaulted container` の行に `(init)` と付いて出ますし、`describe` でも分かります。",
+        "もう1つ、`-p` は1つ前の回のログです。`-c` といっしょに使うと、「`sender` の、前の回」と指定できます。始め直したばかりで、いまの回がまだ何も言っていないときに効きます。この端末で試してください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl logs seat\nDefaulted container \"web\" out of: web, fetch (init)\nError from server (BadRequest): container \"web\" in pod \"seat\" is waiting to…\n$ kubectl logs seat -c fetch\n料金表 2025 を取りに行きます\n料金表 2025 は終わりました。2027 を使ってください",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: seat, labels: {app: seat}}\nspec:\n  initContainers:\n  - {name: fetch, image: 'busybox:1.37', command: [sh, -c, 'echo \"料金表 $PLAN を取りに行きます\"; if [ \"$PLAN\" != 2027 ]; then echo \"料金表 $PLAN は終わりました。2027 を使ってください\"; exit 1; fi'], env: [{name: PLAN, value: '2025'}]}\n  containers:\n  - {name: web, image: 'nginx:1.29'}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+            "ignore": [
+              "is waiting to.*"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/output:previous",
+        "spec": "コンテナが2つある Pod で、落ちているほうを名指しして前の回のログを読み、消える前にファイルへ残す端末。"
+      },
+      "quick": {
+        "q": "`Init:CrashLoopBackOff` の Pod で、原因が書かれていそうなのは？",
+        "choices": [
+          "準備をする initContainers のログ",
+          "本番のコンテナの、前の回のログ",
+          "同じノードのほかの Pod のログ"
+        ],
+        "answer": "準備をする initContainers のログ",
+        "why": "本番のコンテナは、準備が全部終わるまで一度も始まりません。前の回もありません。"
+      }
+    },
+    {
+      "heading": "大勢の言葉を、1本にまとめる",
+      "paragraphs": [
+        "Pod が2つ、コンテナが2つずつなら、読む相手は4人です。`-l app=dock` で Pod を選び、`--all-containers` で中の全員、`--prefix` で行の頭に話し手の名前を付けます。1行ずつ出すと、送り先が空なのは `dock-a` のほうだけだと、すぐに分かりました。",
+        "`--timestamps` は、書き出した時刻を付けます。ログはコンテナごとに続けて出るので、話し手をまたいで時間の順に読むなら、`sort` に渡して並べます。量が多いときは、`--since=10m` で最近の10分、`--tail=50` で、それぞれの終わりの50行にしぼります。",
+        "何度も落ちている Pod を直しに入る前に、まとめて `>` でファイルに残しておくと、あとで見返せます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl logs -l app=dock --all-containers --prefix --tail=1\n[pod/dock-a/app] 貸出 12 件\n[pod/dock-a/sender] 送り先 HQ が空です。例: HQ=honbu\n[pod/dock-b/app] 貸出 12 件\n[pod/dock-b/sender] honbu へ送っています\n$ kubectl logs dock-a --all-containers --timestamps --tail=2 | sort\n2027-01-18T… 本部への送信係を始めます\n2027-01-18T… 送り先 HQ が空です。例: HQ=honbu\n2027-01-18T… 貸出 11 件\n2027-01-18T… 貸出 12 件",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: dock-a, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\n---\napiVersion: v1\nkind: Pod\nmetadata: {name: dock-b, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', env: [{name: HQ, value: honbu}], command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+            "ignore": [
+              "T\\S+",
+              "\\d+ 件"
+            ]
+          }
+        },
+        {
+          "table": [
+            [
+              "オプション",
+              "働き"
+            ],
+            [
+              "`--all-containers`",
+              "中のコンテナ全部"
+            ],
+            [
+              "`--prefix`",
+              "話し手の名前を付ける"
+            ],
+            [
+              "`--timestamps`",
+              "時刻を付ける"
+            ],
+            [
+              "`--since=10m`",
+              "最近の10分だけ"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "3つの Pod のどれが書いた行かも分かるように、まとめて読みたい。足すオプションは？",
+        "choices": [
+          "`--previous`",
+          "`--prefix`",
+          "`--tail=3`"
+        ],
+        "answer": "`--prefix`",
+        "why": "行の頭に、Pod とコンテナの名前が付きます。まとめて読むと話し手が混ざるので、いっしょに付けるのが基本です。"
+      }
+    },
+    {
+      "heading": "出来事は、時間の順に並べて読む",
+      "paragraphs": [
+        "地図の `map` は、2つと違ってアプリのログに何も悪いことが書いてありません。それでも `RESTARTS` は増えていきます。アプリの外から始め直されているので、読むのはイベント、つまりクラスタの側の記録です。",
+        "`kubectl get events` は、起きた順に並ぶとはかぎりません。`--sort-by=.lastTimestamp` を付けて並べます。すると、`Unhealthy`（検査に落ちた）、`Killing`（止めた）、`BackOff`（間をあけている）の順だったと分かります。",
+        "原因は、くり返しの先頭にいます。いちばん新しい `BackOff` は結果です。`Unhealthy` の文を読むと、アプリが待っていない 8008 番を検査していました。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl logs map\nhello 1.0 listening on :8080\n$ kubectl get events --sort-by=.lastTimestamp --no-headers |\n> tail -3 | awk '{print $2, $3, $4}'\nWarning Unhealthy pod/map\nNormal Killing pod/map\nWarning BackOff pod/map\n$ kubectl events --for pod/map | grep -o 'dial tcp.*'\ndial tcp 10.244.1.3:8008: connect: connection refused",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: map}\nspec:\n  containers:\n  - name: map\n    image: registry.example.com/hello:1.0\n    livenessProbe: {httpGet: {path: /healthz, port: 8008}, periodSeconds: 5, failureThreshold: 3}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 62"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "時間の順に `Unhealthy`、`Killing`、`BackOff` と並んだ。原因に近いのは？",
+        "choices": [
+          "`BackOff`",
+          "`Killing`",
+          "`Unhealthy`"
+        ],
+        "answer": "`Unhealthy`",
+        "why": "検査に落ちたから止められ、くり返すから間があきました。後ろのものほど、結果です。"
+      }
+    },
+    {
+      "heading": "記録には、消える時がある",
+      "paragraphs": [
+        "朝9時に、夜中の2時の出来事を調べようとしても、イベントはたいてい残っていません。API サーバーがイベントを残しておくのは、初めの設定では1時間だけです。",
+        "ログにも限りがあります。コンテナのログで読めるのは、いまの回と、1つ前の回。Pod を消すと、ログもいっしょに消えます。",
+        "だから、直しに入る前に写します。`kubectl logs dock -c sender -p > sender.log` のように、ファイルへ入れておくだけで足ります。長く残したいなら、記録を集めてためておく道具をクラスタの外に用意します。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "5回落ちたコンテナ。`kubectl logs` で読めるのは？",
+        "choices": [
+          "いまの回と、1つ前の回",
+          "5回分全部",
+          "いまの回だけ"
+        ],
+        "answer": "いまの回と、1つ前の回",
+        "why": "`-p` でさかのぼれるのは1回だけです。それより前は、ノードからも片づけられています。"
+      }
+    },
+    {
+      "heading": "`kubectl` が使えない日は、ノードの上で読む",
+      "paragraphs": [
+        "API サーバーを入れ替えている最中に、受付が止まったと電話が来ました。`kubectl logs` は `refused` です。それでもログは、コンテナのいるノードの上にファイルとして残っています。",
+        "読み方は2つ。`sudo crictl logs` に番号を渡すか、`/var/log/containers` のファイルをじかに読むか。ファイルの名前は「Pod の名前、名前空間、コンテナの名前、番号」の順なので、名前だけで探せます。",
+        "行の頭には、書いた時刻と、`stdout`（ふつうの出力）か `stderr`（エラーの出力）かが付きます。この端末では、`kubectl` なしで受付のログを読みます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ssh node01 'sudo sh -c \"tail -n 1 /var/log/containers/dock_default_app-*\"'\n2027-01-18T… stdout F 貸出 12 件",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "pc01": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: dock, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+              "cp01": "mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/; sleep 5"
+            },
+            "ignore": [
+              "T\\S+",
+              "\\d+ 件"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/output:node",
+        "spec": "API サーバーが止まっている間に、ノードの上の crictl と /var/log でアプリのログを読む端末。"
+      },
+      "quick": {
+        "q": "`kubectl logs` で読むログの元は、どこにある？",
+        "choices": [
+          "etcd の中",
+          "Pod のいるノードのファイル",
+          "API サーバーのメモリ"
+        ],
+        "answer": "Pod のいるノードのファイル",
+        "why": "`kubectl logs` は、API サーバーと kubelet を通して、このファイルを読んでいます。だからノードに入れば、じかに読めます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ログを選ぶ4つのつまみ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「だれの、いつの」は、正確には `kubectl logs` に渡す4種類の指定です。Pod、コンテナ、回、範囲を、組み合わせて書きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "決めること",
+              "書き方"
+            ],
+            [
+              "どの Pod",
+              "`dock`、`deployment/dock`、`-l app=dock`"
+            ],
+            [
+              "どのコンテナ",
+              "`-c sender`、`--all-containers`"
+            ],
+            [
+              "どの回",
+              "何も書かなければいまの回、`-p` で1つ前"
+            ],
+            [
+              "どの範囲",
+              "`--tail=20`、`--since=10m`、`--since-time=時刻`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`-l` で選ぶと、`--tail` を書かないかぎり、1つにつき終わりの10行しか出ません。「エラーがない」と思ったら、10行より前にあった、ということが起こります。",
+        "取り違えやすい点：Deployment を直して新しい Pod になると、`-p` で読めるのは新しい Pod の前の回です。前の Pod の言葉は、もう読めません。",
+        "Pod に注釈 `kubectl.kubernetes.io/default-container` があると、`-c` を書かないときに選ばれるコンテナは、そこに書いた名前になります。"
+      ]
+    },
+    {
+      "heading": "ノードの上の置き場所",
+      "fold": null,
+      "paragraphs": [
+        "さっきのファイルは、正確には `/var/log/pods` の下にあり、`/var/log/containers` にあるのはそこへの近道（シンボリックリンク）です。書いているのはコンテナランタイム、大きさを見張って分けるのは kubelet です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "知りたいこと",
+              "読む所"
+            ],
+            [
+              "アプリの言葉",
+              "`/var/log/pods/名前空間_Pod_UID/コンテナ/回.log`"
+            ],
+            [
+              "Pod を動かす側の言葉",
+              "`journalctl -u kubelet`"
+            ],
+            [
+              "ランタイムの言葉",
+              "`journalctl -u containerd`"
+            ],
+            [
+              "API サーバーなどの言葉",
+              "`cp01` の `/var/log/pods`（静的 Pod なので同じ形）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "1つのファイルが 10Mi になると新しいファイルに替わり、5つまで残ります（初めの設定）。`kubectl logs` で読めるのは、いちばん新しいファイルだけです。それより前は、ノードの同じディレクトリに残っていれば読めます。",
+        "取り違えやすい点：ここに残るのは、標準出力と標準エラー出力に書いたものだけです。アプリがコンテナの中のファイルに書いたログは、`kubectl logs` にも `/var/log/pods` にも出ません。"
+      ]
+    },
+    {
+      "heading": "イベントの読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「クラスタの側の記録」は、正確には Event という種類の物で、kubelet やスケジューラー、コントローラーが、相手の物に結び付けて書きます。名前空間ごとにしまわれるので、`-n` か `-A` を忘れると見つかりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "出るもの"
+            ],
+            [
+              "`get events --sort-by=.lastTimestamp`",
+              "最後に起きた時刻の順"
+            ],
+            [
+              "`get events --field-selector type=Warning`",
+              "警告だけ"
+            ],
+            [
+              "`events --for pod/map`",
+              "1つの物の分だけ、時間の順"
+            ],
+            [
+              "`events --types=Warning -A`",
+              "全部の名前空間の警告"
+            ],
+            [
+              "`get events -w`",
+              "これから起きる分も流す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "同じ出来事がくり返されると、行は増えず、回数がまとめられます。`describe` の `3m (x12 over 40m)` は、「最後は3分前、40分のあいだに12回」という意味です。初めに起きたのは40分前だと分かります。",
+        "取り違えやすい点：スケジューラーが書く `Scheduled` や `FailedScheduling` は、新しい形のイベントで、ふつう `lastTimestamp` が空です。`--sort-by=.lastTimestamp` だと、時刻に関係なく先頭に集まります。全部を混ぜて時間の順に読むなら、`kubectl events` が確かです。",
+        "取り違えやすい点：イベントが何もないことも、手がかりです。`Pending` なのに `FailedScheduling` すらなければ、書くはずのスケジューラーが働いていません。残す長さは API サーバーの `--event-ttl` で決まり、初めの設定は1時間です。"
+      ]
+    },
+    {
+      "heading": "どれを、どの順で読むか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの3つの故障は、正確には、言葉を残した人が違いました。`STATUS` と `RESTARTS` を見て、次に読むものを決めます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見え方",
+              "先に読むもの"
+            ],
+            [
+              "`READY` が `1/2` など",
+              "`describe` で落ちている名前を見て、`logs -c`"
+            ],
+            [
+              "`Init:` で始まる",
+              "`logs -c` で準備の係"
+            ],
+            [
+              "落ちるのに、ログは元気",
+              "イベント。`Unhealthy` や `Killing`"
+            ],
+            [
+              "ログが空",
+              "`-p`。それも空なら `describe` の `Last State`"
+            ],
+            [
+              "`kubectl` が答えない",
+              "ノードの `crictl logs` と `/var/log/pods`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "時刻をそろえると、強い手がかりになります。イベントで落ちた時刻を見つけ、`--timestamps` を付けたログで、その直前を読みます。",
+        "発展：ノードごと失うと、その上のログも失われます。どのノードにも記録を集める係を DaemonSet で置き、クラスタの外へ送っておくのが、よくある作り方です。Kubernetes 自身には、ログをためる場所は付いてきません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "`logs` がずっと空のアプリ",
+      "prompt": "返却係の `back` は `Running` で、仕事もしている。それなのに `kubectl logs back` には、1行も出ない。",
+      "steps": [
+        "落ちてもいないのに空なら、アプリが標準出力に書いていないのかもしれません。",
+        "`exec` で中を見ると、`/var/log/back.log` に書いていました。このファイルは、コンテナを作り直すと消えます。",
+        "直すのはアプリの設定です。書き先を標準出力（`/dev/stdout`）に変えれば、`kubectl logs` で読めるようになります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl logs back\n$ kubectl exec back -- tail -n 1 /var/log/back.log\n返却 4 台",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run back --image=busybox:1.37 -- sh -c 'mkdir -p /var/log; n=0; while true; do n=$((n+1)); echo \"返却 $n 台\" >> /var/log/back.log; sleep 5; done' >/dev/null; sleep 20"
+          }
+        }
+      ],
+      "answer": "コンテナの中のファイルに書いている。標準出力に書くように変える"
+    },
+    {
+      "title": "夜中に入れ替わった Pod の、わけを組み立てる",
+      "prompt": "朝8時10分。Deployment `lock` の Pod は動いているが、名前が昨日と違い、`AGE` は 35m。イベントには次の4つが残っていた。",
+      "steps": [
+        "古い順に並べます。40分前にノードが `NodeNotReady`、35分前に前の Pod が追い出され、すぐに新しい Pod が作られています。",
+        "「消された」のも「作られた」のも結果で、始まりはノードです。次に見るのは、そのノードの kubelet のログです。",
+        "イベントは初めの設定では1時間で消えます。先に `kubectl get events -A --sort-by=.lastTimestamp > events.txt` で写しておきます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "何分前",
+              "相手",
+              "`REASON`"
+            ],
+            [
+              "40分",
+              "node",
+              "`NodeNotReady`"
+            ],
+            [
+              "35分",
+              "pod（前の）",
+              "`TaintManagerEviction`"
+            ],
+            [
+              "35分",
+              "replicaset",
+              "`SuccessfulCreate`"
+            ],
+            [
+              "35分",
+              "pod（いまの）",
+              "`Scheduled`"
+            ]
+          ]
+        }
+      ],
+      "answer": "ノードが先に `NotReady` になり、Pod が移された。ノードの kubelet を調べる"
+    }
+  ],
+  "summary": [
+    "コンテナがいくつもある Pod では、`-c` で名指しし、`-p` で前の回を読む。`Init:` なら準備の係のログを見る。",
+    "ログが元気なのに落ちるなら、イベントを `--sort-by=.lastTimestamp` で並べ、くり返しの先頭から原因を読む。",
+    "イベントは1時間、ログは1つ前の回まで。直す前に写す。`kubectl` が使えなければ、ノードの `crictl logs` と `/var/log/pods` で読む。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

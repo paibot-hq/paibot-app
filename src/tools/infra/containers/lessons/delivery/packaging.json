@@ -1,0 +1,386 @@
+{
+  "hook": {
+    "title": "図書館の検索サイトを、分館にも。同じ YAML をもう一組、手で作りますか？",
+    "lead": [
+      "市の図書館で、蔵書を調べるサイトを動かしています。Deployment と Service の2枚から始めたファイルは、いつの間にか7枚になりました。そこへ、分館の分も欲しいという話が来ます。",
+      "違うのは、名前と Pod の数くらい。ファイルを丸ごと写せば今日は済みますが、次に直すときは14枚です。まとめて入れる道具と、違いだけを書く道具。この2つで片づけてみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "7枚を、1つの包みで入れる",
+      "paragraphs": [
+        "`helm install` に、付ける名前と、入れたい包みの名前を渡しました。打ったのは1行なのに、Deployment と Service の両方ができています。",
+        "この道具が Helm（ヘルム）、包みのほうがチャートです。チャートには、必要なマニフェストのひな形がひととおり入っています。1枚だけ入れ忘れる、ということが起きません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm repo add practice https://charts.example.com\n\"practice\" has been added to your repositories\n$ helm install honkan practice/web\nNAME: honkan\n…\n$ kubectl get deployment,service -l app.kubernetes.io/instance=honkan -o name\ndeployment.apps/honkan-web\nservice/honkan-web",
+          "lang": "shell",
+          "caption": "`practice` は、この教材のための架空の置き場所",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`helm install honkan practice/web` の `practice/web` は、何を指している？",
+        "choices": [
+          "入れたあとに付く名前",
+          "入れたいチャート",
+          "クラスタの名前空間"
+        ],
+        "answer": "入れたいチャート",
+        "why": "`practice` という置き場所にある `web` というチャートです。`honkan` のほうが、入れたものに付ける名前です。"
+      }
+    },
+    {
+      "heading": "館ごとに違う所だけを、値で渡す",
+      "paragraphs": [
+        "本館は人が多いので、Pod を2つにしたい。チャートの中の YAML は開きません。「数」や「イメージの版」のように、変えてよい所は、あらかじめ名前の付いた値として外に出してあります。",
+        "何が変えられるかは、`helm show values` で読めます。`replicaCount` が見つかったので、`--set replicaCount=2` と書いて渡します。入れたあとで変えるなら、`helm upgrade` に新しい値を渡します。この端末で、入れるところから試してください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm show values practice/web | head -8\n# Number of pods.\nreplicaCount: 1\n\nimage:\n  repository: registry.example.com/hello\n  # The version of the app in Chart.yaml is used when this is empty.\n  tag: \"\"\n  pullPolicy: IfNotPresent",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; "
+          }
+        }
+      ],
+      "demo": {
+        "id": "delivery/packaging:install",
+        "spec": "チャートを値つきで入れて Pod が2つできるのを見てから、upgrade で値を変える端末。"
+      },
+      "quick": {
+        "q": "入れてあるアプリの Pod の数を、Helm で変えたい。どうする？",
+        "choices": [
+          "チャートの中の YAML を開いて、数字を書きかえる",
+          "`helm upgrade` に、`--set replicaCount=4` のように値を渡す",
+          "別の名前で、もう一度 `helm install` する"
+        ],
+        "answer": "`helm upgrade` に、`--set replicaCount=4` のように値を渡す",
+        "why": "変えたい所は値で渡します。別の名前で入れると、2つめのアプリができてしまいます。"
+      }
+    },
+    {
+      "heading": "分館の分は、同じ包みに別の名前",
+      "paragraphs": [
+        "分館にも同じサイトを入れます。チャートは写しません。名前を `bunkan` に変えて、もう一度 `helm install` するだけです。",
+        "一覧には2行出ました。同じチャートから入れた、別々のものです。入れて名前の付いた1つ1つを、Helm ではリリースと呼びます。分館を閉じるときは `helm uninstall bunkan` で、その一式だけが消えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm install bunkan practice/web >/dev/null\n$ helm list -q\nbunkan\nhonkan",
+          "lang": "shell",
+          "caption": "`-q` を付けると、名前だけが出る",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install honkan practice/web --set replicaCount=2' >/dev/null"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "チャート `practice/web` を、`a`・`b`・`c` という名前で1回ずつ入れた。正しいのは？",
+        "choices": [
+          "チャートが3つに増えた",
+          "リリースが3つできた",
+          "`c` だけが残り、前の2つは置きかわった"
+        ],
+        "answer": "リリースが3つできた",
+        "why": "チャートは1つのまま、そこから入れたリリースが3つです。",
+        "check": {
+          "kind": "out",
+          "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null ",
+          "lines": [
+            "for n in a b c; do helm install $n practice/web > /dev/null; done"
+          ],
+          "run": "helm list -q | wc -l",
+          "values": [
+            "0",
+            "3",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "変えたら動かない。1つ前に戻す",
+      "paragraphs": [
+        "新しい版を入れようとして、無い版 `9.9` を書いてしまいました。新しい Pod はイメージを取ってこられず、更新が途中で止まっています。",
+        "あわてて YAML を探す必要はありません。`helm rollback honkan 1` で、番号1のときの一式に戻せます。Helm は、変えるたびに中身を番号つきで控えているからです。数もイメージも Service も、まとめてその時点に戻ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm upgrade honkan practice/web --set image.tag=9.9 >/dev/null\n$ sleep 5; kubectl get pods --no-headers | grep -c ImagePull\n1\n$ helm rollback honkan 1\nRollback was a success! Happy Helming!\n$ sleep 5; kubectl get deployment honkan-web\nNAME         READY   UP-TO-DATE   AVAILABLE   AGE\nhonkan-web   1/1     1            1           13s",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install honkan practice/web --set image.tag=1.0' >/dev/null; sleep 3"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`helm rollback honkan 1` で戻るのは？",
+        "choices": [
+          "イメージの版だけ",
+          "番号1のときに入れた一式",
+          "`honkan` を入れる前の、何もない状態"
+        ],
+        "answer": "番号1のときに入れた一式",
+        "why": "控えてあるのは一式です。Deployment だけでなく、Service などもその時の中身になります。"
+      }
+    },
+    {
+      "heading": "もとの YAML は触らず、差分だけを重ねる",
+      "paragraphs": [
+        "自分たちで書いた YAML が、すでに手もとにある場合はどうでしょう。ひな形に直さなくても、もとのファイルはそのまま置き、「分館では名前の頭に `minato-` を付け、数は3つ」という違いだけを、別の小さなファイルに書く方法があります。",
+        "これが Kustomize（カスタマイズ）です。もとになる組を base、上に重ねる違いを overlay といいます。`kubectl` に始めから入っているので、`kubectl apply -k` にディレクトリを渡せば動きます。この端末で、重ねた結果を見てから反映してみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "resources:\n- ../../base\nnamePrefix: minato-\nreplicas:\n- name: kensaku\n  count: 3",
+          "lang": "yaml",
+          "caption": "`overlays/minato/kustomization.yaml`。違いはこれで全部"
+        }
+      ],
+      "demo": {
+        "id": "delivery/packaging:overlay",
+        "spec": "Kustomize の overlay を重ねた結果を表示し、kubectl apply -k で反映する端末。"
+      },
+      "quick": {
+        "q": "overlay に書くものは？",
+        "choices": [
+          "base の YAML を全部写したもの",
+          "base と違う所だけ",
+          "base に戻すための控え"
+        ],
+        "answer": "base と違う所だけ",
+        "why": "写しを作らないのがねらいです。base を直せば、どの overlay にもその直しが届きます。"
+      }
+    },
+    {
+      "heading": "どちらを選ぶ？",
+      "paragraphs": [
+        "分かれ目は、だれが作った YAML かです。よその人が作った監視の道具やデータベースを入れるなら、作った側がチャートを配っていることが多く、Helm が楽です。戻す・消すまで面倒を見てくれます。",
+        "自分たちの YAML を、検証用と本番用で少しだけ変えたいなら、Kustomize が軽く済みます。ひな形の書き方を覚えずに、ふつうの YAML のまま読めるからです。両方を使っている職場も珍しくありません。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "公開されている監視ツールを、値を2つ変えて入れたい。作った人はチャートを配っている。まず選ぶのは？",
+        "choices": [
+          "Helm",
+          "Kustomize",
+          "`kubectl run`"
+        ],
+        "answer": "Helm",
+        "why": "配られているチャートに、値を渡して入れるのがいちばん手数が少なく、あとの更新も楽です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "チャートの中身",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「包み」は、正確には決まった形のディレクトリです。`templates` の中の YAML には穴が空けてあり、`{{ .Values.replicaCount }}` のように書かれた所へ、値がはめ込まれます。はめ込んだ結果のマニフェストが、クラスタに送られます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "場所",
+              "入っているもの"
+            ],
+            [
+              "`Chart.yaml`",
+              "チャートの名前と版、中のアプリの版"
+            ],
+            [
+              "`values.yaml`",
+              "値の初めの設定"
+            ],
+            [
+              "`templates/`",
+              "穴の空いたマニフェスト"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "入れずに結果だけを見たいときは、`helm template 名前 チャート` と打ちます。クラスタには何も作られません。",
+        "取り違えやすい点：チャートの版（`version`）と、中のアプリの版（`appVersion`）は別の番号です。アプリが同じでも、ひな形を直せばチャートの版は上がります。"
+      ]
+    },
+    {
+      "heading": "値が重なったとき、どれが勝つか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「値で渡す」には、正確には3つの場所があります。チャートの `values.yaml`、`-f` で渡す自分のファイル、`--set` です。あとに挙げたものほど強く、同じ名前の値があれば上書きします。書かなかった値は、チャートの初めの設定のままです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat big.yaml\nreplicaCount: 4\n$ helm template t practice/web -f big.yaml | grep replicas\n  replicas: 4\n$ helm template t practice/web -f big.yaml --set replicaCount=2 | grep replicas\n  replicas: 2",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; echo 'replicaCount: 4' > /home/student/big.yaml"
+          }
+        }
+      ],
+      "after": [
+        "館ごとの値は、`--set` で毎回打つより、ファイルにして残すほうが、あとから見返せます。",
+        "取り違えやすい点：`helm upgrade` で値を1つでも渡すと、前に渡したほかの値は引き継がれません。前の値も残したいなら `--reuse-values` を付けるか、値のファイルを毎回渡します。"
+      ]
+    },
+    {
+      "heading": "リビジョンと、戻すということ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「番号」は、正確にはリビジョンです。`install` で1、`upgrade` のたびに1つ増えます。控えは、リリースを入れた名前空間の Secret に入っているので、別のパソコンからでも同じ履歴が見えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm history honkan | awk -F'\\t' '{print $1, $3, $6}'\nREVISION STATUS     DESCRIPTION\n1        superseded Install complete\n2        superseded Upgrade complete\n3        deployed   Rollback to 1",
+          "lang": "shell",
+          "caption": "番号・状態・説明の列だけを取り出したところ",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install honkan practice/web; helm upgrade honkan practice/web --set image.tag=2.0; helm rollback honkan 1' >/dev/null"
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：戻しても、番号は1に戻りません。「1と同じ中身」の3番ができます。だから、戻したことも記録に残ります。"
+      ]
+    },
+    {
+      "heading": "base と overlay",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「もとになる組」と「違い」は、正確にはどちらも `kustomization.yaml` を持つディレクトリです。overlay の `resources` が base を指しています。base のほうは、だれに重ねられているかを知りません。だから、同じ base に、検証用・本番用・分館用と、いくつでも重ねられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`kustomization.yaml` の項目",
+              "できること"
+            ],
+            [
+              "`resources`",
+              "もとになる YAML や base を並べる"
+            ],
+            [
+              "`namePrefix`",
+              "名前の頭に文字を付ける"
+            ],
+            [
+              "`replicas`・`images`",
+              "数・イメージの版を変える"
+            ],
+            [
+              "`patches`",
+              "そのほかの所を部分的に書きかえる"
+            ],
+            [
+              "`configMapGenerator`",
+              "ファイルや値から ConfigMap を作る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`kubectl kustomize ディレクトリ` は結果を表示するだけ、`kubectl apply -k ディレクトリ` は反映まで行います。",
+        "発展：`configMapGenerator` で作った ConfigMap は、名前の終わりに中身から決まる文字が付きます。中身を変えると名前も変わり、それを使う Deployment のひな形も書きかわるので、Pod が新しい設定で入れ替わります。"
+      ]
+    },
+    {
+      "heading": "2つの道具の違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの選び方を、正確に比べると次のようになります。いちばんの違いは、クラスタの側に「入れたもの」の記録を持つかどうかです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "Helm",
+              "Kustomize"
+            ],
+            [
+              "書き方",
+              "穴の空いたひな形と値",
+              "ふつうの YAML と差分"
+            ],
+            [
+              "入れたものの記録",
+              "リリースとして残る",
+              "持たない"
+            ],
+            [
+              "戻す",
+              "`helm rollback`",
+              "ファイルを戻して反映し直す"
+            ],
+            [
+              "入れる道具",
+              "`helm` を別に用意する",
+              "`kubectl` に入っている"
+            ],
+            [
+              "配る",
+              "置き場所やレジストリで配れる",
+              "Git などで渡す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Helm は、2026年12月の時点で4系が出ています。古い資料にある Tiller という部品は2系のもので、いまは使いません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "値のファイルを館ごとに持つ",
+      "prompt": "本館は Pod 3つ・版 `2.0`、分館は Pod 1つ・版 `1.0` で動かしたい。`--set` を打ち間違えるのが心配だ。どう用意するか。",
+      "steps": [
+        "違いは2つの値だけなので、チャートは写しません。",
+        "`honkan.yaml` と `bunkan.yaml` に、それぞれの `replicaCount` と `image.tag` を書きます。",
+        "`helm install honkan practice/web -f honkan.yaml` のように、ファイルを渡して入れます。次の更新でも同じファイルを渡せば、値が抜けません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat honkan.yaml\nreplicaCount: 3\nimage:\n  tag: \"2.0\"\n$ helm template honkan practice/web -f honkan.yaml | grep -E 'replicas|image:'\n  replicas: 3\n          image: \"registry.example.com/hello:2.0\"",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; printf 'replicaCount: 3\\nimage:\\n  tag: \"2.0\"\\n' > /home/student/honkan.yaml"
+          }
+        }
+      ],
+      "answer": "値を館ごとのファイルに書き、`-f` で渡す"
+    },
+    {
+      "title": "検証用だけ、版を先に進める",
+      "prompt": "base の Deployment は版 `1.0`。検証用の overlay でだけ `2.0` を試したい。base は本番でも使っている。",
+      "steps": [
+        "base を書きかえると、本番にも届いてしまいます。",
+        "検証用の overlay の `images` に、イメージの名前と `newTag: \"2.0\"` を書きます。",
+        "`kubectl kustomize` で結果を確かめてから、`kubectl apply -k` で反映します。よければ、本番の overlay にも同じ行を足します。"
+      ],
+      "blocks": [
+        {
+          "code": "resources:\n- ../../base\nimages:\n- name: registry.example.com/hello\n  newTag: \"2.0\"",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "検証用の overlay の `images` で `newTag` を指定する"
+    }
+  ],
+  "summary": [
+    "Helm は、マニフェスト一式をチャートという包みで入れる。入れた1つ1つがリリースで、変えるたびに番号が付き、`helm rollback` で戻せる。",
+    "Kustomize は、もとの YAML（base）に、違いだけ（overlay）を重ねる。`kubectl apply -k` で反映する。",
+    "配られているものを入れるなら Helm、自分たちの YAML を環境ごとに少し変えるなら Kustomize が目安になる。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

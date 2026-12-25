@@ -1,0 +1,415 @@
+{
+  "hook": {
+    "title": "「試し用のアプリだけ、全部消しておいて」。名前からは見分けがつかない",
+    "lead": [
+      "ホテルの予約係と食堂係が、1つのクラスタをいっしょに使っています。動いている Pod の名前は `p1`、`p2`、`p3`、`p4`。お客さんが使う本番か、担当者が試しているだけのものかは、名前を見ても分かりません。1つずつ聞いて回るしかないのでしょうか。",
+      "荷物に付ける荷札のように、Pod にも目印を付けられます。目印があれば、合うものだけを1行で選べます。そのうえで、係ごとに部屋を分ける方法も見ていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "目印は、名前とは別に付いている",
+      "paragraphs": [
+        "`kubectl get pods` に `--show-labels` を付けると、右端に `LABELS` の列が出ます。`app=booking` や `env=test` が、Pod に付いた目印です。これをラベルといい、`キー=値` の組を、1つの物にいくつでも付けられます。",
+        "名前は、1つの物を指すためのものです。いっぽうラベルは「どのアプリの分か」「本番か試し用か」のような、分け方を表します。同じラベルを、いくつもの Pod に付けてかまいません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods --show-labels\nNAME   READY   STATUS    RESTARTS   AGE   LABELS\np1     1/1     Running   0          4s    app=booking,env=prod\np2     1/1     Running   0          4s    app=booking,env=test\np3     1/1     Running   0          4s    app=dining,env=prod\np4     1/1     Running   0          4s    app=dining,env=test",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "予約のアプリを本番用と試し用で2つ動かす。両方に付けておきたいラベルは？",
+        "choices": [
+          "`env=prod`",
+          "`app=booking`",
+          "`env=test`"
+        ],
+        "answer": "`app=booking`",
+        "why": "どちらも予約のアプリなので、`app` の値は同じです。本番か試し用かの違いは、`env` のほうで表します。"
+      }
+    },
+    {
+      "heading": "合うものだけを選ぶ",
+      "paragraphs": [
+        "`-l env=test` を付けると、そのラベルを持つ Pod だけに絞られます。この「どんなラベルのものを選ぶか」という条件を、セレクターといいます。条件をコンマでつなぐと、両方に合うものだけが残ります。",
+        "`get` で選べるものは、`delete` でも同じように選べます。つまり、最初の頼まれごとは `kubectl delete pods -l env=test` の1行です。消す前には、同じ条件で `get` を打って、選ばれる顔ぶれを見ておきましょう。",
+        "`!=` を使うと「そうでないもの」も選べます。この端末で、選び方を変えて試してみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -l env=test\nNAME   READY   STATUS    RESTARTS   AGE\np2     1/1     Running   0          4s\np4     1/1     Running   0          4s\n$ kubectl get pods -l app=dining,env=test\nNAME   READY   STATUS    RESTARTS   AGE\np4     1/1     Running   0          4s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": {
+        "id": "basics/labels:pick",
+        "spec": "4つの Pod をラベルで選び、試し用のものだけをまとめて消す端末。"
+      },
+      "quick": {
+        "q": "`kubectl get pods -l app=dining,env=prod` で出てくるのは？",
+        "choices": [
+          "食堂のもの全部と、本番のもの全部",
+          "食堂のもので、しかも本番のもの",
+          "食堂でも本番でもないもの"
+        ],
+        "answer": "食堂のもので、しかも本番のもの",
+        "why": "コンマは「かつ」です。両方の条件に合うものだけが残るので、条件を足すほど数は減ります。"
+      }
+    },
+    {
+      "heading": "あとから付ける、変える、外す",
+      "paragraphs": [
+        "ラベルは、動いている Pod にあとから付けられます。`kubectl label` のあとに、種類、名前、`キー=値` を書きます。",
+        "もう値が入っているキーを変えようとすると、断られます。うっかり書きかえるのを防ぐためで、本当に変えるなら `--overwrite` を付けます。外すときは、キーのあとに `-` を付けて `env-` と書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl label pod p2 floor=5\npod/p2 labeled\n$ kubectl label pod p2 env=prod\nerror: 'env' already has a value (test), and --overwrite is false\n$ kubectl label pod p2 floor-\npod/p2 unlabeled",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`env=test` の付いた Pod `p2` を、本番用に昇格させる。打つものは？",
+        "choices": [
+          "`kubectl label pod p2 env=prod`",
+          "`kubectl label pod p2 env=prod --overwrite`",
+          "`kubectl label pod p2 env-prod`"
+        ],
+        "answer": "`kubectl label pod p2 env=prod --overwrite`",
+        "why": "`env` にはもう `test` が入っているので、上書きすると伝える必要があります。",
+        "check": {
+          "kind": "choice",
+          "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4",
+          "test": "[ \"$(kubectl get pod p2 -o jsonpath='{.metadata.labels.env}')\" = prod ]"
+        }
+      }
+    },
+    {
+      "heading": "選ぶためではないメモは、アノテーションに",
+      "paragraphs": [
+        "「担当は木村、朝6時から11時だけ使う」のような文も、Pod に付けておけると便利です。ただ、ラベルの値に空白や日本語を入れようとすると、この端末の1行めのように断られます。ラベルは、選ぶための短い目印だからです。",
+        "こうしたメモは、アノテーション（注釈）に書きます。長い文も、記号や改行も入ります。その代わり、`-l` で選ぶことはできません。選ぶものはラベル、読むものはアノテーション、と分けます。",
+        "人が書くメモだけではありません。`kubectl` やほかの道具が、自分用の控えを残す場所としても使われています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl label pod p3 memo=\"担当は木村\"\nerror: invalid label value: \"memo=担当は木村\": …\n$ kubectl annotate pod p3 example.com/memo=\"担当は木村。朝食の時間だけ使う\"\npod/p3 annotated\n$ kubectl describe pod p3 | grep memo\nAnnotations:      example.com/memo: 担当は木村。朝食の時間だけ使う",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=memo=担当は木村\": ).*"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "「障害のときの連絡先は内線 204」と Pod に残したい。どちらに書く？",
+        "choices": [
+          "ラベル",
+          "アノテーション"
+        ],
+        "answer": "アノテーション",
+        "why": "読むための文で、これを条件に Pod を選ぶことはないからです。空白や日本語が入るので、ラベルの値にはできません。"
+      }
+    },
+    {
+      "heading": "同じ名前を、2つ置きたい",
+      "paragraphs": [
+        "予約係も食堂係も、自分のアプリの入口を `front` と名付けたいとします。同じ場所には、同じ名前の Pod を2つ置けません。そこで、部屋を分けます。この部屋が名前空間（namespace）です。",
+        "`kubectl create namespace` で部屋を作り、`-n` で部屋を指定して頼みます。食堂の部屋にも予約の部屋にも、`front` がいられます。名前が1つに決まればよいのは、同じ部屋の中だけだからです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create namespace booking\nnamespace/booking created\n$ kubectl create namespace dining\nnamespace/dining created\n$ kubectl run front --image=nginx:1.29 -n booking\npod/front created\n$ kubectl run front --image=nginx:1.29 -n dining\npod/front created",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "名前空間 `booking` に Pod `front` がある。`dining` にも `front` という Pod を作れる？",
+        "choices": [
+          "作れない。名前はクラスタ全体で1つだけ",
+          "作れる。名前空間が違うから",
+          "作れるが、`booking` のほうが上書きされる"
+        ],
+        "answer": "作れる。名前空間が違うから",
+        "why": "名前の重なりを見るのは、同じ名前空間の、同じ種類の中だけです。もう1つの部屋の `front` には何も起きません。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "kubectl create namespace booking",
+            "kubectl create namespace dining",
+            "kubectl run front --image=nginx:1.29 -n booking"
+          ],
+          "run": "kubectl run front --image=nginx:1.29 -n dining >/dev/null 2>&1; echo $? $(kubectl get pods -A --no-headers | grep -c front)",
+          "values": [
+            "1 1",
+            "0 2",
+            "0 1"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "「ない」のではなく、別の部屋を見ている",
+      "paragraphs": [
+        "作ったばかりなのに、`kubectl get pods` は `No resources found` と答えます。消えたのではありません。何も指定しないと、`default` という部屋だけを見るからです。返事にも `in default namespace` とあります。",
+        "`-n dining` なら食堂の部屋、`-A` なら全部の部屋を見ます。`-A` では、左に `NAMESPACE` の列が増えます。見つからないときは、まず `-A` で探す。これだけで、多くの「消えた」が解決します。",
+        "この端末で、行方の分からない Pod を探してみましょう。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods\nNo resources found in default namespace.\n$ kubectl get pods -A -l run=front\nNAMESPACE   NAME    READY   STATUS    RESTARTS   AGE\nbooking     front   1/1     Running   0          4s\ndining      front   1/1     Running   0          4s",
+          "lang": "shell",
+          "caption": "`kubectl run` で作った Pod には、`run=名前` のラベルが付く",
+          "run": {
+            "setup": "for n in booking dining; do kubectl create namespace $n; kubectl run front --image=nginx:1.29 -n $n; done >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": {
+        "id": "basics/labels:rooms",
+        "spec": "default には見えない Pod を -A で探し、名前空間を作ってそこへ Pod を置く端末。"
+      },
+      "quick": {
+        "q": "`kubectl get pods -n dining` で見える範囲は？",
+        "choices": [
+          "`dining` の中だけ",
+          "`default` と `dining` の2つ",
+          "全部の名前空間"
+        ],
+        "answer": "`dining` の中だけ",
+        "why": "`-n` は、見る部屋を足すのではなく、切りかえます。全部を見るのは `-A` です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ラベルの決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「目印」は、正確には、オブジェクトの `metadata.labels` に入れるキーと値の組です。Pod だけでなく、Deployment にもノードにも名前空間にも付けられます。1つの物の中で、同じキーは1つだけです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部分",
+              "使える文字"
+            ],
+            [
+              "キーの名前",
+              "63文字まで。英数字で始まり英数字で終わる。間に `-` `_` `.` も使える"
+            ],
+            [
+              "キーの前置き（なくてもよい）",
+              "`example.com/` のような、ドメインの形と `/`"
+            ],
+            [
+              "値",
+              "63文字まで。使える文字はキーの名前と同じ。空でもよい"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "前置きのないキーは、使う人の自由です。`kubernetes.io/` と `k8s.io/` の前置きは Kubernetes 自身のためのものなので、自分で作るキーには使いません。",
+        "取り違えやすい点：値は文字です。YAML で `floor: 5` と書くと数として読まれて断られるので、`floor: \"5\"` と囲みます。",
+        "発展：いろいろな道具で同じ目印を読めるように、おすすめのキーが決められています。アプリの名前なら `app.kubernetes.io/name`、版なら `app.kubernetes.io/version` です。"
+      ]
+    },
+    {
+      "heading": "セレクターの書き方",
+      "fold": null,
+      "paragraphs": [
+        "「どんなラベルのものを選ぶか」は、正確には次の式で書きます。シェルが記号を別の意味に取らないように、`!` やかっこの入る式は引用符 `'` で囲みます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "式",
+              "選ばれるもの"
+            ],
+            [
+              "`env=prod`",
+              "`env` が `prod` のもの（`==` も同じ）"
+            ],
+            [
+              "`env!=prod`",
+              "`env` が `prod` でないものと、`env` を持たないもの"
+            ],
+            [
+              "`env`",
+              "値は何でもよく、`env` を持つもの"
+            ],
+            [
+              "`!env`",
+              "`env` を持たないもの"
+            ],
+            [
+              "`env in (test,dev)`",
+              "`env` が `test` か `dev` のもの"
+            ],
+            [
+              "`env notin (test,dev)`",
+              "そのどちらでもないものと、`env` を持たないもの"
+            ]
+          ]
+        },
+        {
+          "code": "$ kubectl get pods -l 'env in (test,dev)' -o name\npod/p2\npod/p3\n$ kubectl get pods -l 'env notin (test,dev)' -o name\npod/p1\npod/p4",
+          "lang": "shell",
+          "caption": "`env` は、`p1` が `prod`、`p2` が `test`、`p3` が `dev`。`p4` には付いていない",
+          "run": {
+            "setup": "kubectl run p1 --image=nginx:1.29 -l env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l env=dev >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "after": [
+        "条件どうしをつなぐコンマは、いつも「かつ」です。「または」の記号はありません。同じキーの値についてなら、`in` で並べれば「どちらか」になります。",
+        "取り違えやすい点：`-l` を2回書いても「かつ」にはならず、あとに書いたほうだけが使われます。1つの `-l` の中で、コンマでつなぎます。",
+        "セレクターを使うのは人だけではありません。Deployment が自分の Pod を数えるとき、Service が通信の届け先を決めるときも、同じようにラベルを見ています。"
+      ]
+    },
+    {
+      "heading": "ラベルとアノテーションの使い分け",
+      "fold": null,
+      "paragraphs": [
+        "「選ぶものと読むもの」は、正確には、どちらも `metadata` に入るキーと値の組で、違うのは使いみちです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "ラベル",
+              "アノテーション"
+            ],
+            [
+              "選ぶ条件に",
+              "使える",
+              "使えない"
+            ],
+            [
+              "値",
+              "短い英数字（63文字まで）",
+              "どんな文字列でも。全部の合計で 256 KiB まで"
+            ],
+            [
+              "例",
+              "`app`、`env`、`team`",
+              "連絡先、変更の理由、道具の設定や控え"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "アノテーションの変え方はラベルと同じ形で、`kubectl annotate` に `--overwrite` や `キー-` を使います。",
+        "取り違えやすい点：アノテーションは、暗号になっているわけでも、隠れているわけでもありません。その物を見られる人には全部見えるので、パスワードを書いてはいけません。"
+      ]
+    },
+    {
+      "heading": "名前空間が分けるもの、分けないもの",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「部屋」は、正確には、1つのクラスタの中で名前の範囲を分けるしくみです。使える量の上限や、だれに何を許すかも、名前空間ごとに決められます。名前空間の中に名前空間は作れません。",
+        "クラスタには初めから4つあります。`default` は指定しないときの部屋、`kube-system` はクラスタ自身の部品の部屋です。`kube-public` はだれでも読めるものの置き場、`kube-node-lease` はノードの元気のしるしを置く所です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前空間に入る",
+              "入らない（クラスタに1組）"
+            ],
+            [
+              "Pod、Deployment、Service",
+              "ノード、名前空間そのもの、PersistentVolume"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "名前空間を消すと、中の物も全部消えます。`kubectl delete namespace` は、中身を `-n` で確かめてから打ちます。",
+        "取り違えやすい点：名前空間を分けても、通信まで分かれるわけではありません。初めのままなら、別の名前空間の Pod どうしもつながります。",
+        "本番のクラスタでは、`default` を使わず、名前を付けた名前空間に置くことがすすめられています。`kube-` で始まる名前はクラスタのためのものなので、自分では付けません。"
+      ]
+    },
+    {
+      "heading": "いつも見る部屋を変える",
+      "fold": null,
+      "paragraphs": [
+        "「何も指定しないと `default`」は、正確には、`kubectl` の設定に名前空間が書かれていないとき、という意味です。設定に書いておけば、`-n` を省いたときの部屋が変わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl config set-context --current --namespace=dining\nContext \"practice\" modified.\n$ kubectl get pods\nNAME    READY   STATUS    RESTARTS   AGE\nfront   1/1     Running   0          4s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create namespace dining >/dev/null; kubectl run front --image=nginx:1.29 -n dining >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "after": [
+        "`-n` を付ければ、そのときだけは `-n` のほうが勝ちます。マニフェストの `metadata` に `namespace: dining` と書いておく方法もあり、渡す人の設定に左右されません。",
+        "取り違えやすい点：Pod を作る先に `-A` は使えません。Pod は、必ずどこか1つの名前空間に入ります。いっぽう `kubectl delete` には `-A` が効き、全部の名前空間から消してしまうので、消すときは `-n` で部屋を決めます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "「本番でないもの」を消したつもりが",
+      "prompt": "4つの Pod がある。`desk` は `env=prod`、`trial` と `draft` は `env=test`、`oven` にはラベルがない。`oven` も本番で使っている。`kubectl delete pods -l 'env!=prod'` と打つと、何が残るか。",
+      "steps": [
+        "`env!=prod` は、`env` が `prod` でないものを選びます。`trial` と `draft` は当てはまります。",
+        "`env` を持たない `oven` も、`prod` と書いてはいないので選ばれます。",
+        "残るのは `desk` だけです。「試し用を消す」なら、`-l env=test` と、消すほうを名指しします。"
+      ],
+      "answer": "`desk` だけ",
+      "check": {
+        "kind": "out",
+        "values": [
+          "desk"
+        ],
+        "setup": "kubectl run desk --image=nginx:1.29 -l env=prod >/dev/null; kubectl run trial --image=nginx:1.29 -l env=test >/dev/null; kubectl run draft --image=nginx:1.29 -l env=test >/dev/null; kubectl run oven --image=nginx:1.29 >/dev/null; kubectl label pod oven run- >/dev/null; sleep 4",
+        "lines": [
+          "kubectl delete pods -l 'env!=prod'"
+        ],
+        "run": "kubectl get pods --no-headers | awk '{print $1}'"
+      }
+    },
+    {
+      "title": "同じ名前なのに `NotFound`",
+      "prompt": "`kubectl get pods -A` には `front` が見えるのに、`kubectl logs front` は `pods \"front\" not found` と返る。`-A` の一覧では、`NAMESPACE` の列に `dining` とあった。どう打てばよいか。",
+      "steps": [
+        "`-A` は全部の部屋を見ますが、`logs` は指定がなければ `default` の中だけを探します。",
+        "`front` がいるのは `dining` なので、部屋を指定します。",
+        "`-n dining` を付ければ見つかります。`describe` や `delete` でも同じです。"
+      ],
+      "answer": "`kubectl logs front -n dining`"
+    }
+  ],
+  "summary": [
+    "ラベルは分け方を表す目印。`-l` で合うものだけを選べて、コンマは「かつ」になる。",
+    "選ぶための短い目印はラベル、読むための文や道具の控えはアノテーションに書く。",
+    "名前空間は名前の範囲を分ける部屋。`-n` で1つを選び、見つからないときは `-A` で全部を見る。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

@@ -6,7 +6,7 @@ import { programs, type Ctx } from '../shell.ts';
 import { findPackage, packages } from '../state.ts';
 import { ROOT } from '../vfs.ts';
 import { catalog, choices, columnsOf, compare, dependents, dropTree, effectOf, filesOf, installed, isInstalled, isRoot, leftovers, needs, rank, removePackage, setUp, specFrom, specOf, unpackPackage, unsupported, work, wrapped, writeFiles, type Archive, type Spec } from './packages-model.ts';
-import { atVersion, candidate, debName, debOf, hostOf, known, listName, offers, poolPath, readDeb, saveDeb, shelf, sources, unreachable, type Offer, type Source } from './packages-source.ts';
+import { atVersion, candidate, debName, debOf, hostOf, known, listName, offers, placeOf, poolPath, readDeb, saveDeb, shelf, sources, unreachable, type Offer, type Source } from './packages-source.ts';
 
 const PLAIN = '\nWARNING: apt does not have a stable CLI interface. Use with caution in scripts.\n\n';
 // Sizes as apt writes them: 47.4 kB, 1604 kB, 26.2 MB.
@@ -22,17 +22,17 @@ const plural = (n: number, one: string, many: string) => n === 1 ? one : many;
 export const counted = (m: Machine) => 71402 + installed(m).reduce((n, entry) => n + entry.files.length, 0);
 export const reading = (m: Machine) => `(Reading database ... ${counted(m)} files and directories currently installed.)\n`;
 
-interface Options { yes: boolean; no: boolean; quiet: number; simulate: boolean; recommends: boolean; purge: boolean; reinstall: boolean; downgrade: boolean; upgradeOnly: boolean; fix: boolean; download: boolean; auto: boolean; installed: boolean; upgradable: boolean; all: boolean; names: boolean }
+interface Options { yes: boolean; no: boolean; quiet: number; simulate: boolean; recommends: boolean; purge: boolean; reinstall: boolean; downgrade: boolean; held: boolean; upgradeOnly: boolean; fix: boolean; download: boolean; auto: boolean; installed: boolean; upgradable: boolean; all: boolean; names: boolean }
 const FLAGS: Record<string, (o: Options) => void> = {
   '-y': o => { o.yes = true; }, '--yes': o => { o.yes = true; }, '--assume-yes': o => { o.yes = true; }, '--assume-no': o => { o.no = true; }, '-q': o => { o.quiet++; }, '--quiet': o => { o.quiet++; }, '-qq': o => { o.quiet = 2; o.yes = true; },
   '-s': o => { o.simulate = true; }, '--simulate': o => { o.simulate = true; }, '--dry-run': o => { o.simulate = true; }, '--just-print': o => { o.simulate = true; }, '--no-act': o => { o.simulate = true; },
-  '--no-install-recommends': o => { o.recommends = false; }, '--install-recommends': o => { o.recommends = true; }, '--purge': o => { o.purge = true; }, '--reinstall': o => { o.reinstall = true; }, '--allow-downgrades': o => { o.downgrade = true; },
+  '--no-install-recommends': o => { o.recommends = false; }, '--install-recommends': o => { o.recommends = true; }, '--purge': o => { o.purge = true; }, '--reinstall': o => { o.reinstall = true; }, '--allow-downgrades': o => { o.downgrade = true; }, '--allow-change-held-packages': o => { o.held = true; },
   '--only-upgrade': o => { o.upgradeOnly = true; }, '-f': o => { o.fix = true; }, '--fix-broken': o => { o.fix = true; }, '-d': o => { o.download = true; }, '--download-only': o => { o.download = true; }, '--auto-remove': o => { o.auto = true; }, '--autoremove': o => { o.auto = true; },
   '--installed': o => { o.installed = true; }, '--upgradable': o => { o.upgradable = true; }, '--upgradeable': o => { o.upgradable = true; }, '-a': o => { o.all = true; }, '--all-versions': o => { o.all = true; }, '-n': o => { o.names = true; }, '--names-only': o => { o.names = true; },
   '-m': () => {}, '--fix-missing': () => {}, '--ignore-missing': () => {}, '--no-show-progress': () => {},
 };
 function parse(ctx: Ctx, args: string[]): { options: Options; words: string[] } | number {
-  const options: Options = { yes: false, no: false, quiet: 0, simulate: false, recommends: true, purge: false, reinstall: false, downgrade: false, upgradeOnly: false, fix: false, download: false, auto: false, installed: false, upgradable: false, all: false, names: false };
+  const options: Options = { yes: false, no: false, quiet: 0, simulate: false, recommends: true, purge: false, reinstall: false, downgrade: false, held: false, upgradeOnly: false, fix: false, download: false, auto: false, installed: false, upgradable: false, all: false, names: false };
   const words: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -73,8 +73,8 @@ async function confirm(ctx: Ctx, o: Options): Promise<boolean> {
 
 // update
 interface Got { source: Source; error?: string; missing?: boolean; unsigned?: boolean; fresh?: boolean }
-const INDEX: Record<string, number> = { n: 256_000, u: 126_000, s: 126_000, b: 126_000, docker: 48_500 };
-const LIST_SIZE: Record<string, number> = { 'n/main': 1_401_000, 'n/universe': 15_000_000, 'n/restricted': 93_900, 'n/multiverse': 269_000, 'u/main': 1_742_000, 'u/universe': 1_536_000, 'u/restricted': 2_460_000, 'u/multiverse': 30_300, 's/main': 1_458_000, 's/universe': 934_000, 's/restricted': 2_349_000, 's/multiverse': 27_800, 'b/main': 48_800, 'b/universe': 33_500, 'b/restricted': 216, 'b/multiverse': 212, 'docker/stable': 38_200 };
+const INDEX: Record<string, number> = { n: 256_000, u: 126_000, s: 126_000, b: 126_000, docker: 48_500, k8s: 1227 };
+const LIST_SIZE: Record<string, number> = { 'n/main': 1_401_000, 'n/universe': 15_000_000, 'n/restricted': 93_900, 'n/multiverse': 269_000, 'u/main': 1_742_000, 'u/universe': 1_536_000, 'u/restricted': 2_460_000, 'u/multiverse': 30_300, 's/main': 1_458_000, 's/universe': 934_000, 's/restricted': 2_349_000, 's/multiverse': 27_800, 'b/main': 48_800, 'b/universe': 33_500, 'b/restricted': 216, 'b/multiverse': 212, 'docker/stable': 38_200, 'k8s/': 9318 };
 async function update(ctx: Ctx, o: Options, apt: boolean): Promise<number> {
   const { m } = ctx, w = work(m);
   if (!isRoot(ctx)) { step(ctx, o, 'Reading package lists'); return locked(ctx, '/var/lib/apt/lists/lock', 'E: Unable to lock directory /var/lib/apt/lists/'); }
@@ -94,7 +94,7 @@ async function update(ctx: Ctx, o: Options, apt: boolean): Promise<number> {
     bytes += INDEX[at];
     say(`Get:${n} ${source.uri.replace(/\/$/, '')} ${source.suite} InRelease [${sized(INDEX[at])}]\n`);
     await pause(ctx, 0.15);
-    got.push({ source, fresh: true, unsigned: at === 'docker' && !(source.signed && m.fs.has(source.signed)) });
+    got.push({ source, fresh: true, unsigned: (at === 'docker' || at === 'k8s') && !(source.signed && m.fs.has(source.signed)) });
   }
   for (const { source, fresh, unsigned } of got) {
     if (!fresh || unsigned) continue;
@@ -103,7 +103,7 @@ async function update(ctx: Ctx, o: Options, apt: boolean): Promise<number> {
       const size = LIST_SIZE[`${at}/${comp}`];
       if (!size) continue;
       bytes += size;
-      say(`Get:${++n} ${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64 Packages [${sized(size)}]\n`);
+      say(`Get:${++n} ${placeOf(source, comp)} Packages [${sized(size)}]\n`);
       await pause(ctx, 0.1);
       m.put(listName(source, comp), `# ${source.suite}/${comp} の一覧（練習用に中身は省いてあります）\n`);
     }
@@ -123,7 +123,7 @@ async function update(ctx: Ctx, o: Options, apt: boolean): Promise<number> {
   if (broken.length) {
     for (const { source, unsigned } of broken) {
       const where = `${source.uri.replace(/\/$/, '')} ${source.suite}`;
-      if (unsigned) ctx.err(`W: GPG error: ${where} InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 7EA0A9C3F273FCD8\nE: The repository '${where} InRelease' is not signed.\n`);
+      if (unsigned) ctx.err(`W: GPG error: ${where} InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY ${shelf(source) === 'k8s' ? '234654DA9A296436' : '7EA0A9C3F273FCD8'}\nE: The repository '${where} InRelease' is not signed.\n`);
       else ctx.err(`E: The repository '${where} Release' does not have a Release file.\n`);
       notice(ctx, "N: Updating from such a repository can't be done securely, and is therefore disabled by default.\nN: See apt-secure(8) manpage for repository creation and user configuration details.\n");
     }
@@ -150,7 +150,7 @@ export function upgrades(m: Machine): Spec[] {
   const from = known(m), out: Spec[] = [];
   // The lists on the disk at first are as old as the installation, and tell of no updates yet.
   if (!work(m).fetched) return out;
-  for (const entry of installed(m)) { const spec = catalog(m).get(entry.name); if (spec?.o === entry.version && candidate(m, spec, from) === spec.v) { entry.upgrade = spec.v; out.push(spec); } else entry.upgrade = undefined; }
+  for (const entry of installed(m)) { const spec = catalog(m).get(entry.name), newer = spec?.vs && candidate(m, spec, from); if (spec && newer && spec.vs!.indexOf(newer) < spec.vs!.indexOf(entry.version)) { entry.upgrade = newer; out.push(atVersion(spec, newer)); } else if (spec?.o === entry.version && candidate(m, spec, from) === spec.v) { entry.upgrade = spec.v; out.push(spec); } else entry.upgrade = undefined; }
   return out;
 }
 
@@ -215,6 +215,8 @@ async function carryOut(ctx: Ctx, o: Options, plan: Plan, { ask = true, asked = 
   if (plan.kept.length) say(`The following packages have been kept back:${names(plan.kept)}\n`);
   if (up.length) say(`The following packages will be upgraded:${names(up.map(change => change.spec.n))}\n`);
   if (down.length) say(`The following packages will be DOWNGRADED:${names(down.map(change => change.spec.n))}\n`);
+  const held = o.held ? up.concat(down).map(change => change.spec.n).filter(name => w.held.includes(name)) : [];
+  if (held.length) say(`The following held packages will be changed:${names(held)}\n`);
   const waiting = upgrades(m).filter(spec => !plan.changes.some(change => change.spec.n === spec.n) && !gone.has(spec.n)).length;
   say(`${up.length} upgraded, ${fresh.length} newly installed, ${again.length ? `${again.length} reinstalled, ` : ''}${down.length ? `${down.length} downgraded, ` : ''}${plan.remove.length} to remove and ${waiting} not upgraded.\n`);
   if (w.half.length) say(`${w.half.length} not fully installed or removed.\n`);
@@ -250,7 +252,7 @@ async function carryOut(ctx: Ctx, o: Options, plan: Plan, { ask = true, asked = 
     if (!fetch.includes(change)) continue;
     const offer = offers(m, catalog(m).get(spec.n) ?? spec, from).find(one => one.version === spec.v);
     if (!offer) continue;
-    const { source, comp } = offer, line = `${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64 ${spec.n} ${spec.a ?? 'amd64'} ${spec.v}`;
+    const { source, comp } = offer, line = `${placeOf(source, comp)} ${spec.n} ${spec.a ?? 'amd64'} ${spec.v}`;
     const why = unreachable(m, hostOf(source.uri), source.uri.startsWith('https') ? 443 : 80);
     n++;
     if (why) { say(`Ign:${n} ${line}\n`); failed.push({ spec, offer, why }); continue; }
@@ -258,7 +260,7 @@ async function carryOut(ctx: Ctx, o: Options, plan: Plan, { ask = true, asked = 
     await pause(ctx, Math.min(1.5, 0.1 + spec.b / 40_000_000));
   }
   if (failed.length) {
-    failed.forEach(({ spec, offer: { source, comp }, why }, i) => say(`Err:${i + 1} ${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64 ${spec.n} ${spec.a ?? 'amd64'} ${spec.v}\n  ${why}\n`));
+    failed.forEach(({ spec, offer: { source, comp }, why }, i) => say(`Err:${i + 1} ${placeOf(source, comp)} ${spec.n} ${spec.a ?? 'amd64'} ${spec.v}\n  ${why}\n`));
     for (const { spec, offer, why } of failed) ctx.err(`E: Failed to fetch ${offer.source.uri}${poolPath(spec)}  ${why}\n`);
     ctx.err('E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n');
     return 100;
@@ -453,12 +455,12 @@ async function change(ctx: Ctx, o: Options, words: string[], action: 'install' |
   }
   if (!o.fix && !errors.length && unmet(ctx, picked.some(one => !w.half.includes(one.name)))) return 100;
   for (const text of notes) ctx.out(text);
-  for (const { name, version, suite, off, file } of picked) {
+  for (const { name, version: asked_, suite, off, file } of picked) {
     if (off) { if (isInstalled(m, name)) plan.remove.push(name); continue; }
     const spec = catalog(m).get(name), entry = findPackage(m, name), here = entry?.installed;
     let want = file?.spec;
     if (!want && spec) {
-      const all = offers(m, spec, from);
+      const all = offers(m, spec, from), version = asked_?.includes('*') ? all.find(one => wild(asked_).test(one.version))?.version ?? asked_ : asked_;
       if (version !== undefined) { if (!all.some(one => one.version === version) && !(here && entry.version === version)) { if (!here) ctx.out(`Package ${name} is not available, but is referred to by another package.\nThis may mean that the package is missing, has been obsoleted, or\nis only available from another source\n\n`); ctx.err(`E: Version '${version}' for '${name}' was not found\n`); return 100; } want = atVersion(spec, version); } else if (suite) { const one = all.find(offer => offer.source.suite === suite || suite === 'noble'); if (!one) { ctx.out(`Package ${name} is not available, but is referred to by another package.\nThis may mean that the package is missing, has been obsoleted, or\nis only available from another source\n\n`); ctx.err(`E: Release '${suite}' for '${name}' was not found\n`); return 100; } want = atVersion(spec, one.version); } else want = newest(m, spec, from) ?? (here ? atVersion(spec, entry.version) : undefined);
     }
     if (!want && here) want = specOf(m, name);
@@ -468,7 +470,7 @@ async function change(ctx: Ctx, o: Options, words: string[], action: 'install' |
     if (here) {
       if (entry.auto) { entry.auto = false; if (entry.version === want.v) { ctx.out(`${name} is already the newest version (${entry.version}).\n${name} set to manually installed.\n`); continue; } }
       if (entry.version === want.v) { if (o.reinstall) plan.changes.push({ spec: want, auto: false, kind: 'reinstall', from: entry.version, file }); else ctx.out(`${name} is already the newest version (${entry.version}).\n`); continue; }
-      plan.changes.push({ spec: want, auto: false, kind: want.v === spec?.o ? 'downgrade' : 'upgrade', from: entry.version, file });
+      plan.changes.push({ spec: want, auto: false, kind: want.v === spec?.o || (spec?.vs && spec.vs.indexOf(want.v) > spec.vs.indexOf(entry.version)) ? 'downgrade' : 'upgrade', from: entry.version, file });
     } else plan.changes.push({ spec: want, auto: false, kind: 'new', file });
   }
   if (errors.length) {
@@ -489,7 +491,7 @@ async function change(ctx: Ctx, o: Options, words: string[], action: 'install' |
   }
   const missing = gather(m, plan, from, o.recommends);
   if (missing.length) { ctx.err(`Some packages could not be installed. This may mean that you have\nrequested an impossible situation or if you are using the unstable\ndistribution that some required packages have not yet been created\nor been moved out of Incoming.\nThe following information may help to resolve the situation:\n\nThe following packages have unmet dependencies:\n${missing.map(text => ` ${text}\n`).join('')}E: Unable to correct problems, you have held broken packages.\n`); return 100; }
-  for (const name of asked) if (name && plan.changes.length && w.held.includes(name) && plan.changes.some(one => one.spec.n === name && one.kind === 'upgrade')) { ctx.err('E: Held packages were changed and -y was used without --allow-change-held-packages.\n'); return 100; }
+  if (!o.held) for (const name of asked) if (name && plan.changes.length && w.held.includes(name) && plan.changes.some(one => one.spec.n === name && one.kind === 'upgrade')) { ctx.err('E: Held packages were changed and -y was used without --allow-change-held-packages.\n'); return 100; }
   return carryOut(ctx, o, plan, { asked, ask: plan.changes.length !== wanted || plan.remove.length > 0 });
 }
 async function upgrade(ctx: Ctx, o: Options): Promise<number> {
@@ -580,7 +582,7 @@ function policy(ctx: Ctx, words: string[]): number {
   const { m } = ctx, from = known(m);
   if (!words.length) {
     ctx.out('Package files:\n 100 /var/lib/dpkg/status\n     release a=now\n');
-    for (const { source, comps } of [...from].reverse()) for (const comp of comps) ctx.out(` ${shelf(source) === 'b' ? 100 : 500} ${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64 Packages\n     release v=24.04,o=Ubuntu,a=${source.suite},n=noble,l=Ubuntu,c=${comp},b=amd64\n     origin ${hostOf(source.uri)}\n`);
+    for (const { source, comps } of [...from].reverse()) for (const comp of comps) ctx.out(` ${shelf(source) === 'b' ? 100 : 500} ${placeOf(source, comp)} Packages\n     release v=24.04,o=Ubuntu,a=${source.suite},n=noble,l=Ubuntu,c=${comp},b=amd64\n     origin ${hostOf(source.uri)}\n`);
     ctx.out('Pinned packages:\n');
     return 0;
   }
@@ -592,7 +594,7 @@ function policy(ctx: Ctx, words: string[]): number {
     for (const version of versions) {
       const where = all.filter(offer => offer.version === version);
       ctx.out(` ${version === here ? '***' : '   '} ${version} ${where.length ? 500 : 100}\n`);
-      for (const { source, comp } of where) ctx.out(`        500 ${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64 Packages\n`);
+      for (const { source, comp } of where) ctx.out(`        500 ${placeOf(source, comp)} Packages\n`);
       if (version === here) ctx.out('        100 /var/lib/dpkg/status\n');
     }
   }
@@ -625,7 +627,7 @@ async function download(ctx: Ctx, o: Options, words: string[]): Promise<number> 
   let n = 0;
   for (const spec of got.sort((a, b) => rank(m, a.n) - rank(m, b.n))) {
     const { source, comp } = offers(m, spec, from).find(one => one.version === spec.v)!, why = unreachable(m, hostOf(source.uri));
-    const line = `${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64 ${spec.n} ${spec.a ?? 'amd64'} ${spec.v}`;
+    const line = `${placeOf(source, comp)} ${spec.n} ${spec.a ?? 'amd64'} ${spec.v}`;
     if (why) { if (!o.quiet) ctx.out(`Err:${++n} ${line}\n  ${why}\n`); ctx.err(`E: Failed to fetch ${source.uri}${poolPath(spec)}  ${why}\n`); return 100; }
     if (o.quiet < 2) ctx.out(`Get:${++n} ${line} [${sized(spec.b)}]\n`);
     await pause(ctx, 0.2);
@@ -817,12 +819,22 @@ function aptCache(ctx: Ctx, args: string[]): number {
     case 'rdepends': return depends(ctx, words, true);
     case 'pkgnames': for (const spec of everything(ctx.m, known(ctx.m))) if (!words[0] || spec.n.startsWith(words[0])) ctx.out(`${spec.n}\n`); return 0;
     case 'showpkg': return showpkg(ctx, words);
-    case 'stats': case 'showsrc': case 'dump': case 'madison': ctx.err(`apt-cache ${verb}: このサブコマンドは練習用の環境では使えません\n`); return 2;
+    case 'madison': return madison(ctx, words);
+    case 'stats': case 'showsrc': case 'dump': ctx.err(`apt-cache ${verb}: このサブコマンドは練習用の環境では使えません\n`); return 2;
   }
   ctx.err(`E: Invalid operation ${verb}\n`);
   return 100;
 }
 
+// Every version on offer, a line each.
+function madison(ctx: Ctx, words: string[]): number {
+  const { m } = ctx, from = known(m), rows = words.flatMap(name => { const spec = catalog(m).get(name); if (!spec || !offers(m, spec, from).length) { ctx.err(`N: Unable to locate package ${name}\n`); return []; } return offers(m, spec, from).map(({ version, source, comp }) => [name, version, `${placeOf(source, comp)} Packages`]); });
+  const [a, b] = [0, 1].map(i => Math.max(...rows.map(row => row[i].length)));
+  for (const row of rows) ctx.out(` ${row[0].padStart(a)} | ${row[1].padStart(b)} | ${row[2]}\n`);
+  return 0;
+}
+// kubeadm='1.37.0-*'
+const wild = (version: string) => new RegExp(`^${version.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
 // Each version with the lists it is in, and who needs it.
 function showpkg(ctx: Ctx, words: string[]): number {
   const { m } = ctx, from = known(m), all = everything(m, from);
@@ -889,7 +901,7 @@ function aptFile(ctx: Ctx, args: string[]): number {
     const { list: all } = sources(m);
     let n = 0;
     for (const source of all) { const why = unreachable(m, hostOf(source.uri)); ctx.out(why ? `Err:${++n} ${source.uri.replace(/\/$/, '')} ${source.suite} InRelease\n  ${why}\n` : `Hit:${++n} ${source.uri.replace(/\/$/, '')} ${source.suite} InRelease\n`); if (why) continue; w.contents = m.now(); }
-    for (const source of all) if (!unreachable(m, hostOf(source.uri))) for (const comp of source.comps) ctx.out(`Get:${++n} ${source.uri.replace(/\/$/, '')} ${source.suite}/${comp} amd64 Contents (deb) [${comp === 'universe' && source.suite === 'noble' ? '40.0 MB' : '6231 kB'}]\n`);
+    for (const source of all) if (!unreachable(m, hostOf(source.uri))) for (const comp of source.comps) ctx.out(`Get:${++n} ${placeOf(source, comp)} Contents (deb) [${comp === 'universe' && source.suite === 'noble' ? '40.0 MB' : '6231 kB'}]\n`);
     ctx.out('Reading package lists... Done\n');
     return 0;
   }

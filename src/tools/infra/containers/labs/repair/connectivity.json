@@ -1,0 +1,154 @@
+{
+  "demos": {
+    "named": {
+      "title": "番号の決まらないつなぎ先",
+      "cluster": true,
+      "intro": "案内板 `board` から、荷物預かりの `locker` を呼ぶと断られます。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: locker\nspec:\n  selector:\n    matchLabels: {app: locker}\n  template:\n    metadata:\n      labels: {app: locker}\n    spec:\n      containers:\n      - name: locker\n        image: registry.example.com/hello:1.0\n        ports:\n        - name: web\n          containerPort: 8080\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: locker\nspec:\n  selector: {app: locker}\n  ports:\n  - port: 80\n    targetPort: http\n---\nY\nkubectl run board --image=busybox:1.37 --labels=app=board -- sleep 36000 >/dev/null; sleep 6",
+      "tasks": [
+        {
+          "ask": "Service `locker` の `targetPort` に、何と書いてあるかを見ましょう。",
+          "hint": "`kubectl describe service locker` の `TargetPort` の行です。",
+          "answer": "kubectl describe service locker",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(svc|services?)|get\\s+(svc|services?)\\b.*(yaml|json))"
+          },
+          "done": "番号ではなく、`http` という名前です。"
+        },
+        {
+          "ask": "`locker` の Pod の側では、8080番に何という名前を付けているでしょう。Deployment を YAML で出して確かめましょう。",
+          "hint": "`kubectl get deployment locker -o yaml` の `ports` を見ます。",
+          "answer": "kubectl get deployment locker -o yaml | grep -A3 ports",
+          "check": {
+            "ran": "^kubectl\\s+(get\\s+.*\\b(deploy|deployments?|po|pods?)\\b.*(yaml|json)|describe\\s+.*\\b(deploy|deployments?|po|pods?)\\b|edit\\s)"
+          },
+          "done": "`web` でした。`http` というポートは、どこにもありません。"
+        },
+        {
+          "ask": "Service の側を Pod に合わせて、`board` から `http://locker` が返事をするようにしましょう。",
+          "hint": "`kubectl edit service locker` で、`targetPort` を `web` にします。",
+          "answer": "kubectl patch service locker -p '{\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":\"web\"}]}}'",
+          "check": {
+            "state": "kubectl exec board -- wget -qO- -T 2 http://locker"
+          },
+          "done": "一覧の `PORTS` に8080が入り、つながりました。"
+        }
+      ]
+    },
+    "half": {
+      "title": "よけいな1人を外す",
+      "cluster": true,
+      "intro": "`board` から `http://photo` を呼ぶと、2回に1回だけ断られます。`photo` の Pod は1つです。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: photo\nspec:\n  selector:\n    matchLabels: {app: photo, shop: photo}\n  template:\n    metadata:\n      labels: {app: photo, shop: photo}\n    spec:\n      containers:\n      - name: photo\n        image: registry.example.com/hello:1.0\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: printer\nspec:\n  selector:\n    matchLabels: {app: printer, shop: photo}\n  template:\n    metadata:\n      labels: {app: printer, shop: photo}\n    spec:\n      containers:\n      - name: printer\n        image: busybox:1.37\n        command: [sh, -c, 'sleep 36000']\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: photo\nspec:\n  selector: {shop: photo}\n  ports:\n  - port: 80\n    targetPort: 8080\n---\nY\nkubectl run board --image=busybox:1.37 --labels=app=board -- sleep 36000 >/dev/null; sleep 6",
+      "tasks": [
+        {
+          "ask": "`photo` のつなぎ先の番地を見ましょう。",
+          "hint": "`kubectl describe service photo` の `Endpoints` か、`kubectl get endpointslices` です。",
+          "answer": "kubectl describe service photo",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(svc|services?)|get\\s+.*\\b(ep|endpoints?|endpointslices?)\\b)"
+          },
+          "done": "番地が2つあります。1つ多いようです。"
+        },
+        {
+          "ask": "その番地が、それぞれどの Pod のものかを、ラベルといっしょに見ましょう。",
+          "hint": "`kubectl get pods` に `-o wide` と `--show-labels` を付けます。",
+          "answer": "kubectl get pods -o wide --show-labels",
+          "check": {
+            "ran": "^kubectl\\s+(get\\s+.*\\b(po|pods?)\\b.*(-o\\s*=?\\s*wide|--show-labels|yaml|json|-L)|describe\\s+(po|pods?))"
+          },
+          "done": "`printer` にも `shop=photo` が付いていました。`app` のほうは違います。"
+        },
+        {
+          "ask": "Service `photo` が、`photo` の Pod だけを選ぶように直しましょう。Pod のラベルは変えません。",
+          "hint": "目印を `app=photo` に替えます。`kubectl set selector service photo app=photo` か、`kubectl edit` です。",
+          "answer": "kubectl set selector service photo app=photo",
+          "check": {
+            "state": "[ \"$(kubectl get endpointslices -l kubernetes.io/service-name=photo -o jsonpath='{.items[*].endpoints[*].targetRef.name}' | wc -w)\" = 1 ] && kubectl exec board -- wget -qO- -T 2 http://photo"
+          },
+          "done": "つなぎ先が1人になり、何度呼んでも答えます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "開園までに、4つの枠を映す",
+    "cluster": true,
+    "intro": "案内板 `board` が受け取るのは、天気 `weather`、食堂 `lunch`、パレード `parade` と、名前空間 `gate` の入場券 `pass` です。いまは1つも映りません。NetworkPolicy は必要があって入れたものなので、消さずに直します。`board` の中の `/check/all.sh` が、4つをまとめて試します。",
+    "setup": "kubectl create ns gate >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: weather\nspec:\n  selector:\n    matchLabels: {app: weather}\n  template:\n    metadata:\n      labels: {app: weather}\n    spec:\n      containers:\n      - name: weather\n        image: registry.example.com/hello:1.0\n        ports:\n        - name: api\n          containerPort: 8080\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: weather\nspec:\n  selector: {app: weather}\n  ports:\n  - port: 80\n    targetPort: web\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lunch\nspec:\n  selector:\n    matchLabels: {app: lunch}\n  template:\n    metadata:\n      labels: {app: lunch}\n    spec:\n      containers:\n      - name: lunch\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /ready\n            port: 8080\n          periodSeconds: 5\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: lunch\nspec:\n  selector: {app: lunch}\n  ports:\n  - port: 80\n    targetPort: 8080\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: parade\ndata:\n  default.conf: |\n    server {\n      listen 8081;\n      root /usr/share/nginx/html;\n    }\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: parade\nspec:\n  selector:\n    matchLabels: {app: parade}\n  template:\n    metadata:\n      labels: {app: parade}\n    spec:\n      containers:\n      - name: parade\n        image: nginx:1.29\n        volumeMounts:\n        - name: conf\n          mountPath: /etc/nginx/conf.d\n      volumes:\n      - name: conf\n        configMap:\n          name: parade\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: parade\nspec:\n  selector: {app: parade}\n  ports:\n  - port: 80\n    targetPort: 80\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: check\ndata:\n  all.sh: |\n    for u in weather lunch parade pass.gate; do\n      if r=$(wget -qO- -T 2 http://$u 2>&1); then echo \"OK $u\"; else echo \"NG $u: $r\"; fi\n    done\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: board\n  labels: {app: board}\nspec:\n  containers:\n  - name: board\n    image: busybox:1.37\n    command: [sh, -c, 'sleep 36000']\n    volumeMounts:\n    - name: check\n      mountPath: /check\n  volumes:\n  - name: check\n    configMap:\n      name: check\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: board-out\nspec:\n  podSelector:\n    matchLabels:\n      app: board\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector: {}\nY\nkubectl -n gate apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: pass\nspec:\n  selector:\n    matchLabels: {app: pass}\n  template:\n    metadata:\n      labels: {app: pass}\n    spec:\n      containers:\n      - name: pass\n        image: registry.example.com/hello:1.0\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: pass\nspec:\n  selector: {app: pass}\n  ports:\n  - port: 80\n    targetPort: 8080\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: pass-in\nspec:\n  podSelector:\n    matchLabels:\n      app: pass\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: parking\n    ports:\n    - port: 8080\nY\nsleep 15",
+    "tasks": [
+      {
+        "ask": "`board` の中で `/check/all.sh` を動かし、4つの結果を見てください。",
+        "hint": "`kubectl exec board -- sh /check/all.sh` です。",
+        "answer": "kubectl exec board -- sh /check/all.sh",
+        "check": {
+          "ran": "^kubectl\\s+exec\\s+.*\\bboard\\b.*(all\\.sh|\\bwget\\b|\\bsh\\s*$)"
+        },
+        "done": "4つとも `bad address`。相手がばらばらなのに同じ言葉なので、相手より手前、`board` の側を疑います。"
+      },
+      {
+        "ask": "名前の段を通してください。`board` に当たっている NetworkPolicy `board-out` に、CoreDNS への道を足します。いまの許しは残します。",
+        "hint": "`kubectl edit networkpolicy board-out` で、`egress:` に1項目足します。相手は名前空間 `kube-system` の `k8s-app: kube-dns`、番号は53番の UDP と TCP です。",
+        "answer": "kubectl patch networkpolicy board-out --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"kube-system\"}},\"podSelector\":{\"matchLabels\":{\"k8s-app\":\"kube-dns\"}}}],\"ports\":[{\"port\":53,\"protocol\":\"UDP\"},{\"port\":53,\"protocol\":\"TCP\"}]}}]'",
+        "check": {
+          "state": "kubectl exec board -- nslookup weather.default.svc.cluster.local && kubectl get networkpolicy board-out -o jsonpath='{.spec.policyTypes}{.spec.podSelector}' | grep -q 'Egress.*board' && ! kubectl exec board -- wget -qO- -T 2 http://www.example.com"
+        },
+        "done": "もう一度 `all.sh` を動かすと、4つの言葉が分かれています。ここからは1つずつです。"
+      },
+      {
+        "ask": "`weather` を直して、`board` から返事が来るようにしてください。",
+        "hint": "つなぎ先の `PORTS` を見ます。`targetPort` に書いた名前と、Pod のポートの名前を比べます。",
+        "answer": "kubectl patch service weather -p '{\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":\"api\"}]}}'",
+        "check": {
+          "state": "kubectl exec board -- wget -qO- -T 2 http://weather"
+        },
+        "done": "`web` という名前のポートは、`weather` の Pod にありませんでした。"
+      },
+      {
+        "ask": "`lunch` を直してください。アプリの担当者によると、準備ができたかどうかは `/readyz` が答えます。",
+        "hint": "Pod の `READY` と、`describe pod` のイベントを見ます。直すのは Deployment の `readinessProbe` です。",
+        "answer": [
+          "kubectl patch deployment lunch --type=json -p '[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/path\",\"value\":\"/readyz\"}]'",
+          "kubectl rollout status deployment lunch"
+        ],
+        "check": {
+          "state": "kubectl exec board -- wget -qO- -T 2 http://lunch && kubectl get deployment lunch -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q hello"
+        },
+        "done": "アプリは元気で、調べに行く先だけが違っていました。`READY` になったので、つなぎ先に入りました。"
+      },
+      {
+        "ask": "`parade` を直してください。つなぎ先の番地も番号も入っていて、Pod は `1/1` です。",
+        "hint": "Pod の番地を直接呼んでも断られます。中の `/etc/nginx/conf.d/default.conf` で、待っている番号を確かめます。",
+        "answer": [
+          "kubectl exec deployment/parade -- cat /etc/nginx/conf.d/default.conf",
+          "kubectl patch service parade -p '{\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":8081}]}}'"
+        ],
+        "check": {
+          "state": "kubectl exec board -- wget -qO- -T 2 http://parade"
+        },
+        "done": "アプリは8081番で待っていました。Service の `targetPort` をそろえれば、呼ぶ側は80番のままで済みます。"
+      },
+      {
+        "ask": "最後は `pass.gate` です。`board` の出口には、名前空間 `gate` への許しを足します。`gate` の `pass-in` は、`default` からの通信を受けるように直してください。どちらの決まりも、ほかの相手には開きません。",
+        "hint": "`board-out` の `egress:` に、`namespaceSelector` で `gate` を選ぶ1項目を足します。`pass-in` の `namespaceSelector` は、いま `parking` になっています。名前空間には `kubernetes.io/metadata.name` のラベルが付いています。",
+        "answer": [
+          "kubectl patch networkpolicy board-out --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"gate\"}}}]}}]'",
+          "kubectl -n gate get networkpolicy pass-in -o yaml | sed 's/name: parking/name: default/' | kubectl apply -f -"
+        ],
+        "check": {
+          "state": "kubectl exec board -- wget -qO- -T 2 http://pass.gate && ! kubectl exec board -- wget -qO- -T 2 http://www.example.com && kubectl -n gate get networkpolicy pass-in -o jsonpath='{.spec.ingress[*].from[*].namespaceSelector}' | grep -q metadata.name && kubectl create ns aside && kubectl -n aside run a --image=registry.example.com/hello:1.0 && kubectl -n aside run b --image=busybox:1.37 -- sleep 600 && sleep 5 && kubectl -n aside exec b -- nslookup pass.gate.svc.cluster.local && ! kubectl exec board -- wget -qO- -T 2 http://$(kubectl -n aside get pod a -o jsonpath='{.status.podIP}'):8080 && ! kubectl -n aside exec b -- wget -qO- -T 2 http://pass.gate"
+        },
+        "done": "片方だけのときは、時間切れのままでした。両側がそろって、はじめて通ります。"
+      },
+      {
+        "ask": "4つそろったことを、もう一度 `/check/all.sh` で確かめ、結果を `result.txt` に保存してください。",
+        "hint": "はじめと同じコマンドの終わりに、`> result.txt` を付けます。",
+        "answer": "kubectl exec board -- sh /check/all.sh > result.txt",
+        "check": {
+          "state": "[ \"$(grep -c '^OK' /home/student/result.txt)\" = 4 ]"
+        },
+        "done": "開園に間に合いました。どの枠も、切れていた段が違いました。"
+      }
+    ]
+  }
+}

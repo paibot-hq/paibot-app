@@ -28,7 +28,8 @@ export interface Run { serial: number;
   main?: Exit; pre: (Exit & { key: string })[]; startedAt?: number; endedAt?: number; result: string; restarts: number; starts: number[]; restartAt?: number; stopping?: boolean }
 interface Clock { last?: number; since: number }
 export interface Shutdown { at: number; mode: 'reboot' | 'poweroff' | 'halt'; message: string; uid: number; dry?: boolean; closed?: boolean }
-interface Systemd { configs: Record<string, Config>; runs: Record<string, Run>; timers: Record<string, Clock>; programs: Record<string, string>; shutdown?: Shutdown; runlevel: [string, string]; bootTook: Record<string, number>; booting: boolean }
+interface Systemd { configs: Record<string, Config>; runs: Record<string, Run>; timers: Record<string, Clock>; // A daemon's program, by its unit: its name, or its whole path where another place counts as another program.
+  programs: Record<string, string>; shutdown?: Shutdown; runlevel: [string, string]; bootTook: Record<string, number>; booting: boolean }
 export const systemd = (m: Machine): Systemd => m.part('systemd', () => ({ configs: {}, runs: {}, timers: {}, programs: {}, runlevel: ['N', m.distro === 'ubuntu' ? '5' : '3'], bootTook: {}, booting: false }));
 export const runOf = (m: Machine, name: string): Run => (systemd(m).runs[name] ??= { serial: 0, invocation: 0, pre: [], result: 'success', restarts: 0, starts: [] });
 
@@ -379,7 +380,7 @@ async function execute(m: Machine, unit: Unit, config: Config, line: string, mai
 
 export type Outcome = { ok: true } | { ok: false; why: 'missing' | 'masked' | 'bad' | 'failed' | 'resources' | 'signal' | 'dependency' | 'limit' | 'timer' | 'refused' };
 // Whether the daemon behind a unit is one of the system's own, which only looks as if it ran.
-const isShown = (m: Machine, config: Config) => { const program = systemd(m).programs[config.name]; return program !== undefined && base(value(config, 'Service', 'ExecStart')?.replace(/^[-@:+!|]*/, '').split(/\s+/)[0] ?? '') === program; };
+const isShown = (m: Machine, config: Config) => { const program = systemd(m).programs[config.name]; const path = value(config, 'Service', 'ExecStart')?.replace(/^[-@:+!|]*/, '').split(/\s+/)[0] ?? ''; return program !== undefined && (program.startsWith('/') ? path === program && Boolean(m.fs.has(path)) : base(path) === program); };
 const runnable = (m: Machine, config: Config) => { const program = value(config, 'Service', 'ExecStart')?.replace(/^[-@:+!|]*/, '').split(/\s+/)[0] ?? ''; return Boolean(m.fs.has(program)); };
 
 function conditionFails(m: Machine, config: Config): string | null {
@@ -462,10 +463,20 @@ function show(m: Machine, unit: Unit, config: Config): Outcome {
   const { name } = unit, run = runOf(m, name), slow = unit.type !== 'simple' || values(config, 'Service', 'ExecStartPre').length > 0;
   if (slow) say(m, unit, `Starting ${labelOf(m, unit)}...`);
   const wrong = UNIT_CHECKS[name]?.(m, unit, 'start');
+  // One that systemd does not wait for has started, and then gives up; it may be started again (Restart=).
+  if (wrong && unit.type === 'simple') {
+    const pid = m.nextPid++;
+    if (!slow) say(m, unit, `Started ${labelOf(m, unit)}.`);
+    for (const line of wrong) log(m, unit.comm, line.replace('{pid}', String(pid).padStart(7)), { pid, unit: name, priority: 3 });
+    ended(m, unit, config, run, { pid, command: unit.exec, status: 1 }, true, false);
+    return { ok: true };
+  }
   if (wrong) {
     const pid = m.nextPid++;
     for (const line of wrong) log(m, unit.comm, line, { pid, unit: name, priority: 3 });
-    run.pre = values(config, 'Service', 'ExecStartPre').length ? [{ key: 'ExecStartPre', pid, command: values(config, 'Service', 'ExecStartPre')[0], status: name.startsWith('ssh') ? 255 : 1 }] : [];
+    // The one before it is what looks at the settings; one with a dash may fail, and is not meant.
+    const first = values(config, 'Service', 'ExecStartPre').find(command => !command.startsWith('-'));
+    run.pre = first !== undefined ? [{ key: 'ExecStartPre', pid, command: first, status: name.startsWith('ssh') ? 255 : 1 }] : [];
     if (!run.pre.length) run.main = { pid, command: unit.exec, status: name.startsWith('ssh') ? 255 : 1 };
     const exit = run.pre[0] ?? run.main!;
     say(m, unit, `${name}: ${run.pre.length ? 'Control' : 'Main'} process exited, ${killedText(exit)}`, 5);

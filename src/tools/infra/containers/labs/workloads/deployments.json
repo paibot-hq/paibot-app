@@ -1,0 +1,132 @@
+{
+  "demos": {
+    "heal": {
+      "title": "消しても戻る",
+      "cluster": true,
+      "tasks": [
+        {
+          "ask": "`web` という名前の Deployment を、イメージ `nginx:1.29`、数は3で作りましょう。",
+          "hint": "`kubectl create deployment 名前 --image=イメージ --replicas=数` です。",
+          "answer": "kubectl create deployment web --image=nginx:1.29 --replicas=3",
+          "check": {
+            "state": "[ \"$(kubectl get deployment web -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '3 nginx:1.29' ]"
+          },
+          "done": "3つある状態を頼みました。"
+        },
+        {
+          "ask": "できた Pod の一覧を見て、名前を確かめましょう。",
+          "hint": "`kubectl get pods` です。",
+          "answer": "kubectl get pods",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b"
+          },
+          "done": "3つとも、名前の終わりの5文字だけが違います。"
+        },
+        {
+          "ask": "どれでもよいので、Pod を1つ消してみましょう。名前は一覧から写します。",
+          "hint": "`kubectl delete pod` のあとに、一覧の名前を1つ書きます。",
+          "answer": "kubectl delete $(kubectl get pods -o name | head -1)",
+          "check": {
+            "state": "kubectl get events | grep -q 'Killing.*pod/web-'"
+          },
+          "done": "消えました。もう一度 `kubectl get pods` と打つと、`AGE` の小さい Pod がいます。"
+        }
+      ]
+    },
+    "manifest": {
+      "title": "受け付けてもらえない YAML",
+      "cluster": true,
+      "intro": "ホームに `web.yaml` があります。どこか1か所が間違っています。",
+      "setup": "cat > /home/student/web.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: wab\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\nY\nchown student: /home/student/web.yaml",
+      "tasks": [
+        {
+          "ask": "まず、そのまま `apply` して、エラーを読みましょう。",
+          "hint": "`kubectl apply -f ファイル名` です。",
+          "answer": "kubectl apply -f web.yaml",
+          "check": {
+            "ran": "^kubectl\\s+(apply|create)\\s+.*web\\.yaml",
+            "fails": true
+          },
+          "done": "`selector` が `template` の `labels` と合わない、と言われました。"
+        },
+        {
+          "ask": "`web.yaml` の `labels` を `app: web` に直し、もう一度 `apply` しましょう。",
+          "hint": "`vi web.yaml` で開き、`wab` を `web` に直します。`vi` では、`i` で書きはじめ、`Esc` のあとの `:wq` で保存します。",
+          "answer": [
+            "sed -i 's/wab/web/' web.yaml",
+            "kubectl apply -f web.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get deployment web -o jsonpath='{.spec.template.metadata.labels.app}')\" = web ]"
+          },
+          "done": "今度は受け付けられました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "セールの日のショップを守る",
+    "intro": "ネットショップの担当です。`shop` という Deployment が動いています。これからセールが始まります。",
+    "cluster": true,
+    "setup": "kubectl create deployment shop --image=nginx:1.29 --replicas=2 >/dev/null; kubectl create deployment old-shop --image=nginx:1.27 --replicas=2 >/dev/null; sleep 4",
+    "tasks": [
+      {
+        "ask": "いまある Deployment の一覧を見てください。",
+        "hint": "`get` に、見たいものの種類を書きます。",
+        "answer": "kubectl get deployments",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+.*\\b(deploy|deployments?|all)\\b"
+        },
+        "done": "`shop` のほかに、`old-shop` が残っています。"
+      },
+      {
+        "ask": "セールに備えて、`shop` の Pod を6つに増やしてください。",
+        "hint": "目標の数を変えるコマンドです。",
+        "answer": "kubectl scale deployment shop --replicas=6",
+        "check": {
+          "state": "[ \"$(kubectl get deployment shop -o jsonpath='{.spec.replicas}')\" = 6 ]"
+        },
+        "done": "足りない4つが作られます。"
+      },
+      {
+        "ask": "`shop` の Pod だけを、目印で選んで一覧に出してください。Deployment を作ったとき、目印 `app=shop` が付いています。",
+        "hint": "`-l` のあとに目印を書きます。",
+        "answer": "kubectl get pods -l app=shop",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+(?=.*\\b(po|pods?)\\b)(?=.*(-l\\s*=?|--selector[= ])[\\'\"]?app\\s?==?\\s?shop\\b)"
+        },
+        "done": "`old-shop` の Pod は混ざりません。ReplicaSet も、同じように目印で見分けています。"
+      },
+      {
+        "ask": "`old-shop` は去年のアプリで、もう使いません。Pod も残らないように片づけてください。",
+        "hint": "Pod を消しても作り直されます。持ち主のほうを消します。",
+        "answer": "kubectl delete deployment old-shop",
+        "check": {
+          "state": "! kubectl get deployment old-shop"
+        },
+        "done": "ReplicaSet と Pod も、いっしょに消えました。"
+      },
+      {
+        "ask": "次のセール用に、`sale` という Deployment のひな形を作ります。イメージは `nginx:1.29`。クラスタには何も作らず、YAML を `sale.yaml` というファイルに保存してください。",
+        "hint": "`--dry-run=client -o yaml` の出力を、`>` でファイルに入れます。",
+        "answer": "kubectl create deployment sale --image=nginx:1.29 --dry-run=client -o yaml > sale.yaml",
+        "check": {
+          "state": "grep -q 'kind: Deployment' /home/student/sale.yaml && grep -q 'nginx:1.29' /home/student/sale.yaml && ! kubectl get deployment sale"
+        },
+        "done": "何も作らずに、書き方の手本だけが手に入りました。"
+      },
+      {
+        "ask": "`sale.yaml` の `replicas` を4に直し、クラスタに反映させてください。",
+        "hint": "`vi sale.yaml` で数を直し、`kubectl apply -f` です。",
+        "answer": [
+          "sed -i 's/replicas: 1/replicas: 4/' sale.yaml",
+          "kubectl apply -f sale.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment sale -o jsonpath='{.spec.replicas}')\" = 4 ]"
+        },
+        "done": "4つある状態を、ファイルで頼めました。このファイルを残しておけば、いつでも同じものを作れます。"
+      }
+    ]
+  }
+}

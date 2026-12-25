@@ -204,4 +204,30 @@ async function ps(ctx: Ctx, args: string[]): Promise<number> {
   void bsd;
   return found.length || !picks.length ? 0 : 1;
 }
-programs({ ps });
+// busybox's, in the images made on Alpine: columns of its own, always every process, and few options.
+const BUSY: Record<string, [head: string, width: number, get: (m: Machine, p: Process) => string]> = {
+  user: ['USER', 8, (m, p) => m.userName(p.uid).slice(0, 8)], group: ['GROUP', 8, (m, p) => m.groupName(m.user(p.uid)?.gid ?? 0).slice(0, 8)], comm: ['COMMAND', 16, (_, p) => p.comm], args: ['COMMAND', 256, (_, p) => p.args],
+  pid: ['PID', 5, (_, p) => String(p.pid).padStart(5)], ppid: ['PPID', 5, (_, p) => String(p.ppid).padStart(5)], pgid: ['PGID', 5, (_, p) => String(p.pgid).padStart(5)], time: ['TIME', 5, (m, p) => shortTime(cpuSeconds(m, p)).padStart(5)], stat: ['STAT', 4, (_, p) => p.stat.slice(0, 1)],
+};
+async function busy(ctx: Ctx, args: string[]): Promise<number> {
+  const { m } = ctx, picked: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (!/^-./.test(args[i])) continue;
+    for (let k = 1; k < args[i].length; k++) {
+      const c = args[i][k];
+      if (c === 'o') { const list = args[i].slice(k + 1) || args[++i]; if (list === undefined) { ctx.err('ps: option requires an argument: o\n'); return 1; } picked.push(...list.split(',')); break; }
+      if (!'aAdeflT'.includes(c)) { ctx.err(`ps: unrecognized option: ${c}\nUsage: ps [-o COL1,COL2=HEADER] [-T]\n\nShow list of processes\n\n\t-o COL1,COL2=HEADER\tSelect columns for display\n\t-T\t\t\tShow threads\n`); return 1; }
+    }
+  }
+  const columns: [string, number, (m: Machine, p: Process) => string][] = [];
+  for (const one of picked.length ? picked : ['pid', 'user', 'time', 'args']) {
+    const [name, head] = one.split('='), found = BUSY[name];
+    if (/^(etime|nice|rgroup|ruser|tty|vsz|sid|rss)$/.test(name)) { ctx.err(`ps: -o ${name}: 練習用の環境では使えません（使えるのは ${Object.keys(BUSY).join('、')}）\n`); return 2; }
+    if (!found) { ctx.err(`ps: bad -o argument '${name}', supported arguments: user,group,comm,args,pid,ppid,pgid,etime,nice,rgroup,ruser,time,tty,vsz,sid,stat,rss\n`); return 1; }
+    columns.push([head ?? found[0], found[1], found[2]]);
+  }
+  const row = (cells: string[]) => `${cells.map((cell, i) => i === cells.length - 1 ? cell : cell.padEnd(columns[i][1])).join(' ').slice(0, ctx.outTty ? ctx.sh.host.columns : undefined)}\n`;
+  ctx.out(row(columns.map(([head]) => head)) + [...m.procs.values(), ...await beside(ctx)].sort((p, q) => p.pid - q.pid).map(p => row(columns.map(([, , get]) => get(m, p)))).join(''));
+  return 0;
+}
+programs({ ps: (ctx, args) => ctx.m.parts.has('container') && ctx.m.fs.has('/etc/alpine-release') ? busy(ctx, args) : ps(ctx, args) });

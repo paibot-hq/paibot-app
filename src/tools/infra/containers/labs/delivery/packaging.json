@@ -1,0 +1,139 @@
+{
+  "demos": {
+    "install": {
+      "title": "検索サイトを入れる",
+      "cluster": true,
+      "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null",
+      "tasks": [
+        {
+          "ask": "`practice/web` を、`honkan` という名前で入れましょう。`replicaCount` は2にします。",
+          "hint": "`helm install 名前 チャート --set 値の名前=値` です。",
+          "answer": "helm install honkan practice/web --set replicaCount=2",
+          "check": {
+            "state": "[ \"$(kubectl get deployment honkan-web -o jsonpath='{.spec.replicas}')\" = 2 ]"
+          },
+          "done": "一式が入りました。画面の終わりには、チャートを作った人からの案内が出ています。"
+        },
+        {
+          "ask": "できた Deployment を見て、数を確かめましょう。",
+          "hint": "`kubectl get deployment` です。",
+          "answer": "kubectl get deployment",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*\\b(deploy|deployments?(\\.apps)?|all|po|pods?)\\b"
+          },
+          "done": "名前は `honkan-web` です。リリースの名前とチャートの名前から付いています。"
+        },
+        {
+          "ask": "利用者が増えました。同じリリースの `replicaCount` を4に変えましょう。",
+          "hint": "`install` の所を `upgrade` にして、新しい値を渡します。",
+          "answer": "helm upgrade honkan practice/web --set replicaCount=4",
+          "check": {
+            "state": "[ \"$(kubectl get deployment honkan-web -o jsonpath='{.spec.replicas}')\" = 4 ] && helm list | grep -Eq '^honkan[[:space:]]+default[[:space:]]+([2-9]|[1-9][0-9])[[:space:]]'"
+          },
+          "done": "`REVISION: 2` と出ました。変えたことが、番号つきで控えられています。"
+        }
+      ]
+    },
+    "overlay": {
+      "title": "違いだけを重ねる",
+      "cluster": true,
+      "intro": "`kensaku` の中に、もとになる `base` と、分館用の `overlays/minato` があります。",
+      "cwd": "/home/student/kensaku",
+      "setup": "mkdir -p /home/student/kensaku/base /home/student/kensaku/overlays/minato; cd /home/student/kensaku\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: kensaku\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: kensaku\n  template:\n    metadata:\n      labels:\n        app: kensaku\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\nY\ncat > overlays/minato/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamePrefix: minato-\nreplicas:\n- name: kensaku\n  count: 3\nY\nchown -R student: /home/student/kensaku",
+      "tasks": [
+        {
+          "ask": "まず `base` の Deployment を読み、数と名前を確かめましょう。",
+          "hint": "`cat base/deployment.yaml` です。",
+          "answer": "cat base/deployment.yaml",
+          "check": {
+            "ran": "^(cat|less|more|head|tail|bat|grep|vi|vim|nano|view)\\s.*base|^kubectl\\s+kustomize\\s.*base"
+          },
+          "done": "名前は `kensaku`、数は1です。"
+        },
+        {
+          "ask": "分館用の違いを重ねた結果を、反映せずに表示しましょう。",
+          "hint": "`kubectl kustomize` に、overlay のディレクトリを渡します。",
+          "answer": "kubectl kustomize overlays/minato",
+          "check": {
+            "ran": "^kubectl\\s+(kustomize\\s+\\S*minato|apply\\s+.*-k.*dry-run|apply\\s+.*dry-run.*-k|diff\\s+-k)"
+          },
+          "done": "名前が `minato-kensaku`、数が3に変わっています。ほかの行は base のままです。"
+        },
+        {
+          "ask": "そのまま、クラスタに反映しましょう。",
+          "hint": "`kubectl apply -k` に、同じディレクトリを渡します。",
+          "answer": "kubectl apply -k overlays/minato",
+          "check": {
+            "state": "[ \"$(kubectl get deployment minato-kensaku -o jsonpath='{.spec.replicas}')\" = 3 ]"
+          },
+          "done": "base のファイルは、1文字も変わっていません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "港の分館が開く朝",
+    "cluster": true,
+    "intro": "図書館のサイトの担当を引き継ぎました。本館のサイトは Helm で入っていますが、けさの更新のあと、新しい Pod が動いていないようです。港の分館のサイトも、これから用意します。",
+    "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install honkan practice/web --set replicaCount=2 --set image.tag=1.0; helm upgrade honkan practice/web --set replicaCount=2 --set image.tag=9.9' >/dev/null; mkdir -p /home/student/kensaku/base /home/student/kensaku/overlays/minato; cd /home/student/kensaku\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: kensaku\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: kensaku\n  template:\n    metadata:\n      labels:\n        app: kensaku\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\nY\ncat > overlays/minato/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamePrefix: minato-\nreplicas:\n- name: kensaku\n  count: 2\nY\nchown -R student: /home/student/kensaku; sleep 5",
+    "tasks": [
+      {
+        "ask": "このクラスタに Helm で入っているリリースの一覧を出してください。",
+        "hint": "`helm list` です。",
+        "answer": "helm list",
+        "check": {
+          "ran": "^helm\\s+(list|ls)\\b"
+        },
+        "done": "`honkan` が1つ。`REVISION` が2なので、入れたあとに1回変えられています。"
+      },
+      {
+        "ask": "`honkan` が、いつ・どう変えられてきたか、履歴を見てください。",
+        "hint": "`helm` のあとに、履歴を表す英単語と、リリースの名前を書きます。",
+        "answer": "helm history honkan",
+        "check": {
+          "ran": "^helm\\s+(history|hist)\\s+.*honkan"
+        },
+        "done": "1番が入れたとき、2番がけさの更新です。前の担当のメモによると、2番で、無い版のイメージを指定していました。"
+      },
+      {
+        "ask": "`honkan` を、きちんと動いていた1番の中身に戻してください。",
+        "hint": "`helm rollback リリース 番号` です。",
+        "answer": "helm rollback honkan 1",
+        "check": {
+          "state": "[ \"$(kubectl get deployment honkan-web -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '2 registry.example.com/hello:1.0' ]"
+        },
+        "done": "版 `1.0` の一式に戻りました。履歴には3番として残ります。"
+      },
+      {
+        "ask": "港の分館のサイトを、`practice/web` から `minato` という名前で入れてください。`replicaCount` は3、`image.tag` は `2.0` にします。",
+        "hint": "`--set` は2回書けます。値をファイルに書いて `-f` で渡してもかまいません。",
+        "answer": "helm install minato practice/web --set replicaCount=3 --set image.tag=2.0",
+        "check": {
+          "state": "[ \"$(kubectl get deployment minato-web -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = '3 registry.example.com/hello:2.0' ]"
+        },
+        "done": "同じチャートから、2つめのリリースができました。本館には影響しません。"
+      },
+      {
+        "ask": "検索の画面だけは、自分たちの YAML で動かしています。`kensaku/overlays/minato` を、クラスタに反映してください。",
+        "hint": "Kustomize のディレクトリを渡すときは、`-f` ではない文字を使います。",
+        "answer": "kubectl apply -k kensaku/overlays/minato",
+        "check": {
+          "state": "kubectl get deployment minato-kensaku"
+        },
+        "done": "`minato-kensaku` ができました。いまは2つです。"
+      },
+      {
+        "ask": "港の分館だけ、検索の Pod を4つにします。`kensaku/overlays/minato/kustomization.yaml` の `count` を直して、もう一度反映してください。`base` は変えません。",
+        "hint": "`vi` でファイルを開き、`count` の数字を直します。反映は、さっきと同じコマンドです。",
+        "answer": [
+          "sed -i 's/count: 2/count: 4/' kensaku/overlays/minato/kustomization.yaml",
+          "kubectl apply -k kensaku/overlays/minato"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment minato-kensaku -o jsonpath='{.spec.replicas}')\" = 4 ] && grep -q 'count: 4' /home/student/kensaku/overlays/minato/kustomization.yaml && grep -q 'replicas: 1' /home/student/kensaku/base/deployment.yaml"
+        },
+        "done": "違いだけのファイルを1行直しました。ほかの館の分は、これからも base を共有できます。"
+      }
+    ]
+  }
+}

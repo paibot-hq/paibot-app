@@ -10673,6 +10673,356 @@
           }
         }
       }
+    },
+    "infraContainers": {
+      "title": "コンテナ問題集",
+      "description": "ページの中の練習用クラスタに kubectl を打ちながら、コンテナと Kubernetes を学びます。はじめての人の入門編と、クラスタを運用する人の運用編。項目ごとの授業と実技、4択の練習問題つき。何も入れなくても始められます。",
+      "exams": {
+        "k1": "Kubernetes の基礎",
+        "k2": "つなぐ・守る・残す",
+        "k3": "アプリを届ける",
+        "k4": "クラウドネイティブ",
+        "a1": "運用：直す",
+        "a2": "運用：クラスタ",
+        "a3": "運用：ネットワーク",
+        "a4": "運用：ワークロード",
+        "a5": "運用：ストレージ"
+      },
+      "problemsInJapanese": "授業・実技・問題は日本語です。",
+      "examNote": "範囲は、The Linux Foundation と CNCF が公開している認定試験 Kubernetes and Cloud Native Associate（KCNA）と、運用編は Certified Kubernetes Administrator（CKA）の出題範囲を、2026年12月に本サイトが読んで参考にしたものです。Kubernetes® は、The Linux Foundation の米国およびその他の国における登録商標です。このページは非公式で、The Linux Foundation、CNCF、Kubernetes プロジェクトとは関係がなく、承認も受けていません。実際の試験問題や市販の教材は使っていません。",
+      "exam": {
+        "heading": "対応している試験",
+        "scope": {
+          "kcna": "入門編の{items}項目を、この試験の範囲に合わせてあります。",
+          "cka": "「運用編」の{items}項目を、この試験の範囲に合わせてあります。"
+        },
+        "format": {
+          "kcna": "本番は90分の択一式です。",
+          "cka": "本番は2時間の実技です。端末でクラスタを操作します。"
+        },
+        "count": "本番の問題数は公式に発表されていないので、このテストは{count}問にしています。",
+        "take": "{count}問・{minutes}分のテストを受ける",
+        "preparing": "通しのテストは準備中です。問題がそろうと、受けられるようになります。",
+        "tasks": "本番の題の数は、公式の案内で15〜20題です。この実技は{count}題にしています。",
+        "takeTasks": "{count}題・{minutes}分の実技を受ける",
+        "preparingTasks": "時間を計る実技は準備中です。題がそろうと、受けられるようになります。",
+        "ready": "いま学べるのは{ready}項目です。残りは準備中です。",
+        "unofficial": "公開されている出題範囲に合わせた、非公式の教材です。"
+      },
+      "units": {
+        "containers": {
+          "title": "コンテナのきほん",
+          "items": {
+            "why": {
+              "title": "コンテナは何を解決したか",
+              "topics": "「自分のパソコンでは動いた」が起きる理由、アプリと周りをまとめて運ぶ、仮想マシンとの違い、OCI の標準"
+            },
+            "images": {
+              "title": "イメージとレジストリ",
+              "topics": "イメージとコンテナの違い、層、タグとダイジェスト、レジストリから取ってくる・送る"
+            },
+            "dockerfile": {
+              "title": "Dockerfile を読む・書く",
+              "topics": "`FROM`・`COPY`・`RUN`・`CMD`、層とキャッシュ、小さなイメージ、root で動かさない"
+            },
+            "runtime": {
+              "title": "コンテナを動かすしくみ",
+              "topics": "名前空間と cgroup、containerd と runc、CRI、Kubernetes とのつなぎ目"
+            }
+          }
+        },
+        "basics": {
+          "title": "Kubernetes のきほん",
+          "items": {
+            "cluster": {
+              "title": "クラスタの部品",
+              "topics": "コントロールプレーンとノード、API サーバー・etcd・スケジューラー・コントローラー、kubelet と kube-proxy、あるべき姿に近づける"
+            },
+            "pods": {
+              "title": "Pod を動かして調べる",
+              "topics": "Pod とは何か、`kubectl run`・`get`・`describe`・`logs`・`delete`、Pod の状態、Pod は使い捨て"
+            },
+            "manifests": {
+              "title": "マニフェストを書く",
+              "topics": "YAML の書き方、`apiVersion`・`kind`・`metadata`・`spec`、`kubectl apply`、宣言的と命令的、ひな形を作る"
+            },
+            "labels": {
+              "title": "ラベルと名前空間",
+              "topics": "ラベルとセレクター、`-l` で選ぶ、アノテーション、名前空間で分ける、`-n` と `-A`"
+            }
+          }
+        },
+        "workloads": {
+          "title": "アプリを動かす",
+          "items": {
+            "deployments": {
+              "title": "Deployment で数を保つ",
+              "topics": "Deployment・ReplicaSet・Pod の関係、消えたら作り直す、`kubectl scale`、セレクター"
+            },
+            "updates": {
+              "title": "止めずに新しい版へ",
+              "topics": "ローリングアップデート、`kubectl set image`・`rollout status`・`rollout undo`、リビジョン"
+            },
+            "other-workloads": {
+              "title": "ほかの動かし方",
+              "topics": "Job と CronJob、DaemonSet、StatefulSet、どれを選ぶか"
+            },
+            "config": {
+              "title": "設定をイメージの外に置く",
+              "topics": "ConfigMap と Secret、環境変数とファイルで渡す、Secret の中身は隠れていない"
+            }
+          }
+        },
+        "scheduling": {
+          "title": "置き場所と管理",
+          "items": {
+            "resources": {
+              "title": "必要な量と上限",
+              "topics": "requests と limits、CPU とメモリの単位、`Pending` と `OOMKilled`、QoS クラス"
+            },
+            "placement": {
+              "title": "どのノードに置かれるか",
+              "topics": "スケジューラーの2段階、nodeSelector、taint と toleration、affinity"
+            },
+            "api": {
+              "title": "API とアクセスの流れ",
+              "topics": "認証・認可・アドミッション、kubeconfig とコンテキスト、`kubectl explain`・`api-resources`、API のバージョン"
+            }
+          }
+        },
+        "network": {
+          "title": "つなぐ",
+          "items": {
+            "services": {
+              "title": "Service で決まった宛先を作る",
+              "topics": "Pod のアドレスは変わる、ClusterIP・NodePort・LoadBalancer、セレクターと EndpointSlice、`port` と `targetPort`、名前で呼ぶ"
+            },
+            "entry": {
+              "title": "外からの入口",
+              "topics": "Ingress と Gateway API、ホスト名とパスで振り分ける、コントローラーが要る"
+            },
+            "isolation": {
+              "title": "通信をしぼる",
+              "topics": "Pod 同士は初めは全部つながる、NetworkPolicy、CNI の役割、サービスメッシュ"
+            }
+          }
+        },
+        "storage": {
+          "title": "データを残す",
+          "items": {
+            "volumes": {
+              "title": "Pod が消えても残すデータ",
+              "topics": "コンテナの中のファイルは消える、emptyDir、PersistentVolume と PersistentVolumeClaim"
+            },
+            "classes": {
+              "title": "置き場所を自動で用意する",
+              "topics": "StorageClass、動的プロビジョニング、アクセスモード、CSI"
+            }
+          }
+        },
+        "security": {
+          "title": "守る",
+          "items": {
+            "access": {
+              "title": "だれに何を許すか",
+              "topics": "RBAC、Role と RoleBinding、ServiceAccount、最小権限"
+            },
+            "safe-pods": {
+              "title": "あぶない動かし方を防ぐ",
+              "topics": "securityContext、Pod Security Standards、4C、イメージの検査と署名"
+            }
+          }
+        },
+        "first-aid": {
+          "title": "うまく動かないとき",
+          "items": {
+            "pod-states": {
+              "title": "Pod の状態から原因を探す",
+              "topics": "`Pending`・`ImagePullBackOff`・`CrashLoopBackOff`・`CreateContainerConfigError`、describe と logs の使い分け"
+            },
+            "debugging": {
+              "title": "動いているアプリを調べる",
+              "topics": "`kubectl exec`・`logs -f`・`debug`・`port-forward`、Service に届かないときの順番"
+            }
+          }
+        },
+        "delivery": {
+          "title": "アプリを届ける",
+          "items": {
+            "packaging": {
+              "title": "まとめて入れる",
+              "topics": "Helm のチャートとリリース、Kustomize の base と overlay、どちらを使うか"
+            },
+            "gitops": {
+              "title": "変更を自動で届ける",
+              "topics": "CI と CD、GitOps の4つの原則、Argo CD と Flux、push 型と pull 型"
+            },
+            "release-strategies": {
+              "title": "新しい版の出し方",
+              "topics": "ローリング・ブルーグリーン・カナリア・作り直し、手放すものと得るもの"
+            }
+          }
+        },
+        "cloud-native": {
+          "title": "クラウドネイティブ",
+          "items": {
+            "principles": {
+              "title": "クラウドネイティブの考え方",
+              "topics": "マイクロサービス、疎結合、自動でのばす（HPA・クラスターオートスケーラー・KEDA）、サーバーレス"
+            },
+            "observability": {
+              "title": "中のようすを外から知る",
+              "topics": "メトリクス・ログ・トレース、Prometheus、OpenTelemetry、SLI・SLO・SLA、費用の見張り"
+            },
+            "community": {
+              "title": "コミュニティと標準",
+              "topics": "CNCF とプロジェクトの成熟度、SIG と KEP、OCI・CRI・CNI・CSI、役割（SRE など）"
+            }
+          }
+        },
+        "cluster-setup": {
+          "title": "運用編：クラスタを作る",
+          "items": {
+            "prepare": {
+              "title": "ノードの準備",
+              "topics": "swap とカーネルの設定、コンテナランタイム、kubeadm・kubelet・kubectl、CNI・CSI・CRI"
+            },
+            "kubeadm": {
+              "title": "kubeadm で立ち上げる",
+              "topics": "`kubeadm init` と `join`、証明書と設定ファイルの場所、静的 Pod、CNI を入れる"
+            },
+            "upgrade": {
+              "title": "クラスタの版を上げる",
+              "topics": "`kubeadm upgrade`、版の差の決まり、`drain` と `uncordon`"
+            },
+            "etcd": {
+              "title": "etcd の控えと戻し方",
+              "topics": "`etcdctl snapshot save`、`etcdutl snapshot restore`、証明書の指定"
+            },
+            "high-availability": {
+              "title": "止まらないコントロールプレーン",
+              "topics": "スタック型と外部 etcd、過半数、ロードバランサー、`--control-plane-endpoint`"
+            }
+          }
+        },
+        "cluster-config": {
+          "title": "運用編：クラスタを整える",
+          "items": {
+            "rbac": {
+              "title": "RBAC を組む・確かめる",
+              "topics": "Role・ClusterRole と結びつけ、`kubectl auth can-i`、ServiceAccount のトークン"
+            },
+            "helm": {
+              "title": "Helm で部品を入れる",
+              "topics": "`helm install`・`upgrade`・`rollback`、values、`helm template`"
+            },
+            "kustomize": {
+              "title": "Kustomize で差分を重ねる",
+              "topics": "`kubectl apply -k`、patches、生成器、共通のラベル"
+            },
+            "operators": {
+              "title": "CRD とオペレーター",
+              "topics": "カスタムリソース、オペレーターを入れる・設定する、CRD を調べる"
+            }
+          }
+        },
+        "workload-ops": {
+          "title": "運用編：ワークロード",
+          "items": {
+            "rollouts": {
+              "title": "更新を思いどおりに進める",
+              "topics": "maxSurge と maxUnavailable、止まった更新の見つけ方、特定の版へ戻す"
+            },
+            "config-ops": {
+              "title": "設定の渡し方を使い分ける",
+              "topics": "env・envFrom・volume、更新が伝わるもの・伝わらないもの、immutable"
+            },
+            "autoscaling": {
+              "title": "混み具合で数を変える",
+              "topics": "HorizontalPodAutoscaler、metrics-server、目標の使用率と台数の計算"
+            },
+            "self-healing": {
+              "title": "自分で立ち直るアプリ",
+              "topics": "liveness・readiness・startup プローブ、initContainers、サイドカー、PodDisruptionBudget"
+            },
+            "placement-ops": {
+              "title": "置き場所を指定する",
+              "topics": "nodeAffinity・podAntiAffinity、taint、topologySpreadConstraints、優先度、LimitRange と ResourceQuota"
+            }
+          }
+        },
+        "network-ops": {
+          "title": "運用編：ネットワーク",
+          "items": {
+            "pod-network": {
+              "title": "Pod 同士がつながるしくみ",
+              "topics": "Pod の CIDR、CNI プラグイン、kube-proxy、ノードをまたぐ通信"
+            },
+            "service-types": {
+              "title": "Service の種類と宛先",
+              "topics": "ClusterIP・NodePort・LoadBalancer・ヘッドレス・ExternalName、EndpointSlice、externalTrafficPolicy"
+            },
+            "ingress": {
+              "title": "Ingress を設定する",
+              "topics": "IngressClass、host と path、pathType、TLS"
+            },
+            "gateway-api": {
+              "title": "Gateway API を設定する",
+              "topics": "GatewayClass・Gateway・HTTPRoute、重みで分ける、Ingress から移る"
+            },
+            "network-policies": {
+              "title": "NetworkPolicy を書く",
+              "topics": "全部止めてから許す、podSelector・namespaceSelector・ipBlock、and と or、DNS の出口"
+            },
+            "coredns": {
+              "title": "CoreDNS を調べる・変える",
+              "topics": "Service と Pod の名前、Corefile、`ndots`、名前が引けないとき"
+            }
+          }
+        },
+        "storage-ops": {
+          "title": "運用編：ストレージ",
+          "items": {
+            "storage-classes": {
+              "title": "StorageClass と動的な用意",
+              "topics": "provisioner、既定のクラス、volumeBindingMode、容量を増やす"
+            },
+            "volume-modes": {
+              "title": "種類・アクセスモード・後始末",
+              "topics": "RWO・ROX・RWX・RWOP、reclaimPolicy、hostPath・local・projected"
+            },
+            "claims": {
+              "title": "PV と PVC を結びつける",
+              "topics": "結びつく条件、`Pending` の原因、Pod から使う、使い終わったあと"
+            }
+          }
+        },
+        "repair": {
+          "title": "運用編：直す",
+          "items": {
+            "nodes": {
+              "title": "NotReady のノードを直す",
+              "topics": "kubelet の状態とログ、`journalctl`、`crictl`、ディスクとメモリの圧迫"
+            },
+            "control-plane": {
+              "title": "コントロールプレーンを直す",
+              "topics": "静的 Pod のマニフェスト、API サーバーが応えないとき、証明書の期限、スケジューラーの停止"
+            },
+            "usage": {
+              "title": "使っている量を見る",
+              "topics": "`kubectl top`、metrics-server、requests との比べ方、使いすぎの Pod を探す"
+            },
+            "output": {
+              "title": "ログとイベントを読み解く",
+              "topics": "複数のコンテナ、前回のログ、ノードの上のログ、イベントを時間順に"
+            },
+            "connectivity": {
+              "title": "つながらないを直す",
+              "topics": "名前・Service・EndpointSlice・Pod・ポリシーの順に切り分ける"
+            }
+          }
+        }
+      }
     }
   }
 }

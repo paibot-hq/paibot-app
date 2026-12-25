@@ -1,0 +1,136 @@
+{
+  "demos": {
+    "roll": {
+      "title": "開いたまま入れ替える",
+      "cluster": true,
+      "setup": "kubectl create deployment news --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4",
+      "intro": "`news` という Deployment が、イメージ `registry.example.com/hello:1.0` で3つ動いています。コンテナの名前は `hello` です。",
+      "tasks": [
+        {
+          "ask": "`news` のイメージを `registry.example.com/hello:2.0` に替えましょう。",
+          "hint": "`kubectl set image deployment/news コンテナの名前=イメージ` です。",
+          "answer": "kubectl set image deployment/news hello=registry.example.com/hello:2.0",
+          "check": {
+            "state": "[ \"$(kubectl get deployment news -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:2.0 ]"
+          },
+          "done": "入れ替えが始まりました。"
+        },
+        {
+          "ask": "入れ替えが終わるまで見届けましょう。",
+          "hint": "`kubectl rollout status` のあとに、対象を書きます。",
+          "answer": "kubectl rollout status deployment/news",
+          "check": {
+            "ran": "^kubectl\\s+rollout\\s+status\\s+.*\\bnews\\b"
+          },
+          "done": "`successfully rolled out` と出れば、全部が新しい版です。"
+        },
+        {
+          "ask": "ReplicaSet の一覧を見て、古いほうの数を確かめましょう。",
+          "hint": "`kubectl get replicasets` です。短く `rs` とも書けます。",
+          "answer": "kubectl get replicasets",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*\\b(rs|replicasets?|all)\\b"
+          },
+          "done": "古い ReplicaSet は0のまま残っています。"
+        }
+      ]
+    },
+    "undo": {
+      "title": "失敗した更新から戻す",
+      "cluster": true,
+      "setup": "kubectl create deployment news --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4; kubectl set image deployment/news hello=registry.example.com/hello:9.9 >/dev/null; sleep 20",
+      "intro": "`news` を 1.0 から 9.9 に更新しました。ところが 9.9 という版はありません。",
+      "tasks": [
+        {
+          "ask": "Pod の一覧を見て、動いているものと、動いていないものを見分けましょう。",
+          "hint": "`kubectl get pods` です。",
+          "answer": "kubectl get pods",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b"
+          },
+          "done": "前の版の3つは `Running` のまま、新しい1つだけがイメージを取れずにいます。"
+        },
+        {
+          "ask": "`news` を1つ前の版に戻しましょう。",
+          "hint": "`kubectl rollout undo` のあとに、対象を書きます。",
+          "answer": "kubectl rollout undo deployment/news",
+          "check": {
+            "state": "[ \"$(kubectl get deployment news -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:1.0 ]"
+          },
+          "done": "イメージが 1.0 に戻り、動けなかった Pod は片づけられます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "バスの時刻表を、運行中に新しくする",
+    "cluster": true,
+    "intro": "バス会社の時刻表アプリ `bus` を受け持っています。停留所で見ている人がいるので、止めるわけにはいきません。",
+    "setup": "kubectl create deployment bus --image=registry.example.com/hello:1.0 --replicas=4 >/dev/null; sleep 4",
+    "tasks": [
+      {
+        "ask": "`bus` を、イメージ `registry.example.com/hello:2.0` に更新してください。コンテナの名前は、一覧に `-o wide` を付けると `CONTAINERS` の列に出ます。",
+        "hint": "まず `kubectl get deployment bus -o wide` で名前を見て、`set image` に使います。",
+        "answer": [
+          "kubectl get deployment bus -o wide",
+          "kubectl set image deployment/bus hello=registry.example.com/hello:2.0"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment bus -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:2.0 ]"
+        },
+        "done": "新しい Pod が少しずつ増えていきます。"
+      },
+      {
+        "ask": "更新が終わるまで、進みぐあいを見届けてください。",
+        "hint": "更新のようすを見るコマンドは、`rollout` で始まります。",
+        "answer": "kubectl rollout status deployment/bus",
+        "check": {
+          "ran": "^kubectl\\s+rollout\\s+status\\s+.*\\bbus\\b"
+        },
+        "done": "4つとも新しい版になりました。"
+      },
+      {
+        "ask": "翌週、「`registry.example.com/hello:3.5` に上げて」と連絡が来ました。そのとおりに更新してください。",
+        "hint": "1回めと同じ形です。",
+        "answer": "kubectl set image deployment/bus hello=registry.example.com/hello:3.5",
+        "check": {
+          "state": "[ \"$(kubectl get deployment bus -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:3.5 ]"
+        },
+        "done": "受け付けられました。でも、今度は進みが悪いようです。"
+      },
+      {
+        "ask": "進まない理由を、クラスタの記録から読んでください。",
+        "hint": "一覧で動いていない Pod を探し、`describe` の `Events` を読みます。",
+        "answer": [
+          "sleep 10; kubectl get pods",
+          "kubectl describe pods -l app=bus"
+        ],
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+        },
+        "done": "`not found` とあります。3.5 という版は、まだ置かれていませんでした。"
+      },
+      {
+        "ask": "ひとまず、`bus` を1つ前の動く版に戻してください。",
+        "hint": "版の番号を選ばなければ、1つ前に戻ります。",
+        "answer": "kubectl rollout undo deployment/bus",
+        "check": {
+          "state": "[ \"$(kubectl get deployment bus -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:2.0 ]"
+        },
+        "done": "動けなかった Pod が消え、2.0 の4つがそろいます。見ていた人は、何も気づいていません。"
+      },
+      {
+        "ask": "正しい版は `registry.example.com/hello:3.0` だと分かりました。`bus` を 3.0 に更新し、入れ替えを終わらせてください。",
+        "hint": "更新したあと、最後まで見届けます。",
+        "answer": [
+          "kubectl set image deployment/bus hello=registry.example.com/hello:3.0",
+          "kubectl rollout status deployment/bus"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment bus -o jsonpath='{.spec.template.spec.containers[0].image}')\" = registry.example.com/hello:3.0 ] && kubectl rollout status deployment/bus --timeout=1s"
+        },
+        "done": "今度は最後まで進みました。`kubectl rollout history deployment/bus` と打つと、戻した分も1つの番号になっています。"
+      }
+    ]
+  }
+}

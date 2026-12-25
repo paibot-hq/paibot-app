@@ -66,6 +66,14 @@ export default [
     route('infra/cloud/exam/:exam', 'tools/infra/cloud/exam/exam.tsx'),
     route('infra/cloud/:unit/:item', 'tools/infra/cloud/item.tsx'),
     route('infra/cloud/:unit/:item/:set', 'tools/infra/cloud/set.tsx'),
+    // Containers and Kubernetes (src/tools/infra/containers/catalog.ts), the same.
+    route('infra/containers', 'tools/infra/containers/route.tsx'),
+    route('infra/containers/test', 'tools/infra/containers/tests.tsx'),
+    route('infra/containers/test/:test', 'tools/infra/containers/test.tsx'),
+    route('infra/containers/exam/cka', 'tools/infra/containers/exam/cka.tsx'),
+    route('infra/containers/exam/:exam', 'tools/infra/containers/exam/exam.tsx'),
+    route('infra/containers/:unit/:item', 'tools/infra/containers/item.tsx'),
+    route('infra/containers/:unit/:item/:set', 'tools/infra/containers/set.tsx'),
     // Workshops (src/tools/workshop/catalog.ts): a trial, not in the app catalog either.
     route('workshop', 'tools/workshop/home.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),

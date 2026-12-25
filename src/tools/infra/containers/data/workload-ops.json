@@ -1,0 +1,839 @@
+{
+  "problems": [
+    {
+      "id": "workload-ops-001",
+      "item": "rollouts",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`replicas: 6` の Deployment `rose` で、`strategy` を `maxSurge: 0`、`maxUnavailable: 2` にした。ここで、準備のできない版への更新を始めた。更新が止まったあと、消えかけのものを除いた Pod の合計と、そのうち使える数は、それぞれいくつか。",
+      "choices": [
+        "合計8、使えるのは6",
+        "合計6、使えるのは4",
+        "合計8、使えるのは4",
+        "合計6、使えるのは6"
+      ],
+      "answerIndex": 1,
+      "explanation": "余分は作らないので、合計は6のままです。減ってよいのは2つなので、古いものが2つ消え、その場所に入った新しい2つは使えないままになります。合計が8になるのは、反対に `maxSurge` を2にしたときです。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment rose --image=registry.example.com/hello:1.0 --replicas=6 >/dev/null; sleep 5; kubectl patch deployment rose -p '{\"spec\":{\"strategy\":{\"rollingUpdate\":{\"maxSurge\":0,\"maxUnavailable\":2}}}}' >/dev/null",
+        "lines": [
+          "kubectl set image deployment/rose hello=registry.example.com/hello:9.9",
+          "sleep 40"
+        ],
+        "run": "echo $(kubectl get pods --no-headers | grep -vc Terminating) $(kubectl get deployment rose -o jsonpath='{.status.availableReplicas}')",
+        "values": [
+          "8 6",
+          "6 4",
+          "8 4",
+          "6 6"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-002",
+      "item": "rollouts",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "いまリビジョンが1番だけの Deployment `lily` に、`kubectl rollout pause` を打った。そのあと、イメージの変更、環境変数の追加、CPU の予約の追加を1つずつ行い、最後に `kubectl rollout resume` を打った。更新が済んだとき、`kubectl rollout history` に並ぶリビジョンはいくつか。",
+      "choices": [
+        "4つ",
+        "1つ",
+        "3つ",
+        "2つ"
+      ],
+      "answerIndex": 3,
+      "explanation": "一時停止のあいだは、ひな形を何度変えても更新が始まりません。`resume` したときに、3つの変更をまとめて含むひな形で1回だけ入れ替わり、2番ができます。止めずに1つずつ変えると、その3回とも更新が始まり、4つになります。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment lily --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 5",
+        "lines": [
+          "kubectl rollout pause deployment/lily",
+          "kubectl set image deployment/lily hello=registry.example.com/hello:2.0",
+          "kubectl set env deployment/lily SIZE=l",
+          "kubectl set resources deployment/lily --requests=cpu=50m",
+          "kubectl rollout resume deployment/lily",
+          "sleep 30"
+        ],
+        "run": "kubectl rollout history deployment/lily | grep -c '^[0-9]'",
+        "values": [
+          "4",
+          "1",
+          "3",
+          "2"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-003",
+      "item": "rollouts",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `ribbon` を `2.0` に更新したら、新しい Pod が `0/1` の `Running` のまま止まった。ひな形には、この readinessProbe を書き足してある。Pod の `Events` には、次の警告が並んでいた。`2.0` のアプリは、準備ができたかの問い合わせに `/readyz` で答える作りである。`2.0` への更新を終わらせる操作はどれか。",
+      "blocks": [
+        {
+          "code": "readinessProbe:\n  httpGet:\n    path: /ready\n    port: 8080",
+          "lang": "yaml"
+        },
+        {
+          "code": "Readiness probe failed: HTTP probe failed with statuscode: 404",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`progressDeadlineSeconds` を1200に延ばす",
+        "`kubectl rollout restart deployment/ribbon` を打つ",
+        "`kubectl rollout undo deployment/ribbon` を打つ",
+        "readinessProbe の `path` を `/readyz` に直す"
+      ],
+      "answerIndex": 3,
+      "explanation": "404は、その場所には何もない、という返事です。アプリではなく、問い合わせ先の書き方が誤っているので、`path` を直せば合格します。待つ時間を延ばしても、同じひな形で作り直しても、同じ所に問い合わせて404が返るだけです。`undo` なら止まった状態は消えますが、前の版に戻ってしまいます。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /tmp/r.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ribbon\nspec:\n  replicas: 3\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: ribbon\n  template:\n    metadata:\n      labels:\n        app: ribbon\n    spec:\n      containers:\n      - name: ribbon\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nkubectl apply -f /tmp/r.yaml >/dev/null; sleep 6\ncat > /tmp/r.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ribbon\nspec:\n  replicas: 3\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: ribbon\n  template:\n    metadata:\n      labels:\n        app: ribbon\n    spec:\n      containers:\n      - name: ribbon\n        image: registry.example.com/hello:2.0\n        readinessProbe:\n          httpGet:\n            path: /ready\n            port: 8080\n          periodSeconds: 2\nY\nkubectl apply -f /tmp/r.yaml >/dev/null; sleep 20",
+        "commands": [
+          "kubectl patch deployment ribbon -p '{\"spec\":{\"progressDeadlineSeconds\":1200}}'",
+          "kubectl rollout restart deployment/ribbon",
+          "kubectl rollout undo deployment/ribbon",
+          "kubectl patch deployment ribbon -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"ribbon\",\"readinessProbe\":{\"httpGet\":{\"path\":\"/readyz\",\"port\":8080}}}]}}}}'"
+        ],
+        "test": "sleep 60; [ \"$(kubectl get deployment ribbon -o jsonpath='{.spec.template.spec.containers[0].image} {.status.updatedReplicas} {.status.availableReplicas}')\" = 'registry.example.com/hello:2.0 3 3' ]"
+      }
+    },
+    {
+      "id": "workload-ops-004",
+      "item": "rollouts",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の設定の Deployment `tulip`（版は `1.0`）を、いつまでも準備のできない版 `2.1` に更新した。10分後、`kubectl rollout status` はエラーで終わる状態になっている。このとき動いている Pod について正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "spec:\n  replicas: 3\n  progressDeadlineSeconds: 40\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "自動で戻され、版 `1.0` の3つだけになっている",
+        "版 `2.1` の1つは消え、版 `1.0` の2つだけが残っている",
+        "版 `1.0` の3つが使え、版 `2.1` の1つが準備できないまま残っている",
+        "版 `1.0` は全部消え、版 `2.1` の3つが準備できないまま並んでいる"
+      ],
+      "answerIndex": 2,
+      "explanation": "40秒の期限が切れても、Deployment には失敗と記録されるだけで、Pod を消したり戻したりはしません。余分に作れるのは1つ、減ってよい数は0なので、`1.0` の3つと `2.1` の1つが並んだまま止まります。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/t.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tulip\nspec:\n  replicas: 3\n  progressDeadlineSeconds: 40\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: tulip\n  template:\n    metadata:\n      labels:\n        app: tulip\n    spec:\n      containers:\n      - name: tulip\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nkubectl apply -f /tmp/t.yaml >/dev/null; sleep 8",
+        "lines": [
+          "kubectl set image deployment/tulip tulip=registry.example.com/hello:2.1",
+          "sleep 600"
+        ],
+        "run": "echo $(kubectl get pods -o jsonpath='{range .items[*]}{.spec.containers[0].image}{\"\\n\"}{end}' | sort | uniq -c | grep -o '^ *[0-9]*') $(kubectl get deployment tulip -o jsonpath='{.status.availableReplicas}')",
+        "values": [
+          "3 3",
+          "2 2",
+          "3 1 3",
+          "3 0"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-005",
+      "item": "rollouts",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `iris` は、`1.0`、`2.0`、`3.0` の順に更新され、リビジョンは1、2、3番になった。`3.0` に不具合があったので、`kubectl rollout undo deployment/iris --to-revision=1` で `1.0` に戻した。それを知らない同僚が、少しあとに `kubectl rollout undo deployment/iris` と、番号なしで打った。いまの版はどれか。",
+      "choices": [
+        "`3.0`",
+        "`2.0`",
+        "`1.0`",
+        "`iris` は変わらず、エラーになる"
+      ],
+      "answerIndex": 0,
+      "explanation": "1番へ戻したときに、その中身は4番として付け直されます。だから「1つ前」にあたるのは、直前まで動いていた3番の `3.0` です。`undo` を重ねると昔へさかのぼるのではなく、2つの版を行き来します。どの版にしたいかが決まっているときは、番号を書くのが安全です。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment iris --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 5",
+        "lines": [
+          "kubectl set image deployment/iris hello=registry.example.com/hello:2.0",
+          "sleep 12",
+          "kubectl set image deployment/iris hello=registry.example.com/hello:3.0",
+          "sleep 12",
+          "kubectl rollout undo deployment/iris --to-revision=1",
+          "sleep 12",
+          "kubectl rollout undo deployment/iris; echo $? > /tmp/s",
+          "sleep 2"
+        ],
+        "run": "kubectl get deployment iris -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -o '[0-9.]*$'",
+        "values": [
+          "3.0",
+          "2.0",
+          "1.0",
+          "error"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-006",
+      "item": "config-ops",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ConfigMap `common` には `THEME: light` と `PAGE: \"20\"` が、`kids` には `THEME: color` と `PAGE: \"5\"` が入っている。次の設定で始めたコンテナの中で、`THEME` と `PAGE` はどうなるか。",
+      "blocks": [
+        {
+          "code": "envFrom:\n- configMapRef:\n    name: common\n- configMapRef:\n    name: kids\nenv:\n- name: PAGE\n  value: \"8\"",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`THEME` は `light`、`PAGE` は `20`",
+        "`THEME` は `color`、`PAGE` は `5`",
+        "`THEME` は `light`、`PAGE` は `8`",
+        "`THEME` は `color`、`PAGE` は `8`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`envFrom` の中で名前が重なると、下に書いた `kids` の値が使われます。`env` に直接書いた `PAGE` は、そのどちらよりも強く効くので8です。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/p.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: common\ndata:\n  LANG_MODE: \"ja\"\n  THEME: \"light\"\n  PAGE: \"20\"\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: kids\ndata:\n  THEME: \"color\"\n  PAGE: \"5\"\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: reader\nspec:\n  containers:\n  - name: reader\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\n    envFrom:\n    - configMapRef:\n        name: common\n    - configMapRef:\n        name: kids\n    env:\n    - name: PAGE\n      value: \"8\"\nY\n",
+        "lines": [
+          "kubectl apply -f /tmp/p.yaml",
+          "sleep 5"
+        ],
+        "run": "echo $(kubectl exec reader -- printenv THEME) $(kubectl exec reader -- printenv PAGE)",
+        "values": [
+          "light 20",
+          "color 5",
+          "light 8",
+          "color 8"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-007",
+      "item": "config-ops",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ConfigMap `price` は `immutable: true` で、`tax` に `8` が入っている。どうしても同じ名前のまま、`tax` を `10` にしたい。できる方法はどれか。",
+      "choices": [
+        "`price` を消し、`tax` が `10` の `price` を作り直す",
+        "`immutable` を `false` に戻してから、`tax` を直す",
+        "`price` を使う Deployment の数を0にしてから、`tax` を直す",
+        "`tax` を `10` にした YAML を用意し、`kubectl apply` で上書きする"
+      ],
+      "answerIndex": 0,
+      "explanation": "`immutable: true` は一度付けると外せず、`data` を変える頼みは、書き方にも、使っている Pod の有無にもかかわらず断られます。残る方法は、消して作り直すことです。前からいる Pod は古い値のままなので、Pod も作り直します。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /tmp/price.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: price\nimmutable: true\ndata:\n  tax: \"8\"\nY\nkubectl apply -f /tmp/price.yaml >/dev/null; kubectl create deployment till --image=nginx:1.29 >/dev/null; kubectl set env deployment/till --from=configmap/price >/dev/null; sed \"s/8/10/\" /tmp/price.yaml > /tmp/new.yaml; chmod a+r /tmp/new.yaml; sleep 5",
+        "commands": [
+          "kubectl delete configmap price; kubectl create configmap price --from-literal=tax=10",
+          "kubectl patch configmap price -p '{\"immutable\":false}'; kubectl patch configmap price -p '{\"data\":{\"tax\":\"10\"}}'",
+          "kubectl scale deployment till --replicas=0; sleep 5; kubectl patch configmap price -p '{\"data\":{\"tax\":\"10\"}}'",
+          "kubectl apply -f /tmp/new.yaml"
+        ],
+        "test": "[ \"$(kubectl get configmap price -o jsonpath='{.data.tax}')\" = 10 ]"
+      }
+    },
+    {
+      "id": "workload-ops-008",
+      "item": "config-ops",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ConfigMap `routes` には、`north.conf` と `south.conf` の2つが入っている。次の `volumes` と `volumeMounts` で始めた Pod の中で `ls /etc/guide` と打つと、何が見えるか。",
+      "blocks": [
+        {
+          "code": "containers:\n- name: guide\n  image: busybox:1.37\n  volumeMounts:\n  - name: r\n    mountPath: /etc/guide\nvolumes:\n- name: r\n  configMap:\n    name: routes\n    items:\n    - key: north.conf\n      path: main.conf",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`main.conf`、`south.conf`",
+        "`main.conf`",
+        "`north.conf`、`south.conf`",
+        "`north.conf`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`items` を書くと、選んだものだけがファイルになります。選んだのは `north.conf` で、`path` に書いた `main.conf` という名前で出ます。`south.conf` は選んでいないので見えません。もとの名前のまま全部が見えるのは、`items` を書かなかったときです。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/p.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: routes\ndata:\n  north.conf: \"a\"\n  south.conf: \"b\"\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: guide\nspec:\n  containers:\n  - name: guide\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\n    volumeMounts:\n    - name: r\n      mountPath: /etc/guide\n  volumes:\n  - name: r\n    configMap:\n      name: routes\n      items:\n      - key: north.conf\n        path: main.conf\nY\n",
+        "lines": [
+          "kubectl apply -f /tmp/p.yaml",
+          "sleep 5"
+        ],
+        "run": "echo $(kubectl exec guide -- ls /etc/guide)",
+        "values": [
+          "main.conf south.conf",
+          "main.conf",
+          "north.conf south.conf",
+          "north.conf"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-009",
+      "item": "config-ops",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `cart` には、`kubectl set env deployment/cart --from=configmap/shop` で箱 `shop` を渡してある。きょう、`shop` に `COUPON` という名前を足し、`kubectl rollout restart deployment/cart` で Pod を全部作り直した。ところが、Pod の中に `COUPON` がない。次の一覧を見て、`COUPON` を届かせる操作を選びなさい。",
+      "blocks": [
+        {
+          "code": "$ kubectl set env deployment/cart --list\n…\n# TAX from configmap shop, key TAX\n# POINT from configmap shop, key POINT",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create configmap shop --from-literal=TAX=10 --from-literal=POINT=1 >/dev/null; kubectl create deployment cart --image=nginx:1.29 >/dev/null; kubectl set env deployment/cart --from=configmap/shop >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "choices": [
+        "もう一度 `kubectl rollout restart deployment/cart` を打つ",
+        "kubelet が見直すまで、2分ほど待つ",
+        "もう一度 `kubectl set env deployment/cart --from=configmap/shop` を打つ",
+        "`cart` の Pod を全部、`kubectl delete pod` で消す"
+      ],
+      "answerIndex": 2,
+      "explanation": "`set env --from` は、打ったときに箱にあった名前を1つずつ `env` に書き出します。あとから足した `COUPON` は、一覧のとおりひな形に書かれていません。打ち直せば書き足され、入れ替えも始まります。作り直しても、消しても、同じひな形から同じ Pod ができるだけです。環境変数なので、待っても届きません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create configmap shop --from-literal=TAX=10 --from-literal=POINT=1 >/dev/null; kubectl create deployment cart --image=nginx:1.29 >/dev/null; kubectl set env deployment/cart --from=configmap/shop >/dev/null; sleep 5; kubectl patch configmap shop -p '{\"data\":{\"COUPON\":\"5\"}}' >/dev/null; kubectl rollout restart deployment/cart >/dev/null; sleep 10",
+        "commands": [
+          "kubectl rollout restart deployment/cart",
+          "sleep 120",
+          "kubectl set env deployment/cart --from=configmap/shop",
+          "kubectl delete pod -l app=cart"
+        ],
+        "test": "sleep 15; [ \"$(kubectl exec deployment/cart -- printenv COUPON)\" = 5 ]"
+      }
+    },
+    {
+      "id": "workload-ops-010",
+      "item": "config-ops",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `quiz` は、版 `1.0` で動き、箱 `rule` を `envFrom` で受け取っていた。`rule` の `LIMIT` は `30`。ある日、`rule` の `LIMIT` を `60` に書きかえ、同時にイメージを `2.0` に更新した。不具合が出たので、`kubectl rollout undo deployment/quiz` で戻し、入れ替えが終わった。いまの Pod のイメージと、Pod の中の `LIMIT` はどれか。",
+      "choices": [
+        "イメージは `1.0`、`LIMIT` は `30`",
+        "イメージは `1.0`、`LIMIT` は `60`",
+        "イメージは `2.0`、`LIMIT` は `30`",
+        "イメージは `2.0`、`LIMIT` は `60`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`undo` が戻すのは、ひな形に書いてあるイメージと、箱の名前です。箱の中身は、書きかえた `60` のままです。新しく始まった `1.0` の Pod は、それを受け取ります。設定もいっしょに戻したいなら、中身を書きかえずに、版ごとに別の名前の箱を作ります。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/r.yaml <<'Y'\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: rule\ndata:\n  LIMIT: \"30\"\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: quiz\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: quiz\n  template:\n    metadata:\n      labels:\n        app: quiz\n    spec:\n      containers:\n      - name: quiz\n        image: registry.example.com/hello:1.0\n        envFrom:\n        - configMapRef:\n            name: rule\nY\nkubectl apply -f /tmp/r.yaml >/dev/null; sleep 5",
+        "lines": [
+          "kubectl patch configmap rule -p '{\"data\":{\"LIMIT\":\"60\"}}'",
+          "kubectl set image deployment/quiz quiz=registry.example.com/hello:2.0",
+          "sleep 12",
+          "kubectl rollout undo deployment/quiz",
+          "sleep 12"
+        ],
+        "run": "echo $(kubectl get deployment quiz -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -o '[0-9.]*$') $(kubectl exec deployment/quiz -- printenv LIMIT)",
+        "values": [
+          "1.0 30",
+          "1.0 60",
+          "2.0 30",
+          "2.0 60"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-011",
+      "item": "autoscaling",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod が3つある Deployment `soup` に、CPU の目標が `50%`、`maxReplicas` が10の HPA を付けた。いまの使用率は、どの Pod も `80%`。HPA が次に決める数はいくつか。",
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "10"
+      ],
+      "answerIndex": 1,
+      "explanation": "$3 \\times 80 \\div 50 = 4.8$ で、端数を切り上げて5です。切り捨てると4になり、足りない側に転びます。目標をこえたら一気に `maxReplicas` まで増やす、という動きではありません。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/s.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: soup\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: soup\n  template:\n    metadata:\n      labels:\n        app: soup\n      annotations:\n        practice.example.com/cpu: 80m\n    spec:\n      containers:\n      - name: soup\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 100m\nY\nkubectl apply -f /tmp/s.yaml >/dev/null; sleep 30",
+        "lines": [
+          "kubectl autoscale deployment soup --cpu=50% --min=1 --max=10",
+          "sleep 40"
+        ],
+        "run": "kubectl get events --sort-by=.metadata.creationTimestamp | grep -o 'New size: [0-9]*' | head -1 | grep -o '[0-9]*'"
+      }
+    },
+    {
+      "id": "workload-ops-012",
+      "item": "autoscaling",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の `resources` を書いた Pod が、いま CPU を `150m` 使っている。この Deployment を見ている HPA の `TARGETS` には、使用率が何%と出るか。",
+      "blocks": [
+        {
+          "code": "resources:\n  requests:\n    cpu: 300m\n  limits:\n    cpu: 500m",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "15%",
+        "30%",
+        "50%",
+        "75%"
+      ],
+      "answerIndex": 2,
+      "explanation": "HPA の使用率は、`requests` に対する割合です。$150 \\div 300 = 0.5$ で50%になります。30%は `limits` の `500m` で割った値、15%は CPU 1個分で割った値で、どちらも HPA は使いません。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/s.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: jam\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: jam\n  template:\n    metadata:\n      labels:\n        app: jam\n      annotations:\n        practice.example.com/cpu: 150m\n    spec:\n      containers:\n      - name: jam\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 300m\n          limits:\n            cpu: 500m\nY\nkubectl apply -f /tmp/s.yaml >/dev/null; sleep 30",
+        "lines": [
+          "kubectl autoscale deployment jam --cpu=50% --min=1 --max=4",
+          "sleep 40"
+        ],
+        "run": "kubectl get hpa jam -o jsonpath='{.status.currentMetrics[0].resource.current.averageUtilization}%'"
+      }
+    },
+    {
+      "id": "workload-ops-013",
+      "item": "autoscaling",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod が4つの Deployment `oven` に、CPU（目標 `60%`）とメモリ（目標 `50%`）の2つを `metrics` に書いた HPA を付けた。いまの使用率は、どの Pod も CPU が `90%`、メモリが `40%`。`minReplicas` は2、`maxReplicas` は20。HPA が次に決める数はいくつか。",
+      "choices": [
+        "4",
+        "5",
+        "10",
+        "6"
+      ],
+      "answerIndex": 3,
+      "explanation": "CPU では $4 \\times 90 \\div 60 = 6$、メモリでは $4 \\times 40 \\div 50 = 3.2$ を切り上げて4です。いくつも指標があるときは、いちばん大きい数を選ぶので6になります。平均の5でも、足した10でもありません。メモリに余裕があっても、CPU の不足は埋まらないからです。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/s.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: oven\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: oven\n  template:\n    metadata:\n      labels:\n        app: oven\n      annotations:\n        practice.example.com/cpu: 90m\n        practice.example.com/memory: 40Mi\n    spec:\n      containers:\n      - name: oven\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 100m\n            memory: 100Mi\nY\nkubectl apply -f /tmp/s.yaml >/dev/null; sleep 30",
+        "lines": [
+          "kubectl autoscale deployment oven --cpu=60% --memory=50% --min=2 --max=20",
+          "sleep 40"
+        ],
+        "run": "kubectl get events --sort-by=.metadata.creationTimestamp | grep -o 'New size: [0-9]*' | head -1 | grep -o '[0-9]*'"
+      }
+    },
+    {
+      "id": "workload-ops-014",
+      "item": "autoscaling",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `board` の Pod には、ページを出すコンテナ `web` と、記録を送るコンテナ `log` がある。CPU の `requests` は `web` にだけ `100m` と書いてある。HPA の `TARGETS` は `<unknown>` のままで、`kubectl top pods` は数字を返す。数を自動で変えられるようにする操作はどれか。",
+      "choices": [
+        "`log` にも、CPU の `requests` を書く",
+        "`web` に、CPU の `limits` を書く",
+        "`kube-system` の metrics-server を作り直す",
+        "HPA を消し、`--min` を1にして作り直す"
+      ],
+      "answerIndex": 0,
+      "explanation": "割合を出すには、Pod の中のコンテナ全部に `requests` が要ります。1つでも欠けると分母が決まりません。`kubectl top` が答えているので metrics-server は元気です。`web` の `limits` も、HPA の下限の数も、欠けている `log` の分母を埋めてはくれません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /tmp/b.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: board\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: board\n  template:\n    metadata:\n      labels:\n        app: board\n      annotations:\n        practice.example.com/cpu: 90m\n    spec:\n      containers:\n      - name: web\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 100m\n      - name: log\n        image: busybox:1.37\n        command: [\"sleep\", \"36000\"]\nY\nkubectl apply -f /tmp/b.yaml >/dev/null; kubectl autoscale deployment board --cpu=60% --min=2 --max=6 >/dev/null; sleep 60",
+        "commands": [
+          "kubectl set resources deployment board -c log --requests=cpu=20m",
+          "kubectl set resources deployment board -c web --limits=cpu=200m",
+          "kubectl -n kube-system rollout restart deployment metrics-server",
+          "kubectl delete hpa board; kubectl autoscale deployment board --cpu=60% --min=1 --max=6"
+        ],
+        "test": "sleep 90; kubectl describe hpa board | grep -q 'ScalingActive *True'"
+      }
+    },
+    {
+      "id": "workload-ops-015",
+      "item": "autoscaling",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`minReplicas: 3`、`maxReplicas: 10` の HPA が付いた Deployment `rental` がある。夜の点検のために `kubectl scale deployment rental --replicas=0` と打ち、戻すのを忘れて帰った。翌朝、客が大勢やって来た。`rental` の Pod は、いくつになっているか。",
+      "choices": [
+        "3",
+        "10",
+        "0",
+        "1"
+      ],
+      "answerIndex": 2,
+      "explanation": "Deployment の数が0になると、HPA は「わざと止めた」とみなし、手を出さなくなります。`minReplicas` の3まで戻すこともありません。Pod がなければ CPU も測れず、混雑に気づくきっかけもありません。数を1以上に戻すと、また働きはじめます。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/r.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: rental\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: rental\n  template:\n    metadata:\n      labels:\n        app: rental\n    spec:\n      containers:\n      - name: rental\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 100m\nY\nkubectl apply -f /tmp/r.yaml >/dev/null; kubectl expose deployment rental --port=80 --target-port=8080 >/dev/null; kubectl autoscale deployment rental --cpu=50% --min=3 --max=10 >/dev/null; sleep 60",
+        "lines": [
+          "kubectl scale deployment rental --replicas=0",
+          "sleep 600",
+          "kubectl run guests --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://rental; done'",
+          "sleep 300"
+        ],
+        "run": "kubectl get pods -l app=rental --no-headers 2>/dev/null | wc -l"
+      }
+    },
+    {
+      "id": "workload-ops-016",
+      "item": "self-healing",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `desk` の Pod は、readinessProbe にずっと不合格のままである。livenessProbe も startupProbe も書いていない。10分後、この Pod はどうなっているか。",
+      "choices": [
+        "何度も始め直され、`CrashLoopBackOff` になっている",
+        "消されて、別のノードに作り直されている",
+        "`Running` で `1/1` だが、返事だけが遅くなっている",
+        "始め直されず、`Running` の `0/1` のままである"
+      ],
+      "answerIndex": 3,
+      "explanation": "readinessProbe の不合格で起きるのは、`Ready` でなくなり、Service の宛先に入らないことだけです。コンテナは動きつづけ、検査も続きます。始め直しが要るなら、livenessProbe を書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/a.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: desk\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: desk\n  template:\n    metadata:\n      labels:\n        app: desk\n    spec:\n      containers:\n      - name: desk\n        image: registry.example.com/hello:2.1\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 5\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; kubectl expose deployment desk --port=80 --target-port=8080 >/dev/null; ",
+        "lines": [
+          "sleep 600"
+        ],
+        "run": "kubectl get pods -l app=desk --no-headers | head -1 | awk '{print $2, $3, $4}'",
+        "values": [
+          "0/1 CrashLoopBackOff 6",
+          "0/1 ContainerCreating 0",
+          "1/1 Running 0",
+          "0/1 Running 0"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-017",
+      "item": "self-healing",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "アプリ `atlas` は、始まってから返事ができるまでに、いつも100秒かかる。livenessProbe は10秒おきで、3回続けて失敗すると始め直す。始まれるようにするために足す startupProbe の数字として、足りるものはどれか。",
+      "choices": [
+        "`periodSeconds: 10`、`failureThreshold: 5`",
+        "`periodSeconds: 10`、`failureThreshold: 12`",
+        "`periodSeconds: 5`、`failureThreshold: 15`",
+        "`periodSeconds: 2`、`failureThreshold: 40`"
+      ],
+      "answerIndex": 1,
+      "explanation": "待てる長さは2つの掛け算で、順に50秒、120秒、75秒、80秒です。100秒より長いのは1つだけです。回数がいちばん多くても、間隔が短ければ早く見切りをつけられます。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /tmp/a.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: atlas\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: atlas\n  template:\n    metadata:\n      labels:\n        app: atlas\n    spec:\n      containers:\n      - name: atlas\n        image: registry.example.com/hello:1.0\n        env:\n        - name: START_DELAY\n          value: \"100\"\n        livenessProbe:\n          httpGet:\n            path: /healthz\n            port: 8080\n          periodSeconds: 10\n          failureThreshold: 3\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; ",
+        "commands": [
+          "kubectl patch deployment atlas -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"atlas\",\"startupProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"periodSeconds\":10,\"failureThreshold\":5}}]}}}}'",
+          "kubectl patch deployment atlas -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"atlas\",\"startupProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"periodSeconds\":10,\"failureThreshold\":12}}]}}}}'",
+          "kubectl patch deployment atlas -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"atlas\",\"startupProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"periodSeconds\":5,\"failureThreshold\":15}}]}}}}'",
+          "kubectl patch deployment atlas -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"atlas\",\"startupProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"periodSeconds\":2,\"failureThreshold\":40}}]}}}}'"
+        ],
+        "test": "sleep 125; kubectl get pods --no-headers | grep -q \"1/1 *Running *0 \""
+      }
+    },
+    {
+      "id": "workload-ops-018",
+      "item": "self-healing",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod `album` には、下準備の `a`、`b`、`c` が `initContainers` にこの順で書いてあり、本体は `main` である。どれも、始まると自分の名前をログに書く。`b` は、名前を書いたあと必ず失敗する。`restartPolicy` は書いていない。5分後、ログに名前が残っているものはどれか。",
+      "choices": [
+        "`a` だけ",
+        "`a` と `b`",
+        "`a` と `b` と `c`",
+        "`a` と `b` と `c` と `main`"
+      ],
+      "answerIndex": 1,
+      "explanation": "下準備は1つずつ順番に動き、成功しないと次へ進みません。`a` は終わり、`b` は始まっては失敗してやり直しをくり返します。`c` と `main` には順番が回ってこないので、一度も始まりません。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/a.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: album\nspec:\n  initContainers:\n  - name: a\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo a\"]\n  - name: b\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo b; exit 1\"]\n  - name: c\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo c\"]\n  containers:\n  - name: main\n    image: busybox:1.37\n    command: [\"sh\", \"-c\", \"echo main; sleep 3600\"]\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; ",
+        "lines": [
+          "sleep 300"
+        ],
+        "run": "echo $(for c in a b c main; do kubectl logs album -c $c 2>/dev/null; done)",
+        "values": [
+          "a",
+          "a b",
+          "a b c",
+          "a b c main"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-019",
+      "item": "self-healing",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "アプリの Pod が20ある。livenessProbe が尋ねる `/status` は、データベースにもつながるかを調べて答える。ある晩、データベースが3分止まった。すると、20の Pod が全部始め直しをくり返し、データベースが戻ったあとも10分以上、サイトが開かなかった。いちばん合う直し方はどれか。",
+      "choices": [
+        "livenessProbe の尋ねる先を、自分のことだけを答えるものにし、`/status` は readinessProbe で使う",
+        "readinessProbe を消し、livenessProbe だけにする",
+        "livenessProbe の `periodSeconds` を短くし、早く気づいて早く始め直すようにする",
+        "Pod を40に増やし、始め直しの順番が重ならないようにする"
+      ],
+      "answerIndex": 0,
+      "explanation": "始め直しても、止まったデータベースは戻りません。それなのに元気な Pod まで止めたので、戻ったあとに全部が起きるのを待つことになりました。外の相手の不調は readinessProbe で伝えれば、宛先から外れるだけで、戻ればすぐ働けます。間隔を短くすると、かえって早く全滅します。"
+    },
+    {
+      "id": "workload-ops-020",
+      "item": "self-healing",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`replicas: 3` の Deployment `gate` に、`maxUnavailable: 1` の PDB を付けた。いま、3つの Pod のうち1つが、設定の間違いで `Ready` になれずにいる。元気な2つのうちの1つがいるノードを `kubectl drain` すると、その Pod はどうなるか。",
+      "choices": [
+        "すぐに立ちのき、元気な Pod は1つになる",
+        "立ちのきは断られ、もう1つが直るまで `drain` が待つ",
+        "壊れているほうが代わりに消され、元気な2つは残る",
+        "PDB は故障のときには効かないので、2つとも立ちのく"
+      ],
+      "answerIndex": 1,
+      "explanation": "PDB が数えるのは `Ready` の Pod です。`maxUnavailable: 1` で許される1つ分は、壊れている Pod がもう使っています。残りの2つから減らすと約束を破るので、断られます。効かないのは「故障そのもの」に対してで、故障で減った数は、しっかり勘定に入ります。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/a.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: gate\nspec:\n  strategy: {rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}\n  replicas: 3\n  selector:\n    matchLabels:\n      app: gate\n  template:\n    metadata:\n      labels:\n        app: gate\n    spec:\n      containers:\n      - name: gate\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; kubectl create pdb gate --selector=app=gate --max-unavailable=1 >/dev/null; sleep 5; cat > /tmp/b.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: gate\nspec:\n  strategy: {rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}\n  replicas: 3\n  selector:\n    matchLabels:\n      app: gate\n  template:\n    metadata:\n      labels:\n        app: gate\n    spec:\n      containers:\n      - name: gate\n        image: registry.example.com/hello:2.1\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 5\nY\nkubectl apply -f /tmp/b.yaml >/dev/null; sleep 40",
+        "lines": [
+          "kubectl drain $(kubectl get pods -o jsonpath='{range .items[*]}{.spec.nodeName} {.status.containerStatuses[0].ready}{\"\\n\"}{end}' | grep true | head -1 | cut -d' ' -f1) --ignore-daemonsets --timeout=30s"
+        ],
+        "run": "echo $(kubectl get pods -o jsonpath='{range .items[*]}{.status.containerStatuses[0].ready}{\"\\n\"}{end}' | grep -c true) $(kubectl get pdb gate -o jsonpath='{.status.disruptionsAllowed}')",
+        "values": [
+          "1 0",
+          "2 0",
+          "2 1",
+          "0 0"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-021",
+      "item": "placement-ops",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "CPU `1900m` まで置けるノードで、優先度0の `memo` と、優先度1000の `form` が動いている。どちらも CPU を `900m` 予約する。そこへ、優先度1000で、やはり `900m` を予約する `flood` を、このノードだけを選ぶようにして作った。落ち着いたあと、動いている Pod はどれか。",
+      "choices": [
+        "`memo` と `form`",
+        "`memo` と `flood`",
+        "`form` と `flood`",
+        "`form` だけ"
+      ],
+      "answerIndex": 2,
+      "explanation": "`flood` を置くには、1つどいてもらう必要があります。譲るのは、優先度が `flood` より小さい `memo` です。`form` は同じ1000なので、どきません。どく Pod がいなければ `flood` が `Pending` で待ち、`memo` と `form` が残ります。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create priorityclass high --value=1000 >/dev/null; cat > /tmp/a.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: memo\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: memo\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 900m\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: form\nspec:\n  priorityClassName: high\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: form\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 900m\nY\nkubectl apply -f /tmp/a.yaml >/dev/null; sleep 5\ncat > /tmp/b.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: flood\nspec:\n  priorityClassName: high\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: flood\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 900m\nY\n",
+        "lines": [
+          "kubectl apply -f /tmp/b.yaml",
+          "sleep 60"
+        ],
+        "run": "echo $(kubectl get pods --field-selector=status.phase=Running -o jsonpath='{range .items[*]}{.metadata.name}{\"\\n\"}{end}' | sort)",
+        "values": [
+          "form memo",
+          "flood memo",
+          "flood form",
+          "form"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-022",
+      "item": "placement-ops",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `kids` には、`requests.cpu: 1` の ResourceQuota がある。すでに動いている Pod の予約は、合わせて `500m`。ここに、CPU を `200m` ずつ予約する Pod が4つの Deployment を作った。ノードの空きは十分ある。新しい Pod はいくつできるか。",
+      "choices": [
+        "2つ。残りの2つは `Pending` で待つ",
+        "2つ。残りの2つは作られない",
+        "4つ。枠をこえた分は警告だけが出る",
+        "0。合計が枠をこえるので、Deployment が断られる"
+      ],
+      "answerIndex": 1,
+      "explanation": "残りの枠は `500m` で、`200m` が2つまで入ります。3つめからは作る前に断られるので、`Pending` の Pod も現れません。Deployment そのものは受け付けられ、断られた記録は ReplicaSet の `FailedCreate` に残ります。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create namespace kids >/dev/null; kubectl create quota q -n kids --hard=requests.cpu=1 >/dev/null; cat > /tmp/o.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: old\n  namespace: kids\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: old\n  template:\n    metadata:\n      labels:\n        app: old\n    spec:\n      containers:\n      - name: old\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 500m\nY\nkubectl apply -f /tmp/o.yaml >/dev/null; sleep 4\ncat > /tmp/n.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: play\n  namespace: kids\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: play\n  template:\n    metadata:\n      labels:\n        app: play\n    spec:\n      containers:\n      - name: play\n        image: nginx:1.29\n        resources:\n          requests:\n            cpu: 200m\nY\n",
+        "lines": [
+          "kubectl apply -f /tmp/n.yaml",
+          "sleep 30"
+        ],
+        "run": "echo $(kubectl get pods -n kids -l app=play --no-headers | grep -c Running) $(kubectl get pods -n kids -l app=play --no-headers | grep -c Pending)",
+        "values": [
+          "2 2",
+          "2 0",
+          "4 0",
+          "0 0"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-023",
+      "item": "placement-ops",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ふつうの Pod を置けるノードは2台。目印は、`node01` が `room=lobby` と `disk=ssd`、`node02` が `room=office` と `disk=hdd` である。次の条件を `required…` の nodeAffinity に書いた Pod は、どこに置かれるか。空きは十分ある。",
+      "blocks": [
+        {
+          "code": "nodeSelectorTerms:\n- matchExpressions:\n  - key: room\n    operator: In\n    values: [\"archive\"]\n  - key: disk\n    operator: In\n    values: [\"ssd\"]\n- matchExpressions:\n  - key: room\n    operator: NotIn\n    values: [\"lobby\"]",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`node01`",
+        "`node02`",
+        "どちらに置かれるかは決まらない",
+        "どこにも置かれず、`Pending` になる"
+      ],
+      "answerIndex": 1,
+      "explanation": "組が2つに分かれているので、どちらか1組に合えば置けます。1組めは `room=archive` と `disk=ssd` の両方が要り、合うノードはありません。2組めは `room` が `lobby` でなければよいので、`node02` が合います。全部の条件が要ると読むと、`Pending` だと思ってしまいます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl label node node01 room=lobby disk=ssd >/dev/null; kubectl label node node02 room=office disk=hdd >/dev/null; kubectl label node cp01 room=lobby >/dev/null; cat > /tmp/p.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: card\nspec:\n  affinity:\n    nodeAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        nodeSelectorTerms:\n        - matchExpressions:\n          - key: room\n            operator: In\n            values: [\"archive\"]\n          - key: disk\n            operator: In\n            values: [\"ssd\"]\n        - matchExpressions:\n          - key: room\n            operator: NotIn\n            values: [\"lobby\"]\n  containers:\n  - name: card\n    image: nginx:1.29\nY\n",
+        "lines": [
+          "kubectl apply -f /tmp/p.yaml",
+          "sleep 5"
+        ],
+        "run": "echo \"$(kubectl get pod card -o jsonpath='{.spec.nodeName}')\"",
+        "values": [
+          "node01",
+          "node02",
+          "either",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-024",
+      "item": "placement-ops",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `tax` で、`resources` を書いていない Pod `ledger` が動いている。そのあとで、次の LimitRange を `tax` に置き、`resources` を書いていない Pod `receipt` を作った。2つの Pod の CPU の `requests` はどうなっているか。",
+      "blocks": [
+        {
+          "code": "spec:\n  limits:\n  - type: Container\n    default:\n      cpu: 400m\n    defaultRequest:\n      cpu: 100m",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`ledger` も `receipt` も `100m`",
+        "`ledger` はなし、`receipt` は `400m`",
+        "`ledger` も `receipt` もなし",
+        "`ledger` はなし、`receipt` は `100m`"
+      ],
+      "answerIndex": 3,
+      "explanation": "決まった値が入るのは、Pod を作る瞬間だけです。前からいる `ledger` は変わりません。`requests` に入るのは `defaultRequest` の `100m` で、`default` の `400m` は `limits` の既定値です。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create namespace tax >/dev/null; kubectl run ledger -n tax --image=nginx:1.29 >/dev/null; sleep 4; cat > /tmp/l.yaml <<'Y'\napiVersion: v1\nkind: LimitRange\nmetadata:\n  name: usual\n  namespace: tax\nspec:\n  limits:\n  - type: Container\n    default:\n      cpu: 400m\n    defaultRequest:\n      cpu: 100m\nY\n",
+        "lines": [
+          "kubectl apply -f /tmp/l.yaml",
+          "kubectl run receipt -n tax --image=nginx:1.29",
+          "sleep 4"
+        ],
+        "run": "for p in ledger receipt; do echo \"[$(kubectl get pod $p -n tax -o jsonpath='{.spec.containers[0].resources.requests.cpu}')]\"; done",
+        "values": [
+          "[100m] [100m]",
+          "[] [400m]",
+          "[] []",
+          "[] [100m]"
+        ]
+      }
+    },
+    {
+      "id": "workload-ops-025",
+      "item": "placement-ops",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `lamp` は、`maxSkew: 1`、`topologyKey: kubernetes.io/hostname`、`whenUnsatisfiable: DoNotSchedule` で、自分の Pod をならして置く。nodeAffinity でコントロールプレーンは候補から外してあり、いまは `node01` と `node02` に1つずつ動いている。点検のため `node02` に `kubectl cordon` を打ち、そのあと `lamp` を5つに増やした。`Pending` になる Pod はいくつか。ノードの空きは十分ある。",
+      "choices": [
+        "2つ",
+        "0",
+        "3つ",
+        "1つ"
+      ],
+      "answerIndex": 0,
+      "explanation": "新しい Pod を受け付けるのは `node01` だけです。でも `node02` も1か所として数えられ、そこには1つのままです。差を1までに収めるには、`node01` は2つが限度なので、動くのは合わせて3つ、残りの2つが待ちます。`cordon` は、数えないという意味ではありません。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/l.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lamp\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: lamp\n  template:\n    metadata:\n      labels:\n        app: lamp\n    spec:\n      affinity:\n        nodeAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n            nodeSelectorTerms:\n            - matchExpressions:\n              - key: node-role.kubernetes.io/control-plane\n                operator: DoesNotExist\n      topologySpreadConstraints:\n      - maxSkew: 1\n        topologyKey: kubernetes.io/hostname\n        whenUnsatisfiable: DoNotSchedule\n        labelSelector:\n          matchLabels:\n            app: lamp\n      containers:\n      - name: lamp\n        image: nginx:1.29\nY\nkubectl apply -f /tmp/l.yaml >/dev/null; sleep 5",
+        "lines": [
+          "kubectl cordon node02",
+          "kubectl scale deployment lamp --replicas=5",
+          "sleep 20"
+        ],
+        "run": "kubectl get pods --no-headers | grep -c Pending",
+        "values": [
+          "2",
+          "0",
+          "3",
+          "1"
+        ]
+      }
+    }
+  ]
+}

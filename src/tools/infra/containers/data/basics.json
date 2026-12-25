@@ -1,0 +1,640 @@
+{
+  "problems": [
+    {
+      "id": "basics-001",
+      "item": "cluster",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubectl` で頼んだ内容や、クラスタのいまの状態が記録されている場所はどれか。",
+      "choices": [
+        "コンテナのレジストリ",
+        "各ノードの kubelet",
+        "コントロールプレーンの `etcd`",
+        "コントロールプレーンの `kube-scheduler`"
+      ],
+      "answerIndex": 2,
+      "explanation": "クラスタの全データは、キーと値のデータベースである etcd に入り、読み書きは API サーバーが行います。レジストリはコンテナのイメージの保管場所です。kubelet はコンテナを動かす役、`kube-scheduler` はノードを選ぶ役で、どちらも記録を預かる場所ではありません。"
+    },
+    {
+      "id": "basics-002",
+      "item": "cluster",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "kubeadm で作った3台のクラスタ（`cp01`・`node01`・`node02`）で、`kubectl get pods -n kube-system` を打った。全部の部品が元気に動いているのに、この一覧に出てこないものはどれか。",
+      "choices": [
+        "`etcd`",
+        "kubelet",
+        "`kube-proxy`",
+        "`kube-controller-manager`"
+      ],
+      "answerIndex": 1,
+      "explanation": "kubelet は Pod ではなく、ノードの OS の上で直接動くサービスです。Pod を始めさせる側なので、自分は Pod の一覧に出ません。ほかの3つは Pod として動いていて、`kube-proxy` は各ノードに1つずつ、`etcd` と `kube-controller-manager` は `cp01` にいます。",
+      "check": {
+        "kind": "out",
+        "run": "for p in etcd kubelet kube-proxy kube-controller-manager; do kubectl get pods -n kube-system --no-headers | grep -q \"^$p-\" || echo $p; done"
+      }
+    },
+    {
+      "id": "basics-003",
+      "item": "cluster",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubectl run news --image=nginx:1.29` を打ってから、コンテナが動き出すまでの順番として正しいものはどれか。",
+      "choices": [
+        "スケジューラーがノードを選ぶ → API サーバーが記録する → kubelet がコンテナを始めさせる",
+        "API サーバーが記録する → kubelet がコンテナを始めさせる → スケジューラーがノードを選ぶ",
+        "kubelet がコンテナを始めさせる → スケジューラーがノードを選ぶ → API サーバーが記録する",
+        "API サーバーが記録する → スケジューラーがノードを選ぶ → kubelet がコンテナを始めさせる"
+      ],
+      "answerIndex": 3,
+      "explanation": "頼みごとは必ず API サーバーが受けて記録します。スケジューラーは、その記録の中からノードの決まっていない Pod を見つけます。kubelet は、自分のノードに割り当てられた Pod だけを動かすので、ノードが決まるより先には始められません。"
+    },
+    {
+      "id": "basics-004",
+      "item": "cluster",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "数を3とした Deployment `menu` を作ったところ、`created` と返った。1分後のようすは次のとおりで、ノードは全部 `Ready` である。止まっていると考えられる部品はどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl get deployments\nNAME   READY   UP-TO-DATE   AVAILABLE   AGE\nmenu   0/3     0            0           60s\n$ kubectl get pods\nNo resources found in default namespace.",
+          "lang": "shell",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "cp01": "mv /etc/kubernetes/manifests/kube-controller-manager.yaml /root/; sleep 15",
+              "pc01": "kubectl create deployment menu --image=nginx:1.29 --replicas=3 >/dev/null; sleep 60"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`kube-scheduler`",
+        "`kube-controller-manager`",
+        "`kube-apiserver`",
+        "`kube-proxy`"
+      ],
+      "answerIndex": 1,
+      "explanation": "Deployment の記録はあるのに、Pod の記録が1つもありません。「3つ」という姿を見て Pod を作らせるのはコントローラーなので、`kube-controller-manager` を疑います。スケジューラーが止まっているなら、Pod は作られて `Pending` で並びます。API サーバーが止まっていれば `kubectl` に答えが返らず、`kube-proxy` は Service あての通信の役で、Pod の数には関わりません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "commands": [
+          "ssh cp01 'sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/'",
+          "ssh cp01 'sudo mv /etc/kubernetes/manifests/kube-controller-manager.yaml /root/'",
+          "ssh cp01 'sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/'",
+          "kubectl -n kube-system delete daemonset kube-proxy"
+        ],
+        "test": "sleep 15; kubectl create deployment menu --image=nginx:1.29 --replicas=3 && sleep 60 && kubectl get pods 2>&1 | grep -q 'No resources'"
+      }
+    },
+    {
+      "id": "basics-005",
+      "item": "cluster",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "コントロールプレーンが1台だけのクラスタで、`node01` の Pod `radio` がアプリを動かしている（`restartPolicy` は初めの設定のまま）。API サーバーが止まっている間に、`radio` のコンテナが落ちた。このあと起きることはどれか。",
+      "choices": [
+        "API サーバーが戻るまで、コンテナは止まったままになる",
+        "スケジューラーが気づき、`node02` に新しい `radio` を置く",
+        "`node01` の kubelet が、同じ Pod の中でコンテナを始め直す",
+        "コントローラーが気づき、`radio` を別の名前で作り直す"
+      ],
+      "answerIndex": 2,
+      "explanation": "落ちたコンテナを同じ Pod の中で始め直すのは、そのノードの kubelet の仕事です。最後に受け取った内容を持っているので、API サーバーに聞けなくても続けられます。スケジューラーとコントローラーは API サーバーを通して動くので、止まっている間は何もできません。1つだけ作った Pod には、数を見張って作り直す相手もいません。",
+      "check": {
+        "kind": "out",
+        "cluster": "nodes",
+        "lines": [
+          "kubectl run radio --image=nginx:1.29",
+          "sleep 4",
+          "ssh cp01 'sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/'",
+          "sleep 15",
+          "ssh node01 'sudo crictl stop $(sudo crictl ps -q --name radio)'",
+          "sleep 20"
+        ],
+        "run": "echo node01 $(ssh node01 sudo crictl ps --name radio | grep -c Running) node02 $(ssh node02 sudo crictl ps --name radio | grep -c Running)",
+        "values": [
+          "node01 0 node02 0",
+          "node01 0 node02 1",
+          "node01 1 node02 0",
+          "node01 1 node02 1"
+        ]
+      }
+    },
+    {
+      "id": "basics-006",
+      "item": "pods",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Kubernetes の Pod の説明として正しいものはどれか。",
+      "choices": [
+        "クラスタを作っているコンピューター1台のこと",
+        "コンテナのイメージを保管しておく場所のこと",
+        "コンテナを1つ以上まとめて入れた、動かすときのいちばん小さな単位",
+        "コンテナの数を見張り、減ったら作り直すしくみ"
+      ],
+      "answerIndex": 2,
+      "explanation": "Pod は、コンテナを入れて動かすいちばん小さな単位で、中のコンテナは同じノードにいっしょに置かれます。コンピューター1台はノード、イメージの保管場所はレジストリです。数を見張って作り直すのは Deployment などの役目で、Pod 自身はしません。"
+    },
+    {
+      "id": "basics-007",
+      "item": "pods",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Pod `api` のコンテナは動き出したが、中のアプリがエラーの文を書き出しているという。その文を読むコマンドはどれか。",
+      "choices": [
+        "`kubectl logs api`",
+        "`kubectl describe pod api`",
+        "`kubectl get pod api -o wide`",
+        "`kubectl get events`"
+      ],
+      "answerIndex": 0,
+      "explanation": "アプリが書き出した文字を見せるのは `logs` です。`describe` と `get events` に出るのは、ノードを決めた、イメージを取った、といったクラスタの側の出来事です。`-o wide` は、一覧にノードやアドレスを足すだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl run api --image=busybox:1.37 -- sh -c 'echo ERROR: no database; sleep 3600' >/dev/null; sleep 4",
+        "out": "ERROR: no database"
+      }
+    },
+    {
+      "id": "basics-008",
+      "item": "pods",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次のように打った。10秒後、`kubectl get pods` の `STATUS` の列に出るものはどれか。なお、`nginx` に `7.0` という版はない。",
+      "blocks": [
+        {
+          "code": "$ kubectl run cart --image=nginx:7.0\npod/cart created",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "choices": [
+        "`Running`",
+        "`ImagePullBackOff`",
+        "`CrashLoopBackOff`",
+        "`Completed`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`created` は受け付けたという返事で、イメージがあるかはまだ確かめていません。取ってこられないと `ErrImagePull` になり、間をあけて試し直す間は `ImagePullBackOff` です。`CrashLoopBackOff` は、コンテナが動き出したあとで何度も落ちているときに出ます。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "kubectl run cart --image=nginx:7.0",
+          "sleep 10"
+        ],
+        "run": "kubectl get pods --no-headers | awk '{print $3}'"
+      }
+    },
+    {
+      "id": "basics-009",
+      "item": "pods",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Pod `job1` の `STATUS` が `CrashLoopBackOff`、`RESTARTS` が `4` になっている。このことから言えるものはどれか。",
+      "choices": [
+        "クラスタが Pod を4回作り直し、名前が4回変わった",
+        "置けるノードが見つからず、4回探し直した",
+        "イメージを4回取りに行って、全部失敗した",
+        "同じ Pod の中で、コンテナが落ちては始まるのをくり返している"
+      ],
+      "answerIndex": 3,
+      "explanation": "`RESTARTS` は、同じ Pod の中でコンテナを始め直した回数です。Pod の名前もノードも変わりません。ノードが見つからないなら `Pending`、イメージを取れないなら `ImagePullBackOff` になり、どちらもコンテナは一度も始まっていないので、始め直しの回数は増えません。"
+    },
+    {
+      "id": "basics-010",
+      "item": "pods",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次は、動かない Pod の `kubectl describe` の一部である。この Pod について正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "Type     Reason     From               Message\nNormal   Scheduled  default-scheduler  Successfully assigned default/pay…\nNormal   Pulling    kubelet            Pulling image \"shop/pay:2.1\"\nWarning  Failed     kubelet            Failed to pull image \"shop/pay:2.1\":\n                                       …: not found",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "ノードは決まっているので、イメージの名前か、取ってくるための許しを確かめる",
+        "CPU かメモリの空きが足りないので、ノードを増やす",
+        "アプリが始まってすぐ落ちているので、`kubectl logs -p` で前回の出力を読む",
+        "まだスケジューラーが動いていないので、しばらく待てば自然に動き出す"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Scheduled` があるので、置き場所はもう決まっています。止まっているのは次のイメージを取る所で、`Failed` の文にも `not found` とあります。空きが足りないときは `FailedScheduling` が出て、`Scheduled` は出ません。コンテナは一度も始まっていないので、アプリの出力もありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run pay --image=shop/pay:2.1 >/dev/null; sleep 5",
+        "run": "kubectl describe pod pay | grep -c -e FailedScheduling -e Started; kubectl get pod pay -o jsonpath='{.spec.nodeName}' | grep -c node",
+        "values": [
+          "0 1",
+          "1 0",
+          "1 1",
+          "0 0"
+        ]
+      }
+    },
+    {
+      "id": "basics-011",
+      "item": "manifests",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の `shelf.yaml` を `kubectl apply -f shelf.yaml` で渡した。クラスタにできるものはどれか。",
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: shelf\n  labels:\n    floor: second\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29\n  - name: helper\n    image: busybox:1.37",
+          "lang": "yaml",
+          "caption": "shelf.yaml"
+        }
+      ],
+      "choices": [
+        "Pod が1つ。中にコンテナが1つ入る",
+        "Pod が1つ。中にコンテナが2つ入る",
+        "Pod が2つ。中にコンテナが1つずつ入る",
+        "Pod が2つ。中にコンテナが2つずつ入る"
+      ],
+      "answerIndex": 1,
+      "explanation": "`kind: Pod` のマニフェストが1枚なので、できる Pod は1つです。`containers` の下の `-` が2つあるので、その1つの Pod に `web` と `helper` の2つのコンテナが入ります。Pod を2つにするには、`---` で区切ってもう1枚書くか、数を保つ Deployment を使います。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; cat > shelf.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: shelf\n  labels:\n    floor: second\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29\n  - name: helper\n    image: busybox:1.37\nY\nchown student: /home/student/*.yaml",
+        "lines": [
+          "kubectl apply -f shelf.yaml > /dev/null"
+        ],
+        "run": "echo $(kubectl get pods --no-headers | wc -l) $(kubectl get pod shelf -o jsonpath='{.spec.containers[*].name}' | wc -w)",
+        "values": [
+          "1 1",
+          "1 2",
+          "2 1",
+          "2 2"
+        ]
+      }
+    },
+    {
+      "id": "basics-012",
+      "item": "manifests",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "まだ何も動いていないクラスタで、Pod `clock` のマニフェストのひな形を `clock.yaml` に作りたい。クラスタには何も作らない。打つものはどれか。",
+      "choices": [
+        "`kubectl run clock --image=nginx:1.29 -o yaml > clock.yaml`",
+        "`kubectl get pod clock -o yaml > clock.yaml`",
+        "`kubectl run clock --image=nginx:1.29 --dry-run=client > clock.yaml`",
+        "`kubectl run clock --image=nginx:1.29 --dry-run=client -o yaml > clock.yaml`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`--dry-run=client` が作るふりだけにする指定、`-o yaml` がマニフェストの形で出す指定で、両方が要ります。`-o yaml` だけだと、YAML は出ますが Pod も本当に作られます。`--dry-run=client` だけだと、`pod/clock created (dry run)` という返事しかファイルに入りません。`get` で取り出せるのは、もうある物だけです。",
+      "check": {
+        "kind": "choice",
+        "test": "grep -q '^kind: Pod' /home/student/clock.yaml && ! kubectl get pod clock"
+      }
+    },
+    {
+      "id": "basics-013",
+      "item": "manifests",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の `gate.yaml` を渡すと、`unknown field \"spec.image\"` と断られた。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: gate\nspec:\n  containers:\n  - name: nginx\n  image: nginx:1.29",
+          "lang": "yaml",
+          "caption": "gate.yaml"
+        }
+      ],
+      "choices": [
+        "`image` の行に空白を2つ足し、`name` と頭をそろえる",
+        "`image` を `images` に書きかえる",
+        "`apiVersion` を `apps/v1` に書きかえる",
+        "`image` の行を、`metadata` の下へ移す"
+      ],
+      "answerIndex": 0,
+      "explanation": "`spec.image` は「`spec` のすぐ下にある `image`」という意味で、字下げが足りないために、コンテナの外の項目として読まれています。`name` とそろえれば、`spec.containers[0].image` になります。つづりは正しいので、`images` に変えても知らない欄のままです。Pod の `apiVersion` は `v1` で合っています。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; cat > gate.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: gate\nspec:\n  containers:\n  - name: nginx\n  image: nginx:1.29\nY\nchown student: /home/student/*.yaml",
+        "commands": [
+          "sed -i 's/^  image/    image/' gate.yaml",
+          "sed -i 's/^  image/  images/' gate.yaml",
+          "sed -i 's|^apiVersion: v1|apiVersion: apps/v1|' gate.yaml",
+          "sed -i '/^  image/d; s/^  name: gate/  name: gate\\n  image: nginx:1.29/' gate.yaml"
+        ],
+        "test": "cd /home/student; kubectl apply -f gate.yaml && [ \"$(kubectl get pod gate -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ]"
+      }
+    },
+    {
+      "id": "basics-014",
+      "item": "manifests",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `lobby` は、`lobby.yaml`（`replicas: 2`）から作って動いている。ファイルを `replicas: 4` に直したあと、実物も4つにするために打つものはどれか。",
+      "choices": [
+        "`kubectl create -f lobby.yaml`",
+        "`kubectl diff -f lobby.yaml`",
+        "`kubectl apply -f lobby.yaml`",
+        "`kubectl get -f lobby.yaml`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`apply` は、もうある物なら違う所だけを直すので、数が4になります。`create` は新しく作る命令なので、`AlreadyExists` と断られます。`diff` は変わる所を見せるだけ、`get` はいまの姿を見せるだけで、どちらも実物には触りません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; cat > lobby.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lobby\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: lobby\n  template:\n    metadata:\n      labels:\n        app: lobby\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\nY\nchown student: /home/student/*.yaml; kubectl apply -f /home/student/lobby.yaml >/dev/null; sleep 3; sed -i 's/replicas: 2/replicas: 4/' /home/student/lobby.yaml",
+        "test": "[ \"$(kubectl get deployment lobby -o jsonpath='{.spec.replicas}')\" = 4 ]"
+      }
+    },
+    {
+      "id": "basics-015",
+      "item": "manifests",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `stage` を、`replicas: 3` と `image: nginx:1.28` を書いた `stage.yaml` で `apply` した。そのあと手で次の2行を打った。最後に `stage.yaml` のイメージだけを `nginx:1.29` に直して `apply` すると、どうなるか。なお、`stage.yaml` に `owner` という文字は一度も書いていない。",
+      "blocks": [
+        {
+          "code": "$ kubectl scale deployment stage --replicas=6\ndeployment.apps/stage scaled\n$ kubectl label deployment stage owner=mori\ndeployment.apps/stage labeled",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; cat > stage.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: stage\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: stage\n  template:\n    metadata:\n      labels:\n        app: stage\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.28\nY\nchown student: /home/student/*.yaml; kubectl apply -f /home/student/stage.yaml >/dev/null; sleep 3"
+          }
+        }
+      ],
+      "choices": [
+        "数は6のまま、`owner` のラベルは残り、イメージは `nginx:1.29`",
+        "数は6のまま、`owner` のラベルは消え、イメージは `nginx:1.29`",
+        "数は3に戻り、`owner` のラベルは残り、イメージは `nginx:1.29`",
+        "数は3に戻り、`owner` のラベルは消え、イメージは `nginx:1.29`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`apply` は、ファイルに書いてある項目をファイルのとおりにそろえます。`replicas` はファイルにあるので、手で増やした6は3に戻ります。`owner` はファイルにも、前に `apply` した内容にも出てこないので、手を付けられずに残ります。実物をファイルでまるごと置きかえるのは、`replace` のほうです。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; cat > stage.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: stage\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: stage\n  template:\n    metadata:\n      labels:\n        app: stage\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.28\nY\nchown student: /home/student/*.yaml",
+        "lines": [
+          "kubectl apply -f stage.yaml",
+          "sleep 3",
+          "kubectl scale deployment stage --replicas=6",
+          "kubectl label deployment stage owner=mori",
+          "sleep 3",
+          "sed -i 's/nginx:1.28/nginx:1.29/' stage.yaml",
+          "kubectl apply -f stage.yaml",
+          "sleep 5"
+        ],
+        "run": "kubectl get deployment stage -o jsonpath='{.spec.replicas} [{.metadata.labels.owner}] {.spec.template.spec.containers[0].image}'",
+        "values": [
+          "6 [mori] nginx:1.29",
+          "6 [] nginx:1.29",
+          "3 [mori] nginx:1.29",
+          "3 [] nginx:1.29"
+        ]
+      }
+    },
+    {
+      "id": "basics-016",
+      "item": "labels",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "いまの名前空間に、ラベルの付いた Pod が4つある。遊園地の券売アプリ（`app=ticket`）の、試し用（`env=test`）のものだけを一覧に出したい。打つものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前",
+              "ラベル"
+            ],
+            [
+              "`a1`",
+              "`app=ticket,env=test`"
+            ],
+            [
+              "`a2`",
+              "`app=ticket,env=prod`"
+            ],
+            [
+              "`a3`",
+              "`app=map,env=test`"
+            ],
+            [
+              "`a4`",
+              "`app=map,env=prod`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`kubectl get pods -l app=ticket,env=test`",
+        "`kubectl get pods -l app=ticket -l env=test`",
+        "`kubectl get pods -n ticket -l env=test`",
+        "`kubectl get pods -l app=ticket,env!=test`"
+      ],
+      "answerIndex": 0,
+      "explanation": "1つの `-l` の中でコンマを使うと、両方の条件に合うものだけが残ります。`-l` を2回書くと、あとの `env=test` だけが使われ、地図のアプリの試し用まで出ます。`-n` は名前空間の指定で、ラベルとは別のものです。`env!=test` では、試し用でないほうが選ばれます。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl run a1 --image=nginx:1.29 -l app=ticket,env=test >/dev/null; kubectl run a2 --image=nginx:1.29 -l app=ticket,env=prod >/dev/null; kubectl run a3 --image=nginx:1.29 -l app=map,env=test >/dev/null; kubectl run a4 --image=nginx:1.29 -l app=map,env=prod >/dev/null; sleep 4",
+        "out": "NAME READY STATUS RESTARTS AGE a1 1/1 Running 0 4s"
+      }
+    },
+    {
+      "id": "basics-017",
+      "item": "labels",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment に「2027年1月、混雑に備えて上限を見直した」という変更の理由を書き残したい。この文を条件にして物を選ぶことはない。書く場所として合うものはどれか。",
+      "choices": [
+        "`metadata` の `name`",
+        "`metadata` の `labels`",
+        "`metadata` の `namespace`",
+        "`metadata` の `annotations`"
+      ],
+      "answerIndex": 3,
+      "explanation": "読むための文は、アノテーションに書きます。ラベルの値は63文字までの英数字などに限られ、日本語や読点は入りません。`name` は物を1つに決めるための名前、`namespace` は置く部屋の指定なので、どちらも説明を書く欄ではありません。"
+    },
+    {
+      "id": "basics-018",
+      "item": "labels",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `trial` に Pod `web` と Deployment `api`、`default` に Pod `web` がある。`kubectl delete namespace trial` を実行した。しばらくたったあとのようすはどれか。",
+      "choices": [
+        "`trial` の中の物は `default` へ移り、名前空間だけがなくなる",
+        "`trial` と、その中の Pod も Deployment もなくなり、`default` の `web` は残る",
+        "中に物があるので断られ、何も変わらない",
+        "`web` という名前の Pod が、`default` のものも含めて全部なくなる"
+      ],
+      "answerIndex": 1,
+      "explanation": "名前空間を消すと、中にある物もいっしょに消えます。中身があっても断られず、別の部屋へ移されることもありません。`default` の `web` は、名前が同じだけで別の物なので、何も起きません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create namespace trial >/dev/null; kubectl run web --image=nginx:1.29 -n trial >/dev/null; kubectl create deployment api --image=nginx:1.29 -n trial >/dev/null; kubectl run web --image=nginx:1.29 >/dev/null; sleep 4",
+        "lines": [
+          "kubectl delete namespace trial",
+          "sleep 30"
+        ],
+        "run": "echo $(kubectl get namespace trial -o name 2>/dev/null | wc -l) $(kubectl get deployment -A --no-headers | grep -c api) $(kubectl get pod web -o name 2>/dev/null | wc -l)",
+        "values": [
+          "0 1 1",
+          "0 0 1",
+          "1 1 1",
+          "0 0 0"
+        ]
+      }
+    },
+    {
+      "id": "basics-019",
+      "item": "labels",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod `gate` には `zone=east` というラベルが付いている。次の2行を続けて打った。終わったあとの `gate` のラベルはどれか。",
+      "blocks": [
+        {
+          "code": "kubectl label pod gate zone=west\nkubectl label pod gate lane=2",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`zone=west` だけ",
+        "`zone=east` だけ",
+        "`zone=east` と `lane=2`",
+        "`zone=west` と `lane=2`"
+      ],
+      "answerIndex": 2,
+      "explanation": "1行めは、`zone` にもう値が入っているのに `--overwrite` がないので断られ、`east` のまま変わりません。2行めの `lane` は新しいキーなので、そのまま付きます。1行めが失敗しても、2行めは別のコマンドとして実行されます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run gate --image=nginx:1.29 -l zone=east >/dev/null; sleep 4",
+        "lines": [
+          "kubectl label pod gate zone=west",
+          "kubectl label pod gate lane=2"
+        ],
+        "run": "kubectl get pod gate -o jsonpath='{.metadata.labels.zone} {.metadata.labels.lane}'",
+        "values": [
+          "west",
+          "east",
+          "east 2",
+          "west 2"
+        ]
+      }
+    },
+    {
+      "id": "basics-020",
+      "item": "labels",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の4つの Pod がある（ラベルは書いてあるものだけ）。手もとの `kubectl` は、いつも見る名前空間を `garden` に設定してある。`kubectl delete pods -l 'env!=prod'` を実行したあとに残っている Pod はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前空間",
+              "名前",
+              "ラベル"
+            ],
+            [
+              "`default`",
+              "`lamp`",
+              "`env=test`"
+            ],
+            [
+              "`garden`",
+              "`cart`",
+              "`env=prod`"
+            ],
+            [
+              "`garden`",
+              "`lamp`",
+              "`env=test`"
+            ],
+            [
+              "`garden`",
+              "`seed`",
+              "`app=seed`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`garden` の `cart` だけ",
+        "`garden` の `cart` と、`garden` の `seed`",
+        "`default` の `lamp` と、`garden` の `cart`",
+        "`default` の `lamp`、`garden` の `cart`、`garden` の `seed`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`-n` も `-A` もないので、対象は設定にある `garden` の中だけで、`default` の `lamp` は残ります。`env!=prod` は、`env` を持たない `seed` も選ぶため、`garden` では `lamp` と `seed` が消えます。試し用だけを消すなら、`-l env=test` と名指しするほうが安全です。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create namespace default >/dev/null 2>&1; kubectl run lamp --image=nginx:1.29 -n default -l env=test >/dev/null; kubectl create namespace garden >/dev/null 2>&1; kubectl run cart --image=nginx:1.29 -n garden -l env=prod >/dev/null; kubectl create namespace garden >/dev/null 2>&1; kubectl run lamp --image=nginx:1.29 -n garden -l env=test >/dev/null; kubectl create namespace garden >/dev/null 2>&1; kubectl run seed --image=nginx:1.29 -n garden -l app=seed >/dev/null; sleep 4",
+        "lines": [
+          "kubectl config set-context --current --namespace=garden",
+          "kubectl delete pods -l 'env!=prod'",
+          "sleep 5"
+        ],
+        "run": "kubectl get pods -A --no-headers | grep -v ^kube-system | awk '{print $1\"/\"$2}' | xargs",
+        "values": [
+          "garden/cart",
+          "garden/cart garden/seed",
+          "default/lamp garden/cart",
+          "default/lamp garden/cart garden/seed"
+        ]
+      }
+    }
+  ]
+}

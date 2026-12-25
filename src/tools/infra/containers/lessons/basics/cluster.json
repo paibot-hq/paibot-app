@@ -1,0 +1,444 @@
+{
+  "hook": {
+    "title": "指図を出すコンピューターが止まった。なのに、サイトはふつうに開く",
+    "lead": [
+      "3台のコンピューターで動かしているサイトがあります。ある日、そのうちの1台、全体に指図を出している側が止まりました。新しい頼みごとは1つも通りません。ところが、お客さんが見ているページは、いつもどおり表示されます。",
+      "どうしてそうなるのか。Kubernetes（クバネティス）の中では「決める役」と「動かす役」が分かれているからです。この回では、はじめての `kubectl` を打ちながら、中にだれがいて何をしているのかを、1人ずつ見ていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "3台を、1つのまとまりとして使う",
+      "paragraphs": [
+        "Kubernetes は、何台ものコンピューターを束ねて、その上でコンテナを動かすしくみです。束ねた全体をクラスタ、中の1台1台をノードと呼びます。どのノードで何を動かすかは、人が割りふらなくてもクラスタが決めてくれます。",
+        "クラスタに話しかけるときは、手もとの端末で `kubectl` というコマンドを使います。`kubectl get nodes` は「ノードの一覧を見せて」という意味です。`STATUS` が `Ready` なら、そのノードは元気に働いています。",
+        "この端末で、同じものを打ってみてください。見るだけのコマンドなので、何度打ってもクラスタは変わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes\nNAME     STATUS   ROLES           AGE   VERSION\ncp01     Ready    control-plane   12d   v1.37.0\nnode01   Ready    <none>          12d   v1.37.0\nnode02   Ready    <none>          12d   v1.37.0",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": {
+        "id": "basics/cluster:first",
+        "spec": "はじめての kubectl で、ノードの一覧と、1台だけの行を見る端末。"
+      },
+      "quick": {
+        "q": "`kubectl get nodes` で分かるのは？",
+        "choices": [
+          "クラスタを作っているコンピューターの一覧",
+          "動いているコンテナの一覧",
+          "イメージの保管場所の一覧"
+        ],
+        "answer": "クラスタを作っているコンピューターの一覧",
+        "why": "ノードは、束ねられたコンピューター1台のことです。`get` のあとに、見たいものの種類を書きます。"
+      }
+    },
+    {
+      "heading": "cp01 の中にいる、決める役の4人",
+      "paragraphs": [
+        "一覧の `ROLES` を見ると、`cp01` だけに `control-plane` と付いています。これがコントロールプレーン、クラスタの決める側です。残りの `node01` と `node02` が、アプリを動かす側になります。",
+        "決める側の中身ものぞけます。クラスタ自身の部品は `kube-system` という区画に置かれているので、`-n kube-system` を付けて一覧を出し、名前に `cp01` が入る行だけを `grep` で選びました。",
+        "4つの部品は、受け付ける、記録する、置き場所を決める、見張って差を埋める、と仕事が分かれています。このあと1人ずつ休ませて、何が止まるかを確かめていきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -n kube-system | grep cp01\netcd-cp01                                 1/1     Running   0          12d\nkube-apiserver-cp01                       1/1     Running   0          12d\nkube-controller-manager-cp01              1/1     Running   0          12d\nkube-scheduler-cp01                       1/1     Running   0          12d",
+          "lang": "shell",
+          "run": {}
+        },
+        {
+          "table": [
+            [
+              "部品",
+              "仕事"
+            ],
+            [
+              "`kube-apiserver`",
+              "頼みごとを受け付ける窓口"
+            ],
+            [
+              "`etcd`",
+              "頼まれた内容と、いまのようすを記録する"
+            ],
+            [
+              "`kube-scheduler`",
+              "どのノードに置くかを決める"
+            ],
+            [
+              "`kube-controller-manager`",
+              "頼まれた姿と違っていないか見張る"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この4つのうち、人や部品からの頼みごとを最初に受け付けるのは？",
+        "choices": [
+          "`kube-apiserver`",
+          "`kube-scheduler`",
+          "`etcd`"
+        ],
+        "answer": "`kube-apiserver`",
+        "why": "`kubectl` が話す相手は、いつもこの API サーバーです。ほかの3つに、人が直接話しかけることは、ふつうありません。"
+      }
+    },
+    {
+      "heading": "置き場所を決める人が休むと、どうなる？",
+      "paragraphs": [
+        "まず、スケジューラー（`kube-scheduler`）を止めてみました。そのうえで、Pod を1つ頼みます。Pod は、コンテナを入れて動かす単位で、次の回でくわしく見ます。",
+        "`created` と返ってきたので、受け付けて記録するところまでは進んでいます。けれども10秒たっても `Pending`、つまり待ったままです。どのノードに置くかを決める人がいないからです。",
+        "スケジューラーがするのは、置き場所を決めて書きこむところまでです。実際にコンテナを動かすのは、選ばれたノードの側にいる別の部品です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl run memo --image=nginx:1.29\npod/memo created\n$ sleep 10; kubectl get pods\nNAME   READY   STATUS    RESTARTS   AGE\nmemo   0/1     Pending   0          10s",
+          "lang": "shell",
+          "caption": "スケジューラーを止めたクラスタで打ったもの。`sleep 10` は「10秒待つ」",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "cp01": "mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/; sleep 15"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "このあとスケジューラーを動かし直すと、待っている Pod はどうなる？",
+        "choices": [
+          "頼み直すまで、待ったままになる",
+          "ノードが決まり、動き出す",
+          "エラーになって消える"
+        ],
+        "answer": "ノードが決まり、動き出す",
+        "why": "頼みごとは記録に残っています。戻ってきたスケジューラーは、まだノードの決まっていない Pod を見つけて、順に置き場所を決めます。",
+        "check": {
+          "kind": "out",
+          "cluster": "nodes",
+          "setup": {
+            "cp01": "mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/; sleep 15"
+          },
+          "lines": [
+            "kubectl run memo --image=nginx:1.29",
+            "sleep 10",
+            "ssh cp01 'sudo mv /root/kube-scheduler.yaml /etc/kubernetes/manifests/'",
+            "sleep 30"
+          ],
+          "run": "kubectl get pod memo -o jsonpath='{.status.phase}'",
+          "values": [
+            "Pending",
+            "Running",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "heading": "ノードの上で、手を動かす人たち",
+      "paragraphs": [
+        "今度は `node02` の kubelet（キューブレット）を止めました。1分ほどすると、`node02` の `STATUS` が `NotReady` に変わります。コンピューターの電源は入っていて、止めたのは部品1つだけです。",
+        "kubelet は、1台のノードに必ず1つずついる現場の担当です。自分のノードに割り当てられた Pod を見つけ、コンテナを始めさせ、「元気です」と便りを送りつづけます。その便りが途絶えたので、決める側は `NotReady` と書いたのです。",
+        "ノードにはあと2つ、コンテナを実際に動かすコンテナランタイムと、Service（通信のあて先）への通信を Pod に届ける kube-proxy がいます。この端末では、どの部品がどのノードにいるかを見られます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get nodes\nNAME     STATUS     ROLES           AGE   VERSION\ncp01     Ready      control-plane   12d   v1.37.0\nnode01   Ready      <none>          12d   v1.37.0\nnode02   NotReady   <none>          12d   v1.37.0",
+          "lang": "shell",
+          "caption": "`node02` の kubelet を止めて、1分後に打ったもの",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "node02": "systemctl stop kubelet; sleep 60"
+            }
+          }
+        }
+      ],
+      "demo": {
+        "id": "basics/cluster:parts",
+        "spec": "kube-system の部品を一覧に出し、-o wide で、ノードごとにいる部品と cp01 だけにいる部品を見分ける端末。"
+      },
+      "quick": {
+        "q": "`kubectl` と kubelet の違いは？",
+        "choices": [
+          "`kubectl` は人が打つコマンド、kubelet は各ノードで働く部品",
+          "`kubectl` は古い名前で、いまは kubelet と呼ぶ",
+          "`kubectl` は Pod を作り、kubelet は Pod を消す"
+        ],
+        "answer": "`kubectl` は人が打つコマンド、kubelet は各ノードで働く部品",
+        "why": "名前は似ていますが、立っている場所が違います。`kubectl` は手もとの端末、kubelet はノードの上です。"
+      }
+    },
+    {
+      "heading": "「2つある」と書いただけで、2つできる",
+      "paragraphs": [
+        "決める側の最後の1人、コントローラーマネージャー（`kube-controller-manager`）の番です。この端末で頼んだのは「この Pod が2つある」という状態だけで、「Pod を作って」とは言っていません。それでも2つできています。",
+        "中にいるのは、コントローラーという見張り役の集まりです。頼まれた姿といまの姿を見比べ、2つのはずが0なら作り、1つ消えれば1つ足します。エアコンに26度と伝えれば、あとは部屋の温度を見ながら自分で動いてくれるのと同じです。",
+        "Kubernetes では、この「頼まれた姿」をあるべき姿（desired state）と呼びます。手順を1つずつ命じるのではなく、なってほしい姿を渡しておく。クラスタの部品はどれも、この考え方で動いています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create deployment guide --image=nginx:1.29 --replicas=2\ndeployment.apps/guide created\n$ sleep 5; kubectl get pods --no-headers | wc -l\n2",
+          "lang": "shell",
+          "caption": "2行めは、Pod の数を数えるもの",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "コントローラーがしていることは？",
+        "choices": [
+          "人が打った命令を、順番どおりに1回ずつ実行する",
+          "あるべき姿といまの姿を見比べ、差を埋めつづける",
+          "コンテナのイメージを作って保管する"
+        ],
+        "answer": "あるべき姿といまの姿を見比べ、差を埋めつづける",
+        "why": "1回やって終わりではありません。あとから何かが消えても、差ができるたびに動きます。"
+      }
+    },
+    {
+      "heading": "窓口が閉まっても、店は開いている",
+      "paragraphs": [
+        "最初の話に戻ります。Pod `site` でサイトを動かしておき、窓口の API サーバーを止めました。`kubectl` には「つながらない」と断られます。頼みごとも、一覧を見ることもできません。",
+        "それでも `node01` の上から `site` のアドレスを開くと、ページは返ってきました。コンテナを動かしているのはノードの側で、API サーバーを通ってページが届くわけではないからです。",
+        "ただし、このままでよいわけではありません。新しい Pod は作れず、ノードごと壊れても、代わりを別のノードに置く人がいません。だから本番のクラスタでは、決める側も何台か並べておきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods\nThe connection to the server 192.168.1.30:6443 was refused…\n$ ssh node01 curl -s 10.244.1.3 | grep title\n<title>Welcome to nginx!</title>",
+          "lang": "shell",
+          "caption": "`ssh node01` は、`node01` に入って、その上で打つという意味",
+          "run": {
+            "cluster": "nodes",
+            "setup": {
+              "pc01": "kubectl run site --image=nginx:1.29 >/dev/null; sleep 4",
+              "cp01": "mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/; sleep 15"
+            },
+            "ignore": [
+              "(?<=was refused).*"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "API サーバーだけが止まっている間に、できなくなることは？",
+        "choices": [
+          "動いているサイトのページを開くこと",
+          "コンテナがノードの上で動きつづけること",
+          "新しい Pod を頼むこと"
+        ],
+        "answer": "新しい Pod を頼むこと",
+        "why": "頼みごとはすべて API サーバーを通ります。もう動いているものは、ノードの側だけで動きつづけられます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "コントロールプレーンの部品",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「決める役の4人」は、正確にはコントロールプレーンのコンポーネントといいます。クラスタ全体に関わる判断をし、起きたことに気づいて対応する側です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部品",
+              "すること",
+              "止まると"
+            ],
+            [
+              "`kube-apiserver`",
+              "Kubernetes の API を出す。すべての頼みごとと問い合わせの入口",
+              "`kubectl` が使えない"
+            ],
+            [
+              "`etcd`",
+              "クラスタの全データを入れておく、キーと値のデータベース",
+              "API サーバーが読み書きできない"
+            ],
+            [
+              "`kube-scheduler`",
+              "ノードの決まっていない Pod を見つけ、合うノードを選ぶ",
+              "新しい Pod が `Pending` のまま"
+            ],
+            [
+              "`kube-controller-manager`",
+              "いろいろなコントローラーをまとめて動かす",
+              "Deployment を作っても Pod ができない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "クラウドの上のクラスタには、もう1つ `cloud-controller-manager` がいることがあります。クラウドのロードバランサーを用意するなど、クラウド会社ごとに違う仕事を受け持ちます。",
+        "取り違えやすい点：スケジューラーは、置き場所を選ぶだけです。コンテナを始めるのは、選ばれたノードの kubelet です。スケジューラーは、時刻を決めて何かを動かす部品でもありません。"
+      ]
+    },
+    {
+      "heading": "ノードの部品",
+      "fold": null,
+      "paragraphs": [
+        "「手を動かす人たち」は、正確には各ノードで動くコンポーネントで、次の3つです。コントロールプレーンのノードにも、ふつうは同じ3つがいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部品",
+              "すること"
+            ],
+            [
+              "kubelet",
+              "そのノードに割り当てられた Pod のコンテナを動かし、状態を API サーバーに報告する"
+            ],
+            [
+              "コンテナランタイム",
+              "コンテナを実際に動かすソフト。containerd や CRI-O がある"
+            ],
+            [
+              "kube-proxy",
+              "ノードの通信の規則を整え、Service あての通信が Pod に届くようにする"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "kubelet は、`kubectl get pods -n kube-system` の一覧に出てきません。Pod としてではなく、ノードの OS の上で直接動くサービスだからです。kubelet がいなければ、そのノードでは Pod を1つも始められません。",
+        "kube-proxy は、なくてもよい部品です。同じ仕事を、ネットワークのプラグインが引き受けるクラスタもあります。",
+        "取り違えやすい点：自分のアプリの Pod は、ふつうコントロールプレーンのノードには置かれません。このクラスタの `cp01` にも、置かないようにする印が付いています。"
+      ]
+    },
+    {
+      "heading": "すべては API サーバーを通る",
+      "fold": null,
+      "paragraphs": [
+        "「最初に受け付ける」は、正確には、人の頼みごとだけでなく、部品どうしの受け渡しも API サーバーを通るということです。たとえば、スケジューラーが kubelet に直接頼むことはありません。それぞれが API サーバーの記録を見張り、自分の番が来たら動いて、結果をまた API サーバーに書きます。Pod を1つ頼んだときは、次の順に進みます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順番",
+              "だれが",
+              "何をする"
+            ],
+            [
+              "1",
+              "API サーバー",
+              "頼みを確かめ、etcd に記録する"
+            ],
+            [
+              "2",
+              "スケジューラー",
+              "ノードのない Pod を見つけ、ノードを選んで書く"
+            ],
+            [
+              "3",
+              "kubelet",
+              "自分のノードの Pod を見つけ、コンテナを始めさせる"
+            ],
+            [
+              "4",
+              "kubelet",
+              "動いたことを報告し、API サーバーが記録する"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "この4つの中で、etcd に直接読み書きするのは API サーバーだけです。クラスタに頼んだ内容は全部 etcd に入るので、専用の道具で控えを取っておけば、まるごと戻せます。反対に、アプリが Pod の中に書いたファイルは etcd には入りません。"
+      ]
+    },
+    {
+      "heading": "あるべき姿に近づける",
+      "fold": null,
+      "paragraphs": [
+        "「見比べて差を埋める」は、正確には制御ループ（control loop）です。クラスタに置いた物の多くは、`spec` という欄にあるべき姿を、`status` という欄にいまの姿を持っています。コントローラーは、いまの姿をあるべき姿に近づけるよう、API サーバーに頼みごとを出します。",
+        "見張る相手ごとに、別のコントローラーがいます。ノードの便りが途絶えたのに気づくもの、Pod の数を保つもの、Service のつなぎ先の一覧を更新するものなどです。`node02` に `NotReady` と書いたのも、その1つでした。"
+      ],
+      "after": [
+        "取り違えやすい点：コントローラーは、自分ではコンテナを動かしません。することは「Pod を1つ足して」と API サーバーに頼むところまでで、続きはスケジューラーと kubelet が引き受けます。"
+      ]
+    },
+    {
+      "heading": "コントロールプレーンが止まっている間",
+      "fold": null,
+      "paragraphs": [
+        "「店は開いている」は、正確には、すでに動いているコンテナは止まらない、という意味です。kubelet は、最後に受け取った内容のとおりにコンテナを動かしつづけます。コンテナが落ちたときに同じ Pod の中で始め直すのも kubelet の仕事なので、API サーバーに聞けなくても続きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "起きること",
+              "コントロールプレーンが止まっていても"
+            ],
+            [
+              "動いているコンテナ",
+              "動きつづける（Kubernetes の API に問い合わせるアプリは、困ることがある）"
+            ],
+            [
+              "落ちたコンテナの始め直し",
+              "同じノードの kubelet がする"
+            ],
+            [
+              "ノードごと壊れたときの作り直し",
+              "できない"
+            ],
+            [
+              "新しい Pod、数の変更",
+              "できない"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "あとから足す部品",
+      "fold": "advanced",
+      "paragraphs": [
+        "`kube-system` の一覧には、ここまでに出てこなかった名前もいます。正確にはアドオンといい、クラスタに機能を足す部品です。このクラスタでは、名前を引く CoreDNS、Pod どうしの通信を通すネットワークのプラグイン（Calico）、CPU とメモリの使用量を集める metrics-server が入っています。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "一覧を読んで、休んでいる人をあてる",
+      "prompt": "`kubectl get nodes` は答えが返ってくる。`kubectl run test --image=nginx:1.29` にも `created` と返った。ところが `test` は5分たっても `Pending` で、`kubectl describe pod test` の `Events` には1行も記録がない。前から動いている Pod は無事だ。どの部品から調べるか。",
+      "steps": [
+        "`kubectl` に答えが返るので、API サーバーと etcd は動いています。",
+        "Pod の記録はできているので、足りないのはその次、ノードを決めるところです。",
+        "空きが足りないときは、スケジューラーが `Events` に理由を書き残します。1行もないなら、書くはずのスケジューラー自身が動いていないと考えます。"
+      ],
+      "answer": "スケジューラー（`kube-scheduler`）"
+    },
+    {
+      "title": "ノードを1台ふやすと、何が増えるか",
+      "prompt": "このクラスタに `node03` を足す。`kube-system` の中で、`kube-proxy` と `kube-apiserver` の Pod はそれぞれいくつになるか。いまは `kube-proxy` が3つ、`kube-apiserver` が1つある。",
+      "steps": [
+        "`kube-proxy` はノードの部品なので、どのノードにも1つずつ要ります。3つから4つになります。",
+        "`kube-apiserver` はコントロールプレーンの部品です。アプリを動かす側のノードを足しても、数は変わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -n kube-system --no-headers | grep -c kube-proxy\n3\n$ kubectl get pods -n kube-system --no-headers | grep -c kube-apiserver\n1",
+          "lang": "shell",
+          "caption": "足す前の数。`grep -c` は、合う行の数を数える",
+          "run": {}
+        }
+      ],
+      "answer": "`kube-proxy` は4つ、`kube-apiserver` は1つのまま"
+    }
+  ],
+  "summary": [
+    "クラスタは、決める側のコントロールプレーンと、コンテナを動かす側のノードからできている。",
+    "頼みごとは全部 API サーバーが受けて etcd に記録し、スケジューラーが置き場所を決め、ノードの kubelet が動かす。",
+    "渡すのは手順ではなく、あるべき姿。コントローラーがいまの姿と見比べ、差を埋めつづける。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

@@ -1,4 +1,4 @@
-"""Move the practice problems of the Linux book (or, with --book network or --book cloud first, of that book) between their drafts and the banks
+"""Move the practice problems of the Linux book (or, with --book network, cloud or containers first, of that book) between their drafts and the banks
 (src/tools/infra/<book>/data/<unit>.json).
 
 A draft is .infra-work/<unit>/<item>.json (.infra-work/<book>/<unit>/<item>.json): {"problems": [five of {tier, question, blocks?, choices, answerIndex, explanation, check?}]}.

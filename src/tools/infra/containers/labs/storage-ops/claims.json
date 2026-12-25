@@ -1,0 +1,174 @@
+{
+  "demos": {
+    "match": {
+      "title": "2か所の食い違いを直す",
+      "cluster": true,
+      "intro": "PV `hako-1` が空いているのに、PVC `hako` は `Pending` です。`hako.yaml` は、その PVC のファイルです。中身は、もとの収蔵品の一覧で、2Gi もあれば足ります。",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/hako.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: hako\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 4Gi\nY\nchown student: /home/student/hako.yaml\nkubectl apply -f /home/student/hako.yaml >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: hako-1\nspec:\n  capacity:\n    storage: 3Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/hako-1\n    server: 192.168.1.50\nY\nsleep 2",
+      "tasks": [
+        {
+          "ask": "PV と PVC を並べて見て、食い違いを2つ探しましょう。",
+          "hint": "`kubectl get pv,pvc` で両方出せます。`STORAGECLASS` の列と、大きさです。PVC の頼んだ大きさは `hako.yaml` にあります。",
+          "answer": "kubectl get pv,pvc",
+          "check": {
+            "ran": "\\bkubectl\\s+(get|describe)\\s+.*\\b(pv|pvc|persistentvolume(claim)?s?)\\b"
+          },
+          "done": "PV はクラスがなく 3Gi、PVC は `standard` で 4Gi を頼んでいます。"
+        },
+        {
+          "ask": "`hako.yaml` を、クラスなし、大きさ `2Gi` に直し、PVC を作り直しましょう。",
+          "hint": "`spec:` の下に `storageClassName: \"\"` を足し、`storage` を `2Gi` にします。クラス名も、結び付く前の大きさも、あとからは直せないので、`kubectl delete pvc hako` のあとに `apply` です。",
+          "answer": [
+            "sed -i 's/^spec:/spec:\\n  storageClassName: \"\"/; s/4Gi/2Gi/' hako.yaml",
+            "kubectl delete pvc hako",
+            "kubectl apply -f hako.yaml"
+          ],
+          "check": {
+            "state": "sleep 3; [ \"$(kubectl get pvc hako -o jsonpath='{.status.phase} {.spec.volumeName}')\" = 'Bound hako-1' ]"
+          },
+          "done": "両方がそろったので、すぐに `hako-1` と結び付きました。"
+        }
+      ]
+    },
+    "again": {
+      "title": "去年の台帳を取り戻す",
+      "cluster": true,
+      "intro": "PV `mukashi` は `Released` で、去年の台帳 `daicho.txt` が入っています。`daicho.yaml` は、この PV を名指しした PVC、`yomu.yaml` は、それを `/data` につなぐ Pod です。",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: mukashi\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/mukashi\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: daicho\nspec:\n  storageClassName: \"\"\n  volumeName: mukashi\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: w\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: daicho\nY\nsleep 5; kubectl exec w -- sh -c 'echo 青い壺 > /data/daicho.txt'; kubectl delete pod w >/dev/null; kubectl delete pvc daicho >/dev/null; sleep 2; \ncat > /home/student/daicho.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: daicho\nspec:\n  storageClassName: \"\"\n  volumeName: mukashi\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nchown student: /home/student/daicho.yaml\ncat > /home/student/yomu.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: yomu\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: daicho\nY\nchown student: /home/student/yomu.yaml\n",
+      "tasks": [
+        {
+          "ask": "PV `mukashi` の `claimRef` を消して、`Available` に戻しましょう。",
+          "hint": "`kubectl patch pv mukashi -p '{\"spec\":{\"claimRef\":null}}'` です。`kubectl edit pv mukashi` で、`claimRef:` とその下の段を消してもかまいません。",
+          "answer": "kubectl patch pv mukashi -p '{\"spec\":{\"claimRef\":null}}'",
+          "check": {
+            "state": "sleep 1; [ \"$(kubectl get pv mukashi -o jsonpath='{.status.phase}')\" = Available ]"
+          },
+          "done": "前の持ち主の記録が外れ、`Available` になりました。"
+        },
+        {
+          "ask": "`daicho.yaml` と `yomu.yaml` で、PVC と Pod を作りましょう。",
+          "hint": "`-f` は2つ並べられます。",
+          "answer": [
+            "kubectl apply -f daicho.yaml -f yomu.yaml"
+          ],
+          "check": {
+            "state": "sleep 2; [ \"$(kubectl get pvc daicho -o jsonpath='{.status.phase} {.spec.volumeName}')\" = 'Bound mukashi' ] && kubectl get pod yomu"
+          },
+          "done": "新しい `daicho` が、同じ PV に結び付きました。"
+        },
+        {
+          "ask": "Pod `yomu` で、`/data/daicho.txt` を読みましょう。",
+          "hint": "数秒待ってから、`kubectl exec yomu -- cat /data/daicho.txt` です。",
+          "answer": [
+            "sleep 5",
+            "kubectl exec yomu -- cat /data/daicho.txt"
+          ],
+          "check": {
+            "ran": "\\bkubectl\\s.*exec\\s.*(cat|ls|head|tail)\\b.*/data"
+          },
+          "done": "青い壺の記録が残っていました。`Released` のあいだも、中身には手が付けられていません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "収蔵庫の引っかかりを、1つずつ外す",
+    "cluster": true,
+    "intro": "博物館のクラスタに、動かない PVC と Pod がたまっています。PV は管理者が手で作ったものです。ホームには、前の担当者の `tsubo.yaml`・`emaki.yaml`・`tenji.yaml`・`zuroku.yaml` があります。どの PVC も、使う Pod は1つだけです。",
+    "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: mukashi\nspec:\n  capacity:\n    storage: 6Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/mukashi\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: shokan\nspec:\n  storageClassName: \"\"\n  volumeName: mukashi\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 6Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: w\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: shokan\nY\nsleep 5; kubectl exec w -- sh -c 'echo 拝啓 > /data/tegami.txt'; kubectl delete pod w >/dev/null; kubectl delete pvc shokan >/dev/null; sleep 2; \ncat > /home/student/tsubo.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: tsubo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 3Gi\nY\nchown student: /home/student/tsubo.yaml\ncat > /home/student/emaki.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: emaki\nspec:\n  storageClassName: manual\n  accessModes:\n  - ReadWriteMany\n  resources:\n    requests:\n      storage: 10Gi\nY\nchown student: /home/student/emaki.yaml\ncat > /home/student/tenji.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: tenji\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: tubo\nY\nchown student: /home/student/tenji.yaml\ncat > /home/student/zuroku.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: zuroku\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /photo\n    - name: data\n      mountPath: /text\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: zuroku\nY\nchown student: /home/student/zuroku.yaml\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: kura-1\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/kura-1\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: kura-2\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: manual\n  nfs:\n    path: /export/kura-2\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: kura-3\n  labels:\n    room: wet\nspec:\n  capacity:\n    storage: 8Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/kura-3\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: kura-4\n  labels:\n    room: dry\nspec:\n  capacity:\n    storage: 8Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/kura-4\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kari\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: souji\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: kari\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: zuroku\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 2Gi\nY\ncd /home/student; for x in tsubo emaki tenji zuroku; do kubectl apply -f $x.yaml >/dev/null; done; sleep 6; kubectl delete pvc kari --wait=false >/dev/null",
+    "tasks": [
+      {
+        "ask": "PVC `tsubo` は、管理者が用意したクラスのない PV `kura-1` に結び付くはずでした。`tsubo.yaml` を直し、PVC を作り直して `Bound` にしてください。",
+        "hint": "`kubectl get pvc tsubo` の `STORAGECLASS` に、書いた覚えのない名前が入っています。使わせないためには、`storageClassName: \"\"` と書きます。",
+        "answer": [
+          "sed -i 's/^spec:/spec:\\n  storageClassName: \"\"/' tsubo.yaml",
+          "kubectl delete pvc tsubo",
+          "kubectl apply -f tsubo.yaml"
+        ],
+        "check": {
+          "state": "sleep 3; [ \"$(kubectl get pvc tsubo -o jsonpath='{.status.phase} {.spec.volumeName}')\" = 'Bound kura-1' ]"
+        },
+        "done": "クラスなしどうしで、`kura-1` と結び付きました。"
+      },
+      {
+        "ask": "PVC `emaki` は、PV `kura-2` を使うつもりで作られました。`Events` のわけも読みながら `kura-2` と見比べ、`emaki.yaml` を直して `Bound` にしてください。PV は変えません。",
+        "hint": "クラスの名前 `manual` は、どちらも同じです。`kubectl get pv kura-2` の `ACCESS MODES` と、`emaki.yaml` を見比べます。",
+        "answer": [
+          "kubectl describe pvc emaki | tail -3",
+          "sed -i 's/ReadWriteMany/ReadWriteOnce/' emaki.yaml",
+          "kubectl delete pvc emaki",
+          "kubectl apply -f emaki.yaml"
+        ],
+        "check": {
+          "state": "sleep 3; [ \"$(kubectl get pvc emaki -o jsonpath='{.status.phase} {.spec.volumeName}')\" = 'Bound kura-2' ]"
+        },
+        "done": "StorageClass `manual` は今もありませんが、名前とモードがそろったので結び付きました。"
+      },
+      {
+        "ask": "鎧（よろい）の記録のために、`8Gi` の PVC `yoroi` を作ってください。モードは `ReadWriteOnce`。空いている PV のうち、必ず乾いた部屋（ラベル `room=dry`）のものに結び付けます。",
+        "hint": "`kubectl get pv --show-labels` で、乾いた部屋の PV を探します。`volumeName` で名指しするか、`selector` の `matchLabels` を使います。クラスのない PV なので、`storageClassName: \"\"` も要ります。",
+        "answer": [
+          "kubectl get pv --show-labels",
+          "cat > yoroi.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: yoroi\nspec:\n  storageClassName: \"\"\n  selector:\n    matchLabels:\n      room: dry\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 8Gi\nY",
+          "kubectl apply -f yoroi.yaml"
+        ],
+        "check": {
+          "state": "sleep 3; [ \"$(kubectl get pvc yoroi -o jsonpath='{.status.phase} {.spec.volumeName}')\" = 'Bound kura-4' ]"
+        },
+        "done": "同じ大きさの `kura-3` ではなく、乾いた部屋の `kura-4` に決まりました。"
+      },
+      {
+        "ask": "Pod `tenji` は、PVC `tsubo` を使う展示用のアプリです。`Pending` のわけを調べ、`tenji.yaml` を直して動かしてください。",
+        "hint": "`kubectl describe pod tenji` の `Events` に、見つからない PVC の名前が出ています。Pod のボリュームは、あとから変えられないので作り直します。",
+        "answer": [
+          "kubectl describe pod tenji | tail -3",
+          "sed -i 's/tubo/tsubo/' tenji.yaml",
+          "kubectl delete pod tenji",
+          "kubectl apply -f tenji.yaml"
+        ],
+        "check": {
+          "state": "sleep 6; [ \"$(kubectl get pod tenji -o jsonpath='{.status.phase} {.spec.volumes[0].persistentVolumeClaim.claimName}')\" = 'Running tsubo' ]"
+        },
+        "done": "つづりの違いでした。PVC は正しくできていたので、すぐに動きました。"
+      },
+      {
+        "ask": "PV `mukashi` には、去年の書簡のデータが残っています。中身を残したまま、この PV に結び付く PVC `shokan` を作ってください。大きさは `6Gi`、モードは `ReadWriteOnce` です。",
+        "hint": "`Released` の PV は、`claimRef` を消すと `Available` に戻ります。PVC には `storageClassName: \"\"` と `volumeName: mukashi` を書きます。",
+        "answer": [
+          "kubectl patch pv mukashi -p '{\"spec\":{\"claimRef\":null}}'",
+          "cat > shokan.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: shokan\nspec:\n  storageClassName: \"\"\n  volumeName: mukashi\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 6Gi\nY",
+          "kubectl apply -f shokan.yaml"
+        ],
+        "check": {
+          "state": "sleep 3; [ \"$(kubectl get pvc shokan -o jsonpath='{.status.phase} {.spec.volumeName}')\" = 'Bound mukashi' ]\nkubectl apply -f - <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kakunin\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: shokan\nY\nsleep 6; kubectl exec kakunin -- test -s /data/tegami.txt"
+        },
+        "done": "去年の書簡は、PV の中にそのまま残っています。使う Pod を作れば、すぐに読めます。"
+      },
+      {
+        "ask": "PVC `kari` は、もういらないので消したはずなのに、`Terminating` のまま残っています。わけを調べ、`kari` がなくなるようにしてください。`kari` を使っている Pod も、もう使いません。",
+        "hint": "`kubectl describe pvc kari` の `Used By` に、使っている Pod の名前が出ます。`Finalizers` を手で外してはいけません。",
+        "answer": [
+          "kubectl describe pvc kari | grep 'Used By'",
+          "kubectl delete pod souji"
+        ],
+        "check": {
+          "state": "sleep 3; ! kubectl get pvc kari && ! kubectl get pod souji"
+        },
+        "done": "最後の Pod がいなくなったので、待っていた `kari` も消えました。"
+      },
+      {
+        "ask": "図録のアプリ `zuroku` は、写真の `/photo` と文章の `/text` が、同じ中身になってしまいます。PVC は1つのまま、ボリュームの中の `photo` と `text` というフォルダーに分かれるように、`zuroku.yaml` を直して作り直してください。",
+        "hint": "`volumeMounts` の2つに、それぞれ `subPath: photo` と `subPath: text` を足します。",
+        "answer": [
+          "sed -i 's,^      mountPath: /\\(.*\\),      mountPath: /\\1\\n      subPath: \\1,' zuroku.yaml",
+          "kubectl delete pod zuroku",
+          "kubectl apply -f zuroku.yaml"
+        ],
+        "check": {
+          "state": "sleep 6; kubectl exec zuroku -- sh -c 'echo 1 > /photo/kakunin' && ! kubectl exec zuroku -- test -e /text/kakunin && [ \"$(kubectl get pod zuroku -o jsonpath='{.spec.containers[0].volumeMounts[?(@.mountPath==\"/photo\")].subPath} {.spec.containers[0].volumeMounts[?(@.mountPath==\"/text\")].subPath} {.spec.volumes[*].persistentVolumeClaim.claimName}')\" = 'photo text zuroku' ]"
+        },
+        "done": "写真と文章が、同じ PV の別のフォルダーに分かれました。収蔵庫の引っかかりは、これで全部です。"
+      }
+    ]
+  }
+}

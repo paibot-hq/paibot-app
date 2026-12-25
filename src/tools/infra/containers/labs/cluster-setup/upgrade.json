@@ -1,0 +1,208 @@
+{
+  "demos": {
+    "apply": {
+      "title": "cp01 の部品を、1.37 へ",
+      "cluster": "old",
+      "machine": "cp01",
+      "unreal": "ノードのマシンを使うため",
+      "intro": "`cp01` です。`kubeadm` は、もう 1.37.0 にしてあります。クラスタは 1.36.2 です。",
+      "setup": "sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null; apt-mark unhold kubeadm >/dev/null; apt-get install -y kubeadm='1.37.0-*' >/dev/null 2>&1; apt-mark hold kubeadm >/dev/null",
+      "tasks": [
+        {
+          "ask": "上げる前の下見をしましょう。",
+          "hint": "`sudo kubeadm upgrade plan` です。",
+          "answer": "sudo kubeadm upgrade plan",
+          "check": {
+            "ran": "\\bkubeadm\\s+upgrade\\s+plan\\b"
+          },
+          "done": "`CURRENT` と `TARGET` の列に、いまと、上げたあとの版が並びました。kubelet は「手で上げるもの」として、別の表に出ています。"
+        },
+        {
+          "ask": "コントロールプレーンを v1.37.0 に上げましょう。",
+          "hint": "`sudo kubeadm upgrade apply v1.37.0` です。`y` と答えると進みます。",
+          "answer": "sudo kubeadm upgrade apply v1.37.0 -y",
+          "check": {
+            "state": "grep -q \"kube-apiserver:v1.37.0\" /etc/kubernetes/manifests/kube-apiserver.yaml",
+            "on": "cp01"
+          },
+          "done": "`SUCCESS!` と出ました。古いマニフェストは `/etc/kubernetes/tmp` に残っています。"
+        },
+        {
+          "ask": "ノードの一覧で、版を見ましょう。",
+          "hint": "`kubectl get nodes` です。",
+          "answer": [
+            "sleep 20",
+            "kubectl get nodes"
+          ],
+          "check": {
+            "ran": "\\bkubectl\\s+get\\s+(no|nodes?)\\b"
+          },
+          "done": "3台とも `v1.36.2` のままです。わけは、次の節で見ます。"
+        }
+      ]
+    },
+    "kubelet": {
+      "title": "入れ替えただけでは、まだ古い",
+      "cluster": "old",
+      "machine": "cp01",
+      "unreal": "ノードのマシンを使うため",
+      "intro": "コントロールプレーンは 1.37.0 になり、`cp01` は `drain` で空けてあります。パッケージの置き場も `v1.37` です。",
+      "setup": {
+        "cp01": "sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null; apt-mark unhold kubeadm >/dev/null; apt-get install -y kubeadm='1.37.0-*' >/dev/null 2>&1; apt-mark hold kubeadm >/dev/null; kubeadm upgrade apply v1.37.0 -y >/dev/null 2>&1; sleep 20; kubectl --kubeconfig /etc/kubernetes/admin.conf drain cp01 --ignore-daemonsets >/dev/null 2>&1; apt-mark unhold kubelet kubectl >/dev/null"
+      },
+      "tasks": [
+        {
+          "ask": "`kubelet` と `kubectl` を 1.37.0 にしましょう。`hold` は、もう外してあります。",
+          "hint": "`sudo apt-get install -y kubelet='1.37.0-*' kubectl='1.37.0-*'` です。",
+          "answer": "sudo apt-get install -y kubelet='1.37.0-*' kubectl='1.37.0-*'",
+          "check": {
+            "state": "kubelet --version | grep -q v1.37 && kubectl version --client | grep -q v1.37",
+            "on": "cp01"
+          },
+          "done": "ファイルは新しくなりました。`kubectl get nodes` と打ってみると、`cp01` はまだ `v1.36.2` です。動いているのは、前から起きている古い kubelet だからです。"
+        },
+        {
+          "ask": "kubelet を再起動しましょう。",
+          "hint": "`sudo systemctl daemon-reload` と `sudo systemctl restart kubelet` です。",
+          "answer": [
+            "sudo systemctl daemon-reload",
+            "sudo systemctl restart kubelet"
+          ],
+          "check": {
+            "state": "sleep 10; kubectl --kubeconfig /etc/kubernetes/admin.conf get node cp01 -o jsonpath='{.status.nodeInfo.kubeletVersion}' | grep -q v1.37",
+            "on": "cp01"
+          },
+          "done": "`cp01` の `VERSION` が `v1.37.0` に変わります。"
+        },
+        {
+          "ask": "`cp01` を、また Pod を置けるノードに戻しましょう。",
+          "hint": "`kubectl uncordon` です。",
+          "answer": "kubectl uncordon cp01",
+          "check": {
+            "state": "[ -z \"$(kubectl --kubeconfig /etc/kubernetes/admin.conf get node cp01 -o jsonpath='{.spec.unschedulable}')\" ]",
+            "on": "cp01"
+          },
+          "done": "`SchedulingDisabled` が消えました。コントロールプレーンの1台が、これで仕上がりです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "リフトを止めずに、1.37 へ",
+    "cluster": "old",
+    "machine": "cp01",
+    "unreal": "ノードのマシンを使うため",
+    "intro": "夜の点検の時間です。`cp01` にいて、`ssh node01` でほかのノードに入れます。今夜は `cp01` と `node01` を v1.37.0 に上げます。`node02` はあすの夜です。ゲートのアプリ `gate` は、動かしたままにします。",
+    "setup": {
+      "node01": "sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null; apt-mark unhold kubeadm kubectl >/dev/null; apt-get install -y kubeadm='1.37.0-*' kubectl='1.37.0-*' >/dev/null 2>&1; apt-mark hold kubeadm kubectl >/dev/null",
+      "pc01": "cat > /tmp/gate.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: gate\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app: gate\n  template:\n    metadata:\n      labels:\n        app: gate\n    spec:\n      containers:\n      - name: web\n        image: nginx:1.29\n        volumeMounts:\n        - name: photos\n          mountPath: /photos\n      volumes:\n      - name: photos\n        emptyDir: {}\nY\nkubectl apply -f /tmp/gate.yaml >/dev/null; sleep 5"
+    },
+    "tasks": [
+      {
+        "ask": "`cp01` の `kubeadm` を 1.37.0 に上げ、終わったら、また `hold` で留めてください。はじめは、版が見つからないと言われるはずです。",
+        "hint": "`/etc/apt/sources.list.d/kubernetes.list` の `v1.36` を直して `apt-get update`。そのあと `unhold`、`install`、`hold` です。",
+        "answer": [
+          "sudo sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list",
+          "sudo apt-get update",
+          "sudo apt-mark unhold kubeadm",
+          "sudo apt-get install -y kubeadm='1.37.0-*'",
+          "sudo apt-mark hold kubeadm"
+        ],
+        "check": {
+          "state": "kubeadm version -o short | grep -q v1.37.0 && apt-mark showhold | grep -qx kubeadm",
+          "on": "cp01"
+        },
+        "done": "これで、1.37 の上げ方を知っている道具になりました。"
+      },
+      {
+        "ask": "コントロールプレーンを v1.37.0 に上げてください。",
+        "hint": "`kubeadm upgrade` の下見は `plan`、本番は `apply` です。",
+        "answer": [
+          "sudo kubeadm upgrade plan",
+          "sudo kubeadm upgrade apply v1.37.0 -y"
+        ],
+        "check": {
+          "state": "grep -q \"kube-apiserver:v1.37.0\" /etc/kubernetes/manifests/kube-apiserver.yaml",
+          "on": "cp01"
+        },
+        "done": "API サーバーが先に新しくなりました。ここから先は、kubelet を 1.37 にしてもかまいません。"
+      },
+      {
+        "ask": "kubelet を替える前に、`cp01` から Pod を立ちのかせてください。",
+        "hint": "DaemonSet の Pod は残してよいので、`--ignore-daemonsets` を付けた `kubectl drain` です。",
+        "answer": [
+          "sleep 15",
+          "kubectl drain cp01 --ignore-daemonsets"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl --kubeconfig /etc/kubernetes/admin.conf get node cp01 -o jsonpath='{.spec.unschedulable}')\" = true ]",
+          "on": "cp01"
+        },
+        "done": "`cp01` に残っているのは、静的 Pod と DaemonSet の Pod だけです。"
+      },
+      {
+        "ask": "`cp01` の `kubelet` と `kubectl` を 1.37.0 に上げ、一覧の `VERSION` が `v1.37.0` になるようにしてください。",
+        "hint": "`kubeadm` のときと同じ形です。最後に kubelet の再起動が要ります。",
+        "answer": [
+          "sudo apt-mark unhold kubelet kubectl",
+          "sudo apt-get install -y kubelet='1.37.0-*' kubectl='1.37.0-*'",
+          "sudo apt-mark hold kubelet kubectl",
+          "sudo systemctl daemon-reload",
+          "sudo systemctl restart kubelet"
+        ],
+        "check": {
+          "state": "sleep 10; kubectl --kubeconfig /etc/kubernetes/admin.conf get node cp01 -o jsonpath='{.status.nodeInfo.kubeletVersion}' | grep -q v1.37 && kubectl version --client | grep -q v1.37",
+          "on": "cp01"
+        },
+        "done": "`cp01` は、部品も kubelet も 1.37.0 になりました。"
+      },
+      {
+        "ask": "`cp01` を、もとどおり Pod を置ける状態に戻してください。",
+        "hint": "`drain` の反対のコマンドです。",
+        "answer": "kubectl uncordon cp01",
+        "check": {
+          "state": "[ -z \"$(kubectl --kubeconfig /etc/kubernetes/admin.conf get node cp01 -o jsonpath='{.spec.unschedulable}')\" ]",
+          "on": "cp01"
+        },
+        "done": "1台めが終わりました。"
+      },
+      {
+        "ask": "次は `node01` です。`kubeadm` と `kubectl` は、夕方のうちに 1.37.0 にしてあります。ノードの設定を、新しいクラスタに合わせてください。",
+        "hint": "`node01` の上で、`apply` ではないほうの `kubeadm upgrade` を `sudo` で打ちます。",
+        "answer": "ssh node01 sudo kubeadm upgrade node",
+        "check": {
+          "state": "ls /etc/kubernetes/tmp | grep -q kubelet-config",
+          "on": "node01"
+        },
+        "done": "kubelet の設定が書き直されました。まだ、kubelet 本体は古いままです。"
+      },
+      {
+        "ask": "`node01` を空けてください。`gate` の Pod は `emptyDir` に顔写真を一時的に置いていますが、消えてもまた取り直せます。",
+        "hint": "`--ignore-daemonsets` だけだと断られます。断りの文に、足すオプションが書いてあります。",
+        "answer": "kubectl drain node01 --ignore-daemonsets --delete-emptydir-data",
+        "check": {
+          "state": "[ \"$(kubectl --kubeconfig /etc/kubernetes/admin.conf get node node01 -o jsonpath='{.spec.unschedulable}')\" = true ] && ! kubectl --kubeconfig /etc/kubernetes/admin.conf get pods -o wide --no-headers | grep -v Terminating | grep -q node01",
+          "on": "cp01"
+        },
+        "done": "`gate` の Pod は `node02` に作り直されました。客は、そちらのゲートを通っています。"
+      },
+      {
+        "ask": "`node01` の kubelet を 1.37.0 に上げ、また Pod を置けるようにしてください。",
+        "hint": "`node01` で `unhold`、`install`、`hold`、再起動。最後の `uncordon` は `cp01` で打ちます。",
+        "answer": [
+          "ssh node01 sudo apt-mark unhold kubelet",
+          "ssh node01 \"sudo apt-get install -y kubelet='1.37.0-*'\"",
+          "ssh node01 sudo apt-mark hold kubelet",
+          "ssh node01 sudo systemctl daemon-reload",
+          "ssh node01 sudo systemctl restart kubelet",
+          "kubectl uncordon node01"
+        ],
+        "check": {
+          "state": "sleep 10; kubectl --kubeconfig /etc/kubernetes/admin.conf get node node01 -o jsonpath='{.status.nodeInfo.kubeletVersion}' | grep -q v1.37 && [ -z \"$(kubectl --kubeconfig /etc/kubernetes/admin.conf get node node01 -o jsonpath='{.spec.unschedulable}')\" ]",
+          "on": "cp01"
+        },
+        "done": "今夜の分は終わりです。`node02` は 1.36.2 のままですが、API サーバーより古いだけなので、あすまでこのまま動かせます。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "hook": {
+    "title": "アプリは自動で立ち直った。でも、集めた句は1つも残っていない",
+    "lead": [
+      "句会の投稿を受けるアプリ `kukai` を、コンテナで動かしていたとします。夜中に1度落ちましたが、すぐに始め直されて、朝には何ごともなく動いていました。",
+      "ところが開いてみると、みんなの句が消えています。Kubernetes が元に戻すのは「動いている状態」で、中に書き足したものではありません。書いたものを残すには、置き場所を分けてやる必要があります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "コンテナの中に書くと、始め直しで消える",
+      "paragraphs": [
+        "動いている Pod の中に、句を1つ書きました。そのあと中のアプリを終わらせると、kubelet がすぐにコンテナを始め直します。`RESTARTS` が1になり、アプリは元気です。でも、句のファイルはありません。",
+        "コンテナの中のファイルは、イメージの上に重ねた、その回かぎりの書きこみです。始め直すたびに、イメージのとおりのまっさらな状態から始まります。Pod は消えていないのに、書いたものだけがなくなるのはそのためです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec kukai -- sh -c 'echo 初雪や > /tmp/ku.txt'\n$ kubectl exec kukai -- sh -c 'kill 1'\n…\n$ sleep 3; kubectl get pod kukai\nNAME    READY   STATUS    RESTARTS     AGE\nkukai   1/1     Running   1 (3s ago)   7s\n$ kubectl exec kukai -- cat /tmp/ku.txt\ncat: /tmp/ku.txt: No such file or directory\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "caption": "`kill 1` で、コンテナの中のアプリを終わらせた",
+          "run": {
+            "setup": "kubectl run kukai --image=nginx:1.29 >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "コンテナが落ちて、同じ Pod の中で始め直された。コンテナの中に書いたファイルは？",
+        "choices": [
+          "Pod が同じなので残っている",
+          "消えて、イメージにある物だけになる",
+          "最後の1回分だけ残っている"
+        ],
+        "answer": "消えて、イメージにある物だけになる",
+        "why": "始め直しは、イメージのとおりの新しいコンテナを作ることです。"
+      }
+    },
+    {
+      "heading": "Pod の中に作業机を置く、emptyDir",
+      "paragraphs": [
+        "そこで、コンテナの外、Pod の側に置き場所を作ります。`volumes` に「`data` という空のフォルダーを1つ」と書き、`volumeMounts` で、それをコンテナの `/data` につなぎました。この置き場所をボリュームといい、空から始まるこの種類を emptyDir といいます。",
+        "これなら、コンテナが始め直しても中身は残ります。ただし、机は Pod の持ち物です。Pod を消せば、机ごと片づけられます。この端末で、残るときと消えるときの両方を見てください。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: kukai\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    emptyDir: {}",
+          "lang": "yaml"
+        }
+      ],
+      "demo": {
+        "id": "storage/volumes:empty",
+        "spec": "emptyDir に書いたファイルが、コンテナの始め直しでは残り、Pod の作り直しでは消えるのを見る端末。"
+      },
+      "quick": {
+        "q": "emptyDir の中身が消えるのは、いつ？",
+        "choices": [
+          "コンテナが始め直したとき",
+          "Pod がノードから消えたとき",
+          "どちらでも消えない"
+        ],
+        "answer": "Pod がノードから消えたとき",
+        "why": "emptyDir は Pod といっしょに作られ、Pod といっしょになくなります。"
+      }
+    },
+    {
+      "heading": "Pod より長生きする棚を借りる",
+      "paragraphs": [
+        "句は、Pod が何度替わっても残ってほしいものです。そこで、Pod とは別に生きる置き場所を用意します。頼むほうの紙が PersistentVolumeClaim（略して PVC）、用意された置き場所そのものが PersistentVolume（略して PV）です。",
+        "頼む側は「1Gi 以上で、読み書きできる所をください」とだけ書きます。それがどの機械のどのフォルダーかは書きません。管理者が用意しておいた PV `shelf-1` が条件に合ったので、`Bound`（結び付いた）になりました。",
+        "`CAPACITY` が 10Gi なのは、借りた棚の大きさがそのまま出ているからです。頼んだ大きさより小さい棚が選ばれることはありません。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ku-data\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi",
+          "lang": "yaml",
+          "caption": "claim.yaml"
+        },
+        {
+          "code": "$ kubectl apply -f claim.yaml\npersistentvolumeclaim/ku-data created\n$ sleep 2; kubectl get pvc | cut -c1-55\nNAME      STATUS   VOLUME    CAPACITY   ACCESS MODES\nku-data   Bound    shelf-1   10Gi       RWO",
+          "lang": "shell",
+          "caption": "右のほうの列は省いた",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: shelf-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/shelf-1\nY\ncat > /home/student/claim.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ku-data\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nchown student: /home/student/claim.yaml; "
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "アプリを作る人が書く、「1Gi の置き場所がほしい」という頼みの紙は？",
+        "choices": [
+          "PersistentVolume",
+          "emptyDir",
+          "PersistentVolumeClaim"
+        ],
+        "answer": "PersistentVolumeClaim",
+        "why": "Claim は「請求」という意味です。PersistentVolume は、用意された置き場所のほうです。"
+      }
+    },
+    {
+      "heading": "棚を Pod につなぎ、Pod を消してみる",
+      "paragraphs": [
+        "Pod の側で変わるのは1か所です。`emptyDir: {}` と書いていた所に、`persistentVolumeClaim` と PVC の名前を書きます。コンテナから見れば、どちらもただの `/data` です。",
+        "句を書いてから Pod を消し、同じファイルで作り直しました。新しい Pod の `/data` に、句はちゃんと残っています。今度の持ち主は Pod ではなく、PVC だからです。"
+      ],
+      "blocks": [
+        {
+          "code": "  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: ku-data",
+          "lang": "yaml",
+          "caption": "`volumes` の所だけを抜き出した"
+        }
+      ],
+      "demo": {
+        "id": "storage/volumes:claim",
+        "spec": "PVC を作って Pod につなぎ、句を書いてから Pod を作り直しても残っているのを確かめる端末。"
+      },
+      "quick": {
+        "q": "Pod のマニフェストに書くのは、どちらの名前？",
+        "choices": [
+          "PVC の名前",
+          "PV の名前",
+          "両方の名前"
+        ],
+        "answer": "PVC の名前",
+        "why": "Pod は頼みの紙だけを知っていれば足ります。どの棚が当たったかは、PVC が覚えています。"
+      }
+    },
+    {
+      "heading": "棚を返すときに、中身をどうするか",
+      "paragraphs": [
+        "本当に消えるのは、PVC を消したときです。そのとき中身をどうするかは、PV の側に `Retain`（残す）か `Delete`（片づける）かで書いてあります。",
+        "管理者が手で作った PV は、何も書かなければ `Retain` です。PVC を消しても、棚は `Released`（返された）という状態で中身ごと残り、管理者が片づけるまで次の人には貸し出されません。クラウドなどが自動で用意した棚は、ふつう `Delete` で、中身もいっしょに消えます。",
+        "なお、使っている Pod がいるうちは、PVC を消しても `Terminating` と出たまま待ちます。使用中の棚が、足もとから消えることはありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl delete pvc ku-data\npersistentvolumeclaim \"ku-data\" deleted from default namespace\n$ kubectl get pv | cut -c1-80\nNAME      CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS     CLAIM\nshelf-1   10Gi       RWO            Retain           Released   default/ku-data",
+          "lang": "shell",
+          "caption": "使う Pod がいなくなってから消したところ",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: shelf-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/shelf-1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ku-data\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 3"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "PVC を消したあと、PV が `Released` になっていた。中身は？",
+        "choices": [
+          "もう消えている",
+          "まだ残っている",
+          "次の PVC に引き継がれる"
+        ],
+        "answer": "まだ残っている",
+        "why": "`Retain` の棚は、返されても中身を残します。前の人のものが入っているので、そのまま次の人に渡ることはありません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "置き場所と、消えるとき",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「机」と「棚」は、正確にはどちらもボリュームで、違いは寿命です。何が消えると中身も消えるかで選びます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書いた所",
+              "コンテナの始め直し",
+              "Pod の作り直し"
+            ],
+            [
+              "コンテナの中",
+              "消える",
+              "消える"
+            ],
+            [
+              "emptyDir",
+              "残る",
+              "消える"
+            ],
+            [
+              "PVC の先の PV",
+              "残る",
+              "残る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Deployment で動かしていても同じです。版を上げると Pod が作り直されるので、コンテナの中と emptyDir の中身は、更新のたびになくなります。",
+        "取り違えやすい点：PVC を使えば何があっても安全、ではありません。アプリが間違えて消したり、置いてある機械がこわれたりすれば失われます。控え（バックアップ）は別に取ります。"
+      ]
+    },
+    {
+      "heading": "emptyDir の使いどころ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「作業机」は、正確には、Pod がノードに割り当てられたときに空で作られ、Pod がそのノードからなくなると消えるボリュームです。途中の計算の書き出しや、作り直せるキャッシュのように、なくなっても困らないものを置きます。"
+      ],
+      "after": [
+        "1つの Pod にコンテナが2つあるときは、同じ emptyDir を両方につなぐと、ファイルを受け渡せます。",
+        "発展：`emptyDir` に `medium: Memory` と書くと、ディスクの代わりにメモリに置かれます。速い反面、書いた分はコンテナのメモリの使用量に数えられます。`sizeLimit` で大きさの上限も決められます。"
+      ]
+    },
+    {
+      "heading": "PV と PVC の結び付き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「条件に合った棚」は、正確には、大きさが足り、使い方（アクセスモード）と StorageClass の名前がそろう PV です。結び付きは1対1で、大きすぎる棚が当たっても、余りをほかの PVC と分け合うことはできません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`STATUS`",
+              "何の",
+              "意味"
+            ],
+            [
+              "`Pending`",
+              "PVC",
+              "合う棚をまだ待っている"
+            ],
+            [
+              "`Bound`",
+              "PVC・PV",
+              "相手が決まった"
+            ],
+            [
+              "`Available`",
+              "PV",
+              "空いている"
+            ],
+            [
+              "`Released`",
+              "PV",
+              "PVC が消え、中身は残っている"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "合う PV がなければ、PVC は `Pending` のまま待ち続け、あとから合う PV ができれば結び付きます。その PVC を使う Pod も、それまで `Pending` です。わけは `kubectl describe pvc` の `Events` に出ます。",
+        "用意しておいた PV がなくても、頼まれたときに自動で作るしくみを入れたクラスタもあります。その話は次の項目で扱います。",
+        "PVC は名前空間の中の物で、使えるのは同じ名前空間の Pod だけです。PV はクラスタ全体の物で、名前空間には属しません。"
+      ]
+    },
+    {
+      "heading": "hostPath は代わりにならない",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `volumes` には、`hostPath` という種類も書けます。これは正確には、Pod が置かれたノードのフォルダーをそのまま見せるものです。別のノードで作り直されると、そこにあるのは別のフォルダーです。"
+      ],
+      "after": [
+        "取り違えやすい点：1台だけの練習環境では、hostPath でも残ったように見えます。何台もあるクラスタでは当てにならず、ノードの大事なファイルに触れられる危なさもあるので、アプリのデータには使いません。",
+        "発展：`configMap` や `secret` もボリュームとして書けます。設定やパスワードをファイルの形で見せるためのもので、アプリのデータの置き場所ではありません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3つのファイルの置き場所を決める",
+      "prompt": "写真を受け取るアプリが、3種類のファイルを書く。預かった写真の原本、縮小の途中で使う作業用のファイル、起動のときに作り直す索引。それぞれどこに置くか。",
+      "steps": [
+        "見分け方は「Pod が消えたら困るか」です。",
+        "原本はなくなると取り戻せないので、PVC の先に置きます。",
+        "作業用のファイルは、その場かぎりのものなので emptyDir で足ります。",
+        "索引も、起動のたびに作り直せるので emptyDir です。"
+      ],
+      "answer": "原本は PVC、作業用のファイルと索引は emptyDir"
+    },
+    {
+      "title": "`Pending` のわけを読む",
+      "prompt": "50Gi を頼む PVC `album` を作ったら、`Pending` のまま動かない。空いている PV は 10Gi の `shelf-1` だけである。何が起きているか。",
+      "steps": [
+        "`describe` の `Events` を見ると、使える PV がないと出ています。",
+        "`shelf-1` は空いていますが、10Gi では頼んだ 50Gi に足りません。小さいほうに合わせて結び付くことはありません。",
+        "50Gi 以上の PV を用意してもらえば、PVC を作り直さなくても結び付きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pvc album | cut -c1-35\nNAME    STATUS    VOLUME   CAPACITY\nalbum   Pending\n$ kubectl describe pvc album | grep -o 'no persistent.*this claim'\nno persistent volumes available for this claim",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: shelf-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/shelf-1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: album\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 50Gi\nY\nsleep 3",
+            "ignore": [
+              " +$"
+            ]
+          }
+        }
+      ],
+      "answer": "頼んだ大きさに足りる PV がなく、用意されるのを待っている"
+    }
+  ],
+  "summary": [
+    "コンテナの中に書いたファイルは、始め直すだけで消える。残したいものはボリュームに置く。",
+    "emptyDir は Pod と同じ寿命。Pod より長く残すなら、PVC で頼んで PV を借りる。",
+    "Pod に書くのは PVC の名前。PVC を消したあと中身が残るかは、PV の `Retain`・`Delete` で決まる。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

@@ -1,0 +1,155 @@
+{
+  "demos": {
+    "gates": {
+      "title": "見るだけの人になってみる",
+      "cluster": true,
+      "intro": "新しく入った `haru` は、見ることだけを許されています。`--as=haru` を付けて、`haru` の立場で試します。",
+      "setup": "kubectl create rolebinding haru-view --clusterrole=view --user=haru >/dev/null; kubectl run dome --image=nginx:1.29 >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "`haru` として、Pod の一覧を見ましょう。",
+          "hint": "`kubectl get pods` の終わりに `--as=haru` を付けます。",
+          "answer": "kubectl get pods --as=haru",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bget\\b)(?=.*\\b(po|pods?)\\b)"
+          },
+          "done": "見ることはできました。"
+        },
+        {
+          "ask": "同じく `haru` として、Pod `dome` を消そうとしてみましょう。",
+          "hint": "`kubectl delete pod dome` に `--as=haru` を付けます。断られるのが正解です。",
+          "answer": "kubectl delete pod dome --as=haru",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bdelete\\b)(?=.*\\bdome\\b)",
+            "fails": true,
+            "state": "kubectl get pod dome"
+          },
+          "done": "`User \"haru\" cannot delete resource \"pods\"` とあります。だれかは分かったうえで、許しがなかったのです。"
+        },
+        {
+          "ask": "消そうとしなくても分かるように、`haru` が Pod を消してよいかだけを、クラスタに聞いてみましょう。",
+          "hint": "`kubectl auth can-i 動詞 種類` の形です。動詞は `delete`、種類は `pods` で、`--as=haru` も付けます。",
+          "answer": "kubectl auth can-i delete pods --as=haru",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bauth\\s+can-i\\b)(?=.*\\bdelete\\s+(po|pods?)\\b)",
+            "fails": true
+          },
+          "done": "答えは `no` でした。`--as` を外して聞くと、自分の分が分かります。"
+        }
+      ]
+    },
+    "contexts": {
+      "title": "あて先を切りかえる",
+      "cluster": true,
+      "setup": "kubectl create namespace stage >/dev/null; kubectl run lens --image=nginx:1.29 -n stage >/dev/null; kubectl run dome --image=nginx:1.29 >/dev/null; KUBECONFIG=/home/student/.kube/config kubectl config set-context stage --cluster=practice --user=student --namespace=stage >/dev/null; chown student: /home/student/.kube/config; sleep 4",
+      "tasks": [
+        {
+          "ask": "設定にあるコンテキストの一覧を出して、いまどれを使っているかを見ましょう。",
+          "hint": "`kubectl config get-contexts` です。",
+          "answer": "kubectl config get-contexts",
+          "check": {
+            "ran": "^kubectl\\s+config\\s+(get-contexts|view)\\b"
+          },
+          "done": "`*` が付いているのは `practice` です。ほかに `stage` があります。"
+        },
+        {
+          "ask": "`stage` に切りかえましょう。",
+          "hint": "`kubectl config use-context` のあとに、組の名前を書きます。",
+          "answer": "kubectl config use-context stage",
+          "check": {
+            "state": "[ \"$(kubectl config current-context --kubeconfig=/home/student/.kube/config)\" = stage ]"
+          },
+          "done": "いま `kubectl get pods` と打つと、`dome` ではなく `lens` が見えます。"
+        },
+        {
+          "ask": "置き忘れを防ぐために、`practice` に戻しておきましょう。",
+          "hint": "戻すのも同じ `use-context` です。",
+          "answer": "kubectl config use-context practice",
+          "check": {
+            "state": "[ \"$(kubectl config current-context --kubeconfig=/home/student/.kube/config)\" = practice ]"
+          },
+          "done": "元の組に戻りました。切りかえは、次に変えるまでずっと残ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "天文台のクラスタを預かる",
+    "intro": "観測アプリのクラスタを、きょうから預かります。自分と新しい人にできることを確かめ、夜のまとめが作れるようにしてください。",
+    "cluster": true,
+    "setup": "kubectl create rolebinding haru-view --clusterrole=view --user=haru >/dev/null; kubectl create namespace stage >/dev/null; kubectl run lens --image=nginx:1.29 -n stage >/dev/null; kubectl run dome --image=nginx:1.29 >/dev/null; KUBECONFIG=/home/student/.kube/config kubectl config set-context stage --cluster=practice --user=student --namespace=stage >/dev/null; chown student: /home/student/.kube/config; sleep 4; cat > /home/student/nightly.yaml <<'Y'\napiVersion: apps/v1\nkind: CronJob\nmetadata:\n  name: nightly\nspec:\n  schedule: \"0 2 * * *\"\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n          - name: report\n            image: busybox:1.37\n            command: [\"echo\", \"done\"]\nY\nchown student: /home/student/nightly.yaml",
+    "tasks": [
+      {
+        "ask": "クラスタから見て、自分がだれなのかを確かめてください。",
+        "hint": "`kubectl auth` の仲間で、「私はだれ」と聞きます。",
+        "answer": "kubectl auth whoami",
+        "check": {
+          "ran": "^kubectl\\s+auth\\s+whoami\\b"
+        },
+        "done": "`student` です。グループの `kubeadm:cluster-admins` が、何でもできるわけです。"
+      },
+      {
+        "ask": "`haru` から「Deployment を作れない」と言われました。`haru` が `deployments` を作ってよいことになっているか、実際には作らずに聞いてください。",
+        "hint": "`kubectl auth can-i` に、動詞と種類と `--as=haru` を渡します。",
+        "answer": "kubectl auth can-i create deployments --as=haru",
+        "check": {
+          "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bauth\\s+can-i\\b)(?=.*\\bcreate\\s+(deploy|deployments?)(\\.apps)?\\b)",
+          "fails": true
+        },
+        "done": "`no` です。端末のせいでも証明書のせいでもなく、許しがないと分かりました。"
+      },
+      {
+        "ask": "夜のまとめを作る `nightly.yaml` を渡すと断られます。使える種類の一覧から、CronJob の正しい `apiVersion` を探してください。",
+        "hint": "一覧は `kubectl api-resources` です。長いので、`grep -i cronjob` で絞ると見つけやすくなります。",
+        "answer": "kubectl api-resources | grep -i cronjob",
+        "check": {
+          "ran": "^kubectl\\s+(api-resources\\b|explain\\s+(cj|cronjobs?)\\b)"
+        },
+        "done": "`APIVERSION` の列に `batch/v1` とあります。"
+      },
+      {
+        "ask": "`nightly.yaml` を直して、CronJob `nightly` を作ってください。",
+        "hint": "1行めの `apps/v1` を、見つけたものに書きかえて `apply` します。",
+        "answer": [
+          "sed -i 's|^apiVersion: .*|apiVersion: batch/v1|' nightly.yaml",
+          "kubectl apply -f nightly.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get cronjob nightly -o jsonpath='{.spec.schedule}')\" = '0 2 * * *' ]"
+        },
+        "done": "毎晩2時に動く予定が入りました。"
+      },
+      {
+        "ask": "前の回がまだ終わらないうちに次の時刻が来たら、どうなるのでしょう。CronJob の `spec` にある `concurrencyPolicy` という項目の説明を、クラスタに聞いてください。",
+        "hint": "`kubectl explain` に、種類から点でつないだ道すじを渡します。",
+        "answer": "kubectl explain cronjob.spec.concurrencyPolicy",
+        "check": {
+          "ran": "^kubectl\\s+explain\\s+(.*\\s)?(cj|cronjobs?)(\\.spec(\\.concurrencyPolicy)?)?\\b"
+        },
+        "done": "選べるのは `Allow`、`Forbid`、`Replace` で、書かなければ `Allow`、つまり重なっても動きます。"
+      },
+      {
+        "ask": "重ならないように、`nightly.yaml` の `schedule` の行の下に `concurrencyPolicy: Forbid` を足して、反映させてください。",
+        "hint": "`schedule` と頭をそろえて、空白2つの深さに書きます。直したら、もう一度 `apply` です。",
+        "answer": [
+          "sed -i 's/^  schedule: .*/&\\n  concurrencyPolicy: Forbid/' nightly.yaml",
+          "kubectl apply -f nightly.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get cronjob nightly -o jsonpath='{.spec.concurrencyPolicy}')\" = Forbid ]"
+        },
+        "done": "知らなかった項目でも、調べて、書いて、反映させられました。"
+      },
+      {
+        "ask": "最後に、コンテキスト `stage` の Pod を見てください。使っている組は `practice` のまま変えません。",
+        "hint": "その1行だけに効く、`--context` という指定があります。",
+        "answer": "kubectl get pods --context=stage",
+        "check": {
+          "ran": "^kubectl\\s+(?=.*--context[= ]stage\\b)(?=.*\\bget\\b)(?=.*\\b(po|pods?|all)\\b)",
+          "state": "[ \"$(kubectl config current-context --kubeconfig=/home/student/.kube/config)\" = practice ]"
+        },
+        "done": "`lens` が見えました。切りかえていないので、うっかり `stage` に別の操作をする心配もありません。"
+      }
+    ]
+  }
+}

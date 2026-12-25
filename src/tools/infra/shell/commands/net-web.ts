@@ -16,8 +16,9 @@ const KINDS: Record<string, string> = { html: 'text/html', htm: 'text/html', txt
 const gmt = (ms: number) => formatIn('UTC', ms, '%a, %d %b %Y %H:%M:%S GMT');
 const webUnit = (m: Machine, port: number): Unit | undefined => listening(m).find(entry => entry.port === port && entry.proto === 'tcp' && (entry.unit.root || entry.unit.serves || /^(nginx|httpd|apache2|lighttpd|caddy)$/.test(entry.unit.comm)))?.unit;
 // What the server at the other end answers. Null when what listens there does not speak HTTP.
-async function serve(ctx: Ctx, found: Contact, port: number, method: string, path: string, from = 0): Promise<Page | null> {
+async function serve(ctx: Ctx, found: Contact, port: number, method: string, path: string, from = 0, { host = found.ip ?? '', headers: said = [], secure = false }: { host?: string; headers?: [string, string][]; secure?: boolean } = {}): Promise<Page | null> {
   if (!found.ok) return null;
+  if (found.far) { const got = found.far.page({ method, path, host, headers: said, secure }); if (got?.wait) await ctx.sh.wait(got.wait); return got; }
   port = found.port ?? port;
   const now = ctx.m.now(), clean = path.replace(/[?#].*$/, '') || '/';
   let body: string | undefined, server = 'nginx/1.24.0 (Ubuntu)', changed = Date.UTC(2026, 11, 1, 1, 0, 0), status = 200;
@@ -81,8 +82,8 @@ const LONG_SWITCHES = new Set([...Object.values(SWITCHES), 'create-dirs', 'compr
 const REFUSED = ['proxy', 'upload-file', 'form', 'cookie', 'cookie-jar', 'range', 'time-cond', 'resolve', 'cacert', 'data-urlencode', 'remote-header-name'];
 const TRY = "curl: try 'curl --help' or 'curl --manual' for more information\n";
 async function curl(ctx: Ctx, args: string[]): Promise<number> {
-  const on = new Set<string>(), value: Record<string, string> = {}, headers: string[] = [], data: string[] = [], urls: string[] = [], outputs: (string | null)[] = [];
-  const put = (name: string, text: string) => { if (REFUSED.includes(name)) throw cannot(ctx, `--${name}`); if (name === 'header') headers.push(text); else if (name.startsWith('data')) data.push(text); else if (name === 'url') urls.push(text); else if (name === 'output') outputs.push(text); else value[name] = text; };
+  const on = new Set<string>(), value: Record<string, string> = {}, headers: string[] = [], data: string[] = [], urls: string[] = [], outputs: (string | null)[] = [], places: string[] = [];
+  const put = (name: string, text: string) => { if (name === 'resolve' && ctx.m.parts.has('kube')) { places.push(text); return; } if (REFUSED.includes(name)) throw cannot(ctx, `--${name}`); if (name === 'header') headers.push(text); else if (name.startsWith('data')) data.push(text); else if (name === 'url') urls.push(text); else if (name === 'output') outputs.push(text); else value[name] = text; };
   const flip = (name: string) => { if (REFUSED.includes(name)) throw cannot(ctx, `--${name}`); if (name === 'remote-name') outputs.push(null); on.add(name); };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -102,11 +103,12 @@ async function curl(ctx: Ctx, args: string[]): Promise<number> {
   if (on.has('version')) { ctx.out(isAlma(ctx) ? 'curl 7.76.1 (x86_64-redhat-linux-gnu) libcurl/7.76.1 OpenSSL/3.2.2 zlib/1.2.11 nghttp2/1.43.0\nRelease-Date: 2021-04-14\nProtocols: file ftp ftps http https\nFeatures: alt-svc AsynchDNS HSTS HTTP2 HTTPS-proxy IPv6 Largefile libz SPNEGO SSL UnixSockets\n' : 'curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\nRelease-Date: 2023-12-06, security patched: 8.5.0-2ubuntu10.17\nProtocols: dict file ftp ftps gopher gophers http https imap imaps ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp\nFeatures: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd\n'); return 0; }
   if (!urls.length) throw say(isAlma(ctx) ? `curl: try 'curl --help' or 'curl --manual' for more information\n` : outputs.length || on.size || Object.keys(value).length ? `curl: (2) no URL specified\n${TRY}` : TRY, 2);
   let status = 0;
-  for (const [k, url] of urls.entries()) status = await fetchOne(ctx, url, outputs[k], { on, value, headers, data });
+  for (const [k, url] of urls.entries()) status = await fetchOne(ctx, url, outputs[k], { on, value, headers, data, places });
   return status;
 }
-interface Curl { on: Set<string>; value: Record<string, string>; headers: string[]; data: string[] }
-async function fetchOne(ctx: Ctx, url: string, output: string | null | undefined, { on, value, headers, data }: Curl): Promise<number> {
+// `places`: --resolve name:port:address.
+interface Curl { on: Set<string>; value: Record<string, string>; headers: string[]; data: string[]; places: string[] }
+async function fetchOne(ctx: Ctx, url: string, output: string | null | undefined, { on, value, headers, data, places }: Curl): Promise<number> {
   const quiet = on.has('silent') && !on.has('show-error'), chat = (text: string) => { if (on.has('verbose')) ctx.err(text); };
   const fail = (code: number, message: string) => { if (!quiet) ctx.err(`curl: (${code}) ${message}\n`); return code; };
   let at = parseUrl(url);
@@ -127,7 +129,7 @@ async function fetchOne(ctx: Ctx, url: string, output: string | null | undefined
   const EMPTY = '  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0\n';
   let shown = '', redirects = 0;
   for (;;) {
-    const { host, port, scheme } = at, began = ctx.m.now(), ip = lookup(ctx.m, host);
+    const { host, port, scheme } = at, began = ctx.m.now(), ip = places.map(place => /^([^:]+):(\d+):([\d.]+)$/.exec(place)).find(m => m?.[1].toLowerCase() === host.toLowerCase() && Number(m[2]) === port)?.[3] ?? lookup(ctx.m, host);
     const stop = (code: number, message: string) => { if (meter && !bar) ctx.err(EMPTY); return fail(code, message); };
     if (!ip) { chat(`* Could not resolve host: ${host}\n* Closing connection\n`); return stop(6, `Could not resolve host: ${host}`); }
     chat(isIp(host) ? `*   Trying ${ip}:${port}...\n` : `* Host ${host}:${port} was resolved.\n* IPv6: ${host === 'localhost' ? '::1' : '(none)'}\n* IPv4: ${ip}\n*   Trying ${ip}:${port}...\n`);
@@ -145,23 +147,24 @@ async function fetchOne(ctx: Ctx, url: string, output: string | null | undefined
     }
     chat(`* Connected to ${host} (${ip}) port ${port}\n`);
     if (scheme === 'https') {
-      const end = found.port ?? port, speaks = end === 443 && (found.outside !== undefined || webUnit(found.machine!, end) !== undefined);
+      const end = found.port ?? port, shown = found.far?.cert(host), speaks = found.far ? shown !== null : end === 443 && (found.outside !== undefined || webUnit(found.machine!, end) !== undefined), own = !shown || shown.issuer === shown.subject, why = own ? 'self-signed certificate' : 'unable to get local issuer certificate';
       if (!speaks) { chat('* TLSv1.3 (OUT), TLS handshake, Client hello (1):\n* OpenSSL/3.0.13: error:0A00010B:SSL routines::wrong version number\n* Closing connection\n'); return stop(35, 'OpenSSL/3.0.13: error:0A00010B:SSL routines::wrong version number'); }
       const good = trusted(found);
       chat(`* ALPN: curl offers h2,http/1.1\n* TLSv1.3 (OUT), TLS handshake, Client hello (1):\n${on.has('insecure') ? '' : '*  CAfile: /etc/ssl/certs/ca-certificates.crt\n*  CApath: /etc/ssl/certs\n'}* TLSv1.3 (IN), TLS handshake, Server hello (2):\n* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):\n* TLSv1.3 (IN), TLS handshake, Certificate (11):\n`);
       if (!good && !on.has('insecure')) {
-        chat('* TLSv1.3 (OUT), TLS alert, unknown CA (560):\n* SSL certificate problem: self-signed certificate\n* Closing connection\n');
+        chat(`* TLSv1.3 (OUT), TLS alert, unknown CA (560):\n* SSL certificate problem: ${why}\n* Closing connection\n`);
         if (meter && !bar) ctx.err(EMPTY);
-        if (!quiet) ctx.err('curl: (60) SSL certificate problem: self-signed certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the web page mentioned above.\n');
+        if (!quiet) ctx.err(`curl: (60) SSL certificate problem: ${why}\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the web page mentioned above.\n`);
         return 60;
       }
-      const subject = found.outside ? found.outside.names.at(-1)! : found.machine!.hostname;
-      chat(`* TLSv1.3 (IN), TLS handshake, CERT verify (15):\n* TLSv1.3 (IN), TLS handshake, Finished (20):\n* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):\n* TLSv1.3 (OUT), TLS handshake, Finished (20):\n* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / RSASSA-PSS\n* ALPN: server did not agree on a protocol. Uses default.\n* Server certificate:\n*  subject: CN=${subject}\n*  start date: Dec  1 01:00:00 2026 GMT\n*  expire date: Mar  1 01:00:00 2027 GMT\n${good ? `*  subjectAltName: host "${host}" matched cert's "${host}"\n*  issuer: O=Practice CA; CN=Practice Root CA\n*  SSL certificate verify ok.\n` : `*  issuer: CN=${subject}\n*  SSL certificate verify result: self-signed certificate (18), continuing anyway.\n`}*   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n${good ? '*   Certificate level 1: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n' : ''}* using HTTP/1.x\n`);
+      const subject = shown?.subject ?? (found.outside ? found.outside.names.at(-1)! : found.machine!.hostname);
+      chat(`* TLSv1.3 (IN), TLS handshake, CERT verify (15):\n* TLSv1.3 (IN), TLS handshake, Finished (20):\n* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):\n* TLSv1.3 (OUT), TLS handshake, Finished (20):\n* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / RSASSA-PSS\n* ALPN: server did not agree on a protocol. Uses default.\n* Server certificate:\n*  subject: CN=${subject}\n*  start date: Dec  1 01:00:00 2026 GMT\n*  expire date: Mar  1 01:00:00 2027 GMT\n${good ? `*  subjectAltName: host "${host}" matched cert's "${host}"\n*  issuer: O=Practice CA; CN=Practice Root CA\n*  SSL certificate verify ok.\n` : `*  issuer: CN=${shown?.issuer ?? subject}\n*  SSL certificate verify result: ${own ? 'self-signed certificate (18)' : 'unable to get local issuer certificate (20)'}, continuing anyway.\n`}*   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n${good ? '*   Certificate level 1: Public key type RSA (2048/112 Bits/secBits), signed using sha256WithRSAEncryption\n' : ''}* using HTTP/1.x\n`);
     }
     const own = (key: string) => headers.find(line => line.toLowerCase().startsWith(`${key}:`));
     const login = value.user ?? at.user, request = [`${method} ${at.path} HTTP/1.1`, own('host') ?? `Host: ${host}${port === (scheme === 'https' ? 443 : 80) ? '' : `:${port}`}`, ...(login ? [`Authorization: Basic ${btoa(login)}`] : []), ...(resume ? [`Range: bytes=${resume}-`] : []), own('user-agent') ?? `User-Agent: ${value['user-agent'] ?? (isAlma(ctx) ? 'curl/7.76.1' : 'curl/8.5.0')}`, own('accept') ?? 'Accept: */*', ...(value.referer ? [`Referer: ${value.referer}`] : []), ...headers.filter(line => !/^(host|user-agent|accept):/i.test(line)), ...(body !== undefined && method !== 'GET' ? [`Content-Length: ${byteLength(body)}`, ...(own('content-type') ? [] : ['Content-Type: application/x-www-form-urlencoded'])] : [])];
     chat(`${request.map(line => `> ${line}\n`).join('')}> \n`);
-    const page = await serve(ctx, found, port, method, at.path, resume);
+    const page = await serve(ctx, found, port, method, at.path, resume, { host: request[1].replace(/^host:\s*/i, ''), headers: request.slice(2).map(line => { const [key, text] = line.split(/:\s*(.*)/s); return [key, text ?? ''] as [string, string]; }), secure: scheme === 'https' });
+    if (page && found.ok && found.far && ctx.m.now() - began > most * 1000) return stop(28, `Operation timed out after ${Math.round(most * 1000)} milliseconds with 0 bytes received`);
     if (!page) {
       const banner = bannerOf(found, port);
       if (banner && !/^HTTP/.test(banner)) { chat('* Received HTTP/0.9 when not allowed\n* Closing connection\n'); return stop(1, 'Received HTTP/0.9 when not allowed'); }
@@ -266,7 +269,7 @@ async function wget(ctx: Ctx, args: string[]): Promise<number> {
         if (word === 'ERROR') { if (!on.has('quiet')) tell(`To connect to ${host} insecurely, use \`--no-check-certificate'.\n`); return 5; }
       }
       const to = value['output-document'] ?? first, had = on.has('continue') ? sizeOf(ctx, to) : 0;
-      const page = await serve(ctx, found, port, on.has('spider') ? 'HEAD' : 'GET', path, had);
+      const page = await serve(ctx, found, port, on.has('spider') ? 'HEAD' : 'GET', path, had, { host: `${host}${port === (scheme === 'https' ? 443 : 80) ? '' : `:${port}`}`, secure: scheme === 'https' });
       note('HTTP request sent, awaiting response... ');
       if (!page) { note('200 No headers, assuming HTTP/0.9\nLength: unspecified\n'); return 4; }
       if (on.has('server-response')) tell(`\n  HTTP/1.1 ${page.status} ${page.reason}\n${page.headers.map(([key, line]) => `  ${key}: ${line}\n`).join('')}`); else note(`${page.status} ${page.reason}\n`);

@@ -1,0 +1,145 @@
+{
+  "demos": {
+    "env": {
+      "title": "箱から環境変数へ",
+      "cluster": true,
+      "intro": "案内板のアプリ `board` が動いています。電話番号は、まだどこにも入っていません。",
+      "setup": "kubectl create deployment board --image=nginx:1.29 >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "`guide-config` という ConfigMap を作り、`PHONE` に `050-0000-1111` を入れましょう。",
+          "hint": "`kubectl create configmap 名前 --from-literal=名前=値` です。",
+          "answer": "kubectl create configmap guide-config --from-literal=PHONE=050-0000-1111",
+          "check": {
+            "state": "[ \"$(kubectl get configmap guide-config -o jsonpath='{.data.PHONE}')\" = 050-0000-1111 ]"
+          },
+          "done": "箱ができました。まだ、だれも読んでいません。"
+        },
+        {
+          "ask": "`guide-config` の中身を、Deployment `board` に環境変数として渡しましょう。",
+          "hint": "`kubectl set env deployment/board` に `--from=configmap/名前` を付けます。",
+          "answer": "kubectl set env deployment/board --from=configmap/guide-config",
+          "check": {
+            "state": "kubectl rollout status deployment/board --timeout=60s >/dev/null; sleep 3; [ \"$(kubectl exec deploy/board -- printenv PHONE)\" = '050-0000-1111' ]"
+          },
+          "done": "ひな形が変わったので、新しい Pod に入れ替わります。"
+        },
+        {
+          "ask": "コンテナの中から、`PHONE` の値を見てみましょう。",
+          "hint": "`kubectl exec deploy/board -- printenv PHONE` です。まだ何も出なければ、入れ替わるまで少し待ちます。",
+          "answer": [
+            "sleep 5",
+            "kubectl exec deploy/board -- printenv PHONE"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*\\b(printenv|env|echo)\\b"
+          },
+          "done": "アプリにも、この値が見えています。"
+        }
+      ]
+    },
+    "file": {
+      "title": "ページをファイルとして渡す",
+      "cluster": true,
+      "setup": "cat > /home/student/site.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: site\nspec:\n  containers:\n  - name: site\n    image: nginx:1.29\n    volumeMounts:\n    - name: pages\n      mountPath: /usr/share/nginx/html\n  volumes:\n  - name: pages\n    configMap:\n      name: pages\nY\necho '<h1>ようこそ、港の資料館へ</h1>' > /home/student/index.html\nchown student: /home/student/site.yaml /home/student/index.html",
+      "intro": "ホームに、ページ `index.html` と、それを読む Pod の `site.yaml` があります。`site.yaml` は、`pages` という ConfigMap を待っています。",
+      "tasks": [
+        {
+          "ask": "`index.html` から、`pages` という ConfigMap を作りましょう。",
+          "hint": "`--from-literal` の代わりに `--from-file=ファイル名` です。",
+          "answer": "kubectl create configmap pages --from-file=index.html",
+          "check": {
+            "state": "kubectl get configmap pages -o jsonpath='{.data.index\\.html}' | grep -q 港の資料館"
+          },
+          "done": "ファイルの名前が、そのまま値の名前になりました。"
+        },
+        {
+          "ask": "`site.yaml` を `apply` しましょう。",
+          "hint": "`kubectl apply -f ファイル名` です。",
+          "answer": "kubectl apply -f site.yaml",
+          "check": {
+            "state": "kubectl get pod site"
+          },
+          "done": "ConfigMap が、ページの置き場所に取り付けられます。"
+        },
+        {
+          "ask": "Pod の中から、ページを読んでみましょう。",
+          "hint": "`kubectl exec site -- curl -s localhost` です。",
+          "answer": [
+            "sleep 4",
+            "kubectl exec site -- curl -s localhost"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*\\bsite\\b.*\\b(curl|cat)\\b"
+          },
+          "done": "イメージは素の `nginx` のままなのに、自分のページが出ました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "美術館の案内アプリに、冬の設定を渡す",
+    "cluster": true,
+    "intro": "美術館の案内アプリ `museum` が、設定なしで動いています。閉館時刻や会場の名前を、イメージを作り直さずに渡します。",
+    "setup": "kubectl create deployment museum --image=nginx:1.29 --replicas=2 >/dev/null; sleep 4",
+    "tasks": [
+      {
+        "ask": "`museum-config` という ConfigMap を作ってください。`HALL` は `east`、`CLOSE` は `17:30` です。",
+        "hint": "`--from-literal` を2つ並べます。",
+        "answer": "kubectl create configmap museum-config --from-literal=HALL=east --from-literal=CLOSE=17:30",
+        "check": {
+          "state": "[ \"$(kubectl get configmap museum-config -o jsonpath='{.data.HALL} {.data.CLOSE}')\" = 'east 17:30' ]"
+        },
+        "done": "設定の置き場所ができました。"
+      },
+      {
+        "ask": "`museum-config` の中身を全部、Deployment `museum` に環境変数として渡し、Pod の入れ替えが終わるまで見届けてください。",
+        "hint": "渡すのは `kubectl set env`、見届けるのは `kubectl rollout status` です。",
+        "answer": [
+          "kubectl set env deployment/museum --from=configmap/museum-config",
+          "kubectl rollout status deployment/museum"
+        ],
+        "check": {
+          "state": "kubectl rollout status deployment/museum --timeout=1s && [ \"$(kubectl exec deploy/museum -- printenv CLOSE)\" = 17:30 ] && [ \"$(kubectl exec deploy/museum -- printenv HALL)\" = east ]"
+        },
+        "done": "新しい Pod が、値を受け取って始まりました。"
+      },
+      {
+        "ask": "冬のあいだは早く閉めます。`museum-config` の `CLOSE` を `16:00` に直してください。",
+        "hint": "`kubectl edit configmap museum-config` で開いて直せます。",
+        "answer": "kubectl patch configmap museum-config -p '{\"data\":{\"CLOSE\":\"16:00\"}}'",
+        "check": {
+          "state": "[ \"$(kubectl get configmap museum-config -o jsonpath='{.data.CLOSE}')\" = 16:00 ]"
+        },
+        "done": "箱の中身は新しくなりました。アプリのほうはどうでしょう。"
+      },
+      {
+        "ask": "動いている Pod の中で、`CLOSE` がいくつに見えているか確かめてください。",
+        "hint": "`kubectl exec deploy/museum --` のあとに、環境変数を出すコマンドを書きます。",
+        "answer": "kubectl exec deploy/museum -- printenv CLOSE",
+        "check": {
+          "ran": "^kubectl\\s+exec\\s+.*\\b(printenv|env|echo)\\b"
+        },
+        "done": "まだ 17:30 です。始まるときに受け取った値のままです。"
+      },
+      {
+        "ask": "動いている `museum` にも、新しい閉館時刻が届くようにしてください。",
+        "hint": "イメージも設定も替えずに、Pod だけを作り直します。",
+        "answer": "kubectl rollout restart deployment/museum",
+        "check": {
+          "state": "kubectl rollout status deployment/museum --timeout=60s >/dev/null; sleep 3; [ \"$(kubectl exec deploy/museum -- printenv CLOSE)\" = '16:00' ]"
+        },
+        "done": "新しい Pod が 16:00 を受け取りました。"
+      },
+      {
+        "ask": "貸し出し用の合言葉も渡すことになりました。`museum-key` という Secret を作り、`WORD` に `akari-0427` を入れてください。",
+        "hint": "`kubectl create secret generic` に、ConfigMap と同じ `--from-literal` を付けます。",
+        "answer": "kubectl create secret generic museum-key --from-literal=WORD=akari-0427",
+        "check": {
+          "state": "[ \"$(kubectl get secret museum-key -o jsonpath='{.data.WORD}' | base64 -d)\" = akari-0427 ]"
+        },
+        "done": "`kubectl get secret museum-key -o yaml` で見える文字を `base64 -d` に通すと、元の言葉が出ます。見せてよい相手にだけ、読む許可を出します。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "hook": {
+    "title": "空いている収蔵庫があるのに、壺はいつまでも廊下に置かれたまま",
+    "lead": [
+      "小さな博物館が、収蔵品の写真と記録をクラスタに置いているとします。管理者は、5Gi の PV `kura-1` を用意しました。壺の係は、3Gi でよいと PVC を出しました。大きさは足りています。それなのに、PVC は `Pending` のままです。",
+      "PV と PVC は、大きさのほかにも、いくつもの条件で突き合わされます。どこが食い違っているかを順に見られるようになれば、待たされる時間はぐっと短くなります。使い終わった PV を、中身ごと引き継ぐやり方まで進みましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "書かなかった1行に、名前が入っていた",
+      "paragraphs": [
+        "2つを並べて、クラスの名前だけを見ます。PV `kura-1` にはクラスがありません。PVC `tsubo` のほうには、書いた覚えのない `standard` が入っています。このクラスタには既定のクラスがあるので、省いた行がうめられたのです。",
+        "クラスの名前が違えば、ほかが全部合っていても結び付きません。手で用意した、クラスのない PV を使いたいなら、`storageClassName: \"\"` と、空の名前をはっきり書きます。「書かない」と「空と書く」は、別の頼み方です。",
+        "クラス名は、作ったあとの PVC では直せません。消して、作り直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ COL=NAME:.metadata.name,CLASS:.spec.storageClassName\n$ kubectl get pv -o custom-columns=$COL\nNAME     CLASS\nkura-1   <none>\n$ kubectl get pvc -o custom-columns=$COL\nNAME    CLASS\ntsubo   standard",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: kura-1\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/kura-1\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: tsubo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 3Gi\nY\nsleep 2"
+          }
+        },
+        {
+          "code": "spec:\n  storageClassName: \"\"\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 3Gi",
+          "lang": "yaml",
+          "caption": "直した PVC の `spec`"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "既定のクラスがあるクラスタで、クラスのない PV に結び付けたい。PVC の `storageClassName` は？",
+        "choices": [
+          "行ごと省く",
+          "`\"\"` と書く",
+          "`none` と書く"
+        ],
+        "answer": "`\"\"` と書く",
+        "why": "省くと既定のクラスの名前が入ります。`none` と書くと、`none` という名前のクラスを探します。"
+      }
+    },
+    {
+      "heading": "5つの項目を、上から突き合わせる",
+      "paragraphs": [
+        "突き合わせるのは5つです。1つでも合わなければ、その PV は候補から外れます。大きさは「以上」、モードは「頼んだものを PV が持っている」、残りは「同じ」かどうかを見ます。",
+        "PV の側は、`kubectl get pv` の一覧で見られます。PVC の側は、結び付く前だと `get` の大きさとモードの欄が空なので、マニフェストか `-o yaml` で頼んだ値を見ます。この端末では、2か所が食い違った PVC を直してみてください。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "項目",
+              "合う条件"
+            ],
+            [
+              "`storageClassName`",
+              "同じ名前。空どうしでもよい"
+            ],
+            [
+              "`accessModes`",
+              "頼んだモードを、PV が全部持っている"
+            ],
+            [
+              "`storage`",
+              "PV が、頼んだ大きさ以上"
+            ],
+            [
+              "`volumeMode`",
+              "同じ。省けば `Filesystem`"
+            ],
+            [
+              "`selector`",
+              "書いたなら、PV のラベルが合う"
+            ]
+          ]
+        }
+      ],
+      "demo": {
+        "id": "storage-ops/claims:match",
+        "spec": "クラス名と大きさが食い違って Pending の PVC を、PV と見比べて直し、Bound にする端末。"
+      },
+      "quick": {
+        "q": "PV の `accessModes` は `ReadWriteMany` だけ。`ReadWriteOnce` を頼む PVC は、この PV に結び付く？",
+        "choices": [
+          "RWX のほうが広いので、結び付く",
+          "持っていないモードなので、結び付かない",
+          "先に着いた1台だけが使える形で結び付く"
+        ],
+        "answer": "持っていないモードなので、結び付かない",
+        "why": "広い、せまいでは比べません。頼んだモードの名前が、PV の側に書いてあるかどうかです。両方に使わせたいなら、PV に2つとも書きます。"
+      }
+    },
+    {
+      "heading": "`Events` の1文から、直す所を決める",
+      "paragraphs": [
+        "5つを全部見比べる前に、`kubectl describe pvc` の `Events` を読みます。何を言っているかで、見る所がしぼれます。",
+        "気をつけたいのは、合わない PV があっても、「モードが違う」のようには教えてくれないことです。「使える PV がない」とだけ出たら、さっきの表に戻ります。",
+        "名前の付いたクラスが見つからない、と出ても、クラスを作るとは限りません。管理者が PV に付けた、目印だけの名前かもしれないからです。同じ名前の PV があれば、クラスの実物がなくても結び付きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`Events` の言葉",
+              "見る所"
+            ],
+            [
+              "`waiting for first consumer`",
+              "使う Pod がまだ。クラスが意図どおりかも見る"
+            ],
+            [
+              "`no persistent volumes available`",
+              "PV との食い違い。5つの項目"
+            ],
+            [
+              "`storageclass … not found`",
+              "クラス名の間違いか、合う PV がない"
+            ],
+            [
+              "`Cannot bind to requested volume`",
+              "名指しした PV と条件が違う"
+            ],
+            [
+              "`already bound to a different claim`",
+              "名指しした PV は、別の PVC のもの"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "空の PV があるのに、`Events` は `no persistent volumes available`。次にすることは？",
+        "choices": [
+          "PVC を使う Pod を作る",
+          "その PV と PVC の項目を見比べる",
+          "PV を消して、大きいものに作り直す"
+        ],
+        "answer": "その PV と PVC の項目を見比べる",
+        "why": "PV はあっても、合うものがないという意味です。大きさのほかに、クラスやモードも見ます。"
+      }
+    },
+    {
+      "heading": "「この収蔵庫がいい」と名指しする",
+      "paragraphs": [
+        "条件さえ合えば、どの PV が当たるかは選べません。湿気をきらう絵巻を、乾いた部屋の `kura-4` に入れたいときは、名指しします。`volumeName` に PV の名前を書く方法と、`selector` で PV のラベルを選ぶ方法があります。",
+        "名指ししても、ほかの条件がなくなるわけではありません。クラスの名前、モード、大きさが合わなければ、`Cannot bind to requested volume` で止まります。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  storageClassName: \"\"\n  volumeName: kura-4",
+          "lang": "yaml",
+          "caption": "PV の名前で選ぶ"
+        },
+        {
+          "code": "spec:\n  storageClassName: \"\"\n  selector:\n    matchLabels:\n      room: dry",
+          "lang": "yaml",
+          "caption": "PV のラベルで選ぶ。同じ部屋の PV なら、どれでもよい"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`volumeName` で名指しした PV が 5Gi、PVC の頼みは 8Gi。どうなる？",
+        "choices": [
+          "名指しが優先されて、5Gi で結び付く",
+          "大きさが足りず、`Pending` のまま",
+          "PV が 8Gi に広げられる"
+        ],
+        "answer": "大きさが足りず、`Pending` のまま",
+        "why": "名指しは、候補を1つにしぼるだけです。大きさ、モード、クラスの名前は、そのまま確かめられます。"
+      }
+    },
+    {
+      "heading": "Pod の側でつまずく3つの所",
+      "paragraphs": [
+        "PVC が `Bound` でも、Pod の側の間違いは残ります。1つめは `claimName` の打ち間違い。2つめは名前空間で、PVC は、同じ名前空間の Pod からしか使えません。どちらも、Pod の `Events` に「見つからない」と出ます。",
+        "3つめは、エラーが出ません。1つのボリュームを `/photo` と `/text` の2か所にマウントすると、どちらも同じ中身になり、写真と文章が混ざります。`subPath` で、ボリュームの中のどのフォルダーを見せるかを分けます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec zuroku -- ls /photo /text\n/photo:\na.jpg\n\n/text:\na.txt",
+          "lang": "shell",
+          "caption": "`/photo` には `subPath: photo`、`/text` には `subPath: text` と書いた Pod",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: zuroku\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: zuroku\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /photo\n      subPath: photo\n    - name: data\n      mountPath: /text\n      subPath: text\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: zuroku\nY\nsleep 6; kubectl exec zuroku -- sh -c 'echo 1 > /photo/a.jpg; echo 1 > /text/a.txt'"
+          }
+        },
+        {
+          "code": "    volumeMounts:\n    - name: data\n      mountPath: /photo\n      subPath: photo\n    - name: data\n      mountPath: /text\n      subPath: text",
+          "lang": "yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "名前空間 `tenji` の Pod から、`default` にある PVC を使いたい。どう書く？",
+        "choices": [
+          "`claimName: default/photo` と書く",
+          "`claimName: photo` と書けば、自動で探してくれる",
+          "書き方はない。PVC と Pod を同じ名前空間に置く"
+        ],
+        "answer": "書き方はない。PVC と Pod を同じ名前空間に置く",
+        "why": "`claimName` に名前空間は書けません。同じ名前空間の中だけで探されます。"
+      }
+    },
+    {
+      "heading": "返された PV を、中身ごと引き継ぐ",
+      "paragraphs": [
+        "去年の台帳が入った PV `mukashi` は `Retain` で、いまは `Released` です。もう一度使おうと PVC を作っても、結び付きません。PV の `claimRef` という項目に、前の PVC の名前と番号が残っていて、別の人のものと見なされるからです。",
+        "`claimRef` を消すと、`Available` に戻ります。中身は消えていません。空いたすきに、よその PVC に取られないよう、`volumeName` を書いた PVC をすぐに作ります。",
+        "これは「中身を使い続ける」ときの手順です。前の人のデータを見せてはいけない相手に渡すなら、先に中身を始末します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pv --no-headers | awk '{print $1, $5, $6}'\nmukashi Released default/daicho\n$ kubectl patch pv mukashi -p '{\"spec\":{\"claimRef\":null}}'\npersistentvolume/mukashi patched\n$ kubectl apply -f daicho.yaml\npersistentvolumeclaim/daicho created\n$ sleep 2; kubectl get pvc daicho --no-headers | awk '{print $2, $3}'\nBound mukashi",
+          "lang": "shell",
+          "caption": "`daicho.yaml` には `volumeName: mukashi` と書いてある",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: mukashi\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    path: /export/mukashi\n    server: 192.168.1.50\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: daicho\nspec:\n  storageClassName: \"\"\n  volumeName: mukashi\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: w\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: daicho\nY\nsleep 5; kubectl exec w -- sh -c 'echo 1 > /data/d.txt'; kubectl delete pod w >/dev/null; kubectl delete pvc daicho >/dev/null; sleep 2; cat > /home/student/daicho.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: daicho\nspec:\n  storageClassName: \"\"\n  volumeName: mukashi\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 5Gi\nY\nchown student: /home/student/daicho.yaml\n"
+          }
+        }
+      ],
+      "demo": {
+        "id": "storage-ops/claims:again",
+        "spec": "Released の PV の claimRef を消し、名指しの PVC で結び直して、前のデータを読む端末。"
+      },
+      "quick": {
+        "q": "`Released` の PV が、新しい PVC に結び付かないのはなぜ？",
+        "choices": [
+          "`claimRef` に、前の PVC の記録が残っているから",
+          "中身が消されて、使えなくなっているから",
+          "`Released` になると、大きさが0になるから"
+        ],
+        "answer": "`claimRef` に、前の PVC の記録が残っているから",
+        "why": "前の人のデータが、知らないうちに次の人へ渡らないための止め方です。人が確かめてから外します。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "結び付きは1対1で、両側に書かれる",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「結び付く」は、正確には、PVC の `spec.volumeName` に PV の名前が、PV の `spec.claimRef` に PVC の名前空間・名前・番号（`uid`）が書かれることです。どちらから見ても相手は1つで、余った大きさをほかの PVC と分け合うことはできません。"
+      ],
+      "after": [
+        "条件に合う PV がなければ、PVC は期限なしに待ちます。あとから合う PV ができれば、作り直さなくても結び付きます。クラスに担当のドライバーがいれば、待つ代わりに新しい PV が作られます。",
+        "`selector` を書いた PVC には、PV は自動で作られません。ラベルで選ぶのは、すでにある PV の中からだけです。",
+        "取り違えやすい点：同じ名前の PVC を作り直しても、`uid` は新しくなります。前と同じ名前だから元の PV に戻れる、とはなりません。"
+      ]
+    },
+    {
+      "heading": "名指しと予約の違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `volumeName` は、正確には PVC から PV への指名です。指名しただけでは、ほかの PVC がその PV に先に結び付くのを防げません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書く所",
+              "効き目"
+            ],
+            [
+              "PVC の `volumeName`",
+              "この PV にだけ結び付く"
+            ],
+            [
+              "PV の `claimRef`",
+              "この PVC だけを受け入れる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "確実にしたいときは、PV の側にも `claimRef` で `namespace` と `name` を書いて予約します。`uid` は書かなくてかまいません。結び付いたときに入ります。",
+        "結び付いた PV を消そうとしても、`Terminating` で待たされます。PVC が使っているあいだは、PV は守られています。"
+      ]
+    },
+    {
+      "heading": "Pod からの使い方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「つまずく所」は、正確には、Pod の `volumes` と `volumeMounts` の書き方です。PVC を読むだけにしたいコンテナには、`volumeMounts` に `readOnly: true` を書きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "Pod のようす",
+              "見る所"
+            ],
+            [
+              "`Pending`",
+              "`claimName`、名前空間、PVC が `Bound` か"
+            ],
+            [
+              "`ContainerCreating`",
+              "ディスクが別のノードにつながっていないか"
+            ],
+            [
+              "`Running` だが中身が変",
+              "`mountPath` と `subPath`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`subPath` は、ボリュームの中の道を、`/` で始めずに書きます。フォルダーがなければ、始めるときに作られます。",
+        "取り違えやすい点：`mountPath` にもとからあったイメージのファイルは、ボリュームに隠れて見えなくなります。消えたのではなく、マウントを外せばまた見えます。",
+        "発展：`subPathExpr` を使うと、環境変数から道を作れます。Pod の名前ごとにフォルダーを分けるときに便利です。"
+      ]
+    },
+    {
+      "heading": "使い終わりの順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「返された」は、正確には PV の `STATUS` が `Released` になることです。そこへ至るまでに、PVC の側で守りが働きます。使う Pod がいるあいだ、消した PVC は `Terminating` のまま待ち、最後の Pod がいなくなると消えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl delete pvc kari --wait=false\npersistentvolumeclaim \"kari\" deleted from default namespace\n$ kubectl get pvc kari --no-headers | awk '{print $1, $2}'\nkari Terminating\n$ kubectl describe pvc kari | grep 'Used By'\nUsed By:       souji",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: kari\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: souji\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: kari\nY\nsleep 6"
+          }
+        }
+      ],
+      "after": [
+        "だれが使っているかは、`kubectl describe pvc` の `Used By` に出ます。`Terminating` は取り消せないので、中身が大事なら、Pod を止める前に PV を `Retain` に変えておきます。",
+        "守りの正体は、`Finalizers` にある `kubernetes.io/pvc-protection` という印です。急ぐからといって、この印を手で外してはいけません。使っている最中の置き場所が消えることになります。"
+      ]
+    },
+    {
+      "heading": "StatefulSet が残していく PVC",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきまでの PVC は自分で作ったものですが、正確には、作り手がもう1ついます。StatefulSet の `volumeClaimTemplates` は、Pod ごとに `ひな形の名前-Pod の名前` という PVC を作ります。"
+      ],
+      "after": [
+        "この PVC は、数を減らしても、StatefulSet を消しても、ふつうは残ります。数を戻せば、同じ番号の Pod が同じデータにつながります。本当にいらなくなったら、PVC を自分で消します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "大きさは足りているのに結び付かない",
+      "prompt": "PV `honkan` は 20Gi、RWO、クラス名は `manual`。PVC `byobu` は 10Gi、RWO、`storageClassName: Manual` と書いてあり、`Pending` である。`Events` には、StorageClass `Manual` が見つからない、とある。クラスを作るべきか。",
+      "steps": [
+        "大きさとモードは合っています。残りはクラスの名前です。",
+        "PV は `manual`、PVC は `Manual`。大文字と小文字は区別されるので、別の名前です。",
+        "PV の側の名前は、目印として付いているだけです。StorageClass を作らなくても、名前をそろえれば結び付きます。",
+        "PVC を消して、`manual` で作り直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pvc byobu | grep -o 'storageclass.*'\nstorageclass.storage.k8s.io \"Manual\" not found\n$ kubectl delete pvc byobu\npersistentvolumeclaim \"byobu\" deleted from default namespace\n$ sed -i 's/Manual/manual/' byobu.yaml; kubectl apply -f byobu.yaml\npersistentvolumeclaim/byobu created\n$ sleep 2; kubectl get pvc byobu --no-headers | awk '{print $2, $3}'\nBound honkan",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/byobu.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: byobu\nspec:\n  storageClassName: Manual\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 10Gi\nY\nchown student: /home/student/byobu.yaml\nkubectl apply -f /home/student/byobu.yaml >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: honkan\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: manual\n  nfs:\n    path: /export/honkan\n    server: 192.168.1.50\nY\nsleep 2"
+          }
+        }
+      ],
+      "answer": "作らない。PVC のクラス名を `manual` にそろえて作り直す"
+    },
+    {
+      "title": "別館の名前空間へ、データを引っ越す",
+      "prompt": "名前空間 `honkan` の PVC `e` のデータを、名前空間 `bekkan` の Pod から使いたい。PV は `kura-e` で、`Retain` である。写さずに引き継ぐには。",
+      "steps": [
+        "PVC は名前空間を移れません。移せるのは、名前空間に属さない PV のほうです。",
+        "使う Pod を止め、`honkan` の PVC を消します。`Retain` なので、PV は中身ごと `Released` で残ります。",
+        "PV の `claimRef` を、`bekkan` の `e` に書きかえます。前の `uid` は消します。これで、ほかの PVC には取られません。",
+        "`bekkan` に、`volumeName: kura-e` の PVC `e` を作ると、結び付きます。"
+      ],
+      "blocks": [
+        {
+          "code": "  claimRef:\n    namespace: bekkan\n    name: e",
+          "lang": "yaml",
+          "caption": "PV `kura-e` の `spec` で、書きかえたあとの `claimRef`"
+        }
+      ],
+      "answer": "PV を `Released` にしてから、`claimRef` を新しい PVC に向け、`volumeName` で結び付ける"
+    }
+  ],
+  "summary": [
+    "結び付くのは、クラス名・モード・大きさ・`volumeMode`・`selector` が全部合うとき。クラスのない PV には `storageClassName: \"\"` と書く。",
+    "`Pending` は `Events` の言葉で見る所をしぼる。PV を選びたいなら `volumeName` か `selector`、予約するなら PV の `claimRef`。",
+    "使用中の PVC は `Terminating` で待つ。`Released` の PV は、`claimRef` を消せば中身ごと使い直せる。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

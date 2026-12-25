@@ -1,0 +1,370 @@
+{
+  "problems": [
+    {
+      "id": "delivery-001",
+      "item": "packaging",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "入れたことのないチャート `practice/web` を、クラスタには何も作らずに、できあがるマニフェストだけ読みたい。`practice` の置き場所は登録してある。どれを実行するか。",
+      "choices": [
+        "`helm install shop practice/web`",
+        "`helm show values practice/web`",
+        "`helm template shop practice/web`",
+        "`helm get manifest shop`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`helm template` は、ひな形に値をはめ込んだ結果を表示するだけで、クラスタには送りません。`show values` で読めるのは、変えられる値の一覧です。`get manifest` は、すでに入っているリリースの中身を見るものなので、入れていない今は見つからないと言われます。",
+      "check": {
+        "kind": "choice",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null",
+        "commands": [
+          "helm install shop practice/web > /tmp/out 2>&1",
+          "helm show values practice/web > /tmp/out 2>&1",
+          "helm template shop practice/web > /tmp/out 2>&1",
+          "helm get manifest shop > /tmp/out 2>&1"
+        ],
+        "test": "grep -q '^kind: Deployment' /tmp/out && ! kubectl get deployment shop-web"
+      }
+    },
+    {
+      "id": "delivery-002",
+      "item": "packaging",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Kustomize の `base` に Deployment `api`（`replicas: 2`、版 `1.0`）がある。次の `overlays/test` を `kubectl apply -k overlays/test` で反映した。何も動いていなかったクラスタに、何ができるか。",
+      "blocks": [
+        {
+          "code": "resources:\n- ../../base\nnamePrefix: test-\nreplicas:\n- name: api\n  count: 5",
+          "lang": "yaml",
+          "caption": "`overlays/test/kustomization.yaml`"
+        }
+      ],
+      "choices": [
+        "`test-api` が1つの Deployment として、Pod 5つでできる",
+        "`api` が Pod 2つ、`test-api` が Pod 5つでできる",
+        "`api` が Pod 5つでできる",
+        "`test-api` が、Pod 2つでできる"
+      ],
+      "answerIndex": 0,
+      "explanation": "base は材料として読まれるだけで、そのままの `api` は作られません。違いを重ねた結果の `test-api` だけが、数を5にして作られます。`namePrefix` は名前の頭に付く文字、`count` は目標の数です。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir -p /home/student/api/base /home/student/api/overlays/test; cd /home/student/api\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\nY\ncat > overlays/test/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamePrefix: test-\nreplicas:\n- name: api\n  count: 5\nY\nchown -R student: /home/student/api",
+        "cwd": "/home/student/api",
+        "lines": [
+          "kubectl apply -k overlays/test > /dev/null",
+          "sleep 3"
+        ],
+        "run": "kubectl get deployments --no-headers -o custom-columns=N:.metadata.name,R:.spec.replicas | tr -s ' ' | paste -sd, -",
+        "values": [
+          "test-api 5",
+          "api 2,test-api 5",
+          "api 5",
+          "test-api 2"
+        ]
+      }
+    },
+    {
+      "id": "delivery-003",
+      "item": "packaging",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "チャート `practice/web` の `values.yaml` では `replicaCount: 1` である。`mine.yaml` に `replicaCount: 6` とだけ書いて、次のように入れた。Pod はいくつになるか。",
+      "blocks": [
+        {
+          "code": "helm install shop practice/web -f mine.yaml --set replicaCount=3",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "1つ",
+        "3つ",
+        "6つ",
+        "9つ"
+      ],
+      "answerIndex": 1,
+      "explanation": "同じ名前の値が3か所にあります。強いのは `--set`、次に `-f` のファイル、最後がチャートの初めの設定です。値は足し合わされず、強いものに置きかわるので、3つになります。",
+      "check": {
+        "kind": "out",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; echo 'replicaCount: 6' > /home/student/mine.yaml",
+        "lines": [
+          "helm install shop practice/web -f mine.yaml --set replicaCount=3 > /dev/null"
+        ],
+        "run": "kubectl get deployment shop-web -o jsonpath='{.spec.replicas}つ'"
+      }
+    },
+    {
+      "id": "delivery-004",
+      "item": "packaging",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "自社の YAML を検証用と本番用で使い分けたい。違うのは、名前空間と Pod の数だけである。クラスタを触る人のパソコンには `kubectl` しか入っておらず、YAML にひな形の記号を入れたくない。合う方法はどれか。",
+      "choices": [
+        "Helm のチャートを作り、環境ごとの値のファイルを用意する",
+        "検証用と本番用に、YAML を丸ごと2組作って別々に直す",
+        "本番の YAML だけを持ち、検証のたびに `kubectl edit` で直す",
+        "Kustomize で base を1組作り、環境ごとの overlay に違いを書く"
+      ],
+      "answerIndex": 3,
+      "explanation": "Kustomize は `kubectl` に入っていて、もとの YAML をそのまま使えます。Helm でも環境ごとの違いは扱えますが、`helm` を用意し、YAML を穴の空いたひな形に直す必要があるので、条件に合いません。丸ごと2組にすると、片方だけ直し忘れます。"
+    },
+    {
+      "id": "delivery-005",
+      "item": "packaging",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "リリース `cafe` を、版 `1.0` で入れ（リビジョン1）、`2.0` に上げ（リビジョン2）、続けて `9.9` に上げたら（リビジョン3）動かなくなった。`helm rollback cafe 2` を実行したあとの状態として、正しいものはどれか。",
+      "choices": [
+        "リビジョン3が消えて、いまの番号は2、版は `2.0`",
+        "いまの番号は3のままで、版だけが `2.0` に書きかわる",
+        "リビジョン4ができて、版は `2.0`",
+        "リビジョン4ができて、版は1つずつ戻るので `1.0`"
+      ],
+      "answerIndex": 2,
+      "explanation": "戻すことも1回の変更として数えるので、2番と同じ中身の4番ができます。動かなかった3番も履歴に残り、あとから見返せます。番号を指定した戻しなので、直前かどうかは関係なく、2番の中身になります。",
+      "check": {
+        "kind": "out",
+        "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null",
+        "lines": [
+          "helm install cafe practice/web --set image.tag=1.0 > /dev/null",
+          "helm upgrade cafe practice/web --set image.tag=2.0 > /dev/null",
+          "helm upgrade cafe practice/web --set image.tag=9.9 > /dev/null",
+          "helm rollback cafe 2 > /dev/null"
+        ],
+        "run": "echo $(helm history cafe | tail -1 | cut -f1) $(kubectl get deployment cafe-web -o jsonpath='{.spec.template.spec.containers[0].image}' | cut -d: -f2)",
+        "values": [
+          "2 2.0",
+          "3 2.0",
+          "4 2.0",
+          "4 1.0"
+        ]
+      }
+    },
+    {
+      "id": "delivery-006",
+      "item": "gitops",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次のうち、CI（継続的インテグレーション）の仕事として、いちばん合うものはどれか。",
+      "choices": [
+        "本番の Deployment の数が、Git の値と合っているかを見張る",
+        "新しい版を、まず1割の利用者にだけ見せる",
+        "プログラムの変更のたびに、組み立ててテストし、イメージを作る",
+        "本番に出す日を決めて、担当者が承認する"
+      ],
+      "answerIndex": 2,
+      "explanation": "CI は、変更をこまめに合わせて、組み立てとテストを自動で行い、出せる材料を作るところまでです。本番を見張るのは GitOps の道具、少しずつ見せるのは出し方の工夫、承認は人の仕事です。"
+    },
+    {
+      "id": "delivery-007",
+      "item": "gitops",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "GitOps で管理しているクラスタに、いま適用されているべき設定を知りたい。いちばん信頼してよいものはどれか。",
+      "choices": [
+        "Git に取りこまれている、いまの YAML",
+        "最後に `kubectl apply` を打った人の、手もとのファイル",
+        "CI のテストの記録",
+        "先月、本番のクラスタから書き出した YAML の控え"
+      ],
+      "answerIndex": 0,
+      "explanation": "GitOps では、Git に取りこまれた内容を、あるべき姿と決めています。手もとのファイルや先月の控えは、そのあとの変更が入っているとはかぎりません。CI の記録から分かるのは、テストの結果だけです。"
+    },
+    {
+      "id": "delivery-008",
+      "item": "gitops",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ある会社は、Kubernetes の YAML をすべて Git に置き、変更は承認を通している。反映は、毎週金曜に担当者が `kubectl apply` を打つ。先週、だれかが本番の設定を手で変えたが、金曜まで気づかなかった。GitOps の4つの原則のうち、満たしていないものの組はどれか。",
+      "choices": [
+        "「宣言的」と「版が付き、書きかえられない」",
+        "「宣言的」と「自動で取ってくる」",
+        "「版が付き、書きかえられない」と「たえず合わせつづける」",
+        "「自動で取ってくる」と「たえず合わせつづける」"
+      ],
+      "answerIndex": 3,
+      "explanation": "YAML で状態を書いているので宣言的で、Git に履歴が残るので、版も付いています。足りないのは、反映が人の手であることと、本番とのずれを見張っていないことです。クラスタの中に見張り役を置けば、この2つが満たせます。"
+    },
+    {
+      "id": "delivery-009",
+      "item": "gitops",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "本番のクラスタは、社外からの接続を受け付けない決まりである。社外の CI サービスでイメージを作り、本番に自動で届けたい。クラスタの鍵は社外に渡さない。合う構成はどれか。",
+      "choices": [
+        "社外の CI サービスに、読み取り専用の鍵だけを渡して `kubectl apply` を打たせる",
+        "クラスタの中に Flux を置き、CI は Git の中のイメージの版を書きかえる",
+        "CI サービスが作ったイメージを、担当者が毎回パソコンに落として、ノードに配る",
+        "API サーバーを、CI サービスのためにインターネットに公開する"
+      ],
+      "answerIndex": 1,
+      "explanation": "中に置いた Flux が、外の Git を見に行く pull 型なら、外から入る接続も、外に渡す鍵も要りません。読み取り専用の鍵では `apply` は断られ、そもそも接続が届きません。API サーバーの公開は、決まりに反します。"
+    },
+    {
+      "id": "delivery-010",
+      "item": "gitops",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Argo CD を入れ、自動で同期し、手の変更も戻す設定にした。版 `3.2` に不具合が見つかったので、担当者が `kubectl rollout undo` で `3.1` に戻した。数分後、また `3.2` が動いていた。原因と直し方の組として、正しいものはどれか。",
+      "choices": [
+        "`rollout undo` は1回では効かないので、数回くり返す",
+        "Argo CD が最新のイメージを自動で選んでいるので、`3.2` をレジストリから消す",
+        "Git が `3.2` のままで、そこに合わせられたので、Git の変更を取り消す",
+        "Deployment が古い版の控えを持っていなかったので、`kubectl apply` で `3.1` を入れ直す"
+      ],
+      "answerIndex": 2,
+      "explanation": "見張り役にとって、正しい姿は Git に書いた `3.2` です。クラスタだけを `3.1` にすると、ずれと見なされて戻されます。`kubectl apply` で入れ直しても、同じ理由でまた戻ります。Argo CD は、書いてある版に合わせるだけで、新しいイメージを勝手に選んではいません。"
+    },
+    {
+      "id": "delivery-011",
+      "item": "release-strategies",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment の `spec.strategy.type` に `Recreate` と書いた。イメージを新しい版に変えると、どう進むか。",
+      "choices": [
+        "新しい Pod を全部作ってから、古い Pod を全部止める",
+        "古い Pod を全部止めてから、新しい Pod を作る",
+        "新しい Pod を1つ足し、古い Pod を1つ減らす、をくり返す",
+        "古い Pod はそのまま残り、新しい Pod が同じ数だけ並ぶ"
+      ],
+      "answerIndex": 1,
+      "explanation": "`Recreate` は、古い版を先に全部止めます。新旧が並ぶことはありませんが、新しい Pod の準備ができるまで使えません。1つずつ入れ替えるのは、初めの設定の `RollingUpdate` です。"
+    },
+    {
+      "id": "delivery-012",
+      "item": "release-strategies",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の状態で、Service `ticket` に届いた通信のうち、版 `2.0` に当たるのはおよそどれだけか。Service の `selector` は `app: ticket` だけである。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "Deployment",
+              "Pod の数と版",
+              "Pod の目印"
+            ],
+            [
+              "`ticket-stable`",
+              "3つ、`1.0`",
+              "`app: ticket`、`track: stable`"
+            ],
+            [
+              "`ticket-canary`",
+              "1つ、`2.0`",
+              "`app: ticket`、`track: canary`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "0%",
+        "25%",
+        "33%",
+        "75%"
+      ],
+      "answerIndex": 1,
+      "explanation": "Service は `track` を見ていないので、4つの Pod 全部が宛先です。そのうち新しい版は1つなので、4分の1、およそ25%です。33%は、新しい版1つを古い版3つと比べた値で、全部の数で割っていません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-stable\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: ticket\n      track: stable\n  template:\n    metadata:\n      labels:\n        app: ticket\n        track: stable\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-canary\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: ticket\n      track: canary\n  template:\n    metadata:\n      labels:\n        app: ticket\n        track: canary\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:2.0\nY\ncat > /home/student/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: ticket\nspec:\n  selector:\n    app: ticket\n  ports:\n  - port: 80\n    targetPort: 8080\nY\nchown student: /home/student/service.yaml; kubectl apply -f /home/student/service.yaml >/dev/null\nkubectl run client --image=busybox:1.37 -- sleep 86400 >/dev/null; sleep 5",
+        "run": "n=$(kubectl exec client -- sh -c \"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do wget -qO- http://ticket; done\" | grep -c \"hello 2.0\"); echo $((n * 5))%"
+      }
+    },
+    {
+      "id": "delivery-013",
+      "item": "release-strategies",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`ticket-blue`（版 `1.0`）と `ticket-green`（版 `2.0`）が、2つずつ動いている。Service `ticket` の `selector` は `app: ticket` と `version: blue` である。全員を一度に版 `2.0` へ移し、`ticket-blue` は動かしたまま残したい。どれを実行するか。",
+      "choices": [
+        "`kubectl set image deployment ticket-blue hello=registry.example.com/hello:2.0`",
+        "`kubectl scale deployment ticket-green --replicas=4`",
+        "`kubectl patch service ticket -p '{\"spec\":{\"selector\":{\"version\":\"green\"}}}'`",
+        "`kubectl delete deployment ticket-blue`"
+      ],
+      "answerIndex": 2,
+      "explanation": "Service の `selector` の `version` だけを `green` に変えれば、宛先が一度に緑へ替わり、青はそのまま残ります。青のイメージを変えると、戻る先の `1.0` がなくなります。緑を増やしても、目印が合わないので客は来ません。青を消すと、宛先が空になって止まります。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-blue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: ticket\n      version: blue\n  template:\n    metadata:\n      labels:\n        app: ticket\n        version: blue\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ticket-green\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: ticket\n      version: green\n  template:\n    metadata:\n      labels:\n        app: ticket\n        version: green\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:2.0\nY\ncat > /home/student/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: ticket\nspec:\n  selector:\n    app: ticket\n    version: blue\n  ports:\n  - port: 80\n    targetPort: 8080\nY\nchown student: /home/student/service.yaml; kubectl apply -f /home/student/service.yaml >/dev/null\nkubectl run client --image=busybox:1.37 -- sleep 86400 >/dev/null; sleep 5",
+        "test": "[ \"$(kubectl get service ticket -o jsonpath='{.spec.selector.app} {.spec.selector.version}')\" = 'ticket green' ] && kubectl get deployment ticket-blue -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q ':1.0$'"
+      }
+    },
+    {
+      "id": "delivery-014",
+      "item": "release-strategies",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "カナリアで、新しい版を5%の通信に出した。すぐに全体へ広げるか戻すかを決めたい。やり方として、いちばん合うものはどれか。",
+      "choices": [
+        "新しい版の Pod が1時間落ちなければ、失敗の割合は見ずに広げる",
+        "問い合わせの電話が来るまで、5%のまま待つ",
+        "全部の版を合わせた失敗の割合だけを見て、いつもどおりなら広げる",
+        "新しい版と古い版の失敗の割合を分けて比べ、先に決めた線をこえたら戻す"
+      ],
+      "answerIndex": 3,
+      "explanation": "5%の側の不具合は、全体の数字にまぜると薄まって見えません。版ごとに分けて比べ、戻る線を先に決めておくのが要点です。Pod が落ちていなくても、利用者の操作が失敗していることはあります。"
+    },
+    {
+      "id": "delivery-015",
+      "item": "release-strategies",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ブルーグリーンで緑（版 `2.0`）に切りかえた。10分後に不具合が見つかり、Service の宛先を青（版 `1.0`）に戻したが、青も「列 `seat_no` がありません」というエラーを出しはじめた。青の Pod もイメージも、切りかえる前から変えていない。いちばん考えられる原因はどれか。",
+      "choices": [
+        "緑が動くときに、両方が使うデータベースの列の名前を変えていた",
+        "青の Pod に準備ができていないものがあり、Service の宛先から外れていた",
+        "Service の `selector` を戻しただけでは、青の Pod に新しい設定が伝わらない",
+        "切りかえの前に、青の数を緑の2倍にしておかなかった"
+      ],
+      "answerIndex": 0,
+      "explanation": "宛先を戻せば客は青に届きますが、青と緑は同じデータベースを使っています。緑が列の名前を変えていれば、変えていない青のほうが動かなくなります。宛先から外れていたなら、このエラーではなく、つながらなくなります。新しい列を先に足し、両方の版で動く期間を置くと防げます。"
+    }
+  ]
+}

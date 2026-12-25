@@ -1,0 +1,372 @@
+{
+  "hook": {
+    "title": "営業中のスキー場。リフト券のクラスタを、止めずに新しい版へ上げられる？",
+    "lead": [
+      "ゲートでリフト券を読み取るアプリが、3台のクラスタで動いています。版は v1.36.2。v1.37 が出て、いつかは上げなければなりません。でも、営業中にゲートを閉めるわけにはいきません。",
+      "幸い、Kubernetes は「少しのあいだ版がずれていても動く」ように作られています。どの部品から、どこまでずれてよいのか。決まりを守れば、リフトを1基ずつ点検するように、客を運びながら上げられます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "ずれてよい向きは、決まっている",
+      "paragraphs": [
+        "上げている途中では、新しい部品と古い部品が必ず混ざります。そこで Kubernetes には、混ざってよい範囲の決まりがあります。中心にいるのは、いつも API サーバーです。",
+        "ノードの kubelet は、API サーバーより古くてもかまいません。3つ前のマイナー版（1.37 なら 1.34）まで大丈夫です。反対に、API サーバーより新しい kubelet は許されません。",
+        "だから順番も決まります。先にコントロールプレーン、そのあとでノードです。コントロールプレーンは1つずつしか上げられないので、1.35 から 1.37 へ行くなら、1.36 を通ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部品",
+              "API サーバーが 1.37 のとき"
+            ],
+            [
+              "kubelet、kube-proxy",
+              "1.34〜1.37"
+            ],
+            [
+              "スケジューラー、コントローラーマネージャー",
+              "1.36〜1.37"
+            ],
+            [
+              "`kubectl`",
+              "1.36〜1.38"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "API サーバーが 1.36 のクラスタで、1台のノードだけ先に kubelet を 1.37 にした。これは？",
+        "choices": [
+          "許されない。kubelet が API サーバーより新しい",
+          "許される。1つ違いなら、どちら向きでもよい",
+          "許される。あとで API サーバーを上げれば同じ"
+        ],
+        "answer": "許されない。kubelet が API サーバーより新しい",
+        "why": "古いほうにずれるのはよくても、新しいほうにずれるのはだめです。API サーバーが知らない頼み方をしてしまうかもしれません。"
+      }
+    },
+    {
+      "heading": "まず、上げる道具のほうを上げる",
+      "paragraphs": [
+        "さっそく `kubeadm upgrade apply v1.37.0` と打つと、断られました。`kubeadm` 自身がまだ 1.36 なので、1.37 の上げ方を知らないのです。",
+        "そこで、最初に上げるのは `kubeadm` です。パッケージの置き場はマイナー版ごとに分かれているので、`kubernetes.list` の行を `v1.37` に直し、`apt-get update` で読み直します。",
+        "`kubeadm` は `hold` で留めてあるはずなので、いったん `unhold` で外し、版を指定して入れ、また留めます。この4行は、あとで kubelet を上げるときも同じ形で出てきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo kubeadm upgrade apply v1.37.0\n…\n- … is at least one minor release higher than the kubeadm minor release …\n…",
+          "lang": "shell",
+          "run": {
+            "cluster": "old",
+            "machine": "cp01",
+            "ignore": [
+              "^.*is at least one minor release higher than the kubeadm minor release.*$"
+            ]
+          }
+        },
+        {
+          "code": "sudo apt-mark unhold kubeadm\nsudo apt-get update\nsudo apt-get install -y kubeadm='1.37.0-*'\nsudo apt-mark hold kubeadm",
+          "lang": "bash"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`apt-get install` が `Held packages were changed` と言って止まった。足りないのは？",
+        "choices": [
+          "`apt-mark unhold`",
+          "`apt-get update`",
+          "`kubeadm upgrade plan`"
+        ],
+        "answer": "`apt-mark unhold`",
+        "why": "留めてあるパッケージには手を付けません、という断りです。外してから入れ、終わったらまた留めます。"
+      }
+    },
+    {
+      "heading": "下見の plan、本番の apply",
+      "paragraphs": [
+        "新しい `kubeadm` で `sudo kubeadm upgrade plan` を打つと、いまの版と、上げたあとの版の表が出ます。見るだけなので、クラスタは変わりません。上げられる状態のクラスタかどうかも、ここで調べてくれます。",
+        "よければ `sudo kubeadm upgrade apply v1.37.0` です。etcd、API サーバー、コントローラーマネージャー、スケジューラーのマニフェストを1枚ずつ新しくし、CoreDNS と kube-proxy も合わせます。",
+        "そのあいだ、ノードの上のアプリには触れません。`kubectl` が少しのあいだつながらなくなっても、ゲートは動きつづけます。この端末で、`cp01` を上げてみてください。"
+      ],
+      "demo": {
+        "id": "cluster-setup/upgrade:apply",
+        "spec": "新しい kubeadm を入れてある cp01 で、plan を見てから apply し、それでもノードの一覧の版が古いままなのを見る端末。"
+      },
+      "quick": {
+        "q": "`kubeadm upgrade plan` を打つと、クラスタはどうなる？",
+        "choices": [
+          "コントロールプレーンだけ新しくなる",
+          "何も変わらず、上げられる版が表示される",
+          "ノードの Pod が空になる"
+        ],
+        "answer": "何も変わらず、上げられる版が表示される",
+        "why": "下見のコマンドです。変えるのは `apply` のほうです。",
+        "check": {
+          "kind": "out",
+          "cluster": "old",
+          "machine": "cp01",
+          "setup": "sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null; apt-mark unhold kubeadm >/dev/null; apt-get install -y kubeadm='1.37.0-*' >/dev/null 2>&1; apt-mark hold kubeadm >/dev/null",
+          "lines": [
+            "sudo kubeadm upgrade plan >/dev/null",
+            "sleep 20"
+          ],
+          "run": "kubectl version | grep Server; kubectl get nodes | grep -c Disabled",
+          "values": [
+            "Server Version: v1.37.0\n0",
+            "Server Version: v1.36.2\n0",
+            "Server Version: v1.36.2\n3"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "上げたのに、一覧は 1.36.2 のまま？",
+      "paragraphs": [
+        "`apply` が成功したのに、`kubectl get nodes` の `VERSION` は変わりません。失敗ではありません。この列に出るのは kubelet の版で、kubelet は `kubeadm` が上げてくれない部品だからです。",
+        "kubelet を替える前には、`kubectl drain` でそのノードを空けます。マイナー版をまたぐ入れ替えを、Pod を載せたまますることは、認められていません。",
+        "空いたら、kubelet と `kubectl` のパッケージを上げ、kubelet を再起動し、`kubectl uncordon` でまた置けるようにします。この端末では、再起動を忘れるとどう見えるかも確かめられます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl version | grep Server\nServer Version: v1.37.0\n$ kubectl get nodes\nNAME     STATUS   ROLES           AGE   VERSION\ncp01     Ready    control-plane   12d   v1.36.2\nnode01   Ready    <none>          12d   v1.36.2\nnode02   Ready    <none>          12d   v1.36.2",
+          "lang": "shell",
+          "run": {
+            "cluster": "old",
+            "machine": "cp01",
+            "setup": "sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null; apt-mark unhold kubeadm >/dev/null; apt-get install -y kubeadm='1.37.0-*' >/dev/null 2>&1; apt-mark hold kubeadm >/dev/null; kubeadm upgrade apply v1.37.0 -y >/dev/null 2>&1; sleep 20"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-setup/upgrade:kubelet",
+        "spec": "空けてある cp01 で kubelet のパッケージを上げ、再起動するまで一覧の版が変わらないことを見て、uncordon する端末。"
+      },
+      "quick": {
+        "q": "`kubectl get nodes` の `VERSION` に出るのは？",
+        "choices": [
+          "API サーバーの版",
+          "そのノードの kubelet の版",
+          "そのノードの `kubeadm` の版"
+        ],
+        "answer": "そのノードの kubelet の版",
+        "why": "API サーバーの版を見たいときは、`kubectl version` の `Server Version` です。"
+      }
+    },
+    {
+      "heading": "ワーカーノードは、1台ずつ",
+      "paragraphs": [
+        "残りのノードも、1台ずつ同じ形で進めます。違うのは、`apply` の代わりに `sudo kubeadm upgrade node` を打つ所です。クラスタに合った kubelet の設定を、そのノードに書いてくれます。",
+        "`drain` で `node01` が空くと、ゲートの Pod は `node02` に作り直されます。だから、同時に全部は空けません。残ったノードだけで仕事をこなせる台数ずつにします。",
+        "`drain` と `uncordon` は `kubectl` が使える所で、ほかの行は上げるノードの上で打ちます。どちらで打っているのかを、取り違えないようにします。"
+      ],
+      "blocks": [
+        {
+          "code": "# node01 で\nsudo apt-mark unhold kubeadm kubectl\nsudo apt-get install -y kubeadm='1.37.0-*' kubectl='1.37.0-*'\nsudo apt-mark hold kubeadm kubectl\nsudo kubeadm upgrade node\n# kubectl が使える所で\nkubectl drain node01 --ignore-daemonsets\n# node01 で\nsudo apt-mark unhold kubelet\nsudo apt-get install -y kubelet='1.37.0-*'\nsudo apt-mark hold kubelet\nsudo systemctl daemon-reload\nsudo systemctl restart kubelet\n# kubectl が使える所で\nkubectl uncordon node01",
+          "lang": "bash",
+          "caption": "`kubernetes.list` を `v1.37` に直し、`apt-get update` も済んだところから"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ワーカーノードで、`drain` より先に打ってもよいのは？",
+        "choices": [
+          "`sudo systemctl restart kubelet`（新しい版で）",
+          "`sudo kubeadm upgrade node`",
+          "`sudo apt-get install kubelet=…`"
+        ],
+        "answer": "`sudo kubeadm upgrade node`",
+        "why": "`upgrade node` は設定のファイルを用意するだけです。kubelet 本体の入れ替えと再起動は、Pod を空けてからです。"
+      }
+    },
+    {
+      "heading": "途中で止まってしまったら",
+      "paragraphs": [
+        "`apply` の最中に電源が落ちた。そんなときは、同じ行をもう一度打ちます。`kubeadm upgrade` は、何度打っても、同じゴールに向かってやり残しを片づけるように作られています。",
+        "替える前のマニフェストは、`/etc/kubernetes/tmp` の下に日付入りで残っています。自動で戻らなかったときは、ここから手で戻せます。",
+        "それでも、始める前に etcd の控えは取っておきます。どちらでも戻せなかったときの、最後の頼りになるからです。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubeadm upgrade apply` が途中で終わってしまった。まず試すのは？",
+        "choices": [
+          "`kubeadm reset` で片づける",
+          "同じ `kubeadm upgrade apply` をもう一度打つ",
+          "全部のノードを `drain` する"
+        ],
+        "answer": "同じ `kubeadm upgrade apply` をもう一度打つ",
+        "why": "もう一度打てば、残りを進めてくれます。`reset` を打つと、クラスタそのものが消えてしまいます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "版の差の決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「混ざってよい範囲」は、正確にはバージョンスキューポリシー（version skew policy）といいます。版の番号は `1.37.0` のように「メジャー、マイナー、パッチ」の順で、決まりに関わるのはマイナー版の差です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部品",
+              "API サーバーとの差"
+            ],
+            [
+              "ほかの API サーバー",
+              "1つまで"
+            ],
+            [
+              "コントローラーマネージャー、スケジューラー",
+              "同じか、1つ古いまで"
+            ],
+            [
+              "kubelet、kube-proxy",
+              "同じか、3つ古いまで"
+            ],
+            [
+              "`kubectl`",
+              "1つ新しい、から1つ古いまで"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：API サーバーが何台かあって、1.37 と 1.36 が混ざっているあいだは、古いほうに合わせます。kubelet は、どちらの API サーバーにつながるか分からないので、1.36 までです。",
+        "パッチ版（1.37.0 から 1.37.4 など）は、飛ばしてかまいません。パッケージの置き場も同じです。"
+      ]
+    },
+    {
+      "heading": "`kubeadm` が上げるもの、人が上げるもの",
+      "fold": null,
+      "paragraphs": [
+        "「上げてくれない部品」は、正確には kubelet と `kubectl` と CNI プラグインです。`kubeadm upgrade` が受け持つのは、`kubeadm` が作った部品だけです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つ所",
+              "コマンド",
+              "上がるもの"
+            ],
+            [
+              "最初のコントロールプレーン",
+              "`kubeadm upgrade apply v1.37.0`",
+              "マニフェスト、CoreDNS、kube-proxy、kubelet の設定"
+            ],
+            [
+              "残りのコントロールプレーン",
+              "`kubeadm upgrade node`",
+              "そのノードのマニフェストと kubelet の設定"
+            ],
+            [
+              "ワーカーノード",
+              "`kubeadm upgrade node`",
+              "kubelet の設定だけ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "CNI プラグインは、配布元の手順で別に上げます。始める前に、上げる先の版のリリースノートで、なくなる機能がないかも読みます。",
+        "コントロールプレーンが何台かあるときは、CoreDNS と kube-proxy は `apply` では上がりません。全部の台が新しくなるのを待って、最後の台の `upgrade node` が上げます。",
+        "取り違えやすい点：`kubeadm upgrade` は、設定を変えるための道具ではありません。オプションを変えたいときは、別の手順を使います。"
+      ]
+    },
+    {
+      "heading": "`drain` が断るとき",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「空けます」は、正確には、ノードに置かない印を付け（cordon）、載っている Pod に立ちのきを頼む（evict）ことです。消すと困るかもしれない Pod があると、`drain` は印だけを付けて止まり、どのオプションを付ければ進むかを言います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "断りの文にある言葉",
+              "オプション",
+              "承知すること"
+            ],
+            [
+              "`DaemonSet-managed Pods`",
+              "`--ignore-daemonsets`",
+              "そのまま残る"
+            ],
+            [
+              "`Pods with local storage`",
+              "`--delete-emptydir-data`",
+              "emptyDir の中身が消える"
+            ],
+            [
+              "`declare no controller`",
+              "`--force`",
+              "作り直されずに、なくなる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "オプションは、断りの文をなくすまじないではありません。何が消えるかを読んでから付けます。",
+        "PodDisruptionBudget があると、残す約束の数を割らないよう、`drain` は待ちます。`uncordon` をしても、移った Pod は自分からは戻りません。"
+      ]
+    },
+    {
+      "heading": "証明書も新しくなる",
+      "fold": null,
+      "paragraphs": [
+        "`apply` と、コントロールプレーンでの `upgrade node` は、正確には、`kubeadm` が管理する証明書の更新もいっしょにします。証明書の期限は1年なので、年に1度は版を上げていれば、期限切れに出会いません。更新したくないときは `--certificate-renewal=false` を付けます。"
+      ],
+      "after": [
+        "取り違えやすい点：新しくなるのは `/etc/kubernetes` の中の `admin.conf` です。前に写した `~/.kube/config` は古いままなので、写し直します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "1.35 のクラスタを 1.37 にする道のり",
+      "prompt": "コントロールプレーンもノードも v1.35 のクラスタがある。v1.37 まで上げたい。コントロールプレーンは何回上げるか。1回上げるたびに、ノードも急いで上げなければならないか。",
+      "steps": [
+        "コントロールプレーンはマイナー版を飛ばせません。1.35 から 1.36、1.36 から 1.37 の2回です。`kubeadm` も、そのたびに合った版を入れます。",
+        "コントロールプレーンが 1.37 になったとき、kubelet は 1.34 までなら許されます。1.35 のままでも、決まりの中です。",
+        "ただし、ずれたまま長く置くと、次に上げる余地がなくなります。営業の合間に、1台ずつ追いつかせます。"
+      ],
+      "answer": "コントロールプレーンは2回。ノードは 1.35 のままでも決まりの中なので、1台ずつ追いつかせればよい"
+    },
+    {
+      "title": "`drain` を断られた。付けるのはどのオプション？",
+      "prompt": "`kubectl drain node01 --ignore-daemonsets` が止まった。`memo` は、だれかが `kubectl run` で動かした Pod らしい。どうするか。",
+      "steps": [
+        "`declare no controller` は、数を保つ係がいない Pod という意味です。消せば、それきりです。",
+        "持ち主に聞くと、中身はもう要らないとのことでした。必要なら、先に Deployment にしておきます。",
+        "消してよいと分かったので `--force` を足します。`node01` には、もう置かない印が付いていますが、同じ行をもう一度打ってかまいません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl drain node01 --ignore-daemonsets 2>&1 | tail -1\ncannot delete Pods that declare no controller (use --force …): default/memo",
+          "lang": "shell",
+          "run": {
+            "cluster": "old",
+            "machine": "cp01",
+            "setup": {
+              "pc01": "kubectl run memo --image=nginx:1.29 --overrides='{\"spec\":{\"nodeName\":\"node01\"}}' >/dev/null; sleep 4"
+            },
+            "ignore": [
+              "(?<=--force).*"
+            ]
+          }
+        }
+      ],
+      "answer": "消えてよいと確かめてから、`kubectl drain node01 --ignore-daemonsets --force`"
+    }
+  ],
+  "summary": [
+    "kubelet は API サーバーより古くてもよいが、新しくてはいけない。だから、コントロールプレーンを先に、マイナー版を1つずつ上げる。",
+    "`kubeadm` を上げる、`plan` で下見、`apply`。そのあと `drain`、kubelet を上げて再起動、`uncordon`。",
+    "`get nodes` の `VERSION` は kubelet の版。`kubeadm` は kubelet を上げてくれない。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

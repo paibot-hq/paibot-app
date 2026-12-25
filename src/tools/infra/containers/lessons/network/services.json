@@ -1,0 +1,261 @@
+{
+  "hook": {
+    "title": "担当者が毎日替わる部署に、どうやって電話をかける？",
+    "lead": [
+      "担当者の携帯番号を控えておいても、翌日には別の人に替わっています。だから会社には代表番号があります。かける側は番号を1つ覚えるだけで、出られる人につながります。",
+      "Pod も、消えては作り直され、そのたびにアドレスが変わります。その前に立つ代表番号が Service（サービス）です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "Pod のアドレスは、控えても役に立たない",
+      "paragraphs": [
+        "3つの Pod のアドレスを見てから、1つを消してみました。作り直された Pod は、違うアドレスになっています。",
+        "画面を出すアプリが、注文を受けるアプリを呼びたいとします。相手のアドレスを設定に書いておいても、次に Pod が作り直された時点で届かなくなります。しかも相手は3つあり、どれを呼ぶかも決めなければなりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -o wide --no-headers | awk '{print $6}'\n10.244.1.3\n10.244.2.3\n10.244.1.4\n$ kubectl delete $(kubectl get pods -o name | tail -1) >/dev/null\n$ sleep 3; kubectl get pods -o wide --no-headers | awk '{print $6}'\n10.244.1.3\n10.244.2.3\n10.244.2.4",
+          "lang": "shell",
+          "caption": "アドレスの列だけを取り出したところ。消した1つが、別のアドレスになった",
+          "run": {
+            "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod の IP アドレスを、別のアプリの設定に書いておくと困るのはなぜ？",
+        "choices": [
+          "Pod が作り直されると変わるから",
+          "同じアドレスを複数の Pod が使うから",
+          "アドレスは管理者にしか見えないから"
+        ],
+        "answer": "Pod が作り直されると変わるから",
+        "why": "アドレスは Pod ごとに割り当てられ、Pod といっしょになくなります。"
+      }
+    },
+    {
+      "heading": "代表番号を作る",
+      "paragraphs": [
+        "`kubectl expose` で、Deployment の前に Service を作ります。`web` という名前と、変わらないアドレス（`CLUSTER-IP`）ができました。",
+        "クラスタの中からは、この名前で呼べます。試しに小さな Pod を1つ動かして、中から `http://web` を開いてみると、3つのうちの1つが答えました。くり返すと、答える Pod が替わります。この端末でやってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl expose deployment web --port=80 --target-port=8080\nservice/web exposed\n$ kubectl get service web\nNAME   TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE\nweb    ClusterIP   10.96.1.87   <none>        80/TCP    0s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network/services:call",
+        "spec": "3つの Pod の前に Service を作り、一時的な Pod の中から名前で呼んで、答える Pod が替わるのを見る端末。"
+      },
+      "quick": {
+        "q": "Service `web` を作ったあと、同じ名前空間の Pod から呼ぶには？",
+        "choices": [
+          "`http://web` と、Service の名前で呼ぶ",
+          "3つの Pod のアドレスを、順番に試す",
+          "ノードの名前で呼ぶ"
+        ],
+        "answer": "`http://web` と、Service の名前で呼ぶ",
+        "why": "クラスタの中の DNS が、Service の名前をそのアドレスに変えてくれます。"
+      }
+    },
+    {
+      "heading": "2つのポート番号、port と targetPort",
+      "paragraphs": [
+        "さっきの命令には、番号が2つありました。`--port=80` は Service の番号で、かける側が使います。`--target-port=8080` は Pod の番号で、アプリが実際に待っている所です。",
+        "この2つは違っていてかまいません。取り違えると、名前は引けて Service もあるのに、つながらない、ということが起きます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: web\nspec:\n  selector:\n    app: web\n  ports:\n  - port: 80\n    targetPort: 8080",
+          "lang": "yaml",
+          "caption": "同じ Service をファイルに書いたもの"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "アプリは Pod の中の 3000 番で待っている。ほかの Pod からは `http://api`（80 番）で呼びたい。正しい組は？",
+        "choices": [
+          "`port` が 3000、`targetPort` が 80",
+          "`port` が 80、`targetPort` が 3000",
+          "`port` も `targetPort` も 80"
+        ],
+        "answer": "`port` が 80、`targetPort` が 3000",
+        "why": "`port` は呼ぶ側から見た番号、`targetPort` はアプリが待っている番号です。"
+      }
+    },
+    {
+      "heading": "つなぐ相手は、目印で決まる",
+      "paragraphs": [
+        "Service には Pod の名前が書いてありません。書いてあるのは `selector`、つまりラベルの目印です。`app: web` の付いた Pod のうち、使える状態のものだけが、つなぎ先になります。",
+        "いまのつなぎ先は EndpointSlice という一覧に書き出されています。Pod が増えれば行が増え、消えれば減ります。だから、呼ぶ側は何も変えなくて済みます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get endpointslices -l kubernetes.io/service-name=web\nNAME        ADDRESSTYPE   PORTS   ENDPOINTS                          AGE\nweb-qspq9   IPv4          8080    10.244.1.3,10.244.2.3,10.244.1.4   0s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Deployment を3つから5つに増やした。Service `web` にすることは？",
+        "choices": [
+          "`selector` に、新しい Pod の名前を足す",
+          "Service を作り直す",
+          "何もしなくてよい"
+        ],
+        "answer": "何もしなくてよい",
+        "why": "新しい Pod にも同じラベルが付くので、つなぎ先に自動で加わります。"
+      }
+    },
+    {
+      "heading": "つながらないときは、つなぎ先の一覧を見る",
+      "paragraphs": [
+        "目印を書き間違えた Service を作っても、エラーは出ません。「合う Pod がまだいない」だけかもしれないからです。でも、呼ぶとつながりません。",
+        "見る所は決まっています。`kubectl describe service` の `Endpoints` が空なら、目印が合っていないか、使える Pod がありません。入っているのにつながらないなら、次は番号を疑います。"
+      ],
+      "demo": {
+        "id": "network/services:empty",
+        "spec": "つながらない Service の Endpoints が空なのを確かめ、selector を直してつながるようにする端末。"
+      },
+      "quick": {
+        "q": "`describe service` の `Endpoints` が空だった。まず見比べるものは？",
+        "choices": [
+          "Service の名前と、Deployment の名前",
+          "Service の `selector` と、Pod のラベル",
+          "Service の `port` と `targetPort`"
+        ],
+        "answer": "Service の `selector` と、Pod のラベル",
+        "why": "名前がそろっている必要はありません。つなぎ先を決めるのは目印だけです。番号が違うだけなら、`Endpoints` は空になりません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "Service とは",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「代表番号」は、正確には、ラベルで選んだ Pod の集まりに、変わらない名前と仮想の IP アドレスを付けるものです。このアドレスを持つ機械はどこにもありません。各ノードの kube-proxy などが、そのアドレスあての通信を、つなぎ先の Pod の1つへ書きかえて届けます。"
+      ],
+      "after": [
+        "取り違えやすい点：Service は Pod を作りません。数を保つのは Deployment で、Service は届ける役です。どちらか片方だけを消しても、もう片方は残ります。"
+      ]
+    },
+    {
+      "heading": "種類は、だれから呼べるかで選ぶ",
+      "fold": null,
+      "paragraphs": [
+        "さっき作ったのは、正確には ClusterIP という種類の Service です。`type` を書かなければこれになります。クラスタの外から呼びたいときは、下の2つを使います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`type`",
+              "呼べる所",
+              "しくみ"
+            ],
+            [
+              "`ClusterIP`",
+              "クラスタの中だけ",
+              "仮想のアドレスを1つ持つ"
+            ],
+            [
+              "`NodePort`",
+              "ノードに届く所",
+              "全部のノードの同じ番号（初めの設定では 30000〜32767）で受ける"
+            ],
+            [
+              "`LoadBalancer`",
+              "外",
+              "クラウドなどの負荷分散の装置を用意してもらう"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "下の2つは、上のものを含みます。`NodePort` にも仮想のアドレスがあり、中からは今までどおり名前で呼べます。`LoadBalancer` は、装置を用意するしくみがないクラスタでは、`EXTERNAL-IP` が `<pending>` のままになります。"
+      ]
+    },
+    {
+      "heading": "名前の正式な形",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `http://web` は、正確には短い書き方です。全部を書くと `web.default.svc.cluster.local` で、Service の名前、名前空間、`svc`、クラスタのドメインの順に並びます。同じ名前空間からは名前だけ、別の名前空間からは `web.default` のように、名前空間まで書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 -- nslookup web\nServer:     10.96.0.10\nAddress:  10.96.0.10:53\n\nName:  web.default.svc.cluster.local\nAddress: 10.96.1.87\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 3; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null",
+            "ignore": [
+              "(?<=:)\\s+"
+            ]
+          }
+        }
+      ],
+      "after": [
+        "名前を答えているのは、`kube-system` で動く CoreDNS です。"
+      ]
+    },
+    {
+      "heading": "つなぎ先に入る条件",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「使える状態のものだけ」は、正確には、Pod の `Ready` という条件が満たされていることです。準備中の Pod や、消されている途中の Pod は、つなぎ先から外れます。そのため、作り直しの最中でも、準備のできた Pod だけに届きます。"
+      ],
+      "after": [
+        "発展：古い資料には `kubectl get endpoints` が出てきます。Endpoints は v1.33 から非推奨で、いまは EndpointSlice を見ます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "別の名前空間から呼ぶ",
+      "prompt": "名前空間 `shop` にある Service `cart`（80 番）を、名前空間 `web` の Pod から呼びたい。どう書くか。",
+      "steps": [
+        "名前だけだと、自分のいる `web` の中で `cart` を探してしまいます。",
+        "名前空間まで書いて、`cart.shop` とします。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl -n web run tmp --rm -it --restart=Never \\\n>   --image=busybox:1.37 -- wget -qO- http://cart.shop\nhello 1.0 from cart-…\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns shop >/dev/null; kubectl create ns web >/dev/null; kubectl -n shop create deployment cart --image=registry.example.com/hello:1.0 >/dev/null; sleep 3; kubectl -n shop expose deployment cart --port=80 --target-port=8080 >/dev/null",
+            "ignore": [
+              "(?<=cart-).*"
+            ]
+          }
+        }
+      ],
+      "answer": "`http://cart.shop`"
+    },
+    {
+      "title": "つなぎ先はあるのに、つながらない",
+      "prompt": "`describe service` の `Endpoints` には `10.244.1.5:80` と出ている。呼ぶと `Connection refused` になる。アプリは 8080 番で待っている。直す所はどこか。",
+      "steps": [
+        "`Endpoints` に Pod が入っているので、目印は合っています。",
+        "届けている先の番号が 80 で、アプリの 8080 と違います。だれも待っていない番号なので、断られました。",
+        "Pod の側の番号は `targetPort` です。省くと `port` と同じになるので、書き忘れでも起こります。"
+      ],
+      "answer": "`targetPort` を 8080 にする"
+    }
+  ],
+  "summary": [
+    "Pod のアドレスは作り直しで変わる。Service は、変わらない名前とアドレスでその前に立つ。",
+    "つなぎ先は `selector` に合い、準備のできた Pod。`port` は呼ぶ側の番号、`targetPort` はアプリの番号。",
+    "つながらないときは `Endpoints` を見る。空なら目印と Pod の状態、入っていれば番号を疑う。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

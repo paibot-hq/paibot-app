@@ -1,0 +1,302 @@
+{
+  "hook": {
+    "title": "読んでいる人がいる昼間に、サイトの中身を 1.0 から 2.0 へ",
+    "lead": [
+      "町のお知らせを載せるサイトが、昼も夜も読まれています。新しい版ができました。いったん全部止めて入れ替えれば簡単ですが、その間に開いた人にはエラーが出ます。",
+      "Deployment に任せると、サイトを開いたまま中身だけを替えられます。しかも、新しい版が動かなかったときに、前の版へ戻す道も残ります。どうやっているのか、入れ替えの途中をのぞいてみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "イメージの名前だけを書きかえる",
+      "paragraphs": [
+        "版を替えるときに変えるのは、Deployment に書いてあるイメージの名前だけです。`kubectl set image` に、対象の Deployment と、`コンテナの名前=新しいイメージ` を渡します。",
+        "打ってすぐの一覧が、この結果です。前からいる3つは `Running` のまま、新しい Pod が1つだけ増えて準備をしています。止めてから始めるのではなく、足してから減らすのです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl set image deployment/news hello=registry.example.com/hello:2.0\ndeployment.apps/news image updated\n$ kubectl get pods\nNAME                   READY   STATUS              RESTARTS   AGE\nnews-k5dc9hn2b-bnrnp   0/1     ContainerCreating   0          0s\nnews-t7mhzgggp-hqz62   1/1     Running             0          4s\nnews-t7mhzgggp-mn22d   1/1     Running             0          4s\nnews-t7mhzgggp-rl4wp   1/1     Running             0          4s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment news --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4",
+            "ignore": [
+              "news-[a-z0-9]+(-[a-z0-9]+)?"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubectl set image` を打った直後、前の版の Pod はどうなっている？",
+        "choices": [
+          "まだ動いて、サイトを出しつづけている",
+          "全部止まって、新しい Pod を待っている",
+          "中身だけが新しい版に変わっている"
+        ],
+        "answer": "まだ動いて、サイトを出しつづけている",
+        "why": "動いている Pod の中身は書きかわりません。新しい Pod が使えるようになってから、古いものが1つずつ消えます。"
+      }
+    },
+    {
+      "heading": "入れ替えが終わるまで見届ける",
+      "paragraphs": [
+        "`image updated` は「頼みを受け付けた」という返事で、入れ替えが済んだ知らせではありません。最後まで見届けるのは `kubectl rollout status` の仕事です。1つ入れ替わるたびに1行出て、全部済むと戻ってきます。",
+        "こうして、新しい Pod を少し足しては古い Pod を少し減らす進め方を、ローリングアップデートといいます。この端末で、入れ替えを始めて、終わりまで見てください。"
+      ],
+      "demo": {
+        "id": "workloads/updates:roll",
+        "spec": "Deployment のイメージを新しい版に替え、rollout status で入れ替えの進みを最後まで見る端末。"
+      },
+      "quick": {
+        "q": "更新が最後まで済んだかを確かめるのに向いているのは？",
+        "choices": [
+          "`kubectl set image` の返事を読む",
+          "`kubectl rollout status` が成功で終わるのを見る",
+          "`kubectl get deployment` に名前が出るのを見る"
+        ],
+        "answer": "`kubectl rollout status` が成功で終わるのを見る",
+        "why": "`set image` の返事は受け付けただけ、`get` に名前が出るのは Deployment があるというだけです。"
+      }
+    },
+    {
+      "heading": "古い ReplicaSet が、空のまま残っている",
+      "paragraphs": [
+        "入れ替えのあとで ReplicaSet の一覧を見ると、2つあります。片方は3、もう片方は0です。",
+        "版ごとに ReplicaSet が1つずつ作られ、入れ替えとは「新しいほうの数を増やし、古いほうの数を減らす」ことでした。古いほうは、数が0になっても消されません。前の版の設計図として、とってあります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get replicasets\nNAME             DESIRED   CURRENT   READY   AGE\nnews-k5dc9hn2b   3         3         3       10s\nnews-t7mhzgggp   0         0         0       14s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment news --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4; kubectl set image deployment/news hello=registry.example.com/hello:2.0 >/dev/null; sleep 10",
+            "ignore": [
+              "news-[a-z0-9]+(-[a-z0-9]+)?"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "1.0 から 2.0 への更新が済んだとき、1.0 の ReplicaSet は？",
+        "choices": [
+          "Pod といっしょに消えている",
+          "数が0になって残っている",
+          "3つの Pod を持ったまま待っている"
+        ],
+        "answer": "数が0になって残っている",
+        "why": "Pod は持っていないので、CPU もメモリも使いません。戻すときにだけ使われます。"
+      }
+    },
+    {
+      "heading": "動かない版を出してしまったら",
+      "paragraphs": [
+        "次の版の名前を打ち間違えて、存在しない `9.9` を指定したとします。新しい Pod はイメージを取れず、いつまでも使えるようになりません。すると、古い Pod を減らす番も来ません。前の版が3つとも動いたままなので、読んでいる人は気づきもしません。",
+        "ただし、Kubernetes が自分から前の版に戻すことはありません。止まっていると気づいて戻すのは、人か、人が用意したしくみの役目です。前の版に戻すには `kubectl rollout undo` と打ちます。この端末で、失敗から戻すまでをやってみてください。"
+      ],
+      "demo": {
+        "id": "workloads/updates:undo",
+        "spec": "存在しない版への更新で止まった Deployment のようすを見て、rollout undo で前の版に戻す端末。"
+      },
+      "quick": {
+        "q": "存在しない版に更新してしまい、新しい Pod が使えない。何もしないで待つと？",
+        "choices": [
+          "しばらくして、前の版に自動で戻る",
+          "古い Pod も順に消え、サイトが止まる",
+          "古い Pod が動いたまま、更新は途中で止まっている"
+        ],
+        "answer": "古い Pod が動いたまま、更新は途中で止まっている",
+        "why": "足した分が使えるようになるまで、次の入れ替えには進みません。戻すには `kubectl rollout undo` を打ちます。"
+      }
+    },
+    {
+      "heading": "何回めの版か、番号が付いている",
+      "paragraphs": [
+        "`kubectl rollout history` を見ると、版に番号が並んでいます。この番号をリビジョンといいます。番号を選べば、2つ以上前にも `--to-revision` で戻れます。",
+        "3つめの版まで進めたあと、1番に戻したのがこの結果です。1番が一覧から消えて、4番になりました。戻すのも新しい更新の1つなので、いつも次の番号が付きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl rollout undo deployment/news --to-revision=1\ndeployment.apps/news rolled back\n$ kubectl rollout history deployment/news\ndeployment.apps/news\nREVISION  CHANGE-CAUSE\n2         <none>\n3         <none>\n4         <none>",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment news --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4; kubectl set image deployment/news hello=registry.example.com/hello:2.0 >/dev/null; sleep 10; kubectl set image deployment/news hello=registry.example.com/hello:3.0 >/dev/null; sleep 10"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "リビジョンが 1・2 とあるとき、`kubectl rollout undo` で1つ前へ戻した。一覧に並ぶ番号は？",
+        "choices": [
+          "1 だけ",
+          "1 と 2",
+          "2 と 3"
+        ],
+        "answer": "2 と 3",
+        "why": "1番の中身が、いちばん新しい3番として付け直されます。",
+        "check": {
+          "kind": "out",
+          "setup": "kubectl create deployment memo --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4",
+          "lines": [
+            "kubectl set image deployment/memo hello=registry.example.com/hello:2.0",
+            "sleep 12",
+            "kubectl rollout undo deployment/memo",
+            "sleep 2"
+          ],
+          "run": "echo $(kubectl rollout history deployment/memo | grep -o '^[0-9]*')",
+          "values": [
+            "1",
+            "1 2",
+            "2 3"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "少しずつ、の「少し」はいくつか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「足してから減らす」は、正確には `RollingUpdate` という戦略です。Deployment の `strategy` に何も書かなければ、これになります。1度に動かしてよい数は、2つの項目で決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "項目",
+              "決めること",
+              "既定と端数"
+            ],
+            [
+              "`maxSurge`",
+              "目標の数より何個多く作ってよいか",
+              "25%、切り上げ"
+            ],
+            [
+              "`maxUnavailable`",
+              "使える数が何個まで減ってよいか",
+              "25%、切り捨て"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`replicas: 3` なら、3の25%は0.75です。切り上げると1、切り捨てると0。だから、同時にあるのは4つまで、使える数は3つより減らない、となります。`replicas: 10` なら、多くて13、少なくて8です。止まりかけの Pod（`Terminating`）は数えないので、一覧にはもう少し多く見えることがあります。",
+        "取り違えやすい点：「使える」と数えられるのは、Pod の `Ready` がそろったときです。アプリの準備を確かめるしくみ（readinessProbe）を書いていないと、コンテナが始まっただけで使えると見なされ、まだ答えられない Pod に入れ替わってしまうことがあります。"
+      ]
+    },
+    {
+      "heading": "入れ替えが始まる条件",
+      "fold": null,
+      "paragraphs": [
+        "「イメージの名前を書きかえると」と説明したのは、正確には、`spec.template`、つまり Pod のひな形が変わると、ということです。ひな形の中ならイメージでなくても入れ替えが始まり、外なら始まりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したこと",
+              "入れ替え"
+            ],
+            [
+              "`kubectl set image` で版を替える",
+              "始まる"
+            ],
+            [
+              "ひな形の環境変数を足す",
+              "始まる"
+            ],
+            [
+              "`kubectl scale` で数を変える",
+              "始まらない"
+            ],
+            [
+              "Deployment そのものにラベルを付ける",
+              "始まらない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "同じ設定のまま Pod だけを新しくしたいときは `kubectl rollout restart` を使います。ひな形に時刻の覚え書きを付け、変わったことにして、いつもと同じ入れ替えを起こします。"
+      ]
+    },
+    {
+      "heading": "戻るもの、戻らないもの",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `rollout undo` が戻すのは、正確には Pod のひな形だけです。とってある古い ReplicaSet の数を増やし、いまのものを減らします。古い ReplicaSet は、既定では10個まで残ります（`revisionHistoryLimit`）。"
+      ],
+      "after": [
+        "取り違えやすい点：`kubectl scale` で変えた数は、戻しても元に戻りません。新しい版がデータベースに書いた内容も、そのままです。",
+        "手もとの YAML も書きかわりません。新しい版のままのファイルをもう一度 `apply` すると、戻したはずの版がまた出ていきます。急いで戻したあとは、ファイルのほうも直しておきます。"
+      ]
+    },
+    {
+      "heading": "止まった更新に気づく",
+      "fold": null,
+      "paragraphs": [
+        "先ほど「自分からは戻さない」と言いました。正確には、進まないまま600秒たつと（`progressDeadlineSeconds` の既定）、Deployment の状態に `ProgressDeadlineExceeded` と記録し、`kubectl rollout status` が失敗で終わります。Kubernetes がするのは、ここまでです。",
+        "原因は、進まない新しい Pod のほうにあります。`kubectl get pods` で `READY` が `0/1` のものを見つけ、`kubectl describe pod` の `Events` を読みます。"
+      ],
+      "after": [
+        "番号だけでは、何の更新だったか分かりません。`kubectl annotate deployment/news kubernetes.io/change-cause=\"春の版\"` のように書いておくと、`CHANGE-CAUSE` の列に出ます。"
+      ]
+    },
+    {
+      "heading": "一度に全部を替えるやり方",
+      "fold": "advanced",
+      "paragraphs": [
+        "「足してから減らす」が合わないアプリもあります。新旧が同時に動くと困るときは、`strategy.type` を `Recreate` にします。古い Pod を全部止めてから新しい Pod を作るので、そのあいだは使えません。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  strategy:\n    type: Recreate",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "ローリングアップデートのあいだは、新旧の両方が答えます。昨日の画面から今日の版へ注文が届く、というようなことが起こるので、しばらくは両方が通じるように作っておきます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "入れ替えのあいだ、最大でいくつ要るか",
+      "prompt": "`replicas: 8`、`strategy` は既定のままの Deployment を更新する。途中で Pod は最大いくつになり、使える Pod は少なくともいくつ残るか。",
+      "steps": [
+        "多く作ってよい数は8の25%で2です。最大は $8 + 2 = 10$ になります。",
+        "減ってよい数も8の25%で2なので、少なくとも $8 - 2 = 6$ は使えます。",
+        "ノードに Pod 2つ分の余裕がなくても、先に減った2つの場所を使って進みます。減ってよい数が0になる `replicas: 3` では、そうはいきません。1つ分の余裕がないと、新しい Pod が `Pending` のままで更新が止まります。"
+      ],
+      "answer": "最大10、使えるのは少なくとも6"
+    },
+    {
+      "title": "2つ前の版に戻す",
+      "prompt": "今日 2.0、3.0 と続けて出した。どちらにも同じ不具合があるので、朝の 1.0 に戻したい。",
+      "steps": [
+        "`kubectl rollout undo` だけでは、1つ前の 2.0 に戻ります。",
+        "`kubectl rollout history` で番号を見ます。1番が朝の版です。",
+        "中身に自信がなければ `--revision=1` を付けて、その番号のイメージを確かめます。",
+        "`--to-revision=1` を付けて戻し、`kubectl rollout status` で終わりまで見届けます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl rollout history deployment/news --revision=1 | grep Image\n    Image:         registry.example.com/hello:1.0",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment news --image=registry.example.com/hello:1.0 --replicas=3 >/dev/null; sleep 4; kubectl set image deployment/news hello=registry.example.com/hello:2.0 >/dev/null; sleep 10; kubectl set image deployment/news hello=registry.example.com/hello:3.0 >/dev/null; sleep 10"
+          }
+        }
+      ],
+      "answer": "`kubectl rollout undo deployment/news --to-revision=1`"
+    }
+  ],
+  "summary": [
+    "`kubectl set image` で版を替えると、新しい Pod を足しては古い Pod を減らし、止めずに入れ替わる。終わりは `rollout status` で見届ける。",
+    "新しい Pod が使えなければ、入れ替えはそこで止まり、古い Pod が残る。自動では戻らないので、`rollout undo` で戻す。",
+    "版には番号（リビジョン）が付き、戻すとその中身が新しい番号になる。戻るのは Pod のひな形だけ。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

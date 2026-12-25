@@ -1,0 +1,140 @@
+{
+  "demos": {
+    "first": {
+      "title": "紙を読んで、渡す",
+      "cluster": true,
+      "setup": "cd /home/student; cat > books.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: books\n  labels:\n    app: books\nspec:\n  containers:\n  - name: nginx\n    image: nginx:1.29\nY\nchown student: /home/student/*.yaml",
+      "tasks": [
+        {
+          "ask": "ホームに `books.yaml` があります。中身を表示して、左端の4つの見出しを探しましょう。",
+          "hint": "ファイルの中身を見るコマンドは `cat` です。",
+          "answer": "cat books.yaml",
+          "check": {
+            "ran": "^(cat|less|more|head|tail|vi|vim|nano|view|bat)\\b.*books\\.yaml"
+          },
+          "done": "`apiVersion`、`kind`、`metadata`、`spec` が左端に並んでいました。"
+        },
+        {
+          "ask": "この内容をクラスタに渡しましょう。",
+          "hint": "`kubectl apply -f` のあとに、ファイルの名前を書きます。",
+          "answer": "kubectl apply -f books.yaml",
+          "check": {
+            "state": "[ \"$(kubectl get pod books -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ]"
+          },
+          "done": "`created` と返りました。打ったのは短い1行だけです。"
+        },
+        {
+          "ask": "ファイルに書いたとおりの名前で動いているか、Pod の一覧で確かめましょう。",
+          "hint": "`kubectl get pods` です。",
+          "answer": "kubectl get pods",
+          "check": {
+            "ran": "^kubectl\\s+get\\s+(.*\\s)?(po|pods?|all)\\b"
+          },
+          "done": "名前の `books` は、`metadata` の中の `name` から来ています。"
+        }
+      ]
+    },
+    "fix": {
+      "title": "断られた紙を直す",
+      "cluster": true,
+      "intro": "ホームの `notice.yaml` には、間違いが2つあります。`vi notice.yaml` で開いて直します。`vi` では、`i` で書きはじめ、`Esc` のあとの `:wq` で保存します。",
+      "setup": "cd /home/student; cat > notice.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: notice\nspec:\n  containers:\n  - nmae: nginx\n  image: nginx:1.29\nY\nchown student: /home/student/*.yaml",
+      "tasks": [
+        {
+          "ask": "まず、そのまま渡して、何と断られるかを読みましょう。",
+          "hint": "`kubectl apply -f notice.yaml` です。",
+          "answer": "kubectl apply -f notice.yaml",
+          "check": {
+            "ran": "^kubectl\\s+(apply|create)\\s+.*notice\\.yaml",
+            "fails": true
+          },
+          "done": "`unknown field` が2か所あります。1つはつづり、もう1つは場所の間違いです。`image` は、コンテナの中ではなく `spec` のすぐ下にあると読まれています。"
+        },
+        {
+          "ask": "2つとも直して、Pod `notice` を作りましょう。コンテナの名前は `nginx`、イメージは `nginx:1.29` です。",
+          "hint": "`nmae` を `name` にします。`image` の行は、頭が `name` の `n` とそろうまで、空白を2つ足します。",
+          "answer": [
+            "sed -i 's/nmae/name/; s/^  image/    image/' notice.yaml",
+            "kubectl apply -f notice.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get pod notice -o jsonpath='{.spec.containers[0].name} {.spec.containers[0].image}')\" = 'nginx nginx:1.29' ]"
+          },
+          "done": "受け付けられました。同じ文字でも、書く深さで意味が変わるのが YAML です。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "別館にも、同じ案内板を",
+    "intro": "図書館の本館で使っている案内板と貸出カウンターの画面を、別館のクラスタにも用意します。あとの人が迷わないよう、どれもファイルに残しながら進めてください。",
+    "cluster": true,
+    "setup": "cd /home/student; cat > counter.yaml <<'Y'\napiVersion: v1\nkind: Deployment\nmetadata:\n  name: counter\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: counter\n  template:\n    metadata:\n      labels:\n        app: counter\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\nY\nchown student: /home/student/*.yaml",
+    "tasks": [
+      {
+        "ask": "案内板の Pod `guide`（イメージは `nginx:1.29`）のひな形を、`guide.yaml` というファイルに作ってください。クラスタには、まだ何も作りません。",
+        "hint": "`kubectl run` に、作るふりをする指定と、YAML で見せる指定を付けて、`>` でファイルに入れます。",
+        "answer": "kubectl run guide --image=nginx:1.29 --dry-run=client -o yaml > guide.yaml",
+        "check": {
+          "state": "grep -q '^kind: Pod' /home/student/guide.yaml && grep -q 'nginx:1.29' /home/student/guide.yaml && ! kubectl get pod guide"
+        },
+        "done": "書き方を覚えていなくても、紙が1枚できました。"
+      },
+      {
+        "ask": "別館の物だと分かるように、`guide.yaml` の `labels` に `branch: east` を足してから、クラスタに渡してください。",
+        "hint": "`run: guide` の下に、頭をそろえて1行足します。先に渡してしまっていても、足してからもう一度 `apply` すれば付きます。",
+        "answer": [
+          "sed -i 's/^    run: guide/    run: guide\\n    branch: east/' guide.yaml",
+          "kubectl apply -f guide.yaml"
+        ],
+        "check": {
+          "state": "grep -q 'branch: *\"\\?east' /home/student/guide.yaml && [ \"$(kubectl get pod guide -o jsonpath='{.metadata.labels.branch}')\" = east ]"
+        },
+        "done": "ファイルにも、クラスタの実物にも、同じ目印が付きました。"
+      },
+      {
+        "ask": "貸出カウンターの画面は、本館からもらった `counter.yaml` で作ります。渡すと断られるので、理由を読んで直し、作ってください。",
+        "hint": "文は「その版に、その種類はない」と言っています。Deployment の `apiVersion` は何だったでしょう。",
+        "answer": [
+          "sed -i 's|^apiVersion: v1|apiVersion: apps/v1|' counter.yaml",
+          "kubectl apply -f counter.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment counter -o jsonpath='{.spec.template.spec.containers[0].image}')\" = nginx:1.29 ]"
+        },
+        "done": "`kind` と `apiVersion` は組で決まっています。片方だけを写すと、こうなります。"
+      },
+      {
+        "ask": "別館は混むので、`counter` の数を2から4にします。あとで `apply` しても戻らないように、ファイルのほうを直して反映させてください。",
+        "hint": "`counter.yaml` の `replicas` を書きかえて、もう一度渡します。",
+        "answer": [
+          "sed -i 's/replicas: 2/replicas: 4/' counter.yaml",
+          "kubectl apply -f counter.yaml"
+        ],
+        "check": {
+          "state": "grep -q 'replicas: *4' /home/student/counter.yaml && [ \"$(kubectl get deployment counter -o jsonpath='{.spec.replicas}')\" = 4 ]"
+        },
+        "done": "`configured` と返りました。紙と実物が、同じ4つになっています。"
+      },
+      {
+        "ask": "`counter.yaml` と実物に、いま違いがないことを確かめてください。変えずに、違いだけを見るコマンドです。",
+        "hint": "`apply` の代わりに `diff` と打ちます。",
+        "answer": "kubectl diff -f counter.yaml",
+        "check": {
+          "ran": "^kubectl\\s+diff\\s+.*counter\\.yaml",
+          "state": "grep -q 'replicas: *4' /home/student/counter.yaml"
+        },
+        "done": "何も出なければ、違いはありません。だれかが手で変えていれば、ここに出てきます。"
+      },
+      {
+        "ask": "案内板 `guide` は、別の機械で出すことになりました。`guide.yaml` に書いた物を、クラスタから消してください。ファイルは残しておきます。",
+        "hint": "`apply` と同じように、`delete` にも `-f` でファイルを渡せます。",
+        "answer": "kubectl delete -f guide.yaml",
+        "check": {
+          "state": "! kubectl get pod guide && [ -s /home/student/guide.yaml ] && kubectl get deployment counter"
+        },
+        "done": "実物は消え、紙は残りました。また要るときは、`apply` の1行で戻せます。"
+      }
+    ]
+  }
+}

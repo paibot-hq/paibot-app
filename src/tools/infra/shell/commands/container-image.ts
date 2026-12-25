@@ -5,12 +5,17 @@ import { PROGRAMS } from '../shell.ts';
 import { firewall, net, services, type Unit } from '../state.ts';
 import { ROOT } from '../vfs.ts';
 import { furnish } from './packages.ts';
+import type { Built } from './container-build.ts';
 
 export interface Image {
   name: string; tags: string[]; id: string; digest: string; layers: string[]; mb: number; packed: number; days: number;
   cmd: string[]; entry?: string[]; env?: string[]; port?: number; stop?: string;
   make?: (m: Machine) => void;
+  // Made here by a Dockerfile (./container-build.ts).
+  built?: Built;
 }
+// Set once ./container-build.ts is there: what makes an image of what it built.
+export const MAKER: { revive?: (built: Built) => Image } = {};
 // Numbers that look like a hash, always the same for the same words.
 export function hashOf(text: string, length = 64): string {
   let a = 0x811c9dc5, b = 0x1b873593, out = '';
@@ -103,7 +108,12 @@ export const IMAGES: Image[] = [
 export const ABSENT = new Set('python node golang ruby php java openjdk rust redis postgres mysql mongo wordpress busybox fedora centos rockylinux registry traefik caddy memcached rabbitmq elasticsearch jenkins gitlab grafana prom prometheus haproxy perl amazonlinux archlinux tomcat maven gradle'.split(' '));
 
 // `nginx`, `docker.io/library/nginx:latest`: the image's name and tag.
-export const refOf = (text: string) => { const plain = text.replace(/^(docker\.io\/)?(library\/)?/, '').replace(/@sha256:.*/, ''), at = plain.lastIndexOf(':'); return at > plain.lastIndexOf('/') ? { name: plain.slice(0, at), tag: plain.slice(at + 1) } : { name: plain, tag: 'latest' }; };
+// `digest`: what follows an @, which then says which image it is, whatever the tag.
+export interface Ref { name: string; tag: string; digest?: string }
+export const refOf = (text: string): Ref => { const [plain, digest] = text.replace(/^(docker\.io\/)?(library\/)?/, '').split('@'), at = plain.lastIndexOf(':'); return { ...(at > plain.lastIndexOf('/') ? { name: plain.slice(0, at), tag: plain.slice(at + 1) } : { name: plain, tag: 'latest' }), ...(digest !== undefined && { digest }) }; };
+export const wordOf = ({ name, tag, digest }: Ref) => digest === undefined ? `${name}:${tag}` : `${name}@${digest}`;
+// The one that Docker Hub has under a name.
+export const hubImage = ({ name, tag, digest }: Ref) => digest === undefined ? imageFor(name, tag) : IMAGES.find(one => one.name === name && `sha256:${one.digest}` === digest);
 export const imageFor = (name: string, tag: string) => IMAGES.find(one => one.name === name && one.tags.includes(tag));
 
 // The container's own computer.

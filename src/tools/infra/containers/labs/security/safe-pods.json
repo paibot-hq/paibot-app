@@ -1,0 +1,136 @@
+{
+  "demos": {
+    "gate": {
+      "title": "入口に決まりを付ける",
+      "cluster": true,
+      "intro": "催しもの用の名前空間 `event` があります。ホームの `lens.yaml` は、ノードの力をそのまま使う `privileged: true` の Pod です。",
+      "setup": "kubectl create ns event >/dev/null; cat > /home/student/lens.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: lens\nspec:\n  containers:\n  - name: lens\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\n    securityContext:\n      privileged: true\nY\nchown student: /home/student/lens.yaml",
+      "tasks": [
+        {
+          "ask": "名前空間 `event` に、`baseline` に合わない Pod を断るラベルを付けましょう。",
+          "hint": "`kubectl label namespace event` のあとに、`pod-security.kubernetes.io/enforce=baseline` と書きます。",
+          "answer": "kubectl label namespace event pod-security.kubernetes.io/enforce=baseline",
+          "check": {
+            "state": "[ \"$(kubectl get ns event -o jsonpath='{.metadata.labels.pod-security\\.kubernetes\\.io/enforce}')\" = baseline ]"
+          },
+          "done": "決まりが付きました。これから作る Pod が調べられます。"
+        },
+        {
+          "ask": "`lens.yaml` を `event` に `apply` して、どう返ってくるかを見ましょう。",
+          "hint": "`kubectl apply -f lens.yaml -n event` です。",
+          "answer": "kubectl apply -f lens.yaml -n event",
+          "check": {
+            "ran": "^kubectl\\s+(?=.*\\b(apply|create)\\b)(?=.*lens\\.yaml)(?=.*(-n\\s*=?|--namespace[= ])event)",
+            "fails": true
+          },
+          "done": "`violates PodSecurity`。`privileged=true` を書いてはいけない、と理由まで出ています。"
+        },
+        {
+          "ask": "今度は、ふつうの Pod `page` を、イメージ `nginx:1.29` で `event` に作りましょう。",
+          "hint": "`kubectl run` に `-n event` を付けます。",
+          "answer": "kubectl run page --image=nginx:1.29 -n event",
+          "check": {
+            "state": "[ \"$(kubectl get pod page -n event -o jsonpath='{.spec.containers[0].image}')\" = nginx:1.29 ]"
+          },
+          "done": "こちらは通りました。`baseline` は、あぶない書き方だけを断ります。"
+        }
+      ]
+    },
+    "layers": {
+      "kind": "sort",
+      "title": "どの層の話か",
+      "intro": "困りごとは、どこを直す話でしょう。",
+      "bins": [
+        "クラウド",
+        "クラスタ",
+        "コンテナ",
+        "コード"
+      ],
+      "cards": [
+        {
+          "text": "土台のイメージが2年前のままで、入っている部品に既知の弱点がある",
+          "bin": 2,
+          "why": "アプリを包むイメージの中身の話です。土台を新しくして作り直します。"
+        },
+        {
+          "text": "入力欄に打たれた文字を、確かめずにデータベースへの命令につないでいる",
+          "bin": 3,
+          "why": "自分たちの書いたプログラムの穴です。外側をいくら固めても残ります。"
+        },
+        {
+          "text": "サーバーを借りている会社の管理画面に、退職した人がまだ入れる",
+          "bin": 0,
+          "why": "クラスタの下にある、設備の側の話です。ここに入られると、サーバーごと消されかねません。"
+        },
+        {
+          "text": "画面用のアプリの ServiceAccount に、`cluster-admin` が渡してある",
+          "bin": 1,
+          "why": "Kubernetes の許しの付け方の話です。RBAC で、要る分だけに直します。"
+        },
+        {
+          "text": "自分たちの作った画面で、ほかの人の注文番号を打つと中身が見えてしまう",
+          "bin": 3,
+          "why": "見せてよい相手かを、プログラムが確かめていません。直すのはコードです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "どの手で防ぐか",
+    "intro": "社内の Kubernetes を見直していたら、心配ごとが9つ出てきました。それぞれに、いちばん直接に効く手を選んでください。",
+    "bins": [
+      "`securityContext` に書く",
+      "名前空間にラベルを付ける",
+      "イメージを検査する",
+      "イメージの署名を確かめる"
+    ],
+    "cards": [
+      {
+        "text": "使っているイメージの部品に、もう公表されている弱点が残っていないかを知りたい",
+        "bin": 2,
+        "why": "弱点の一覧と照らし合わせるのが検査です。"
+      },
+      {
+        "text": "この集計用の Pod 1つだけを、利用者2000番で動かしたい",
+        "bin": 0,
+        "why": "`runAsUser: 2000` と書きます。1つの Pod の動かし方は `securityContext` の仕事です。"
+      },
+      {
+        "text": "名前空間 `trial` では、だれが `privileged: true` の Pod を頼んでも、作られないようにしたい",
+        "bin": 1,
+        "why": "書く人によらず断るには、名前空間に `enforce` のラベルを付けます。"
+      },
+      {
+        "text": "置き場所に入り込まれ、同じタグのまま中身をすり替えられたイメージを、動かさずに済ませたい",
+        "bin": 3,
+        "why": "作り手の判と合わないので、署名を確かめれば止まります。"
+      },
+      {
+        "text": "このアプリが乗っ取られても、コンテナの中のファイルは書きかえられないようにしたい",
+        "bin": 0,
+        "why": "`readOnlyRootFilesystem: true` を、そのコンテナに書きます。"
+      },
+      {
+        "text": "先月は合格したイメージに、その後に見つかった弱点が当てはまらないかを、毎朝調べたい",
+        "bin": 2,
+        "why": "イメージは変わらなくても、弱点の一覧は増えます。だから検査をくり返します。"
+      },
+      {
+        "text": "`legacy` で動く古いアプリを止めずに、決まりに合わない Pod を頼んだ人へ、まず警告だけを出したい",
+        "bin": 1,
+        "why": "`warn` のラベルなら、通したうえで警告を出します。直してもらってから `enforce` にします。"
+      },
+      {
+        "text": "自社の作業場で作ったイメージだけを、本番で動かしたい",
+        "bin": 3,
+        "why": "だれが作ったかを示すのは署名です。検査では、作り手は分かりません。"
+      },
+      {
+        "text": "この Pod のアプリには要らないので、root の力を小分けにしたもの（capability）を全部取り上げたい",
+        "bin": 0,
+        "why": "`capabilities` の `drop: [\"ALL\"]` と書きます。"
+      }
+    ]
+  }
+}

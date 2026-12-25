@@ -1,0 +1,315 @@
+{
+  "hook": {
+    "title": "宿の予約ページを「192.168.1.31:30082」と案内しますか？",
+    "lead": [
+      "小さな宿のサイトを作ったとします。案内のページと、予約を受けるページは、別々のアプリです。お客さんには `yado.example.com` とだけ伝えて、予約は `/booking` で開いてもらいたい。",
+      "ところが、前に学んだ Service が見分けるのは、アドレスとポート番号だけです。名前やパスを見て、行き先を振り分ける入口が要ります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "Service だけで外へ出すと、番号が増えていく",
+      "paragraphs": [
+        "案内の `web` と予約の `booking` を、`NodePort` の Service で外へ出してみました。クラスタの外にある手元のパソコンから、どちらも開けます。ただし、違うのは末尾の番号です。",
+        "アプリが10個になれば、番号も10個になります。`LoadBalancer` にすれば番号は 80 で済みますが、今度はアプリごとに外向きのアドレスが1つずつ要ります。お客さんに覚えてもらうには、どちらもつらいところです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ curl http://192.168.1.31:30081/\nhello 1.0 from web-…\n$ curl -s http://192.168.1.31:30082/ | grep pod\npod: booking-…",
+          "lang": "shell",
+          "caption": "`booking` は、受けた要求の中身を返す練習用のアプリ。ここでは答えた Pod の行だけを出した",
+          "run": {
+            "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl create service nodeport web --tcp=80:8080 --node-port=30081 >/dev/null; kubectl create service nodeport booking --tcp=80:8080 --node-port=30082 >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=web-).*",
+              "(?<=booking-).*"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`NodePort` の Service が、届いた通信の行き先を決めるときに見るものは？",
+        "choices": [
+          "URL のホスト名",
+          "ノードのポート番号",
+          "URL のパス"
+        ],
+        "answer": "ノードのポート番号",
+        "why": "Service はアドレスとポート番号の段で働きます。URL の中身は読みません。"
+      }
+    },
+    {
+      "heading": "名前とパスで分ける、Ingress",
+      "paragraphs": [
+        "ブラウザーは、サイトを開くときに「`yado.example.com` の `/booking` をください」と、名前とパスを伝えています。それを読んで分ければ、入口は1つで済みます。この分け方を書いたものが Ingress（イングレス）です。",
+        "`/booking` で始まるものは `booking` へ、ほかは `web` へ、という2つのルールを作りました。うしろの Service は、中からだけ呼べる `ClusterIP` で足ります。この端末で、同じ名前のまま行き先が変わるのを見てください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create ingress yado --class=practice \\\n>   --rule=\"yado.example.com/booking*=booking:80\" \\\n>   --rule=\"yado.example.com/*=web:80\"\ningress.networking.k8s.io/yado created\n$ sleep 2; kubectl get ingress\nNAME   CLASS      HOSTS              ADDRESS         PORTS   AGE\nyado   practice   yado.example.com   192.168.1.200   80      2s",
+          "lang": "shell",
+          "caption": "末尾の `*` は「ここから始まるもの全部」。`ADDRESS` が、外から見た入口",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster ingress; kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null; kubectl expose deployment booking --port=80 --target-port=8080 >/dev/null; echo \"192.168.1.200 yado.example.com\" >> /etc/hosts; sleep 5"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network/entry:route",
+        "spec": "Ingress を1つ作り、同じホスト名のままパスだけで行き先のアプリが変わるのを curl で見る端末。"
+      },
+      "quick": {
+        "q": "このルールで、`http://yado.example.com/booking/2` を開くと？",
+        "choices": [
+          "`booking` の Pod が答える",
+          "`web` の Pod が答える",
+          "どの Pod にも届かない"
+        ],
+        "answer": "`booking` の Pod が答える",
+        "why": "`/booking` で始まるパスなので、1つめのルールに当てはまります。",
+        "check": {
+          "kind": "out",
+          "setup": "practice-cluster load-balancer; practice-cluster ingress; kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null; kubectl expose deployment booking --port=80 --target-port=8080 >/dev/null; echo \"192.168.1.200 yado.example.com\" >> /etc/hosts; kubectl create ingress yado --class=practice --rule=\"yado.example.com/booking*=booking:80\" --rule=\"yado.example.com/*=web:80\" >/dev/null; sleep 6",
+          "run": "curl -s http://yado.example.com/booking/2 | grep -oE '(booking|web)-' | tr -d -",
+          "values": [
+            "booking",
+            "web",
+            "none"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "ファイルで読むと、上から「名前、パス、行き先」",
+      "paragraphs": [
+        "同じ Ingress をマニフェストで書くと、このように長くなります。でも読む順番は決まっています。`host` が名前、`path` がパス、`backend` が行き先の Service です。",
+        "`pathType: Prefix` は「このパスから始まるもの」、`Exact` は「ぴったりこのパスだけ」です。`/` は何にでも当てはまりますが、`/booking` のほうが長く合うので、予約のほうが勝ちます。書いた順番には左右されません。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: yado\nspec:\n  ingressClassName: practice\n  rules:\n  - host: yado.example.com\n    http:\n      paths:\n      - path: /booking\n        pathType: Prefix\n        backend:\n          service:\n            name: booking\n            port:\n              number: 80\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: web\n            port:\n              number: 80",
+          "lang": "yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "2つのルールの順番を入れ替えて、`/` を先に書いた。`/booking` を開くと？",
+        "choices": [
+          "先に書いた `/` に合うので `web`",
+          "長く合う `/booking` が選ばれて `booking`",
+          "どちらにも合うので、交互に答える"
+        ],
+        "answer": "長く合う `/booking` が選ばれて `booking`",
+        "why": "合うものがいくつもあるときは、長いパスのほうが優先されます。"
+      }
+    },
+    {
+      "heading": "ルールを書いた。でも、だれも読んでいない",
+      "paragraphs": [
+        "別のクラスタで同じ Ingress を作ると、`created` とは出ました。しかし、いくら待っても `ADDRESS` が空のままで、外からは開けません。",
+        "Ingress は、振り分けの決まりを書いた紙にすぎません。それを読んで、実際に要求を受け取って流すのは、Ingress コントローラーという別のアプリです。Deployment を動かすコントローラーは初めから入っていますが、こちらは自分で選んで入れます。",
+        "入っているかどうかは、`kubectl get ingressclass` で見当がつきます。ふつう、コントローラーを入れると、その名前の付いた IngressClass がここに並びます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get ingress\nNAME   CLASS      HOSTS              ADDRESS   PORTS   AGE\nyado   practice   yado.example.com             80      60s\n$ kubectl get ingressclass\nNo resources found",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null; kubectl expose deployment booking --port=80 --target-port=8080 >/dev/null; kubectl create ingress yado --class=practice --rule=\"yado.example.com/booking*=booking:80\" --rule=\"yado.example.com/*=web:80\" >/dev/null; sleep 60"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Ingress を作ったのに `ADDRESS` が空のまま。`kubectl get ingressclass` は `No resources found` だった。まず疑うことは？",
+        "choices": [
+          "Pod の数が足りない",
+          "Service の `port` が間違っている",
+          "Ingress コントローラーが入っていない"
+        ],
+        "answer": "Ingress コントローラーが入っていない",
+        "why": "読む役がいなければ、ルールが正しくても何も起きません。"
+      }
+    },
+    {
+      "heading": "もう1つの書き方、Gateway API",
+      "paragraphs": [
+        "いま Kubernetes のプロジェクトがすすめているのは、後から作られた Gateway API（ゲートウェイ API）です。大きな違いは、1枚の紙を分けたことです。入口そのものを `Gateway` に、振り分けを `HTTPRoute` に書きます。",
+        "入口を用意するのはクラスタの管理者、「`/booking` はうちのアプリへ」と決めるのはアプリの担当者。仕事が違う2人が、相手のファイルに触らずに済みます。この端末では、管理者が用意した入口に、自分の `HTTPRoute` をつなぎます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: yado\nspec:\n  parentRefs:\n  - name: front-door\n  hostnames:\n  - yado.example.com\n  rules:\n  - matches:\n    - path:\n        type: PathPrefix\n        value: /booking\n    backendRefs:\n    - name: booking\n      port: 80\n  - backendRefs:\n    - name: web\n      port: 80",
+          "lang": "yaml",
+          "caption": "`parentRefs` が使う入口、`backendRefs` が行き先の Service"
+        }
+      ],
+      "demo": {
+        "id": "network/entry:gateway",
+        "spec": "管理者が用意した Gateway を確かめ、HTTPRoute を apply して、同じ入口から2つのアプリへ振り分ける端末。"
+      },
+      "quick": {
+        "q": "アプリの担当者が「`/menu` は新しい Service へ」という振り分けを足したい。書くのは？",
+        "choices": [
+          "`Gateway`",
+          "`HTTPRoute`",
+          "`GatewayClass`"
+        ],
+        "answer": "`HTTPRoute`",
+        "why": "振り分けの決まりは `HTTPRoute` に書きます。入口の `Gateway` はそのままです。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "Ingress とは",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「振り分けの決まりを書いた紙」は、正確には、クラスタの外からの HTTP と HTTPS の要求を、ホスト名とパスで中の Service へ導くルールを持つ API の物です。名前空間の中に作り、行き先には、同じ名前空間の Service を書きます。"
+      ],
+      "after": [
+        "取り違えやすい点：Ingress が扱うのは HTTP と HTTPS だけです。データベースの接続のような、ほかの通信を外へ出すには、`NodePort` や `LoadBalancer` の Service を使います。",
+        "取り違えやすい点：パスは、ふつうそのままアプリへ届きます。`/booking` で受けたアプリには `/booking` と伝わるので、アプリの側もそのパスに答えるように作ります。"
+      ]
+    },
+    {
+      "heading": "コントローラーと IngressClass",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「読んで流す別のアプリ」は、正確には Ingress コントローラーといいます。多くはクラスタの中の Pod として動き、`LoadBalancer` などの Service を通して外からの要求を受けます。1つのクラスタに何種類も入れられるので、どれに任せるかを `ingressClassName` に書きます。"
+      ],
+      "after": [
+        "`ingressClassName` を省くと、既定の印が付いた IngressClass が使われます。既定がなければ、だれが引き受けるかはコントローラーしだいなので、書いておくのが確実です。",
+        "発展：長く広く使われた Ingress NGINX というコントローラーは、2026年3月で手入れが終わりました。入れてあるものは動き続けますが、弱点が見つかっても、もう直されません。終わったのは数あるコントローラーの1つで、Ingress という種類がなくなるわけではありません。"
+      ]
+    },
+    {
+      "heading": "ルールの当てはめ方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「ここから始まるもの」は、正確には、パスを `/` で区切った単位で比べます。文字の並びが途中まで同じでも、区切りがそろわなければ合いません。大文字と小文字も区別します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ルール",
+              "合う",
+              "合わない"
+            ],
+            [
+              "`Exact` の `/booking`",
+              "`/booking`",
+              "`/booking/2`"
+            ],
+            [
+              "`Prefix` の `/booking`",
+              "`/booking`、`/booking/2`",
+              "`/bookings`"
+            ],
+            [
+              "`Prefix` の `/`",
+              "全部",
+              "なし"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`host` を書いたルールは、その名前で来た要求にだけ使われます。省くと、どの名前でも当てはまります。どのルールにも合わない要求は `defaultBackend` へ行き、それもなければ、扱いはコントローラーしだいで、多くは 404 を返します。",
+        "HTTPS で受けるには、証明書と鍵を入れた Secret の名前を `tls` に書きます。暗号を解くのは入口の仕事になり、うしろのアプリは HTTP のままで済みます。"
+      ]
+    },
+    {
+      "heading": "Gateway API の3つの種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「紙を分けた」は、正確には、役割ごとに種類を分けた、ということです。上の段ほど、広い範囲を受け持つ人が書きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "種類",
+              "書くこと",
+              "おもに書く人"
+            ],
+            [
+              "`GatewayClass`",
+              "どのコントローラーが面倒を見るか",
+              "基盤を用意する人"
+            ],
+            [
+              "`Gateway`",
+              "受けるポートとプロトコル",
+              "クラスタの管理者"
+            ],
+            [
+              "`HTTPRoute`",
+              "名前・パスと、行き先の Service",
+              "アプリの担当者"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：Gateway API は後から足す部品です。種類そのものが初めは入っていないので、種類の定義と、それを動かすコントローラーの両方を入れて使います。コントローラーが要るのは Ingress と同じです。",
+        "Ingress は安定した機能として残り、なくす予定はありません。ただし、これ以上の機能は足されないと決まっています。割合を決めて2つの版へ流すような細かい振り分けは、Gateway API のほうに標準で入っています。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "2つのサイトを、1つの入口で受ける",
+      "prompt": "同じクラスタで、宿のサイト `yado.example.com` と、併設の食堂のサイト `shokudo.example.com` を動かす。入口のアドレスは1つだけにしたい。Service `web` と `shokudo` はもうある。どう書くか。",
+      "steps": [
+        "名前が違うので、`host` の違うルールを2つ書きます。",
+        "どちらもサイト全体が相手なので、パスは `/` から始まるもの全部です。",
+        "2つの名前の DNS は、どちらも同じ入口のアドレスを指すようにしておきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create ingress sites --class=practice \\\n>   --rule=\"yado.example.com/*=web:80\" \\\n>   --rule=\"shokudo.example.com/*=shokudo:80\"\ningress.networking.k8s.io/sites created\n$ sleep 2; curl http://shokudo.example.com/\nhello 2.0 from shokudo-…",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster ingress; kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null; kubectl expose deployment booking --port=80 --target-port=8080 >/dev/null; echo \"192.168.1.200 yado.example.com\" >> /etc/hosts; echo \"192.168.1.200 shokudo.example.com\" >> /etc/hosts; kubectl create deployment shokudo --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment shokudo --port=80 --target-port=8080 >/dev/null; sleep 5",
+            "ignore": [
+              "(?<=shokudo-).*"
+            ]
+          }
+        }
+      ],
+      "answer": "`host` の違うルールを2つ持つ Ingress を1つ作る"
+    },
+    {
+      "title": "アドレスを直接打つと 404 になる",
+      "prompt": "`http://yado.example.com/` は開ける。ところが、その入口のアドレスを打った `http://192.168.1.200/` は 404 になる。こわれているのか。",
+      "steps": [
+        "404 が返ってくるので、入口までは届いています。",
+        "アドレスで開くと、要求の中の名前も `192.168.1.200` になります。",
+        "ルールは `host: yado.example.com` だけなので、どれにも当てはまりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ curl -s -o /dev/null -w '%{http_code}\\n' http://192.168.1.200/\n404\n$ curl -H 'Host: yado.example.com' http://192.168.1.200/\nhello 1.0 from web-…",
+          "lang": "shell",
+          "caption": "`-H` で名前を添えると、ルールに合う",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster ingress; kubectl create deployment web --image=registry.example.com/hello:1.0 >/dev/null; kubectl create deployment booking --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment web --port=80 --target-port=8080 >/dev/null; kubectl expose deployment booking --port=80 --target-port=8080 >/dev/null; kubectl create ingress yado --class=practice --rule=\"yado.example.com/booking*=booking:80\" --rule=\"yado.example.com/*=web:80\" >/dev/null; sleep 6",
+            "ignore": [
+              "(?<=web-).*"
+            ]
+          }
+        }
+      ],
+      "answer": "こわれていない。名前がルールの `host` と合わないだけ"
+    }
+  ],
+  "summary": [
+    "Ingress は、外から来た HTTP の要求を、ホスト名とパスで中の Service へ振り分けるルール。入口は1つで済む。",
+    "ルールだけでは動かない。読んで流す Ingress コントローラーを別に入れ、`ingressClassName` で指す。",
+    "新しく作るなら Gateway API。入口の `Gateway` と、振り分けの `HTTPRoute` を、別の人が書ける。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

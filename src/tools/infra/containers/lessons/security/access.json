@@ -1,0 +1,411 @@
+{
+  "hook": {
+    "title": "Pod の数を映すだけのアプリが、全部を消せる鍵を持っていた",
+    "lead": [
+      "会社のロビーの画面に、動いているアプリの数を映すことになりました。画面用のアプリは、クラスタに数を聞きます。手っ取り早く動かそうと、管理者と同じ許しを渡しました。",
+      "もしこのアプリが乗っ取られたら、相手は数えるだけでなく、何でも消せます。では「見るだけ」は、どう渡せばよいのでしょう。名前空間 `lobby` に画面用の身分 `board` を作って、1つずつ許してみます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "新しい身分は、何もできない",
+      "paragraphs": [
+        "アプリのための身分を、ServiceAccount（サービスアカウント）といいます。作ったばかりの `board` になりきって、Pod の一覧を頼んでみました。なりきるには、`--as` のあとに `system:serviceaccount:名前空間:名前` と書きます。",
+        "断られました。身分を作っただけでは、見ることも許されていません。長い文ですが、読む所は4つです。だれが（`User`）、何を（`list`）、何に対して（`pods`）、どこで（`namespace`）しようとして断られたかが書いてあります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create serviceaccount board -n lobby\nserviceaccount/board created\n$ who=system:serviceaccount:lobby:board\n$ kubectl get pods -n lobby --as=$who 2>&1 | fold -s -w 60\nError from server (Forbidden): pods is forbidden: User\n\"system:serviceaccount:lobby:board\" cannot list resource\n\"pods\" in API group \"\" in the namespace \"lobby\"",
+          "lang": "shell",
+          "caption": "`fold` は、長い行を折り返して読みやすくするために付けています",
+          "run": {
+            "setup": "kubectl create ns lobby >/dev/null",
+            "ignore": [
+              " +$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`cannot list resource \"pods\" … in the namespace \"lobby\"` と出た。断られたのは、どんな頼み？",
+        "choices": [
+          "`lobby` の Pod の一覧を見ること",
+          "`lobby` に Pod を作ること",
+          "`lobby` という名前空間を消すこと"
+        ],
+        "answer": "`lobby` の Pod の一覧を見ること",
+        "why": "`list` がしようとしたこと、`pods` が相手、最後の `lobby` が場所です。"
+      }
+    },
+    {
+      "heading": "何を許すかを書いた紙、Role",
+      "paragraphs": [
+        "渡したいのは「Pod を見る」だけです。`kubectl create role` では、してよいことを `--verb` に、その相手を `--resource` に書きます。`get` は名前を言って1つを見る、`list` は一覧を見る、`watch` は変化を見つづける許しです。",
+        "できたものを Role（ロール）と呼びます。何を許すかを書いた、1枚の紙のようなものです。この紙には、だれの名前も出てきません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create role pod-reader \\\n> --verb=get,list,watch --resource=pods -n lobby\nrole.rbac.authorization.k8s.io/pod-reader created",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns lobby >/dev/null; kubectl create sa board -n lobby >/dev/null"
+          }
+        },
+        {
+          "code": "kind: Role\nmetadata:\n  name: pod-reader\n  namespace: lobby\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\"]\n  verbs: [\"get\", \"list\", \"watch\"]",
+          "lang": "yaml",
+          "caption": "できた Role の中身（`apiVersion` の行などは省いています）"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Role `pod-reader` を作った。このとき `board` は、Pod の一覧を見られる？",
+        "choices": [
+          "見られる。同じ名前空間にいるから",
+          "まだ見られない。だれにも渡していないから",
+          "1つずつなら見られるが、一覧は見られない"
+        ],
+        "answer": "まだ見られない。だれにも渡していないから",
+        "why": "紙を書いただけです。だれに渡すかは、次に作るものに書きます。"
+      }
+    },
+    {
+      "heading": "紙を手渡す、RoleBinding",
+      "paragraphs": [
+        "`kubectl create rolebinding` で、Role と受け取る相手を結びます。アプリの身分に渡すなら、`--serviceaccount=lobby:board` のように、名前空間と名前を `:` でつなぎます。できたものが RoleBinding（ロールバインディング）です。",
+        "もう一度 `board` になりきって頼むと、今度は一覧が返ってきます。この端末で、断られる所から許される所までを通してみてください。"
+      ],
+      "demo": {
+        "id": "security/access:grant",
+        "spec": "board になりきって断られ、Role と RoleBinding を作ると一覧が見えるようになる端末。"
+      },
+      "quick": {
+        "q": "RoleBinding に書いてあるのは？",
+        "choices": [
+          "どの動詞を、どの種類に許すか",
+          "だれに、どの Role を渡すか",
+          "どのノードで Pod を動かすか"
+        ],
+        "answer": "だれに、どの Role を渡すか",
+        "why": "何を許すかは Role の側です。2つを分けておけば、同じ Role を何人にでも渡せます。"
+      }
+    },
+    {
+      "heading": "許した分だけが通る",
+      "paragraphs": [
+        "`kubectl auth can-i` は、実際にはやらずに「してもよいか」だけを聞くコマンドです。`board` の立場で3つ聞いてみました。",
+        "`lobby` の Pod の一覧は `yes`。消すのは `no` で、別の名前空間 `default` の一覧も `no` です。Role は1つの名前空間の中のもので、紙に書いていないことは、断る規則を書かなくても全部断られます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ who=system:serviceaccount:lobby:board\n$ kubectl auth can-i list pods -n lobby --as=$who\nyes\n$ kubectl auth can-i delete pods -n lobby --as=$who\nno\n$ kubectl auth can-i list pods -n default --as=$who\nno",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns lobby >/dev/null; kubectl create sa board -n lobby >/dev/null; kubectl create role pod-reader --verb=get,list,watch --resource=pods -n lobby >/dev/null; kubectl create rolebinding board-reads --role=pod-reader --serviceaccount=lobby:board -n lobby >/dev/null"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`board` に Pod を消されないようにするには、このあと何が要る？",
+        "choices": [
+          "「消してはいけない」と書いた Role",
+          "`delete` を断る RoleBinding",
+          "何も要らない"
+        ],
+        "answer": "何も要らない",
+        "why": "許しは足し算です。どこにも書いていない `delete` は、はじめから断られています。"
+      }
+    },
+    {
+      "heading": "人には、できあいの紙が使える",
+      "paragraphs": [
+        "新しく来た `aoi` に、`lobby` のようすを見てもらいます。人の分まで、種類を1つずつ書き出す必要はありません。`view` という「だいたい何でも見るだけ」の紙が、はじめから用意されています。",
+        "`view` は ClusterRole（クラスターロール）といって、どの名前空間からでも使い回せる紙です。`lobby` の RoleBinding で渡したので、見えるのは `lobby` の中だけになります。パスワードなどを入れる Secret は、`view` でも見えません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create rolebinding aoi-view \\\n> --clusterrole=view --user=aoi -n lobby\nrolebinding.rbac.authorization.k8s.io/aoi-view created\n$ kubectl auth can-i list deployments -n lobby --as=aoi\nyes\n$ kubectl auth can-i delete deployments -n lobby --as=aoi\nno\n$ kubectl auth can-i get secrets -n lobby --as=aoi\nno",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns lobby >/dev/null; kubectl create sa board -n lobby >/dev/null"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ClusterRole の `view` を、`lobby` に作った RoleBinding で `aoi` に渡した。`aoi` が見られるのは？",
+        "choices": [
+          "`lobby` の中だけ",
+          "全部の名前空間",
+          "`lobby` と `default`"
+        ],
+        "answer": "`lobby` の中だけ",
+        "why": "範囲を決めるのは、結んだ側です。ClusterRole を使っても、RoleBinding のある名前空間から外へは出ません。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "kubectl create rolebinding aoi-view --clusterrole=view --user=aoi -n lobby"
+          ],
+          "setup": "kubectl create ns lobby >/dev/null; kubectl create sa board -n lobby >/dev/null; kubectl create ns other >/dev/null",
+          "run": "for n in lobby default other; do kubectl auth can-i list pods -n $n --as=aoi; done 2>/dev/null | tr \"\\n\" \" \"",
+          "values": [
+            "yes no no",
+            "yes yes yes",
+            "yes yes no"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "Pod に身分を持たせる",
+      "paragraphs": [
+        "身分と許しがそろっても、アプリの Pod が `board` を名乗らなければ使われません。何も書かない Pod は、その名前空間の `default` という身分で動いています。",
+        "名乗る身分は、Pod の `spec` に `serviceAccountName` で書きます。Deployment なら、ひな形の `template` の中です。この端末では、書き忘れたファイルを直してみてください。"
+      ],
+      "demo": {
+        "id": "security/access:identity",
+        "spec": "serviceAccountName を書き忘れた Deployment を直し、Pod の身分が default から board に変わるのを見る端末。"
+      },
+      "quick": {
+        "q": "`serviceAccountName` を書かずに `lobby` で Pod を作った。その Pod の身分は？",
+        "choices": [
+          "`lobby` の `default`",
+          "`lobby` にある `board`",
+          "管理者"
+        ],
+        "answer": "`lobby` の `default`",
+        "why": "名前空間ごとに `default` が1つあり、書かなければそれになります。`default` には、ふつう何も許していません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "紙と手渡しの正体、RBAC",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「何を許すかの紙」と「手渡し」は、正確には RBAC（Role-Based Access Control、役割にもとづくアクセス制御）というしくみです。Role の `rules` は、API グループ・種類・動詞の組でできています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "欄",
+              "意味",
+              "例"
+            ],
+            [
+              "`apiGroups`",
+              "種類の属するグループ",
+              "Pod は `\"\"`、Deployment は `\"apps\"`"
+            ],
+            [
+              "`resources`",
+              "相手の種類",
+              "`pods`、`pods/log`"
+            ],
+            [
+              "`verbs`",
+              "してよいこと",
+              "`get`・`list`・`watch`・`create`・`update`・`patch`・`delete`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "許しは足し算だけで、断る規則は書けません。1人にいくつも結んであれば、全部を合わせた分ができます。だから、できすぎる人を止めたいときは、断る紙を足すのではなく、余分な結びつけを外します。",
+        "取り違えやすい点：`pods` を許しても、ログは読めません。ログは `pods/log`、中でコマンドを動かすのは `pods/exec` という別の名前で、それぞれに許しが要ります。"
+      ]
+    },
+    {
+      "heading": "1つの部屋か、建物全体か",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「範囲を決めるのは結んだ側」を組み合わせで見ると、使い道のあるのは次の3つです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "紙",
+              "結びつけ",
+              "効く範囲"
+            ],
+            [
+              "Role",
+              "RoleBinding",
+              "その名前空間"
+            ],
+            [
+              "ClusterRole",
+              "RoleBinding",
+              "結んだ名前空間だけ"
+            ],
+            [
+              "ClusterRole",
+              "ClusterRoleBinding",
+              "クラスタ全体"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ノードのように、名前空間に入っていない物もあります。ノードの一覧を見せるには、ClusterRole と ClusterRoleBinding の組が要ります。",
+        "発展：結びつけを作ったあとで、渡す紙だけを別のものに差し替えることはできません。消して、新しく作り直します。受け取る相手のほうは、足したり減らしたりできます。"
+      ]
+    },
+    {
+      "heading": "人の身分と、アプリの身分",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `aoi` と `board` は、身分の種類が違います。`board` は ServiceAccount という物としてクラスタの中にあり、名前空間に属します。いっぽう人の User は、クラスタの中に登録する場所がありません。証明書などに書かれた名前で見分けます。",
+        "Pod には、名乗る ServiceAccount のトークンが、自動でファイルとして入ります。短い期限が付いていて、自動で新しくなります。アプリはこれを見せて API サーバーに話しかけます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "渡す相手",
+              "`create rolebinding` の書き方"
+            ],
+            [
+              "人",
+              "`--user=aoi`"
+            ],
+            [
+              "グループ",
+              "`--group=dev`"
+            ],
+            [
+              "アプリ",
+              "`--serviceaccount=lobby:board`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "API に用のないアプリなら、トークンを入れないほうが安全です。Pod か ServiceAccount に `automountServiceAccountToken: false` と書きます。"
+      ]
+    },
+    {
+      "heading": "はじめからある4つの紙",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `view` には仲間がいます。正確には、利用者に渡すことを考えて用意された ClusterRole で、下へ行くほど強くなります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前",
+              "できること"
+            ],
+            [
+              "`view`",
+              "見るだけ。Secret と Role は見えない"
+            ],
+            [
+              "`edit`",
+              "作る・変える・消す。Secret も見える。Role は触れない"
+            ],
+            [
+              "`admin`",
+              "名前空間の中のほぼ全部。Role を配ることもできる"
+            ],
+            [
+              "`cluster-admin`",
+              "何でもできる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`view` で Secret が見えないのは、手落ちではありません。Secret にはほかの身分になりすませる鍵が入っていることがあり、見えるだけで許しが広がってしまうからです。"
+      ]
+    },
+    {
+      "heading": "最小権限のめやす",
+      "fold": null,
+      "paragraphs": [
+        "ロビーの画面に「見るだけ」を渡したのは、正確には最小権限（least privilege）という考え方です。仕事に要る分だけを、要る範囲だけに渡します。乗っ取られたときの被害が、その分で止まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "避けたいこと",
+              "代わりに"
+            ],
+            [
+              "`verbs` や `resources` に `\"*\"`",
+              "使う動詞と種類を書き出す"
+            ],
+            [
+              "どこでも ClusterRoleBinding",
+              "名前空間ごとの RoleBinding"
+            ],
+            [
+              "`default` に許しを足す",
+              "アプリごとに ServiceAccount を作る"
+            ],
+            [
+              "とりあえず `cluster-admin`",
+              "`view` や `edit` から始める"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`default` に許しを足すと、身分を書いていない Pod が全部その許しを持ってしまいます。",
+        "発展：Pod を作れる人は、その名前空間のどの ServiceAccount でも名乗らせられますし、Secret を Pod に読ませることもできます。`create pods` は、見かけより強い許しです。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "ログも読めるようにする",
+      "prompt": "`lobby` の調べもの係のアプリ `helper` に、Pod の一覧とログだけを読ませたい。Role をどう作るか。",
+      "steps": [
+        "読むだけなので、動詞は `get` と `list` で足ります。",
+        "ログは Pod と別の名前なので、種類は `pods` と `pods/log` の2つを書きます。",
+        "あとは RoleBinding で `lobby:helper` に渡し、`can-i` で確かめます。ログのように `/` の付く種類は、`--subresource` で聞きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create role log-reader \\\n> --verb=get,list --resource=pods,pods/log -n lobby\nrole.rbac.authorization.k8s.io/log-reader created\n$ kubectl create rolebinding helper-logs \\\n> --role=log-reader --serviceaccount=lobby:helper -n lobby\nrolebinding.rbac.authorization.k8s.io/helper-logs created\n$ who=system:serviceaccount:lobby:helper\n$ kubectl auth can-i get pods --subresource=log -n lobby --as=$who\nyes",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns lobby >/dev/null; kubectl create sa helper -n lobby >/dev/null"
+          }
+        }
+      ],
+      "answer": "`--verb=get,list --resource=pods,pods/log`"
+    },
+    {
+      "title": "許したはずなのに断られる",
+      "prompt": "`board` に Role を結んだのに、`lobby` の Pod の一覧がまだ `Forbidden` になる。どこから見るか。",
+      "steps": [
+        "エラーの文から、だれが・何を・どこで断られたかを読み取ります。",
+        "渡す相手と Role の名前は、`describe rolebinding` で見て合っていました。残るのは場所なので、`kubectl get rolebinding -A` で、結びつけがどの名前空間にあるかを見ます。",
+        "結びつけは `default` に作られていました。`-n lobby` の付け忘れです。RoleBinding は、作った名前空間の中でしか効きません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get rolebinding -A\nNAMESPACE   NAME          ROLE              AGE\ndefault     board-reads   Role/pod-reader   0s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create ns lobby >/dev/null; kubectl create sa board -n lobby >/dev/null; kubectl create role pod-reader --verb=get,list,watch --resource=pods -n lobby >/dev/null; kubectl create rolebinding board-reads --role=pod-reader --serviceaccount=lobby:board >/dev/null"
+          }
+        }
+      ],
+      "answer": "結びつけのある名前空間が違う。`lobby` に作り直す"
+    }
+  ],
+  "summary": [
+    "新しい ServiceAccount は何もできない。何を許すかを Role に書き、だれに渡すかを RoleBinding に書く。",
+    "許しは足し算で、断る規則はない。ClusterRole も RoleBinding で渡せば、その名前空間の中だけで効く。",
+    "アプリごとに身分を分け、要る動詞と種類だけを渡す。確かめるのは `kubectl auth can-i … --as=…`。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

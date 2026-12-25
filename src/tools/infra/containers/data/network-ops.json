@@ -1,0 +1,922 @@
+{
+  "problems": [
+    {
+      "id": "network-ops-001",
+      "item": "pod-network",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "CNI プラグインをまだ入れていないクラスタで、次の4つを動かそうとした。動く（`Running` になる）のはどれか。ほかの設定はどれも正しい。",
+      "choices": [
+        "CoreDNS の Pod",
+        "`nginx` を1つだけ動かす Deployment の Pod",
+        "kube-proxy の Pod",
+        "`node01` を `nodeSelector` で選んだ `busybox` の Pod"
+      ],
+      "answerIndex": 2,
+      "explanation": "kube-proxy は `hostNetwork: true` で、ノード自身の番地を借りて動きます。だからプラグインに番地をもらわなくても始められます。ほかの3つは Pod 用の番地が要るうえ、`NotReady` のノードには置いてももらえず、`Pending` で待ちます。`nodeSelector` でノードを選んでも、この事情は変わりません。",
+      "check": {
+        "kind": "out",
+        "setup": "practice-cluster cni none; sleep 5; kubectl create deployment page --image=nginx:1.29 >/dev/null; kubectl run note --image=busybox:1.37 --overrides='{\"spec\":{\"nodeSelector\":{\"kubernetes.io/hostname\":\"node01\"}}}' -- sleep 3600 >/dev/null; sleep 20",
+        "run": "kubectl get pods -A --no-headers | awk '$4==\"Running\"{print $2}' | grep -oE '^(coredns|page|kube-proxy|note)' | sort -u",
+        "values": [
+          "coredns",
+          "page",
+          "kube-proxy",
+          "note"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-002",
+      "item": "pod-network",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "v1.37 のクラスタで、kube-proxy の設定（ConfigMap の `config.conf`）に次の行がある。Linux のノードで、この kube-proxy が使うモードはどれか。",
+      "blocks": [
+        {
+          "code": "mode: \"\"",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`nftables`",
+        "`iptables`",
+        "`ipvs`",
+        "モードがないので起動しない"
+      ],
+      "answerIndex": 1,
+      "explanation": "`mode` が空なら既定のモードになり、v1.37 の Linux では `iptables` です。`nftables` は後継で、いずれ既定になる予定ですが、いまは自分で書いたときだけ使われます。`ipvs` も、書かないかぎり選ばれません。",
+      "check": {
+        "kind": "out",
+        "cluster": "nodes",
+        "run": "ssh node01 curl -s localhost:10249/proxyMode",
+        "values": [
+          "nftables",
+          "iptables",
+          "ipvs",
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-003",
+      "item": "pod-network",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node03` だけが `NotReady` で、`describe` には `cni plugin not initialized` とある。プラグインの DaemonSet と Pod は次のとおりだった。次にすることとして適切なものはどれか。",
+      "blocks": [
+        {
+          "code": "NAME              DESIRED   CURRENT   READY\nkube-flannel-ds   3         3         2\n\nNAME                    READY   STATUS             NODE\nkube-flannel-ds-8kx2m   1/1     Running            node01\nkube-flannel-ds-q7vnd   1/1     Running            node02\nkube-flannel-ds-t4w8z   0/1     ImagePullBackOff   node03",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`kubectl uncordon node03` で、Pod を置けるようにする",
+        "DaemonSet の `tolerations` を増やして、`node03` にも置かれるようにする",
+        "`kubectl describe pod kube-flannel-ds-t4w8z -n kube-flannel` で、取得できない理由を読む",
+        "CoreDNS を作り直して、名前が引けるようにする"
+      ],
+      "answerIndex": 2,
+      "explanation": "`DESIRED` が3なので、`node03` にも Pod は置かれています。つまり taint や `tolerations` の問題ではありません。イメージを取ってこられないので、`describe` のイベントで、名前の間違いか、置き場へ出られないのかを読みます。`uncordon` は人が閉めたノードを開けるもので、CoreDNS は配線が済むのを待つ側です。"
+    },
+    {
+      "id": "network-ops-004",
+      "item": "pod-network",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node02` には、苗のアプリだけを置くために `dept=seed:NoSchedule` という taint が付けてある。このクラスタにあとから Flannel を入れたら、`cp01` と `node01` は `Ready` になり、`node02` だけ `NotReady` のまま残った。Flannel の DaemonSet には、次の `tolerations` がある。taint は残したまま `node02` を `Ready` にするのはどれか。",
+      "blocks": [
+        {
+          "code": "tolerations:\n- key: node.kubernetes.io/not-ready\n  operator: Exists\n- key: node-role.kubernetes.io/control-plane\n  operator: Exists",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`kubectl uncordon node02`",
+        "`kubectl -n kube-flannel rollout restart daemonset kube-flannel-ds`",
+        "`kubectl label node node02 dept=seed`",
+        "`kubectl -n kube-flannel patch daemonset kube-flannel-ds --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/tolerations/-\",\"value\":{\"key\":\"dept\",\"operator\":\"Exists\"}}]'`"
+      ],
+      "answerIndex": 3,
+      "explanation": "DaemonSet の Pod も、許していない taint のあるノードには置かれません。`dept` の taint を許す行を足すと、`node02` にも係の Pod が入り、配線が済んで `Ready` になります。`rollout restart` は同じひな形で作り直すだけ、`uncordon` は `cordon` を外すだけで、`dept` の taint には関係しません。ラベルを付けても、taint は許されません。",
+      "check": {
+        "kind": "choice",
+        "setup": "practice-cluster cni none; kubectl taint nodes node02 dept=seed:NoSchedule >/dev/null; practice-cluster manifest flannel | sed '/ tolerations:/,/^ *updateStrategy/{/updateStrategy/!d}' > /root/f.yaml; kubectl apply -f /root/f.yaml >/dev/null; kubectl -n kube-flannel patch ds kube-flannel-ds -p '{\"spec\":{\"template\":{\"spec\":{\"tolerations\":[{\"key\":\"node.kubernetes.io/not-ready\",\"operator\":\"Exists\"},{\"key\":\"node-role.kubernetes.io/control-plane\",\"operator\":\"Exists\"}]}}}}' >/dev/null; sleep 20",
+        "test": "sleep 30; [ \"$(kubectl get nodes --no-headers | grep -c ' Ready ')\" = 3 ] && kubectl describe node node02 | grep -q dept=seed"
+      }
+    },
+    {
+      "id": "network-ops-005",
+      "item": "pod-network",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node01` にいる Pod から、次の3つを呼んだ。`rain` と `wind` は、どちらも8080番で正しく動いている別々の Pod である。ノードは全部 `Ready` で、NetworkPolicy は1つもない。まず調べる所はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "呼んだ相手",
+              "いるノード",
+              "結果"
+            ],
+            [
+              "`rain` の番地の8080番",
+              "`node01`",
+              "返事が来た"
+            ],
+            [
+              "`wind` の番地の8080番",
+              "`node02`",
+              "時間切れ"
+            ],
+            [
+              "`node02` の別の Pod の番地",
+              "`node02`",
+              "時間切れ"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "CoreDNS の Pod と、その設定",
+        "`wind` の readinessProbe",
+        "`node01` の kube-proxy のモード",
+        "`node01` と `node02` の間のファイアウォールと経路"
+      ],
+      "answerIndex": 3,
+      "explanation": "番地で直接呼んでいるので、名前も Service も通っていません。CoreDNS と kube-proxy は関係がなく、readinessProbe も Service のつなぎ先に入るかどうかを決めるだけです。同じノードの `rain` には届き、別のノードの `wind` にだけ届かないのですから、残るのはノードの間の道です。"
+    },
+    {
+      "id": "network-ops-006",
+      "item": "service-types",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "クラスタの中のアプリは、メールを送る相手を `mailer` という名前で呼ぶ。本当の送り先は、よその会社の `smtp.example.net` で、番地は知らされていない。`mailer` という Service を作る方法として適切なものはどれか。",
+      "choices": [
+        "`kubectl create service clusterip mailer --clusterip=None`",
+        "`kubectl create service externalname mailer --external-name=smtp.example.net`",
+        "`kubectl create service nodeport mailer --tcp=25:25`",
+        "`kubectl create service loadbalancer mailer --tcp=25:25`"
+      ],
+      "answerIndex": 1,
+      "explanation": "相手が名前しか教えてくれないなら、名前に別名を付ける `ExternalName` です。`mailer` を引くと `smtp.example.net` だと答えが返ります。`clusterip` と `nodeport` と `loadbalancer` は、どれもラベルの合う Pod を探すもので、よその会社のサーバーにはつながりません。",
+      "check": {
+        "kind": "choice",
+        "test": "[ \"$(kubectl get service mailer -o jsonpath='{.spec.externalName}')\" = smtp.example.net ]"
+      }
+    },
+    {
+      "id": "network-ops-007",
+      "item": "service-types",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `member` の Pod は3つあり、そのうち1つは readinessProbe に失敗していて `READY` が `0/1` である。ヘッドレスの Service `member` の名前を引くと、番地はいくつ返るか。`publishNotReadyAddresses` は書いていない。",
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answerIndex": 2,
+      "explanation": "ヘッドレスの Service では、つなぎ先の Pod の番地がそのまま返ります。ただし、返るのは準備のできた Pod の分だけです。1つになるのは、代表の番地を持つふつうの Service の場合です。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: member}\nspec:\n  replicas: 3\n  selector: {matchLabels: {app: member}}\n  template:\n    metadata: {labels: {app: member}}\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\n        readinessProbe:\n          exec: {command: [test, '!', -e, /tmp/off]}\n          periodSeconds: 2\n          failureThreshold: 1\n---\napiVersion: v1\nkind: Service\nmetadata: {name: member}\nspec:\n  clusterIP: None\n  selector: {app: member}\n  ports: [{port: 80}]\nY\nkubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 8; kubectl exec $(kubectl get pods -l app=member -o name | head -1) -- touch /tmp/off; sleep 10",
+        "run": "kubectl exec desk -- nslookup member.default.svc.cluster.local | grep -c 'Address: 10.244'"
+      }
+    },
+    {
+      "id": "network-ops-008",
+      "item": "service-types",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "外の番地のデータベースにつなぐため、次のファイルを `apply` した。エラーは出なかったが、中の Pod から `stock` の5432番につながらない。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: stock\nspec:\n  ports:\n  - name: pg\n    port: 5432\n---\napiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: stock-old\n  labels:\n    kubernetes.io/service-name: stock\naddressType: IPv4\nports:\n- port: 5432\nendpoints:\n- addresses:\n  - 192.168.1.70",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "EndpointSlice の `ports` に `name: pg` を足す",
+        "EndpointSlice の `name` を `stock` に変える",
+        "Service に `selector: app: stock` を足す",
+        "Service に `clusterIP: None` を足して作り直す"
+      ],
+      "answerIndex": 0,
+      "explanation": "Service の側のポートに `pg` という名前があるので、EndpointSlice の側にも同じ名前が要ります。名前が違うと、別のポートの話として無視されます。EndpointSlice の `metadata.name` は何でもかまいません。`selector` を足すと、ラベルの合う Pod を中で探し始めるだけで、外の番地にはつながりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /home/student/s.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: stock\nspec:\n  ports:\n  - name: pg\n    port: 5432\n---\napiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: stock-old\n  labels:\n    kubernetes.io/service-name: stock\naddressType: IPv4\nports:\n- port: 5432\nendpoints:\n- addresses:\n  - 192.168.1.70\nY\nchown student: /home/student/s.yaml; kubectl apply -f /home/student/s.yaml >/dev/null; kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5",
+        "commands": [
+          "sed -i 's/^- port: 5432/- name: pg\\n  port: 5432/' s.yaml; kubectl apply -f s.yaml",
+          "kubectl delete -f s.yaml; sed -i 's/stock-old/stock/' s.yaml; kubectl apply -f s.yaml",
+          "kubectl set selector service stock app=stock",
+          "kubectl delete service stock; sed -i '0,/^spec:/s//spec:\\n  clusterIP: None/' s.yaml; grep clusterIP s.yaml && kubectl apply -f s.yaml"
+        ],
+        "test": "kubectl exec desk -- nc -zv -w 2 stock 5432 && [ \"$(kubectl get service stock -o jsonpath={.spec.clusterIP})\" != None ]"
+      }
+    },
+    {
+      "id": "network-ops-009",
+      "item": "service-types",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `cache` の Pod を動かしたまま、Service `cache` をヘッドレスに変えたい。`cache.yaml` には、`clusterIP: None` を足した新しい内容が書いてある。いまの Service には `10.96.1.87` が割り当てられている。どれを実行するか。",
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: cache\nspec:\n  clusterIP: None\n  selector:\n    app: cache\n  ports:\n  - port: 6379",
+          "lang": "yaml",
+          "caption": "`cache.yaml`"
+        }
+      ],
+      "choices": [
+        "`kubectl apply -f cache.yaml`",
+        "`kubectl rollout restart deployment cache`",
+        "`kubectl replace --force -f cache.yaml`",
+        "`kubectl delete deployment cache`"
+      ],
+      "answerIndex": 2,
+      "explanation": "割り当てられた `clusterIP` は、あとから変えられません。`apply` は `may not change once set` と断られます。`replace --force` は、ファイルに書いた Service を消して作り直すので、`None` にできます。Deployment を作り直しても消しても、Service の番地は変わりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create deployment cache --image=redis:8 >/dev/null; kubectl expose deployment cache --port=6379 >/dev/null; cat > /home/student/cache.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: cache\nspec:\n  clusterIP: None\n  selector:\n    app: cache\n  ports:\n  - port: 6379\nY\nchown student: /home/student/cache.yaml; sleep 4",
+        "test": "[ \"$(kubectl get service cache -o jsonpath='{.spec.clusterIP}')\" = None ] && kubectl get deployment cache"
+      }
+    },
+    {
+      "id": "network-ops-010",
+      "item": "service-types",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node01`・`node02`・`node03` の3台で、`NodePort` の Service `gate` を外に出している。`externalTrafficPolicy` は `Local`、Pod は2つある。負荷分散の装置はなく、お客さんは3台の番地のどれかを直接呼ぶ。調べた結果は次のとおりだった。このとき起きていることとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "NAME                    READY   STATUS    NODE\ngate-6d9f7c8b5d-4xk2p   1/1     Running   node01\ngate-6d9f7c8b5d-m8wzt   1/1     Running   node03",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "3台のどれを呼んでも届くが、アプリに見える送り手の番地は、お客さんのものではなくなる",
+        "`node01` と `node03` を呼んだ人には返事が来て、`node02` を呼んだ人は時間切れになる",
+        "`node01` を呼んだ人の通信は、`node01` と `node03` の Pod に半分ずつ渡る",
+        "`node03` の Pod の準備ができるまで、どのノードを呼んでも届かない"
+      ],
+      "answerIndex": 1,
+      "explanation": "`Local` では、受けたノードにいる、準備のできた Pod にだけ渡ります。`node02` には Pod がないので、そこへ来た通信は捨てられます。番地が書きかわるのも、よそのノードへ回るのも、`Cluster` のときの動きです。Pod は2つとも `1/1` なので、準備ができていないものはありません。"
+    },
+    {
+      "id": "network-ops-011",
+      "item": "ingress",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "劇場の Ingress を、`kubectl create ingress stage --class=practice --rule=\"stage.example.com/seat=seat:80\"` で作った。ほかの Ingress はない。Service `seat` は 80 番で受け、Pod も準備できている。`http://stage.example.com/seat/12` を開くと、入口はどう返すか。",
+      "choices": [
+        "`seat` の Pod が、`/seat/12` への要求として答える",
+        "合うルールがないので、入口が 404 を返す",
+        "渡せる Pod がないので、入口が 503 を返す",
+        "`/seat` のページへ送り直される"
+      ],
+      "answerIndex": 1,
+      "explanation": "`--rule` のパスに `*` がないので、できるのは `Exact` のルールです。`/seat/12` は `/seat` と同じではないため、どのルールにも合いません。下のパスも受けたいなら `/seat*` と書いて `Prefix` にします。503 は、ルールには合ったのに渡せる Pod がないときの返事です。",
+      "check": {
+        "kind": "out",
+        "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 stage.example.com\" >> /etc/hosts; kubectl create deployment seat --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment seat --port=80 --target-port=8080 >/dev/null; sleep 6",
+        "lines": [
+          "kubectl create ingress stage --class=practice --rule=\"stage.example.com/seat=seat:80\" >/dev/null",
+          "sleep 3"
+        ],
+        "run": "curl -s -o /dev/null -w '%{http_code}' http://stage.example.com/seat/12",
+        "values": [
+          "200",
+          "404",
+          "503",
+          "302"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-012",
+      "item": "ingress",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Service `news` は `port: 80`、`targetPort: 3000` で、うしろの Pod は 3000 番で待っている。この Service へ送る Ingress を書くとき、`backend.service.port.number` に書くのはどれか。",
+      "choices": [
+        "3000（Pod が待っている番号）",
+        "443（入口が `https` で受ける番号）",
+        "`NodePort` で開いた番号",
+        "80（Service が受ける番号）"
+      ],
+      "answerIndex": 3,
+      "explanation": "Ingress が指すのは Service なので、Service の `port` を書きます。3000 と書くと、その番号の口が Service にないため、入口は渡す相手を見つけられません。入口が 80 と 443 のどちらで受けるかは、`tls` を書いたかどうかの話で、ここには書きません。うしろが `ClusterIP` なら、`NodePort` の番号はそもそもありません。"
+    },
+    {
+      "id": "network-ops-013",
+      "item": "ingress",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Ingress `shop` は `CLASS` が `<none>`、`ADDRESS` が空だった。IngressClass `practice` に既定の印（`is-default-class` を `\"true\"`）を付けてから1分待った。`shop` の `CLASS` と `ADDRESS` はどうなっているか。",
+      "choices": [
+        "`CLASS` は `practice`、`ADDRESS` も付いている",
+        "`CLASS` は `practice` だが、`ADDRESS` は空のまま",
+        "どちらも前のまま変わらない",
+        "`CLASS` は `<none>` のままだが、`ADDRESS` は付いている"
+      ],
+      "answerIndex": 2,
+      "explanation": "既定のクラスは、クラスを省いた Ingress を新しく作るときに書き込まれます。すでにある Ingress は書きかえられません。`shop` を動かすには、`ingressClassName: practice` を自分で書き足します。",
+      "check": {
+        "kind": "out",
+        "setup": "practice-cluster load-balancer; practice-cluster ingress; kubectl create deployment shop --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment shop --port=80 --target-port=8080 >/dev/null; kubectl create ingress shop --rule=\"shop.example.com/*=shop:80\" >/dev/null; sleep 5",
+        "lines": [
+          "kubectl annotate ingressclass practice ingressclass.kubernetes.io/is-default-class=true >/dev/null",
+          "sleep 60"
+        ],
+        "run": "kubectl get ingress shop -o jsonpath='[{.spec.ingressClassName}][{.status.loadBalancer.ingress[0].ip}]'",
+        "values": [
+          "[practice][192.168.1.200]",
+          "[practice][]",
+          "[][]",
+          "[][192.168.1.200]"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-014",
+      "item": "ingress",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `art` の Ingress `museum` は、`tls` の `secretName` に `museum-tls` と書いてある。ところが `curl -kv https://museum.example.com/` の `subject` には、コントローラーの仮の証明書が出る。調べると、`museum-tls` は名前空間 `default` にだけあった。手元の `tls.crt` と `tls.key` を使って直すコマンドはどれか。",
+      "choices": [
+        "`kubectl -n art create secret tls museum-tls --cert=tls.crt --key=tls.key`",
+        "`kubectl -n ingress-system create secret tls museum-tls --cert=tls.crt --key=tls.key`",
+        "`kubectl -n art create secret tls museum --cert=tls.crt --key=tls.key`",
+        "`kubectl -n art create secret generic museum-tls --from-file=tls.crt`"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ingress が使えるのは、自分と同じ名前空間の Secret です。`art` に、`secretName` と同じ名前で、TLS 用の Secret を作ります。コントローラーのいる名前空間に置いても使われません。鍵の `tls.key` が入っていない Secret も、証明書としては使えません。",
+      "check": {
+        "kind": "choice",
+        "setup": "practice-cluster load-balancer; practice-cluster ingress; kubectl create ns art >/dev/null; kubectl -n art create deployment museum --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n art expose deployment museum --port=80 --target-port=8080 >/dev/null; practice-cluster cert museum.example.com; kubectl create secret tls museum-tls --cert=/home/student/tls.crt --key=/home/student/tls.key >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: museum\n  namespace: art\nspec:\n  ingressClassName: practice\n  tls:\n  - hosts:\n    - museum.example.com\n    secretName: museum-tls\n  rules:\n  - host: museum.example.com\n    http:\n      paths:\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: museum\n            port:\n              number: 80\nY\nsleep 6",
+        "test": "sleep 3; curl -skv --resolve museum.example.com:443:192.168.1.200 https://museum.example.com/ 2>&1 | grep -q 'subject: CN=museum.example.com'"
+      }
+    },
+    {
+      "id": "network-ops-015",
+      "item": "ingress",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "1つの Ingress に、この3つのルールがある。`/docs`、`/docs/old`、`/docs2` を開いたとき、答える Service の順として正しいものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "`path`",
+              "`pathType`",
+              "行き先"
+            ],
+            [
+              "`/`",
+              "`Prefix`",
+              "`top`"
+            ],
+            [
+              "`/docs`",
+              "`Prefix`",
+              "`archive`"
+            ],
+            [
+              "`/docs`",
+              "`Exact`",
+              "`cover`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`archive`、`archive`、`archive`",
+        "`cover`、`archive`、`archive`",
+        "`cover`、`archive`、`top`",
+        "`cover`、`top`、`top`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`/docs` には `Prefix` と `Exact` が同じ長さで合い、`Exact` が勝って `cover` です。`/docs/old` に合うのは `Prefix` の2つで、長いほうの `/docs` が選ばれて `archive` になります。`Prefix` は `/` の区切りごとに比べるので、`/docs2` は `/docs` に合わず、`/` の `top` へ行きます。",
+      "check": {
+        "kind": "out",
+        "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 lib.example.com\" >> /etc/hosts; kubectl create deployment top --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment top --port=80 --target-port=8080 >/dev/null; kubectl create deployment archive --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment archive --port=80 --target-port=8080 >/dev/null; kubectl create deployment cover --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment cover --port=80 --target-port=8080 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: lib\nspec:\n  ingressClassName: practice\n  rules:\n  - host: lib.example.com\n    http:\n      paths:\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: top\n            port:\n              number: 80\n      - path: /docs\n        pathType: Prefix\n        backend:\n          service:\n            name: archive\n            port:\n              number: 80\n      - path: /docs\n        pathType: Exact\n        backend:\n          service:\n            name: cover\n            port:\n              number: 80\nY\nsleep 6",
+        "run": "echo $(for p in /docs /docs/old /docs2; do curl -s http://lib.example.com$p | grep -oE \"(top|archive|cover)-\" | head -1 | tr -d -; done)",
+        "values": [
+          "archive archive archive",
+          "cover archive archive",
+          "cover archive top",
+          "cover top top"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-016",
+      "item": "gateway-api",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "映画館のサイトで、`HTTPRoute` の1つのルールに行き先が2つある。`old` は `weight: 30`、`new` は `weight: 20`。とても多くの要求が来たとき、`new` に流れるのは全体のおよそ何％か。",
+      "choices": [
+        "20％",
+        "40％",
+        "50％",
+        "67％"
+      ],
+      "answerIndex": 1,
+      "explanation": "重みは百分率ではなく、合計に対する割合です。合計は 50 なので、`new` は 20 ÷ 50 で 40％になります。残りの 60％は `old` です。2つの重みを足して 100 にする必要はありません。",
+      "check": {
+        "kind": "out",
+        "setup": "practice-cluster load-balancer; practice-cluster gateway; echo \"192.168.1.200 cinema.example.com\" >> /etc/hosts; kubectl create deployment old --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment old --port=80 --target-port=8080 >/dev/null; kubectl create deployment new --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment new --port=80 --target-port=8080 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: main\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: cinema\nspec:\n  parentRefs:\n  - name: main\n  hostnames:\n  - cinema.example.com\n  rules:\n  - backendRefs:\n    - name: old\n      port: 80\n      weight: 30\n    - name: new\n      port: 80\n      weight: 20\nY\nsleep 5",
+        "run": "n=0; for i in $(seq 50); do curl -s http://cinema.example.com/ | grep -q 2.0 && n=$((n+1)); done; echo $((n*2))",
+        "values": [
+          "20",
+          "40",
+          "50",
+          "67"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-017",
+      "item": "gateway-api",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "証明書の Secret `zoo-tls` を `tls` に書いた Ingress を、Gateway API に書きかえる。`zoo-tls` を指定する場所はどこか。",
+      "choices": [
+        "`HTTPRoute` の `parentRefs`",
+        "`HTTPRoute` の `backendRefs`",
+        "`GatewayClass` の `controllerName`",
+        "`Gateway` の `listeners` の `certificateRefs`"
+      ],
+      "answerIndex": 3,
+      "explanation": "暗号を解くのは入口なので、証明書は `Gateway` の `HTTPS` の口に書きます。`parentRefs` はつなぐ入口、`backendRefs` は行き先の Service、`controllerName` は面倒を見るコントローラーを書く所です。"
+    },
+    {
+      "id": "network-ops-018",
+      "item": "gateway-api",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `shop` の `HTTPRoute` を、名前空間 `infra` の Gateway `main` につないだ。Gateway の口は `http` の1つだけで、`allowedRoutes` は書いていない。開くと 404 で、`status` はこう出ている。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "Reason:  NotAllowedByListeners\nStatus:  False\nType:    Accepted",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "Gateway の口に `allowedRoutes` を書き、`from` を `All` にする",
+        "Gateway の口に `hostname` を書き、ルートの名前とそろえる",
+        "名前空間 `infra` に、`shop` の `HTTPRoute` を許す ReferenceGrant を作る",
+        "Gateway の口の名前を `http` から `shop` に変える"
+      ],
+      "answerIndex": 0,
+      "explanation": "`NotAllowedByListeners` は、口がその名前空間のルートを受け入れていない、という理由です。`allowedRoutes` を省いた口は、同じ名前空間のルートだけを受けます。ReferenceGrant は、別の名前空間の Service や Secret を指すときの許しで、ルートを Gateway につなぐときには使いません。名前が合わないなら、理由は `NoMatchingListenerHostname` になります。",
+      "check": {
+        "kind": "choice",
+        "setup": "practice-cluster load-balancer; practice-cluster gateway; kubectl create ns infra >/dev/null; kubectl create ns shop >/dev/null; kubectl -n shop create deployment shop --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n shop expose deployment shop --port=80 --target-port=8080 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: main\n  namespace: infra\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: shop\n  namespace: shop\nspec:\n  parentRefs:\n  - name: main\n    namespace: infra\n  hostnames:\n  - shop.example.com\n  rules:\n  - backendRefs:\n    - name: shop\n      port: 80\nY\nsleep 5",
+        "commands": [
+          "kubectl -n infra patch gateway main --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/listeners/0/allowedRoutes\",\"value\":{\"namespaces\":{\"from\":\"All\"}}}]'",
+          "kubectl -n infra patch gateway main --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/listeners/0/hostname\",\"value\":\"shop.example.com\"}]'",
+          "kubectl apply -f - <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: ReferenceGrant\nmetadata:\n  name: ok\n  namespace: infra\nspec:\n  from:\n  - group: gateway.networking.k8s.io\n    kind: HTTPRoute\n    namespace: shop\n  to:\n  - group: \"\"\n    kind: Service\nY",
+          "kubectl -n infra patch gateway main --type=json -p '[{\"op\":\"replace\",\"path\":\"/spec/listeners/0/name\",\"value\":\"shop\"}]'"
+        ],
+        "test": "sleep 3; curl -s --resolve shop.example.com:80:192.168.1.200 http://shop.example.com/ | grep -q 'from shop-'"
+      }
+    },
+    {
+      "id": "network-ops-019",
+      "item": "gateway-api",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "同じ口に、同じホスト名 `park.example.com` のルートが2つつながっている。`HTTPRoute` の `park` は先に作られ、`matches` がなく、`home` へ送る。`map` はあとから作られ、`PathPrefix` の `/map` を `map` へ送る。`/map/north` を開くと、どうなるか。",
+      "choices": [
+        "先に作られた `park` が勝って、`home` が答える",
+        "ホスト名が重なるので、`map` は受け入れられず 404 になる",
+        "くわしく合う `/map` のルールが勝って、`map` が答える",
+        "`home` と `map` に、半分ずつ流れる"
+      ],
+      "answerIndex": 2,
+      "explanation": "同じ口につながったルートのルールは、まとめて比べられます。`matches` を省いたルールは `/` と同じなので、長く合う `/map` が勝ちます。先に作られたほうが勝つのは、条件のくわしさが全部並んだときだけです。割合で分かれるのは、1つのルールに行き先を並べたときです。",
+      "check": {
+        "kind": "out",
+        "setup": "practice-cluster load-balancer; practice-cluster gateway; echo \"192.168.1.200 park.example.com\" >> /etc/hosts; kubectl create deployment home --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment home --port=80 --target-port=8080 >/dev/null; kubectl create deployment map --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment map --port=80 --target-port=8080 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: main\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: park\nspec:\n  parentRefs:\n  - name: main\n  hostnames:\n  - park.example.com\n  rules:\n  - backendRefs:\n    - name: home\n      port: 80\nY\nsleep 3; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: map\nspec:\n  parentRefs:\n  - name: main\n  hostnames:\n  - park.example.com\n  rules:\n  - matches:\n    - path:\n        type: PathPrefix\n        value: /map\n    backendRefs:\n    - name: map\n      port: 80\nY\nsleep 5",
+        "run": "echo $(for i in 1 2 3 4; do curl -s http://park.example.com/map/north | grep -oE \"404 Not Found|pod: (home|map)\" | head -1; done | sort -u)",
+        "values": [
+          "pod: home",
+          "404 Not Found",
+          "pod: map",
+          "pod: home pod: map"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-020",
+      "item": "gateway-api",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `web` の `HTTPRoute` が、名前空間 `api` の Service `order` を `backendRefs` で指している。`Accepted` は `True` だが、`ResolvedRefs` は `False` で、理由は `RefNotPermitted`。ReferenceGrant を1つ作って直すとき、正しい組み合わせはどれか。",
+      "choices": [
+        "`web` に作り、`from` は `api` の `HTTPRoute`、`to` は `Service`",
+        "`api` に作り、`from` は `web` の `HTTPRoute`、`to` は `Service`",
+        "`web` に作り、`from` は `web` の `HTTPRoute`、`to` は `Service`",
+        "`api` に作り、`from` は `web` の `Gateway`、`to` は `Service`"
+      ],
+      "answerIndex": 1,
+      "explanation": "許しを出すのは、指される側です。だから Service のある `api` に作り、`from` には指す側の種類と名前空間、`web` の `HTTPRoute` を書きます。`web` の中に作れてしまうと、だれでも自分で自分に許しを出せることになります。Service を指しているのは Gateway ではなくルートなので、`from` を `Gateway` にしても効きません。",
+      "check": {
+        "kind": "choice",
+        "setup": "practice-cluster load-balancer; practice-cluster gateway; kubectl create ns web >/dev/null; kubectl create ns api >/dev/null; kubectl -n api create deployment order --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n api expose deployment order --port=80 --target-port=8080 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: main\n  namespace: web\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: order\n  namespace: web\nspec:\n  parentRefs:\n  - name: main\n  hostnames:\n  - order.example.com\n  rules:\n  - backendRefs:\n    - name: order\n      namespace: api\n      port: 80\nY\nsleep 5",
+        "commands": [
+          "kubectl apply -f - <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: ReferenceGrant\nmetadata:\n  name: ok\n  namespace: web\nspec:\n  from:\n  - group: gateway.networking.k8s.io\n    kind: HTTPRoute\n    namespace: api\n  to:\n  - group: \"\"\n    kind: Service\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: ReferenceGrant\nmetadata:\n  name: ok\n  namespace: api\nspec:\n  from:\n  - group: gateway.networking.k8s.io\n    kind: HTTPRoute\n    namespace: web\n  to:\n  - group: \"\"\n    kind: Service\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: ReferenceGrant\nmetadata:\n  name: ok\n  namespace: web\nspec:\n  from:\n  - group: gateway.networking.k8s.io\n    kind: HTTPRoute\n    namespace: web\n  to:\n  - group: \"\"\n    kind: Service\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: ReferenceGrant\nmetadata:\n  name: ok\n  namespace: api\nspec:\n  from:\n  - group: gateway.networking.k8s.io\n    kind: Gateway\n    namespace: web\n  to:\n  - group: \"\"\n    kind: Service\nY"
+        ],
+        "test": "sleep 3; curl -s --resolve order.example.com:80:192.168.1.200 http://order.example.com/ | grep -q 'from order-'"
+      }
+    },
+    {
+      "id": "network-ops-021",
+      "item": "network-policies",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "出る向きを全部の Pod で閉めた名前空間がある。決まりはその1枚だけで、相手の `kashi` には入口の決まりはない。貸出の画面 `mado` から `wget -qO- -T 3 http://kashi` を打つと、`wget: bad address 'kashi'` と出た。この言葉を消すために、まず許す必要がある通信はどれか。",
+      "choices": [
+        "`mado` から `kashi` の 8080 番へ出ること",
+        "`mado` に `kashi` からの返事が入ること",
+        "`mado` から `kube-system` の DNS の 53 番へ出ること",
+        "`kashi` から `mado` へ出ること"
+      ],
+      "answerIndex": 2,
+      "explanation": "`bad address` は、名前からアドレスが引けなかったときの言葉です。DNS への出口がないので、相手に向かう前に止まっています。`kashi` への出口だけを開けても、名前が引けないので同じ言葉のままです。返事には、許しは要りません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl run mado --image=busybox:1.37 --labels=app=mado -- sleep 3600 >/dev/null; kubectl run kashi --image=registry.example.com/hello:1.0 --labels=app=kashi >/dev/null; kubectl expose pod kashi --port=80 --target-port=8080 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-out\nspec:\n  podSelector: {}\n  policyTypes:\n  - Egress\nY\nsleep 6",
+        "commands": [
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: mado\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: kashi\n    ports:\n    - port: 8080\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: mado\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: kashi\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: mado\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n      podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n    ports:\n    - port: 53\n      protocol: UDP\n    - port: 53\n      protocol: TCP\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: kashi\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: mado\nY"
+        ],
+        "test": "sleep 2; ! kubectl exec mado -- wget -qO- -T 3 http://kashi 2>&1 | grep -q 'bad address'"
+      }
+    },
+    {
+      "id": "network-ops-022",
+      "item": "network-policies",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `radio` で `kubectl describe networkpolicy onair` を打つと、途中にこう出た。`radio` にほかの決まりはない。`onair` が当たる Pod に入れるのは、だれか。",
+      "blocks": [
+        {
+          "code": "  Allowing ingress traffic:\n    To Port: 8080/TCP\n    From: <any> (traffic not restricted by source)\n  Not affecting egress traffic\n  Policy Types: Ingress",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "だれも入れない",
+        "`radio` の中の Pod だけが、8080 番に入れる",
+        "どこからでも、どの番号にも入れる",
+        "どこからでも入れるが、8080 番だけ"
+      ],
+      "answerIndex": 3,
+      "explanation": "`From: <any>` は、`from` が書かれておらず、相手をしぼっていないという意味です。番号は 8080 にしぼられています。だれも入れない決まりなら、`<none>` と出ます。`radio` の中だけに限るなら、`from` に `podSelector: {}` を書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create ns radio >/dev/null; kubectl -n radio run studio --image=registry.example.com/hello:1.0 --labels=app=studio >/dev/null; kubectl -n radio run inside --image=busybox:1.37 --labels=app=inside -- sleep 3600 >/dev/null; kubectl run outside --image=busybox:1.37 --labels=app=outside -- sleep 3600 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: onair\n  namespace: radio\nspec:\n  podSelector:\n    matchLabels:\n      app: studio\n  policyTypes:\n  - Ingress\n  ingress:\n  - ports:\n    - port: 8080\nY\nsleep 6",
+        "lines": [
+          "ip=$(kubectl -n radio get pod studio -o jsonpath='{.status.podIP}')",
+          "try() { kubectl $1 -- nc -zv -w 2 $ip $2 2>&1 | grep -oE 'open|refused|timed out' | head -1; }"
+        ],
+        "run": "echo $(try \"-n radio exec inside\" 8080), $(try \"exec outside\" 8080), $(try \"exec outside\" 9090)",
+        "values": [
+          "timed out, timed out, timed out",
+          "open, timed out, timed out",
+          "open, open, refused",
+          "open, open, timed out"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-023",
+      "item": "network-policies",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "それまで NetworkPolicy が1つもなかった名前空間に、この決まりを1枚だけ渡した。郵便の Pod `post`（`app: post`）はどうなるか。",
+      "blocks": [
+        {
+          "code": "kind: NetworkPolicy\nmetadata:\n  name: post-out\nspec:\n  podSelector:\n    matchLabels:\n      app: post\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: stamp",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`stamp` へだけ出られ、`post` にはだれも入れない",
+        "`stamp` へだけ出られ、`post` にはだれでも入れる",
+        "どこへでも出られ、`post` に入れるのは `stamp` だけ",
+        "`policyTypes` がないので、この決まりは働かない"
+      ],
+      "answerIndex": 0,
+      "explanation": "`policyTypes` を省くと `Ingress` はいつも入り、`egress` のルールがあるので `Egress` も入ります。入る相手は1つも書いていないため、入口は全部閉まります。出口だけをしぼるつもりなら、`policyTypes` に `Egress` だけを書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run post --image=busybox:1.37 --labels=app=post -- sleep 3600 >/dev/null; kubectl run stamp --image=registry.example.com/hello:1.0 --labels=app=stamp >/dev/null; kubectl run other --image=registry.example.com/hello:1.0 --labels=app=other >/dev/null; kubectl run caller --image=busybox:1.37 --labels=app=caller -- sleep 3600 >/dev/null; kubectl run httpd --image=httpd:2.4 --labels=app=post >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: post-out\nspec:\n  podSelector:\n    matchLabels:\n      app: post\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: stamp\nY\nsleep 6",
+        "lines": [
+          "ip() { kubectl get pod $1 -o jsonpath='{.status.podIP}'; }",
+          "try() { kubectl exec $1 -- nc -zv -w 2 $(ip $2) $3 2>&1 | grep -oE 'open|timed out' | head -1; }"
+        ],
+        "run": "echo $(try post stamp 8080), $(try post other 8080), $(try caller httpd 80)",
+        "values": [
+          "open, timed out, timed out",
+          "open, timed out, open",
+          "open, open, timed out",
+          "open, open, open"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-024",
+      "item": "network-policies",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間の全部の Pod で、入る向きも出る向きも閉めた。DNS への出口は開けてある。さらに `kaimono` から `souko` の 8080 番へ出る許しを足したが、`http://souko` を呼ぶと `download timed out` になる。Service `souko` は 80 番で受け、Pod の 8080 番へ渡している。あと1枚足して届くようにするなら、どれか。",
+      "choices": [
+        "`souko` の `ingress` で、`kaimono` からの 80 番を許す",
+        "`souko` の `ingress` で、`kaimono` からの 8080 番を許す",
+        "`souko` の `egress` で、`kaimono` への返事を許す",
+        "`kaimono` の `egress` で、`souko` の 80 番を許す"
+      ],
+      "answerIndex": 1,
+      "explanation": "届くには、出す側の `egress` と受ける側の `ingress` の両方が要ります。足りないのは `souko` の入口です。Pod に着くときの番号は 8080 なので、80 番を許しても合いません。許された通信の返事はそのまま通るため、返事のための `egress` は要りません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl run kaimono --image=busybox:1.37 --labels=app=kaimono -- sleep 3600 >/dev/null; kubectl run souko --image=registry.example.com/hello:1.0 --labels=app=souko >/dev/null; kubectl expose pod souko --port=80 --target-port=8080 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  - Egress\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-dns\nspec:\n  podSelector: {}\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n      podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n    ports:\n    - port: 53\n      protocol: UDP\n    - port: 53\n      protocol: TCP\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: kaimono-out\nspec:\n  podSelector:\n    matchLabels:\n      app: kaimono\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: souko\n    ports:\n    - port: 8080\nY\nsleep 6",
+        "commands": [
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: souko\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: kaimono\n    ports:\n    - port: 80\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: souko\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: kaimono\n    ports:\n    - port: 8080\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: souko\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: kaimono\nY",
+          "kubectl apply -f - <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: a\nspec:\n  podSelector:\n    matchLabels:\n      app: kaimono\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: souko\n    ports:\n    - port: 80\nY"
+        ],
+        "test": "sleep 2; kubectl exec kaimono -- wget -qO- -T 3 http://souko | grep -q souko"
+      }
+    },
+    {
+      "id": "network-ops-025",
+      "item": "network-policies",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "旅行の予約アプリ `tabi` に、出る向きの決まりが2枚当たっている。1枚めと2枚めの `egress` は、このとおり。`192.0.2.10` は 80 番と 443 番で待っている。`tabi` からつながるのはどれか。",
+      "blocks": [
+        {
+          "code": "egress:\n- to:\n  - ipBlock:\n      cidr: 192.0.2.0/24\n      except:\n      - 192.0.2.0/28",
+          "lang": "yaml",
+          "caption": "1枚め"
+        },
+        {
+          "code": "egress:\n- to:\n  - ipBlock:\n      cidr: 192.0.2.10/32\n  ports:\n  - port: 443",
+          "lang": "yaml",
+          "caption": "2枚め"
+        }
+      ],
+      "choices": [
+        "80 番と 443 番の両方",
+        "80 番だけ",
+        "443 番だけ",
+        "どちらにもつながらない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`192.0.2.0/28` は 0 から 15 までなので、`192.0.2.10` は1枚めでは許されません。ただし `except` は「1枚めの許す範囲から外す」だけで、禁止ではありません。決まりは足し算なので、2枚めが許す 443 番にはつながります。80 番は、どちらの決まりでも許されていません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run tabi --image=busybox:1.37 --labels=app=tabi -- sleep 3600 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: one\nspec:\n  podSelector:\n    matchLabels:\n      app: tabi\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - ipBlock:\n        cidr: 192.0.2.0/24\n        except:\n        - 192.0.2.0/28\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: two\nspec:\n  podSelector:\n    matchLabels:\n      app: tabi\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - ipBlock:\n        cidr: 192.0.2.10/32\n    ports:\n    - port: 443\nY\nsleep 6",
+        "run": "echo $(for p in 80 443; do kubectl exec tabi -- nc -zv -w 2 192.0.2.10 $p 2>&1 | grep -oE 'open|timed out' | head -1; done)",
+        "values": [
+          "open open",
+          "open timed out",
+          "timed out open",
+          "timed out timed out"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-026",
+      "item": "coredns",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod のマニフェストに `dnsPolicy` を書かなかった。`hostNetwork` も使っていない。この Pod の `/etc/resolv.conf` の `nameserver` に入るものはどれか。",
+      "choices": [
+        "その Pod がいるノードの番地",
+        "ノードの `/etc/resolv.conf` と同じ DNS",
+        "CoreDNS の前にある Service `kube-dns` の番地",
+        "API サーバーの番地"
+      ],
+      "answerIndex": 2,
+      "explanation": "書かなければ `ClusterFirst` で、CoreDNS の前の Service の番地が入ります。ノードと同じ DNS になるのは `dnsPolicy: Default` のときで、`Default` は既定の値ではありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 4",
+        "run": "n=$(kubectl exec desk -- awk '/nameserver/{print $2}' /etc/resolv.conf 2>/dev/null || kubectl exec desk -- cat /etc/resolv.conf | awk '/nameserver/{print $2}'); kubectl get svc -A --no-headers | awk -v n=$n '$4==n{print $2}'",
+        "values": [
+          "node",
+          "upstream",
+          "kube-dns",
+          "kubernetes"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-027",
+      "item": "coredns",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "名前空間 `default` の Pod（設定は何も変えていない）から、`wget` で `http://www.example.com` を開いた。IPv4 の番地を聞く問い合わせだけを数えると、CoreDNS には何回届くか。`search` には、`default.svc.cluster.local`、`svc.cluster.local`、`cluster.local` の3つがある。",
+      "choices": [
+        "1",
+        "3",
+        "4",
+        "5"
+      ],
+      "answerIndex": 2,
+      "explanation": "点が2つしかなく、`ndots:5` に足りないので、`search` の3つを足した名前を先に聞きます。3つとも「ない」と返ったあと、もとの名前を聞いて見つかるので、合わせて4回です。終わりに点を付けた `www.example.com.` なら1回で済みます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl -n kube-system get cm coredns -o yaml | sed 's/^        errors/        log\\n        errors/' | kubectl apply -f - >/dev/null 2>&1; kubectl -n kube-system delete pod -l k8s-app=kube-dns >/dev/null; sleep 8",
+        "lines": [
+          "kubectl exec desk -- wget -qO- http://www.example.com > /dev/null"
+        ],
+        "run": "kubectl -n kube-system logs -l k8s-app=kube-dns --tail=-1 | grep -c 'A IN www.example.com'"
+      }
+    },
+    {
+      "id": "network-ops-028",
+      "item": "coredns",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の Corefile を持つ CoreDNS に、`ftp.lab.example.net` を聞いた。答えを聞きに行く先はどれか。",
+      "blocks": [
+        {
+          "code": ".:53 {\n    kubernetes cluster.local\n    forward . 192.168.1.1\n}\nexample.net:53 {\n    forward . 10.60.0.53\n}\nlab.example.net:53 {\n    forward . 10.70.0.53\n}",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`192.168.1.1`",
+        "`10.60.0.53`",
+        "`10.70.0.53`",
+        "両方のブロックが答え、早いほうが使われる"
+      ],
+      "answerIndex": 2,
+      "explanation": "ブロックは、いちばん長く合うものが1つだけ選ばれます。`ftp.lab.example.net` は `example.net` にも `lab.example.net` にも合いますが、長いのは `lab.example.net` です。そのブロックの `forward` で `10.70.0.53` に聞きます。書いた順番は関係しません。"
+    },
+    {
+      "id": "network-ops-029",
+      "item": "coredns",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ConfigMap `coredns` の Corefile で、`forward` を `foward` と書き間違えたまま保存した。CoreDNS の Pod はどちらも作り直していない。5分後の様子として正しいものはどれか。`reload` プラグインは入っている。",
+      "choices": [
+        "2つの Pod は動き続け、ログに読み直しの失敗が書かれている",
+        "2つの Pod は `CrashLoopBackOff` になっている",
+        "書き間違いは保存するときに断られ、ConfigMap は元のままである",
+        "クラスタの中の名前も、外の名前も引けなくなっている"
+      ],
+      "answerIndex": 0,
+      "explanation": "動いている CoreDNS は、読めない設定に出会うと、前の設定のまま動き続けてログに `[ERROR]` を残します。落ちるのは、次に作り直されたときです。ConfigMap の中身は CoreDNS にしか分からないので、保存するときには断られません。だから、変えたあとはすぐログを見ます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl -n kube-system get cm coredns -o yaml | sed 's/ forward / foward /' | kubectl apply -f - >/dev/null 2>&1; sleep 300",
+        "run": "r=$(kubectl -n kube-system get pods -l k8s-app=kube-dns --no-headers | grep -c Running); e=$(kubectl -n kube-system logs -l k8s-app=kube-dns --tail=20 | grep -c ERROR); kubectl exec desk -- nslookup kubernetes.default.svc.cluster.local >/dev/null && [ $r = 2 ] && [ $e -gt 0 ] && echo keep",
+        "values": [
+          "keep",
+          "crash",
+          "refused",
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "network-ops-030",
+      "item": "coredns",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`default` の Pod `writer` は、名前の引き方を特別に決めてあり、中の `/etc/resolv.conf` は次の1行だけである。Service `archive`（80番）は名前空間 `press` にあって、`default` のほかの Pod からは `http://archive.press` で呼べる。`writer` を作り直さずに、返事をもらえる書き方はどれか。",
+      "blocks": [
+        {
+          "code": "nameserver 10.96.0.10",
+          "lang": "text",
+          "caption": "`writer` の `/etc/resolv.conf`"
+        }
+      ],
+      "choices": [
+        "`http://archive`",
+        "`http://archive.press`",
+        "`http://archive.press.svc`",
+        "`http://archive.press.svc.cluster.local`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`search` の行がないので、足してくれる言葉がありません。書いた名前がそのまま聞かれるため、省略のない名前だけが引けます。聞く相手は CoreDNS のままなので、全部を書けば答えは返ります。ほかの Pod で `archive.press` が通じるのは、`search` の `svc.cluster.local` が足されるからです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create ns press >/dev/null; kubectl -n press create deployment archive --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n press expose deployment archive --port=80 --target-port=8080 >/dev/null; kubectl run writer --image=busybox:1.37 --overrides='{\"spec\":{\"dnsPolicy\":\"None\",\"dnsConfig\":{\"nameservers\":[\"10.96.0.10\"]}}}' -- sleep 36000 >/dev/null; sleep 5",
+        "commands": [
+          "kubectl exec writer -- wget -qO /tmp/out -T 3 http://archive",
+          "kubectl exec writer -- wget -qO /tmp/out -T 3 http://archive.press",
+          "kubectl exec writer -- wget -qO /tmp/out -T 3 http://archive.press.svc",
+          "kubectl exec writer -- wget -qO /tmp/out -T 3 http://archive.press.svc.cluster.local"
+        ],
+        "test": "kubectl exec writer -- cat /tmp/out | grep -q hello"
+      }
+    }
+  ]
+}

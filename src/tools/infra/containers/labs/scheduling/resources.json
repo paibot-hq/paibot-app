@@ -1,0 +1,96 @@
+{
+  "demos": {
+    "pending": {
+      "title": "予約が大きすぎる",
+      "cluster": true,
+      "intro": "ホームの `convert.yaml` は、CPU を4個も予約する Pod です。ノードの CPU は2個ずつしかありません。",
+      "setup": "cat > /home/student/convert.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: convert\nspec:\n  containers:\n  - name: convert\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: \"4\"\n        memory: 512Mi\nY\nchown student: /home/student/convert.yaml; kubectl apply -f /home/student/convert.yaml >/dev/null; sleep 3",
+      "tasks": [
+        {
+          "ask": "Pod `convert` がなぜ始まらないのか、`Events` を読んで確かめましょう。",
+          "hint": "`kubectl describe pod convert` です。",
+          "answer": "kubectl describe pod convert",
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          },
+          "done": "`Insufficient cpu` とあります。どのノードにも、4個分の空きはありません。"
+        },
+        {
+          "ask": "いまの `convert` を消し、`convert.yaml` の CPU の予約を `500m` に直して、もう一度 `apply` しましょう。",
+          "hint": "`vi convert.yaml` で `\"4\"` を `500m` に直します。消すのは `kubectl delete pod convert` です。",
+          "answer": [
+            "kubectl delete pod convert",
+            "sed -i 's/\"4\"/500m/' convert.yaml",
+            "kubectl apply -f convert.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get pod convert -o jsonpath='{.spec.containers[0].resources.requests.cpu}')\" = 500m ]"
+          },
+          "done": "今度は置き場所が見つかり、動き出します。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "写真サービスの、動かない3つを直す",
+    "cluster": true,
+    "intro": "写真を預かるサービスで、`album`（アルバムの画面）、`resize`（大きさを変える係）、`notice`（お知らせ係）の3つを動かしています。朝から調子が悪いようです。",
+    "setup": "kubectl create deployment album --image=nginx:1.29 >/dev/null; kubectl set resources deployment album --requests=cpu=3,memory=128Mi >/dev/null\nkubectl create deployment notice --image=nginx:1.29 >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: resize\nspec:\n  selector:\n    matchLabels:\n      app: resize\n  template:\n    metadata:\n      labels:\n        app: resize\n    spec:\n      containers:\n      - name: resize\n        image: registry.example.com/hog:1.0\n        env:\n        - name: MEMORY\n          value: 300Mi\n        resources:\n          limits:\n            memory: 200Mi\nY\nkubectl delete rs -l app=album >/dev/null; sleep 40",
+    "tasks": [
+      {
+        "ask": "Pod の一覧を見て、うまく動いていないものを探してください。",
+        "hint": "いつもの一覧のコマンドです。",
+        "answer": "kubectl get pods",
+        "check": {
+          "ran": "^kubectl\\s+get\\s+.*\\b(po|pods?|all)\\b"
+        },
+        "done": "`album` は置き場所が決まらず、`resize` は始まっては止まっています。止まり方が違います。"
+      },
+      {
+        "ask": "`album` の Pod が置けない理由を読んでください。目印 `app=album` が付いています。",
+        "hint": "`describe pod` に `-l app=album` を付ければ、名前を写さずに済みます。",
+        "answer": "kubectl describe pod -l app=album",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(po|pods?)(\\s*$|\\b.*album)|events?\\b|get\\s+(ev|events?)\\b)"
+        },
+        "done": "CPU の空きが足りません。`Requests` を見ると、3個も予約しています。"
+      },
+      {
+        "ask": "画面を出すだけの `album` に、そんなに要りません。CPU の予約を `200m` にしてください。",
+        "hint": "`kubectl set resources deployment 名前 --requests=cpu=…` です。",
+        "answer": "kubectl set resources deployment album --requests=cpu=200m",
+        "check": {
+          "state": "[ \"$(kubectl get deployment album -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 200m ]"
+        },
+        "done": "これなら、どちらのノードにも置けます。"
+      },
+      {
+        "ask": "次は `resize` です。コンテナが前の回、何で終わったのかを確かめてください。",
+        "hint": "`describe` の `Last State` に、`Reason` が残っています。",
+        "answer": "kubectl describe pod -l app=resize",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(po|pods?)(\\s*$|\\b.*resize)|get\\s+(po|pods?)\\b.*(yaml|json).*)"
+        },
+        "done": "`OOMKilled`。上限は 200Mi なのに、環境変数を見ると 300Mi を使う設定です。"
+      },
+      {
+        "ask": "`resize` が無事に働けるように、メモリの上限を `512Mi` に上げてください。",
+        "hint": "今度は `--limits` です。",
+        "answer": "kubectl set resources deployment resize --limits=memory=512Mi",
+        "check": {
+          "state": "[ \"$(kubectl get deployment resize -o jsonpath='{.spec.template.spec.containers[0].resources.limits.memory}')\" = 512Mi ]"
+        },
+        "done": "始め直しがおさまります。"
+      },
+      {
+        "ask": "`notice` には、予約も上限もありません。ノードが苦しいときに、なるべく後まで残るように、CPU は `100m`、メモリは `128Mi` で、QoS クラスが `Guaranteed` になるように書いてください。",
+        "hint": "予約と上限を、両方とも同じ値にします。値は `cpu=100m,memory=128Mi` と、コンマでつなげます。",
+        "answer": "kubectl set resources deployment notice --requests=cpu=100m,memory=128Mi --limits=cpu=100m,memory=128Mi",
+        "check": {
+          "state": "[ \"$(kubectl get deployment notice -o jsonpath='{.spec.template.spec.containers[0].resources.limits.cpu}') $(kubectl get deployment notice -o jsonpath='{.spec.template.spec.containers[0].resources.limits.memory}')\" = '100m 128Mi' ] && kubectl rollout status deployment/notice --timeout=60s && sleep 40 && [ \"$(kubectl get pods -l app=notice -o jsonpath='{.items[*].status.qosClass}')\" = Guaranteed ]"
+        },
+        "done": "`kubectl describe pod -l app=notice` の `QoS Class` に、`Guaranteed` と出ます。"
+      }
+    ]
+  }
+}

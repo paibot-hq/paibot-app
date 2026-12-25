@@ -10673,6 +10673,356 @@
           }
         }
       }
+    },
+    "infraContainers": {
+      "title": "容器题库",
+      "description": "在页面内的练习集群上输入 kubectl，学习容器与 Kubernetes。包含入门篇和面向集群运维人员的运维篇，每个项目都有课程、实操和四选一练习题。无需安装任何软件。",
+      "exams": {
+        "k1": "Kubernetes 基础",
+        "k2": "容器编排",
+        "k3": "应用交付",
+        "k4": "云原生",
+        "a1": "运维：故障排查",
+        "a2": "运维：集群",
+        "a3": "运维：网络",
+        "a4": "运维：工作负载",
+        "a5": "运维：存储"
+      },
+      "problemsInJapanese": "课程、实操和题目为日语。",
+      "examNote": "范围参考了 The Linux Foundation 与 CNCF 公开的认证考试 Kubernetes and Cloud Native Associate（KCNA），运维篇参考了 Certified Kubernetes Administrator（CKA）的考试范围（本站于2026年12月查阅）。Kubernetes® 是 The Linux Foundation 在美国及其他国家的注册商标。本页面为非官方内容，与 The Linux Foundation、CNCF 及 Kubernetes 项目无关，也未获其认可。未使用真实考题或市售教材。",
+      "exam": {
+        "heading": "对应的考试",
+        "scope": {
+          "kcna": "入门篇的{items}个项目按该考试范围编写。",
+          "cka": "“运维篇”的{items}个项目按该考试范围编写。"
+        },
+        "format": {
+          "kcna": "正式考试为90分钟选择题。",
+          "cka": "正式考试为2小时实操，在终端中操作集群。"
+        },
+        "count": "正式考试的题数没有官方公布，因此本测试设为{count}题。",
+        "take": "参加测试：{count}题，{minutes}分钟",
+        "preparing": "完整测试正在准备中，题目齐备后即可参加。",
+        "tasks": "官方说明中，正式考试为15至20道操作题。本实操测试设为{count}道。",
+        "takeTasks": "参加实操测试：{count}题，{minutes}分钟",
+        "preparingTasks": "计时实操测试正在准备中，题目齐备后即可参加。",
+        "ready": "目前可学习{ready}个项目，其余正在准备中。",
+        "unofficial": "根据公开的考试范围制作的非官方教材。"
+      },
+      "units": {
+        "containers": {
+          "title": "容器基础",
+          "items": {
+            "why": {
+              "title": "为什么用容器",
+              "topics": "为什么会出现“在我电脑上能运行”、把应用和它周围的一切一起搬运、与虚拟机的区别、OCI 标准"
+            },
+            "images": {
+              "title": "镜像与仓库",
+              "topics": "镜像与容器的区别、层、标签与摘要、从镜像仓库拉取和推送"
+            },
+            "dockerfile": {
+              "title": "读写 Dockerfile",
+              "topics": "`FROM`、`COPY`、`RUN`、`CMD`，层与构建缓存，精简的镜像，不以 root 身份运行"
+            },
+            "runtime": {
+              "title": "容器运行原理",
+              "topics": "命名空间与 cgroup、containerd 与 runc、CRI、与 Kubernetes 的衔接点"
+            }
+          }
+        },
+        "basics": {
+          "title": "Kubernetes 基础",
+          "items": {
+            "cluster": {
+              "title": "集群的组成",
+              "topics": "控制平面与节点，API 服务器、etcd、调度器与控制器，kubelet 与 kube-proxy，不断接近期望状态"
+            },
+            "pods": {
+              "title": "运行和查看 Pod",
+              "topics": "什么是 Pod，`kubectl run`、`get`、`describe`、`logs`、`delete`，Pod 的状态，Pod 用完即弃"
+            },
+            "manifests": {
+              "title": "编写清单",
+              "topics": "YAML 的写法，`apiVersion`、`kind`、`metadata`、`spec`，`kubectl apply`，声明式与命令式，生成模板"
+            },
+            "labels": {
+              "title": "标签与命名空间",
+              "topics": "标签与选择器，用 `-l` 选择，注解，用命名空间划分，`-n` 与 `-A`"
+            }
+          }
+        },
+        "workloads": {
+          "title": "运行应用",
+          "items": {
+            "deployments": {
+              "title": "用 Deployment 维持数量",
+              "topics": "Deployment、ReplicaSet 与 Pod 的关系，丢失后自动重建，`kubectl scale`，选择器"
+            },
+            "updates": {
+              "title": "不停机更新",
+              "topics": "滚动更新、`kubectl set image`、`rollout status`、`rollout undo`，修订版本"
+            },
+            "other-workloads": {
+              "title": "其他工作负载",
+              "topics": "Job 与 CronJob、DaemonSet、StatefulSet，以及如何选择"
+            },
+            "config": {
+              "title": "将配置放在镜像外",
+              "topics": "ConfigMap 与 Secret，用环境变量和文件传入设置，Secret 的内容并没有被隐藏"
+            }
+          }
+        },
+        "scheduling": {
+          "title": "调度与管理",
+          "items": {
+            "resources": {
+              "title": "资源请求与上限",
+              "topics": "requests 与 limits，CPU 和内存的单位，`Pending` 与 `OOMKilled`，QoS 类"
+            },
+            "placement": {
+              "title": "Pod 放到哪个节点",
+              "topics": "调度器的两个步骤，nodeSelector，污点与容忍度，亲和性"
+            },
+            "api": {
+              "title": "API 与访问流程",
+              "topics": "认证、授权与准入，kubeconfig 与上下文，`kubectl explain` 与 `api-resources`，API 的版本"
+            }
+          }
+        },
+        "network": {
+          "title": "网络",
+          "items": {
+            "services": {
+              "title": "用 Service 提供固定地址",
+              "topics": "Pod 地址会变化，ClusterIP、NodePort、LoadBalancer，选择器与 EndpointSlice，`port` 与 `targetPort`，按名称访问"
+            },
+            "entry": {
+              "title": "外部入口",
+              "topics": "Ingress 与 Gateway API，按主机名和路径分流，需要控制器"
+            },
+            "isolation": {
+              "title": "限制通信",
+              "topics": "Pod 之间默认全部互通，NetworkPolicy，CNI 的作用，服务网格"
+            }
+          }
+        },
+        "storage": {
+          "title": "存储",
+          "items": {
+            "volumes": {
+              "title": "比 Pod 更持久的数据",
+              "topics": "容器内的文件会丢失，emptyDir，PersistentVolume 与 PersistentVolumeClaim"
+            },
+            "classes": {
+              "title": "自动准备存储",
+              "topics": "StorageClass，动态供应，访问模式，CSI"
+            }
+          }
+        },
+        "security": {
+          "title": "安全",
+          "items": {
+            "access": {
+              "title": "谁能做什么",
+              "topics": "RBAC、Role 与 RoleBinding、ServiceAccount、最小权限"
+            },
+            "safe-pods": {
+              "title": "更安全的 Pod",
+              "topics": "securityContext、Pod Security Standards、4C、镜像扫描与签名"
+            }
+          }
+        },
+        "first-aid": {
+          "title": "出问题时",
+          "items": {
+            "pod-states": {
+              "title": "从 Pod 状态找原因",
+              "topics": "`Pending`、`ImagePullBackOff`、`CrashLoopBackOff`、`CreateContainerConfigError`，describe 与 logs 的区分使用"
+            },
+            "debugging": {
+              "title": "调查运行中的应用",
+              "topics": "`kubectl exec`、`logs -f`、`debug`、`port-forward`，以及无法访问 Service 时的排查顺序"
+            }
+          }
+        },
+        "delivery": {
+          "title": "应用交付",
+          "items": {
+            "packaging": {
+              "title": "打包安装",
+              "topics": "Helm 的 Chart 与 Release、Kustomize 的 base 与 overlay、两者如何选择"
+            },
+            "gitops": {
+              "title": "自动交付变更",
+              "topics": "CI 与 CD、GitOps 的四项原则、Argo CD 与 Flux、push 型与 pull 型"
+            },
+            "release-strategies": {
+              "title": "发布策略",
+              "topics": "滚动更新、蓝绿、金丝雀与重建：各自舍弃什么、得到什么"
+            }
+          }
+        },
+        "cloud-native": {
+          "title": "云原生",
+          "items": {
+            "principles": {
+              "title": "云原生理念",
+              "topics": "微服务、松耦合、自动扩缩（HPA、Cluster Autoscaler、KEDA）、无服务器"
+            },
+            "observability": {
+              "title": "可观测性",
+              "topics": "指标、日志与链路追踪，Prometheus，OpenTelemetry，SLI、SLO 与 SLA，成本监控"
+            },
+            "community": {
+              "title": "社区与标准",
+              "topics": "CNCF 与项目成熟度、SIG 与 KEP、OCI、CRI、CNI、CSI，以及 SRE 等角色"
+            }
+          }
+        },
+        "cluster-setup": {
+          "title": "运维篇：搭建集群",
+          "items": {
+            "prepare": {
+              "title": "准备节点",
+              "topics": "swap 与内核设置，容器运行时，kubeadm、kubelet 与 kubectl，CNI、CSI 与 CRI"
+            },
+            "kubeadm": {
+              "title": "用 kubeadm 启动",
+              "topics": "`kubeadm init` 与 `join`，证书与配置文件的位置，静态 Pod，安装 CNI 插件"
+            },
+            "upgrade": {
+              "title": "升级集群",
+              "topics": "`kubeadm upgrade`，版本偏差的规则，`drain` 与 `uncordon`"
+            },
+            "etcd": {
+              "title": "etcd 备份与恢复",
+              "topics": "`etcdctl snapshot save`，`etcdutl snapshot restore`，指定证书"
+            },
+            "high-availability": {
+              "title": "高可用控制平面",
+              "topics": "堆叠式与外部 etcd，过半数，负载均衡器，`--control-plane-endpoint`"
+            }
+          }
+        },
+        "cluster-config": {
+          "title": "运维篇：配置集群",
+          "items": {
+            "rbac": {
+              "title": "配置并验证 RBAC",
+              "topics": "Role、ClusterRole 及其绑定，`kubectl auth can-i`，ServiceAccount 的令牌"
+            },
+            "helm": {
+              "title": "用 Helm 安装",
+              "topics": "`helm install`、`upgrade` 与 `rollback`，values，`helm template`"
+            },
+            "kustomize": {
+              "title": "用 Kustomize 叠加差异",
+              "topics": "`kubectl apply -k`、patches、生成器、公共标签"
+            },
+            "operators": {
+              "title": "CRD 与 Operator",
+              "topics": "自定义资源，安装与配置 Operator，查看 CRD"
+            }
+          }
+        },
+        "workload-ops": {
+          "title": "运维篇：工作负载",
+          "items": {
+            "rollouts": {
+              "title": "掌控更新过程",
+              "topics": "`maxSurge` 与 `maxUnavailable`，找出更新卡住的原因，回退到指定的版本"
+            },
+            "config-ops": {
+              "title": "配置的传递方式",
+              "topics": "`env`、`envFrom` 与卷，哪些更改会传到运行中的 Pod、哪些不会，`immutable`"
+            },
+            "autoscaling": {
+              "title": "按负载伸缩",
+              "topics": "HorizontalPodAutoscaler，metrics-server，目标使用率与副本数的计算"
+            },
+            "self-healing": {
+              "title": "自愈的应用",
+              "topics": "liveness、readiness、startup 探针，`initContainers`，边车容器，PodDisruptionBudget"
+            },
+            "placement-ops": {
+              "title": "指定 Pod 位置",
+              "topics": "`nodeAffinity` 与 `podAntiAffinity`，污点，`topologySpreadConstraints`，优先级，LimitRange 与 ResourceQuota"
+            }
+          }
+        },
+        "network-ops": {
+          "title": "运维篇：网络",
+          "items": {
+            "pod-network": {
+              "title": "Pod 间如何通信",
+              "topics": "Pod CIDR、CNI 插件、kube-proxy、跨节点通信"
+            },
+            "service-types": {
+              "title": "Service 类型与端点",
+              "topics": "ClusterIP、NodePort、LoadBalancer、无头服务与 ExternalName，EndpointSlice，externalTrafficPolicy"
+            },
+            "ingress": {
+              "title": "配置 Ingress",
+              "topics": "IngressClass、host 与 path、pathType、TLS"
+            },
+            "gateway-api": {
+              "title": "配置 Gateway API",
+              "topics": "GatewayClass、Gateway 与 HTTPRoute，按权重分流，从 Ingress 迁移"
+            },
+            "network-policies": {
+              "title": "编写 NetworkPolicy",
+              "topics": "先全部拒绝再放行，podSelector、namespaceSelector 与 ipBlock，“与”和“或”，通往 DNS 的出口"
+            },
+            "coredns": {
+              "title": "排查和配置 CoreDNS",
+              "topics": "Service 与 Pod 的名称、Corefile、`ndots`、名称无法解析时"
+            }
+          }
+        },
+        "storage-ops": {
+          "title": "运维篇：存储",
+          "items": {
+            "storage-classes": {
+              "title": "StorageClass 与动态供应",
+              "topics": "provisioner，默认类，volumeBindingMode，扩容"
+            },
+            "volume-modes": {
+              "title": "类型、访问模式与回收",
+              "topics": "RWO、ROX、RWX、RWOP，reclaimPolicy，hostPath、local 与 projected"
+            },
+            "claims": {
+              "title": "绑定 PV 与 PVC",
+              "topics": "绑定条件，`Pending` 的原因，在 Pod 中使用，用完之后"
+            }
+          }
+        },
+        "repair": {
+          "title": "运维篇：故障修复",
+          "items": {
+            "nodes": {
+              "title": "修复 NotReady 节点",
+              "topics": "kubelet 的状态与日志，`journalctl`，`crictl`，磁盘与内存压力"
+            },
+            "control-plane": {
+              "title": "修复控制平面",
+              "topics": "静态 Pod 的清单，API 服务器无响应时的排查，证书有效期，调度器停止"
+            },
+            "usage": {
+              "title": "查看资源使用量",
+              "topics": "`kubectl top`，metrics-server，与 requests 的比较，找出用量过大的 Pod"
+            },
+            "output": {
+              "title": "解读日志与事件",
+              "topics": "多个容器的 Pod，上一次运行的日志，节点上的日志，按时间顺序查看事件"
+            },
+            "connectivity": {
+              "title": "修复连接问题",
+              "topics": "按名称、Service、EndpointSlice、Pod、策略的顺序逐步排查"
+            }
+          }
+        }
+      }
     }
   }
 }

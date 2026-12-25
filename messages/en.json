@@ -10673,6 +10673,356 @@
           }
         }
       }
+    },
+    "infraContainers": {
+      "title": "Container Practice",
+      "description": "Learn containers and Kubernetes by typing kubectl at a practice cluster inside the page: a beginners' part and a part for those who run clusters, each item with a lesson, a lab and four-choice problems. Nothing to install.",
+      "exams": {
+        "k1": "Fundamentals",
+        "k2": "Orchestration",
+        "k3": "Application delivery",
+        "k4": "Cloud native",
+        "a1": "Ops: troubleshooting",
+        "a2": "Ops: cluster",
+        "a3": "Ops: networking",
+        "a4": "Ops: workloads",
+        "a5": "Ops: storage"
+      },
+      "problemsInJapanese": "The lessons, labs and problems are in Japanese.",
+      "examNote": "The scope follows this site's reading, in December 2026, of the published scopes of The Linux Foundation and CNCF's Kubernetes and Cloud Native Associate (KCNA) and, for the operations part, Certified Kubernetes Administrator (CKA) exams. Kubernetes® is a registered trademark of The Linux Foundation in the United States and other countries. This page is unofficial: it is not affiliated with or endorsed by The Linux Foundation, CNCF or the Kubernetes project. No real exam questions or commercial materials are used.",
+      "exam": {
+        "heading": "Exams covered",
+        "scope": {
+          "kcna": "The {items} items for beginners follow this exam's scope.",
+          "cka": "The {items} items of the operations part follow this exam's scope."
+        },
+        "format": {
+          "kcna": "The real one is 90 minutes of multiple choice.",
+          "cka": "The real one is two hours of hands-on tasks on clusters, at a terminal."
+        },
+        "count": "The number of questions in the real exam is not officially published, so this test has {count}.",
+        "take": "Take a test: {count} questions, {minutes} minutes",
+        "preparing": "The full-length test is being prepared. It opens once there are enough problems.",
+        "tasks": "The official guide says the real one has 15–20 tasks. This one has {count}.",
+        "takeTasks": "Take the hands-on test: {count} tasks, {minutes} minutes",
+        "preparingTasks": "The timed hands-on test is being prepared. It opens once there are enough tasks.",
+        "ready": "{ready} items can be studied now; the rest are being prepared.",
+        "unofficial": "Unofficial material that follows the published scopes."
+      },
+      "units": {
+        "containers": {
+          "title": "Containers",
+          "items": {
+            "why": {
+              "title": "Why containers",
+              "topics": "Why “it worked on my machine” happens, carrying an app together with everything around it, how containers differ from virtual machines, the OCI standards"
+            },
+            "images": {
+              "title": "Images and registries",
+              "topics": "The difference between an image and a container, layers, tags and digests, pulling from and pushing to a registry"
+            },
+            "dockerfile": {
+              "title": "Reading and writing a Dockerfile",
+              "topics": "`FROM`, `COPY`, `RUN` and `CMD`, layers and the build cache, small images, not running as root"
+            },
+            "runtime": {
+              "title": "What runs a container",
+              "topics": "Namespaces and cgroups, containerd and runc, the CRI, where Kubernetes meets the container runtime"
+            }
+          }
+        },
+        "basics": {
+          "title": "Kubernetes basics",
+          "items": {
+            "cluster": {
+              "title": "Parts of a cluster",
+              "topics": "The control plane and the nodes, the API server, etcd, the scheduler and the controllers, kubelet and kube-proxy, moving towards the desired state"
+            },
+            "pods": {
+              "title": "Running and inspecting a Pod",
+              "topics": "What a Pod is, `kubectl run`, `get`, `describe`, `logs` and `delete`, the states of a Pod, Pods are disposable"
+            },
+            "manifests": {
+              "title": "Writing manifests",
+              "topics": "Writing YAML, `apiVersion`, `kind`, `metadata` and `spec`, `kubectl apply`, declarative and imperative, generating a template"
+            },
+            "labels": {
+              "title": "Labels and namespaces",
+              "topics": "Labels and selectors, choosing with `-l`, annotations, dividing with namespaces, `-n` and `-A`"
+            }
+          }
+        },
+        "workloads": {
+          "title": "Running applications",
+          "items": {
+            "deployments": {
+              "title": "Keeping a number of Pods",
+              "topics": "Deployment, ReplicaSet and Pod, making a lost Pod again, `kubectl scale`, selectors"
+            },
+            "updates": {
+              "title": "Updating without stopping",
+              "topics": "Rolling updates, `kubectl set image`, `rollout status` and `rollout undo`, revisions"
+            },
+            "other-workloads": {
+              "title": "Other kinds of workload",
+              "topics": "Job and CronJob, DaemonSet, StatefulSet, choosing between them"
+            },
+            "config": {
+              "title": "Settings outside the image",
+              "topics": "ConfigMap and Secret, passing settings as environment variables or files, why a Secret is not hidden"
+            }
+          }
+        },
+        "scheduling": {
+          "title": "Scheduling and administration",
+          "items": {
+            "resources": {
+              "title": "Requests and limits",
+              "topics": "requests and limits, units of CPU and memory, `Pending` and `OOMKilled`, QoS classes"
+            },
+            "placement": {
+              "title": "Which node a Pod goes to",
+              "topics": "The two steps of the scheduler, nodeSelector, taints and tolerations, affinity"
+            },
+            "api": {
+              "title": "The API and its gates",
+              "topics": "Authentication, authorization and admission, kubeconfig and contexts, `kubectl explain` and `api-resources`, API versions"
+            }
+          }
+        },
+        "network": {
+          "title": "Networking",
+          "items": {
+            "services": {
+              "title": "A steady address with a Service",
+              "topics": "Pod addresses change, ClusterIP, NodePort and LoadBalancer, selectors and EndpointSlice, `port` and `targetPort`, calling by name"
+            },
+            "entry": {
+              "title": "The way in from outside",
+              "topics": "Ingress and Gateway API, routing by host name and path, the need for a controller"
+            },
+            "isolation": {
+              "title": "Limiting traffic",
+              "topics": "All Pods can reach each other at first, NetworkPolicy, the role of CNI, service meshes"
+            }
+          }
+        },
+        "storage": {
+          "title": "Storage",
+          "items": {
+            "volumes": {
+              "title": "Data that outlives a Pod",
+              "topics": "Files inside a container are lost, emptyDir, PersistentVolume and PersistentVolumeClaim"
+            },
+            "classes": {
+              "title": "Storage made on demand",
+              "topics": "StorageClass, dynamic provisioning, access modes, CSI"
+            }
+          }
+        },
+        "security": {
+          "title": "Security",
+          "items": {
+            "access": {
+              "title": "Who may do what",
+              "topics": "RBAC, Roles and RoleBindings, ServiceAccounts, least privilege"
+            },
+            "safe-pods": {
+              "title": "Safer Pods",
+              "topics": "securityContext, Pod Security Standards, the 4Cs, image scanning and signing"
+            }
+          }
+        },
+        "first-aid": {
+          "title": "When it does not work",
+          "items": {
+            "pod-states": {
+              "title": "Reading a Pod's state",
+              "topics": "`Pending`, `ImagePullBackOff`, `CrashLoopBackOff`, `CreateContainerConfigError`, when to use describe and when to use logs"
+            },
+            "debugging": {
+              "title": "Looking into a running app",
+              "topics": "`kubectl exec`, `logs -f`, `debug`, `port-forward`, and what to check in order when a Service cannot be reached"
+            }
+          }
+        },
+        "delivery": {
+          "title": "Application delivery",
+          "items": {
+            "packaging": {
+              "title": "Installing as a package",
+              "topics": "Helm charts and releases, Kustomize bases and overlays, choosing between them"
+            },
+            "gitops": {
+              "title": "Delivering changes automatically",
+              "topics": "CI and CD, the four GitOps principles, Argo CD and Flux, push-based and pull-based delivery"
+            },
+            "release-strategies": {
+              "title": "Ways to release",
+              "topics": "Rolling, blue-green, canary and recreate: what each gives up and what it gains"
+            }
+          }
+        },
+        "cloud-native": {
+          "title": "Cloud native",
+          "items": {
+            "principles": {
+              "title": "Cloud native ideas",
+              "topics": "Microservices, loose coupling, autoscaling (HPA, Cluster Autoscaler, KEDA), serverless"
+            },
+            "observability": {
+              "title": "Observability",
+              "topics": "Metrics, logs and traces, Prometheus, OpenTelemetry, SLIs, SLOs and SLAs, watching costs"
+            },
+            "community": {
+              "title": "Community and standards",
+              "topics": "The CNCF and project maturity levels, SIGs and KEPs, OCI, CRI, CNI and CSI, roles such as SRE"
+            }
+          }
+        },
+        "cluster-setup": {
+          "title": "Operations: building a cluster",
+          "items": {
+            "prepare": {
+              "title": "Preparing the nodes",
+              "topics": "Swap and kernel settings, the container runtime, kubeadm, kubelet and kubectl, CNI, CSI and CRI"
+            },
+            "kubeadm": {
+              "title": "Starting with kubeadm",
+              "topics": "`kubeadm init` and `join`, where the certificates and settings files are, static Pods, installing a CNI plugin"
+            },
+            "upgrade": {
+              "title": "Upgrading a cluster",
+              "topics": "`kubeadm upgrade`, the rules on version skew, `drain` and `uncordon`"
+            },
+            "etcd": {
+              "title": "Backing up etcd",
+              "topics": "`etcdctl snapshot save`, `etcdutl snapshot restore`, giving the certificates"
+            },
+            "high-availability": {
+              "title": "A highly available control plane",
+              "topics": "Stacked and external etcd, a majority, the load balancer, `--control-plane-endpoint`"
+            }
+          }
+        },
+        "cluster-config": {
+          "title": "Operations: configuring a cluster",
+          "items": {
+            "rbac": {
+              "title": "Building and testing RBAC",
+              "topics": "Roles, ClusterRoles and their bindings, `kubectl auth can-i`, ServiceAccount tokens"
+            },
+            "helm": {
+              "title": "Installing with Helm",
+              "topics": "`helm install`, `upgrade` and `rollback`, values, `helm template`"
+            },
+            "kustomize": {
+              "title": "Layering with Kustomize",
+              "topics": "`kubectl apply -k`, patches, generators, common labels"
+            },
+            "operators": {
+              "title": "CRDs and operators",
+              "topics": "Custom resources, installing and configuring operators, inspecting CRDs"
+            }
+          }
+        },
+        "workload-ops": {
+          "title": "Operations: workloads",
+          "items": {
+            "rollouts": {
+              "title": "Controlling a rollout",
+              "topics": "`maxSurge` and `maxUnavailable`, finding out why a rollout is stuck, going back to a chosen revision"
+            },
+            "config-ops": {
+              "title": "Ways to pass settings",
+              "topics": "`env`, `envFrom` and volumes, which changes reach a running Pod and which do not, `immutable`"
+            },
+            "autoscaling": {
+              "title": "Scaling with the load",
+              "topics": "HorizontalPodAutoscaler, metrics-server, target utilization and working out the number of Pods"
+            },
+            "self-healing": {
+              "title": "Applications that heal",
+              "topics": "Liveness, readiness and startup probes, `initContainers`, sidecars, PodDisruptionBudget"
+            },
+            "placement-ops": {
+              "title": "Directing Pods to nodes",
+              "topics": "`nodeAffinity` and `podAntiAffinity`, taints, `topologySpreadConstraints`, priority, LimitRange and ResourceQuota"
+            }
+          }
+        },
+        "network-ops": {
+          "title": "Operations: networking",
+          "items": {
+            "pod-network": {
+              "title": "How Pods reach each other",
+              "topics": "Pod CIDRs, CNI plugins, kube-proxy, traffic between nodes"
+            },
+            "service-types": {
+              "title": "Service types and endpoints",
+              "topics": "ClusterIP, NodePort, LoadBalancer, headless and ExternalName, EndpointSlice, externalTrafficPolicy"
+            },
+            "ingress": {
+              "title": "Setting up an Ingress",
+              "topics": "IngressClass, host and path, pathType, TLS"
+            },
+            "gateway-api": {
+              "title": "Setting up the Gateway API",
+              "topics": "GatewayClass, Gateway and HTTPRoute, splitting by weight, moving from Ingress"
+            },
+            "network-policies": {
+              "title": "Writing network policies",
+              "topics": "Deny everything, then allow; podSelector, namespaceSelector and ipBlock; and versus or; the way out to DNS"
+            },
+            "coredns": {
+              "title": "Looking into CoreDNS",
+              "topics": "Names of Services and Pods, the Corefile, `ndots`, when a name does not resolve"
+            }
+          }
+        },
+        "storage-ops": {
+          "title": "Operations: storage",
+          "items": {
+            "storage-classes": {
+              "title": "Storage classes",
+              "topics": "Provisioners, the default class, volumeBindingMode, expanding volumes"
+            },
+            "volume-modes": {
+              "title": "Types, access modes, reclaiming",
+              "topics": "RWO, ROX, RWX and RWOP, reclaimPolicy, hostPath, local and projected"
+            },
+            "claims": {
+              "title": "Binding volumes and claims",
+              "topics": "What makes them bind, causes of `Pending`, using claims from Pods, after use"
+            }
+          }
+        },
+        "repair": {
+          "title": "Operations: repairing",
+          "items": {
+            "nodes": {
+              "title": "Repairing a node",
+              "topics": "The kubelet's state and logs, `journalctl`, `crictl`, disk and memory pressure"
+            },
+            "control-plane": {
+              "title": "Repairing the control plane",
+              "topics": "Static Pod manifests, when the API server does not answer, certificate expiry, a stopped scheduler"
+            },
+            "usage": {
+              "title": "Watching resource use",
+              "topics": "`kubectl top`, metrics-server, comparing with requests, finding the Pod that uses too much"
+            },
+            "output": {
+              "title": "Reading logs and events",
+              "topics": "Pods with several containers, logs of the run before, logs on the node, events in order of time"
+            },
+            "connectivity": {
+              "title": "Repairing connectivity",
+              "topics": "Narrowing it down in order: name, Service, EndpointSlice, Pod, policy"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -1,0 +1,307 @@
+{
+  "hook": {
+    "title": "画像を見分けるアプリが、よりによって画像用の部品のないノードに",
+    "lead": [
+      "工場のカメラの写真を見分けるアプリを動かしました。計算を速くする部品（GPU）を積んだノードを、わざわざ1台用意してあります。ところが、アプリが置かれたのは、その部品のない、もう1台のほうでした。",
+      "クラスタが悪いわけではありません。部品が要ることを、だれも伝えていなかったのです。どのノードに置くかはだれが、どうやって決めているのか。そこへ、こちらの都合をどう伝えるのかを見ていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "ふるいにかけて、点を付ける",
+      "paragraphs": [
+        "Pod の置き場所を決めるのは、コントロールプレーンにいるスケジューラーです。やり方は2段階。まず、置けないノードをふるい落とします。次に、残ったノードに点を付け、いちばん高い所に決めます。",
+        "何も伝えずに4つ頼むと、このとおり2台に散らばりました。空きの多いノードや、同じアプリの Pod が少ないノードに、高い点が付くからです。部品のことは点に入っていません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create deployment web --image=nginx:1.29 --replicas=4\ndeployment.apps/web created\n$ kubectl get pods -o wide | grep -o 'node0[0-9]' | sort | uniq -c\n      2 node01\n      2 node02",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "スケジューラーの1段めで、ふるい落とされるのは？",
+        "choices": [
+          "CPU の予約の空きが足りないノード",
+          "点がいちばん低かったノード",
+          "いちばん新しく足したノード"
+        ],
+        "answer": "CPU の予約の空きが足りないノード",
+        "why": "1段めは「置けるか、置けないか」だけを見ます。点を比べるのは、残ったノードどうしの話です。"
+      }
+    },
+    {
+      "heading": "ノードに目印を付けて、「ここがいい」と書く",
+      "paragraphs": [
+        "ラベルは Pod だけでなく、ノードにも付けられます。部品のあるノードに `hardware=gpu` と付けておき、Pod の側に `nodeSelector` で同じ目印を書きます。すると、目印のないノードは1段めで落ちます。",
+        "目印の合うノードが1台もなければ、Pod は `Pending` で待ちます。似たノードで我慢してはくれません。この端末の Pod も、合うノードを待っています。目印を付けて、動き出すのを見てください。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  nodeSelector:\n    hardware: gpu\n  containers:\n  - name: inspect\n    image: nginx:1.29",
+          "lang": "yaml"
+        }
+      ],
+      "demo": {
+        "id": "scheduling/placement:select",
+        "spec": "nodeSelector に合うノードがなくて Pending の Pod を見て、ノードに目印を付けて動き出させる端末。"
+      },
+      "quick": {
+        "q": "`nodeSelector` に `disk: fast` と `zone: east` の2つを書いた。置かれるのは？",
+        "choices": [
+          "どちらか1つの目印があるノード",
+          "両方の目印があるノード",
+          "両方がいちばんよいが、なければどこでも"
+        ],
+        "answer": "両方の目印があるノード",
+        "why": "並べて書いたものは、全部合わなければなりません。1つでも欠けたノードは、ふるい落とされます。"
+      }
+    },
+    {
+      "heading": "近寄らせない印、taint",
+      "paragraphs": [
+        "ノードは3台あるのに、`cp01` にだけは、ふつうの Pod が置かれません。`cp01` には taint（テイント）という印が付いていて、「承知している Pod のほかは、お断り」と言っているからです。",
+        "同じ印は、自分でも付けられます。`node01` に `dedicated=video:NoSchedule` と付けてから4つ頼むと、4つとも `node02` に置かれました。`nodeSelector` は Pod がノードを選ぶ書き方、taint はノードが Pod を断る書き方で、向きが逆です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe node cp01 | grep Taints\nTaints:             node-role.kubernetes.io/control-plane:NoSchedule\n$ kubectl taint nodes node01 dedicated=video:NoSchedule\nnode/node01 tainted\n$ kubectl create deployment web --image=nginx:1.29 --replicas=4\ndeployment.apps/web created\n$ kubectl get pods -o wide | grep -o 'node0[0-9]' | sort | uniq -c\n      4 node02",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "taint は、どこに付けるもの？",
+        "choices": [
+          "Pod",
+          "ノード",
+          "Deployment"
+        ],
+        "answer": "ノード",
+        "why": "断る側に付けます。断られないための許しは、次に見るとおり Pod に書きます。"
+      }
+    },
+    {
+      "heading": "「入ってよい」は「入れ」ではない",
+      "paragraphs": [
+        "断られたノードにも置けるようにするには、Pod に toleration（トレレーション）を書きます。「この印は承知しています」という許しです。`key`、`value`、`effect` を、ノードの印と同じにします。",
+        "ただし、これは通行証であって、行き先の指定ではありません。印のないノードは、前と同じようにどの Pod も受け入れます。通行証を持った Pod が、印のないほうへ置かれることもあります。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  tolerations:\n  - key: dedicated\n    operator: Equal\n    value: video\n    effect: NoSchedule\n  containers:\n  - name: encode\n    image: nginx:1.29",
+          "lang": "yaml"
+        }
+      ],
+      "demo": {
+        "id": "scheduling/placement:taint",
+        "spec": "ノードに taint を付け、toleration のない Pod が避けるのを見てから、toleration のある Pod の置かれ方と比べる端末。"
+      },
+      "quick": {
+        "q": "`node01` の taint に合う toleration を Pod に書いた。`node02` には taint がない。置かれるのは？",
+        "choices": [
+          "かならず `node01`",
+          "かならず `node02`",
+          "`node01` か `node02` のどちらか"
+        ],
+        "answer": "`node01` か `node02` のどちらか",
+        "why": "断られなくなっただけです。`node01` に決めたいなら、`nodeSelector` もいっしょに書きます。"
+      }
+    },
+    {
+      "heading": "「できれば」と「離して」を伝える affinity",
+      "paragraphs": [
+        "`nodeSelector` は、合わなければ待つ、の一点張りです。「できればここ、だめならよそでも」と伝えたいときは、affinity（アフィニティ）を使います。`preferred…` で始まるほうは点を足すだけ、`required…` で始まるほうは、ふるいにかけます。",
+        "ほかの Pod との位置関係も書けます。同じアプリの Pod が1台に集まると、その1台が止まったとき全滅です。`podAntiAffinity` で「`app: web` の Pod がいるノードは避けて」と書けば、別々のノードに分かれます。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  affinity:\n    podAntiAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n      - labelSelector:\n          matchLabels:\n            app: web\n        topologyKey: kubernetes.io/hostname",
+          "lang": "yaml",
+          "caption": "`app: web` の Pod がもういるノードには置かない"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "「できれば `disk=fast` のノード。なければ、どこでもよい」と伝えるには？",
+        "choices": [
+          "`nodeSelector` に書く",
+          "`nodeAffinity` の `required…` に書く",
+          "`nodeAffinity` の `preferred…` に書く"
+        ],
+        "answer": "`nodeAffinity` の `preferred…` に書く",
+        "why": "合うノードに点を足すだけなので、合うノードがなくても `Pending` にはなりません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "フィルタリングとスコアリング",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「ふるい」と「点」は、正確にはフィルタリングとスコアリングといいます。点が同じノードがいくつかあれば、その中からでたらめに1つを選びます。決まった行き先を Pod に書き込むのがバインドで、そこから先は、そのノードの kubelet の仕事です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "フィルタリングで見るもの",
+              "落ちるノード"
+            ],
+            [
+              "CPU・メモリの `requests`",
+              "空きが足りない"
+            ],
+            [
+              "`nodeSelector`、`required…` の affinity",
+              "目印や条件が合わない"
+            ],
+            [
+              "taint",
+              "合う toleration が Pod にない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "1台も残らなければ、Pod は `Pending` のままです。スケジューラーはあきらめず、ノードの目印や空きが変わると、また選び直します。落ちたわけは、`kubectl describe pod` の `Events` に、ノードの数といっしょに出ます。",
+        "取り違えやすい点：場所を選ぶのは、置く前の1回だけです。あとからもっと空いたノードができても、動いている Pod は引っ越しません。"
+      ]
+    },
+    {
+      "heading": "nodeSelector と nodeAffinity",
+      "fold": null,
+      "paragraphs": [
+        "「ここがいい」の伝え方は、正確には強さが2段階あります。長い名前の後ろ半分 `IgnoredDuringExecution` は、置いたあとでノードの目印が変わっても、動いている Pod はそのままにする、という意味です。`nodeSelector` も同じです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "合うノードがないとき"
+            ],
+            [
+              "`nodeSelector`",
+              "待つ"
+            ],
+            [
+              "`requiredDuringScheduling…`",
+              "待つ"
+            ],
+            [
+              "`preferredDuringScheduling…`",
+              "ほかのノードに置く"
+            ]
+          ]
+        },
+        {
+          "code": "  affinity:\n    nodeAffinity:\n      preferredDuringSchedulingIgnoredDuringExecution:\n      - weight: 50\n        preference:\n          matchExpressions:\n          - key: disk\n            operator: In\n            values: [\"fast\"]",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "affinity では、`In`（このどれか）、`NotIn`（これ以外）、`Exists`（目印があればよい）のように、条件を細かく書けます。`weight` は1から100までで、足す点の重みです。"
+      ]
+    },
+    {
+      "heading": "taint の3つの効き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「お断り」は、正確には `key=value:effect` という形の印です。最後の `effect` で、どれくらい強く断るかが決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`effect`",
+              "新しい Pod",
+              "もういる Pod"
+            ],
+            [
+              "`NoSchedule`",
+              "置かない",
+              "そのまま"
+            ],
+            [
+              "`PreferNoSchedule`",
+              "なるべく置かない",
+              "そのまま"
+            ],
+            [
+              "`NoExecute`",
+              "置かない",
+              "追い出す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "toleration が合うのは、`key` と `effect` が同じで、`operator: Equal`（省くとこれ）なら `value` も同じときです。`operator: Exists` なら、`value` は書かず、どの値にも合います。`effect` を省けば、どの `effect` にも合います。印が2つあるノードには、両方に合う許しが要ります。",
+        "印を外すときは、付けたときと同じ形の最後に `-` を足します。`kubectl taint nodes node01 dedicated=video:NoSchedule-` のようになります。"
+      ]
+    },
+    {
+      "heading": "専用のノードを作る",
+      "fold": null,
+      "paragraphs": [
+        "「通行証は行き先の指定ではない」ので、正確に専用にするには、両方向から決めます。ノードに taint を付けて、ほかの Pod を断る。ノードに目印も付けて、専用の Pod にはその `nodeSelector` と toleration の両方を書く。片方だけでは、よその Pod が入ってくるか、専用の Pod がよそへ行くかします。"
+      ],
+      "after": [
+        "取り違えやすい点：Pod に `nodeName: node01` と書くと、スケジューラーを通らずに、そのノードへ直接決まります。`NoSchedule` の印は素通りし、空きが足りなければ、着いた先で断られて Pod は失敗します。ふだんは使いません。"
+      ]
+    },
+    {
+      "heading": "ほかの Pod との距離",
+      "fold": "advanced",
+      "paragraphs": [
+        "「別々のノードに」は、正確には `topologyKey` に書いた目印の値が違う所に、という意味です。`kubernetes.io/hostname` なら1台ごと、建物や区画を表す目印（`topology.kubernetes.io/zone` など）なら、その単位で離れます。"
+      ],
+      "after": [
+        "`required…` で「1台に1つ」と書くと、数がノードの数をこえた分は `Pending` になります。「なるべく離す」でよければ `preferred…` にします。逆に、近くに置きたい相手がいるときは `podAffinity` です。",
+        "発展：数が多いときは、`topologySpreadConstraints` で「どのノードでも、数の差は1つまで」のように、かたよりの大きさで決める方法もあります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "置けないわけを、数で読む",
+      "prompt": "Pod の `Events` に、3台のうち「1台は許しのない taint」「2台は `nodeSelector` に合わない」とあった。何を直すか。",
+      "steps": [
+        "1台は、いつもふつうの Pod を断っている `cp01` でしょう。これは気にしなくてかまいません。",
+        "残りの2台は、目印が合わずに落ちています。",
+        "`kubectl get nodes --show-labels` で、ノードに付いている目印を見ます。Pod に書いた目印が打ち間違いなら Pod を、付け忘れならノードを直します。"
+      ],
+      "answer": "ノードの目印と、Pod の `nodeSelector` の食い違い"
+    },
+    {
+      "title": "修理の前に、ノードを空にする",
+      "prompt": "`node02` を修理に出すので、新しい Pod を断り、いま動いている Pod にも出ていってほしい。Pod はどれも Deployment のもの。",
+      "steps": [
+        "いまいる Pod も追い出すので、`effect` は `NoExecute` です。",
+        "追い出された分は、Deployment が作り足します。`node02` は断られるので、もう1台に置かれます。",
+        "修理が済んだら、最後に `-` を付けて印を外します。",
+        "この方法は、いる Pod をいちどきに追い出します。止める数を加減しながら空にしたいときのために、`kubectl drain` という専用のコマンドもあります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl taint nodes node02 repair=yes:NoExecute\nnode/node02 tainted\n$ sleep 6; kubectl get pods -o wide | grep -o 'node0[0-9]' | sort | uniq -c\n      4 node01",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment web --image=nginx:1.29 --replicas=4 >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "answer": "`kubectl taint nodes node02 repair=yes:NoExecute`"
+    }
+  ],
+  "summary": [
+    "スケジューラーは、置けないノードをふるい落とし、残りに点を付けて決める。動きだした Pod は、あとから引っ越さない。",
+    "Pod がノードを選ぶのが `nodeSelector` と affinity、ノードが Pod を断るのが taint。",
+    "toleration は断られないための許しで、行き先の指定ではない。専用のノードには、taint と目印の両方を使う。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

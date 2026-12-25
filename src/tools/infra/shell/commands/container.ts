@@ -1,10 +1,13 @@
 // docker: images, and containers made from them, each a small computer of its own (./container-image.ts).
-import type { Machine } from '../machine.ts';
+import { signalNumber } from '../builtins.ts';
+import { CPU } from '../hardware.ts';
+import { BEFORE_RUN, FIRST, type Machine, type User } from '../machine.ts';
 import { ExitShell, Input, Killed, programs, Shell, type Ctx, type Host, type Output } from '../shell.ts';
 import { findPackage, findUnit, listeners, listening, net, ON_REACH, services, startUnit, UNIT_CHECKS } from '../state.ts';
 import { FsError, normalize, ROOT, type Vfs } from '../vfs.ts';
 import { openShell } from '../world.ts';
-import { ABSENT, build, hashOf, IMAGES, imageFor, refOf, type Image } from './container-image.ts';
+import type { Built, Layer } from './container-build.ts';
+import { ABSENT, build, hashOf, hubImage, IMAGES, imageFor, MAKER, refOf, wordOf, type Image } from './container-image.ts';
 import { compare, settle } from './packages-model.ts';
 import { unreachable } from './packages-source.ts';
 import { runAs, silentShell } from './systemd.ts';
@@ -15,8 +18,14 @@ interface Container {
   id: string; name: string; image: string; key: string; cmd: string[]; entry: string[]; created: number; started?: number; finished?: number;
   state: 'created' | 'running' | 'paused' | 'exited'; exit: number; ports: Publish[]; exposed: number[]; env: string[]; binds: Bind[]; rm: boolean; tty: boolean; open: boolean; user: string; dir: string; hostname: string; restart: string; network: string;
   log: { at: number; text: string; err?: boolean }[]; pid?: number; until?: number; ip?: string;
+  // Its limits: bytes of memory, processors.
+  memory?: number; cpus?: number;
+  // What its image is, when that was made here.
+  built?: Built;
 }
-interface Docker { images: { name: string; tag: string; id: string }[]; containers: Container[]; volumes: { name: string; at: number }[]; made: number; daemon?: number }
+interface Docker { images: { name: string; tag: string; id: string }[]; containers: Container[]; volumes: { name: string; at: number }[]; made: number; daemon?: number;
+  // The images made here by their id, and the steps that need not be done again (./container-build.ts).
+  built?: Record<string, Built>; cache?: Record<string, Layer> }
 const docker = (m: Machine): Docker => m.part('docker', () => ({ images: [], containers: [], volumes: [], made: 0 }));
 
 // An error the daemon or the program itself reports, and the exit status.
@@ -24,8 +33,13 @@ class Fault extends Error { status: number; constructor(message: string, status 
 const daemonSays = (message: string, status = 1) => new Fault(`Error response from daemon: ${message}`, status);
 const missing = (name: string) => daemonSays(`No such container: ${name}`);
 const short = (id: string) => id.slice(0, 12);
+// What the container's own computer says of itself; `oom`: something in it was ended for want of memory.
+interface Boxed { id: string; memory?: number; oom?: boolean }
+const boxed = (box: Machine | undefined) => box?.parts.get('container') as Boxed | undefined;
 const machineOf = (m: Machine, c: Container) => m.world.machines.find(other => (other.parts.get('container') as { id: string } | undefined)?.id === c.id);
-const imageOf = (c: { key: string }): Image => IMAGES.find(one => one.id === c.key)!;
+const imageOf = (c: { key: string; built?: Built }): Image => IMAGES.find(one => one.id === c.key) ?? MAKER.revive!(c.built!);
+const imageById = (m: Machine, id: string): Image => imageOf({ key: id, built: docker(m).built?.[id] });
+const ageOf = (m: Machine, image: Image) => image.built ? m.now() - image.built.made : image.days * 86400_000;
 
 function find(m: Machine, word: string): Container {
   const { containers } = docker(m), hit = containers.find(c => c.name === word || c.id === word) ?? (/^[\da-f]+$/.test(word) ? containers.filter(c => c.id.startsWith(word)) : []);
@@ -99,28 +113,58 @@ const shareOut = (m: Machine, c: Container) => { const box = machineOf(m, c); if
 // Images
 const sizeText = (mb: number) => mb >= 1000 ? `${Number((mb / 1000).toPrecision(3))}GB` : mb >= 1 ? `${Number(mb.toPrecision(3))}MB` : `${Number((mb * 1000).toPrecision(3))}kB`;
 async function pull(ctx: Ctx, word: string, out: (text: string) => void, { quiet = false, tell = true } = {}): Promise<void> {
-  const { m } = ctx, { name, tag } = refOf(word), from = imageFor(name, tag), d = docker(m);
+  const { m } = ctx, ref = refOf(word), { name, tag, digest } = ref, from = hubImage(ref), d = docker(m), label = wordOf(ref);
   if (!/^[a-z\d]+([._/-]+[a-z\d]+)*$/.test(name)) throw new Fault(/[A-Z]/.test(name) ? `invalid reference format: repository name (library/${name}) must be lowercase` : 'invalid reference format');
-  const why = unreachable(m, 'registry-1.docker.io', 443);
-  if (why) throw daemonSays(/resolv/i.test(why) ? 'failed to resolve reference "docker.io/library/' + `${name}:${tag}": failed to do request: Head "https://registry-1.docker.io/v2/library/${name}/manifests/${tag}": dial tcp: lookup registry-1.docker.io: Temporary failure in name resolution` : `failed to resolve reference "docker.io/library/${name}:${tag}": failed to do request: Head "https://registry-1.docker.io/v2/library/${name}/manifests/${tag}": dial tcp 192.0.2.80:443: i/o timeout`);
+  if (digest !== undefined && !/^sha256:[\da-f]{64}$/.test(digest)) throw new Fault('invalid reference format');
+  // Layers that another image here has too are not fetched again.
+  const have = new Set([...d.images.map(one => imageById(m, one.id)), ...d.containers.map(imageOf)].flatMap(one => one.layers));
+  const holds = (id: string) => d.images.some(one => one.name === name && one.id === id && (digest !== undefined || one.tag === tag));
+  const done = (image: Image, had: boolean) => out(`Digest: sha256:${image.digest}\nStatus: ${had ? 'Image is up to date' : 'Downloaded newer image'} for ${label}\n`);
+  // One asked for by its digest has no tag.
+  const keep = (id: string) => { if (digest === undefined) d.images = [...d.images.filter(one => one.name !== name || one.tag !== tag), { name, tag, id }]; else if (!holds(id)) d.images = [...d.images, { name, tag: '<none>', id }]; };
+  if (name.startsWith('registry.example.com/')) {
+    // What was pushed to the lessons' registry.
+    const { pushedImage } = await import('./container-build.ts'), image = pushedImage(m.world, word);
+    await ctx.sh.wait(0.6);
+    if (!image?.built) throw daemonSays(`failed to resolve reference "${label}": ${label}: not found`);
+    const had = holds(image.id);
+    if (!quiet) { out(`${digest === undefined ? tag : label}: Pulling from ${name.replace(/^[^/]+\//, '')}\n`); if (!had) for (const layer of image.layers) out(`${layer}: ${have.has(layer) ? 'Already exists' : 'Pull complete'}\n`); done(image, had); }
+    d.built = { ...d.built, [image.id]: structuredClone(image.built) };
+    keep(image.id);
+    if (tell) out(`${label}\n`);
+    return;
+  }
+  const why = unreachable(m, 'registry-1.docker.io', 443), at = `failed to resolve reference "docker.io/library/${label}": `, head = `${at}failed to do request: Head "https://registry-1.docker.io/v2/library/${name}/manifests/${digest ?? tag}": dial tcp`;
+  if (why) throw daemonSays(/resolv/i.test(why) ? `${head}: lookup registry-1.docker.io: Temporary failure in name resolution` : `${head} 192.0.2.80:443: i/o timeout`);
   if (!quiet && tell && !/:[^/]+$/.test(word)) out(`Using default tag: latest\n`);
   await ctx.sh.wait(0.6);
   if (!from) {
     if (ABSENT.has(name) || name.includes('/')) throw new Fault(`${name}: このイメージは練習用の環境にはありません（あるのは ${IMAGES.map(one => one.name).join('、')}）`);
-    if (IMAGES.some(one => one.name === name)) throw daemonSays(`failed to resolve reference "docker.io/library/${name}:${tag}": docker.io/library/${name}:${tag}: not found`);
+    if (IMAGES.some(one => one.name === name)) throw daemonSays(`${at}docker.io/library/${label}: not found`);
     throw daemonSays(`pull access denied for ${name}, repository does not exist or may require 'docker login'`);
   }
-  const had = d.images.some(one => one.name === name && one.tag === tag);
+  const had = holds(from.id);
   if (!quiet) {
-    out(`${tag}: Pulling from library/${name}\n`);
-    const have = new Set(d.images.flatMap(one => IMAGES.find(other => other.id === one.id)?.layers ?? []));
-    if (!have.has(from.layers[0])) for (const layer of from.layers) { await ctx.sh.wait(Math.min(1.5, from.packed / from.layers.length / 25)); out(`${layer}: Pull complete\n`); }
-    out(`Digest: sha256:${from.digest}\nStatus: ${had ? 'Image is up to date' : 'Downloaded newer image'} for ${name}:${tag}\n`);
+    out(`${digest === undefined ? tag : `docker.io/library/${label}`}: Pulling from library/${name}\n`);
+    if (!d.images.some(one => one.id === from.id)) for (const layer of from.layers) { if (have.has(layer)) { out(`${layer}: Already exists\n`); continue; } await ctx.sh.wait(Math.min(1.5, from.packed / from.layers.length / 25)); out(`${layer}: Pull complete\n`); }
+    done(from, had);
   }
-  if (!had) d.images.push({ name, tag, id: from.id });
-  if (tell) out(`docker.io/library/${name}:${tag}\n`);
+  keep(from.id);
+  if (tell) out(`docker.io/library/${label}\n`);
 }
-const heldFor = (m: Machine, word: string) => { const { name, tag } = refOf(word), { images } = docker(m); return images.find(one => one.name === name && one.tag === tag) ?? (/^(sha256:)?[\da-f]{4,64}$/.test(word) ? images.find(one => one.id.startsWith(word.replace('sha256:', ''))) : undefined); };
+const heldFor = (m: Machine, word: string) => { const { name, tag, digest } = refOf(word), { images } = docker(m); return images.find(one => one.name === name && (digest === undefined ? one.tag === tag : `sha256:${imageById(m, one.id).digest}` === digest)) ?? (/^(sha256:)?[\da-f]{4,64}$/.test(word) ? images.find(one => one.id.startsWith(word.replace('sha256:', ''))) : undefined); };
+
+// "1000", "nobody", "1000:2000": also numbers that its /etc/passwd does not have. A text: why not.
+function person(box: Machine, word: string): (User & { alone?: true }) | string {
+  const [name, group] = word.split(':'), known = box.user(name) ?? (/^\d+$/.test(name) ? box.user(Number(name)) : undefined), gid = group === undefined ? undefined : box.group(group)?.gid ?? (/^\d+$/.test(group) ? Number(group) : -1);
+  if (!known && !/^\d+$/.test(name)) return `unable to find user ${name}: no matching entries in passwd file`;
+  if (gid === -1) return `unable to find group ${group}: no matching entries in group file`;
+  return { ...known ?? { name, uid: Number(name), gid: 0, gecos: '', home: '/', shell: '/bin/sh' }, ...(gid !== undefined && { gid, alone: true as const }) };
+}
+// The same where the word was looked at before (hello-world has no /etc/passwd).
+const personIn = (box: Machine, word: string): User & { alone?: true } => { const who = person(box, word); return typeof who === 'string' ? { name: 'root', uid: 0, gid: 0, gecos: '', home: '/root', shell: '/bin/sh' } : who; };
+// With a group of its own choosing one is in no other.
+const seated = (sh: Shell, who: User & { alone?: true }) => { if (who.alone) sh.cred = { uid: who.uid, gid: who.gid, groups: [who.gid] }; return sh; };
 
 // Starting and stopping
 const ADJECTIVES = 'admiring brave calm clever dazzling eager elegant focused friendly gallant happy hopeful jolly keen kind laughing lucid modest nifty optimistic peaceful quirky relaxed serene sharp stoic trusting upbeat vibrant wizardly'.split(' ');
@@ -134,6 +178,8 @@ function create(m: Machine, c: Container) {
   m.world.machines.push(box);
   d.containers.push(c);
   box.put('/etc/hostname', `${c.hostname}\n`);
+  boxed(box)!.memory = c.memory;
+  if (imageOf(c).make) { box.put('/sys/fs/cgroup/memory.max', `${c.memory ?? 'max'}\n`); box.put('/sys/fs/cgroup/cpu.max', `${c.cpus ? Math.round(c.cpus * 100000) : 'max'} 100000\n`); }
   if (c.dir !== '/') box.fs.mkdirp(c.dir);
   for (const bind of c.binds) {
     if (!m.fs.has(bind.from)) m.fs.mkdirp(bind.from);
@@ -158,11 +204,12 @@ function launch(m: Machine, c: Container) {
   n.routes = c.ip ? [{ to: 'default', via: BRIDGE, dev: 'eth0' }, { to: '172.17.0.0/16', dev: 'eth0', proto: 'kernel', src: c.ip }] : [];
   box.put('/etc/hosts', `127.0.0.1\tlocalhost\n::1\tlocalhost ip6-localhost ip6-loopback\n${c.ip ? `${c.ip}\t${c.hostname}\n` : ''}`);
   box.put('/etc/resolv.conf', '# Generated by Docker Engine.\nnameserver 192.168.1.1\n');
-  const words = [...c.entry, ...c.cmd], unit = serves(c) ? services(box).units[0] : undefined, args = unit?.exec ?? words.join(' '), uid = Number(box.user(c.user)?.uid ?? 0);
+  const words = [...c.entry, ...c.cmd], unit = serves(c) ? services(box).units[0] : undefined, args = unit?.exec ?? words.join(' '), { uid } = personIn(box, c.user);
   const shim = m.spawn({ args: `/usr/bin/containerd-shim-runc-v2 -namespace moby -id ${c.id} -address /run/containerd/containerd.sock`, comm: 'containerd-shim', stat: 'Sl', rss: 14200, vsz: 1238000 });
   c.pid = m.spawn({ args, ppid: shim.pid, uid, stat: 'Ss', tty: c.tty ? 'pts/0' : '?' }).pid;
   box.procs.clear();
   box.spawn({ pid: 1, ppid: 0, args, uid, stat: 'Ss', tty: c.tty ? 'pts/0' : '?' });
+  delete boxed(box)!.oom;
   c.state = 'running'; c.started = m.now(); c.finished = undefined; c.exit = 0;
   if (unit) { unit.active = 'active'; unit.sub = 'running'; unit.pid = 1; unit.since = m.now(); if (unit.comm !== 'mariadbd') for (let i = 0; i < 2; i++) { const more = { args: unit.comm === 'nginx' ? 'nginx: worker process' : 'httpd -DFOREGROUND', uid: box.user(unit.user ?? 'root')?.uid ?? 0 }; box.spawn({ ...more, ppid: 1 }); m.spawn({ ...more, ppid: c.pid }); } }
   for (const { host, container, proto, ip } of c.ports) { const proxy = m.spawn({ args: `/usr/bin/docker-proxy -proto ${proto} -host-ip ${ip} -host-port ${host} -container-ip ${c.ip} -container-port ${container} -use-listen-fd`, comm: 'docker-proxy', stat: 'Sl', ppid: findUnit(m, 'docker.service')?.pid ?? 1 }); listeners(m).push({ proto, port: host, addr: ip, pid: proxy.pid, comm: 'docker-proxy', inbox: '', done: false, via: { machine: box.hostname, host: '127.0.0.1', port: container } }); }
@@ -177,7 +224,7 @@ function halt(m: Machine, c: Container, exit: number, at = m.now()) {
   if (c.pid !== undefined) { const p = m.procs.get(c.pid); if (p) { for (const [pid, other] of m.procs) if (other.ppid === c.pid) m.procs.delete(pid); m.procs.delete(c.pid); m.procs.delete(p.ppid); } }
   const list = listeners(m);
   for (let i = list.length - 1; i >= 0; i--) if (list[i].comm === 'docker-proxy' && list[i].via?.machine === box?.hostname) { m.procs.delete(list[i].pid); list.splice(i, 1); }
-  if (box) { box.procs.clear(); for (const unit of services(box).units) { unit.active = 'inactive'; unit.sub = 'dead'; } net(box).links.forEach(link => { if (link.name !== 'lo') link.up = false; }); }
+  if (box) { for (const p of [...box.procs.values()]) p.signal?.(9, true); box.procs.clear(); for (const unit of services(box).units) { unit.active = 'inactive'; unit.sub = 'dead'; } net(box).links.forEach(link => { if (link.name !== 'lo') link.up = false; }); }
   Object.assign(c, { state: 'exited', exit, finished: at, pid: undefined, until: undefined });
   plugged(m);
   if (c.rm) discard(m, c);
@@ -188,14 +235,50 @@ function discard(m: Machine, c: Container) {
   if (box) m.world.machines = m.world.machines.filter(other => other !== box);
 }
 
+// What a server that is the first process does on a signal: the status it ends with, or null when it goes on.
+function ends(m: Machine, c: Container, signal: number): number | null {
+  const box = machineOf(m, c), unit = box && services(box).units[0];
+  // A Go program that does not ask for signals.
+  if (unit?.name === 'app.service') return [1, 2, 3, 15].includes(signal) ? 2 : null;
+  return ({ nginx: [2, 3, 15], httpd: [2, 15, 28] }[unit?.comm ?? ''] ?? [3, 15]).includes(signal) ? 0 : null;
+}
+// A signal other than KILL to its first process. One that has no use for it does not notice, as the kernel keeps it from that.
+function reach(m: Machine, c: Container, signal: number) {
+  if (!serves(c)) { machineOf(m, c)?.procs.get(1)?.signal?.(signal); return; }
+  const exit = ends(m, c, signal);
+  if (exit !== null) finish(m, c, exit);
+}
+FIRST.kill = (m, p, signal) => {
+  if (m.parts.has('container')) {
+    if (p.pid !== 1) return false;
+    const { id } = boxed(m)!;
+    // From inside, not even KILL and STOP.
+    if (![9, 18, 19].includes(signal)) for (const host of m.world.machines) { const c = (host.parts.get('docker') as Docker | undefined)?.containers.find(one => one.id === id && one.state === 'running'); if (c) reach(host, c, signal); }
+    return true;
+  }
+  const c = (m.parts.get('docker') as Docker | undefined)?.containers.find(one => one.state === 'running' && one.pid === p.pid);
+  if (!c || [9, 18, 19].includes(signal) || p.stat[0] === 'T') return false;
+  reach(m, c, signal);
+  return true;
+};
+// How much of a processor it takes, in percent.
+const load = (m: Machine, c: Container) => Math.min((c.cpus ?? CPU.count) * 100, [...machineOf(m, c)?.procs.values() ?? []].reduce((sum, p) => sum + p.cpu, 0));
+BEFORE_RUN.push(m => { for (const c of (m.parts.get('docker') as Docker | undefined)?.containers ?? []) { const p = c.state === 'running' ? m.procs.get(c.pid!) : undefined; if (p) { p.cpu = load(m, c); if (p.cpu) p.stat = p.stat.replace(/^S/, 'R'); else p.stat = p.stat.replace(/^R/, 'S'); } } });
+
 // What a server image writes as it starts, and what makes it give up.
+const PREPARES = ['/docker-entrypoint.d/ is not empty, will attempt to perform configuration', 'Looking for shell scripts in /docker-entrypoint.d/', 'Launching /docker-entrypoint.d/20-envsubst-on-templates.sh', 'Launching /docker-entrypoint.d/30-tune-worker-processes.sh', 'Configuration complete; ready for start up'].map(text => `/docker-entrypoint.sh: ${text}`).join('\n');
+// Whether something is laid over a place in the container that who runs there may write to.
+const laid = (m: Machine, c: Container, path: string) => c.binds.some(bind => { const node = m.fs.has(bind.from), { uid } = person(machineOf(m, c)!, c.user) as User; return path.startsWith(`${bind.to.replace(/^\/var\/run/, '/run').replace(/\/$/, '')}/`) && !!node && !!(node.uid === uid ? node.mode & 0o200 : node.mode & 0o002); });
 function greeting(m: Machine, c: Container): number | null {
-  const { name } = imageOf(c), at = m.now(), day = stampOf(at);
+  const { name } = imageOf(c), at = m.now(), day = stampOf(at), lesser = !/^(root|0)?(:|$)/.test(c.user);
   if (name === 'nginx') {
-    const sh = '/docker-entrypoint.sh: ', note = (text: string) => `${day.slice(0, 10).replace(/-/g, '/')} ${day.slice(11, 19)} [notice] 1#1: ${text}`;
-    write(c, at, `${sh}/docker-entrypoint.d/ is not empty, will attempt to perform configuration\n${sh}Looking for shell scripts in /docker-entrypoint.d/\n${sh}Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n${sh}Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n${sh}Configuration complete; ready for start up`);
+    const note = (text: string) => `${day.slice(0, 10).replace(/-/g, '/')} ${day.slice(11, 19)} [notice] 1#1: ${text}`;
+    write(c, at, PREPARES);
+    // Anyone but root may not write to the places of its image that it needs.
+    const barred = lesser ? ['/var/cache/nginx/client_temp', '/run/nginx.pid'].find(path => !laid(m, c, path)) : undefined;
+    if (barred) { const why = `${barred.endsWith('pid') ? 'open()' : 'mkdir()'} "${barred}" failed (13: Permission denied)`; write(c, at, `${note('').replace('[notice]', '[emerg]')}${why}\nnginx: [emerg] ${why}`, true); return 1; }
     write(c, at, ['using the "epoll" event method', 'nginx/1.29.4', 'start worker processes'].map(note).join('\n'), true);
-  } else if (name === 'httpd') write(c, at, `AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ${c.ip ?? '127.0.0.1'}. Set the 'ServerName' directive globally to suppress this message\n[${new Date(at).toUTCString().replace(/^(\w+), (\d+) (\w+) (\d+) ([\d:]+).*/, '$1 $3 $2 $5.120483 $4')}] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.66 (Unix) configured -- resuming normal operations`, true);
+  } else if (name === 'httpd' && lesser && !laid(m, c, '/usr/local/apache2/logs/httpd.pid')) { write(c, at, '(13)Permission denied: AH00099: could not create /usr/local/apache2/logs/httpd.pid.aBcDeF\nAH00100: httpd could not log pid to file /usr/local/apache2/logs/httpd.pid', true); return 1; } else if (name === 'httpd') write(c, at, `AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ${c.ip ?? '127.0.0.1'}. Set the 'ServerName' directive globally to suppress this message\n[${new Date(at).toUTCString().replace(/^(\w+), (\d+) (\w+) (\d+) ([\d:]+).*/, '$1 $3 $2 $5.120483 $4')}] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.66 (Unix) configured -- resuming normal operations`, true);
   else if (name === 'mariadb') {
     const note = (kind: string, text: string) => `${day.slice(0, 10)} ${day.slice(11, 19)}+00:00 [${kind}] [Entrypoint]: ${text}`;
     write(c, at, note('Note', 'Entrypoint script for MariaDB Server 1:11.8.5+maria~ubu2404 started.'));
@@ -226,7 +309,7 @@ const PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 function environment(box: Machine, c: Container, way: Way): Record<string, string> {
   const env: Record<string, string> = { PATH, HOSTNAME: c.hostname, ...(way.tty && { TERM: 'xterm' }) };
   for (const one of [...imageOf(c).env ?? [], ...c.env, ...way.env]) { const at = one.indexOf('='); if (at > 0) env[one.slice(0, at)] = one.slice(at + 1); }
-  return { ...env, HOME: box.user(way.user)?.home ?? '/' };
+  return { ...env, HOME: personIn(box, way.user).home };
 }
 function check(box: Machine, way: Way, sh: Shell): string | null {
   const word = way.words[0], found = sh.find(word);
@@ -235,7 +318,7 @@ function check(box: Machine, way: Way, sh: Shell): string | null {
   return `unable to start container process: ${way.first ? 'error during container init: ' : ''}exec: "${word}": ${word.includes('/') ? node ? 'permission denied' : `stat ${word}: no such file or directory` : 'executable file not found in $PATH'}`;
 }
 function shellIn(ctx: Ctx, box: Machine, c: Container, way: Way): Shell {
-  const user = box.user(way.user) ?? { name: way.user, uid: Number(way.user) || 0, gid: 0, gecos: '', home: '/', shell: '/bin/sh' }, sh = new Shell(box, ctx.sh.host, user);
+  const user = personIn(box, way.user), sh = seated(new Shell(box, ctx.sh.host, user), user);
   sh.vars = new Map();
   for (const [name, text] of Object.entries(environment(box, c, way))) sh.set(name, text, true);
   sh.cwd = way.dir; sh.set('PWD', way.dir, true); sh.set('IFS', ' \t\n'); sh.set('PS2', '> '); sh.set('PS4', '+ ');
@@ -250,7 +333,7 @@ async function attach(ctx: Ctx, c: Container, way: Way): Promise<number> {
   // With -t both outputs are the terminal the container was given; docker sends what came there on to its own output, lines ending as a terminal's.
   const own = ctx.io.get(1) as Output | undefined, given: Output = own && !own.tty ? { write: text => { own.write(text.replace(/\n/g, '\r\n')); if (way.first) keep(text); }, tty: true } : terminal;
   const pipe = (fd: number): Output => way.tty ? given : { write: text => { (ctx.io.get(fd) as Output | undefined)?.write(text); if (way.first) keep(text); }, tty: false };
-  const open = async () => { let turns = () => 1; const shell = await openShell(box, word === 'bash' ? ctx.sh.host : plainer(ctx.sh.host, c.key === imageFor('alpine', 'latest')!.id ? 'ash' : 'sh', () => turns()), box.user(way.user)?.name ?? 'root'); turns = () => shell.history.length; return shell; };
+  const open = async () => { let turns = () => 1; const shell = await openShell(box, word === 'bash' ? ctx.sh.host : plainer(ctx.sh.host, c.key === imageFor('alpine', 'latest')!.id ? 'ash' : 'sh', () => turns()), personIn(box, way.user)); turns = () => shell.history.length; return seated(shell, personIn(box, way.user)); };
   let status = 0;
   try {
     if (way.first && isShell && way.tty && way.stdin) {
@@ -266,10 +349,11 @@ async function attach(ctx: Ctx, c: Container, way: Way): Promise<number> {
       const main = way.first ? box.procs.get(1)! : box.spawn({ args: way.words.join(' '), ppid: 0, uid: sh.cred.uid, tty: way.tty ? 'pts/0' : '?' });
       sh.pid = main.pid; sh.adopt(main, ctx.sh.life); sh.only = main; sh.tty = way.tty ? 'pts/0' : '?';
       sh.io = new Map<number, Output | Input>([[0, way.stdin ? ctx.in : new Input()], [1, pipe(1)], [2, pipe(2)]]);
-      try { status = await sh.isolated(() => sh.invoke(way.words, { functions: false, builtin: false })); } finally { if (!way.first) box.procs.delete(main.pid); }
+      try { status = await sh.isolated(() => sh.invoke(way.words, { functions: false, builtin: false })); } finally { if (way.first) sh.life.end(); else box.procs.delete(main.pid); }
     }
   } catch (error) {
-    if (error instanceof ExitShell) status = error.status; else if (error instanceof Killed) { if (way.first && c.state === 'running') finish(m, c, 128 + error.signal); throw error; } else throw error;
+    // What ended was in the container, not this.
+    if (error instanceof ExitShell) status = error.status; else if (error instanceof Killed && error.life?.m === box && ![2, 3, 20].includes(error.signal)) status = 128 + error.signal; else if (error instanceof Killed) { if (way.first && c.state === 'running') finish(m, c, 128 + error.signal); throw error; } else throw error;
   }
   if (rest && way.first) c.log.push({ at: m.now(), text: rest });
   return status;
@@ -293,14 +377,14 @@ async function converse(ctx: Ctx, box: Machine, c: Container, way: Way, shell: S
 const finish = (m: Machine, c: Container, exit: number) => { if (docker(m).containers.includes(c) && c.state === 'running') halt(m, c, exit); };
 // Behind, with its output kept for `docker logs`.
 function behind(m: Machine, c: Container, way: Way) {
-  const box = machineOf(m, c)!, user = box.user(way.user) ?? box.user(0)!, main = box.procs.get(1)!, sleep = /^sleep$/.test(way.words[0]) ? way.words[1] : way.words.join(' ') === 'tail -f /dev/null' ? 'infinity' : null;
+  const box = machineOf(m, c)!, user = personIn(box, way.user), { pid } = c, main = box.procs.get(1)!, sleep = /^sleep$/.test(way.words[0]) ? way.words[1] : way.words.join(' ') === 'tail -f /dev/null' ? 'infinity' : null;
   // Only waiting: remembered as a time, so that nothing has to run.
   if (sleep !== null && /^(infinity|\d+[smhd]?)$/.test(sleep ?? '')) { c.until = sleep === 'infinity' ? undefined : m.now() + parseInt(sleep, 10) * ({ m: 60, h: 3600, d: 86400 }[sleep.slice(-1)] ?? 1) * 1000; return; }
   // A shell with nobody to talk to ends at once, but waits when it has a terminal of its own.
   if (/^(.*\/)?(ba|da|a|)sh$/.test(way.words[0]) && way.words.length === 1) { if (!way.tty && !way.stdin) halt(m, c, 0); return; }
   const { sh, flush } = silentShell(box, user, environment(box, c, way), (text, err) => c.log.push({ at: m.now(), text, ...(err && { err }) }));
-  sh.cwd = way.dir;
-  void runAs(sh, main, way.words).then(({ status }) => { flush(); finish(m, c, status); });
+  seated(sh, user).cwd = way.dir;
+  void runAs(sh, main, way.words).then(({ status }) => { flush(); if (c.pid === pid) finish(m, c, status); });
 }
 
 // Options, as the docker command takes them: "-it", "-p 80:80", "-p80:80", "--name=web". Those after the first plain word belong to it.
@@ -359,27 +443,34 @@ function template(text: string, data: Value, top = true): string {
   return text.replace(/\{\{range (\.[\w.]*)\}\}([\s\S]*?)\{\{end\}\}/g, (_, path: string, body: string) => Object.values(at(path, data) as Record<string, Value>).map(one => template(body, one, false)).join(''))
     .replace(/\{\{\s*(json\s+)?(\.[\w.]*)\s*\}\}/g, (_, json: string | undefined, path: string) => json ? JSON.stringify(at(path, data)) : show(at(path, data))).replace(/\\n/g, '\n').replace(/\\t/g, '\t');
 }
-function details(c: Container): Value {
+function details(m: Machine, c: Container): Value {
   const running = c.state === 'running', [path, ...args] = [...c.entry, ...c.cmd], ports = Object.fromEntries([...new Set([...c.exposed, ...c.ports.map(one => one.container)])].map(port => [`${port}/tcp`, running ? c.ports.filter(one => one.container === port).flatMap(one => [{ HostIp: one.ip, HostPort: String(one.host) }, ...one.ip === '0.0.0.0' ? [{ HostIp: '::', HostPort: String(one.host) }] : []]) : null]).map(([key, list]) => [key, Array.isArray(list) && !list.length ? null : list])) as Value;
   const here = { Gateway: running && c.ip ? BRIDGE : '', IPAddress: running ? c.ip ?? '' : '', MacAddress: running && c.ip ? `02:42:ac:11:00:${Number(c.ip.split('.')[3]).toString(16).padStart(2, '0')}` : '', IPPrefixLen: running && c.ip ? 16 : 0 };
   return {
     Id: c.id, Created: stampOf(c.created), Path: path, Args: args,
-    State: { Status: c.state, Running: running, Paused: false, Restarting: false, OOMKilled: false, Dead: false, Pid: c.pid ?? 0, ExitCode: c.exit, Error: '', StartedAt: c.started ? stampOf(c.started) : '0001-01-01T00:00:00Z', FinishedAt: c.finished ? stampOf(c.finished) : '0001-01-01T00:00:00Z' },
+    State: { Status: c.state, Running: running, Paused: false, Restarting: false, OOMKilled: boxed(machineOf(m, c))?.oom ?? false, Dead: false, Pid: c.pid ?? 0, ExitCode: c.exit, Error: '', StartedAt: c.started ? stampOf(c.started) : '0001-01-01T00:00:00Z', FinishedAt: c.finished ? stampOf(c.finished) : '0001-01-01T00:00:00Z' },
     Image: `sha256:${c.key}`, Name: `/${c.name}`, RestartCount: 0, Driver: 'overlayfs', Platform: 'linux',
-    HostConfig: { Binds: c.binds.length ? c.binds.map(bind => `${bind.volume ?? bind.from}:${bind.to}${bind.ro ? ':ro' : ''}`) : null, NetworkMode: c.network, PortBindings: Object.fromEntries(c.ports.map(one => [`${one.container}/${one.proto}`, [{ HostIp: one.ip === '0.0.0.0' ? '' : one.ip, HostPort: String(one.host) }]])), RestartPolicy: { Name: c.restart, MaximumRetryCount: 0 }, AutoRemove: c.rm },
+    HostConfig: { Binds: c.binds.length ? c.binds.map(bind => `${bind.volume ?? bind.from}:${bind.to}${bind.ro ? ':ro' : ''}`) : null, NetworkMode: c.network, PortBindings: Object.fromEntries(c.ports.map(one => [`${one.container}/${one.proto}`, [{ HostIp: one.ip === '0.0.0.0' ? '' : one.ip, HostPort: String(one.host) }]])), RestartPolicy: { Name: c.restart, MaximumRetryCount: 0 }, AutoRemove: c.rm, NanoCpus: Math.round((c.cpus ?? 0) * 1e9), Memory: c.memory ?? 0, MemorySwap: (c.memory ?? 0) * 2 },
     Mounts: c.binds.map(bind => ({ Type: bind.volume ? 'volume' : 'bind', ...(bind.volume && { Name: bind.volume }), Source: bind.from, Destination: bind.to, Mode: bind.ro ? 'ro' : '', RW: !bind.ro })),
     Config: { Hostname: c.hostname, User: c.user === 'root' ? '' : c.user, Tty: c.tty, OpenStdin: c.open, Env: [...c.env, `PATH=${PATH}`, ...imageOf(c).env ?? []], Cmd: c.cmd, Image: c.image, WorkingDir: c.dir === '/' ? '' : c.dir, Entrypoint: c.entry.length ? c.entry : null },
     NetworkSettings: { Ports: ports, Networks: { [c.network]: here } },
   };
 }
-const imageDetails = (m: Machine, held: { name: string; tag: string; id: string }): Value => { const from = IMAGES.find(one => one.id === held.id)!; return { Id: `sha256:${from.digest}`, RepoTags: docker(m).images.filter(one => one.id === held.id).map(one => `${one.name}:${one.tag}`), RepoDigests: [`${from.name}@sha256:${from.digest}`], Created: stampOf(m.now() - from.days * 86400_000), Architecture: 'amd64', Os: 'linux', Size: Math.round(from.packed * 1e6), Config: { Env: [`PATH=${PATH}`, ...from.env ?? []], Cmd: from.cmd, Entrypoint: from.entry ?? null, ...(from.port && { ExposedPorts: { [`${from.port}/tcp`]: {} } }) }, RootFS: { Type: 'layers', Layers: from.layers.map(layer => `sha256:${hashOf(layer)}`) } }; };
+const imageDetails = (m: Machine, held: { name: string; tag: string; id: string }): Value => { const from = imageById(m, held.id), { built } = from; return { Id: `sha256:${from.digest}`, RepoTags: docker(m).images.filter(one => one.id === held.id && one.tag !== '<none>').map(one => `${one.name}:${one.tag}`), RepoDigests: [`${built ? held.name : from.name}@sha256:${from.digest}`], Created: stampOf(m.now() - ageOf(m, from)), Architecture: 'amd64', Os: 'linux', Size: Math.round(from.packed * 1e6), Config: { Env: [`PATH=${PATH}`, ...from.env ?? []], Cmd: from.cmd, Entrypoint: built ? built.entry.length ? built.entry : null : from.entry ?? null, ...(built ? { ...(built.ports.length && { ExposedPorts: Object.fromEntries(built.ports.map(port => [`${port}/tcp`, {}])) }), User: built.user, WorkingDir: built.dir, Labels: Object.keys(built.labels).length ? built.labels : null } : from.port && { ExposedPorts: { [`${from.port}/tcp`]: {} } }) }, RootFS: { Type: 'layers', Layers: from.layers.map(layer => `sha256:${hashOf(layer)}`) } }; };
 
-const RUN: Flags = { d: 'on', i: 'on', t: 'on', rm: 'on', P: 'on', init: 'on', name: 'value', p: 'value', v: 'value', e: 'value', w: 'value', u: 'value', h: 'value', restart: 'value', network: 'value', entrypoint: 'value', 'env-file': 'value', pull: 'value', platform: 'value', l: 'value', m: 'none', cpus: 'none', mount: 'none', privileged: 'none', 'cap-add': 'none', 'cap-drop': 'none', link: 'none', 'add-host': 'none', dns: 'none', tmpfs: 'none', 'read-only': 'none', 'health-cmd': 'none', gpus: 'none', device: 'none', a: 'none', q: 'none', ip: 'none', expose: 'none', 'stop-timeout': 'none', 'stop-signal': 'none', 'log-driver': 'none', 'log-opt': 'none', ulimit: 'none', 'shm-size': 'none', cidfile: 'none', 'volumes-from': 'none', sysctl: 'none', pid: 'none', ipc: 'none', userns: 'none', runtime: 'none', 'security-opt': 'none', 'net-alias': 'none', 'network-alias': 'none', 'detach-keys': 'none', 'sig-proxy': 'none' };
+const RUN: Flags = { d: 'on', i: 'on', t: 'on', rm: 'on', P: 'on', name: 'value', p: 'value', v: 'value', e: 'value', w: 'value', u: 'value', h: 'value', restart: 'value', network: 'value', entrypoint: 'value', 'env-file': 'value', pull: 'value', platform: 'value', l: 'value', m: 'value', cpus: 'value', init: 'none', 'memory-swap': 'none', 'memory-reservation': 'none', 'memory-swappiness': 'none', 'cpu-shares': 'none', c: 'none', 'cpu-period': 'none', 'cpu-quota': 'none', 'cpuset-cpus': 'none', 'cpuset-mems': 'none', 'pids-limit': 'none', 'oom-kill-disable': 'none', 'oom-score-adj': 'none', mount: 'none', privileged: 'none', 'cap-add': 'none', 'cap-drop': 'none', link: 'none', 'add-host': 'none', dns: 'none', tmpfs: 'none', 'read-only': 'none', 'health-cmd': 'none', gpus: 'none', device: 'none', a: 'none', q: 'none', ip: 'none', expose: 'none', 'stop-timeout': 'none', 'stop-signal': 'none', 'log-driver': 'none', 'log-opt': 'none', ulimit: 'none', 'shm-size': 'none', cidfile: 'none', 'volumes-from': 'none', sysctl: 'none', pid: 'none', ipc: 'none', userns: 'none', runtime: 'none', 'security-opt': 'none', 'net-alias': 'none', 'network-alias': 'none', 'detach-keys': 'none', 'sig-proxy': 'none' };
 const RUN_LONG = { detach: 'd', interactive: 'i', tty: 't', 'publish-all': 'P', publish: 'p', volume: 'v', env: 'e', workdir: 'w', user: 'u', hostname: 'h', net: 'network', label: 'l', memory: 'm', attach: 'a', quiet: 'q' };
+// "64m", "1.5g", "1000000": bytes.
+function bytesOf(text: string): number | null { const hit = /^(\d+(?:\.\d+)?) ?(?:([kmgt])i?)?b?$/i.exec(text); return hit && Math.floor(Number(hit[1]) * 1024 ** (hit[2] ? 'kmgt'.indexOf(hit[2].toLowerCase()) + 1 : 0)); }
+const binary = (n: number) => { let i = 0; for (; n >= 1024 && i < 3; i++) n /= 1024; return `${Number(n.toPrecision(4))}${['B', 'KiB', 'MiB', 'GiB'][i]}`; };
 async function run(ctx: Ctx, args: string[], start: boolean): Promise<number> {
   const { m, sh } = ctx, name = start ? 'run' : 'create', d0 = parse(name, args, '[OPTIONS] IMAGE [COMMAND] [ARG...]', RUN, RUN_LONG, true), { on, get, all, rest } = d0;
   need(name, '[OPTIONS] IMAGE [COMMAND] [ARG...]', rest, 1);
   const refuse = (message: string, status = 125) => { ctx.err(`docker: ${message}\n\nRun 'docker ${name} --help' for more information\n`); return status; };
+  const memory = bytesOf(get('m') ?? '0'), cpus = Number(get('cpus') ?? 0);
+  const wrong = (flag: string, why: string) => { ctx.err(`invalid argument ${flag} flag: ${why}\n\nUsage:  docker ${name} [OPTIONS] IMAGE [COMMAND] [ARG...]\n\nRun 'docker ${name} --help' for more information\n`); return 125; };
+  if (memory === null) return wrong(`"${get('m')}" for "-m, --memory"`, `invalid size: '${get('m')}'`);
+  if (!/^\d*\.?\d*$/.test(get('cpus') ?? '0') || Number.isNaN(cpus) || get('cpus') === '') return wrong(`"${get('cpus')}" for "--cpus"`, `failed to parse ${get('cpus')} as a rational number`);
   let d: Docker;
   try { d = await daemon(ctx); } catch (error) { if (!(error instanceof Fault)) throw error; return refuse(error.message, /permission/.test(error.message) ? 126 : 125); }
   const [word, ...words] = rest;
@@ -405,25 +496,31 @@ async function run(ctx: Ctx, args: string[], start: boolean): Promise<number> {
   if (!['bridge', 'none'].includes(network)) { if (network === 'host') { ctx.err('docker run: --network host: このオプションは練習用の環境では使えません\n'); return 2; } return refuse(`Error response from daemon: failed to set up container networking: network ${network} not found`); }
   let held = heldFor(m, word);
   if (!held) {
-    const { name: image, tag } = refOf(word);
-    ctx.err(`Unable to find image '${image}:${tag}' locally\n`);
-    if (get('pull') === 'never') return refuse(`Error response from daemon: No such image: ${image}:${tag}`);
+    const image = wordOf(refOf(word));
+    ctx.err(`Unable to find image '${image}' locally\n`);
+    if (get('pull') === 'never') return refuse(`Error response from daemon: No such image: ${image}`);
     try { await pull(ctx, word, text => ctx.err(text), { tell: false }); } catch (error) { if (!(error instanceof Fault)) throw error; return refuse(error.message); }
     held = heldFor(m, word)!;
   }
+  if (memory && memory < 6 * 1024 ** 2) return refuse('Error response from daemon: Minimum memory limit allowed is 6MB');
+  if (cpus && (cpus < 0.01 || cpus > CPU.count)) return refuse(`Error response from daemon: range of CPUs is from 0.01 to ${CPU.count}.00, as there are only ${CPU.count} CPUs available`);
+  if (memory && memory < 256 * 1024 ** 2 && imageById(m, held.id).name === 'mariadb') { ctx.err('docker run: mariadb に 256m より小さい --memory を付けることは、練習用の環境ではできません（足りないときの動きを再現していません）\n'); return 2; }
   const taken = given && d.containers.find(c => c.name === given);
   if (taken) return refuse(`Error response from daemon: Conflict. The container name "/${given}" is already in use by container "${taken.id}". You have to remove (or rename) that container to be able to reuse that name.`);
-  const from = IMAGES.find(one => one.id === held.id)!, id = hashOf(`container ${m.now()} ${d.made++} ${Math.floor(m.world.random() * 1e9)}`), entry = get('entrypoint');
-  if (on.has('P') && from.port && !ports.length) ports.push({ host: 32768 + d.made, container: from.port, proto: 'tcp', ip: '0.0.0.0' });
+  const from = imageById(m, held.id), { built } = from, open = built?.ports ?? (from.port ? [from.port] : []), id = hashOf(`container ${m.now()} ${d.made++} ${Math.floor(m.world.random() * 1e9)}`), entry = get('entrypoint');
+  if (on.has('P') && !ports.length) open.forEach((container, i) => ports.push({ host: 32768 + d.made + i, container, proto: 'tcp', ip: '0.0.0.0' }));
   const env = all('e').flatMap(one => one.includes('=') ? [one] : sh.env(one) !== undefined ? [`${one}=${sh.env(one)}`] : []);
   for (const file of all('env-file')) { let text = ''; try { text = m.fs.read(file, sh.cred, sh.cwd); } catch (error) { if (!(error instanceof FsError)) throw error; return refuse(`open ${file}: ${error.message.toLowerCase()}`); } env.unshift(...text.split('\n').filter(line => line && !line.startsWith('#'))); }
   const c: Container = {
-    id, name: given ?? nameFor(m), image: word, key: held.id, cmd: words.length ? words : entry !== undefined ? [] : [...from.cmd], entry: entry !== undefined ? entry ? [entry] : [] : [...from.entry ?? []], created: m.now(), state: 'created', exit: 0, ports, exposed: from.port ? [from.port] : [], env, binds,
-    rm: on.has('rm'), tty: on.has('t'), open: on.has('i'), user: get('u') ?? 'root', dir: get('w') ?? '/', hostname: get('h') ?? short(id), restart: get('restart') ?? 'no', network, log: [],
+    id, name: given ?? nameFor(m), image: word, key: held.id, cmd: words.length ? words : entry !== undefined ? [] : [...from.cmd], entry: entry !== undefined ? entry ? [entry] : [] : [...from.entry ?? []], created: m.now(), state: 'created', exit: 0, ports, exposed: open, env, binds, ...(built && { built }), ...(memory && { memory }), ...(cpus && { cpus }),
+    rm: on.has('rm'), tty: on.has('t'), open: on.has('i'), user: get('u') || built?.user || 'root', dir: get('w') ?? built?.dir ?? '/', hostname: get('h') ?? short(id), restart: get('restart') ?? 'no', network, log: [],
   };
   create(m, c);
-  if (!/^\d+$/.test(c.user) && !machineOf(m, c)!.user(c.user.split(':')[0]) && from.make) { discard(m, c); return refuse(`Error response from daemon: unable to find user ${c.user}: no matching entries in passwd file`); }
-  c.user = c.user.split(':')[0]; if (/^\d+$/.test(c.user)) c.user = machineOf(m, c)!.user(Number(c.user))?.name ?? c.user;
+  if (from.make) {
+    const box = machineOf(m, c)!, who = person(box, c.user);
+    if (typeof who === 'string') { discard(m, c); return refuse(`Error response from daemon: ${who}`); }
+    c.user = c.user.replace(/^\d+/, digits => box.user(Number(digits))?.name ?? digits);
+  }
   if (!start) { ctx.out(`${id}\n`); return 0; }
   if (on.has('i') && on.has('t') && !on.has('d') && !ctx.in.tty) { discard(m, c); ctx.err('the input device is not a TTY\n'); return 1; }
   try { return await begin(ctx, c, !on.has('d')); } catch (error) {
@@ -445,7 +542,9 @@ async function begin(ctx: Ctx, c: Container, watch: boolean): Promise<number> {
     return 0;
   }
   // The entry point of a server image runs any other command as it is.
-  if (!serves(c) && c.entry.length && c.entry.join(' ') === (imageOf(c).entry ?? []).join(' ')) way.words = [...c.cmd];
+  if (!serves(c) && c.entry.length && !imageOf(c).built?.steps.some(one => one.by.startsWith('ENTRYPOINT')) && c.entry.join(' ') === (imageOf(c).entry ?? []).join(' ')) way.words = [...c.cmd];
+  // nginx's has its say before nginx itself, whatever that is told to do.
+  const says = !serves(c) && imageOf(c).name === 'nginx' && way.words[0] === 'nginx' && c.entry[0] === '/docker-entrypoint.sh';
   const wrong = serves(c) ? null : check(box, way, shellIn(ctx, box, c, way));
   if (wrong) { c.exit = /not found|no such/.test(wrong) ? 127 : 126; throw daemonSays(`failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: ${wrong}`, c.exit); }
   launch(m, c);
@@ -460,7 +559,8 @@ async function begin(ctx: Ctx, c: Container, watch: boolean): Promise<number> {
     finish(m, c, 0);
     return 0;
   }
-  if (!watch) { ctx.out(`${c.id}\n`); behind(m, c, way); await settle(); return 0; }
+  if (says) { write(c, m.now(), PREPARES); if (watch) ctx.out(`${PREPARES}\n`); }
+  if (!watch) { ctx.out(`${c.id}\n`); behind(m, c, way); await settle(); await m.world.settle(); return 0; }
   const status = await attach(ctx, c, way);
   finish(m, c, status);
   return status;
@@ -475,7 +575,15 @@ const pick = async (ctx: Ctx, words: string[], act: (c: Container, word: string)
   return bad.length ? 1 : 0;
 };
 // SIGTERM, then ten seconds later SIGKILL: a shell or sleep as the first process does not listen to the first.
-async function stop(ctx: Ctx, c: Container, seconds: number) { if (c.state !== 'running') return; if (serves(c)) await ctx.sh.wait(0.2); else await ctx.sh.wait(seconds); finish(ctx.m, c, serves(c) ? 0 : 137); }
+async function stop(ctx: Ctx, c: Container, seconds: number) {
+  const { m } = ctx, { pid } = c, still = () => c.state === 'running' && c.pid === pid;
+  if (c.state !== 'running') return;
+  if (serves(c)) { await ctx.sh.wait(0.2); finish(m, c, ends(m, c, 15) ?? 137); return; }
+  const listens = machineOf(m, c)?.procs.get(1)?.signal, end = m.now() + seconds * 1000;
+  listens?.(15);
+  while (still() && m.now() < end) { await ctx.sh.wait(Math.max(0.001, Math.min(listens ? 0.2 : Infinity, (Math.min(end, c.until ?? end) - m.now()) / 1000))); refresh(m); }
+  if (still()) finish(m, c, 137);
+}
 
 const LIST = 'container ls', LIST_USE = '[OPTIONS]';
 const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promise<number> | number> = {
@@ -496,7 +604,7 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     for (const text of all('f')) { const [key, value = ''] = text.split('='); if (key === 'name') list = list.filter(c => new RegExp(value).test(c.name)); else if (key === 'status') list = list.filter(c => c.state === value); else if (key === 'ancestor') list = list.filter(c => heldFor(m, value)?.id === c.key); else if (key === 'exited') list = list.filter(c => c.state === 'exited' && c.exit === Number(value)); else throw daemonSays(`invalid filter '${key}'`); }
     if (on.has('l')) list = list.slice(0, 1); if (get('n')) list = list.slice(0, Number(get('n')));
     if (on.has('q')) { ctx.out(list.map(c => `${whole ? c.id : short(c.id)}\n`).join('')); return 0; }
-    const row = (c: Container): Record<string, string> => ({ ID: whole ? c.id : short(c.id), Image: c.image, Command: commandOf(c, whole), CreatedAt: `${stampOf(c.created).slice(0, 19).replace('T', ' ')} +0000 UTC`, RunningFor: `${ago(m.now() - c.created)} ago`, Status: statusOf(m, c), State: c.state, Ports: portsOf(c), Names: c.name, Mounts: c.binds.map(bind => bind.volume ?? bind.from).join(','), Networks: c.network });
+    const row = (c: Container): Record<string, string> => ({ ID: whole ? c.id : short(c.id), Image: whole ? c.image : c.image.replace(/@sha256:.*/, ''), Command: commandOf(c, whole), CreatedAt: `${stampOf(c.created).slice(0, 19).replace('T', ' ')} +0000 UTC`, RunningFor: `${ago(m.now() - c.created)} ago`, Status: statusOf(m, c), State: c.state, Ports: portsOf(c), Names: c.name, Mounts: c.binds.map(bind => bind.volume ?? bind.from).join(','), Networks: c.network });
     ctx.out(formatted(get('format'), list.map(row), { ID: 'CONTAINER ID', Image: 'IMAGE', Command: 'COMMAND', RunningFor: 'CREATED', Status: 'STATUS', Ports: 'PORTS', Names: 'NAMES', State: 'STATE', CreatedAt: 'CREATED AT', Networks: 'NETWORKS', Mounts: 'MOUNTS' }, ['ID', 'Image', 'Command', 'RunningFor', 'Status', 'Ports', 'Names']));
     return 0;
   },
@@ -520,10 +628,12 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     return pick(ctx, rest, async c => { const { rm } = c; c.rm = false; await stop(ctx, c, Number(get('t') ?? 10)); c.rm = rm; await begin({ ...ctx, out() {} }, c, false); });
   },
   async kill(ctx, args, name) {
-    const use = '[OPTIONS] CONTAINER [CONTAINER...]', { rest } = parse(name, args, use, { s: 'none' }, { signal: 's' });
+    const use = '[OPTIONS] CONTAINER [CONTAINER...]', { get, rest } = parse(name, args, use, { s: 'value' }, { signal: 's' }), signal = signalNumber(get('s') ?? 'KILL');
     need(name, use, rest, 1);
     await daemon(ctx);
-    return pick(ctx, rest, (c, word) => { if (c.state !== 'running') throw daemonSays(`cannot kill container: ${word}: container ${c.id} is not running`); finish(ctx.m, c, 137); });
+    if (signal < 1) throw daemonSays(`invalid signal: ${get('s')}`);
+    if ([18, 19].includes(signal)) { ctx.err(`docker kill: -s ${get('s')}: このシグナルは練習用の環境では使えません\n`); return 2; }
+    return pick(ctx, rest, (c, word) => { if (c.state !== 'running') throw daemonSays(`cannot kill container: ${word}: container ${c.id} is not running`); if (signal === 9) finish(ctx.m, c, 137); else reach(ctx.m, c, signal); });
   },
   async rm(ctx, args, name) {
     const use = '[OPTIONS] CONTAINER [CONTAINER...]', { on, rest } = parse(name, args, use, { f: 'on', v: 'on', l: 'none' }, { force: 'f', volumes: 'v', link: 'l' });
@@ -555,26 +665,28 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     const { m } = ctx, c = find(m, rest[0]), way: Way = { words: rest.slice(1), user: get('u') ?? c.user, dir: get('w') ?? c.dir, env: all('e'), tty: on.has('t'), stdin: on.has('i'), first: false };
     if (c.state !== 'running') throw daemonSays(`container ${c.id} is not running`);
     const box = machineOf(m, c)!;
-    if (!box.user(way.user) && !/^\d+$/.test(way.user)) throw daemonSays(`unable to find user ${way.user}: no matching entries in passwd file`);
+    const who = person(box, way.user);
+    if (typeof who === 'string') throw daemonSays(who);
     shareIn(m, c);
     const wrong = check(box, way, shellIn(ctx, box, c, way));
     if (wrong) { ctx.err(`OCI runtime exec failed: exec failed: ${wrong}\n`); return /not found|no such/.test(wrong) ? 127 : 126; }
-    if (on.has('d')) { const { sh } = silentShell(box, box.user(way.user) ?? box.user(0)!, environment(box, c, way), () => {}); sh.cwd = way.dir; void runAs(sh, box.spawn({ args: way.words.join(' '), ppid: 0 }), way.words); return 0; }
-    try { return await attach(ctx, c, way); } finally { shareOut(m, c); reread(box); }
+    if (on.has('d')) { const { sh } = silentShell(box, who, environment(box, c, way), () => {}); seated(sh, who).cwd = way.dir; void runAs(sh, box.spawn({ args: way.words.join(' '), ppid: 0, uid: who.uid }), way.words); return 0; }
+    // When the container ends, so does what was started in it.
+    try { const status = await attach(ctx, c, way); return c.state === 'running' ? status : 137; } finally { shareOut(m, c); reread(box); }
   },
   async inspect(ctx, args, name) {
     const use = '[OPTIONS] NAME|ID [NAME|ID...]', { get, rest } = parse(name, args, use, { f: 'value', type: 'value', s: 'none' }, { format: 'f', size: 's' });
     need(name, use, rest, 1);
     await daemon(ctx);
-    return show(ctx, rest, get('f'), word => { try { return details(find(ctx.m, word)); } catch (error) { if (!(error instanceof Fault)) throw error; } const held = heldFor(ctx.m, word); return held ? imageDetails(ctx.m, held) : null; }, word => `error: no such object: ${word}`);
+    return show(ctx, rest, get('f'), word => { try { return details(ctx.m, find(ctx.m, word)); } catch (error) { if (!(error instanceof Fault)) throw error; } const held = heldFor(ctx.m, word); return held ? imageDetails(ctx.m, held) : null; }, word => `error: no such object: ${word}`);
   },
   async images(ctx, args, name) {
     const use = '[OPTIONS] [REPOSITORY[:TAG]]', { on, get, rest } = parse(name, args, use, { q: 'on', a: 'on', f: 'none', format: 'value', 'no-trunc': 'on', digests: 'none', tree: 'none' }, { quiet: 'q', all: 'a', filter: 'f' });
     need(name, use, rest, 0, 1);
     const d = await daemon(ctx), ref = rest[0] ? refOf(rest[0]) : null, whole = on.has('no-trunc');
-    const list = d.images.filter(one => !ref || (one.name === ref.name && (!rest[0].includes(':') || one.tag === ref.tag))).sort((a, b) => compare(a.name, b.name) || compare(a.tag, b.tag)), of = (one: { id: string }) => IMAGES.find(other => other.id === one.id)!, idOf = (one: { id: string }) => whole ? `sha256:${of(one).digest}` : of(one).digest.slice(0, 12);
+    const list = d.images.filter(one => (on.has('a') || one.tag !== '<none>') && (!ref || (one.name === ref.name && (!rest[0].includes(':') || one.tag === ref.tag)))).sort((a, b) => compare(a.name, b.name) || compare(a.tag, b.tag)), of = (one: { id: string }) => imageById(ctx.m, one.id), idOf = (one: { id: string }) => whole ? `sha256:${of(one).digest}` : of(one).digest.slice(0, 12);
     if (on.has('q')) { ctx.out(list.map(one => `${idOf(one)}\n`).join('')); return 0; }
-    if (get('format')) { ctx.out(formatted(get('format'), list.map(one => ({ Repository: one.name, Tag: one.tag, ID: idOf(one), CreatedSince: `${ago(of(one).days * 86400_000)} ago`, Size: sizeText(of(one).mb) })), { Repository: 'REPOSITORY', Tag: 'TAG', ID: 'IMAGE ID', CreatedSince: 'CREATED', Size: 'SIZE' }, [])); return 0; }
+    if (get('format')) { ctx.out(formatted(get('format'), list.map(one => ({ Repository: one.name, Tag: one.tag, ID: idOf(one), CreatedSince: `${ago(ageOf(ctx.m, of(one)))} ago`, Size: sizeText(of(one).mb) })), { Repository: 'REPOSITORY', Tag: 'TAG', ID: 'IMAGE ID', CreatedSince: 'CREATED', Size: 'SIZE' }, [])); return 0; }
     const used = (one: { id: string }) => d.containers.some(c => c.key === one.id), rows = [...list.map(one => [`${one.name}:${one.tag}`, idOf(one), sizeText(of(one).mb), sizeText(of(one).packed), used(one) ? 'U' : ''])], wide = Math.max(5, ...rows.map(row => row[0].length)), id = whole ? 71 : 12;
     if (ctx.outTty) ctx.out(`${' '.repeat(Math.max(0, ctx.sh.host.columns - 20))}\x1b[1mi\x1b[0m \x1b[96mInfo → \x1b[0m \x1b[38;5;0m\x1b[48;5;14m U \x1b[0m In Use\n`);
     const heading = (text: string) => ctx.outTty ? `\x1b[1m${text}\x1b[0m` : text;
@@ -588,11 +700,11 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     let status = 0;
     for (const word of rest) {
       const held = heldFor(m, word), ref = refOf(word);
-      if (!held) { ctx.err(`Error response from daemon: No such image: ${ref.name}:${ref.tag}\n`); status = 1; continue; }
-      const user = d.containers.find(c => c.key === held.id), alone = d.images.filter(one => one.id === held.id).length === 1, id = IMAGES.find(one => one.id === held.id)!.digest;
+      if (!held) { ctx.err(`Error response from daemon: No such image: ${wordOf(ref)}\n`); status = 1; continue; }
+      const user = d.containers.find(c => c.key === held.id), alone = d.images.filter(one => one.id === held.id).length === 1, id = imageById(m, held.id).digest;
       if (user && alone && (!on.has('f') || user.state === 'running')) { ctx.err(`Error response from daemon: conflict: unable to delete ${held.name}:${held.tag} (${user.state === 'running' ? 'cannot be forced' : 'must be forced'}) - container ${short(user.id)} is using its referenced image ${id.slice(0, 12)}\n`); status = 1; continue; }
       d.images = d.images.filter(one => one !== held);
-      ctx.out(`Untagged: ${held.name}:${held.tag}\n${alone ? `Deleted: sha256:${id}\n` : ''}`);
+      ctx.out(`Untagged: ${held.tag === '<none>' ? `${held.name}@sha256:${id}` : `${held.name}:${held.tag}`}\n${alone ? `Deleted: sha256:${id}\n` : ''}`);
     }
     return status;
   },
@@ -601,6 +713,7 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     need(name, use, rest, 2, 2);
     const d = await daemon(ctx), held = heldFor(ctx.m, rest[0]), to = refOf(rest[1]);
     if (!held) throw daemonSays(`No such image: ${refOf(rest[0]).name}:${refOf(rest[0]).tag}`);
+    if (to.digest !== undefined) throw new Fault('refusing to create a tag with a digest reference');
     d.images = [...d.images.filter(one => one.name !== to.name || one.tag !== to.tag), { ...to, id: held.id }];
     return 0;
   },
@@ -617,7 +730,7 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
   async stats(ctx, args, name) {
     const { on, rest } = parse(name, args, '[OPTIONS] [CONTAINER...]', { a: 'on', 'no-stream': 'on', format: 'none', 'no-trunc': 'none' }, { all: 'a' }), { m } = ctx;
     const d = await daemon(ctx), list = rest.length ? rest.map(word => find(m, word)) : d.containers.filter(c => c.state === 'running');
-    const text = () => table([['CONTAINER ID', 'NAME', 'CPU %', 'MEM USAGE / LIMIT', 'MEM %', 'NET I/O', 'BLOCK I/O', 'PIDS'], ...list.map(c => { const box = machineOf(m, c), n = box?.procs.size ?? 0, mb = [...box?.procs.values() ?? []].reduce((sum, p) => sum + p.rss, 0) / 1024; return [short(c.id), c.name, '0.00%', `${mb.toFixed(3)}MiB / 3.83GiB`, `${(mb / 39.2).toFixed(2)}%`, '1.05kB / 126B', '0B / 0B', String(n)]; })]);
+    const text = () => table([['CONTAINER ID', 'NAME', 'CPU %', 'MEM USAGE / LIMIT', 'MEM %', 'NET I/O', 'BLOCK I/O', 'PIDS'], ...list.map(c => { const box = machineOf(m, c), n = box?.procs.size ?? 0, all = [...box?.procs.values() ?? []].reduce((sum, p) => sum + p.rss, 0) / 1024, most = (c.memory ?? 0) / 1024 ** 2, mb = most ? Math.min(all, most * 0.98) : all; return [short(c.id), c.name, `${load(m, c).toFixed(2)}%`, `${mb.toFixed(3)}MiB / ${most ? binary(c.memory!) : '3.83GiB'}`, `${(most ? mb / most * 100 : mb / 39.2).toFixed(2)}%`, '1.05kB / 126B', '0B / 0B', String(n)]; })]);
     ctx.out(text());
     if (!on.has('no-stream') && !ctx.sh.host.instant) for (;;) { await ctx.sh.wait(2); refresh(m); if (ctx.outTty) ctx.out('\x1b[H\x1b[J'); ctx.out(text()); }
     return 0;
@@ -687,7 +800,37 @@ const COMMANDS: Record<string, (ctx: Ctx, args: string[], name: string) => Promi
     ctx.out(`\nServer:${v.community ? ' Docker Engine - Community' : ''}\n Engine:\n${lines('  ')}  OS/Arch:          linux/amd64\n  Experimental:     false\n（練習用に短くしてあります）\n`);
     return 0;
   },
-  attach: (ctx, _, name) => absent(ctx, name), pause: (ctx, _, name) => absent(ctx, name), unpause: (ctx, _, name) => absent(ctx, name), update: (ctx, _, name) => absent(ctx, name), commit: (ctx, _, name) => absent(ctx, name), build: (ctx, _, name) => absent(ctx, name), buildx: (ctx, _, name) => absent(ctx, name), bake: (ctx, _, name) => absent(ctx, name), push: (ctx, _, name) => absent(ctx, name), login: (ctx, _, name) => absent(ctx, name), logout: (ctx, _, name) => absent(ctx, name), search: (ctx, _, name) => absent(ctx, name), history: (ctx, _, name) => absent(ctx, name), save: (ctx, _, name) => absent(ctx, name), load: (ctx, _, name) => absent(ctx, name), export: (ctx, _, name) => absent(ctx, name), import: (ctx, _, name) => absent(ctx, name), events: (ctx, _, name) => absent(ctx, name), compose: (ctx, _, name) => absent(ctx, name), builder: (ctx, _, name) => absent(ctx, name), context: (ctx, _, name) => absent(ctx, name), manifest: (ctx, _, name) => absent(ctx, name), plugin: (ctx, _, name) => absent(ctx, name), swarm: (ctx, _, name) => absent(ctx, name),
+  // Making images (./container-build.ts, loaded only when it is asked for).
+  async build(ctx, args, name) {
+    const use = '[OPTIONS] PATH | URL | -', { on, get, all, rest } = parse(name, args, use, { t: 'value', f: 'value', q: 'on', 'build-arg': 'value', label: 'value', target: 'value', 'no-cache': 'on', pull: 'on', progress: 'value', load: 'on', platform: 'none', push: 'none', secret: 'none', ssh: 'none', 'cache-from': 'none', 'cache-to': 'none', output: 'none', o: 'none', network: 'none', provenance: 'none', sbom: 'none', iidfile: 'none' }, { tag: 't', file: 'f', quiet: 'q' });
+    if (rest.length !== 1) throw new Fault(`ERROR: docker: 'docker buildx build' requires 1 argument\n\nUsage:  docker buildx build [OPTIONS] PATH | URL | -\n\nRun 'docker buildx build --help' for more information`);
+    if (rest[0] === '-' || /^(https?|git):/.test(rest[0])) { ctx.err('docker build: 練習用の環境では、ビルドコンテキストにはフォルダを書いてください\n'); return 2; }
+    const d = await daemon(ctx), { buildImage } = await import('./container-build.ts');
+    return buildImage(ctx, d, { dir: rest[0], file: get('f'), tags: all('t'), args: all('build-arg'), labels: all('label'), target: get('target'), fresh: on.has('no-cache'), quiet: on.has('q'), plain: get('progress') === 'plain' || !ctx.outTty }, word => { const held = heldFor(ctx.m, word); return held && imageById(ctx.m, held.id); });
+  },
+  buildx(ctx, [verb, ...rest]) { return verb === 'build' ? COMMANDS.build(ctx, rest, 'buildx build') : absent(ctx, `buildx${verb ? ` ${verb}` : ''}`); },
+  async history(ctx, args, name) {
+    const use = '[OPTIONS] IMAGE', { on, get, rest } = parse(name, args, use, { q: 'on', 'no-trunc': 'on', H: 'none', format: 'value' }, { quiet: 'q', human: 'H' });
+    need(name, use, rest, 1, 1);
+    await daemon(ctx);
+    const held = heldFor(ctx.m, rest[0]), { history } = await import('./container-build.ts');
+    if (!held) throw daemonSays(`No such image: ${refOf(rest[0]).name}:${refOf(rest[0]).tag}`);
+    history(ctx, imageById(ctx.m, held.id), ago, { whole: on.has('no-trunc'), quiet: on.has('q'), ...(get('format') && { shape: (rows: Record<string, string>[]) => formatted(get('format'), rows, { ID: 'IMAGE', CreatedSince: 'CREATED', CreatedAt: 'CREATED AT', CreatedBy: 'CREATED BY', Size: 'SIZE', Comment: 'COMMENT' }, ['ID', 'CreatedSince', 'CreatedBy', 'Size', 'Comment']) }) });
+    return 0;
+  },
+  async push(ctx, args, name) {
+    const use = '[OPTIONS] NAME[:TAG]', { on, rest } = parse(name, args, use, { q: 'on', a: 'none', platform: 'none' }, { quiet: 'q', 'all-tags': 'a' });
+    need(name, use, rest, 1, 1);
+    await daemon(ctx);
+    const held = heldFor(ctx.m, rest[0]), { push } = await import('./container-build.ts'), ref = refOf(rest[0]);
+    if (ref.digest !== undefined) throw new Fault('cannot push a digest reference');
+    if (!on.has('q') && !/:[^/]+$/.test(rest[0])) ctx.out('Using default tag: latest\n');
+    if (!held) { ctx.out(`The push refers to repository [${ref.name.includes('.') ? ref.name : `docker.io/${ref.name.includes('/') ? '' : 'library/'}${ref.name}`}]\n`); ctx.err(`An image does not exist locally with the tag: ${ref.name}\n`); return 1; }
+    const wrong = await push(ctx, imageById(ctx.m, held.id), rest[0], { quiet: on.has('q') });
+    if (wrong) { ctx.err(`${wrong}\n`); return 1; }
+    return 0;
+  },
+  attach: (ctx, _, name) => absent(ctx, name), pause: (ctx, _, name) => absent(ctx, name), unpause: (ctx, _, name) => absent(ctx, name), update: (ctx, _, name) => absent(ctx, name), commit: (ctx, _, name) => absent(ctx, name), bake: (ctx, _, name) => absent(ctx, name), login: (ctx, _, name) => absent(ctx, name), logout: (ctx, _, name) => absent(ctx, name), search: (ctx, _, name) => absent(ctx, name), save: (ctx, _, name) => absent(ctx, name), load: (ctx, _, name) => absent(ctx, name), export: (ctx, _, name) => absent(ctx, name), import: (ctx, _, name) => absent(ctx, name), events: (ctx, _, name) => absent(ctx, name), compose: (ctx, _, name) => absent(ctx, name), builder: (ctx, _, name) => absent(ctx, name), context: (ctx, _, name) => absent(ctx, name), manifest: (ctx, _, name) => absent(ctx, name), plugin: (ctx, _, name) => absent(ctx, name), swarm: (ctx, _, name) => absent(ctx, name),
 };
 const absent = (ctx: Ctx, name: string) => { ctx.err(`docker ${name}: このコマンドは練習用の環境では使えません\n`); return 2; };
 // The settings of nginx or httpd in the container are not read again, but its pages are; what the server logs is its output.
@@ -716,7 +859,7 @@ function show(ctx: Ctx, words: string[], format: string | undefined, get: (word:
 // `docker container ls`, `docker image rm`, ...: the same commands under their longer names.
 const GROUPS: Record<string, { about: string; commands: Record<string, [does: string, about: string]> }> = {
   container: { about: 'Manage containers', commands: { cp: ['cp', 'Copy files/folders between a container and the local filesystem'], create: ['create', 'Create a new container'], exec: ['exec', 'Execute a command in a running container'], inspect: ['inspect', 'Display detailed information on one or more containers'], kill: ['kill', 'Kill one or more running containers'], logs: ['logs', 'Fetch the logs of a container'], ls: ['ps', 'List containers'], port: ['port', 'List port mappings or a specific mapping for the container'], prune: ['prune', 'Remove all stopped containers'], rename: ['rename', 'Rename a container'], restart: ['restart', 'Restart one or more containers'], rm: ['rm', 'Remove one or more containers'], run: ['run', 'Create and run a new container from an image'], start: ['start', 'Start one or more stopped containers'], stats: ['stats', 'Display a live stream of container(s) resource usage statistics'], stop: ['stop', 'Stop one or more running containers'], top: ['top', 'Display the running processes of a container'], wait: ['wait', 'Block until one or more containers stop, then print their exit codes'] } },
-  image: { about: 'Manage images', commands: { inspect: ['inspect', 'Display detailed information on one or more images'], ls: ['images', 'List images'], prune: ['prune', 'Remove unused images'], pull: ['pull', 'Download an image from a registry'], rm: ['rmi', 'Remove one or more images'], tag: ['tag', 'Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE'] } },
+  image: { about: 'Manage images', commands: { build: ['build', 'Build an image from a Dockerfile'], history: ['history', 'Show the history of an image'], push: ['push', 'Upload an image to a registry'], inspect: ['inspect', 'Display detailed information on one or more images'], ls: ['images', 'List images'], prune: ['prune', 'Remove unused images'], pull: ['pull', 'Download an image from a registry'], rm: ['rmi', 'Remove one or more images'], tag: ['tag', 'Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE'] } },
   volume: { about: 'Manage volumes', commands: { create: ['', 'Create a volume'], inspect: ['', 'Display detailed information on one or more volumes'], ls: ['', 'List volumes'], prune: ['', 'Remove unused local volumes'], rm: ['', 'Remove one or more volumes'] } },
   network: { about: 'Manage networks', commands: { inspect: ['', 'Display detailed information on one or more networks'], ls: ['', 'List networks'] } },
   system: { about: 'Manage Docker', commands: { info: ['info', 'Display system-wide information'], prune: ['prune', 'Remove unused data'] } },
@@ -735,7 +878,7 @@ async function prune(ctx: Ctx, kind: string, args: string[]): Promise<number> {
   if (!await yes(ctx, args, name, texts[kind])) return 0;
   let freed = 0;
   if (kind === 'container' || kind === 'system') { const gone = d.containers.filter(c => c.state !== 'running'); if (gone.length) ctx.out(`Deleted Containers:\n${gone.map(c => `${c.id}\n`).join('')}\n`); gone.forEach(c => discard(m, c)); }
-  if ((kind === 'image' || kind === 'system') && all) { const gone = d.images.filter(one => !d.containers.some(c => c.key === one.id)); if (gone.length) ctx.out(`Deleted Images:\n${gone.map(one => { freed += IMAGES.find(other => other.id === one.id)!.mb; return `untagged: ${one.name}:${one.tag}\ndeleted: sha256:${IMAGES.find(other => other.id === one.id)!.digest}\n`; }).join('')}\n`); d.images = d.images.filter(one => !gone.includes(one)); }
+  if ((kind === 'image' || kind === 'system') && all) { const gone = d.images.filter(one => !d.containers.some(c => c.key === one.id)); if (gone.length) ctx.out(`Deleted Images:\n${gone.map(one => { freed += imageById(m, one.id).mb; return `untagged: ${one.name}:${one.tag}\ndeleted: sha256:${imageById(m, one.id).digest}\n`; }).join('')}\n`); d.images = d.images.filter(one => !gone.includes(one)); }
   if (kind === 'volume') { const gone = d.volumes.filter(one => (all || /^[\da-f]{64}$/.test(one.name)) && !d.containers.some(c => c.binds.some(bind => bind.volume === one.name))); if (gone.length) ctx.out(`Deleted Volumes:\n${gone.map(one => `${one.name}\n`).join('')}\n`); gone.forEach(one => remove(m.fs, `/var/lib/docker/volumes/${one.name}`)); d.volumes = d.volumes.filter(one => !gone.includes(one)); }
   ctx.out(`Total reclaimed space: ${freed ? sizeText(freed) : '0B'}\n`);
   return 0;
@@ -769,7 +912,9 @@ Common Commands:
   run         Create and run a new container from an image
   exec        Execute a command in a running container
   ps          List containers
+  build       Build an image from a Dockerfile
   pull        Download an image from a registry
+  push        Upload an image to a registry
   images      List images
   version     Show the Docker version information
   info        Display system-wide information
@@ -784,6 +929,7 @@ Management Commands:
 Commands:
   cp          Copy files/folders between a container and the local filesystem
   create      Create a new container
+  history     Show the history of an image
   inspect     Return low-level information on Docker objects
   kill        Kill one or more running containers
   logs        Fetch the logs of a container

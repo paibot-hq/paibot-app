@@ -1,0 +1,170 @@
+{
+  "demos": {
+    "strategy": {
+      "title": "8つを保ったまま入れ替える",
+      "cluster": true,
+      "intro": "`auction` が8つ動いています。設定は、余分0、減ってよい数4です。同じ中身のファイルが、ホームの `auction.yaml` にあります。",
+      "setup": "cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 0\n      maxUnavailable: 4\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 8",
+      "tasks": [
+        {
+          "ask": "`auction` の `maxSurge` を2、`maxUnavailable` を0に変えましょう。",
+          "hint": "`auction.yaml` の2つの数を直して `kubectl apply -f auction.yaml`、または `kubectl edit deployment auction` です。",
+          "answer": [
+            "sed -i -e 's/maxSurge: 0/maxSurge: 2/' -e 's/maxUnavailable: 4/maxUnavailable: 0/' auction.yaml",
+            "kubectl apply -f auction.yaml"
+          ],
+          "check": {
+            "state": "kubectl get deployment auction -o jsonpath='{.spec.strategy.rollingUpdate.maxSurge} {.spec.strategy.rollingUpdate.maxUnavailable}' | grep -Eqx '(2) (0|0%)'"
+          },
+          "done": "まだ何も入れ替わっていません。次の更新から、この決まりで進みます。"
+        },
+        {
+          "ask": "イメージを `registry.example.com/hello:2.0` に替えましょう。コンテナの名前は `screen` です。",
+          "hint": "`kubectl set image deployment/auction コンテナの名前=イメージ` です。",
+          "answer": "kubectl set image deployment/auction screen=registry.example.com/hello:2.0",
+          "check": {
+            "state": "[ \"$(kubectl get deployment auction -o jsonpath='{.spec.template.spec.containers[0].image}')\" = 'registry.example.com/hello:2.0' ]"
+          },
+          "done": "余分の2つを作りはじめました。"
+        },
+        {
+          "ask": "途中のようすを見ましょう。`AVAILABLE` の数に注目してください。",
+          "hint": "`kubectl get deployment auction` です。何度打ってもかまいません。",
+          "answer": "sleep 1; kubectl get deployment auction",
+          "check": {
+            "ran": "kubectl\\s+get\\s+.*\\b(deploy|deployments?|all|po|pods?|rs|replicasets?)\\b"
+          },
+          "done": "使える数は8のままです。新しい版の数は `UP-TO-DATE` に出ます。"
+        }
+      ]
+    },
+    "stuck": {
+      "title": "終わらない更新をたどる",
+      "cluster": true,
+      "intro": "`auction` を `registry.example.com/hello:2.1` に更新して30秒たちました。まだ終わっていません。",
+      "setup": "cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 2\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 8; kubectl set image deployment/auction screen=registry.example.com/hello:2.1 >/dev/null; sleep 30",
+      "tasks": [
+        {
+          "ask": "ReplicaSet の一覧を見て、新しいほうがいくつ準備できているか確かめましょう。",
+          "hint": "`kubectl get replicasets` です。`AGE` の小さいほうが新しい版です。",
+          "answer": "kubectl get replicasets",
+          "check": {
+            "ran": "kubectl\\s+(get|describe)\\s+.*\\b(rs|replicasets?|all)\\b"
+          },
+          "done": "新しいほうは `DESIRED` が2、`READY` が0。作れてはいますが、使えていません。"
+        },
+        {
+          "ask": "新しい Pod の `Events` を読み、準備ができないわけを見つけましょう。",
+          "hint": "`kubectl get pods` で `0/1` の名前を見つけ、`kubectl describe pod 名前` です。",
+          "answer": [
+            "kubectl get pods",
+            "kubectl describe pod $(kubectl get pods --no-headers | grep 0/1 | head -1 | cut -d' ' -f1)"
+          ],
+          "check": {
+            "ran": "kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          },
+          "done": "`Readiness probe failed` とあり、アプリが503を返しています。コンテナは動いていても、準備ができないのです。"
+        },
+        {
+          "ask": "アプリの側の不具合のようです。1つ前の版に戻しましょう。",
+          "hint": "`kubectl rollout undo` のあとに、対象を書きます。",
+          "answer": "kubectl rollout undo deployment/auction",
+          "check": {
+            "state": "[ \"$(kubectl get deployment auction -o jsonpath='{.spec.template.spec.containers[0].image}')\" = 'registry.example.com/hello:1.0' ]"
+          },
+          "done": "余分の2つが片づき、古い8つがそのまま残りました。使っている人には、何も起きていません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "花の市場の、終わらない更新を片づける",
+    "cluster": true,
+    "intro": "市場のアプリを引き継ぎました。せりの画面 `auction`、手数料の計算 `fees`、値札の印刷 `label` の3つとも、だれかが更新を始めたままになっています。`auction` のマニフェストは、ホームの `auction.yaml` です。",
+    "setup": "cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 0\n      maxUnavailable: 4\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:1.0\n        env:\n        - name: UNIT\n          value: \"10\"\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 8; cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 0\n      maxUnavailable: 4\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:2.0\n        env:\n        - name: UNIT\n          value: \"1\"\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 14; cat > /home/student/auction.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auction\nspec:\n  replicas: 8\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 0\n      maxUnavailable: 4\n  selector:\n    matchLabels:\n      app: auction\n  template:\n    metadata:\n      labels:\n        app: auction\n    spec:\n      containers:\n      - name: screen\n        image: registry.example.com/hello:2.1\n        env:\n        - name: UNIT\n          value: \"1\"\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 8080\n          periodSeconds: 2\nY\nchown student: /home/student/auction.yaml\nkubectl apply -f /home/student/auction.yaml >/dev/null; sleep 1; cat > /tmp/fees.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: fees\nspec:\n  replicas: 4\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  selector:\n    matchLabels:\n      app: fees\n  template:\n    metadata:\n      labels:\n        app: fees\n    spec:\n      containers:\n      - name: fees\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 900m\nY\nkubectl apply -f /tmp/fees.yaml >/dev/null; sleep 8; kubectl set image deployment/fees fees=registry.example.com/hello:2.0 >/dev/null; kubectl create deployment label --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; sleep 4; kubectl rollout pause deployment/label >/dev/null; kubectl set image deployment/label hello=registry.example.com/hello:2.0 >/dev/null; sleep 20",
+    "tasks": [
+      {
+        "ask": "3つの Deployment の一覧を出し、新しい版がいくつできているか見てください。",
+        "hint": "`UP-TO-DATE` の列が、新しい版の数です。",
+        "answer": "kubectl get deployments",
+        "check": {
+          "ran": "kubectl\\s+get\\s+.*\\b(deploy|deployments?|all)\\b"
+        },
+        "done": "3つとも途中で止まっています。`auction` は、使える数まで半分に減っています。いちばん急ぐのは、これです。"
+      },
+      {
+        "ask": "`auction` の `2.1` は準備ができず、`2.0` はせりの単位を間違えることが分かっています。履歴の中から、イメージが `registry.example.com/hello:1.0` の番号を確かめて、そこへ戻してください。",
+        "hint": "`kubectl rollout history` に `--revision=番号` を付けると、中身が読めます。戻すときは `--to-revision=番号` です。",
+        "answer": [
+          "kubectl rollout history deployment/auction --revision=1",
+          "kubectl rollout undo deployment/auction --to-revision=1"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment auction -o jsonpath='{.spec.template.spec.containers[0].image} {.spec.template.spec.containers[0].env[0].value}')\" = 'registry.example.com/hello:1.0 10' ]"
+        },
+        "done": "イメージといっしょに、せりの単位 `UNIT` も10に戻りました。"
+      },
+      {
+        "ask": "これからは更新中も、`auction` の使える数を8つから減らさないようにします。余分に作ってよいのは2つまでです。設定を直してください。",
+        "hint": "`strategy.rollingUpdate` の2つの数です。`kubectl edit` か `kubectl patch` が早道です。`auction.yaml` を使うなら、イメージと `UNIT` も戻した中身に直してからにします。",
+        "answer": "kubectl patch deployment auction -p '{\"spec\":{\"strategy\":{\"rollingUpdate\":{\"maxSurge\":2,\"maxUnavailable\":0}}}}'",
+        "check": {
+          "state": "kubectl get deployment auction -o jsonpath='{.spec.strategy.rollingUpdate.maxSurge} {.spec.strategy.rollingUpdate.maxUnavailable}' | grep -Eqx '(2|25%) (0|0%)' && [ \"$(kubectl get deployment auction -o jsonpath='{.spec.template.spec.containers[0].image}')\" = 'registry.example.com/hello:1.0' ]"
+        },
+        "done": "次の更新からは、足してから減らします。"
+      },
+      {
+        "ask": "`label` は、イメージを `registry.example.com/hello:2.0` に替えたのに、新しい ReplicaSet さえできていません。わけを調べて、更新を進ませてください。",
+        "hint": "`kubectl describe deployment label` の `Conditions` か、`-o yaml` の `spec` を読みます。だれかが、わざと止めています。",
+        "answer": [
+          "kubectl describe deployment label",
+          "kubectl rollout resume deployment/label"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment label -o jsonpath='{.spec.paused}')\" != true ] && [ \"$(kubectl get deployment label -o jsonpath='{.spec.template.spec.containers[0].image}')\" = 'registry.example.com/hello:2.0' ]"
+        },
+        "done": "`DeploymentPaused` とあったとおり、一時停止のままでした。印を外すと、すぐ更新が始まります。"
+      },
+      {
+        "ask": "次は `fees` です。新しい Pod が始まらないわけを、記録から読んでください。",
+        "hint": "`Pending` の Pod を `describe` します。",
+        "answer": "kubectl describe pods -l app=fees",
+        "check": {
+          "ran": "kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+        },
+        "done": "`Insufficient cpu`。余分の1つを置く空きが、どのノードにもありません。"
+      },
+      {
+        "ask": "ノードは足せません。`fees` は、使える数が一時的に1つ減ってもかまわないので、余分を作らずに1つずつ入れ替わるように直してください。",
+        "hint": "余分は0、減ってよい数は1です。",
+        "answer": "kubectl patch deployment fees -p '{\"spec\":{\"strategy\":{\"rollingUpdate\":{\"maxSurge\":0,\"maxUnavailable\":1}}}}'",
+        "check": {
+          "state": "kubectl get deployment fees -o jsonpath='{.spec.strategy.rollingUpdate.maxSurge} {.spec.strategy.rollingUpdate.maxUnavailable}' | grep -Eqx '(0|0%) (1|25%)' && [ \"$(kubectl get deployment fees -o jsonpath='{.spec.template.spec.containers[0].image}')\" = 'registry.example.com/hello:2.0' ]"
+        },
+        "done": "古いものを1つ消し、空いた場所に新しい1つを置きはじめました。"
+      },
+      {
+        "ask": "`fees` の更新が最後まで進むのを見届けてください。",
+        "hint": "更新の進みを見るコマンドは、`rollout` で始まります。",
+        "answer": "kubectl rollout status deployment/fees",
+        "check": {
+          "ran": "kubectl\\s+rollout\\s+status\\s+.*\\bfees\\b"
+        },
+        "done": "空きを足さなくても、4つとも入れ替わりました。"
+      },
+      {
+        "ask": "`auction` の直った版 `registry.example.com/hello:3.0` が届きました。120秒進まなければ失敗とみなすようにしてから、`3.0` に更新し、終わるまで見届けてください。",
+        "hint": "先に `progressDeadlineSeconds` を120にします。`strategy` と同じく、`spec` のすぐ下に書きます。",
+        "answer": [
+          "kubectl patch deployment auction -p '{\"spec\":{\"progressDeadlineSeconds\":120}}'",
+          "kubectl set image deployment/auction screen=registry.example.com/hello:3.0",
+          "kubectl rollout status deployment/auction"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment auction -o jsonpath='{.spec.progressDeadlineSeconds} {.spec.template.spec.containers[0].image}')\" = '120 registry.example.com/hello:3.0' ] && kubectl rollout status deployment/auction --timeout=1s"
+        },
+        "done": "8つを保ったまま、2つずつ入れ替わりました。もし止まっても、2分で気づけます。"
+      }
+    ]
+  }
+}

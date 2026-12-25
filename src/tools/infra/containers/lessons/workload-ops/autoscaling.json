@@ -1,0 +1,282 @@
+{
+  "hook": {
+    "title": "新雪の朝7時。数は「自動」で増えるはずだったのに、2つのままだった",
+    "lead": [
+      "スキー場の、リフトの待ち時間を出すページです。新雪の朝は、7時を境に人が押し寄せます。そこで HorizontalPodAutoscaler（HPA）を付けて、混んだら Pod が増えるように頼んでおきました。",
+      "ところが当日、Pod は2つのまま。ページはなかなか開かず、`kubectl get hpa` には `<unknown>` と出ていました。HPA が何を見て、どう計算し、いつ動くのか。数字を自分で追えるようにして、動かない「自動」を直します。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "何の50%かが、決まっていない",
+      "paragraphs": [
+        "頼んだのは「CPU の使い方が50%になるように」でした。でも、何に対しての50%でしょうか。ノードの CPU でも、Pod の上限でもなく、Pod に書いた `requests` に対しての割合です。",
+        "この Deployment には、`requests` がありませんでした。分母がないので割合を出せず、`<unknown>` になっていたのです。HPA は、分からないときは何もしません。この端末でわけを読み、直してください。"
+      ],
+      "demo": {
+        "id": "workload-ops/autoscaling:unknown",
+        "spec": "HPA の TARGETS が unknown になっているわけを describe で読み、requests を書いて数が増えはじめるのを見る端末。"
+      },
+      "quick": {
+        "q": "CPU の `requests` が `200m`、`limits` が `400m` の Pod が、いま `100m` を使っている。HPA が見る使用率は？",
+        "choices": [
+          "25%",
+          "50%",
+          "100%"
+        ],
+        "answer": "50%",
+        "why": "分母は `requests` です。`limits` は、この計算に出てきません。"
+      }
+    },
+    {
+      "heading": "いくつに増えるかを、先に当てる",
+      "paragraphs": [
+        "`requests` を `200m` にした Pod が2つあり、使用率は98%、目標は50%です。HPA は、いまの数に「使用率÷目標」を掛け、端数を切り上げます。$2 \\times 98 \\div 50 = 3.92$ なので、4つです。",
+        "1分後には、そのとおり4つになりました。仕事が4つに分かれ、1つあたりの使用率は49%に下がっています。同じ計算を15秒ごとにくり返しているので、もっと混めば、また増えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get hpa queue\nNAME    REFERENCE          TARGETS        MINPODS   MAXPODS   REPLICAS   AGE\nqueue   Deployment/queue   cpu: 98%/50%   2         10        2          1s\n$ sleep 60; kubectl get hpa queue\nNAME    REFERENCE          TARGETS        MINPODS   MAXPODS   REPLICAS   AGE\nqueue   Deployment/queue   cpu: 49%/50%   2         10        4          61s",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/q.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: queue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: queue\n  template:\n    metadata:\n      labels:\n        app: queue\n    spec:\n      containers:\n      - name: queue\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 200m\nY\nkubectl apply -f /tmp/q.yaml >/dev/null; kubectl expose deployment queue --port=80 --target-port=8080 >/dev/null; kubectl run skiers --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://queue; done' >/dev/null; sleep 30; kubectl autoscale deployment queue --cpu=50% --min=2 --max=10 >/dev/null; sleep 1",
+            "ignore": [
+              "\\b\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod が5つ、使用率は90%、目標は60%。HPA は、いくつにしようとする？ 上限には届かないものとする。",
+        "choices": null,
+        "answer": "8",
+        "why": "$5 \\times 90 \\div 60 = 7.5$ で、切り上げて8です。"
+      }
+    },
+    {
+      "heading": "増やすのはすぐ、減らすのは5分待ってから",
+      "paragraphs": [
+        "昼になり、人がスキー場のレストランに入ると、使用率はほとんど0になりました。それでも、Pod の数はしばらく変わりません。HPA は、過去5分に出した答えのうち、いちばん大きい数を選ぶからです。5分のあいだ少なくてよいと言いつづけて、やっと減らします。",
+        "人の波が寄せては返すたびに、消しては作るのをくり返さないための工夫です。待つ長さは、`behavior` に書いて変えられます。この端末では、1分に縮めてみます。"
+      ],
+      "demo": {
+        "id": "workload-ops/autoscaling:calm",
+        "spec": "HPA のマニフェストに behavior を書き足して、減らすまでの待ち時間を短くし、混雑のあとに数が減るのを見る端末。"
+      },
+      "quick": {
+        "q": "混雑が終わって1分たった。使用率は低いのに、HPA が Pod を減らさない。どう考える？",
+        "choices": [
+          "HPA が壊れている",
+          "決まった時間、待っているところ",
+          "下限の数に届いている"
+        ],
+        "answer": "決まった時間、待っているところ",
+        "why": "既定では5分待ちます。`kubectl get hpa` の `REPLICAS` が `MINPODS` より多いなら、下限に届いたわけでもありません。"
+      }
+    },
+    {
+      "heading": "ファイルを反映したら、数が戻ってしまう",
+      "paragraphs": [
+        "混んでいる最中に、`queue.yaml` を `apply` しました。すると、8つあった Pod の目標が2に戻りました。ファイルに `replicas: 2` と書いてあるからです。HPA がまた増やしてくれますが、いちばん忙しいときに、いったん減ってしまいます。",
+        "HPA の仕事は、Deployment の `replicas` を書きかえることです。人のファイルと HPA が、同じ1つの数を取り合っています。数を HPA に任せると決めたら、ファイルから `replicas` の行を消します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get deployment queue\nNAME    READY   UP-TO-DATE   AVAILABLE   AGE\nqueue   8/8     8            8           2m\n$ kubectl apply -f queue.yaml\ndeployment.apps/queue configured\n$ kubectl get deployment queue -o jsonpath='{.spec.replicas}{\"\\n\"}'\n2",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /home/student/queue.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: queue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: queue\n  template:\n    metadata:\n      labels:\n        app: queue\n    spec:\n      containers:\n      - name: queue\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 200m\nY\nchown student: /home/student/queue.yaml\nkubectl apply -f /home/student/queue.yaml >/dev/null; kubectl expose deployment queue --port=80 --target-port=8080 >/dev/null; kubectl run skiers --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://queue; done' >/dev/null; kubectl autoscale deployment queue --cpu=25% --min=2 --max=10 >/dev/null; sleep 120",
+            "ignore": [
+              "\\b\\d+m\\d*s?$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "HPA を付けた Deployment のマニフェストで、`replicas` はどうする？",
+        "choices": [
+          "HPA の `maxReplicas` と同じ数を書く",
+          "HPA の `minReplicas` と同じ数を書く",
+          "行ごと消す"
+        ],
+        "answer": "行ごと消す",
+        "why": "どんな数を書いても、`apply` のたびに、HPA が決めた数を上書きしてしまいます。"
+      }
+    },
+    {
+      "heading": "131%のまま、もう増えない",
+      "paragraphs": [
+        "別の朝は、使用率が131%のまま、Pod が3つで止まりました。計算では $3 \\times 131 \\div 50 = 7.86$ で、8つ要るはずです。`describe` の `Conditions` が答えを教えてくれます。",
+        "`ScalingLimited` が `True`、わけは `TooManyReplicas`。欲しい数が、`maxReplicas` の3をこえていました。上限は、費用やノードの空きを守るためにあります。上げてよいかを確かめてから、上げてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get hpa queue\nNAME    REFERENCE          TARGETS         MINPODS   MAXPODS   REPLICAS   AGE\nqueue   Deployment/queue   cpu: 131%/50%   2         3         3          60s\n$ kubectl describe hpa queue | grep ScalingLimited | cut -c1-42\n  ScalingLimited  True    TooManyReplicas",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/q.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: queue\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: queue\n  template:\n    metadata:\n      labels:\n        app: queue\n    spec:\n      containers:\n      - name: queue\n        image: registry.example.com/hello:1.0\n        resources:\n          requests:\n            cpu: 100m\nY\nkubectl apply -f /tmp/q.yaml >/dev/null; kubectl expose deployment queue --port=80 --target-port=8080 >/dev/null; kubectl run skiers --image=busybox:1.37 -- sh -c 'while sleep 0.01; do wget -q -O- http://queue; done' >/dev/null; kubectl autoscale deployment queue --cpu=50% --min=2 --max=3 >/dev/null; sleep 60",
+            "ignore": [
+              "\\b\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ScalingLimited` が `True` で、わけが `TooManyReplicas`。まず見直すのは？",
+        "choices": [
+          "`maxReplicas`",
+          "`requests`",
+          "metrics-server"
+        ],
+        "answer": "`maxReplicas`",
+        "why": "計算はできていて、上限で止められています。分母や部品の問題なら、計算そのものができず `ScalingActive` が `False` になります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "台数の計算",
+      "fold": null,
+      "paragraphs": [
+        "さっきの掛け算は、正確には次の式です。使用率は、Pod ごとの値をならした平均です。出てきた数は、`minReplicas` から `maxReplicas` の範囲に収められます。"
+      ],
+      "formulas": [
+        "\\text{必要な数} = \\left\\lceil \\text{いまの数} \\times \\frac{\\text{いまの使用率}}{\\text{目標の使用率}} \\right\\rceil"
+      ],
+      "after": [
+        "$\\lceil\\ \\rceil$ は、端数を切り上げる記号です。切り捨てると、いつも少し足りない側に転ぶからです。",
+        "取り違えやすい点：`requests` を変えると、アプリの使う量が同じでも使用率が変わります。`100m` を `400m` に直せば、使用率は4分の1。HPA は、すいたと受け取って Pod を減らしはじめます。`requests` を直したら、目標のほうも考え直します。"
+      ]
+    },
+    {
+      "heading": "`<unknown>` のわけを分ける",
+      "fold": null,
+      "paragraphs": [
+        "「分からないときは何もしない」は、正確には、HPA の `ScalingActive` が `False` になった状態です。数字は、各ノードの kubelet から metrics-server が集め、HPA がそこへ聞きに行きます。どこで途切れたかは、`describe` の文で分かります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`describe hpa` の文",
+              "直す所"
+            ],
+            [
+              "`missing request for cpu`",
+              "名前の出ているコンテナの `requests`"
+            ],
+            [
+              "`unable to fetch metrics from resource metrics API`",
+              "metrics-server。`kubectl top` も失敗する"
+            ],
+            [
+              "`did not receive metrics for targeted pods`",
+              "始まったばかりなら待つ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "metrics-server は、Kubernetes の本体には入っていない部品です。ふつうは `kube-system` に Deployment として置きます。止まっていても、アプリは動きつづけるので、`kubectl top` を打つか、HPA が働かなくなるまで気づきにくいものです。",
+        "取り違えやすい点：1つの Pod にコンテナが2つあれば、両方に `requests` が要ります。片方に書き忘れただけで、Pod 全体の割合が出せません。"
+      ]
+    },
+    {
+      "heading": "マニフェストで書く",
+      "fold": null,
+      "paragraphs": [
+        "さっき `kubectl autoscale` で頼んだものは、正確には、`autoscaling/v2` の次の形です。`behavior` のように細かい決まりを足すなら、ファイルで持つほうが扱いやすくなります。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: queue\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: queue\n  minReplicas: 2\n  maxReplicas: 10\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 50\n  behavior:\n    scaleDown:\n      stabilizationWindowSeconds: 300",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "`target` は、割合（`type: Utilization`）のほか、1つあたりの量（`type: AverageValue`）でも書けます。`kubectl autoscale` なら `--cpu=50%` と `--cpu=200m` の違いです。量で書けば、`requests` がなくても計算できます。",
+        "`metrics` にいくつも並べると、それぞれで台数を計算し、いちばん大きい数を選びます。メモリも `name: memory` で見られますが、増やしても1つあたりの使用量が減らないアプリでは、上限まで増えてしまいます。"
+      ]
+    },
+    {
+      "heading": "動く速さの決まり",
+      "fold": null,
+      "paragraphs": [
+        "「増やすのはすぐ、減らすのは待ってから」は、正確には、増やす向きと減らす向きに別々の決まりがあるということです。どちらも `behavior` で変えられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "向き",
+              "待つ長さ",
+              "1度に変えてよい量"
+            ],
+            [
+              "`scaleUp`",
+              "0秒",
+              "15秒ごとに、いまと同じ数か4つの、多いほうまで"
+            ],
+            [
+              "`scaleDown`",
+              "300秒",
+              "15秒ごとに、いまの100%まで"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "使用率が目標から10%以内しかずれていなければ、どちらの向きにも動きません。目標50%なら、45%から55%くらいは、ちょうどよいとみなします。",
+        "始まったばかりで `Ready` でない Pod が使う CPU は、混雑に数えません。増やす数を決めるときは、その Pod を使用率0%とみなして、控えめに計算します。準備に CPU を使うアプリを、混雑と取り違えないためです。readinessProbe や startupProbe が正しくないと、この見分けができません。"
+      ]
+    },
+    {
+      "heading": "HPA を休ませる",
+      "fold": null,
+      "paragraphs": [
+        "さっき「HPA が数を書きかえる」と言いましたが、正確には、例外が1つあります。`kubectl scale` で Deployment の数を0にすると、`minReplicas` が1以上でも、HPA は手を出さなくなります。`ScalingActive` は `False`、わけは `ScalingDisabled` です。点検などで全部止めたいときに使えます。"
+      ],
+      "after": [
+        "自分では起き上がりません。夜に0にして朝に忘れると、どれだけ人が来ても0のままです。数を1以上に戻せば、HPA はまた働きはじめます。",
+        "取り違えやすい点：ファイルから初めて `replicas` を消して `apply` した1回だけは、数が既定の1に落ちます。前の `apply` の記録にあった行が消えた、と扱われるからです。落とさずに済ませるには、先に `kubectl apply edit-last-applied deployment/queue` でその記録を開き、`replicas` の行を消して保存します。そのあとファイルからも消せば、`apply` しても数は変わりません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "CPU とメモリの両方を見る",
+      "prompt": "Pod が4つある。CPU は使用率90%で目標60%、メモリは使用率70%で目標80%。両方を `metrics` に書いた HPA は、いくつにするか。",
+      "steps": [
+        "CPU では $4 \\times 90 \\div 60 = 6$ です。",
+        "メモリでは $4 \\times 70 \\div 80 = 3.5$ で、切り上げて4です。",
+        "いちばん大きい数を選ぶので、6つになります。どちらか1つでも足りなければ増える、という安全な側の選び方です。"
+      ],
+      "answer": "6つ"
+    },
+    {
+      "title": "来ると分かっている波に備える",
+      "prompt": "リフトの運転開始は毎朝8時で、直前の5分で人が一気に来る。HPA は付けてあるが、増えた Pod が使えるようになるまでに1分かかり、いつも出だしだけ遅い。",
+      "steps": [
+        "HPA は、混んでから動きます。集計、計算、Pod の準備の分だけ、必ず遅れます。",
+        "目標の使用率を下げれば早めに増えますが、1日中、余分な Pod を置くことになります。",
+        "時刻が分かっているなら、その前に `minReplicas` を上げておきます。CronJob で7時50分に8、9時に2と書きかえれば、出だしの分だけ先に用意できます。"
+      ],
+      "blocks": [
+        {
+          "code": "kubectl patch hpa queue -p '{\"spec\":{\"minReplicas\":8}}'",
+          "lang": "bash"
+        }
+      ],
+      "answer": "混む前に `minReplicas` を上げ、落ち着いたら戻す"
+    }
+  ],
+  "summary": [
+    "HPA が見る使用率は、`requests` に対する割合。`requests` か metrics-server が欠けると `<unknown>` になり、何もしない。",
+    "台数は「いまの数×使用率÷目標」の切り上げ。増やすのはすぐ、減らすのは既定で5分待ってから。",
+    "数は HPA に任せ、マニフェストの `replicas` は消す。増えないときは、`describe hpa` の `ScalingActive` と `ScalingLimited` を読む。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

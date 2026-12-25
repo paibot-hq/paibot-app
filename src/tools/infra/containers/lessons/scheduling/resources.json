@@ -1,0 +1,310 @@
+{
+  "hook": {
+    "title": "CPU は3%しか使っていないのに、「もう置けません」と言われた",
+    "lead": [
+      "ノードが2台あります。どちらもほとんど遊んでいて、CPU は3%しか使っていません。それなのに、5つめの Pod がいつまでたっても始まらず、クラスタは「CPU が足りない」と言います。",
+      "計算が間違っているのでしょうか。じつは、クラスタが見ているのは、使った量ではなく「予約した量」でした。予約の量と、使ってよい上限。この2つの数字の書き方と、足りないとき、こえたときに何が起きるかを確かめます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "予約でいっぱいの、空いたノード",
+      "paragraphs": [
+        "貸し会議室は、予約が入っていれば、中にだれもいなくても次の人には貸せません。ノードも同じで、Pod ごとに「これだけ確保して」という量を書けます。これが `requests` です。",
+        "この結果は、1つにつき CPU 900m を予約する Pod を5つ頼んだところです（`m` は1000分の1なので、0.9個分）。ノード1台の CPU は2個。1台に2つまでしか入らず、2台で4つ。5つめは `Pending`、つまり置き場所の決まらないまま待っています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods\nNAME                    READY   STATUS    RESTARTS   AGE\nthumb-k4rh5tmvb-f2r7n   1/1     Running   0          20s\nthumb-k4rh5tmvb-kxs4z   1/1     Running   0          20s\nthumb-k4rh5tmvb-pvtxc   1/1     Running   0          20s\nthumb-k4rh5tmvb-tsvtn   1/1     Running   0          18s\nthumb-k4rh5tmvb-zqwqz   0/1     Pending   0          18s\n$ kubectl top nodes | grep node0\nnode01   60m          3%       508Mi           12%\nnode02   60m          3%       508Mi           12%",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment thumb --image=nginx:1.29 --replicas=5 >/dev/null; kubectl set resources deployment thumb --requests=cpu=900m >/dev/null; sleep 20",
+            "ignore": [
+              "thumb-[a-z0-9]+-[a-z0-9]+",
+              "\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod を置けるかどうかを決めるとき、クラスタが足し合わせるのは？",
+        "choices": [
+          "いま実際に使っている量",
+          "`requests` に書いてある量",
+          "1日の平均で使っている量"
+        ],
+        "answer": "`requests` に書いてある量",
+        "why": "使っていなくても、予約は予約です。逆に、予約なしで動いている Pod がどれだけ使っていても、この計算には入りません。"
+      }
+    },
+    {
+      "heading": "`500m` と `256Mi` の読み方",
+      "paragraphs": [
+        "CPU は個数で数え、1より細かくするときは `m` を付けます。1000m で CPU 1個分なので、`500m` は半分、`250m` は4分の1です。`0.5` と書いても `500m` と同じ意味で、クラスタに入れたあとは `500m` に直って見えます。",
+        "メモリはバイトで数え、`Mi` や `Gi` を付けます。`1Gi` は `1024Mi`。`256Mi` なら4つで `1Gi` になります。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "CPU を `250m` ずつ予約する Pod が6つある。合わせて CPU 何個分？ 小数で。",
+        "choices": null,
+        "answer": "1.5",
+        "why": "$250 \\times 6 = 1500$ で、1500m。1000m が1個分なので、1.5個分です。"
+      }
+    },
+    {
+      "heading": "`Pending` のわけを読んで、予約を見直す",
+      "paragraphs": [
+        "`Pending` の Pod にはログがありません。まだどのノードでも始まっていないからです。わけは `kubectl describe pod` の `Events` にあります。`Insufficient cpu` は CPU の予約の空きが、`Insufficient memory` ならメモリの予約の空きが足りない、という意味です。",
+        "直し方は、予約が大きすぎるなら減らす、妥当ならノードを増やすか、ほかの Pod を減らす、のどれかです。この端末の Pod は、CPU が2個のノードに4個を予約しています。わけを読んで、直してください。"
+      ],
+      "demo": {
+        "id": "scheduling/resources:pending",
+        "spec": "CPU を4個予約して Pending になった Pod のわけを describe で読み、予約を減らして動かす端末。"
+      },
+      "quick": {
+        "q": "`Pending` の Pod の理由を調べたい。まず打つのは？",
+        "choices": [
+          "`kubectl logs`",
+          "`kubectl top pods`",
+          "`kubectl describe pod`"
+        ],
+        "answer": "`kubectl describe pod`",
+        "why": "始まっていない Pod には、ログも使用量もありません。クラスタの側の記録を読みます。"
+      }
+    },
+    {
+      "heading": "使いすぎを止める limits。メモリの場合",
+      "paragraphs": [
+        "予約より多く使うことは、ノードに余りがあればかまいません。ただし際限なく使われると、隣の Pod が困ります。そこで上限を書くのが `limits` です。",
+        "この Pod は、メモリの上限が 100Mi なのに、200Mi を使おうとします。結果は `OOMKilled`。メモリ不足（Out Of Memory）で止められた、という意味です。メモリは、一度渡すと少しずつ返してもらうことができないので、止めるしかありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod resize | grep -A 2 'Last State'\n    Last State:     Terminated\n      Reason:       OOMKilled\n      Exit Code:    137\n$ kubectl get pod resize -o jsonpath='{.spec.containers[0].resources.limits}'\n{\"memory\":\"100Mi\"}",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: resize\nspec:\n  containers:\n  - name: resize\n    image: registry.example.com/hog:1.0\n    env:\n    - name: MEMORY\n      value: 200Mi\n    resources:\n      limits:\n        memory: 100Mi\nY\nsleep 20"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`OOMKilled` をくり返す Pod がある。まず疑うのは？",
+        "choices": [
+          "メモリの `limits` より多くのメモリを使った",
+          "CPU の `limits` より多く計算しようとした",
+          "イメージの名前を打ち間違えた"
+        ],
+        "answer": "メモリの `limits` より多くのメモリを使った",
+        "why": "上限が小さすぎるのか、アプリがメモリを使いすぎているのか。どちらかを見きわめて直します。"
+      }
+    },
+    {
+      "heading": "CPU の上限をこえたら",
+      "paragraphs": [
+        "今度は、CPU 1.5個分の計算をしたいアプリに、上限を `500m` と書いてみました。止められるでしょうか。1分半たっても `RESTARTS` は0、使用量は 500m ちょうどで頭打ちです。",
+        "CPU は時間の割り当てなので、「少し待って」と言えば済みます。だから、上限に届いたアプリは止められず、遅くなるだけです。同じ `limits` でも、メモリと CPU では結果が違います。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl top pod render\nNAME     CPU(cores)   MEMORY(bytes)\nrender   500m         4Mi\n$ kubectl get pod render\nNAME     READY   STATUS    RESTARTS   AGE\nrender   1/1     Running   0          90s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run render --image=registry.example.com/hog:1.0 --env=CPU=1500m --dry-run=client -o yaml | sed 's/resources: {}/resources: {limits: {cpu: 500m}}/' | kubectl apply -f - >/dev/null; sleep 90"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "CPU の `limits` に届いたコンテナはどうなる？",
+        "choices": [
+          "止められて、始め直される",
+          "空いている別のノードに移される",
+          "動きつづけるが、処理に時間がかかる"
+        ],
+        "answer": "動きつづけるが、処理に時間がかかる",
+        "why": "だから、画面の反応が遅いだけでエラーが出ないとき、CPU の上限が原因のことがあります。"
+      }
+    },
+    {
+      "heading": "ノードが苦しいとき、だれが先に出ていくか",
+      "paragraphs": [
+        "上限を守っていても、みんなが予約より多く使えば、ノードのメモリは足りなくなります。そのときノードは、Pod をいくつか追い出して（evict）、全体を守ります。",
+        "先に選ばれるのは、予約より多く使っている Pod です。何も書いていない Pod は予約が0なので、少し使うだけでこれに当てはまります。予約と上限をきっちり同じにした Pod は、予約をこえて使えないので、後まで残りやすくなります。この書き方による3つの組分けを QoS クラスといいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "QoS クラス"
+            ],
+            [
+              "CPU もメモリも、上限と予約が同じ",
+              "`Guaranteed`（後まで残りやすい）"
+            ],
+            [
+              "どれかは書いてある",
+              "`Burstable`"
+            ],
+            [
+              "何も書いていない",
+              "`BestEffort`（先に出やすい）"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ノードのメモリが足りなくなったとき、いちばん先に追い出されやすいのは？",
+        "choices": [
+          "`requests` も `limits` も書いていない Pod",
+          "`requests` だけを書いた Pod",
+          "`requests` と `limits` を同じ値で書いた Pod"
+        ],
+        "answer": "`requests` も `limits` も書いていない Pod",
+        "why": "予約が0なので、少しでも使えば「予約より多く使っている Pod」になります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "requests と limits は、使う人が違う",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「予約」と「上限」は、正確には、見る人も、見る時も違う2つの数字です。`requests` はスケジューラーが置く場所を選ぶときに、`limits` はノードの kubelet が動かすあいだ中、使います。どちらもコンテナごとに書き、置き場所の計算では、Pod の中のコンテナの分を足します。空きの計算の元になるのは、ノードが Pod に使わせられる量（Allocatable）です。"
+      ],
+      "blocks": [
+        {
+          "code": "    resources:\n      requests:\n        cpu: 200m\n        memory: 128Mi\n      limits:\n        memory: 256Mi",
+          "lang": "yaml",
+          "caption": "コンテナの `name` や `image` と同じ深さに書く"
+        },
+        {
+          "table": [
+            [
+              "",
+              "`requests`",
+              "`limits`"
+            ],
+            [
+              "意味",
+              "確保しておく量",
+              "使ってよい最大"
+            ],
+            [
+              "こえて使うと",
+              "余りがあれば使える",
+              "CPU は遅くなり、メモリは止められる"
+            ],
+            [
+              "足りる場所がないと",
+              "`Pending`",
+              "置けるかどうかには関係しない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`limits` だけを書くと、同じ値が `requests` にも入ります。上限のつもりで大きく書いた数字が、そのまま予約になり、`Pending` の原因になることがあります。",
+        "予約の合計は、`kubectl describe node` の `Allocated resources` に出ます。自分では何も置いていないノードでも0とはかぎりません。名前を引く CoreDNS のような、クラスタの部品も予約しているからです。",
+        "動いている Deployment の値は、`kubectl set resources` で変えられます。ひな形が変わるので、Pod は作り直されます。"
+      ]
+    },
+    {
+      "heading": "単位の正確な意味",
+      "fold": null,
+      "paragraphs": [
+        "`Mi` は、正確には2を20回かけた数、1,048,576バイトです。似た `M` は1,000,000バイトなので、同じ `256` を付けても `Mi` のほうが5%ほど大きくなります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "意味"
+            ],
+            [
+              "`cpu: 100m`",
+              "CPU 0.1個分"
+            ],
+            [
+              "`cpu: 2`",
+              "CPU 2個分"
+            ],
+            [
+              "`memory: 1Gi`",
+              "1024Mi"
+            ],
+            [
+              "`memory: 1G`",
+              "1,000,000,000バイト"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：メモリに `m` を付けてはいけません。`memory: 400m` は「400メガ」ではなく、1000分の400、つまり0.4バイトです。警告が出るだけで受け付けられてしまうので、`400Mi` と書いたか確かめます。"
+      ]
+    },
+    {
+      "heading": "上限をこえた瞬間に起きること",
+      "fold": null,
+      "paragraphs": [
+        "「止められる」のは、正確には Pod ではなくコンテナです。Linux のカーネルがプロセスを強制的に終わらせ（終了ステータス137）、kubelet が同じ Pod の中で始め直します。くり返せば `CrashLoopBackOff` になります。"
+      ],
+      "after": [
+        "メモリの上限をこえても、その瞬間に必ず止まるとはかぎりません。カーネルがメモリ不足に気づいたときに止めるので、少し遅れることがあります。",
+        "前の回が何で終わったかは、`kubectl describe pod` の `Last State` に残ります。`Reason` が `OOMKilled` ならメモリです。`Error` なら、アプリが失敗して自分で終わったなど、ほかのわけを探します。"
+      ]
+    },
+    {
+      "heading": "QoS クラスの決まり方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの3つの組は、正確には、Pod の中のコンテナ全部を見て自動で決まります。`Guaranteed` になるのは、全部のコンテナに CPU とメモリの両方の上限と予約があり、それぞれが等しいときです。1つでも欠ければ `Burstable`、どこにも何も書いていなければ `BestEffort` です。"
+      ],
+      "after": [
+        "上限だけを CPU とメモリの両方に書いた Pod は、予約に同じ値が入るので `Guaranteed` になります。決まったクラスは `kubectl describe pod` の `QoS Class` に出ます。",
+        "追い出す順を決めるとき、kubelet はクラスの名前そのものは見ません。メモリなら、使った量が予約をこえているか、Pod の優先度、どれだけこえたか、の順に比べます。クラスは、その結果を見積もる目安です。",
+        "取り違えやすい点：追い出し（evict）は、ノード全体が苦しいときの話です。1つのコンテナが自分の上限をこえて止まる `OOMKilled` は、ノードにどれだけ余りがあっても起こり、QoS クラスとは関係ありません。",
+        "発展：書き忘れを防ぐしくみもあります。LimitRange は、書いていないコンテナに決まった値を補い、ResourceQuota は、名前空間全体で予約できる量に上限を付けます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "このノードに、あといくつ置ける？",
+      "prompt": "Pod に使わせられる量が CPU 2個、メモリ `4Gi` のノードがあり、まだ何も予約されていない。CPU `300m`、メモリ `1Gi` を予約する Pod は、いくつまで置けるか。",
+      "steps": [
+        "CPU だけなら $2000 \\div 300 = 6.6\\ldots$ で、6つまで入ります。",
+        "メモリだけなら $4 \\div 1 = 4$ で、4つまでです。",
+        "両方を満たさなければ置けないので、先に足りなくなるほうで決まります。"
+      ],
+      "answer": "4つ（メモリが先にいっぱいになる）"
+    },
+    {
+      "title": "アプリの使用量から、2つの数字を決める",
+      "prompt": "あるアプリを1日動かして `kubectl top pod` を見ると、メモリはふだん `180Mi`、混む時間に `300Mi` だった。何を書くか。",
+      "steps": [
+        "`requests` は、ふだん使う量を確保できるように、`180Mi` より少し多い `200Mi` にします。",
+        "`limits` を `300Mi` ちょうどにすると、混んだ日に止められかねません。余裕を見て `400Mi` にします。",
+        "はじめから正解は分かりません。動かして測り、直していきます。`kubectl top` は、metrics-server という部品の入ったクラスタで使えます。"
+      ],
+      "blocks": [
+        {
+          "code": "    resources:\n      requests:\n        memory: 200Mi\n      limits:\n        memory: 400Mi",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "`requests` に `memory: 200Mi`、`limits` に `memory: 400Mi`"
+    }
+  ],
+  "summary": [
+    "`requests` は予約。置き場所は使った量ではなく予約の合計で決まり、空きが足りなければ `Pending` で待つ。",
+    "`limits` は上限。CPU は届いても遅くなるだけ、メモリはこえると `OOMKilled` で止められる。",
+    "ノードのメモリが足りないとき、何も書いていない `BestEffort` は先に追い出されやすく、予約と上限が同じ `Guaranteed` は後まで残りやすい。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

@@ -1,0 +1,438 @@
+{
+  "hook": {
+    "title": "「先月のあれ、別館にも同じものを」。どう打ったか、もう思い出せない",
+    "lead": [
+      "図書館の蔵書検索を、コマンド1行で動かしたとします。ひと月後、別館にも同じものがほしいと言われました。名前は何にしたか、版はいくつだったか、ほかに何を付けたか。打った行は、もうどこにもありません。",
+      "頼みごとを口で伝えるのではなく、紙に書いて渡しておけばよかったのです。Kubernetes では、その紙をマニフェストと呼びます。短いものを読むところから始めましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "頼みごとを、1枚のファイルに書く",
+      "paragraphs": [
+        "短いファイルを1つ見てみましょう。`books.yaml` には、「`books` という名前の Pod を、`nginx:1.29` で動かして」と書いてあります。`kubectl run` で伝えたことと、中身は同じです。",
+        "渡すときは `kubectl apply -f` のあとに、ファイルの名前を書きます。`-f` は file の f です。打つ行はいつも同じ形で、こまかな中身は全部ファイルの側にあります。",
+        "この紙が残っていれば、ひと月後でも、別のクラスタでも、同じ1行で同じものが作れます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: books\n  labels:\n    app: books\nspec:\n  containers:\n  - name: nginx\n    image: nginx:1.29",
+          "lang": "yaml",
+          "caption": "books.yaml"
+        },
+        {
+          "code": "$ kubectl apply -f books.yaml\npod/books created",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; cat > books.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: books\n  labels:\n    app: books\nspec:\n  containers:\n  - name: nginx\n    image: nginx:1.29\nY\nchown student: /home/student/*.yaml"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubectl apply -f books.yaml` で、Pod の名前やイメージはどこから決まる？",
+        "choices": [
+          "`apply` が自動で付ける",
+          "`books.yaml` の中身",
+          "前に打ったコマンドの記録"
+        ],
+        "answer": "`books.yaml` の中身",
+        "why": "コマンドに書いたのは、ファイルの名前だけです。何を作るかは、ファイルの中に書いてあります。"
+      }
+    },
+    {
+      "heading": "字下げは、「何の中か」を表す",
+      "paragraphs": [
+        "ファイルの書き方は YAML（ヤムル）といいます。基本は `名前: 値` の1行で、コロンのあとに空白を1つ入れます。1段下げて書いた行は、すぐ上の項目の中身です。",
+        "行の頭の `-` は「並べるものの1つめ」という印で、2つめがあれば `-` をもう1つ書きます。この例では、`containers` の中に2つ並んでいます。`image` は、すぐ上の `-` と同じ1つ分に入る項目なので、`name` と頭をそろえます。",
+        "字下げには空白を使い、タブは使えません。段の深さがずれると、別の意味になるか、読めないと断られます。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  containers:\n  - name: nginx\n    image: nginx:1.29\n  - name: counter\n    image: busybox:1.37",
+          "lang": "yaml",
+          "caption": "`-` が2つあるので、コンテナも2つ"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この例の Pod に入るコンテナはいくつ？",
+        "choices": null,
+        "answer": "2",
+        "why": "`containers` の下にある `-` の数を数えます。`nginx` と `counter` の2つです。"
+      }
+    },
+    {
+      "heading": "左端に並ぶ、4つの見出し",
+      "paragraphs": [
+        "いちばん左にそろっている行を見ると、`apiVersion`、`kind`、`metadata`、`spec` の4つです。Pod でも Deployment でも、この並びは変わりません。長いファイルを渡されたら、まず左端の行だけを拾って読むと、全体の形がつかめます。",
+        "`kind` は何を作るか、`metadata` はその名前や目印、`spec` はどうなっていてほしいかです。`apiVersion` は、その種類の書き方の版で、種類ごとに決まっています。Pod なら `v1`、Deployment なら `apps/v1` と書きます。",
+        "この端末には `books.yaml` が置いてあります。開いて読んでから、クラスタに渡してみてください。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見出し",
+              "書くこと"
+            ],
+            [
+              "`apiVersion`",
+              "その種類の書き方の版"
+            ],
+            [
+              "`kind`",
+              "作る物の種類（大文字で始まる）"
+            ],
+            [
+              "`metadata`",
+              "名前や目印"
+            ],
+            [
+              "`spec`",
+              "どうなっていてほしいか"
+            ]
+          ]
+        }
+      ],
+      "demo": {
+        "id": "basics/manifests:first",
+        "spec": "用意されたマニフェストを読み、apply で Pod を作る端末。"
+      },
+      "quick": {
+        "q": "動かすイメージを変えたい。4つのうち、どの見出しの中を直す？",
+        "choices": [
+          "`metadata`",
+          "`kind`",
+          "`spec`"
+        ],
+        "answer": "`spec`",
+        "why": "`spec` は、どうなっていてほしいかを書く所です。名前や目印なら `metadata`、作る物の種類なら `kind` を見ます。"
+      }
+    },
+    {
+      "heading": "つづりを間違えたら、作る前に断られる",
+      "paragraphs": [
+        "`image` を `imgae` と打ち間違えたファイルを渡しました。返ってきたのは `unknown field`、「そんな名前の欄は知らない」という断りです。Pod は作られていません。",
+        "うしろの `spec.containers[0].imgae` は、間違いのある場所です。`spec` の中の、`containers` の1つめの中の、`imgae` と読みます。コンピューターは0から数えるので、`[0]` が1つめになります。",
+        "エラーは長く見えますが、読む所は「何がいけないか」と「どこか」の2つだけです。この端末のファイルには、間違いが2つあります。断られては直す、をやってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl apply -f typo.yaml\nError from server (BadRequest): … unknown field \"spec.containers[0].imgae\"\n$ kubectl get pods\nNo resources found in default namespace.",
+          "lang": "shell",
+          "caption": "`…` の所は省いています",
+          "run": {
+            "setup": "cd /home/student; cat > typo.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: books\n  labels:\n    app: books\nspec:\n  containers:\n  - name: nginx\n    imgae: nginx:1.29\nY\nchown student: /home/student/*.yaml",
+            "ignore": [
+              "(?<=BadRequest\\)).*(?=unknown field)"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "basics/manifests:fix",
+        "spec": "つづりと字下げの間違いが1つずつあるマニフェストを、エラーを読みながら直して apply する端末。"
+      },
+      "quick": {
+        "q": "`unknown field \"spec.replcas\"` と断られた。直すのはどこ？",
+        "choices": [
+          "`metadata` の中の名前",
+          "`spec` のすぐ下にある `replcas` のつづり",
+          "`apiVersion` の版"
+        ],
+        "answer": "`spec` のすぐ下にある `replcas` のつづり",
+        "why": "点でつないだ道すじを左からたどると、場所が分かります。正しいつづりは `replicas` です。"
+      }
+    },
+    {
+      "heading": "ひな形は、kubectl に書いてもらう",
+      "paragraphs": [
+        "何もない所から書く必要はありません。`kubectl run` や `kubectl create` の終わりに `--dry-run=client -o yaml` を付けると、クラスタには何も作らず、同じ内容のマニフェストだけを表示します。",
+        "`--dry-run=client` が「作るふりだけして」、`-o yaml` が「YAML の形で見せて」です。`>` でファイルに入れれば、直して使えるひな形になります。出てきた中の `status: {}` や `resources: {}` は、中身が空なので、消してもかまいません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl run desk --image=nginx:1.29 --dry-run=client -o yaml > desk.yaml\n$ head -7 desk.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  labels:\n    run: desk\n  name: desk\nspec:",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`--dry-run=client -o yaml` を付け忘れて `kubectl run desk --image=nginx:1.29 > desk.yaml` と打つと？",
+        "choices": [
+          "Pod が本当に作られてしまう",
+          "何も起きず、空のファイルだけができる",
+          "マニフェストの入ったファイルができる"
+        ],
+        "answer": "Pod が本当に作られてしまう",
+        "why": "ふりをするという指定がないので、ふつうの `run` です。ファイルには `pod/desk created` という返事だけが入ります。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "kubectl run desk --image=nginx:1.29 > desk.yaml"
+          ],
+          "run": "echo $(kubectl get pods --no-headers 2>/dev/null | wc -l) $(wc -l < desk.yaml)",
+          "values": [
+            "1 1",
+            "0 0",
+            "0 14"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "同じ紙を、何度渡してもかまわない",
+      "paragraphs": [
+        "今度は、数を保つ Deployment の紙 `loan.yaml` を2回渡しました。1回めは `created`、2回めは `unchanged`、「もうそうなっている」という返事です。2倍に増えたりはしません。",
+        "数を2から3に直して渡すと、`configured`、「違う所だけ合わせた」と返ります。作るときも直すときも、打つのは同じ `apply` です。「いま何があるか」を人が調べて打ち分けなくても、クラスタが見比べてくれます。",
+        "なってほしい姿を渡すこのやり方を、宣言的といいます。`run`、`scale`、`delete` のように、してほしい動作を1つずつ命じるほうは命令的です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl apply -f loan.yaml\ndeployment.apps/loan created\n$ kubectl apply -f loan.yaml\ndeployment.apps/loan unchanged\n$ sed -i 's/replicas: 2/replicas: 3/' loan.yaml\n$ kubectl apply -f loan.yaml\ndeployment.apps/loan configured",
+          "lang": "shell",
+          "caption": "`sed -i` の行は、ファイルの中の2を3に書きかえるもの",
+          "run": {
+            "setup": "cd /home/student; cat > loan.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: loan\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: loan\n  template:\n    metadata:\n      labels:\n        app: loan\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\nY\nchown student: /home/student/*.yaml"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "作ったときのままの `loan.yaml` を、もう一度 `apply` した。どうなる？",
+        "choices": [
+          "Pod の数が倍になる",
+          "もうあるので、エラーになる",
+          "何も変わらない"
+        ],
+        "answer": "何も変わらない",
+        "why": "`apply` は、紙といまの姿の違いを埋めるだけです。違いがなければ、することもありません。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; cat > loan.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: loan\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: loan\n  template:\n    metadata:\n      labels:\n        app: loan\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\nY\nchown student: /home/student/*.yaml",
+          "lines": [
+            "kubectl apply -f loan.yaml",
+            "sleep 3",
+            "kubectl apply -f loan.yaml",
+            "sleep 3"
+          ],
+          "run": "echo $? $(kubectl get pods --no-headers | wc -l)",
+          "values": [
+            "0 4",
+            "1 2",
+            "0 2"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "マニフェストの4つの欄",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1枚の紙」は、正確には、Kubernetes のオブジェクト（クラスタに記録される物）を書いたファイルです。`apiVersion`、`kind`、`metadata` の中の `name` は、手で書くどのマニフェストにも要ります。Pod や Deployment のように、なってほしい姿を持つ種類には `spec` も必要です。設定の値を入れておく ConfigMap のように、`spec` のない種類もあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "欄",
+              "決まり"
+            ],
+            [
+              "`apiVersion`",
+              "`グループ/版` の形。Pod や Service は、グループを書かずに `v1`"
+            ],
+            [
+              "`kind`",
+              "`Pod`、`Deployment` など。大文字と小文字を区別する"
+            ],
+            [
+              "`metadata`",
+              "`name` は、同じ名前空間の同じ種類の中で1つだけ"
+            ],
+            [
+              "`spec`",
+              "使える項目は `kind` ごとに違う"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`kubectl get pod books -o yaml` で中をのぞくと、`status` という5つめの欄もあります。いまの姿をクラスタの側が書きこむ所なので、自分のファイルには書きません。",
+        "取り違えやすい点：`kind: pod` と小文字で書くと、そんな種類はないと断られます。`kubectl get pod` のように小文字でも通るのは、コマンドの側だけの便利な書き方です。"
+      ]
+    },
+    {
+      "heading": "YAML の決まり",
+      "fold": null,
+      "paragraphs": [
+        "「字下げは何の中か」は、正確には、入れ子になった組（マッピング）と並び（シーケンス）を、空白の数で表すということです。同じ組の項目は、頭の位置をそろえます。何文字下げるかは自由ですが、2文字がよく使われます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "意味"
+            ],
+            [
+              "`name: books`",
+              "名前と値の組。コロンのあとに空白が要る"
+            ],
+            [
+              "`- name: nginx`",
+              "並びの1つ。`-` のあとにも空白が要る"
+            ],
+            [
+              "`# メモ`",
+              "行の終わりまで読み飛ばされる"
+            ],
+            [
+              "`---`",
+              "ここから別の1枚。1つのファイルに何枚も書ける"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ラベルの値のように文字を入れる欄に、`2027` や `true` をそのまま書くと、数や「はい・いいえ」として読まれ、断られます。文字として渡すときは `\"2027\"` と引用符で囲みます。",
+        "取り違えやすい点：`-` は、上の `containers` と同じ深さに書いても、2文字下げて書いてもかまいません。大事なのは、同じ1つに入る `name` と `image` の頭がそろっていることです。"
+      ]
+    },
+    {
+      "heading": "命令的と宣言的",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「何度渡してもかまわない」は、正確には宣言的なオブジェクト管理の性質です。ファイルを使っても、`create` や `replace` は「作れ」「置きかえろ」という命令で、いまの状態によっては断られます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つもの",
+              "まだ無いとき",
+              "もうあるとき"
+            ],
+            [
+              "`kubectl create -f`",
+              "作る",
+              "エラー（`AlreadyExists`）"
+            ],
+            [
+              "`kubectl replace -f`",
+              "エラー（`NotFound`）",
+              "まるごと置きかえる"
+            ],
+            [
+              "`kubectl apply -f`",
+              "作る",
+              "違う所だけ直す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ちょっと試すだけなら、短く打てる命令的なやり方で十分です。長く使うものはファイルにして、変更の記録が残る場所（Git など）に置いておくと、だれがいつ何を変えたかをたどれ、変える前に人に見てもらうこともできます。",
+        "取り違えやすい点：同じ物を、あるときは `scale` で、あるときは `apply` で変えると、紙と実物がずれます。1つの物を変えるやり方は、1つに決めておきます。"
+      ]
+    },
+    {
+      "heading": "apply が見比べる3つのもの",
+      "fold": null,
+      "paragraphs": [
+        "「違う所だけ合わせる」は、正確には、いま渡したファイル、クラスタにある実物、そして前に `apply` した内容の3つを見比べた結果です。前の内容は、実物の注釈 `kubectl.kubernetes.io/last-applied-configuration` に控えてあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "項目のようす",
+              "`apply` すると"
+            ],
+            [
+              "ファイルにあり、実物と違う",
+              "ファイルのとおりになる"
+            ],
+            [
+              "前のファイルにあり、今度は消した",
+              "実物からも消える（既定値があれば、それに戻る）"
+            ],
+            [
+              "ファイルに一度も書いていない",
+              "手を付けず、そのまま残る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "たとえば、手で `scale` した数は、ファイルに `replicas` があれば、次の `apply` でファイルの数に戻ります。いっぽう、手で付けた目印は、ファイルにその名前が出てこないかぎり残ります。",
+        "渡す前に `kubectl diff -f ファイル` を打つと、何が変わるかだけを見られます。行の頭が `-` ならいまの姿、`+` なら変わったあとの姿です。"
+      ]
+    },
+    {
+      "heading": "まとめて渡す、紙のとおりに片づける",
+      "fold": null,
+      "paragraphs": [
+        "`-f` のあとに書くのは「ファイルの名前」と言いましたが、正確には、ディレクトリ（フォルダー）でもかまいません。中のマニフェストが、まとめて渡されます。`kubectl delete -f ファイル` なら、書いてある物が消えます。"
+      ],
+      "after": [
+        "取り違えやすい点：ファイルを消しても、クラスタの物は消えません。クラスタは紙の写しを受け取っただけで、手もとのファイルを見張ってはいないからです。",
+        "発展：`apply` に `--server-side` を付けると、見比べる作業を API サーバーが行い、どの項目をだれが管理しているかも記録されます。ほかの人の項目を変えようとすると、ぶつかったと教えてくれます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "「そんな種類はない」と断られた",
+      "prompt": "Deployment のファイルを渡したら、`no matches for kind \"Deployment\" in version \"v1\"` と断られた。`kind` のつづりは合っている。どこを直すか。",
+      "steps": [
+        "文は「`v1` という版の中に、`Deployment` という種類は見つからない」と言っています。",
+        "`kind` が正しいなら、疑うのは組になっている `apiVersion` です。",
+        "Deployment の `apiVersion` は `apps/v1` です。Pod のファイルを写して書きかえたときに、`v1` のまま残りやすい所です。"
+      ],
+      "answer": "`apiVersion` を `apps/v1` に直す"
+    },
+    {
+      "title": "手で増やした数が、いつのまにか戻った",
+      "prompt": "Deployment `loan` は、`replicas: 2` と書いたファイルで作った。混んだ日に `kubectl scale` で5つに増やした。翌週、別の人が同じファイルのまま `apply` した。Pod はいくつになるか。",
+      "steps": [
+        "ファイルには `replicas: 2` と書いてあり、実物は5です。",
+        "ファイルにある項目が実物と違うので、`apply` はファイルのほうに合わせます。",
+        "増やしたままにしたかったなら、ファイルの数を5に直してから `apply` するべきでした。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl scale deployment loan --replicas=5\ndeployment.apps/loan scaled\n$ kubectl diff -f loan.yaml | grep replicas\n-  replicas: 5\n+  replicas: 2\n$ kubectl apply -f loan.yaml\ndeployment.apps/loan configured",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; cat > loan.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: loan\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: loan\n  template:\n    metadata:\n      labels:\n        app: loan\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\nY\nchown student: /home/student/*.yaml; kubectl apply -f /home/student/loan.yaml >/dev/null; sleep 3"
+          }
+        }
+      ],
+      "answer": "2",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; cat > loan.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: loan\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: loan\n  template:\n    metadata:\n      labels:\n        app: loan\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.29\nY\nchown student: /home/student/*.yaml",
+        "lines": [
+          "kubectl apply -f loan.yaml",
+          "sleep 3",
+          "kubectl scale deployment loan --replicas=5",
+          "sleep 3",
+          "kubectl apply -f loan.yaml",
+          "sleep 5"
+        ],
+        "run": "kubectl get pods --no-headers | wc -l"
+      }
+    }
+  ],
+  "summary": [
+    "マニフェストは、頼みごとを書いたファイル。左端に `apiVersion`・`kind`・`metadata`・`spec` の4つが並ぶ。",
+    "`kubectl apply -f` は、無ければ作り、あれば違う所だけ直す。同じファイルを何度渡してもよい。",
+    "ひな形は `--dry-run=client -o yaml` で書かせ、断られたらエラーの「何が」と「どこ」を読んで直す。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

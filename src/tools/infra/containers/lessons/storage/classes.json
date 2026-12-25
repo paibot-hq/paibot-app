@@ -1,0 +1,327 @@
+{
+  "hook": {
+    "title": "ディスク係が休みの日は、新しい番組を録れない？",
+    "lead": [
+      "小さなラジオ局で、番組ごとに録音の置き場所を分けているとします。番組が始まるたびに、ディスク係に「10Gi を1つ」と頼み、用意してもらうのを待つ。係が1人だと、そこで仕事が止まります。",
+      "前の項目の PV も、管理者が先に作っておく棚でした。番組が増えるたびに先回りして作るのは大変です。頼まれたその場で棚ができるようにするのが、StorageClass（ストレージクラス）です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "品書きから選ぶと、その場でできる",
+      "paragraphs": [
+        "このクラスタには、置き場所の品書きが2つあります。それぞれの行が StorageClass で、`PROVISIONER` の列は、頼まれたときに実際に作る担当の名前です。",
+        "PVC に `storageClassName: shared` と書いて頼みました。PV はだれも作っていないのに、すぐ `Bound` になります。頼んだ 1Gi ちょうどの PV を、担当がその場で作ったからです。",
+        "これを動的プロビジョニングといいます。この端末で、できた PV を見てみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get storageclass | cut -c1-58\nNAME                 PROVISIONER             RECLAIMPOLICY\nshared               files.csi.example.com   Delete\nstandard (default)   csi.example.com         Delete",
+          "lang": "shell",
+          "caption": "右のほうの列は省いた",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; ",
+            "ignore": [
+              " +$"
+            ]
+          }
+        },
+        {
+          "code": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: rokuon\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi",
+          "lang": "yaml",
+          "caption": "rokuon.yaml"
+        }
+      ],
+      "demo": {
+        "id": "storage/classes:auto",
+        "spec": "StorageClass の一覧を見て、クラス名を書いた PVC を作り、PV が自動でできるのを確かめる端末。"
+      },
+      "quick": {
+        "q": "StorageClass を使って PVC を頼んだとき、PV を作るのは？",
+        "choices": [
+          "PVC を書いた人が、先に作っておく",
+          "クラスタの管理者が、頼まれるたびに手で作る",
+          "StorageClass に書かれた担当が、自動で作る"
+        ],
+        "answer": "StorageClass に書かれた担当が、自動で作る",
+        "why": "管理者がするのは、品書きの StorageClass を用意しておくことだけです。"
+      }
+    },
+    {
+      "heading": "何も書かなければ、既定の品になる",
+      "paragraphs": [
+        "一覧の `standard` には `(default)` と付いていました。`storageClassName` を書かずに PVC を作ると、この既定のクラスが選ばれます。",
+        "作ったあとの PVC を見ると、書かなかったはずの所に `standard` と入っています。書き忘れではなく、「おまかせで」という頼み方です。クラウドの Kubernetes には、初めから既定のクラスが用意されているものもあります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pvc memo -o jsonpath='{.spec.storageClassName}{\"\\n\"}'\nstandard",
+          "lang": "shell",
+          "caption": "クラス名を書かずに作った PVC `memo` を読んだところ",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: memo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "既定のクラスが `standard` のクラスタで、`storageClassName` を書かずに PVC を作った。どうなる？",
+        "choices": [
+          "エラーになり、作れない",
+          "`standard` を選んだことになる",
+          "置き場所の種類は決まらず、毎回変わる"
+        ],
+        "answer": "`standard` を選んだことになる",
+        "why": "既定の印が付いたクラスの名前が、PVC に書きこまれます。"
+      }
+    },
+    {
+      "heading": "`Pending` でも、こわれていないことがある",
+      "paragraphs": [
+        "ところが、`standard` で頼んだほうは、しばらくたっても `Pending` のままです。`describe` で事情を聞くと、`WaitForFirstConsumer`、「最初に使う人が現れるのを待っている」と出ました。",
+        "このクラスが作るのは、1台のノードにつなぐディスクです。Pod の行き先が決まる前に作ると、Pod から届かない場所にできてしまうかもしれません。だから、使う Pod が来るまで、わざと作らずにいます。Pod を作れば、すぐに `Bound` へ進みます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pvc memo | grep -A 4 Events | cut -c1-60\nEvents:\n  Type    Reason                Age   From\n  ----    ------                ----  ----\n  Normal  WaitForFirstConsumer  1s    persistentvolume-con…",
+          "lang": "shell",
+          "caption": "行の後ろは省いた",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: memo\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 1",
+            "ignore": [
+              "(?<=From).*",
+              "(?<=\\d)s +persistentvolume-con.*",
+              "(?<=----  ----).*",
+              "(?<=persistentvolume-con).*"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "storage/classes:wait",
+        "spec": "既定のクラスの PVC が Pending で待つのを見て、使う Pod を作ると Bound に変わるのを確かめる端末。"
+      },
+      "quick": {
+        "q": "PVC が `Pending` で、`Events` に `WaitForFirstConsumer` とだけ出ている。次にすることは？",
+        "choices": [
+          "この PVC を使う Pod を作る",
+          "PVC を消して作り直す",
+          "PV を手で作る"
+        ],
+        "answer": "この PVC を使う Pod を作る",
+        "why": "故障ではなく、使う Pod を待っているだけです。"
+      }
+    },
+    {
+      "heading": "何台のノードから、同時に使えるか",
+      "paragraphs": [
+        "録音を書く Pod が1つなら、これで足ります。では、2台のノードに分かれた Pod が、同じ録音を読み書きしたいときは？ 1台につなぐディスクでは、もう1台のほうから届きません。",
+        "そこで PVC には、`accessModes`（アクセスモード）という使い方を書きます。`ReadWriteOnce` は1台のノードから読み書き、`ReadWriteMany` は何台ものノードから読み書きです。`Once` は「1回」でも「1つの Pod」でもなく、1台のノードという意味です。",
+        "何が使えるかは、うしろの品しだいです。このクラスタの `standard` はディスクなので `ReadWriteOnce` まで、`shared` は共有フォルダーなので `ReadWriteMany` も使えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "略して",
+              "使えるノード"
+            ],
+            [
+              "`ReadWriteOnce`",
+              "RWO",
+              "1台から読み書き"
+            ],
+            [
+              "`ReadOnlyMany`",
+              "ROX",
+              "何台からも、読むだけ"
+            ],
+            [
+              "`ReadWriteMany`",
+              "RWX",
+              "何台からも読み書き"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ReadWriteOnce` の PVC を使う Pod が2つ、同じノードにいる。どうなる？",
+        "choices": [
+          "1つめの Pod だけが使える",
+          "2つとも使える",
+          "2つとも動かない"
+        ],
+        "answer": "2つとも使える",
+        "why": "数えるのは Pod ではなくノードです。同じノードの中なら、2つの Pod から使えます。"
+      }
+    },
+    {
+      "heading": "棚を作っているのは、外から足した部品",
+      "paragraphs": [
+        "最後に、担当の正体を見ます。`csi.example.com` という名前は、置き場所を作ってノードにつなぐドライバーのものでした。",
+        "ディスクや共有フォルダーは、メーカーやクラウドごとに作り方もつなぎ方も違います。その全部を Kubernetes の中に書くのは無理があるので、「作る」「つなぐ」「見せる」の頼み方だけを決めてあります。この約束が CSI（Container Storage Interface）です。約束に合ったドライバーを入れれば、どの置き場所も同じ PVC の書き方で頼めます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get csidrivers -o name\ncsidriver.storage.k8s.io/csi.example.com\ncsidriver.storage.k8s.io/files.csi.example.com",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; "
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "置き場所のメーカーを替えることになった。CSI のおかげで、アプリを作る人が変えずに済むのは？",
+        "choices": [
+          "PVC で「大きさと使い方」を頼む書き方",
+          "クラスタに入れるドライバー",
+          "StorageClass の `provisioner`"
+        ],
+        "answer": "PVC で「大きさと使い方」を頼む書き方",
+        "why": "ドライバーと StorageClass は管理者が入れ替えます。同じクラス名で用意してもらえば、頼む側の書き方は変わりません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "動的プロビジョニング",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「その場でできる」は、正確には動的プロビジョニングといい、PVC が指した StorageClass をもとに、対応する PV が自動で作られて結び付くことです。管理者が PV を先に作っておくやり方は、静的プロビジョニングといいます。"
+      ],
+      "after": [
+        "自動で作られた PV は、`pvc-` で始まる長い名前を持ち、クラスに書かれた後始末の決まりを引き継ぎます。",
+        "取り違えやすい点：StorageClass は置き場所そのものではなく、作り方の決まりです。それだけを作っても、ディスクは1つもできません。"
+      ]
+    },
+    {
+      "heading": "StorageClass の中身",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「品書きの1行」は、正確にはこういうマニフェストです。必ず書くのは `provisioner` で、ほかは省くと決まった値になります。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: standard\n  annotations:\n    storageclass.kubernetes.io/is-default-class: \"true\"\nprovisioner: csi.example.com\nreclaimPolicy: Delete\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: true",
+          "lang": "yaml"
+        },
+        {
+          "table": [
+            [
+              "フィールド",
+              "決めること",
+              "省くと"
+            ],
+            [
+              "`provisioner`",
+              "作る担当のドライバー",
+              "省けない"
+            ],
+            [
+              "`reclaimPolicy`",
+              "PVC を消したあとの PV",
+              "`Delete`"
+            ],
+            [
+              "`volumeBindingMode`",
+              "いつ作って結び付けるか",
+              "`Immediate`（すぐ）"
+            ],
+            [
+              "`allowVolumeExpansion`",
+              "あとから大きくできるか",
+              "できない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`reclaimPolicy` が `Delete` だと、PVC を消したときに PV も中身も消えます。手で作った PV が `Retain` で残ったのとは逆なので、消す前に必ず確かめます。",
+        "大きくするときは、PVC の `requests.storage` の数字を増やします。小さくすることはできません。"
+      ]
+    },
+    {
+      "heading": "アクセスモードの正確な意味",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1台のノード」は、正確には、ボリュームを何台のノードが同時に、どうつなげるかを表します。前の表の3つに加えて、`ReadWriteOncePod`（RWOP）があり、こちらはクラスタ全体で1つの Pod だけに限ります。書きこむ相手を必ず1つにしたいときに使います。"
+      ],
+      "after": [
+        "`ReadWriteOnce` のディスクを使う Pod が別のノードにも置かれると、あとから来たほうは、つなげずに `ContainerCreating` で止まります。Deployment の数を増やしたときに起こりやすい形です。",
+        "取り違えやすい点：PVC にモードを書いても、置き場所の力が増えるわけではありません。ドライバーが対応していないモードを頼むと、PV は作られず、`Events` に `ProvisioningFailed` が出ます。",
+        "データベースのように Pod ごとに別の棚がほしいときは、StatefulSet の `volumeClaimTemplates` に PVC のひな形を書きます。Pod の数だけ PVC が作られます。"
+      ]
+    },
+    {
+      "heading": "CSI とドライバー",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「頼み方の約束」は、正確には、コンテナを動かすしくみと置き場所をつなぐ標準のインターフェースです。ドライバーは Kubernetes とは別に配られ、多くはクラスタの中の Pod として動きます。"
+      ],
+      "after": [
+        "似た名前の約束が3つあります。ネットワークをつなぐのが CNI、置き場所をつなぐのが CSI、コンテナを動かすソフトをつなぐのが CRI です。どれも、中身を入れ替えられるように、頼み方だけを決めています。",
+        "昔はクラウドごとの置き場所の部品が Kubernetes の本体に入っていましたが、おもなものは CSI ドライバーへ移されました。"
+      ]
+    },
+    {
+      "heading": "「書かない」と「空と書く」",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「おまかせ」は、正確には、`storageClassName` という項目そのものがないときの動きです。`storageClassName: \"\"` と空の文字を書くと意味が変わり、「どのクラスも使わない」になります。"
+      ],
+      "after": [
+        "空と書いた PVC には、既定のクラスは使われません。同じようにクラスの書かれていない PV が、手で用意されているのを待ちます。",
+        "既定のクラスがないクラスタで、項目を書かずに作った PVC は、クラスの書かれていない PV に合うものがあれば結び付きます。なければ `Pending` で待ち、あとから既定のクラスができると、その名前が入ります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3台のノードから同じ素材を使う",
+      "prompt": "効果音の素材 20Gi を、3台のノードに分かれた Pod から読み書きしたい。クラスは、ディスクの `standard`（既定）と、共有フォルダーの `shared` がある。PVC の `spec` をどう書くか。",
+      "steps": [
+        "何台ものノードから読み書きするので、アクセスモードは `ReadWriteMany` です。",
+        "既定の `standard` はディスクで、これに対応していません。省かずに `shared` と書きます。",
+        "大きさは `requests.storage` に 20Gi と書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteMany\n  resources:\n    requests:\n      storage: 20Gi",
+          "lang": "yaml"
+        }
+      ],
+      "answer": "`storageClassName: shared` と `ReadWriteMany` で、20Gi を頼む"
+    },
+    {
+      "title": "消しても中身が残るようにしておく",
+      "prompt": "PVC `archive` の録音は、まちがって PVC を消しても残したい。使っているクラスの `reclaimPolicy` は `Delete` である。もうできている PV を、どう変えるか。",
+      "steps": [
+        "クラスの決まりは、PV を作るときに写されます。できたあとに効くのは、PV の側の値です。",
+        "PVC から PV の名前を調べます。",
+        "その PV の `persistentVolumeReclaimPolicy` を `Retain` に変えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ PV=$(kubectl get pvc archive -o jsonpath='{.spec.volumeName}')\n$ kubectl patch pv $PV \\\n>   -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\npersistentvolume/pvc-… patched\n$ kubectl get pv --no-headers | awk '{print $4, $5, $6}'\nRetain Bound default/archive",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: archive\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 4",
+            "ignore": [
+              "(?<=persistentvolume/pvc-)\\S+"
+            ]
+          }
+        }
+      ],
+      "answer": "PV の `persistentVolumeReclaimPolicy` を `Retain` にする"
+    }
+  ],
+  "summary": [
+    "StorageClass は置き場所の作り方の決まり。PVC で名前を指すと、担当のドライバーが PV を自動で作る。",
+    "クラス名を省けば既定のクラスになる。`WaitForFirstConsumer` の `Pending` は、使う Pod を待っているだけ。",
+    "`ReadWriteOnce` は1台のノードから、`ReadWriteMany` は何台からも。使えるかどうかは CSI ドライバーで決まる。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

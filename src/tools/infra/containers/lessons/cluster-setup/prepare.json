@@ -1,0 +1,405 @@
+{
+  "hook": {
+    "title": "同じ Ubuntu を入れた3台。なのに、1台だけ仲間に入れてもらえない",
+    "lead": [
+      "水族館で、水槽の温度を見張るアプリをクラスタで動かすことになりました。用意した機械は3台、OS も同じ、ネットワークもつながっています。ところがクラスタに入れようとすると、1台だけ断られます。",
+      "クラスタを作る道具の `kubeadm` は、機械そのものの準備まではしてくれません。どこに何を用意しておくのか。断られたとき、どの文を読んでどこを直すのか。空の機械を、1つずつ「入れるノード」に変えていきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "道具を入れる前に、機械を見る",
+      "paragraphs": [
+        "最初に確かめるのは、ソフトではなく機械です。この端末では、まだ何も入れていない `cp01` で、CPU の数、メモリの量、swap（ディスクをメモリの代わりに使う場所）の量、機械の名前を見ました。",
+        "メモリは1台に 2GB 以上、コントロールプレーンにする機械は CPU が2つ以上要ります。`cp01` は足りています。ただし swap が 2.0Gi あるのは、あとで問題になります。",
+        "もう1つ、ホスト名、MAC アドレス、機械の番号（`product_uuid`）は、どの機械でも違っている必要があります。クラスタは、これらでノードを見分けるからです。仮想マシンを丸ごと複製して台数を増やしたときに、同じ値のまま残りがちです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ nproc\n2\n$ free -h\n               total        used        free      shared  buff/cache   available\nMem:           3.8Gi       309Mi       2.9Gi       1.2Mi       696Mi       3.5Gi\nSwap:          2.0Gi          0B       2.0Gi\n$ hostname\ncp01",
+          "lang": "shell",
+          "run": {
+            "cluster": "bare",
+            "machine": "cp01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "コントロールプレーンにする予定の機械。CPU は1つ、メモリは 4GB だった。どうする？",
+        "choices": [
+          "メモリが足りているので、そのまま進める",
+          "CPU が2つ以上ある機械にする",
+          "CPU の代わりに、swap を増やす"
+        ],
+        "answer": "CPU が2つ以上ある機械にする",
+        "why": "コントロールプレーンの条件は CPU が2つ以上です。足りないと、`kubeadm` は最初の検査で止まります。"
+      }
+    },
+    {
+      "heading": "swap が残っていると、kubelet は起きてこない",
+      "paragraphs": [
+        "メモリが足りないとき、Linux は中身をディスクの swap へ逃がします。ふつうのサーバーではありがたい働きですが、kubelet は swap を見つけると、起動をやめてしまいます。これが既定の動きです。",
+        "この端末の `node01` は、ゆうべの停電のあと `NotReady` のままです。kubelet がなぜ起きないのか、記録から探して直してみてください。",
+        "`swapoff -a` で止まるのは、いま使っている swap だけです。再起動すると `/etc/fstab` という一覧を見て、また使いはじめます。消したままにするには、そこの swap の行も `#` で無効にします。"
+      ],
+      "demo": {
+        "id": "cluster-setup/prepare:swap",
+        "spec": "停電のあと NotReady になった node01 で、kubelet の状態と記録を見て swap が原因だと突き止め、止める端末。"
+      },
+      "quick": {
+        "q": "`swapoff -a` だけを打って、`/etc/fstab` はそのままにした。次に機械を再起動すると、swap は？",
+        "choices": [
+          "止まったまま",
+          "また使われる",
+          "半分だけ使われる"
+        ],
+        "answer": "また使われる",
+        "why": "`swapoff` は、いまの状態を変えるだけです。起動のときに何を使うかは、`/etc/fstab` に書いてあります。",
+        "check": {
+          "kind": "out",
+          "cluster": "bare",
+          "machine": "node01",
+          "lines": [
+            "sudo swapoff -a",
+            "sudo swapon -a"
+          ],
+          "run": "swapon --show --noheadings | wc -l",
+          "values": [
+            "0",
+            "1",
+            "0.5"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "よその荷物も通してもらう",
+      "paragraphs": [
+        "Pod は1つずつ自分のアドレスを持ち、ノードがその通信を中継します。ところが Linux は、自分あてでない荷物を、ふつうは隣へ回しません。その設定が `net.ipv4.ip_forward` で、`0` は「回さない」です。",
+        "`0` のまま `kubeadm init` を打つと、この端末のように検査で止まりました。`ERROR` の行に、どのファイルの値が `1` でないかまで書いてあります。",
+        "直すときは、`/etc/sysctl.d/` の下のファイルに `net.ipv4.ip_forward = 1` と書き、`sudo sysctl --system` で読みこませます。ファイルに書くのは再起動のあとのため、読みこませるのは今すぐ効かせるためです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo kubeadm init\n…\n[ERROR …]: /proc/sys/net/ipv4/ip_forward contents are not set to 1\n…",
+          "lang": "shell",
+          "run": {
+            "cluster": "bare",
+            "machine": "cp01",
+            "setup": "/opt/practice/prepare-node.sh; sysctl -w net.ipv4.ip_forward=0 >/dev/null",
+            "ignore": [
+              "(?<=\\[ERROR ).*?(?=\\])",
+              "^\\s+(?=\\[ERROR)"
+            ]
+          }
+        },
+        {
+          "code": "echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/k8s.conf\nsudo sysctl --system",
+          "lang": "bash"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`sudo sysctl -w net.ipv4.ip_forward=1` だけで直した。`kubeadm` の検査は通るが、心配が残る。何か。",
+        "choices": [
+          "ほかのノードの値まで変わる",
+          "再起動すると、もとの値に戻る",
+          "kubelet が swap を使いはじめる"
+        ],
+        "answer": "再起動すると、もとの値に戻る",
+        "why": "`-w` は、いまの値を書きかえるだけです。残したいなら、ファイルにも書きます。"
+      }
+    },
+    {
+      "heading": "コンテナを動かす係に、窓口を開けてもらう",
+      "paragraphs": [
+        "次に、コンテナランタイムの containerd を入れます。Ubuntu なら `sudo apt-get install containerd` です。入れただけだと設定ファイルがないので、`containerd config default` の出力をもとに作ります。",
+        "見る所は、この2行です。`disabled_plugins` に `io.containerd.grpc.v1.cri` があると、kubelet と話す窓口が閉まっています。`SystemdCgroup` は、CPU やメモリの上限を守らせる仕事を、OS の systemd に任せるかどうかです。Ubuntu では systemd がすでに受け持っているので、`true` にして、係を1人にそろえます。",
+        "設定を変えたら、containerd を再起動して読ませます。この端末で、ひととおりやってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "disabled_plugins = []\n…\n          SystemdCgroup = true",
+          "lang": "text",
+          "caption": "`/etc/containerd/config.toml` の、見る所だけ"
+        }
+      ],
+      "demo": {
+        "id": "cluster-setup/prepare:containerd",
+        "spec": "入れたばかりの containerd に設定ファイルを作り、SystemdCgroup を true にして再起動する端末。"
+      },
+      "quick": {
+        "q": "containerd の設定ファイルを直したのに、何も変わらない。まず疑うのは？",
+        "choices": [
+          "containerd を再起動していない",
+          "`kubectl` の版が古い",
+          "ノードの名前が長すぎる"
+        ],
+        "answer": "containerd を再起動していない",
+        "why": "設定を読むのは、起動のときです。`sudo systemctl restart containerd` で読み直させます。"
+      }
+    },
+    {
+      "heading": "3つの道具は、版ごとの棚から取る",
+      "paragraphs": [
+        "ノードに入れる道具は3つです。`kubeadm` はクラスタを組み立てる道具、`kubelet` はノードで働きつづける係、`kubectl` は人が打つコマンドです。`kubeadm` は、あとの2つを代わりに入れてはくれません。",
+        "公式の配布元 `pkgs.k8s.io` は、1.36 の棚、1.37 の棚というように、マイナー版ごとに置き場が分かれています。どの棚を見るかは `/etc/apt/sources.list.d/kubernetes.list` に書きます。1.36 の棚には、1.37 は1つも置いてありません。",
+        "入れたら `apt-mark hold` で、3つの版を留めておきます。OS のふだんの更新で kubelet だけが新しくなり、クラスタと合わなくなるのを防ぐためです。"
+      ],
+      "blocks": [
+        {
+          "code": "sudo apt-get update\nsudo apt-get install -y kubelet kubeadm kubectl\nsudo apt-mark hold kubelet kubeadm kubectl",
+          "lang": "bash"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubernetes.list` に `…/v1.36/deb/` と書いてある機械で、1.37 の `kubeadm` を入れたい。最初にすることは？",
+        "choices": [
+          "`apt-mark hold kubeadm` を打つ",
+          "行の `v1.36` を `v1.37` に直し、`apt-get update`",
+          "`kubectl` を先に入れる"
+        ],
+        "answer": "行の `v1.36` を `v1.37` に直し、`apt-get update`",
+        "why": "棚を替えて、品ぞろえを読み直します。`hold` は、入れたあとに動かないようにする印です。"
+      }
+    },
+    {
+      "heading": "あとから差しこむ、3つの口",
+      "paragraphs": [
+        "Kubernetes の本体は、コンテナの動かし方も、Pod の通信も、ディスクのつなぎ方も、外の部品に任せています。そのための決まった差しこみ口が、CRI、CNI、CSI です。",
+        "3つとも `kubeadm` は入れてくれません。しかも、要る時期が違います。CRI の相手はクラスタを作る前、CNI プラグインは作った直後、CSI ドライバーは、ディスクを自動で用意させたくなったときです。",
+        "どれが欠けているかは、この表のように症状で見分けられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "口",
+              "つなぐもの",
+              "ないと"
+            ],
+            [
+              "CRI",
+              "containerd、CRI-O",
+              "`kubeadm` も kubelet も進めない"
+            ],
+            [
+              "CNI",
+              "Calico、Flannel など",
+              "ノードが `NotReady`"
+            ],
+            [
+              "CSI",
+              "ストレージのドライバー",
+              "そのディスクを使う PVC が `Pending`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubeadm init` は成功した。ノードが `NotReady` のまま変わらない。いちばんに疑う口は？",
+        "choices": [
+          "CRI",
+          "CNI",
+          "CSI"
+        ],
+        "answer": "CNI",
+        "why": "CRI の相手がいなければ、`init` の時点で断られています。CSI がなくても、ノードは `Ready` になります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "機械の条件と、空けておくポート",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「機械を見る」は、正確には、1台あたりメモリ 2GB 以上、コントロールプレーンは CPU 2つ以上、全部の機械どうしが通信できること、ホスト名・MAC アドレス・`product_uuid` が重ならないこと、です。`product_uuid` は `sudo cat /sys/class/dmi/id/product_uuid` で読めます。",
+        "機械のあいだにファイアウォールがあるなら、次の TCP のポートを通します。どれも既定の番号です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ポート",
+              "だれが待つか",
+              "どのノード"
+            ],
+            [
+              "6443",
+              "API サーバー",
+              "コントロールプレーン"
+            ],
+            [
+              "2379〜2380",
+              "etcd",
+              "コントロールプレーン"
+            ],
+            [
+              "10250",
+              "kubelet",
+              "全部"
+            ],
+            [
+              "10257、10259",
+              "コントローラーマネージャー、スケジューラー",
+              "コントロールプレーン（自分の中だけで使う）"
+            ],
+            [
+              "10256",
+              "kube-proxy",
+              "ワーカーノード"
+            ],
+            [
+              "30000〜32767",
+              "NodePort",
+              "ワーカーノード（UDP も）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "CNI プラグインが、このほかのポートを使うこともあります。番号はプラグインの文書で確かめます。"
+      ]
+    },
+    {
+      "heading": "kubelet と swap",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「起動をやめる」は、正確には kubelet の設定 `failSwapOn` の働きです。既定は `true` で、swap が1つでも有効なら kubelet は終了し、systemd が何度も起動し直します。`kubeadm` のほうは、検査で警告を出すだけで先へ進むので、警告を読み飛ばすと、あとの「kubelet を待つ」所で止まります。"
+      ],
+      "after": [
+        "取り違えやすい点：`failSwapOn: false` にすると kubelet は swap があっても起動しますが、それだけでは Pod は swap を使えません。`swapBehavior` の既定が `NoSwap` だからです。使わせるには `LimitedSwap` を選びます。",
+        "swap の行は `/etc/fstab` のほかに、systemd の `.swap` という設定で書かれていることもあります。`swapon --show` に何も出なくなったか、再起動のあとにも確かめます。"
+      ]
+    },
+    {
+      "heading": "cgroup ドライバーをそろえる",
+      "fold": null,
+      "paragraphs": [
+        "「係を1人に」は、正確には cgroup ドライバーをそろえることです。kubelet とコンテナランタイムは、どちらも cgroup で CPU とメモリを区切ります。systemd が動く OS で `cgroupfs` という別のやり方を混ぜると、cgroup の管理者が2人になり、資源が足りないときにノードが不安定になることがあります。",
+        "そこで、両方を `systemd` にします。kubeadm が作る kubelet の設定は、何も書かなければ `cgroupDriver: systemd` です。"
+      ],
+      "after": [
+        "いまの kubelet は、CRI の `RuntimeConfig` という問い合わせで、ランタイムがどちらを使っているかを聞いて合わせます。containerd は 2.0 からこれに答えます。1.x は答えないので、手でそろえておかないと食い違います。",
+        "取り違えやすい点：クラスタに入ったあとのノードで、ドライバーを切りかえるのは危険です。すでにある Pod を作り直せなくなることがあります。変えるなら、ノードを作り直します。"
+      ]
+    },
+    {
+      "heading": "ランタイムの窓口の場所",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「窓口」は、正確には CRI に応える Unix ドメインソケットです。`kubeadm` は知っている場所を順に見て、1つだけ見つかればそれを使います。2つ以上見つかったときは、`--cri-socket` でどれかを指定しないと進みません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ランタイム",
+              "ソケット"
+            ],
+            [
+              "containerd",
+              "`unix:///var/run/containerd/containerd.sock`"
+            ],
+            [
+              "CRI-O",
+              "`unix:///var/run/crio/crio.sock`"
+            ],
+            [
+              "Docker Engine と cri-dockerd",
+              "`unix:///var/run/cri-dockerd.sock`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Docker Engine は、それだけでは CRI に応えられません。使うなら、あいだに cri-dockerd を入れます。",
+        "取り違えやすい点：窓口を閉める `disabled_plugins` の書き方は、設定ファイルの形で違います。`version = 3` や `version = 2` のファイルでは `io.containerd.grpc.v1.cri`、`version` の行がない古い形では `cri` とだけ書いてあります。どちらを見つけても、外して containerd を再起動します。"
+      ]
+    },
+    {
+      "heading": "パッケージの置き場と、留め方",
+      "fold": null,
+      "paragraphs": [
+        "「版ごとの棚」は、正確にはマイナー版ごとのパッケージリポジトリです。署名の鍵はどの版でも共通なので、棚を替えても鍵は取り直しません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "Debian 系",
+              "RHEL 系"
+            ],
+            [
+              "置き場の設定",
+              "`/etc/apt/sources.list.d/kubernetes.list`",
+              "`/etc/yum.repos.d/kubernetes.repo`"
+            ],
+            [
+              "留め方",
+              "`apt-mark hold`",
+              "設定に `exclude=kubelet kubeadm …`"
+            ],
+            [
+              "留めたまま入れる",
+              "`apt-mark unhold` してから",
+              "`--disableexcludes=kubernetes`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "kubelet を入れると、すぐに起動と失敗をくり返しはじめます。設定ファイルを `kubeadm` が書いてくれるのを待っている姿なので、クラスタに入る前なら直さなくてかまいません。"
+      ]
+    },
+    {
+      "heading": "カーネルの部品 `br_netfilter`",
+      "fold": "advanced",
+      "paragraphs": [
+        "「よその荷物を通す」のに要るものとして、古い手順書では `overlay` と `br_netfilter` というカーネルの部品も読みこませています。正確には、いまの Kubernetes の手順で共通に求められるのは `ip_forward` だけで、ほかに何が要るかは CNI プラグインしだいです。プラグインの文書にあれば、`/etc/modules-load.d/` の下のファイルに名前を書いて、起動のたびに読みこませます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "複製した機械が、2台めで断られる",
+      "prompt": "仮想マシンを1台きれいに準備し、丸ごと複製して3台にした。1台めは `kubeadm join` でクラスタに入った。2台めは「同じ名前の `Ready` のノードがもういる」と断られた。何を直すか。",
+      "steps": [
+        "準備を終えた機械の複製なので、swap や containerd の設定はそろっています。疑うのは、1台ずつ違っていなければならない値です。",
+        "断りの文が言っているのはホスト名です。`hostname` で比べると、3台とも同じでした。`sudo hostnamectl set-hostname 新しい名前` で変えます。",
+        "ついでに `ip link` で MAC アドレスを、`/sys/class/dmi/id/product_uuid` で機械の番号を比べます。重なっていれば、仮想マシンの設定で作り直します。"
+      ],
+      "answer": "ホスト名を1台ずつ変え、MAC アドレスと `product_uuid` も重なっていないか確かめる"
+    },
+    {
+      "title": "「その版は見つかりません」",
+      "prompt": "ノードに 1.37.0 の `kubeadm` を入れようとしたら、`not found` と言われた。どこを見るか。",
+      "steps": [
+        "まず `apt-cache madison kubeadm` で、いま見えている棚の品ぞろえを出します。1.36 の版しか並んでいません。",
+        "次に、どの棚を見ているかをファイルで確かめます。行の中に `v1.36` とありました。",
+        "この行を `v1.37` に直して `sudo apt-get update` を打つと、1.37 の版が見えるようになります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo apt-get install -y kubeadm='1.37.0-*'\n…\nE: Version '1.37.0-*' for 'kubeadm' was not found\n$ apt-cache madison kubeadm\n kubeadm | 1.36.2-1.1 | https://pkgs.k8s.io/core:/stable:/v1.36/deb  Packages\n…\n$ grep -o 'v1.*' /etc/apt/sources.list.d/kubernetes.list\nv1.36/deb/ /",
+          "lang": "shell",
+          "run": {
+            "cluster": "old",
+            "machine": "node01"
+          }
+        }
+      ],
+      "answer": "`kubernetes.list` の `v1.36` を `v1.37` に直し、`sudo apt-get update` を打つ"
+    }
+  ],
+  "summary": [
+    "`kubeadm` の前に、機械の条件、swap、`ip_forward`、コンテナランタイム、3つの道具を1台ずつ用意する。",
+    "いまの状態を変えるコマンドと、再起動のあとも残すファイルは別。`swapoff` には `/etc/fstab`、`sysctl` には `/etc/sysctl.d/`。",
+    "CRI は作る前、CNI は作った直後、CSI はディスクが要るとき。どれも `kubeadm` は入れてくれない。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

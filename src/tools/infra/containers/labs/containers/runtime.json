@@ -1,0 +1,151 @@
+{
+  "demos": {
+    "inside-out": {
+      "title": "中から見る、外から見る",
+      "cluster": true,
+      "intro": "何もせずに待つだけのプログラム `sleep` を、コンテナに入れて観察します。",
+      "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q alpine:3.22 >/dev/null 2>&1",
+      "tasks": [
+        {
+          "ask": "`docker run -d --name nap alpine:3.22 sleep 1000` で、コンテナ `nap` を動かしましょう。",
+          "hint": "そのまま打てば動きます。",
+          "answer": "docker run -d --name nap alpine:3.22 sleep 1000",
+          "check": {
+            "state": "docker ps --format '{{.Names}}' | grep -qx nap"
+          },
+          "done": "1000秒だけ待つコンテナが動きだしました。"
+        },
+        {
+          "ask": "コンテナの中で `ps` を動かして、番号（`PID`）を見ましょう。`docker exec nap ps` です。",
+          "hint": "`docker exec 名前 コマンド` で、中のコマンドを動かします。",
+          "answer": "docker exec nap ps",
+          "check": {
+            "ran": "^(sudo\\s+)?docker\\s+(container\\s+)?exec\\s+.*\\bps\\b"
+          },
+          "done": "`sleep` は1番です。ほかには、いま打った `ps` しかいません。"
+        },
+        {
+          "ask": "今度は外から探します。`pgrep -a sleep` と打ちましょう。名前でプロセスを探すコマンドです。",
+          "hint": "`docker` を付けずに、そのまま打ちます。",
+          "answer": "pgrep -a sleep",
+          "check": {
+            "ran": "^(pgrep\\s+.*sleep|ps\\b)"
+          },
+          "done": "同じ `sleep 1000` が、大きな番号で見つかりました。中の1番と、外のこの番号は、同じ1つのプロセスです。"
+        },
+        {
+          "ask": "外から止めてみます。`sudo kill -9 番号` の番号に、いま見た数を入れましょう。",
+          "hint": "`sudo kill -9 $(pgrep sleep)` と打てば、番号を写さずに済みます。",
+          "answer": "sudo kill -9 $(pgrep sleep)",
+          "check": {
+            "state": "docker ps -a --format '{{.Names}}' | grep -qx nap && ! docker ps --format '{{.Names}}' | grep -qx nap"
+          },
+          "done": "プロセスを止めたら、コンテナも終わりました。`docker ps -a` には `Exited` と出ます。"
+        }
+      ]
+    },
+    "node": {
+      "title": "ノードの中をのぞく",
+      "cluster": "nodes",
+      "machine": "node01",
+      "intro": "クラスタのノード `node01` に入っています。このノードでは、`web` という Pod が動いています。",
+      "setup": {
+        "pc01": "kubectl run web --image=nginx:1.29 --overrides='{\"spec\":{\"nodeName\":\"node01\"}}' >/dev/null; sleep 5"
+      },
+      "unreal": "クラスタのノードは、確認用のコンテナでは試せない",
+      "tasks": [
+        {
+          "ask": "まず `docker ps` と打ってみましょう。",
+          "hint": "エラーになってかまいません。",
+          "answer": "docker ps",
+          "check": {
+            "ran": "^(sudo\\s+)?docker\\b",
+            "fails": true
+          },
+          "done": "`docker` は入っていません。では、`web` はだれが動かしているのでしょう。"
+        },
+        {
+          "ask": "`sudo crictl ps` で、containerd に聞いてみましょう。",
+          "hint": "`sudo` は、管理者として動かす、という指定です。",
+          "answer": "sudo crictl ps",
+          "check": {
+            "ran": "^sudo\\s+crictl\\s+(ps|pods)\\b"
+          },
+          "done": "`web` のほかに、クラスタを支えるコンテナも並んでいます。右のほうの `POD` の列が、どの Pod のものかを表します。"
+        },
+        {
+          "ask": "`web` の中身は `nginx` です。`pgrep -a nginx` で、このノードのプロセスとして探してみましょう。",
+          "hint": "そのまま打ちます。",
+          "answer": "pgrep -a nginx",
+          "check": {
+            "ran": "^(sudo\\s+)?(pgrep\\s+.*nginx|ps\\b)"
+          },
+          "done": "Pod の中の `nginx` も、ノードから見ればプロセスの1つでした。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "sort",
+    "title": "それは、だれの仕事？",
+    "intro": "ノードの上で起きたこと、してほしいことを、いちばん直接に受け持つものへ分けてください。名前空間は、カーネルの働きのほうです。",
+    "bins": [
+      "名前空間",
+      "cgroup",
+      "containerd",
+      "kubelet"
+    ],
+    "cards": [
+      {
+        "text": "天気のアプリと地図のアプリが、別々のコンテナで、どちらも80番のポートを待っている。それでもぶつからない。",
+        "bin": 0,
+        "why": "ネットワークの見え方がコンテナごとに分かれているので、80番も別々にあります。"
+      },
+      {
+        "text": "ノードが混み合ったとき、受付のコンテナに、集計のコンテナの2倍の CPU を配りたい。",
+        "bin": 1,
+        "why": "上限だけでなく、混んだときの取り分の割合も、量の決まりとして cgroup が持っています。"
+      },
+      {
+        "text": "まだこのノードに無い `registry.example.com/quiz:3.0` を、レジストリから取ってきて、手元に置く。",
+        "bin": 2,
+        "why": "イメージの取り寄せと保管は、コンテナランタイムの containerd が受け持ちます。頼むのは kubelet ですが、取ってくるのは containerd です。"
+      },
+      {
+        "text": "「この Pod は、このノードで動かす」という知らせを、クラスタの側から受け取る。",
+        "bin": 3,
+        "why": "ノードごとの係が kubelet です。受け取った内容を、CRI ごしにランタイムへ頼みます。"
+      },
+      {
+        "text": "預かったプログラムがコンテナの中で `ps` を打った。同じノードで動く、よその Pod のプログラムの名前は1つも出ない。",
+        "bin": 0,
+        "why": "プロセスの見える範囲が分かれているからです。ノードの側からは、どちらも見えます。"
+      },
+      {
+        "text": "メモリをもらいつづける不具合のアプリがいる。隣を巻きこむ前に、512MB を超えたところで止めたい。",
+        "bin": 1,
+        "why": "メモリの量を数え、上限を守らせる働きです。止まると `OOMKilled` と記録されます。"
+      },
+      {
+        "text": "`sudo crictl ps` と打つと、窓口の向こうで、動いているコンテナの一覧を答える。",
+        "bin": 2,
+        "why": "`crictl` は、CRI でランタイムに話しかける道具です。答えているのは containerd です。"
+      },
+      {
+        "text": "ノードは元気か、Pod は動いているかを、クラスタの側へ定期的に報告する。",
+        "bin": 3,
+        "why": "containerd は自分のノードのコンテナしか知りません。クラスタへ伝えるのは kubelet です。"
+      },
+      {
+        "text": "コンテナの中から `/home` を見たら空だった。ノードの `/home` には、当番の人のファイルがたくさんある。",
+        "bin": 0,
+        "why": "ファイルの置き場の見え方も分けられています。中から見えるのは、自分のイメージから来たファイルだけです。"
+      },
+      {
+        "text": "プログラムが自分の写しを次々に作る不具合に備えて、コンテナの中のプロセスを100個までにする。",
+        "bin": 1,
+        "why": "プロセスの数も、量の1つとして上限を決められます。見えなくするのではなく、作れなくします。"
+      }
+    ]
+  }
+}

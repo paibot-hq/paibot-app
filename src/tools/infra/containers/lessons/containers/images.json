@@ -1,0 +1,329 @@
+{
+  "hook": {
+    "title": "きのうと同じ名前で取ってきたのに、中身が違っていた",
+    "lead": [
+      "図書館のサイトを動かすイメージを、`guide:1.0` という名前で取ってきました。翌日、別のサーバーで同じ名前を指定したら、おはなし会の時刻が違うページが出てきます。だれも名前は変えていません。",
+      "イメージの名前には、動くところと動かないところがあります。取ってくる、動かす、送る、とひと回りしながら、そこを見分けられるようになりましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "名前を言って、取ってくる",
+      "paragraphs": [
+        "`docker pull` に名前を渡すと、イメージが手元に届きます。`nginx` は、ページを配る Web サーバーのイメージです。コロンのあとの `1.29` は、どれがほしいかを選ぶ札で、タグといいます。",
+        "届いた先は手元ですが、元の置き場所はインターネットの向こうにあります。イメージを預かって配る場所を、レジストリといいます。場所を書かなければ、Docker Hub という公開のレジストリから探します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ docker pull nginx:1.29\n1.29: Pulling from library/nginx\n…\nStatus: Downloaded newer image for nginx:1.29\ndocker.io/library/nginx:1.29\n$ docker image ls --format '{{.Repository}} {{.Tag}} {{.Size}}'\nnginx 1.29 225MB",
+          "lang": "shell",
+          "caption": "`--format` は、広い一覧から見たい列だけを選ぶ指定",
+          "run": {
+            "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`docker pull httpd:2.4` の `2.4` は何？",
+        "choices": [
+          "取ってくる個数",
+          "どのイメージかを選ぶタグ",
+          "置き場所の番号"
+        ],
+        "answer": "どのイメージかを選ぶタグ",
+        "why": "`httpd` がイメージの名前、`2.4` がタグです。同じ名前の下に、いくつものタグが並んでいます。"
+      }
+    },
+    {
+      "heading": "1つの型から、いくつでも",
+      "paragraphs": [
+        "取ってきただけでは、まだ何も動いていません。イメージは、たい焼きの型のようなものです。`docker run` を打つたびに、型から新しいコンテナが1つ焼き上がります。",
+        "では、焼いたあとのコンテナの1つに手を加えたら、隣や型まで変わるでしょうか。この端末で確かめてみてください。`-d` は裏で動かしつづける指定、`-p 8080:80` は、パソコンの8080番をコンテナの80番につなぐ指定です。"
+      ],
+      "demo": {
+        "id": "containers/images:copies",
+        "spec": "nginx のイメージ1つからコンテナを2つ動かし、片方のページだけを書きかえて、もう片方が変わらないことを見る端末。"
+      },
+      "quick": {
+        "q": "コンテナ `front` のページを書きかえた。同じイメージから、あとで3つ目のコンテナを作ると、ページは？",
+        "choices": [
+          "イメージに入っていた元のページ",
+          "`front` で書きかえたページ",
+          "先に作った2つのうち、新しいほうのページ"
+        ],
+        "answer": "イメージに入っていた元のページ",
+        "why": "書きかえは `front` の中だけのことです。イメージは変わらないので、次に作るコンテナは、いつも元の姿から始まります。"
+      }
+    },
+    {
+      "heading": "取り寄せは、差し替えた分だけ",
+      "paragraphs": [
+        "図書館のサイトの案内文を直して、新しいイメージ `1.1` を作りました。全体は225MB あります。ところがレジストリに送ると、`Pushed`（送った）と出たのは1行だけです。残りは `Layer already exists`、もうある、と言われました。",
+        "イメージは、薄い層（レイヤー）を重ねてできています。下のほうは `nginx` のもので、前に送った `1.0` と同じです。同じ層は1つだけ置いて使い回すので、行き来するのは違う層だけになります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ docker push registry.example.com/library/guide:1.1\n…\n8b6b985af76c: Pushed\n5146d2cea538: Layer already exists\n8070072fb29a: Layer already exists\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /tmp/g; cd /tmp/g\nprintf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\necho '<h1>storytime: Sat 13:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.0 . >/dev/null 2>&1\ndocker push -q registry.example.com/library/guide:1.0 >/dev/null 2>&1\necho '<h1>storytime: Sat 14:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.1 . >/dev/null 2>&1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`1.0` と `1.1` が、8枚の層のうち7枚を共有している。`1.0` がもうあるレジストリへ `1.1` を送ると、新しく送る層は何枚？",
+        "choices": null,
+        "answer": "1",
+        "why": "同じ7枚は、もう置いてあります。違う1枚だけを送れば、向こうで `1.1` がそろいます。",
+        "check": {
+          "kind": "out",
+          "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /tmp/g; cd /tmp/g\nprintf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\necho '<h1>storytime: Sat 13:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.0 . >/dev/null 2>&1\ndocker push -q registry.example.com/library/guide:1.0 >/dev/null 2>&1\necho '<h1>storytime: Sat 14:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.1 . >/dev/null 2>&1",
+          "run": "docker push registry.example.com/library/guide:1.1 | grep -c ': Pushed'"
+        }
+      }
+    },
+    {
+      "heading": "タグは、貼りかえられる札",
+      "paragraphs": [
+        "`docker tag` は、イメージに札を1枚足すコマンドです。中身は写しません。同じ札を別のイメージに貼ると、元のほうからははがれて、新しいほうへ移ります。",
+        "冒頭の「同じ名前なのに中身が違う」は、これでした。だれかが直したイメージを、同じ `1.0` の札で送り直したのです。札が動いたことは、名前だけを見ていては分かりません。"
+      ],
+      "demo": {
+        "id": "containers/images:label",
+        "spec": "2つのイメージに順に同じタグを貼り、タグが指す ID が入れ替わるのを一覧で見る端末。"
+      },
+      "quick": {
+        "q": "`site:today` という札をイメージ A に貼ったあと、イメージ B にも同じ札を貼った。`site:today` が指すのは？",
+        "choices": [
+          "A と B の両方",
+          "A だけ",
+          "B だけ"
+        ],
+        "answer": "B だけ",
+        "why": "1つの札が指せるのは1つだけなので、あとから貼ったほうへ移ります。A は、ほかの名前が残っていれば、その名前で呼べます。",
+        "check": {
+          "kind": "out",
+          "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q nginx:1.29 >/dev/null 2>&1; docker pull -q httpd:2.4 >/dev/null 2>&1",
+          "lines": [
+            "docker tag nginx:1.29 site:today",
+            "docker tag httpd:2.4 site:today"
+          ],
+          "run": "docker image ls --format '{{.ID}}' site",
+          "values": [
+            "73a2cf7dcf62 e89fb65d5e58",
+            "73a2cf7dcf62",
+            "e89fb65d5e58"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "動かない名前、ダイジェスト",
+      "paragraphs": [
+        "札が動いては困るときのために、もう1つの名前があります。`sha256:` で始まる長い文字列で、ダイジェストといいます。イメージの中身から計算した値なので、中身が1文字でも変われば別の値になります。",
+        "`nginx@sha256:…` のように、`@` でつないで指定します。覚えられる名前ではありませんが、「あの日に確かめた、まさにあれ」を取ってくるにはこちらが確実です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "タグ",
+              "ダイジェスト"
+            ],
+            [
+              "例",
+              "`1.29`",
+              "`sha256:73a2…`"
+            ],
+            [
+              "決め方",
+              "人が付ける",
+              "中身から計算する"
+            ],
+            [
+              "指す先",
+              "貼りかえられる",
+              "変わらない"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "レジストリで `guide:1.0` の札が、直したイメージへ貼りかえられた。直す前のダイジェストで指定したら、別の中身が届くことはある？",
+        "choices": [
+          "ある。ダイジェストも札と一緒に動く",
+          "ある。ダイジェストは日付から決まる",
+          "ない。ダイジェストは中身から決まる"
+        ],
+        "answer": "ない。ダイジェストは中身から決まる",
+        "why": "違う中身なら、違う値になります。前のイメージが消されていれば取れませんが、黙って別のものが届くことはありません。"
+      }
+    },
+    {
+      "heading": "届け先まで書いて、送る",
+      "paragraphs": [
+        "自分のイメージを人に渡すときは、レジストリに預けます。送り先は、名前の先頭に書きます。先に `docker tag` で届け先入りの名前を付け、同じ名前で `docker push` します。",
+        "`registry.example.com` は練習用のレジストリです。預けたあとは、ほかのパソコンも、これから学ぶクラスタの機械も、同じ名前で取り寄せられます。取ってくるのが pull、送るのが push です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ docker tag guide:draft registry.example.com/library/guide:1.1\n$ docker push registry.example.com/library/guide:1.1\nThe push refers to repository [registry.example.com/library/guide]\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /tmp/g; cd /tmp/g\nprintf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\necho '<h1>storytime: Sat 13:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.0 . >/dev/null 2>&1\ndocker push -q registry.example.com/library/guide:1.0 >/dev/null 2>&1\ndocker image rm -f registry.example.com/library/guide:1.0 >/dev/null 2>&1\necho '<h1>storytime: Sat 14:00</h1>' > index.html; docker build -q -t guide:draft . >/dev/null 2>&1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "手元の `poster:v2` を `registry.example.com` へ送りたい。最初にすることは？",
+        "choices": [
+          "`docker push poster:v2` と打つ",
+          "届け先を入れた名前を、`docker tag` で付ける",
+          "`docker pull` で、送り先を手元に取ってくる"
+        ],
+        "answer": "届け先を入れた名前を、`docker tag` で付ける",
+        "why": "`docker push` は、名前の先頭を見て送り先を決めます。`poster:v2` のままだと、Docker Hub へ送ろうとします。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "イメージの名前の読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名前」は、正確には4つの部分からできています。`registry.example.com/library/guide:1.1` なら、レジストリ、リポジトリ、タグの順です。省いた所は、決まった値で補われます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部分",
+              "例",
+              "省くと"
+            ],
+            [
+              "レジストリ",
+              "`registry.example.com`",
+              "`docker.io`（Docker Hub）"
+            ],
+            [
+              "リポジトリ",
+              "`library/guide`",
+              "省けない"
+            ],
+            [
+              "タグ",
+              "`:1.1`",
+              "`:latest`"
+            ],
+            [
+              "ダイジェスト",
+              "`@sha256:…`",
+              "タグで選ぶ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Docker Hub の公式イメージは、`library/` という置き場にあります。だから `nginx` とだけ書くと、`docker.io/library/nginx:latest` のことになります。",
+        "タグとダイジェストを両方書いたときは、ダイジェストのほうで取ってきます。タグは、人が読むための覚え書きになります。",
+        "取り違えやすい点：`latest` は「いちばん新しい」という意味を持たない、ただの札です。だれかが貼りかえなければ、古いイメージを指しつづけます。"
+      ]
+    },
+    {
+      "heading": "層と、書きこめる1枚",
+      "fold": null,
+      "paragraphs": [
+        "「型から焼く」と言ったところを、層で言い直します。イメージの層は、読むだけで書きかえられません。コンテナを作ると、その上に、書きこめる薄い層が1枚だけ足されます。"
+      ],
+      "blocks": [
+        {
+          "code": "front 用の層（書ける）   back 用の層（書ける）\n----------------------------------------------\nnginx のイメージの層（読むだけ・2つで共有）",
+          "lang": "text",
+          "caption": "同じイメージから作った2つのコンテナ"
+        }
+      ],
+      "after": [
+        "ファイルを書きかえると、元のファイルを自分の層へ写してから変えます（コピーオンライト）。だから隣にも、イメージにも影響しません。コンテナを消すと、この1枚もなくなります。残したいデータは、コンテナの外に置きます。",
+        "取り違えやすい点：同じイメージのコンテナを10個動かしても、場所は10倍になりません。下の層は1組で、増えるのは書きこんだ分だけです。"
+      ]
+    },
+    {
+      "heading": "タグを当てにしないための決まりごと",
+      "fold": null,
+      "paragraphs": [
+        "「貼りかえられる札」という性質は、本番では事故のもとになります。Kubernetes の文書は、本番で `:latest` を避けるように勧めています。どの版が動いているのか追いにくく、前の版へ戻すのも難しくなるからです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書いた名前",
+              "ノードが取りに行くとき"
+            ],
+            [
+              "`:latest`、またはタグなし",
+              "毎回確かめる（`Always`）"
+            ],
+            [
+              "`:1.1` のようなタグ",
+              "手元に無いときだけ（`IfNotPresent`）"
+            ],
+            [
+              "`@sha256:…`",
+              "手元に無いときだけ（`IfNotPresent`）"
+            ]
+          ],
+          "caption": "Kubernetes で `imagePullPolicy` を書かなかったときの決まり"
+        }
+      ],
+      "after": [
+        "`guide:1.0` を同じ名前で送り直すと、前に取ってきたことのあるノードは古いまま、初めてのノードは新しいもの、と混ざってしまいます。直したら、必ず新しいタグを付けます。",
+        "発展：タグは人が選ぶために、ダイジェストは機械が確かめるために使う、と分けている現場もあります。届いたイメージは、中身からダイジェストを計算し直して、途中で変わっていないかも確かめられます。"
+      ]
+    },
+    {
+      "heading": "鍵のかかったレジストリ",
+      "fold": "advanced",
+      "paragraphs": [
+        "練習用のレジストリは、だれでも送れました。ふつうは、送るときに認証が要ります。会社の中だけで使うものなら、取ってくるときにも要ります。手元では `docker login` で名乗り、Kubernetes では、認証の情報を Secret という入れ物に入れ、`imagePullSecrets` で Pod に渡します。"
+      ],
+      "after": [
+        "Kubernetes のノードがイメージを取れないと、`ImagePullBackOff` という状態になり、間をのばしながら試しつづけます。原因はたいてい、名前やタグの打ち間違い、送り忘れ、認証の不足のどれかです。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "開発の人と、動かす人で話が合わない",
+      "prompt": "開発の田代さんは「`shop:2.3` の不具合は、きのう直した」と言う。店のサーバーで動いている `shop:2.3` では、まだ不具合が出る。どちらも名前は同じ。何が起きていて、どう直すか。",
+      "steps": [
+        "タグは貼りかえられるので、同じ `shop:2.3` でも中身が同じとはかぎりません。2人の手元で、ダイジェストを比べます。",
+        "違っていれば、田代さんが直したイメージを、同じ `2.3` で送り直したと考えられます。サーバーは、前に取ってきたものを使いつづけています。",
+        "直したイメージに新しいタグ `2.3.1` を付けて送り、サーバーではその名前を指定して動かします。"
+      ],
+      "answer": "同じタグで送り直したのが原因。新しいタグ `2.3.1` で送り、それを動かす"
+    },
+    {
+      "title": "回線の細い店に、更新を届ける",
+      "prompt": "イメージ `menu` は200MB で、層は6枚。毎週変えるのは、いちばん上の3MB の1枚だけ。店の機械には先週の `menu` が残っている。今週の更新で、何 MB ほど取り寄せるか。",
+      "steps": [
+        "変わらない5枚は、先週のものと同じ層です。店の機械にもう置いてあります。",
+        "新しく要るのは、いちばん上の1枚だけです。",
+        "取り寄せるのは3MB ほどで、200MB を毎週送る必要はありません。"
+      ],
+      "answer": "およそ3MB（変わった1枚の分だけ）"
+    }
+  ],
+  "summary": [
+    "イメージは書きかわらない型で、`docker run` のたびに新しいコンテナが生まれる。コンテナでの変更は、イメージにも隣にも移らない。",
+    "イメージは層の重なりで、同じ層は使い回す。レジストリとの間を行き来するのは、足りない層だけ。",
+    "タグは貼りかえられる札、ダイジェストは中身から決まる値。送るときは、レジストリまで入れた名前を `docker tag` で付けて `docker push`。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

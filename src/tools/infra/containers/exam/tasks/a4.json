@@ -1,0 +1,170 @@
+{
+  "tasks": [
+    {
+      "id": "a4-01",
+      "slot": "apps",
+      "item": "workload-ops/rollouts",
+      "title": "止めない更新と、戻す更新",
+      "published": true,
+      "cluster": true,
+      "ask": "新聞社の名前空間 `news` に、Deployment `front` と `board` があります。`front` はこれから更新します。`board` は、きのうの更新が途中で止まったままです。",
+      "needs": [
+        "`front` の更新のしかたを、いつも4つの Pod が使える状態を保ち、よぶんに作る Pod は1つまで、になるように決める（`RollingUpdate` のまま、`%` ではなく Pod の数で書く）。",
+        "そのうえで、`front` のイメージを `registry.example.com/hello:2.0` に更新し、終わらせる。",
+        "`board` を、更新の履歴を使って、ちゃんと動いていた1つ前の版に戻す。"
+      ],
+      "setup": "kubectl create namespace news >/dev/null\nfor a in front board; do kubectl -n news create deployment $a --image=registry.example.com/hello:1.0 --replicas=4 >/dev/null\nkubectl -n news patch deployment $a -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"hello\",\"readinessProbe\":{\"httpGet\":{\"path\":\"/readyz\",\"port\":8080}}}]}}}}' >/dev/null; done; sleep 40\nkubectl -n news set image deployment/board hello=registry.example.com/hello:2.0 >/dev/null; sleep 40; kubectl -n news set image deployment/board hello=registry.example.com/hello:2.1 >/dev/null; sleep 30",
+      "checks": [
+        {
+          "what": "`front` の更新のしかた",
+          "points": 2,
+          "state": "[ \"$(kubectl -n news get deploy front -o jsonpath='{.spec.strategy.type}/{.spec.strategy.rollingUpdate.maxUnavailable}/{.spec.strategy.rollingUpdate.maxSurge}')\" = RollingUpdate/0/1 ]"
+        },
+        {
+          "what": "`front` が `2.0` で4つ動いている",
+          "points": 2,
+          "state": "sleep 60; [ \"$(kubectl -n news get deploy front -o jsonpath='{.spec.template.spec.containers[0].image}/{.status.updatedReplicas}/{.status.readyReplicas}/{.status.replicas}')\" = registry.example.com/hello:2.0/4/4/4 ]"
+        },
+        {
+          "what": "`board` が1つ前の `2.0` で4つ動いている",
+          "points": 3,
+          "state": "sleep 60; [ \"$(kubectl -n news get deploy board -o jsonpath='{.spec.template.spec.containers[0].image}/{.status.updatedReplicas}/{.status.readyReplicas}/{.status.replicas}')\" = registry.example.com/hello:2.0/4/4/4 ]"
+        }
+      ],
+      "answer": [
+        "kubectl -n news patch deployment front -p '{\"spec\":{\"strategy\":{\"type\":\"RollingUpdate\",\"rollingUpdate\":{\"maxUnavailable\":0,\"maxSurge\":1}}}}'",
+        "kubectl -n news set image deployment/front hello=registry.example.com/hello:2.0",
+        "kubectl -n news rollout status deployment/front",
+        "kubectl -n news rollout history deployment/board",
+        "kubectl -n news rollout undo deployment/board",
+        "kubectl -n news rollout status deployment/board"
+      ],
+      "why": "いつも4つを保つので `maxUnavailable` は `0`、よぶんは1つまでなので `maxSurge` は `1` です。両方を `0` にはできません。`board` は `2.1` の Pod が準備完了にならず、更新が止まっていました。`rollout undo` は1つ前の版に戻します。離れた版に戻すときは `rollout history` で番号を見て `--to-revision` を付けます。",
+      "reviewedAt": "2026-12-25"
+    },
+    {
+      "id": "a4-02",
+      "slot": "apps",
+      "item": "workload-ops/config-ops",
+      "title": "設定・合図・ログ係をそろえる",
+      "published": true,
+      "cluster": true,
+      "ask": "気象観測の名前空間 `weather` の Deployment `station` に、足りないものを足します。いまのマニフェストは `/home/student/weather/station.yaml` です。足す所のほかは変えません。",
+      "needs": [
+        "ConfigMap `station-config` を作り（`REGION` は `north`、`INTERVAL` は `30`）、2つともコンテナ `station` の環境変数として、`envFrom` で渡す。",
+        "コンテナ `station` に readinessProbe を付ける。`80` 番の `/` への HTTP で、`5` 秒ごとに調べる。",
+        "同じ Pod に、ログを流すサイドカー `log-tail` を足す。イメージは `busybox:1.37`、コマンドは `tail -n +1 -F /var/log/station/app.log`、ボリューム `logs` を、`station` と同じ `/var/log/station` に使う。`initContainers` に `restartPolicy: Always` で書く形にする。"
+      ],
+      "setup": "kubectl create namespace weather >/dev/null; mkdir -p /home/student/weather\ncat > /home/student/weather/station.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: station\n  namespace: weather\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: station\n  template:\n    metadata:\n      labels:\n        app: station\n    spec:\n      containers:\n      - name: station\n        image: nginx:1.29\n        volumeMounts:\n        - name: logs\n          mountPath: /var/log/station\n        lifecycle:\n          postStart:\n            exec:\n              command: [\"sh\", \"-c\", \"echo station started > /var/log/station/app.log\"]\n      volumes:\n      - name: logs\n        emptyDir: {}\nY\nchown -R student: /home/student/weather; kubectl apply -f /home/student/weather/station.yaml >/dev/null; sleep 6",
+      "checks": [
+        {
+          "what": "`REGION` と `INTERVAL` が環境変数に入っている",
+          "points": 2,
+          "state": "sleep 25; [ \"$(kubectl -n weather get deploy station -o jsonpath='{.spec.template.spec.containers[?(@.name==\"station\")].envFrom[*].configMapRef.name}')\" = station-config ] && kubectl -n weather exec deploy/station -c station -- env > /tmp/e && grep -qx REGION=north /tmp/e && grep -qx INTERVAL=30 /tmp/e"
+        },
+        {
+          "what": "readinessProbe が付き、Pod が準備完了",
+          "points": 2,
+          "state": "sleep 25; [ \"$(kubectl -n weather get deploy station -o jsonpath='{.spec.template.spec.containers[?(@.name==\"station\")].readinessProbe.httpGet.path}/{.spec.template.spec.containers[?(@.name==\"station\")].readinessProbe.httpGet.port}/{.spec.template.spec.containers[?(@.name==\"station\")].readinessProbe.periodSeconds}/{.status.readyReplicas}/{.status.updatedReplicas}')\" = //80/5/1/1 ]"
+        },
+        {
+          "what": "サイドカー `log-tail` のログに、アプリのログが出る",
+          "points": 3,
+          "state": "sleep 25; [ \"$(kubectl -n weather get deploy station -o jsonpath='{.spec.template.spec.initContainers[?(@.name==\"log-tail\")].restartPolicy}/{.spec.template.spec.initContainers[?(@.name==\"log-tail\")].image}')\" = Always/busybox:1.37 ] && kubectl -n weather logs deploy/station -c log-tail | grep -q 'station started'"
+        }
+      ],
+      "answer": [
+        "kubectl -n weather create configmap station-config --from-literal=REGION=north --from-literal=INTERVAL=30",
+        "kubectl -n weather patch deployment station --patch '\nspec:\n  template:\n    spec:\n      initContainers:\n      - name: log-tail\n        image: busybox:1.37\n        restartPolicy: Always\n        command: [\"tail\", \"-n\", \"+1\", \"-F\", \"/var/log/station/app.log\"]\n        volumeMounts:\n        - name: logs\n          mountPath: /var/log/station\n      containers:\n      - name: station\n        envFrom:\n        - configMapRef:\n            name: station-config\n        readinessProbe:\n          httpGet:\n            path: /\n            port: 80\n          periodSeconds: 5\n'",
+        "kubectl -n weather rollout status deployment/station",
+        "sleep 5",
+        "kubectl -n weather logs deploy/station -c log-tail"
+      ],
+      "why": "`envFrom` は、ConfigMap のキーを全部まとめて環境変数にします。サイドカーは、`initContainers` の中で `restartPolicy: Always` を付けたコンテナです。アプリより先に動き出し、アプリが終わるまで動きつづけます。2つのコンテナで同じ `emptyDir` を使うので、片方が書いたファイルをもう片方が読めます。",
+      "reviewedAt": "2026-12-25"
+    },
+    {
+      "id": "a4-03",
+      "slot": "placement",
+      "item": "workload-ops/autoscaling",
+      "title": "混んだら増やす",
+      "published": true,
+      "cluster": true,
+      "ask": "旅行会社の名前空間 `tours` の Deployment `search` を、混み具合で増えたり減ったりするようにします。metrics-server は動いています。",
+      "needs": [
+        "`search` のコンテナに、CPU の `requests` を `150m` と書く。",
+        "`tours` に HorizontalPodAutoscaler `search` を作る。Pod の数は `3` から `8` まで、目標は CPU の平均の使用率 `70` %。",
+        "減らすときに様子を見る長さ（`stabilizationWindowSeconds`）を `120` 秒にする。",
+        "`kubectl -n tours get hpa` の `TARGETS` に、`<unknown>` ではなく使用率が出るようにする。"
+      ],
+      "setup": "kubectl create namespace tours >/dev/null; kubectl -n tours create deployment search --image=registry.example.com/hello:1.0 >/dev/null; kubectl -n tours expose deployment search --port=80 --target-port=8080 >/dev/null; sleep 60",
+      "checks": [
+        {
+          "what": "CPU の `requests` があり、使用率が出ている",
+          "points": 3,
+          "state": "sleep 100; [ \"$(kubectl -n tours get deploy search -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 150m ] && kubectl -n tours get hpa search -o jsonpath='{.status.currentMetrics[0].resource.current.averageUtilization}' | grep -Eq '^[0-9]+$'"
+        },
+        {
+          "what": "数の範囲と目標",
+          "points": 3,
+          "state": "sleep 40; [ \"$(kubectl -n tours get hpa search -o jsonpath='{.spec.scaleTargetRef.kind}/{.spec.scaleTargetRef.name}/{.spec.minReplicas}/{.spec.maxReplicas}/{.spec.metrics[0].resource.name}/{.spec.metrics[0].resource.target.averageUtilization}')\" = Deployment/search/3/8/cpu/70 ] && [ \"$(kubectl -n tours get deploy search -o jsonpath='{.spec.replicas}')\" -ge 3 ]"
+        },
+        {
+          "what": "減らすときの様子見が120秒",
+          "points": 2,
+          "state": "[ \"$(kubectl -n tours get hpa search -o jsonpath='{.spec.behavior.scaleDown.stabilizationWindowSeconds}')\" = 120 ]"
+        }
+      ],
+      "answer": [
+        "kubectl -n tours set resources deployment/search --requests=cpu=150m",
+        "kubectl apply -f - <<'E'\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: search\n  namespace: tours\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: search\n  minReplicas: 3\n  maxReplicas: 8\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 70\n  behavior:\n    scaleDown:\n      stabilizationWindowSeconds: 120\nE",
+        "sleep 90",
+        "kubectl -n tours get hpa"
+      ],
+      "why": "使用率は「実際の使用量 ÷ `requests`」なので、`requests` がないと計算できず `<unknown>` になります。範囲と目標だけなら `kubectl autoscale` でも作れますが、`behavior` はマニフェストか、`edit`・`patch` で書きます。減らすときの様子見は、書かなければ300秒です。",
+      "reviewedAt": "2026-12-25"
+    },
+    {
+      "id": "a4-04",
+      "slot": "placement",
+      "item": "workload-ops/placement-ops",
+      "title": "専用のノードと、ゆずらない Pod",
+      "published": true,
+      "cluster": true,
+      "ask": "測量会社のクラスタで、`node02` を画像づくりの専用にします。画像づくりは、名前空間 `survey` の Deployment `render` です。",
+      "needs": [
+        "`node02` に taint `work=render:NoSchedule` を付け、ほかの Pod が新しく置かれないようにする。",
+        "`render` の Pod は、この taint を許し（toleration）、`disk=ssd` のラベルのノードにだけ必ず置かれるようにする。",
+        "PriorityClass `render-high` を作る（値は `50000`、クラスタの既定にはしない）。`render` の Pod がこれを使うようにする。",
+        "`render` の Pod が2つとも `node02` で動くこと。"
+      ],
+      "setup": "kubectl create namespace survey >/dev/null; kubectl label node node02 disk=ssd >/dev/null; kubectl label node node01 disk=hdd >/dev/null\nkubectl -n survey create deployment render --image=nginx:1.29 --replicas=2 >/dev/null; sleep 6",
+      "checks": [
+        {
+          "what": "`node02` の taint",
+          "points": 2,
+          "state": "[ \"$(kubectl get node node02 -o jsonpath='{range .spec.taints[?(@.key==\"work\")]}{.key}={.value}:{.effect}{end}')\" = work=render:NoSchedule ]"
+        },
+        {
+          "what": "`render` は taint を許し、`disk=ssd` のノードで動く",
+          "points": 4,
+          "state": "sleep 25; d=$(kubectl -n survey get deploy render -o jsonpath='{.spec.template.spec.nodeSelector.disk}{.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[*].matchExpressions[?(@.key==\"disk\")].values[*]}'); echo \"$d\" | grep -Eqx '(ssd)+' && [ \"$(kubectl -n survey get deploy render -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}/{.status.replicas}')\" = 2/2/2 ] && [ \"$(kubectl -n survey get pods -l app=render --field-selector status.phase=Running -o jsonpath='{.items[*].spec.nodeName}')\" = 'node02 node02' ] && kubectl -n survey get deploy render -o jsonpath='{.spec.template.spec.tolerations[*].key}{.spec.template.spec.tolerations[*].operator}' | grep -Eq 'work|Exists'"
+        },
+        {
+          "what": "`render` が PriorityClass `render-high` を使っている",
+          "points": 2,
+          "state": "[ \"$(kubectl get priorityclass render-high -o jsonpath='{.value}')\" = 50000 ] && [ \"$(kubectl get priorityclass render-high -o jsonpath='{.globalDefault}')\" != true ] && [ \"$(kubectl -n survey get deploy render -o jsonpath='{.spec.template.spec.priorityClassName}')\" = render-high ]"
+        }
+      ],
+      "answer": [
+        "kubectl taint nodes node02 work=render:NoSchedule",
+        "kubectl create priorityclass render-high --value=50000",
+        "kubectl -n survey patch deployment render --patch '\nspec:\n  template:\n    spec:\n      priorityClassName: render-high\n      nodeSelector:\n        disk: ssd\n      tolerations:\n      - key: work\n        operator: Equal\n        value: render\n        effect: NoSchedule\n'",
+        "kubectl -n survey rollout status deployment/render",
+        "kubectl -n survey get pods -o wide"
+      ],
+      "why": "taint はノードの側の「来ないで」、toleration は Pod の側の「平気です」です。toleration だけでは、ほかのノードにも置かれます。必ずそこに置くには、`nodeSelector` か nodeAffinity の `requiredDuringSchedulingIgnoredDuringExecution` も書きます。専用のノードには、この2つを組で使います。",
+      "reviewedAt": "2026-12-25"
+    }
+  ]
+}

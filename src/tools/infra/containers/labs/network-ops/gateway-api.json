@@ -1,0 +1,181 @@
+{
+  "demos": {
+    "attach": {
+      "title": "時刻表のルートがつながらない",
+      "cluster": true,
+      "intro": "Gateway `entry` は準備ができています。`HTTPRoute` の `bus` は、ホームの `route.yaml` から作りました。",
+      "setup": "practice-cluster load-balancer; practice-cluster gateway; echo \"192.168.1.200 bus.example.com\" >> /etc/hosts; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; cat > /home/student/route.yaml <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bus\nspec:\n  parentRefs:\n  - name: entry\n  hostnames:\n  - bus.example.net\n  rules:\n  - backendRefs:\n    - name: bus-v1\n      port: 80\nY\nchown student: /home/student/route.yaml\nsleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n    hostname: \"*.example.com\"\nY\nkubectl apply -f /home/student/route.yaml >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "`http://bus.example.com/` を開いて、番号を見ましょう。",
+          "hint": "`curl -i` を付けると、返事の番号も出ます。",
+          "answer": "curl -i http://bus.example.com/",
+          "check": {
+            "ran": "\\bcurl\\s.*bus\\.example\\.com"
+          },
+          "done": "404 でした。入口は動いていますが、合うルートがありません。"
+        },
+        {
+          "ask": "ルート `bus` の `status` を読んで、`Accepted` が `False` の理由を見つけましょう。",
+          "hint": "`kubectl describe httproute bus` の終わりのほうです。",
+          "answer": "kubectl describe httproute bus",
+          "check": {
+            "ran": "\\bkubectl\\s.*(describe\\s+httproutes?|get\\s+httproutes?.*(-o\\s*=?|--output[= ])(yaml|json))"
+          },
+          "done": "`NoMatchingListenerHostname`。口が受けるのは `*.example.com` なのに、ルートの名前は `bus.example.net` です。"
+        },
+        {
+          "ask": "ルートの名前を `bus.example.com` に直し、時刻表が開くようにしましょう。",
+          "hint": "`route.yaml` の `hostnames` を直して `apply` します。",
+          "answer": [
+            "sed -i 's/example.net/example.com/' route.yaml",
+            "kubectl apply -f route.yaml"
+          ],
+          "check": {
+            "state": "sleep 2; curl -s --resolve bus.example.com:80:192.168.1.200 http://bus.example.com/ | grep -q 'from bus-v1'"
+          },
+          "done": "受け入れられました。`kubectl get gateway entry -o yaml` を見ると、口の `attachedRoutes` も 1 になっています。"
+        }
+      ]
+    },
+    "weight": {
+      "title": "1割から、半分へ",
+      "cluster": true,
+      "intro": "`route.yaml` のとおり、`bus-v1` と `bus-v2` に9対1で流れています。",
+      "setup": "practice-cluster load-balancer; practice-cluster gateway; echo \"192.168.1.200 bus.example.com\" >> /etc/hosts; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; cat > /home/student/route.yaml <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bus\nspec:\n  parentRefs:\n  - name: entry\n  hostnames:\n  - bus.example.com\n  rules:\n  - backendRefs:\n    - name: bus-v1\n      port: 80\n      weight: 9\n    - name: bus-v2\n      port: 80\n      weight: 1\nY\nchown student: /home/student/route.yaml\nsleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f /home/student/route.yaml >/dev/null; sleep 5",
+      "tasks": [
+        {
+          "ask": "続けて10回開いて、新しい版 `hello 2.0` が何回出るか見ましょう。",
+          "hint": "`for i in $(seq 10); do curl -s http://bus.example.com/; done` と打ちます。",
+          "answer": "for i in $(seq 10); do curl -s http://bus.example.com/; done",
+          "check": {
+            "ran": "bus\\.example\\.com.*done"
+          },
+          "done": "新しい版は1回だけでした。"
+        },
+        {
+          "ask": "2つの版に、半分ずつ流れるようにしましょう。",
+          "hint": "`route.yaml` の `weight` を、どちらも同じ数にして `apply` します。",
+          "answer": [
+            "sed -i 's/weight: 9/weight: 1/' route.yaml",
+            "kubectl apply -f route.yaml"
+          ],
+          "check": {
+            "state": "set -- $(kubectl get httproute bus -o jsonpath='{.spec.rules[0].backendRefs[*].weight}'); [ $# = 2 ] && [ $1 = $2 ] && [ $1 != 0 ]"
+          },
+          "done": "1 と 1 でも、50 と 50 でも同じです。"
+        },
+        {
+          "ask": "もう一度10回開いて、割合が変わったか確かめましょう。",
+          "hint": "`↑` キーで、さっきの行を呼び出せます。",
+          "answer": "for i in $(seq 10); do curl -s http://bus.example.com/; done",
+          "check": {
+            "ran": "bus\\.example\\.com.*done"
+          },
+          "done": "半々になりました。Pod は作り直していません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "料理教室のサイトを、新しい入口へ引っこす",
+    "cluster": true,
+    "intro": "`cook.example.com` は、Ingress `cook` で公開中です。`/recipes` から下は Service `recipes`、ほかは `site` が受けています。これを Gateway API に移し、レシピのページの新しい版も試します。新しい入口のアドレスは 192.168.1.201 になります。アプリは、答えた Pod の名前（`pod:` の行）を返します。",
+    "setup": "practice-cluster load-balancer; practice-cluster ingress; practice-cluster gateway; echo \"192.168.1.200 cook.example.com\" >> /etc/hosts; kubectl create deployment site --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment site --port=80 --target-port=8080 >/dev/null; kubectl create deployment recipes --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment recipes --port=80 --target-port=8080 >/dev/null; kubectl create deployment recipes-v2 --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment recipes-v2 --port=80 --target-port=8080 >/dev/null; kubectl create deployment event --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment event --port=80 --target-port=8080 >/dev/null; kubectl create ns blog >/dev/null; kubectl -n blog create deployment blog --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n blog expose deployment blog --port=80 --target-port=8080 >/dev/null; practice-cluster cert cook.example.com; kubectl create secret tls cook-tls --cert=/home/student/tls.crt --key=/home/student/tls.key >/dev/null; rm /home/student/tls.crt /home/student/tls.key; kubectl create ingress cook --class=practice --rule=\"cook.example.com/recipes*=recipes:80,tls=cook-tls\" --rule=\"cook.example.com/*=site:80\" >/dev/null; cat > /home/student/gateway.yaml <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: front\nspec:\n  gatewayClassName: KAKIKAERU-1\n  listeners:\n  - name: http\n    protocol: KAKIKAERU-2\n    port: KAKIKAERU-3\nY\nchown student: /home/student/gateway.yaml\ncat > /home/student/route.yaml <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: cook\nspec:\n  parentRefs:\n  - name: front\n  hostnames:\n  - cook.example.com\n  rules:\n  - backendRefs:\n    - name: site\n      port: 80\nY\nchown student: /home/student/route.yaml\ncat > /home/student/event.yaml <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: event\nspec:\n  parentRefs:\n  - name: front\n    sectionName: web\n  hostnames:\n  - event.example.com\n  rules:\n  - backendRefs:\n    - name: event\n      port: 80\nY\nchown student: /home/student/event.yaml\nkubectl apply -f /home/student/event.yaml >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: blog\n  namespace: blog\nspec:\n  parentRefs:\n  - name: front\n    namespace: default\n  hostnames:\n  - blog.example.com\n  rules:\n  - backendRefs:\n    - name: blog\n      port: 80\nY\nsleep 6",
+    "tasks": [
+      {
+        "ask": "新しい入口を立てます。手元の `gateway.yaml` は書きかけです。3つの `KAKIKAERU` を、このクラスタのクラス、`HTTP`、80 番に直して渡してください。",
+        "hint": "クラスの名前は `kubectl get gatewayclass` で分かります。",
+        "answer": [
+          "sed -i 's/KAKIKAERU-1/practice/; s/KAKIKAERU-2/HTTP/; s/KAKIKAERU-3/80/' gateway.yaml",
+          "kubectl apply -f gateway.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get gateway front -o jsonpath='{.spec.gatewayClassName} {.spec.listeners[0].protocol} {.spec.listeners[0].port}')\" = 'practice HTTP 80' ]"
+        },
+        "done": "数秒で 192.168.1.201 が付きます。Ingress は、今までどおり動いています。"
+      },
+      {
+        "ask": "`route.yaml` は、全部を `site` へ送るルートです。Ingress と同じになるように、`/recipes` から下を `recipes` の 80 番へ送るルールを足して、渡してください。",
+        "hint": "`rules:` の下に、`matches` の `path` と `backendRefs` を持つ項目を足します。Ingress の `Prefix` は、`PathPrefix` です。",
+        "answer": [
+          "sed -i 's|^  rules:|  rules:\\n  - matches:\\n    - path:\\n        type: PathPrefix\\n        value: /recipes\\n    backendRefs:\\n    - name: recipes\\n      port: 80|' route.yaml",
+          "kubectl apply -f route.yaml"
+        ],
+        "check": {
+          "state": "sleep 5; curl -sk --resolve cook.example.com:80:192.168.1.201 http://cook.example.com/recipes/7 | grep -q 'pod: recipes-' && curl -sk --resolve cook.example.com:80:192.168.1.201 http://cook.example.com/news | grep -q 'pod: site-'"
+        },
+        "done": "`curl --resolve cook.example.com:80:192.168.1.201 http://cook.example.com/recipes` で、DNS を変えずに試せます。"
+      },
+      {
+        "ask": "前の担当者が作ったルート `event`（ファイルは `event.yaml`）が、入口につながっていません。理由を調べて、`event.example.com` が開くように直してください。",
+        "hint": "`kubectl describe httproute event` の `Reason` を読みます。Gateway の口の名前とくらべましょう。",
+        "answer": [
+          "sed -i 's/sectionName: web/sectionName: http/' event.yaml",
+          "kubectl apply -f event.yaml"
+        ],
+        "check": {
+          "state": "sleep 3; curl -sk --resolve event.example.com:80:192.168.1.201 http://event.example.com/ | grep -q 'pod: event-'"
+        },
+        "done": "`NoMatchingParent` でした。`web` という名前の口はありません。`sectionName` ごと消しても直ります。"
+      },
+      {
+        "ask": "名前空間 `blog` のルート `blog` も断られています。`blog.example.com` が開くように、入口のほうで、どの名前空間のルートも受け入れるようにしてください。",
+        "hint": "`gateway.yaml` の口に、`allowedRoutes` を足します。",
+        "answer": [
+          "sed -i 's/^    port: 80/    port: 80\\n    allowedRoutes:\\n      namespaces:\\n        from: All/' gateway.yaml",
+          "kubectl apply -f gateway.yaml"
+        ],
+        "check": {
+          "state": "sleep 3; curl -sk --resolve blog.example.com:80:192.168.1.201 http://blog.example.com/ | grep -q 'pod: blog-' && curl -sk --resolve cook.example.com:80:192.168.1.201 http://cook.example.com/ | grep -q 'pod: site-'"
+        },
+        "done": "`All` は、どこからでもつなげます。相手が決まっているなら、`Selector` でしぼるほうが安全です。"
+      },
+      {
+        "ask": "新しい入口でも `https` を受けます。Gateway `front` に、443 番の `HTTPS` の口 `https` を足してください。証明書は、Ingress が使っている Secret `cook-tls` です。",
+        "hint": "`listeners` に2つめの項目を書き、`tls` の `certificateRefs` で Secret を指します。",
+        "answer": [
+          "cat >> gateway.yaml <<'Y'\n  - name: https\n    protocol: HTTPS\n    port: 443\n    tls:\n      certificateRefs:\n      - name: cook-tls\nY",
+          "kubectl apply -f gateway.yaml"
+        ],
+        "check": {
+          "state": "sleep 5; curl -skv --resolve cook.example.com:443:192.168.1.201 https://cook.example.com/ 2>&1 | grep -q 'subject: CN=cook.example.com' && curl -sk --resolve cook.example.com:443:192.168.1.201 https://cook.example.com/ | grep -q 'pod: site-' && curl -sk --resolve cook.example.com:80:192.168.1.201 http://cook.example.com/ | grep -q 'pod: site-'"
+        },
+        "done": "ルート `cook` は口を選んでいないので、両方の口につながります。"
+      },
+      {
+        "ask": "レシピの新しい版 `recipes-v2`（80 番）を試します。`/recipes` への要求が、`recipes` と `recipes-v2` に 3 対 1 で流れるようにしてください。",
+        "hint": "`route.yaml` の `/recipes` のルールに行き先を足し、両方に `weight` を書きます。",
+        "answer": [
+          "sed -i '0,/- name: recipes$/s//- name: recipes-v2\\n      port: 80\\n      weight: 1\\n    - name: recipes\\n      weight: 3/' route.yaml",
+          "kubectl apply -f route.yaml"
+        ],
+        "check": {
+          "state": "sleep 5; a=$(kubectl get httproute cook -o jsonpath='{.spec.rules[*].backendRefs[?(@.name==\"recipes\")].weight}'); b=$(kubectl get httproute cook -o jsonpath='{.spec.rules[*].backendRefs[?(@.name==\"recipes-v2\")].weight}'); [ \"$b\" -gt 0 ] && [ \"$a\" = $((3 * b)) ] && curl -sk --resolve cook.example.com:80:192.168.1.201 http://cook.example.com/recipes | grep -q 'pod: recipes-'"
+        },
+        "done": "4回に1回ほどが、新しい版になります。"
+      },
+      {
+        "ask": "問題はありませんでした。`/recipes` を全部 `recipes-v2` へ流してください。すぐ戻せるように、`recipes` の行は残しておきます。",
+        "hint": "流したくないほうの重みを 0 にします。",
+        "answer": [
+          "sed -i 's/weight: 3/weight: 0/' route.yaml",
+          "kubectl apply -f route.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get httproute cook -o jsonpath='{.spec.rules[*].backendRefs[?(@.name==\"recipes\")].weight}')\" = 0 ] && [ \"$(kubectl get httproute cook -o jsonpath='{.spec.rules[*].backendRefs[?(@.name==\"recipes-v2\")].weight}')\" -gt 0 ]"
+        },
+        "done": "戻すときは、重みを書きかえるだけです。"
+      },
+      {
+        "ask": "DNS の担当者が、名前を新しい入口に向け終えました。古い入口に来る人も、もういません。Ingress `cook` を片づけてください。",
+        "hint": "消すのは Ingress だけです。Service は、新しい入口も使っています。",
+        "answer": "kubectl delete ingress cook",
+        "check": {
+          "state": "sleep 5; ! kubectl get ingress cook && curl -sk --resolve cook.example.com:80:192.168.1.201 http://cook.example.com/recipes | grep -q 'pod: recipes-v2-'"
+        },
+        "done": "引っこしが終わりました。新しい入口は、変わらず動いています。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "hook": {
+    "title": "新しい時刻表を、まず10回に1回だけ見せたい",
+    "lead": [
+      "市バスの時刻表のサイトに、作り直した版ができました。いきなり全員に出して、もし表示がおかしかったら、朝の停留所が大混乱です。",
+      "入口で1割だけを新しい版へ流し、ようすを見て増やしていけたら安心です。いま動いている Ingress から、止めずに Gateway API へ移るところまで、順にやってみます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "入口を1つ、自分で立てる",
+      "paragraphs": [
+        "まず、だれが面倒を見てくれるのかを `kubectl get gatewayclass` で確かめます。`ACCEPTED` が `True` の名前を、`Gateway` の `gatewayClassName` に書きます。",
+        "`listeners` は「何番で、どのプロトコルを受けるか」の一覧です。Ingress では黙っていても 80 番が開きましたが、こちらは書いた口だけが開きます。`PROGRAMMED` が `True` になり、アドレスが付けば準備完了です。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n    hostname: \"*.example.com\"",
+          "lang": "yaml",
+          "caption": "この口で受ける名前を `*.example.com` にしぼっている。`hostname` を省けば、どの名前でも受ける"
+        },
+        {
+          "code": "$ kubectl get gatewayclass\nNAME       CONTROLLER                       ACCEPTED   AGE\npractice   example.com/gateway-controller   True       12s\n$ kubectl apply -f gateway.yaml\ngateway.gateway.networking.k8s.io/entry created\n$ sleep 5; kubectl get gateway\nNAME    CLASS      ADDRESS         PROGRAMMED   AGE\nentry   practice   192.168.1.200   True         5s",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster gateway; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; cat > /home/student/gateway.yaml <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n    hostname: \"*.example.com\"\nY\nchown student: /home/student/gateway.yaml\nsleep 6",
+            "ignore": [
+              "\\d+s$"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この Gateway に `https` でつないだ。どうなる？",
+        "choices": [
+          "80 番へ自動で送り直される",
+          "443 番の口がないので、つながらない",
+          "仮の証明書で開ける"
+        ],
+        "answer": "443 番の口がないので、つながらない",
+        "why": "`listeners` に書いたのは 80 番の `HTTP` だけです。443 番で受けるには、口をもう1つ書きます。"
+      }
+    },
+    {
+      "heading": "作れたのに 404。理由はルートに書き残される",
+      "paragraphs": [
+        "`HTTPRoute` を渡すと `created` と出ました。ところが、開くと 404 です。`kubectl get httproute` にも、変わったようすはありません。",
+        "答えは `kubectl describe httproute` の `Status` にあります。Gateway の側が「受け入れたか」を `Accepted`、「行き先が見つかったか」を `ResolvedRefs` に書き残してくれます。ここでは `Accepted` が `False` で、理由は `NoMatchingListenerHostname`、口の名前と合わない、でした。この端末で直してください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe httproute bus\n…\nStatus:\n  Parents:\n    Conditions:\n      …\n      Reason:                NoMatchingListenerHostname\n      Status:                False\n      Type:                  Accepted\n      …\n      Reason:                ResolvedRefs\n      Status:                True\n      Type:                  ResolvedRefs\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster gateway; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n    hostname: \"*.example.com\"\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bus\nspec:\n  parentRefs:\n  - name: entry\n  hostnames:\n  - bus.example.net\n  rules:\n  - backendRefs:\n    - name: bus-v1\n      port: 80\nY\nsleep 5"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network-ops/gateway-api:attach",
+        "spec": "404 になる HTTPRoute の status を読み、口のホスト名と合わない hostnames を直して、時刻表が開くようにする端末。"
+      },
+      "quick": {
+        "q": "`Accepted` は `True`、`ResolvedRefs` は `False`（`BackendNotFound`）だった。見直すのは？",
+        "choices": [
+          "`parentRefs`",
+          "`hostnames`",
+          "`backendRefs`"
+        ],
+        "answer": "`backendRefs`",
+        "why": "入口には受け入れられています。見つからないのは行き先なので、Service の名前と番号を見ます。"
+      }
+    },
+    {
+      "heading": "よその名前空間からは、入口の許しがいる",
+      "paragraphs": [
+        "運行情報を出す `alert` は、名前空間 `unko` にいます。`HTTPRoute` の `parentRefs` には `namespace` を書けるので、よその Gateway を指すことはできます。それでも結果は `NotAllowedByListeners` でした。",
+        "口は、初めは自分と同じ名前空間のルートだけを受け入れます。広げるのは Gateway を持つ側で、`allowedRoutes` に書きます。勝手に入口へつながれないように、両方の合意がいる作りです。"
+      ],
+      "blocks": [
+        {
+          "code": "  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n    allowedRoutes:\n      namespaces:\n        from: Selector\n        selector:\n          matchLabels:\n            kubernetes.io/metadata.name: unko",
+          "lang": "yaml",
+          "caption": "`from` は `Same`（省いたとき）・`All`・`Selector`。この例では `unko` のルートだけが入れ、自分の名前空間のルートは入れなくなる"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "別の名前空間のルートを受け入れるように直すのは、どの物？",
+        "choices": [
+          "`HTTPRoute`",
+          "`GatewayClass`",
+          "`Gateway`"
+        ],
+        "answer": "`Gateway`",
+        "why": "`Gateway` の口に `allowedRoutes` を書きます。ルートの側では、`parentRefs` に `namespace` を書いて指すところまでです。"
+      }
+    },
+    {
+      "heading": "9対1で流す",
+      "paragraphs": [
+        "`backendRefs` に行き先を2つ並べ、`weight`（重み）を付けました。20回開いて版を数えると、新しいほうに流れたのは2回です。",
+        "重みは百分率ではなく、合計に対する割合です。9 と 1 でも、90 と 10 でも同じになります。本物の入口では1回ごとに選ばれるので、少ない回数では、ぴったりこの数にはなりません。",
+        "問題がなければ重みを変えて増やし、最後は古いほうを 0 にします。Pod の数は関係ないので、新しい版が1つでも1割にしぼれます。"
+      ],
+      "blocks": [
+        {
+          "code": "  rules:\n  - backendRefs:\n    - name: bus-v1\n      port: 80\n      weight: 9\n    - name: bus-v2\n      port: 80\n      weight: 1",
+          "lang": "yaml"
+        },
+        {
+          "code": "$ for i in $(seq 20); do curl -s http://bus.example.com/; done |\n>   cut -d\" \" -f2 | sort | uniq -c\n     18 1.0\n      2 2.0",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster gateway; echo \"192.168.1.200 bus.example.com\" >> /etc/hosts; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bus\nspec:\n  parentRefs:\n  - name: entry\n  hostnames:\n  - bus.example.com\n  rules:\n  - backendRefs:\n    - name: bus-v1\n      port: 80\n      weight: 9\n    - name: bus-v2\n      port: 80\n      weight: 1\nY\nsleep 5"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network-ops/gateway-api:weight",
+        "spec": "9対1で2つの版に流れている HTTPRoute の重みを変え、開いた回数の割合が動くのを数える端末。"
+      },
+      "quick": {
+        "q": "`v1` が `weight: 4`、`v2` が `weight: 1`。`v2` に流れるのは何％？",
+        "choices": [
+          "1％",
+          "20％",
+          "25％"
+        ],
+        "answer": "20％",
+        "why": "合計は 5 で、そのうちの 1 です。"
+      }
+    },
+    {
+      "heading": "Ingress と並べておいて、最後に切りかえる",
+      "paragraphs": [
+        "Ingress と Gateway は、同じクラスタで同時に動かせます。アドレスは別々なので、お客さんが古い入口を使っているあいだに、新しい入口を試せます。",
+        "`curl` の `--resolve` は「この名前は、このアドレスだと思って」という頼み方です。DNS を変える前に、本番と同じ名前で新しい入口を開けます。同じ答えが返るのを確かめてから DNS を向けかえ、古い入口に人が来なくなったら、Ingress を消します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get ingress\nNAME   CLASS      HOSTS             ADDRESS         PORTS   AGE\nbus    practice   bus.example.com   192.168.1.200   80      12s\n$ kubectl get gateway\nNAME    CLASS      ADDRESS         PROGRAMMED   AGE\nentry   practice   192.168.1.201   True         6s\n$ curl http://bus.example.com/\nhello 1.0 from bus-v1-…\n$ curl --resolve bus.example.com:80:192.168.1.201 http://bus.example.com/\nhello 1.0 from bus-v1-…",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster ingress; practice-cluster gateway; echo \"192.168.1.200 bus.example.com\" >> /etc/hosts; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; kubectl create ingress bus --class=practice --rule=\"bus.example.com/*=bus-v1:80\" >/dev/null; sleep 6; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bus\nspec:\n  parentRefs:\n  - name: entry\n  hostnames:\n  - bus.example.com\n  rules:\n  - backendRefs:\n    - name: bus-v1\n      port: 80\nY\nsleep 6",
+            "ignore": [
+              "(?<=bus-v1-).*",
+              "\\d+s$",
+              " {2,}"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Ingress を消すのは、いつ？",
+        "choices": [
+          "`HTTPRoute` を作る前",
+          "Gateway にアドレスが付いたとき",
+          "DNS を切りかえ、古い入口に来る人がいなくなったあと"
+        ],
+        "answer": "DNS を切りかえ、古い入口に来る人がいなくなったあと",
+        "why": "DNS の答えは、しばらく覚えられています。切りかえた直後は、まだ古い入口に来る人がいます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "Gateway の口に書くこと",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「口の一覧」は、正確には `listeners` です。`name`・`port`・`protocol` は必ず書き、`name` は1つの Gateway の中で重ならないようにします。ルートの側で `parentRefs` に `sectionName` を書くと、その名前の口にだけつながります。"
+      ],
+      "blocks": [
+        {
+          "code": "  listeners:\n  - name: https\n    protocol: HTTPS\n    port: 443\n    tls:\n      certificateRefs:\n      - name: bus-tls",
+          "lang": "yaml",
+          "caption": "`https` の口。Secret は、Ingress と同じ `kubernetes.io/tls` のもの"
+        }
+      ],
+      "after": [
+        "`gatewayClassName` が指す GatewayClass は、名前空間に入らない物です。`controllerName` に「どのコントローラーが見るか」が書いてあり、ふつうはコントローラーといっしょに入ります。",
+        "証明書は、アプリの担当者のルートではなく Gateway に書きます。Ingress の `tls` とは、受け持つ人が変わります。",
+        "取り違えやすい点：Gateway を作ると何ができるかは、コントローラーしだいです。この練習用のものは、Gateway ごとに中継役の Deployment と Service を作ります。クラウドのロードバランサーを1つ用意するものもあります。"
+      ]
+    },
+    {
+      "heading": "つながらないときの理由",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「書き残してくれる」場所は、正確には `status.parents` の `conditions` です。ルートがつなごうとした Gateway ごとに、`Accepted` と `ResolvedRefs` が付きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`reason`",
+              "意味",
+              "直す所"
+            ],
+            [
+              "`NoMatchingParent`",
+              "合う口がない",
+              "`sectionName`、`port`"
+            ],
+            [
+              "`NotAllowedByListeners`",
+              "口が受け入れない",
+              "Gateway の `allowedRoutes`"
+            ],
+            [
+              "`NoMatchingListenerHostname`",
+              "名前が重ならない",
+              "両方の `hostname`"
+            ],
+            [
+              "`BackendNotFound`",
+              "行き先がない",
+              "`backendRefs`"
+            ],
+            [
+              "`RefNotPermitted`",
+              "行き先の許しがない",
+              "ReferenceGrant"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`parentRefs` の Gateway の名前そのものが違うと、ふつうは書き込むコントローラーがおらず、`status` は空のままです。何も書かれていないことが、手がかりになります。",
+        "行き先が見つからないルールに来た要求には、入口が 500 を返します。どのルートにも合わなければ 404 です。"
+      ]
+    },
+    {
+      "heading": "合うルールの選び方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの重みの前に、まずルールが1つ選ばれます。同じ口につながったルートのルールは、ファイルが別でも全部まとめて比べられます。"
+      ],
+      "after": [
+        "順番は、`hostnames` がくわしいもの、パスが `Exact` のもの、`PathPrefix` の長いもの、`method` を書いたもの、`headers` の多いもの、`queryParams` の多いもの、です。それでも並んだら、先に作られたルートが勝ちます。",
+        "どの実装でも使えるパスの種類は、`Exact` と `PathPrefix` です。`matches` を省くと、`PathPrefix` の `/` と同じで、全部に合います。1つの `-` の中に並べた条件は「全部に合う」、`-` を分ければ「どれかに合う」です。"
+      ]
+    },
+    {
+      "heading": "`weight` の決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「合計に対する割合」は、正確には「その行き先の重み ÷ 同じルールにある重みの合計」です。省くと 1 なので、2つ並べて何も書かなければ半分ずつになります。0 にすると、そこへは流れません。"
+      ],
+      "after": [
+        "取り違えやすい点：重みは要求1回ごとの割合で、お客さん1人ごとではありません。同じ人が再び開いたとき、別の版になることがあります。決まった人にだけ見せたいなら、`headers` で分けます。"
+      ]
+    },
+    {
+      "heading": "Ingress からの書きかえ表",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「並べておく」ために、同じ振り分けを Gateway API で書き直します。`ingress2gateway` という変換の道具もありますが、できたものは下書きと考えて、必ず中身を確かめます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "Ingress",
+              "Gateway API"
+            ],
+            [
+              "`ingressClassName`",
+              "ルートの `parentRefs`、Gateway の `gatewayClassName`"
+            ],
+            [
+              "`host`",
+              "`hostnames`"
+            ],
+            [
+              "`path` と `pathType: Prefix`",
+              "`matches` の `PathPrefix`"
+            ],
+            [
+              "`tls` の `secretName`",
+              "Gateway の `certificateRefs`"
+            ],
+            [
+              "`defaultBackend`",
+              "`/` を受けるルールとして書く"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：Ingress では `host` ごとにルールを書きますが、`HTTPRoute` のルールは、並べた `hostnames` の全部に効きます。ホストごとに行き先が違うなら、ルートを分けます。",
+        "コントローラーの注釈で書いていた設定は、自動では移りません。送り直しや重みのように正式なフィールドになったものと、実装ごとの方法を調べるものとに分けて考えます。"
+      ]
+    },
+    {
+      "heading": "別の名前空間の Service へ流す",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「両方の合意」は、行き先にもあります。`backendRefs` に `namespace` を書いて別の名前空間の Service を指すには、Service の側の名前空間に、許しの印の ReferenceGrant を置きます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: gateway.networking.k8s.io/v1\nkind: ReferenceGrant\nmetadata:\n  name: from-front\n  namespace: unko\nspec:\n  from:\n  - group: gateway.networking.k8s.io\n    kind: HTTPRoute\n    namespace: default\n  to:\n  - group: \"\"\n    kind: Service",
+          "lang": "yaml",
+          "caption": "`default` の HTTPRoute から、`unko` の Service を指してよい、という許し"
+        }
+      ],
+      "after": [
+        "ルートを Gateway につなぐときの許しは `allowedRoutes`、Service や Secret を指すときの許しは ReferenceGrant です。どちらも、指される側が書きます。"
+      ]
+    },
+    {
+      "heading": "種類の定義と版",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきから使っている `Gateway` などの種類は、正確には、後から入れる CRD（種類の定義）です。Kubernetes とは別に版が進みます。どの版が入っているかは、定義に付いた注釈で分かります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get crd gateways.gateway.networking.k8s.io -o yaml | grep gateway.net\n    gateway.networking.k8s.io/bundle-version: v1.7.1\n    gateway.networking.k8s.io/channel: standard\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster gateway; sleep 1"
+          }
+        }
+      ],
+      "after": [
+        "`GatewayClass`・`Gateway`・`HTTPRoute`・`ReferenceGrant` は、どれも `gateway.networking.k8s.io/v1` で書けます。試し中のフィールドまで入った `experimental` の組もありますが、仕事で使うクラスタでは `standard` を選びます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "職員だけに、新しい版を先に見せる",
+      "prompt": "重みで流す前に、`x-tester: yes` というヘッダーを付けた職員だけに `bus-v2` を見せたい。ほかの人は全員 `bus-v1` のままにする。",
+      "steps": [
+        "条件は要求の中身なので、重みではなく `matches` の `headers` を使います。",
+        "ヘッダーの条件を書いたルールを `bus-v2` へ、条件のないルールを `bus-v1` へ向けます。",
+        "どちらもパスは `/` で並びますが、ヘッダーの条件が多いほうが勝つので、書く順番は関係ありません。"
+      ],
+      "blocks": [
+        {
+          "code": "  rules:\n  - matches:\n    - headers:\n      - name: x-tester\n        value: \"yes\"\n    backendRefs:\n    - name: bus-v2\n      port: 80\n  - backendRefs:\n    - name: bus-v1\n      port: 80",
+          "lang": "yaml"
+        },
+        {
+          "code": "$ curl -H 'x-tester: yes' http://bus.example.com/\nhello 2.0 from bus-v2-…\n$ curl http://bus.example.com/\nhello 1.0 from bus-v1-…",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster gateway; echo \"192.168.1.200 bus.example.com\" >> /etc/hosts; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bus\nspec:\n  parentRefs:\n  - name: entry\n  hostnames:\n  - bus.example.com\n  rules:\n  - matches:\n    - headers:\n      - name: x-tester\n        value: \"yes\"\n    backendRefs:\n    - name: bus-v2\n      port: 80\n  - backendRefs:\n    - name: bus-v1\n      port: 80\nY\nsleep 5",
+            "ignore": [
+              "(?<=bus-v\\d-).*"
+            ]
+          }
+        }
+      ],
+      "answer": "`headers` の条件を持つルールを1つ足し、`bus-v2` へ向ける"
+    },
+    {
+      "title": "`http` で来た人を `https` へ送り直す",
+      "prompt": "Gateway `entry` には、`http` と `https` の2つの口がある。`http` の口に来た要求を、全部 `https` へ送り直したい。",
+      "steps": [
+        "`http` の口にだけつなぐルートを作ります。`parentRefs` に `sectionName: http` と書きます。",
+        "ルールには行き先の代わりに、`RequestRedirect` というフィルターを書きます。`backendRefs` と同時には書けません。",
+        "時刻表を出すほうのルートは `sectionName: https` にします。両方の口につながったままだと、`http` でも2つのルートが競ってしまいます。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  parentRefs:\n  - name: entry\n    sectionName: http\n  hostnames:\n  - bus.example.com\n  rules:\n  - filters:\n    - type: RequestRedirect\n      requestRedirect:\n        scheme: https\n        statusCode: 301",
+          "lang": "yaml"
+        },
+        {
+          "code": "$ curl -sI http://bus.example.com/today | grep -E 'HTTP|Location'\nHTTP/1.1 301 Moved Permanently\nLocation: https://bus.example.com/today",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-cluster load-balancer; practice-cluster gateway; echo \"192.168.1.200 bus.example.com\" >> /etc/hosts; kubectl create deployment bus-v1 --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment bus-v1 --port=80 --target-port=8080 >/dev/null; kubectl create deployment bus-v2 --image=registry.example.com/hello:2.0 >/dev/null; kubectl expose deployment bus-v2 --port=80 --target-port=8080 >/dev/null; practice-cluster cert bus.example.com; kubectl create secret tls bus-tls --cert=/home/student/tls.crt --key=/home/student/tls.key >/dev/null; sleep 5; kubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: entry\nspec:\n  gatewayClassName: practice\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n  - name: https\n    protocol: HTTPS\n    port: 443\n    tls:\n      certificateRefs:\n      - name: bus-tls\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: bus\nspec:\n  parentRefs:\n  - name: entry\n    sectionName: https\n  hostnames:\n  - bus.example.com\n  rules:\n  - backendRefs:\n    - name: bus-v1\n      port: 80\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: to-https\nspec:\n  parentRefs:\n  - name: entry\n    sectionName: http\n  hostnames:\n  - bus.example.com\n  rules:\n  - filters:\n    - type: RequestRedirect\n      requestRedirect:\n        scheme: https\n        statusCode: 301\nY\nsleep 6"
+          }
+        }
+      ],
+      "answer": "`http` の口だけにつないだ、`RequestRedirect` のルートを作る"
+    }
+  ],
+  "summary": [
+    "`Gateway` の `listeners` に書いた口だけが開く。別の名前空間のルートを受けるには、`allowedRoutes` を広げる。",
+    "つながらないルートは、`status` の `Accepted` と `ResolvedRefs` の理由を読む。前は入口との関係、後ろは行き先の話。",
+    "`weight` は合計に対する割合。Ingress から移るときは並べて動かし、`--resolve` で試してから DNS を切りかえ、最後に消す。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

@@ -1,0 +1,348 @@
+{
+  "hook": {
+    "title": "一覧は全部 Running。それでも「開かない」と電話が鳴る",
+    "lead": [
+      "市民プールの案内ページが見られない、と電話が来ました。`kubectl get pods` では `Running`、`READY` も `1/1` です。`describe` にも、おかしな記録はありません。",
+      "止まった Pod なら、クラスタが理由を書いてくれます。動いている Pod の「なんだか変」は、自分で聞きに行くしかありません。聞く、入る、つなぐ、道具を持ち込む。4つの方法を順に使ってみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "聞く：logs をその場で見張る",
+      "paragraphs": [
+        "案内ページの Pod `pool` のログを読むと、`/time.html` という頼みに 404（ない）と返していました。電話の相手が打ち間違えたのか、こちらのファイルの名前が違うのか、どちらかのようです。",
+        "もう一度試してもらいながら見たいときは、`-f` を付けます。画面がそのまま待ち、新しい行が届くたびに流れてきます。やめるのは Ctrl+C で、止まるのは見張りだけ、アプリは止まりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl logs pool --tail=1 | grep -o '\"GET.* 404'\n\"GET /time.html HTTP/1.1\" 404",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run pool --image=nginx:1.29 >/dev/null; kubectl expose pod pool --port=80 >/dev/null\nkubectl run phone --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5\nkubectl exec pool -- sh -c 'echo 開放は10時からです > /usr/share/nginx/html/times.html; rm /usr/share/nginx/html/index.html'\nkubectl exec phone -- wget -qO- http://pool/time.html >/dev/null 2>&1; true"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`kubectl logs -f pool` で見張っている。Ctrl+C を押すと？",
+        "choices": [
+          "`pool` が止まる",
+          "ログを見るのが終わるだけ",
+          "`pool` のログが消える"
+        ],
+        "answer": "ログを見るのが終わるだけ",
+        "why": "`-f` は、届いた行を映しつづけるだけの窓です。閉じても、向こうの Pod には影響しません。"
+      }
+    },
+    {
+      "heading": "入る：exec で中を見る",
+      "paragraphs": [
+        "次は、ファイルの側を確かめます。`kubectl exec` は、動いているコンテナの中でコマンドを実行します。`--` のあとに書いたものが、中で動く命令です。",
+        "置き場所をのぞくと、あったのは `times.html`、つまり s が1つ多い名前でした。環境変数がちゃんと渡っているかも、`exec` で `printenv` を打てば分かります。この端末で、ログから中の確認までをたどってみてください。"
+      ],
+      "demo": {
+        "id": "first-aid/debugging:inside",
+        "spec": "案内ページの Pod のログで 404 の行を見つけ、exec で中のファイルの名前を確かめる端末。"
+      },
+      "quick": {
+        "q": "`kubectl exec pool -- ls /tmp` の `ls` は、どこで動く？",
+        "choices": [
+          "自分の手もとのコンピューター",
+          "Pod `pool` のコンテナの中",
+          "`pool` が置かれたノードの上"
+        ],
+        "answer": "Pod `pool` のコンテナの中",
+        "why": "`--` より後ろは、まるごとコンテナの中へ渡されます。見えるファイルも、コンテナの中のものです。"
+      }
+    },
+    {
+      "heading": "つなぐ：port-forward で手もとへ引く",
+      "paragraphs": [
+        "アプリそのものは答えているのでしょうか。`kubectl port-forward` は、自分のコンピューターの番号と Pod の番号を、一時的に1本の管でつなぎます。`8080:80` は、手もとの8080番を Pod の80番へ、という意味です。",
+        "正しい名前で開くと、ちゃんと返ってきました。外からの入口も Service も通らずに答えたので、アプリと中身は無事だと言えます。管はコマンドが動いている間だけのもので、終わりの `&` は、待たずに次を打てるように裏で動かす印です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl port-forward pod/pool 8080:80 &\n[1] 1237\nForwarding from 127.0.0.1:8080 -> 80\nForwarding from [::1]:8080 -> 80\n$ curl -s localhost:8080/times.html\n開放は10時からです\nHandling connection for 8080\n$ kill %1",
+          "lang": "shell",
+          "caption": "`kill %1` は、裏で動かしたものを止めるコマンド",
+          "run": {
+            "setup": "kubectl run pool --image=nginx:1.29 >/dev/null; kubectl expose pod pool --port=80 >/dev/null\nkubectl run phone --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5\nkubectl exec pool -- sh -c 'echo 開放は10時からです > /usr/share/nginx/html/times.html; rm /usr/share/nginx/html/index.html'\n",
+            "ignore": [
+              "(?<=^\\[1\\] )\\d+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "Pod の中の 3000 番で待つ管理画面を、手もとの `localhost:9000` で開きたい。番号の書き方は？",
+        "choices": [
+          "`3000:9000`",
+          "`9000:3000`",
+          "`9000`"
+        ],
+        "answer": "`9000:3000`",
+        "why": "左が手もと、右が Pod です。"
+      }
+    },
+    {
+      "heading": "道具を持ち込む：debug",
+      "paragraphs": [
+        "動いているプログラムの一覧を見ようと、中で `ps` を打つと「ない」と断られました。イメージは小さく作るものなので、調べる道具は入っていないのがふつうです。シェルさえないものもあり、それだと `exec` では中に入れません。",
+        "`kubectl debug` は、道具の入った別のコンテナを、動いている Pod に横付けします。`--image` が持ち込む道具箱、`--target` が調べたい相手です。Pod は止まりも作り直されもせず、中のプログラムも通信も見えるようになります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec pool -- ps 2>&1 | grep -o 'exec: \"ps\".*'\nexec: \"ps\": executable file not found in $PATH",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run pool --image=nginx:1.29 >/dev/null; kubectl expose pod pool --port=80 >/dev/null\nkubectl run phone --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5\nkubectl exec pool -- sh -c 'echo 開放は10時からです > /usr/share/nginx/html/times.html; rm /usr/share/nginx/html/index.html'\n"
+          }
+        }
+      ],
+      "demo": {
+        "id": "first-aid/debugging:toolbox",
+        "spec": "ps の入っていない Pod に、busybox を debug で横付けして、中のプログラムと通信を見る端末。"
+      },
+      "quick": {
+        "q": "`kubectl debug` で `busybox` を横付けすると、もとのコンテナは？",
+        "choices": [
+          "そのまま動きつづける",
+          "`busybox` に置きかわる",
+          "いったん止まって始め直す"
+        ],
+        "answer": "そのまま動きつづける",
+        "why": "足すだけです。だから、再起動すると消えてしまう症状でも、そのまま調べられます。"
+      }
+    },
+    {
+      "heading": "Service に届かないときは、手前から順に",
+      "paragraphs": [
+        "ほかのアプリから呼べない、という相談なら、道のりを手前から1つずつ確かめます。名前は引けるか、つなぎ先はあるか、Pod は直接なら答えるか、番号は合っているか。1つ通れば、それより手前は疑わなくて済みます。",
+        "エラーの言葉も、場所を教えてくれます。別の Pod から2つの名前で呼んでみました。`bad address` は、名前の所でつまずいています。`Connection refused` は、名前は引けて、その先で受け取る相手がいません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl exec phone -- wget -qO- -T 3 http://poool\nwget: bad address 'poool'\ncommand terminated with exit code 1\n$ kubectl exec phone -- wget -qO- -T 3 http://pay\nwget: can't connect to remote host (10.96.…): Connection refused\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run pool --image=nginx:1.29 >/dev/null; kubectl expose pod pool --port=80 >/dev/null\nkubectl run phone --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5\nkubectl exec pool -- sh -c 'echo 開放は10時からです > /usr/share/nginx/html/times.html; rm /usr/share/nginx/html/index.html'\nkubectl create deployment pay --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment pay --port=80 >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=10\\.96\\.)[^)]*"
+            ]
+          }
+        },
+        {
+          "table": [
+            [
+              "確かめること",
+              "だめなら見直す所"
+            ],
+            [
+              "1. 名前が引ける",
+              "Service の名前、名前空間"
+            ],
+            [
+              "2. `describe service` の `Endpoints` に番地がある",
+              "`selector` と Pod のラベル、Pod の `READY`"
+            ],
+            [
+              "3. `port-forward` で Pod に直接つなぐと答える",
+              "アプリそのもの、待っている番号"
+            ],
+            [
+              "4. Service 越しでも答える",
+              "`targetPort`"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`http://pay` を呼ぶと `Connection refused` だった。もう確かめなくてよいのは？",
+        "choices": [
+          "Service の名前が引けるか",
+          "つなぎ先の Pod があるか",
+          "`targetPort` が合っているか"
+        ],
+        "answer": "Service の名前が引けるか",
+        "why": "名前が引けなければ、`bad address` で終わります。断られたのは、アドレスまでは分かった証拠です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "logs で、だれの、いつの言葉を読むか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `--tail=1` と `-f` は、正確には、読む範囲を決めるオプションです。よく使うものを並べます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "読むもの"
+            ],
+            [
+              "`logs pool --tail=20`",
+              "終わりの20行"
+            ],
+            [
+              "`logs pool --since=10m`",
+              "この10分の分"
+            ],
+            [
+              "`logs pool -f`",
+              "これから届く行も流しつづける"
+            ],
+            [
+              "`logs pool -c 名前`",
+              "コンテナが2つ以上あるとき、どれか1つ"
+            ],
+            [
+              "`logs deployment/web`",
+              "Deployment の Pod のうち1つ"
+            ],
+            [
+              "`logs -l app=web`",
+              "目印の合う Pod 全部"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`deployment/web` と書いても、読めるのは3つの Pod のうち1つだけです。「たまに失敗する」を追うなら、`-l` で全部を見ます。ただし `-l` では、何も書かないと1つにつき10行しか出ないので、足りなければ `--tail` も付けます。"
+      ]
+    },
+    {
+      "heading": "exec でしてよいこと",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「入る」は、正確には、コンテナの中で新しいプログラムを1つ動かすことです。`kubectl exec -it pool -- sh` なら、中のシェルと話しつづけられます。`-i` は打った文字を送る、`-t` は端末として扱う、という指定です。"
+      ],
+      "after": [
+        "取り違えやすい点：中のファイルを直して「直った」と思っても、Pod が作り直されると元に戻ります。`exec` は見るためのものと決めて、直すのはイメージ・ConfigMap・Deployment のほうにします。",
+        "`exec` は、できることが多いぶん強い許しです。本番では、だれでも使えるようにはしておきません。"
+      ]
+    },
+    {
+      "heading": "横付けしたものの正体",
+      "fold": null,
+      "paragraphs": [
+        "さっきの道具箱は、正確には一時コンテナ（エフェメラルコンテナ）といいます。Pod の中のほかのコンテナと、ネットワークをはじめから共有しているので、`localhost` でアプリに話しかけられます。`--target` を付けると、相手のプログラムの一覧も見えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "書き方"
+            ],
+            [
+              "動いている Pod に横付けする",
+              "`debug -it pool --image=busybox:1.37 --target=pool`"
+            ],
+            [
+              "写しを作って、写しのほうを調べる",
+              "`debug -it pool --image=busybox:1.37 --copy-to=pool-copy`"
+            ],
+            [
+              "ノードを調べる",
+              "`debug node/node01 -it --image=busybox:1.37`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "一時コンテナは、終わっても Pod の記録に残り、それだけを消すことはできません。Pod を消すと、いっしょになくなります。",
+        "発展：始まってすぐ落ちる Pod には、横付けしても調べる相手がいません。`--copy-to` で写しを作り、始めの命令を `sh` に替えて、落ちないようにしてから中を見ます。写しは使い終わったら自分で消します。"
+      ]
+    },
+    {
+      "heading": "port-forward が確かめるもの",
+      "fold": null,
+      "paragraphs": [
+        "さっきの管は、正確には、API サーバーを通って Pod まで届いています。手もとの入口は、何も書かなければ `localhost` だけに開くので、ほかの人からは使えません。クラスタに頼む許しさえあれば、外に入口のないアプリも見られます。"
+      ],
+      "after": [
+        "取り違えやすい点：`port-forward service/pool` と書いても、はじめに Pod を1つ選び、あとはその Pod に直接つなぎます。Service の振り分けは通りません。これで開けたからといって、ほかの Pod からも Service 越しに届くとは言えないので、最後は別の Pod の中から呼んで確かめます。"
+      ]
+    },
+    {
+      "heading": "届かないときの順番を、言葉にする",
+      "fold": null,
+      "paragraphs": [
+        "さっきの4つの順番は、正確には「名前 → Service → EndpointSlice → Pod」という通信の道のりそのものです。呼ぶ側と同じ名前空間に小さな Pod を置き、そこから試すのが基本です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "返ってきた言葉",
+              "考えられること"
+            ],
+            [
+              "`bad address`",
+              "名前の打ち間違い。別の名前空間なら `pay.shop` のように書く"
+            ],
+            [
+              "`Connection refused`",
+              "つなぎ先が1つもない。または、その番号でだれも待っていない"
+            ],
+            [
+              "`timed out`",
+              "通信がどこかで止められている。NetworkPolicy など"
+            ],
+            [
+              "404 や 500",
+              "届いている。アプリの側の話"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`Endpoints` が空で、目印は合っているなら、`READY` を見ます。準備のできていない Pod は、動いていてもつなぎ先から外されます。",
+        "取り違えやすい点：`kubectl get endpointslices` の一覧には、準備のできていない Pod の番地も出ることがあります。いま使われる相手かどうかは、`describe service` の `Endpoints` で見ます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "自分では答えるのに、Service 越しだと断られる",
+      "prompt": "申込みを受ける `entry` を、ほかの Pod から `http://entry` で呼ぶと `Connection refused` になる。`Endpoints` には番地が1つある。",
+      "steps": [
+        "名前は引けて、つなぎ先もあります。残るのは、Pod と番号です。",
+        "`port-forward` で Pod の8080番に直接つなぐと、答えが返りました。アプリは無事です。",
+        "`describe service` の `TargetPort` は80でした。だれも待っていない番号へ送っています。`targetPort` を8080に直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl port-forward deployment/entry 8080:8080 &\n…\n$ curl -s localhost:8080\n…\n$ kubectl describe service entry | grep TargetPort\nTargetPort:               80/TCP",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment entry --image=registry.example.com/hello:1.0 >/dev/null; kubectl expose deployment entry --port=80 >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "answer": "`targetPort` を、アプリが待つ 8080 に直す"
+    },
+    {
+      "title": "3回に1回だけ失敗する",
+      "prompt": "Pod が3つある `ticket` で、ときどきエラーが出るという。`kubectl logs deployment/ticket` には、何もおかしな所がない。",
+      "steps": [
+        "`deployment/ticket` で読めるのは、3つのうち1つのログだけです。",
+        "`-l app=ticket` で3つ全部を読み、エラーの行を探します。",
+        "あやしい Pod が分かったら、`port-forward` でその Pod に直接つなぎ、同じ頼みを送って確かめます。"
+      ],
+      "answer": "`kubectl logs -l app=ticket --tail=100` で全部の Pod を読む"
+    }
+  ],
+  "summary": [
+    "動いているアプリは、`logs -f` で聞き、`exec` で中を見て、`port-forward` で直接つないで確かめる。",
+    "道具やシェルのない Pod には、`kubectl debug` で一時コンテナを横付けする。`exec` で直したものは、作り直すと消える。",
+    "Service に届かないときは、名前、`Endpoints`、Pod、`targetPort` の順。`bad address` と `Connection refused` で場所が分かれる。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

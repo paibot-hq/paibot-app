@@ -1,0 +1,703 @@
+{
+  "problems": [
+    {
+      "id": "cluster-setup-001",
+      "item": "prepare",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "1.36 のクラスタのノードで、`kubelet`・`kubeadm`・`kubectl` は `apt-mark hold` してある。このノードで、パッケージの置き場を書いた `/etc/apt/sources.list.d/kubernetes.list` の `v1.36` を `v1.37` に直し、`sudo apt-get update` と `sudo apt-get upgrade -y` を実行した。kubelet の版はどうなるか。",
+      "choices": [
+        "`v1.36.2` のまま変わらない",
+        "`v1.37.0` に上がる",
+        "置き場に古い版がなくなったので、消される",
+        "`hold` の印だけが外れ、次の `upgrade` で上がる"
+      ],
+      "answerIndex": 0,
+      "explanation": "`hold` は、ふだんの更新から外しておく印です。新しい版が置き場に見えていても、`upgrade` は手を付けません。印は、人が `unhold` するまで残ります。置き場に古い版がないことは、もう入っているものには影響しません。",
+      "check": {
+        "kind": "out",
+        "cluster": "old",
+        "machine": "node01",
+        "lines": [
+          "sudo sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list",
+          "sudo apt-get update > /dev/null",
+          "sudo apt-get upgrade -y > /dev/null"
+        ],
+        "run": "kubelet --version; apt-mark showhold | grep -c kubelet",
+        "values": [
+          "Kubernetes v1.36.2\n1",
+          "Kubernetes v1.37.0\n1",
+          "0",
+          "Kubernetes v1.36.2\n0"
+        ]
+      }
+    },
+    {
+      "id": "cluster-setup-002",
+      "item": "prepare",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "新しいクラスタで `kubeadm init` が最後まで進んだ。ところが `kubectl get nodes` は `NotReady` のまま、`kubectl describe node` には `cni plugin not initialized` とある。足りないものはどれか。",
+      "choices": [
+        "ディスクを用意する CSI ドライバー",
+        "コンテナを動かす containerd",
+        "ノードごとの `kubectl`",
+        "Pod の通信をつなぐネットワークのプラグイン"
+      ],
+      "answerIndex": 3,
+      "explanation": "`cni` は、Pod のネットワークをつなぐ差しこみ口の名前です。プラグインは `kubeadm` が入れてくれないので、作ったあとに自分で入れます。containerd がなければ `kubeadm init` の検査で断られ、CSI ドライバーや `kubectl` がなくてもノードは `Ready` になります。"
+    },
+    {
+      "id": "cluster-setup-003",
+      "item": "prepare",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubeadm init` が `/proc/sys/net/ipv4/ip_forward contents are not set to 1` で止まった。いますぐ通るようになり、機械を再起動しても直ったままなのはどれか。",
+      "choices": [
+        "`sudo sysctl -w net.ipv4.ip_forward=1`",
+        "`echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward`",
+        "`echo net.ipv4.ip_forward=1 | sudo tee /etc/sysctl.d/k8s.conf; sudo sysctl --system`",
+        "`echo net.ipv4.ip_forward=1 | sudo tee /etc/sysctl.d/k8s.conf`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`sysctl -w` と `/proc` への書きこみは、いまの値だけを変えるので、再起動すると `0` に戻ります。`/etc/sysctl.d/` のファイルは起動のときに読まれますが、書いただけでは今の値は変わりません。`sysctl --system` で読みこませて、両方がそろいます。",
+      "check": {
+        "kind": "choice",
+        "cluster": "bare",
+        "machine": "cp01",
+        "test": "[ \"$(sysctl -n net.ipv4.ip_forward)\" = 1 ] && sysctl -w net.ipv4.ip_forward=0 >/dev/null && sysctl --system >/dev/null 2>&1 && [ \"$(sysctl -n net.ipv4.ip_forward)\" = 1 ]"
+      }
+    },
+    {
+      "id": "cluster-setup-004",
+      "item": "prepare",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubeadm init` が `unknown service runtime.v1.RuntimeService` と出して止まった。`systemctl is-active containerd` は `active`。containerd の設定のうち、原因になっている行はどれか。",
+      "blocks": [
+        {
+          "code": "version = 3\ndisabled_plugins = ['io.containerd.grpc.v1.cri']\n[grpc]\n  address = '/run/containerd/containerd.sock'\n[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]\n  SystemdCgroup = false",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "1行め",
+        "2行め",
+        "4行め",
+        "6行め"
+      ],
+      "answerIndex": 1,
+      "explanation": "`disabled_plugins` に CRI の部品が入っているので、containerd は動いていても、kubelet や `kubeadm` と話す窓口が開いていません。`[]` にして再起動します。`SystemdCgroup` も `true` が勧められますが、`false` で起きるのは資源が足りないときの不安定さで、この断り方にはなりません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "bare",
+        "machine": "cp01",
+        "setup": "/opt/practice/prepare-node.sh; sed -i \"s/^disabled_plugins = .*/disabled_plugins = ['io.containerd.grpc.v1.cri']/; s/SystemdCgroup = true/SystemdCgroup = false/\" /etc/containerd/config.toml; systemctl restart containerd",
+        "commands": [
+          "sudo sed -i 's/^version = 3/version = 2/' /etc/containerd/config.toml; sudo systemctl restart containerd",
+          "sudo sed -i 's/^disabled_plugins.*/disabled_plugins = []/' /etc/containerd/config.toml; sudo systemctl restart containerd",
+          "sudo systemctl restart containerd",
+          "sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml; sudo systemctl restart containerd"
+        ],
+        "test": "kubeadm init phase preflight"
+      }
+    },
+    {
+      "id": "cluster-setup-005",
+      "item": "prepare",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "メモリの少ないノードで swap を残したまま使いたいと考え、kubelet の設定に下の行だけを足して再起動した。`swapon --show` には swap が出ている。結果として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "failSwapOn: false",
+          "lang": "yaml",
+          "caption": "`/var/lib/kubelet/config.yaml` に足した行"
+        }
+      ],
+      "choices": [
+        "kubelet は起動するが、Pod は swap を使えない",
+        "kubelet は起動し、Pod は swap を好きなだけ使える",
+        "kubelet は、これまでどおり起動をやめる",
+        "kubelet が swap を止めてから起動する"
+      ],
+      "answerIndex": 0,
+      "explanation": "`failSwapOn: false` は「swap があっても起動をやめない」という意味だけです。Pod に使わせるかは `swapBehavior` が決め、書かなければ `NoSwap`、つまり使わせません。kubelet が swap を自分で止めることはありません。"
+    },
+    {
+      "id": "cluster-setup-006",
+      "item": "kubeadm",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubeadm join` の行に付いている `--discovery-token-ca-cert-hash sha256:…` は、何のためのものか。",
+      "choices": [
+        "参加する機械の側が、つないだ相手が本物のクラスタかを確かめる",
+        "クラスタの側が、参加してきた機械の持ち主を確かめる",
+        "ノードに入れるパッケージが、壊れていないかを確かめる",
+        "トークンの期限が切れていないかを確かめる"
+      ],
+      "answerIndex": 0,
+      "explanation": "これはクラスタの認証局の公開鍵から計算した値で、参加する側が、違うサーバーにつながされていないかを見分けるのに使います。クラスタの側が相手を確かめるのは、`--token` のほうです。"
+    },
+    {
+      "id": "cluster-setup-007",
+      "item": "kubeadm",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次のファイルを `node02` の `/etc/kubernetes/manifests/` に置いた。少し待って `kubectl get pods` を見ると、この Pod はどう見えるか。",
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: jingle\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`jingle` という名前で見える",
+        "`kubectl apply` をしていないので見えない",
+        "`jingle-node02` という名前で見える",
+        "`kube-system` に作られるので、この一覧には見えない"
+      ],
+      "answerIndex": 2,
+      "explanation": "kubelet がファイルを読んで Pod を動かし、その写しを API サーバーに置きます。写しの名前には、ノードの名前が付きます。置かれる名前空間はファイルに書いたとおりで、書いていなければ `default` です。",
+      "check": {
+        "kind": "out",
+        "cluster": "nodes",
+        "setup": {
+          "node02": "cat > /etc/kubernetes/manifests/jingle.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: jingle\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29\nY\nsleep 8"
+        },
+        "run": "kubectl get pods -o jsonpath='{.items[*].metadata.name}'",
+        "values": [
+          "jingle",
+          "",
+          "jingle-node02",
+          " "
+        ]
+      }
+    },
+    {
+      "id": "cluster-setup-008",
+      "item": "kubeadm",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubeadm` で作ったクラスタで、API サーバーの起動オプションに `--profiling=false` を足したい。変更が実際の API サーバーに効くのはどれか。",
+      "choices": [
+        "`/etc/kubernetes/admin.conf` に書き足す",
+        "`kubectl -n kube-system edit pod kube-apiserver-cp01` で `command` に書き足す",
+        "`/var/lib/kubelet/config.yaml` に書き足し、kubelet を再起動する",
+        "`cp01` の `/etc/kubernetes/manifests/kube-apiserver.yaml` の `command` に書き足す"
+      ],
+      "answerIndex": 3,
+      "explanation": "API サーバーは静的 Pod なので、もとになるのは `cp01` のマニフェストです。直すと kubelet が気づいて作り直します。`kubectl` で見えている Pod は写しなので、`command` は変えられません。`admin.conf` はつなぐ側の鍵、`config.yaml` は kubelet 自身の設定です。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "commands": [
+          "echo '--profiling=false' | sudo tee -a /etc/kubernetes/admin.conf",
+          "KUBE_EDITOR='sed -i s/--allow-privileged=true/--profiling=false/' kubectl -n kube-system edit pod kube-apiserver-cp01",
+          "echo 'profiling: false' | sudo tee -a /var/lib/kubelet/config.yaml; sudo systemctl restart kubelet",
+          "sudo sed -i 's/^    - kube-apiserver$/&\\n    - --profiling=false/' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 30"
+        ],
+        "test": "crictl ps --name kube-apiserver -q | head -1 | xargs crictl inspect | grep -q profiling=false"
+      }
+    },
+    {
+      "id": "cluster-setup-009",
+      "item": "kubeadm",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`sudo kubeadm init --pod-network-cidr=10.244.0.0/16` と同じ範囲を、設定ファイルで渡したい。`（　）` に入るものはどれか。",
+      "blocks": [
+        {
+          "code": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: ClusterConfiguration\nnetworking:\n  （　）: 10.244.0.0/16",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`serviceSubnet`",
+        "`podSubnet`",
+        "`podCIDR`",
+        "`clusterCIDR`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`ClusterConfiguration` では、`networking` の `podSubnet` が `--pod-network-cidr` に当たります。`serviceSubnet` は Service に配る範囲で、別のものです。残りの2つは、ほかの場所で使われる名前で、ここに書いても Pod の範囲にはなりません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "bare",
+        "machine": "cp01",
+        "setup": "/opt/practice/prepare-node.sh",
+        "commands": [
+          "printf 'apiVersion: kubeadm.k8s.io/v1beta4\\nkind: ClusterConfiguration\\nnetworking:\\n  serviceSubnet: 10.244.0.0/16\\n' > c.yaml; sudo kubeadm init --config c.yaml",
+          "printf 'apiVersion: kubeadm.k8s.io/v1beta4\\nkind: ClusterConfiguration\\nnetworking:\\n  podSubnet: 10.244.0.0/16\\n' > c.yaml; sudo kubeadm init --config c.yaml",
+          "printf 'apiVersion: kubeadm.k8s.io/v1beta4\\nkind: ClusterConfiguration\\nnetworking:\\n  podCIDR: 10.244.0.0/16\\n' > c.yaml; sudo kubeadm init --config c.yaml",
+          "printf 'apiVersion: kubeadm.k8s.io/v1beta4\\nkind: ClusterConfiguration\\nnetworking:\\n  clusterCIDR: 10.244.0.0/16\\n' > c.yaml; sudo kubeadm init --config c.yaml"
+        ],
+        "test": "kubectl --kubeconfig /etc/kubernetes/admin.conf -n kube-system get cm kubeadm-config -o yaml | grep -q 'podSubnet: 10.244.0.0/16'"
+      }
+    },
+    {
+      "id": "cluster-setup-010",
+      "item": "kubeadm",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ほかのクラスタを出てきた機械 `node02` を、いまのクラスタに入れたい。`kubeadm join` の行は正しいのに、下のように断られた。`node02` で先にすることとして、正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "[ERROR FileAvailable--etc-kubernetes-kubelet.conf]:\n  /etc/kubernetes/kubelet.conf already exists\n[ERROR Port-10250]: Port 10250 is in use\n[ERROR FileAvailable--etc-kubernetes-pki-ca.crt]:\n  /etc/kubernetes/pki/ca.crt already exists",
+          "lang": "text",
+          "caption": "見やすいように、行を折り返してあります"
+        }
+      ],
+      "choices": [
+        "`sudo kubeadm reset` で、前のクラスタの残りを片づける",
+        "`sudo systemctl stop kubelet` で、10250 番を空ける",
+        "`sudo rm /etc/kubernetes/kubelet.conf` で、前の設定を消す",
+        "`--ignore-preflight-errors=all` を付けて、検査を飛ばす"
+      ],
+      "answerIndex": 0,
+      "explanation": "3つの `ERROR` は、どれも前のクラスタの残りです。kubelet を止めるだけでも、ファイルを1つ消すだけでも、ほかの `ERROR` が残ります。検査を飛ばすと、前のクラスタの証明書を持ったまま進むことになります。`reset` なら、まとめて片づきます。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "node02",
+        "setup": {
+          "cp01": "kubectl --kubeconfig /etc/kubernetes/admin.conf delete node node02 >/dev/null; kubeadm token create --print-join-command > /tmp/j.sh; chmod 644 /tmp/j.sh; su student -c 'scp -q /tmp/j.sh node02:/tmp/j.sh'"
+        },
+        "commands": [
+          "sudo kubeadm reset -f",
+          "sudo systemctl stop kubelet",
+          "sudo rm /etc/kubernetes/kubelet.conf",
+          "true"
+        ],
+        "test": "sh /tmp/j.sh"
+      }
+    },
+    {
+      "id": "cluster-setup-011",
+      "item": "upgrade",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "v1.36.2 のクラスタの `cp01` で `sudo kubeadm upgrade apply v1.37.0` を打つと、「`kubeadm` のマイナー版より新しい」と断られた。先にすることはどれか。",
+      "choices": [
+        "`cp01` の kubelet を 1.37.0 に上げる",
+        "`cp01` を `kubectl drain` で空ける",
+        "`cp01` の `kubeadm` を 1.37.0 に上げる",
+        "`cp01` の `kubectl` を 1.37.0 に上げる"
+      ],
+      "answerIndex": 2,
+      "explanation": "`kubeadm` は、自分と同じマイナー版までしか上げられません。先に道具を新しくします。kubelet を先に上げると、API サーバーより新しくなって決まりに反します。`drain` は kubelet を替える前にするもので、この断りとは関係ありません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "old",
+        "machine": "cp01",
+        "setup": "sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null; apt-mark unhold kubeadm kubelet kubectl >/dev/null",
+        "commands": [
+          "sudo apt-get install -y kubelet='1.37.0-*'; sudo systemctl restart kubelet",
+          "kubectl drain cp01 --ignore-daemonsets",
+          "sudo apt-get install -y kubeadm='1.37.0-*'",
+          "sudo apt-get install -y kubectl='1.37.0-*'"
+        ],
+        "test": "kubeadm upgrade apply v1.37.0 -y"
+      }
+    },
+    {
+      "id": "cluster-setup-012",
+      "item": "upgrade",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "API サーバーは v1.37。ノードの kubelet の版として、決まりで許されないものはどれか。",
+      "choices": [
+        "v1.37",
+        "v1.36",
+        "v1.34",
+        "v1.38"
+      ],
+      "answerIndex": 3,
+      "explanation": "kubelet は、API サーバーより新しくてはいけません。古いほうには、3つ前のマイナー版まで許されるので、v1.34 は使えます。上げるときにコントロールプレーンを先にするのは、この決まりがあるからです。"
+    },
+    {
+      "id": "cluster-setup-013",
+      "item": "upgrade",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`gate` という Deployment（`replicas: 4`、置き場所の指定なし）の Pod が、`node01` と `node02` に2つずつある。`node01` を `drain` して kubelet を上げ、`uncordon` した。その直後、`node01` にある `gate` の Pod はいくつか。",
+      "choices": [
+        "0",
+        "2",
+        "4",
+        "1"
+      ],
+      "answerIndex": 0,
+      "explanation": "`drain` で立ちのいた2つは、`node02` に作り直されています。`uncordon` は「また置いてよい」と印を外すだけで、動いている Pod を呼び戻しはしません。ならし直したいときは、`kubectl rollout restart` などで作り直します。",
+      "check": {
+        "kind": "out",
+        "cluster": "old",
+        "machine": "cp01",
+        "setup": {
+          "pc01": "kubectl create deployment gate --image=nginx:1.29 --replicas=4 >/dev/null; sleep 5"
+        },
+        "lines": [
+          "kubectl drain node01 --ignore-daemonsets >/dev/null 2>&1",
+          "sleep 5",
+          "kubectl uncordon node01 >/dev/null",
+          "sleep 5"
+        ],
+        "run": "kubectl get pods -o wide --no-headers | grep -c node01",
+        "values": [
+          "0",
+          "2",
+          "4",
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "cluster-setup-014",
+      "item": "upgrade",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node01` は、パッケージの置き場を `v1.37` に直し、`apt-get update` も済ませた。ところが `sudo apt-get install -y kubelet='1.37.0-*'` は `E: Held packages were changed` と言って止まる。kubelet を 1.37.0 にできるのはどれか。",
+      "choices": [
+        "`sudo apt-mark hold kubelet; sudo apt-get install -y kubelet='1.37.0-*'`",
+        "`sudo apt-mark unhold kubelet; sudo apt-get install -y kubelet='1.37.0-*'`",
+        "`sudo systemctl stop kubelet; sudo apt-get install -y kubelet='1.37.0-*'`",
+        "`sudo apt-get update; sudo apt-get install -y kubelet='1.37.0-*'`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`Held` は、`apt-mark hold` で留めてあるという意味です。`unhold` で外せば入ります。kubelet を止めても、品ぞろえを読み直しても、印は残ったままです。入れ終わったら、また `hold` しておきます。",
+      "check": {
+        "kind": "choice",
+        "cluster": "old",
+        "machine": "node01",
+        "setup": "sed -i 's/v1.36/v1.37/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null",
+        "test": "kubelet --version | grep -q v1.37"
+      }
+    },
+    {
+      "id": "cluster-setup-015",
+      "item": "upgrade",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "コントロールプレーンが3台あるクラスタを 1.36 から 1.37 へ上げている途中で、API サーバーは順に 1.37、1.37、1.36 になっている。ノードは、ロードバランサーごしにどの API サーバーにもつながる。いま kubelet として使える、いちばん新しい版はどれか。",
+      "choices": [
+        "1.38",
+        "1.37",
+        "1.36",
+        "1.35"
+      ],
+      "answerIndex": 2,
+      "explanation": "kubelet は、つながるかもしれない API サーバーのどれよりも新しくてはいけません。まだ 1.36 が1台残っているので、1.36 までです。3台とも 1.37 になってから、kubelet を 1.37 に上げはじめます。"
+    },
+    {
+      "id": "cluster-setup-016",
+      "item": "etcd",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "在庫のアプリは、Deployment、Secret、そしてデータベースの Pod が PV に書くファイルでできている。毎晩取っている etcd のスナップショットだけを使って戻したとき、取り戻せないものはどれか。",
+      "choices": [
+        "Deployment に書いた Pod の数",
+        "Secret に入れたパスワード",
+        "データベースが PV に書いた在庫の記録",
+        "PVC と PV の結びつきの記録"
+      ],
+      "answerIndex": 2,
+      "explanation": "etcd に入っているのは、クラスタに頼んだ物の記録です。PV については「どの PVC と結びついているか」までで、中のファイルはストレージの側にあります。アプリのデータには、別の控えが要ります。"
+    },
+    {
+      "id": "cluster-setup-017",
+      "item": "etcd",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`cp01` で、下のコマンドの `（　）` に入れて控えが取れるのはどれか。クラスタは `kubeadm` の既定の置き場所で作ってある。",
+      "blocks": [
+        {
+          "code": "sudo etcdctl --endpoints=https://127.0.0.1:2379 \\\n  --cacert=（　） \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key \\\n  snapshot save /tmp/etcd.db",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`/etc/kubernetes/pki/ca.crt`",
+        "`/etc/kubernetes/pki/etcd/ca.crt`",
+        "`/etc/kubernetes/pki/front-proxy-ca.crt`",
+        "`/etc/kubernetes/pki/etcd/peer.crt`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`--cacert` には、etcd の証明書に署名した認証局を渡します。etcd には専用の認証局があり、`etcd` のフォルダーの中の `ca.crt` です。1つ上の `ca.crt` は API のほうの認証局、`front-proxy-ca.crt` はまた別の用途、`peer.crt` は認証局ではなく etcd どうしの話に使う証明書です。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "commands": [
+          "sudo etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/etcd.db",
+          "sudo etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/etcd.db",
+          "sudo etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/front-proxy-ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/etcd.db",
+          "sudo etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/peer.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/etcd.db"
+        ],
+        "test": "etcdutl snapshot status /tmp/etcd.db"
+      }
+    },
+    {
+      "id": "cluster-setup-018",
+      "item": "etcd",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "夕方に控えを取った。そのあと Deployment `fair` を新しく作り、前からある `stock` を消した。夜、夕方の控えを正しい手順で戻した。`kubectl get deployments` に出るものはどれか。",
+      "choices": [
+        "`fair` だけ",
+        "`stock` と `fair` の両方",
+        "どちらも出ない",
+        "`stock` だけ"
+      ],
+      "answerIndex": 3,
+      "explanation": "戻るのは、控えを取った時点の姿です。`stock` はその時点でいたので現れ、`fair` はまだいなかったので名簿から消えます。控えといまの姿が混ざり合うことはありません。",
+      "check": {
+        "kind": "out",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "setup": {
+          "pc01": "kubectl create deployment stock --image=nginx:1.29 --replicas=2 >/dev/null; sleep 5",
+          "cp01": "mkdir -p /var/backups; etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd.db >/dev/null 2>&1"
+        },
+        "lines": [
+          "kubectl create deployment fair --image=nginx:1.29 >/dev/null; kubectl delete deployment stock >/dev/null; sleep 5",
+          "sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/",
+          "sudo etcdutl --data-dir /var/lib/etcd-new snapshot restore /var/backups/etcd.db 2>/dev/null",
+          "sudo sed -i 's#path: /var/lib/etcd$#path: /var/lib/etcd-new#' /etc/kubernetes/manifests/etcd.yaml",
+          "sudo mv /root/kube-apiserver.yaml /etc/kubernetes/manifests/",
+          "sleep 40"
+        ],
+        "run": "kubectl get deployments -o jsonpath='{.items[*].metadata.name}'",
+        "values": [
+          "fair",
+          "fair stock",
+          "",
+          "stock"
+        ]
+      }
+    },
+    {
+      "id": "cluster-setup-019",
+      "item": "etcd",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "控えのファイル `/tmp/etcd.db` が使えるものかどうかを確かめたい。etcd は 3.7 で、証明書は手もとにない。実行できるものはどれか。",
+      "choices": [
+        "`etcdctl snapshot status /tmp/etcd.db`",
+        "`etcdutl snapshot status /tmp/etcd.db`",
+        "`etcdctl endpoint status`",
+        "`etcdctl snapshot save /tmp/etcd.db`"
+      ],
+      "answerIndex": 1,
+      "explanation": "ファイルを直接読むのは `etcdutl` で、証明書は要りません。`etcdctl snapshot status` は 3.6 でなくなりました。`endpoint status` は動いている etcd のようすを聞くもの、`snapshot save` は新しく控えを取るもので、どちらも証明書がないと etcd に断られます。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "setup": {
+          "cp01": "etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/etcd.db >/dev/null 2>&1; chmod 644 /tmp/etcd.db"
+        },
+        "commands": [
+          "etcdctl snapshot status /tmp/etcd.db >/dev/null 2>&1 && touch /tmp/ok",
+          "etcdutl snapshot status /tmp/etcd.db >/dev/null 2>&1 && touch /tmp/ok",
+          "etcdctl endpoint status >/dev/null 2>&1 && touch /tmp/ok",
+          "etcdctl snapshot save /tmp/etcd.db >/dev/null 2>&1 && touch /tmp/ok"
+        ],
+        "test": "test -e /tmp/ok"
+      }
+    },
+    {
+      "id": "cluster-setup-020",
+      "item": "etcd",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "控えを `/var/lib/etcd-new` に戻した。下は `etcd.yaml` の一部である。1行だけ直して、戻した中身を etcd に使わせるには、どの行を直すか。",
+      "blocks": [
+        {
+          "code": "    - etcd\n    - --data-dir=/var/lib/etcd\n    volumeMounts:\n    - mountPath: /var/lib/etcd\n      name: etcd-data\n  volumes:\n  - hostPath:\n      path: /var/lib/etcd\n      type: DirectoryOrCreate\n    name: etcd-data",
+          "lang": "yaml",
+          "caption": "`etcd.yaml` から、データの置き場に関わる行だけを抜き出したもの"
+        }
+      ],
+      "choices": [
+        "2行めを `--data-dir=/var/lib/etcd-new` にする",
+        "4行めを `mountPath: /var/lib/etcd-new` にする",
+        "8行めを `path: /var/lib/etcd-new` にする",
+        "9行めを `type: Directory` にする"
+      ],
+      "answerIndex": 2,
+      "explanation": "`hostPath` の `path` がノードの側のフォルダーで、それがコンテナの中の `/var/lib/etcd` につながります。ノードの側だけを替えれば、コンテナの中はそのままで済みます。2行めか4行めだけを直すと、etcd の見る場所とつながる場所がずれて、空のデータで始まってしまいます。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "setup": {
+          "pc01": "kubectl create deployment stock --image=nginx:1.29 --replicas=2 >/dev/null; sleep 5",
+          "cp01": "mkdir -p /var/backups; etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd.db >/dev/null 2>&1; etcdutl --data-dir /var/lib/etcd-new snapshot restore /var/backups/etcd.db 2>/dev/null; kubectl --kubeconfig /etc/kubernetes/admin.conf create deployment later --image=nginx:1.29 >/dev/null"
+        },
+        "commands": [
+          "sudo sed -i 's#--data-dir=/var/lib/etcd$#--data-dir=/var/lib/etcd-new#' /etc/kubernetes/manifests/etcd.yaml; sleep 45",
+          "sudo sed -i 's#mountPath: /var/lib/etcd$#mountPath: /var/lib/etcd-new#' /etc/kubernetes/manifests/etcd.yaml; sleep 45",
+          "sudo sed -i 's#path: /var/lib/etcd$#path: /var/lib/etcd-new#' /etc/kubernetes/manifests/etcd.yaml; sleep 45",
+          "sudo sed -i '0,/type: DirectoryOrCreate/s//type: Directory/' /etc/kubernetes/manifests/etcd.yaml; sleep 45"
+        ],
+        "test": "kubectl --kubeconfig /etc/kubernetes/admin.conf get deployment stock && ! kubectl --kubeconfig /etc/kubernetes/admin.conf get deployment later"
+      }
+    },
+    {
+      "id": "cluster-setup-021",
+      "item": "high-availability",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "etcd の機械が同時に2台止まっても、クラスタへの変更を受け付けつづけたい。etcd は少なくとも何台要るか。",
+      "choices": [
+        "3台",
+        "4台",
+        "5台",
+        "6台"
+      ],
+      "answerIndex": 2,
+      "explanation": "5台なら過半数は3台で、2台止まっても3台残ります。4台の過半数は3台なので、2台止まると足りません。6台でも耐えられますが、過半数が4台に増えるので、止まってよいのは5台と同じ2台までです。"
+    },
+    {
+      "id": "cluster-setup-022",
+      "item": "high-availability",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "きのう `kubeadm init --upload-certs` で作ったクラスタに、けさ2台めのコントロールプレーンを足そうとしたら、預けた証明書の Secret が見つからないと断られた。トークンはまだ有効である。1台めで打つものはどれか。",
+      "choices": [
+        "`sudo kubeadm certs renew all`",
+        "`sudo kubeadm init phase upload-certs --upload-certs`",
+        "`sudo kubeadm token create`",
+        "`sudo kubeadm init --upload-certs`"
+      ],
+      "answerIndex": 1,
+      "explanation": "預けた鍵は2時間で消えるので、預け直して、新しく出た `--certificate-key` を使います。`certs renew` は証明書の期限をのばすもの、`token create` は参加のトークンを作るもので、Secret は作りません。`init` をもう一度打っても、すでにクラスタがあるので検査で断られます。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "test": "kubectl --kubeconfig /etc/kubernetes/admin.conf -n kube-system get secret kubeadm-certs"
+      }
+    },
+    {
+      "id": "cluster-setup-023",
+      "item": "high-availability",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "いまは1台のコントロールプレーンで始め、半年後にロードバランサーを置いて3台にしたい。はじめの `kubeadm init` に付けておくものとして、いちばん合うものはどれか。",
+      "choices": [
+        "`--control-plane-endpoint` に、いまは1台めを指している共通の名前",
+        "`--control-plane-endpoint` に、1台めの IP アドレス",
+        "`--apiserver-advertise-address` に、1台めの IP アドレス",
+        "`--upload-certs` だけ。名前は、増やすときに決める"
+      ],
+      "answerIndex": 0,
+      "explanation": "共通の名前を入れておけば、半年後に名前の指す先をロードバランサーへ変えるだけで済みます。IP アドレスを入れると、みんなの設定が1台めに固定されてしまいます。`--apiserver-advertise-address` は、その1台が名乗るアドレスです。`--control-plane-endpoint` なしで作ったクラスタを、あとから高可用にすることは、`kubeadm` では支えられていません。"
+    },
+    {
+      "id": "cluster-setup-024",
+      "item": "high-availability",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "外部 etcd の形で、コントロールプレーンが3台、etcd が別に3台ある。コントロールプレーンが2台、etcd が1台、同時に止まった。残りは互いにつながっている。クラスタへの変更はどうなるか。",
+      "choices": [
+        "コントロールプレーンの過半数が止まったので、受け付けない",
+        "6台のうち3台が止まり、ちょうど半分なので、受け付けない",
+        "読むことだけでき、変更は受け付けない",
+        "残った1台の API サーバーが受け付ける"
+      ],
+      "answerIndex": 3,
+      "explanation": "過半数が要るのは etcd だけです。etcd は3台のうち2台残っているので書きこめます。API サーバーは、1つでも動いていれば頼みを受けられます。スケジューラーとコントローラーマネージャーも、残った1台のものが当番を引きつぎます。同じ機械に載せたスタック型なら、2台止まった時点で etcd も過半数を失います。"
+    },
+    {
+      "id": "cluster-setup-025",
+      "item": "high-availability",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "スタック型の3台のうち `cp02` が壊れ、もう戻らない。代わりの `cp04` を足す前に、`etcdctl member remove` で `cp02` を名簿から外すよう勧められるのはなぜか。",
+      "choices": [
+        "外さないと、`cp04` に同じ名前を付けられないから",
+        "外さないと、`cp02` に残ったデータが `cp04` に写されるから",
+        "外さずに足すと4台の組になり、過半数が3台になって、あと1台も失えなくなるから",
+        "外さずに足すと、残りの2台が書きこみをすぐにやめてしまうから"
+      ],
+      "answerIndex": 2,
+      "explanation": "過半数は、動いている数ではなく名簿の台数で数えます。`cp02` を残したまま `cp04` を足すと、名簿は4台、過半数は3台、動いているのも3台で、余裕がありません。先に外せば、名簿は2台から3台になり、足し終えたあとは1台の故障に耐えられます。"
+    }
+  ]
+}

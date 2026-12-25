@@ -1,0 +1,481 @@
+{
+  "problems": [
+    {
+      "id": "scheduling-001",
+      "item": "resources",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "CPU 2個のノードで、CPU を `1500m` 予約する Pod `first` が動いている。`first` が実際に使っている CPU は `20m` ほど。このノードだけを選ぶようにして、CPU を `600m` 予約する Pod `second` を作ると、どうなるか。",
+      "choices": [
+        "使っている量に余りがあるので、すぐ動き出す",
+        "`first` が追い出され、`second` が動き出す",
+        "動き出すが、`second` の CPU は `500m` に減らされる",
+        "空きが見つからず、`Pending` のまま待つ"
+      ],
+      "answerIndex": 3,
+      "explanation": "置けるかどうかは、予約の合計で決まります。この2つだけでも $1500 + 600 = 2100$ で、2個分の2000m をこえるので置けません。`first` がほとんど使っていないことは、計算に入りません。予約の量を勝手に減らして置くことも、同じ優先度の Pod を追い出すこともしません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: first\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: first\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 1500m\nY\nsleep 4\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: second\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: second\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 600m\nY\nsleep 20",
+        "run": "echo $(kubectl get pod first -o jsonpath='{.status.phase}') $(kubectl get pod second -o jsonpath='{.status.phase}') $(kubectl get pod second -o jsonpath='{.spec.containers[0].resources.requests.cpu}')",
+        "values": [
+          "Running Running 600m",
+          "Pending Running 600m",
+          "Running Running 500m",
+          "Running Pending 600m"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-002",
+      "item": "resources",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "CPU の `limits` が `300m`、メモリの `limits` が `512Mi` のコンテナがある。急に重い計算が始まり、アプリは CPU 1個分を使おうとしている。メモリは `100Mi` しか使っていない。何が起きるか。",
+      "choices": [
+        "`OOMKilled` になり、始め直される",
+        "`300m` までしか使えず、計算に時間がかかる",
+        "余りのあるあいだは、1個分を使える",
+        "CPU の多い別のノードへ移される"
+      ],
+      "answerIndex": 1,
+      "explanation": "CPU は、上限に届くと割り当ての時間を抑えられ、遅くなります。止められはしません。`OOMKilled` はメモリの上限をこえたときのことです。ノードに余りがあっても、`limits` より多くは使えません。動いている Pod が、ひとりでに別のノードへ移ることもありません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run calc --image=registry.example.com/hog:1.0 --env=CPU=1000m --env=MEMORY=100Mi --dry-run=client -o yaml | sed 's/resources: {}/resources: {limits: {cpu: 300m, memory: 512Mi}}/' | kubectl apply -f - >/dev/null; sleep 90",
+        "run": "echo $(kubectl top pod calc --no-headers | tr -s ' ' | cut -d' ' -f2) $(kubectl get pod calc -o jsonpath='{.status.containerStatuses[0].restartCount}')",
+        "values": [
+          "0m 3",
+          "300m 0",
+          "1000m 0",
+          "1000m 0 "
+        ]
+      }
+    },
+    {
+      "id": "scheduling-003",
+      "item": "resources",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "コンテナが1つだけの Pod に、次のように書いた。`requests` は書いておらず、値を補うしくみも名前空間に置いていない。この Pod の QoS クラスはどれか。",
+      "blocks": [
+        {
+          "code": "    resources:\n      limits:\n        cpu: 500m\n        memory: 256Mi",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`BestEffort`",
+        "`Burstable`",
+        "`Guaranteed`",
+        "予約がないので、受け付けられない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`limits` だけを書くと、同じ値が `requests` にも入ります。CPU とメモリの両方で上限と予約が等しくなるので `Guaranteed` です。CPU かメモリの片方だけに上限を書いた場合は `Burstable`、どちらにも何も書かなければ `BestEffort` になります。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl run q --image=nginx:1.29 --dry-run=client -o yaml | sed 's/resources: {}/resources: {limits: {cpu: 500m, memory: 256Mi}}/' | kubectl apply -f - >/dev/null; sleep 4",
+        "run": "kubectl get pod q -o jsonpath='{.status.qosClass}'",
+        "values": [
+          "BestEffort",
+          "Burstable",
+          "Guaranteed",
+          "-"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-004",
+      "item": "resources",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `search` の Pod が `Pending` で、`Events` には `Insufficient memory` とある。書いてある `requests` は `memory: 6Gi`、`limits` はない。どのノードもメモリは `4Gi`、ほかの Pod の予約は合わせて `100Mi` もない。アプリが実際に使うのは `400Mi` ほど。動き出させるコマンドはどれか。",
+      "choices": [
+        "`kubectl set resources deployment search --limits=memory=8Gi`",
+        "`kubectl set resources deployment search --requests=memory=512Mi`",
+        "`kubectl rollout restart deployment/search`",
+        "`kubectl scale deployment search --replicas=2`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`4Gi` のノードに `6Gi` の予約は、何台あっても入りません。実際に要る量に近い `512Mi` に直すと置けます。`limits` を上げても予約は `6Gi` のままです。作り直したり数を増やしたりしても、同じ予約の Pod がまた待つだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create deployment search --image=nginx:1.29 >/dev/null; kubectl set resources deployment search --requests=memory=6Gi >/dev/null; kubectl delete rs -l app=search >/dev/null; sleep 40",
+        "test": "sleep 40; [ \"$(kubectl get deployment search -o jsonpath='{.status.readyReplicas}')\" = 1 ]"
+      }
+    },
+    {
+      "id": "scheduling-005",
+      "item": "resources",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ふつうの Pod を置けるノードは2台で、どちらも CPU は2個。ほかに CPU を予約しているのはクラスタの部品だけで、1台につき `100m` ずつ。1つの Pod につき CPU を `700m` 予約する Deployment を、`replicas: 6` で作った。`Running` と `Pending` は、それぞれいくつになるか。",
+      "choices": [
+        "`Running` 4つ、`Pending` 2つ",
+        "`Running` 5つ、`Pending` 1つ",
+        "`Running` 6つ、`Pending` 0",
+        "`Running` 2つ、`Pending` 4つ"
+      ],
+      "answerIndex": 0,
+      "explanation": "1台ずつ考えます。部品の分を引くと、空きは1900m です。$700 \\times 2 = 1400$ は収まり、$700 \\times 3 = 2100$ はこえるので、1台に2つまで。2台で4つが動き、残りの2つが待ちます。空きを合わせて3800m とみて $3800 \\div 700$ で5つ、とはなりません。1つの Pod を2台に分けて置くことはできないからです。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl create deployment six --image=nginx:1.29 --replicas=6 --dry-run=client -o yaml | sed 's/resources: {}/resources: {requests: {cpu: 700m}}/' | kubectl apply -f - >/dev/null",
+        "lines": [
+          "sleep 20"
+        ],
+        "run": "echo $(kubectl get pods --no-headers | grep -c Running) $(kubectl get pods --no-headers | grep -c Pending)",
+        "values": [
+          "4 2",
+          "5 1",
+          "6 0",
+          "2 4"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-006",
+      "item": "placement",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node01` で `web` の Pod が2つ動いている。ここで `kubectl taint nodes node01 area=lab:NoSchedule` と打った。`web` の Pod に toleration は書いていない。1分後、この2つの Pod はどうなっているか。",
+      "choices": [
+        "`node01` で、そのまま動いている",
+        "別のノードに移って動いている",
+        "止められて、`Pending` になっている",
+        "`node01` にあるが、始め直しをくり返している"
+      ],
+      "answerIndex": 0,
+      "explanation": "`NoSchedule` が断るのは、これから置く Pod だけです。もういる Pod には何も起きません。いる Pod まで追い出すのは `NoExecute` です。その場合も、Pod がそのまま引っ越すのではなく、消されて、Deployment などが別の Pod を作ります。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      nodeSelector:\n        kubernetes.io/hostname: node01\n      containers:\n      - name: web\n        image: nginx:1.29\nY\nsleep 4\nkubectl get pods -o name | sort > /tmp/b",
+        "lines": [
+          "kubectl taint nodes node01 area=lab:NoSchedule",
+          "sleep 60"
+        ],
+        "run": "echo $(kubectl get pods -o name | sort | comm -12 - /tmp/b | wc -l) $(kubectl get pods -o wide --no-headers | grep -c 'Running.* 0 .*node01')",
+        "values": [
+          "2 2",
+          "0 0",
+          "0 0 ",
+          "2 0"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-007",
+      "item": "placement",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ノードの目印は、`node01` が `disk=fast`、`node02` が `disk=fast` と `zone=west`。taint は、コントロールプレーンのほかには付いていない。次の `spec` を持つ Pod は、どこに置かれるか。",
+      "blocks": [
+        {
+          "code": "spec:\n  nodeSelector:\n    disk: fast\n    zone: west\n  containers:\n  - name: app\n    image: nginx:1.29",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`node01`",
+        "`node02`",
+        "`node01` か `node02` のどちらか",
+        "どこにも置かれず、`Pending` になる"
+      ],
+      "answerIndex": 1,
+      "explanation": "`nodeSelector` に並べた目印は、全部合わなければなりません。`node01` には `zone=west` がないので落ち、両方を持つ `node02` だけが残ります。どちらかが合えばよい、という読み方はしません。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl label node node01 disk=fast >/dev/null; kubectl label node node02 disk=fast zone=west >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app\nspec:\n  replicas: 6\n  selector:\n    matchLabels:\n      app: app\n  template:\n    metadata:\n      labels:\n        app: app\n    spec:\n      nodeSelector:\n        disk: fast\n        zone: west\n      containers:\n      - name: app\n        image: nginx:1.29\nY\nsleep 6",
+        "run": "echo $(kubectl get pods -o wide --no-headers | grep -oE 'node0[0-9]|Pending' | sort -u)",
+        "values": [
+          "node01",
+          "node02",
+          "node01 node02",
+          "Pending"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-008",
+      "item": "placement",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "taint は `node01` の `dedicated=batch:NoSchedule` と、コントロールプレーンの分だけ。`node02` には何もない。この taint に合う toleration を書き、`nodeSelector` や affinity は書いていない Deployment `job-runner` を、数を6にして作った。空きはどちらにも十分ある。Pod の置き場所について正しい説明はどれか。",
+      "choices": [
+        "6つとも、許しのある `node01` に置かれると決まっている",
+        "6つとも、taint のない `node02` に置かれると決まっている",
+        "`node01` にも `node02` にも置かれうる",
+        "コントロールプレーンのノードも含めて、3台のどれにも置かれうる"
+      ],
+      "answerIndex": 2,
+      "explanation": "toleration は「断られない」というだけで、そのノードを選ばせる力はありません。`node01` は許しがあるので残り、`node02` はもともと断らないので残ります。コントロールプレーンの taint は別の印なので、この許しでは入れません。`node01` に決めたいなら、`nodeSelector` もいっしょに書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl taint nodes node01 dedicated=batch:NoSchedule >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: job-runner\nspec:\n  replicas: 6\n  selector:\n    matchLabels:\n      app: job-runner\n  template:\n    metadata:\n      labels:\n        app: job-runner\n    spec:\n      tolerations:\n      - key: dedicated\n        operator: Equal\n        value: batch\n        effect: NoSchedule\n      containers:\n      - name: job-runner\n        image: nginx:1.29\nY\nsleep 6",
+        "run": "echo $(kubectl get pods -o wide --no-headers | grep -oE 'node0[0-9]|cp01' | sort -u)",
+        "values": [
+          "node01",
+          "node02",
+          "node01 node02",
+          "cp01 node01 node02"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-009",
+      "item": "placement",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node01` に taint `team=design:NoSchedule` がある。`node01` を選ぶ `nodeSelector` と、次の `tolerations` を書いた Pod が、`Pending` のまま始まらない。ほかはそのままで1か所だけ変えるなら、どれで動き出すか。",
+      "blocks": [
+        {
+          "code": "  tolerations:\n  - key: team\n    operator: Equal\n    value: dev\n    effect: NoSchedule",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`key: team` を `key: design` にする",
+        "`operator: Equal` の行を消す",
+        "`effect: NoSchedule` を `effect: NoExecute` にする",
+        "`value: dev` を `value: design` にする"
+      ],
+      "answerIndex": 3,
+      "explanation": "`operator: Equal` では、`key`・`value`・`effect` の3つが印と同じでなければ合いません。違っているのは `value` だけです。`operator` を省いても `Equal` のままなので、変わりません。`key` や `effect` を変えると、合っていた所まで合わなくなります。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl taint nodes node01 team=design:NoSchedule >/dev/null\ncat > /home/student/draw.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: draw\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: draw\n  template:\n    metadata:\n      labels:\n        app: draw\n    spec:\n      nodeSelector:\n        kubernetes.io/hostname: node01\n      tolerations:\n      - key: team\n        operator: Equal\n        value: dev\n        effect: NoSchedule\n      containers:\n      - name: draw\n        image: nginx:1.29\nY\nchown student: /home/student/draw.yaml",
+        "commands": [
+          "sed -i 's/key: team/key: design/' draw.yaml; kubectl apply -f draw.yaml",
+          "sed -i '/operator: Equal/d' draw.yaml; kubectl apply -f draw.yaml",
+          "sed -i 's/effect: NoSchedule/effect: NoExecute/' draw.yaml; kubectl apply -f draw.yaml",
+          "sed -i 's/value: dev/value: design/' draw.yaml; kubectl apply -f draw.yaml"
+        ],
+        "test": "sleep 10; [ \"$(kubectl get deployment draw -o jsonpath='{.status.readyReplicas}')\" = 1 ]"
+      }
+    },
+    {
+      "id": "scheduling-010",
+      "item": "placement",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ふつうの Pod を置けるノードは2台で、空きは十分ある。Deployment `door`（`replicas: 3`、ラベルは `app: door`）の Pod のひな形に、次の `affinity` を書いて新しく作った。どうなるか。",
+      "blocks": [
+        {
+          "code": "affinity:\n  podAntiAffinity:\n    requiredDuringSchedulingIgnoredDuringExecution:\n    - labelSelector:\n        matchLabels:\n          app: door\n      topologyKey: kubernetes.io/hostname",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "3つとも動き、どちらかのノードに2つ置かれる",
+        "2つが1台ずつに分かれて動き、1つは `Pending` になる",
+        "3つとも同じノードに置かれて動く",
+        "条件を満たせないので、3つとも `Pending` になる"
+      ],
+      "answerIndex": 1,
+      "explanation": "`app: door` の Pod がもういるノードには置かない、という必ず守る条件です。1つめと2つめは別々のノードに置けますが、3つめには、`door` のいないノードが残っていません。コントロールプレーンは taint で断ります。`preferred…` で書いてあれば、3つめもどちらかに置かれます。",
+      "check": {
+        "kind": "out",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: door\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: door\n  template:\n    metadata:\n      labels:\n        app: door\n    spec:\n      affinity:\n        podAntiAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n          - labelSelector:\n              matchLabels:\n                app: door\n            topologyKey: kubernetes.io/hostname\n      containers:\n      - name: door\n        image: nginx:1.29\nY\nsleep 20",
+        "run": "echo $(kubectl get pods --no-headers | grep -c Running) $(kubectl get pods --no-headers | grep -c Pending) $(kubectl get pods -o wide --no-headers | grep -o 'node0[0-9]' | sort -u | wc -l)",
+        "values": [
+          "3 0 2",
+          "2 1 2",
+          "3 0 1",
+          "0 3 0"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-011",
+      "item": "api",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubectl delete pod comet` と打つと、`pods \"comet\" is forbidden: User \"rin\" cannot delete resource \"pods\" in API group \"\" in the namespace \"default\"` と断られた。頼みごとが止められたのは、どの段階か。",
+      "choices": [
+        "認証。`rin` がだれなのかを確かめる段階",
+        "認可。`rin` がその動作をしてよいかを調べる段階",
+        "アドミッション。頼みごとの中身を審査する段階",
+        "スケジューリング。Pod を置くノードを選ぶ段階"
+      ],
+      "answerIndex": 1,
+      "explanation": "文に `rin` と出ているので、だれかは分かっていて、認証は通っています。「`pods` を `delete` できない」と言っているので、止めたのは認可です。アドミッションなら、上限や安全の決まりのように、破った決まりのほうが書かれます。スケジューリングは、Pod が記録されたあとの話です。"
+    },
+    {
+      "id": "scheduling-012",
+      "item": "api",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "新しく入った `rin` が Deployment を作ってよいことになっているかを知りたい。自分は管理者で、実際には何も作らずに `yes` か `no` で答えがほしい。打つものはどれか。",
+      "choices": [
+        "`kubectl auth whoami --as=rin`",
+        "`kubectl api-resources --verbs=create`",
+        "`kubectl auth can-i create deployments --as=rin`",
+        "`kubectl get deployments --as=rin`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`kubectl auth can-i 動詞 種類` が、してよいかだけを聞くコマンドです。`whoami` は、だれとして扱われるかを見せるだけです。`api-resources --verbs=create` は、作るという動作のできる種類の一覧で、人の許しとは関係ありません。`get` が通っても、見てよいことしか分かりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create rolebinding rin-view --clusterrole=view --user=rin >/dev/null",
+        "out": "no"
+      }
+    },
+    {
+      "id": "scheduling-013",
+      "item": "api",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次は、手もとの `kubectl` の設定ファイルである（鍵などは省いた）。このまま `kubectl get pods --context=night` と打つと、どこの Pod の一覧を頼むことになるか。",
+      "blocks": [
+        {
+          "code": "clusters:\n- name: tower\n  cluster:\n    server: https://192.0.2.10:6443\n- name: hill\n  cluster:\n    server: https://192.0.2.20:6443\nusers:\n- name: aki\ncontexts:\n- name: day\n  context:\n    cluster: tower\n    user: aki\n    namespace: camera\n- name: night\n  context:\n    cluster: hill\n    user: aki\n    namespace: mirror\ncurrent-context: day",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "クラスタ `tower` の、名前空間 `camera`",
+        "クラスタ `tower` の、名前空間 `mirror`",
+        "クラスタ `hill` の、名前空間 `camera`",
+        "クラスタ `hill` の、名前空間 `mirror`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`--context=night` を付けたので、この1行は `night` の組を使います。`night` の中身は、クラスタ `hill`、利用者 `aki`、名前空間 `mirror` です。`current-context` の `day` が使われるのは、指定がないときです。組の中身がまとめて切りかわるので、クラスタだけが `day` のまま残ることはありません。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /home/student/ops.yaml <<'Y'\napiVersion: v1\nkind: Config\nclusters:\n- name: tower\n  cluster:\n    server: https://192.0.2.10:6443\n- name: hill\n  cluster:\n    server: https://192.0.2.20:6443\nusers:\n- name: aki\n  user:\n    token: practice\ncontexts:\n- name: day\n  context:\n    cluster: tower\n    user: aki\n    namespace: camera\n- name: night\n  context:\n    cluster: hill\n    user: aki\n    namespace: mirror\ncurrent-context: day\nY\nchown student: /home/student/ops.yaml",
+        "run": "kubectl config view --minify --kubeconfig=ops.yaml --context=night -o jsonpath='{.contexts[0].context.cluster} {.contexts[0].context.namespace}'",
+        "values": [
+          "tower camera",
+          "tower mirror",
+          "hill camera",
+          "hill mirror"
+        ]
+      }
+    },
+    {
+      "id": "scheduling-014",
+      "item": "api",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubectl api-resources` で、次の行を見つけた。この種類の物を作るマニフェストの、`apiVersion` と `kind` の組として正しいものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "NAME",
+              "APIVERSION",
+              "KIND"
+            ],
+            [
+              "`poddisruptionbudgets`",
+              "`policy/v1`",
+              "`PodDisruptionBudget`"
+            ]
+          ],
+          "caption": "短い呼び名（`SHORTNAMES`）は `pdb`"
+        }
+      ],
+      "choices": [
+        "`apiVersion: policy/v1` と `kind: PodDisruptionBudget`",
+        "`apiVersion: v1` と `kind: PodDisruptionBudget`",
+        "`apiVersion: policy/v1` と `kind: poddisruptionbudgets`",
+        "`apiVersion: apps/v1` と `kind: pdb`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`APIVERSION` の列と `KIND` の列を、そのまま写します。`v1` だけだとコアのグループを指すので、`policy` の種類は見つかりません。`poddisruptionbudgets` や `pdb` は `kubectl get` で使える呼び名で、マニフェストの `kind` には書けません。",
+      "check": {
+        "kind": "choice",
+        "commands": [
+          "printf 'apiVersion: policy/v1\\nkind: PodDisruptionBudget\\nmetadata:\\n  name: lens\\nspec:\\n  minAvailable: 1\\n  selector:\\n    matchLabels:\\n      app: lens\\n' > lens.yaml; kubectl apply -f lens.yaml",
+          "printf 'apiVersion: v1\\nkind: PodDisruptionBudget\\nmetadata:\\n  name: lens\\nspec:\\n  minAvailable: 1\\n  selector:\\n    matchLabels:\\n      app: lens\\n' > lens.yaml; kubectl apply -f lens.yaml",
+          "printf 'apiVersion: policy/v1\\nkind: poddisruptionbudgets\\nmetadata:\\n  name: lens\\nspec:\\n  minAvailable: 1\\n  selector:\\n    matchLabels:\\n      app: lens\\n' > lens.yaml; kubectl apply -f lens.yaml",
+          "printf 'apiVersion: apps/v1\\nkind: pdb\\nmetadata:\\n  name: lens\\nspec:\\n  minAvailable: 1\\n  selector:\\n    matchLabels:\\n      app: lens\\n' > lens.yaml; kubectl apply -f lens.yaml"
+        ],
+        "test": "kubectl get pdb lens"
+      }
+    },
+    {
+      "id": "scheduling-015",
+      "item": "api",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "何でもしてよい管理者が Pod `orbit` を作ろうとして、次のように断られた。この名前空間では Pod `old` と `star` が動いていて、`old` はもう使っていない。`orbit` を作れるようにする方法はどれか。",
+      "blocks": [
+        {
+          "code": "$ kubectl run orbit --image=nginx:1.29\nError from server (Forbidden): pods \"orbit\" is forbidden: exceeded quota: …",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create quota small --hard=pods=2 >/dev/null; kubectl run old --image=nginx:1.29 >/dev/null; kubectl run star --image=nginx:1.29 >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=exceeded quota: ).*"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "自分に管理者の許しをもう一度結び付けてから、同じ行を打つ",
+        "新しい証明書を作って名のり直してから、同じ行を打つ",
+        "使っていない `old` を消してから、同じ行を打つ",
+        "Pod の名前を変えて、`orbit2` として作る"
+      ],
+      "answerIndex": 2,
+      "explanation": "`exceeded quota` とあるので、止めたのは、数の上限を見るアドミッションです。管理者は初めから許しを持っているので、許しを足しても、名のり直しても、結果は変わりません。上限は Pod の数にかかるので、名前を変えても同じです。1つ減らすか、上限のほうを見直します。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl create quota small --hard=pods=2 >/dev/null; kubectl run old --image=nginx:1.29 >/dev/null; kubectl run star --image=nginx:1.29 >/dev/null; sleep 4",
+        "commands": [
+          "kubectl create clusterrolebinding again --clusterrole=cluster-admin --user=student; kubectl run orbit --image=nginx:1.29",
+          "kubectl config use-context practice; kubectl run orbit --image=nginx:1.29",
+          "kubectl delete pod old; sleep 5; kubectl run orbit --image=nginx:1.29",
+          "kubectl run orbit2 --image=nginx:1.29"
+        ],
+        "test": "kubectl get pods --no-headers | grep -q orbit"
+      }
+    }
+  ]
+}

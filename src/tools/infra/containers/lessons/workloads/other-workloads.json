@@ -1,0 +1,341 @@
+{
+  "hook": {
+    "title": "集計は終わったのに、また最初から集計しはじめる",
+    "lead": [
+      "1か月分の記録を数えて、結果を書き出すだけの小さなプログラムがあります。これを Deployment で動かしたら、集計が終わるたびに始め直し、同じ結果を何度も書き出しつづけました。",
+      "Deployment は「ずっと動いているのが正しい」アプリのためのものです。世の中には、終わったら成功の仕事や、毎晩1回の仕事、どのノードにも1つずつ要る仕事もあります。それぞれに合う頼み方を見ていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "終わる仕事を、終わらせてもらえない",
+      "paragraphs": [
+        "集計のプログラムを Deployment で動かして、40秒たったところです。ログには「終わりました」とあるのに、`RESTARTS` が増えて `CrashLoopBackOff` になっています。",
+        "プログラムは壊れていません。Deployment の Pod は、中身が終わると、成功でも失敗でも始め直されます。「いつも動いている」を守ろうとして、終わったことを困ったことと受け取っているのです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods\nNAME                    READY   STATUS             RESTARTS     AGE\ntally-4f9grtc4c-hqz62   0/1     CrashLoopBackOff   3 (6s ago)   40s\n$ kubectl logs deployment/tally\n集計が終わりました",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create deployment tally --image=busybox:1.37 -- sh -c 'echo 集計が終わりました' >/dev/null; sleep 40",
+            "ignore": [
+              "tally-[a-z0-9]+-[a-z0-9]+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "成功して終わったプログラムを、Deployment の Pod はどう扱う？",
+        "choices": [
+          "役目を果たしたので、そのまま置いておく",
+          "もう一度始める",
+          "Pod を消して、数を1つ減らす"
+        ],
+        "answer": "もう一度始める",
+        "why": "Deployment が守るのは「動いている数」です。終わってよい仕事だとは、どこにも伝えていません。"
+      }
+    },
+    {
+      "heading": "「1回やり終えて」と頼む Job",
+      "paragraphs": [
+        "終わることが成功の仕事には Job（ジョブ）を使います。`kubectl create job` で頼むと、Pod が1つ動き、終わると `COMPLETIONS` が `1/1` になりました。始め直しはしません。",
+        "終わった Pod は `Completed` のまま残るので、あとから `kubectl logs` で結果を読めます。失敗したときは、決められた回数まで、Job がやり直してくれます。この端末で、頼んで、結果を読むところまでやってみてください。"
+      ],
+      "demo": {
+        "id": "workloads/other-workloads:job",
+        "spec": "一度きりの集計を Job で頼み、COMPLETIONS が 1/1 になるのを見て、ログで結果を読む端末。"
+      },
+      "quick": {
+        "q": "Job の Pod の `STATUS` が `Completed` になっている。どうすればよい？",
+        "choices": [
+          "うまくいったので、そのままでよい",
+          "止まっているので、始め直す",
+          "エラーなので、理由を調べる"
+        ],
+        "answer": "うまくいったので、そのままでよい",
+        "why": "`Completed` は、最後までやり終えたという意味です。`READY` が `0/1` でも、もう動いていないだけで、異常ではありません。"
+      }
+    },
+    {
+      "heading": "毎晩の仕事は CronJob",
+      "paragraphs": [
+        "同じ集計を毎晩くり返すなら、CronJob（クーロンジョブ）に時刻表を渡します。時刻が来るたびに、CronJob が Job を1つ作り、その Job が Pod を動かします。",
+        "時刻は5つの枠で書きます。左から、分、時、日、月、曜日です。`*` は「毎回」。`30 1 * * *` なら、日・月・曜日は問わず1時30分、つまり毎日の午前1時30分です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create cronjob nightly --image=busybox:1.37 \\\n> --schedule='30 1 * * *' -- date\ncronjob.batch/nightly created\n$ kubectl get cronjob\nNAME      SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE\nnightly   30 1 * * *   <none>     False     0        <none>          0s",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`0 9 * * 1` は、いつ動く？ 曜日の枠は、0が日曜、1が月曜。",
+        "choices": [
+          "毎日9時",
+          "毎週月曜の9時",
+          "毎月1日の9時",
+          "1月の毎日9時"
+        ],
+        "answer": "毎週月曜の9時",
+        "why": "5つめの枠が曜日です。3つめの「日」と4つめの「月」は `*` なので、問いません。"
+      }
+    },
+    {
+      "heading": "どのノードにも1つずつ、の DaemonSet",
+      "paragraphs": [
+        "すべてのノードの記録を集めたいとします。集める Pod を Deployment で3つ並べても、同じノードに2つ乗り、別のノードには1つもない、ということが起こりえます。要るのは「3つ」ではなく「1台に1つずつ」です。",
+        "それを頼むのが DaemonSet（デーモンセット）です。じつは、いまのクラスタでも最初から働いています。通信の届け先を書きかえる `kube-proxy` が、この一覧のとおり、どのノードにも1つずついます。ノードが増えればそこにも置かれるので、数を書く所はありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl get pods -n kube-system -l k8s-app=kube-proxy \\\n> -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName\nNAME               NODE\nkube-proxy-7scxp   cp01\nkube-proxy-crdt2   node01\nkube-proxy-hpfqd   node02",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              "kube-proxy-[a-z0-9]+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "DaemonSet を使っているクラスタに、ノードを1台足した。どうなる？",
+        "choices": [
+          "新しいノードにも、その Pod が1つ置かれる",
+          "数を1つ増やすまで、何も起きない",
+          "ほかのノードから Pod が1つ引っ越してくる"
+        ],
+        "answer": "新しいノードにも、その Pod が1つ置かれる",
+        "why": "目標は数ではなく「対象のノードに1つずつ」です。ノードが増えれば、足りない分が作られます。"
+      }
+    },
+    {
+      "heading": "名前と持ち物が決まっている StatefulSet",
+      "paragraphs": [
+        "データベースのように、1つずつ違うデータを抱えるアプリもあります。Deployment の Pod は、どれが消えてどれが来ても同じ、という前提なので、「さっきのデータを持っていたあの Pod」を区別できません。",
+        "StatefulSet（ステートフルセット）は、Pod に `db-0`、`db-1` と番号の名前を付けます。消えても同じ名前で作り直され、専用の保存場所もその名前に付いてきます。作る順番も0番からです。この端末で、`db-1` を消すとどうなるか見てください。"
+      ],
+      "demo": {
+        "id": "workloads/other-workloads:names",
+        "spec": "StatefulSet を作り、番号の順に Pod ができるのを見て、1つ消しても同じ名前で戻るのを確かめる端末。"
+      },
+      "quick": {
+        "q": "StatefulSet の `db-2` を消した。代わりに来る Pod の名前は？",
+        "choices": [
+          "`db-3`",
+          "`db-2`",
+          "`db-` のあとに、でたらめな文字"
+        ],
+        "answer": "`db-2`",
+        "why": "同じ名前、同じ保存場所で作り直されます。だから「2番のデータの持ち主」が変わりません。"
+      }
+    },
+    {
+      "heading": "迷ったら、この順に聞く",
+      "paragraphs": [
+        "選び方は、仕事の性質で決まります。まず「終わりがあるか」。あるなら Job で、時刻が決まっていれば CronJob です。",
+        "終わりがないなら、「ノードごとに要るか」で DaemonSet、「1つ1つを区別するか」で StatefulSet。どちらでもなければ Deployment です。ウェブサイトのような、よくあるアプリはここに落ち着きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "仕事",
+              "使うもの"
+            ],
+            [
+              "ずっと動く。どの Pod も同じ",
+              "Deployment"
+            ],
+            [
+              "1回やれば終わり",
+              "Job"
+            ],
+            [
+              "決まった時刻にくり返す",
+              "CronJob"
+            ],
+            [
+              "どのノードにも1つずつ",
+              "DaemonSet"
+            ],
+            [
+              "名前と保存場所を1つずつ持つ",
+              "StatefulSet"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "毎月1日に請求書の控えを1回だけ作る仕事には？",
+        "choices": [
+          "Deployment",
+          "DaemonSet",
+          "CronJob",
+          "StatefulSet"
+        ],
+        "answer": "CronJob",
+        "why": "終わりがあり、時刻も決まっています。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "Job の「やり終えた」と「あきらめる」",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1回やり終えて」は、正確には、成功して終わった Pod の数が `completions`（省くと1）に届くまで、ということです。成功とは、コンテナが終了ステータス0で終わることを指します。同時に動かす数は `parallelism` で増やせます。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: tally\nspec:\n  backoffLimit: 3\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n      - name: tally\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"echo 集計が終わりました\"]",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "`backoffLimit` は、あきらめるまでにやり直す回数です。省くと6。`restartPolicy: Never` なら、最初の1回とやり直しで Pod が1つずつでき、この例では多くて4つになります。やり直すまでの待ちは、10秒、20秒、と延びていきます。",
+        "取り違えやすい点：Pod でふつう使う `restartPolicy: Always` は、Job では受け付けてもらえません。書けるのは `Never`（新しい Pod でやり直す）か `OnFailure`（同じ Pod の中で始め直す）です。",
+        "終わった Job は、自分では消えません。消すと、Pod とログもいっしょに消えます。`ttlSecondsAfterFinished` に秒数を書いておくと、終わってからその時間で片づきます。"
+      ]
+    },
+    {
+      "heading": "CronJob が重なるとき、抜けるとき",
+      "fold": null,
+      "paragraphs": [
+        "「時刻が来るたびに Job を1つ作る」には、正確には、前の Job がまだ終わっていないときの決まりが付いています。`concurrencyPolicy` で選びます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "値",
+              "前の Job がまだ動いていたら"
+            ],
+            [
+              "`Allow`（省くとこれ）",
+              "かまわず次も始める"
+            ],
+            [
+              "`Forbid`",
+              "今回は見送る"
+            ],
+            [
+              "`Replace`",
+              "前のを止めて、新しく始める"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "時刻は、`timeZone` を書かなければ、コントロールプレーンの kube-controller-manager が動いている所の時間で読まれます。日本時間のつもりが9時間ずれる、という失敗を避けるには `timeZone: Asia/Tokyo` と書きます。",
+        "まれに、1回の時刻で Job が2つできたり、1つもできなかったりします。2度動いても結果が変わらない仕事にしておくのが安全です。残っている Job は、既定では成功が3つ、失敗が1つまでです。"
+      ]
+    },
+    {
+      "heading": "DaemonSet の「どのノードにも」",
+      "fold": null,
+      "paragraphs": [
+        "「どのノードにも1つずつ」は、正確には、その Pod を置いてよいノードのすべてに1つずつ、です。コントロールプレーンのノードには、ふつうの Pod を断る印が付いています。だから、自分で作った DaemonSet は、何も書かなければそこには置かれません。",
+        "`kube-proxy` が `cp01` にもいたのは、その印を気にしないという指定を持っているからです。"
+      ],
+      "after": [
+        "マニフェストの形は Deployment とほとんど同じですが、`replicas` は書けません。`kubectl scale` でも数は変えられず、一部のノードに絞りたいときは、ノードの目印で選びます。"
+      ]
+    },
+    {
+      "heading": "StatefulSet が約束すること",
+      "fold": null,
+      "paragraphs": [
+        "「名前と持ち物が決まっている」は、正確には3つの約束です。1つめは、0から始まる番号の付いた、変わらない名前。2つめは、Pod ごとの保存場所。3つめは、0番から順に作り、減らすときは大きい番号から消す、という順番です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書くもの",
+              "役目"
+            ],
+            [
+              "`serviceName`",
+              "1つずつを名前で呼ぶための Service（ヘッドレス）"
+            ],
+            [
+              "`volumeClaimTemplates`",
+              "Pod ごとの保存場所のひな形"
+            ],
+            [
+              "`replicas`",
+              "数。番号は0から、数より1つ小さい番号まで"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：StatefulSet は、データの写しを作ってはくれません。`db-0` と `db-1` の中身をそろえるのは、データベースの側の仕事です。StatefulSet が用意するのは、名前と場所と順番だけです。",
+        "既定では、数を減らしても、StatefulSet を消しても、保存場所は残ります。うっかり消してデータを失わないためです。要らなくなった分は、自分で片づけます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "失敗している Job の理由を読む",
+      "prompt": "Job `import` の `COMPLETIONS` が `0/1` のまま増えない。どこを見るか。",
+      "steps": [
+        "`kubectl get pods` で、`import-` で始まる Pod を探します。`STATUS` が `Error` のものが並んでいれば、やり直しては失敗しています。",
+        "Pod は消されずに残っているので、`kubectl logs` で、アプリが最後に書いた文字を読めます。",
+        "原因を直したら、Job を消して作り直します。Job の Pod のひな形は、作ったあとから書きかえられません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl logs job/import\nmembers.csv がありません",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create job import --image=busybox:1.37 -- sh -c 'echo members.csv がありません; exit 1' >/dev/null; sleep 5"
+          }
+        }
+      ],
+      "answer": "残っている失敗した Pod のログを読む"
+    },
+    {
+      "title": "CronJob を、時刻を待たずに試す",
+      "prompt": "毎晩1時30分の CronJob `nightly` を作った。夜まで待たずに、ちゃんと動くか確かめたい。",
+      "steps": [
+        "CronJob が時刻に作るのは、ふつうの Job です。",
+        "`--from=cronjob/nightly` を付けると、同じ中身の Job を、いますぐ1つ作れます。",
+        "時刻表には影響しません。確かめたら、試しの Job は消してかまいません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl create job nightly-try --from=cronjob/nightly\njob.batch/nightly-try created\n$ sleep 5; kubectl get job nightly-try\nNAME          STATUS     COMPLETIONS   DURATION   AGE\nnightly-try   Complete   1/1           2s         5s",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl create cronjob nightly --image=busybox:1.37 --schedule='30 1 * * *' -- date >/dev/null"
+          }
+        }
+      ],
+      "answer": "`kubectl create job nightly-try --from=cronjob/nightly`"
+    },
+    {
+      "title": "3つのアプリに、合うものを選ぶ",
+      "prompt": "(1) 申し込みの受付画面、(2) 各ノードの空き容量を見張る小さな部品、(3) 3台で1組のデータベース。それぞれ何で動かすか。",
+      "steps": [
+        "3つとも終わりのない仕事なので、Job と CronJob は外れます。",
+        "(1) は、どの Pod が答えても同じです。Deployment にします。",
+        "(2) は、ノードごとに要ります。DaemonSet にします。",
+        "(3) は、それぞれが自分のデータを持ち、互いを名前で呼びます。StatefulSet にします。"
+      ],
+      "answer": "(1) Deployment、(2) DaemonSet、(3) StatefulSet"
+    }
+  ],
+  "summary": [
+    "終わりのある仕事は Job、時刻でくり返す仕事は CronJob。Deployment で動かすと、終わるたびに始め直されてしまう。",
+    "ノードごとに1つ要るなら DaemonSet。数は書かず、ノードが増えればいっしょに増える。",
+    "1つ1つに変わらない名前と保存場所が要るなら StatefulSet。どれにも当てはまらないアプリは Deployment でよい。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

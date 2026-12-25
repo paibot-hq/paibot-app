@@ -1,0 +1,311 @@
+{
+  "hook": {
+    "title": "「1つ動かして」と頼んだら、動き出す前に「作った」と返ってきた",
+    "lead": [
+      "お店の仕込みを人に頼むとき、「鍋を1つ火にかけておいて」と言えば、あとは相手が場所を選んで進めてくれます。頼んだ側は、ときどきようすを見に行くだけです。",
+      "Kubernetes でコンテナを動かすのも、これに似ています。どのコンピューターで動くかは自分で決めません。「これを1つ」と頼み、いまどうなっているかを聞く。この講座では、その頼み方と聞き方を、練習用のクラスタに打ちながら覚えます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "まず、1つ頼んでみる",
+      "paragraphs": [
+        "`kubectl` は、クラスタに頼みごとをするためのコマンドです。`run` のあとに名前を、`--image` にコンテナのイメージを書きます。返ってきたのは「作った」という1行だけでした。",
+        "すぐに `kubectl get pods` でようすを聞くと、`STATUS` は `ContainerCreating`、まだ準備中です。`created` は「頼みを受け付けた」という返事で、「もう動いている」ではありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl run web --image=nginx:1.29\npod/web created\n$ kubectl get pods\nNAME   READY   STATUS              RESTARTS   AGE\nweb    0/1     ContainerCreating   0          0s",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`pod/web created` と表示された直後に、確実に言えることは？",
+        "choices": [
+          "コンテナがもう動いている",
+          "頼みがクラスタに受け付けられた",
+          "イメージを取り終えた"
+        ],
+        "answer": "頼みがクラスタに受け付けられた",
+        "why": "置く場所を決めたり、イメージを取ってきたりするのは、このあとです。動いたかどうかは `get` で確かめます。"
+      }
+    },
+    {
+      "heading": "頼んだものの名前は Pod",
+      "paragraphs": [
+        "`pods` と打ったとおり、いま作ったのは Pod（ポッド）です。Kubernetes が動かす、いちばん小さな単位で、中にコンテナが入っています。ほとんどの場合、中身は1つです。",
+        "数秒待つと `Running` になりました。`READY` の `1/1` は、中のコンテナ1つのうち1つが使える状態だという意味です。`-o wide` を付けると、置かれたノード（クラスタを作っているコンピューター）と、Pod がもらったアドレスも見えます。この端末で、ここまでを自分で打ってみてください。"
+      ],
+      "demo": {
+        "id": "basics/pods:first",
+        "spec": "Pod を1つ作り、準備中から Running に変わるのを get で見て、-o wide で置かれたノードを確かめる端末。"
+      },
+      "quick": {
+        "q": "`READY` が `0/1`、`STATUS` が `ContainerCreating` の Pod は、いまどんな状態？",
+        "choices": [
+          "中のコンテナを用意している途中",
+          "中のコンテナが1つ止まって終わった",
+          "コンテナが入っていない"
+        ],
+        "answer": "中のコンテナを用意している途中",
+        "why": "右の1が中のコンテナの数、左の0が使えるようになった数です。準備が終わると `1/1` になります。"
+      }
+    },
+    {
+      "heading": "もっと詳しく聞く describe、中の声を聞く logs",
+      "paragraphs": [
+        "うまく動かないとき、`get` の1行だけでは理由が分かりません。`kubectl describe pod` は、その Pod のくわしいようすをまとめて出します。いちばん役に立つのは最後の `Events` で、クラスタがしたことが順に並びます。",
+        "もう1つが `kubectl logs` です。こちらは、中で動いているアプリ自身が書き出した文字を見せます。クラスタの側の話は `describe`、アプリの側の話は `logs` と分けて覚えると、迷いません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe pod web | grep -A 5 Events\nEvents:\n  Type    Reason     Age   From               Message\n  ----    ------     ----  ----               -------\n  Normal  Scheduled  4s    default-scheduler  Successfully assigned…\n  Normal  Pulling    4s    kubelet            Pulling image \"nginx:1.29\"\n  Normal  Pulled     2s    kubelet            Successfully pulled…",
+          "lang": "shell",
+          "caption": "`Successfully…` の行の後ろは省いています",
+          "run": {
+            "setup": "kubectl run web --image=nginx:1.29 >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=Successfully (assigned|pulled)).*"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "アプリは動き出したが、処理の途中でエラーを書き出しているらしい。その文字を読むには？",
+        "choices": [
+          "`kubectl get pods`",
+          "`kubectl describe pod web`",
+          "`kubectl logs web`"
+        ],
+        "answer": "`kubectl logs web`",
+        "why": "アプリが書き出した文字は `logs` で読みます。`describe` に出るのは、置き場所が決まった、イメージを取った、といったクラスタの側の出来事です。"
+      }
+    },
+    {
+      "heading": "イメージの名前を間違えると、どう見えるか",
+      "paragraphs": [
+        "わざと失敗させてみます。存在しない版を書いても、`created` とは出ます。受け付けた時点では、イメージが本当にあるかを確かめていないからです。",
+        "少しすると `STATUS` が `ImagePullBackOff` になりました。イメージを取ってこられず、間隔をあけて試し直している、という意味です。理由は `describe` の `Events` に、`not found` という言葉で残っています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl run shop --image=nginx:9.99\npod/shop created\n$ sleep 10; kubectl get pods\nNAME   READY   STATUS             RESTARTS   AGE\nshop   0/1     ImagePullBackOff   0          10s",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`STATUS` が `ImagePullBackOff` の Pod で、まず確かめるとよいのは？",
+        "choices": [
+          "イメージの名前と版の書き方",
+          "アプリのプログラムの誤り",
+          "Pod の名前の長さ"
+        ],
+        "answer": "イメージの名前と版の書き方",
+        "why": "コンテナはまだ一度も動いていないので、アプリの誤りを疑うのは早すぎます。打ち間違いか、取ってくる許しがないかを先に見ます。"
+      }
+    },
+    {
+      "heading": "消したら、それきり",
+      "paragraphs": [
+        "`kubectl delete pod` で消すと、もう一度 `get` しても出てきません。だれも作り直さないからです。中に書いたファイルも、アドレスも、いっしょになくなります。",
+        "Pod は、直しながら長く使うものではなく、使い捨てです。具合が悪ければ、消して新しいものを作ります。「消えたら自動で作り直してほしい」という願いは、次に学ぶ Deployment がかなえます。"
+      ],
+      "demo": {
+        "id": "basics/pods:broken",
+        "spec": "動かない Pod を describe で調べ、消して、正しい版で作り直す端末。"
+      },
+      "quick": {
+        "q": "`kubectl run` で作った Pod を消した。このあと起きることは？",
+        "choices": [
+          "少し待つと、同じ名前の Pod が作り直される",
+          "別のノードへ移って動きつづける",
+          "何も起きず、なくなったまま"
+        ],
+        "answer": "何も起きず、なくなったまま",
+        "why": "`run` で作ったのは Pod 1つだけで、数を見張っている相手がいません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "Pod とは",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「いちばん小さな単位」は、正確には、同じノードに必ずいっしょに置かれるコンテナの集まりです。1つの Pod の中のコンテナは、IP アドレスとポートの番号を共有し、`localhost` で互いに話せます。同じボリュームを読み書きすることもできます。",
+        "ふつうは1つの Pod に主役のコンテナを1つ入れます。2つめを入れるのは、記録を集めて送る補助役のように、主役と生き死にをともにするものだけです。"
+      ],
+      "after": [
+        "取り違えやすい点：台数を増やしたいときは、1つの Pod にコンテナを足すのではなく、Pod の数を増やします。中のコンテナは別々のノードに分けられず、片方だけを増やすこともできないからです。"
+      ]
+    },
+    {
+      "heading": "Pod の一生",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `STATUS` は、正確には2つのものを混ぜて見せています。1つは Pod の段階（phase）で、下の5つしかありません。もう1つは、中のコンテナが待っている・終わった理由で、`ContainerCreating` や `ImagePullBackOff` はこちらです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "段階",
+              "意味"
+            ],
+            [
+              "`Pending`",
+              "受け付けたが、まだ動いていない。置き場所を探している間と、イメージを取っている間"
+            ],
+            [
+              "`Running`",
+              "ノードに置かれ、少なくとも1つのコンテナが動いているか、始まる・やり直すところ"
+            ],
+            [
+              "`Succeeded`",
+              "全部のコンテナが成功して終わり、もうやり直さない"
+            ],
+            [
+              "`Failed`",
+              "全部のコンテナが終わり、失敗したものがある"
+            ],
+            [
+              "`Unknown`",
+              "ノードと連絡が取れず、分からない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`kubectl run` で作った Pod は、コンテナが終わると同じ Pod の中で始め直します（`restartPolicy: Always`）。その回数が `RESTARTS` です。何度も落ちると、間をあけて待つ `CrashLoopBackOff` になります。",
+        "取り違えやすい点：コンテナの始め直しと、Pod の作り直しは別のものです。始め直しは、同じ Pod、同じ名前、同じノードのままです。Pod そのものが消えたら、始め直す相手もいません。"
+      ]
+    },
+    {
+      "heading": "頼んでから動くまで",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どこで動くかは自分で決めない」は、正確にはこう進みます。`kubectl` の頼みは、クラスタの受付である API サーバーに記録されます。スケジューラーが空きのあるノードを選び、そのノードの kubelet がイメージを取ってコンテナを始めます。`Events` の `From` の列に出ていた `default-scheduler` と `kubelet` が、その2人です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`Reason`",
+              "だれが",
+              "何をした"
+            ],
+            [
+              "`Scheduled`",
+              "スケジューラー",
+              "ノードを決めた"
+            ],
+            [
+              "`Pulling`・`Pulled`",
+              "kubelet",
+              "イメージを取った"
+            ],
+            [
+              "`Created`・`Started`",
+              "kubelet",
+              "コンテナを作り、始めた"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "どこまで進んだかが分かれば、疑う所も決まります。`Scheduled` がなければ置き場所の問題、`Pulled` がなければイメージの問題、`Started` まであって落ちるならアプリの問題です。"
+      ]
+    },
+    {
+      "heading": "覚えておくコマンド",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「頼み方と聞き方」を表にまとめます。`pod` は `pods` や `po` と書いても同じです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "打つもの"
+            ],
+            [
+              "作る",
+              "`kubectl run 名前 --image=イメージ`"
+            ],
+            [
+              "一覧を見る",
+              "`kubectl get pods`（`-o wide` でノードも）"
+            ],
+            [
+              "変わるのを見つづける",
+              "`kubectl get pods -w`（Ctrl+C で終わる）"
+            ],
+            [
+              "事情を聞く",
+              "`kubectl describe pod 名前`"
+            ],
+            [
+              "アプリの出力を読む",
+              "`kubectl logs 名前`（`-p` で1つ前の回）"
+            ],
+            [
+              "消す",
+              "`kubectl delete pod 名前`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "発展：`kubectl delete` は、いきなり止めるのではなく、終わる合図（SIGTERM）を送って待ちます。待つ時間は初めの設定で30秒です。それでも終わらなければ、強制的に止めます（SIGKILL）。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "どこまで進んだかを読む",
+      "prompt": "Pod `report` が `Pending` のまま変わらない。`describe` の `Events` は1行だけで、`Reason` は `FailedScheduling` だった。何が起きているか。",
+      "steps": [
+        "`Scheduled` がないので、まだノードが決まっていません。",
+        "`FailedScheduling` は、置けるノードが見つからなかったという知らせです。",
+        "ノードが決まる前なので、イメージもアプリもまだ関係ありません。同じ行の後ろに、`Insufficient cpu`（CPU の空きが足りない）のような理由が書いてあります。"
+      ],
+      "answer": "置き場所が決まらず、待っている"
+    },
+    {
+      "title": "終わった Pod の状態",
+      "prompt": "`echo done` を1回だけ実行する Pod を、やり直さない設定（`--restart=Never`）で作った。終わったあと、段階（phase）は何になるか。",
+      "steps": [
+        "`echo` は成功して終わるので、終了コードは0です。",
+        "`--restart=Never` なので、始め直しません。",
+        "全部のコンテナが成功して終わり、もうやり直さない状態は `Succeeded` です。`get` の `STATUS` には、終わった理由の `Completed` が出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl run once --image=busybox:1.37 --restart=Never -- echo done\npod/once created\n$ sleep 5; kubectl get pod once\nNAME   READY   STATUS      RESTARTS   AGE\nonce   0/1     Completed   0          5s",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "`Succeeded`",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "kubectl run once --image=busybox:1.37 --restart=Never -- echo done",
+          "sleep 5"
+        ],
+        "run": "kubectl get pod once -o jsonpath='{.status.phase}'"
+      }
+    }
+  ],
+  "summary": [
+    "Pod は Kubernetes が動かすいちばん小さな単位で、`created` は受け付けたという返事。動いたかは `get` で確かめる。",
+    "クラスタの側の事情は `describe` の `Events`、アプリの側の声は `logs` で読む。",
+    "Pod は使い捨てで、`run` で作ったものは消したらそれきり。作り直すしくみは別にある。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

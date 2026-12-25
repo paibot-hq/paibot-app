@@ -1,0 +1,170 @@
+{
+  "demos": {
+    "empty": {
+      "title": "残るときと、消えるとき",
+      "cluster": true,
+      "intro": "Pod `kukai` が動いています。`/data` は emptyDir です。`kukai.yaml` は、この Pod を作ったファイルです。",
+      "setup": "cat > /home/student/kukai.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kukai\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    emptyDir: {}\nY\nchown student: /home/student/kukai.yaml; kubectl apply -f /home/student/kukai.yaml >/dev/null; sleep 4",
+      "tasks": [
+        {
+          "ask": "`/data/ku.txt` に、好きな句を1つ書きましょう。",
+          "hint": "`kubectl exec kukai -- sh -c 'echo 句 > /data/ku.txt'` の形です。引用符を忘れると、手元のパソコンに書こうとしてしまいます。",
+          "answer": "kubectl exec kukai -- sh -c 'echo 初雪や > /data/ku.txt'",
+          "check": {
+            "state": "kubectl exec kukai -- test -s /data/ku.txt"
+          },
+          "done": "emptyDir に書きこまれました。"
+        },
+        {
+          "ask": "中のアプリを終わらせて、コンテナを始め直させましょう。それから `/data/ku.txt` を読みます。",
+          "hint": "`kubectl exec kukai -- sh -c 'kill 1'` のあと、少し待って `cat` です。",
+          "answer": [
+            "kubectl exec kukai -- sh -c 'kill 1'",
+            "sleep 3",
+            "kubectl exec kukai -- cat /data/ku.txt"
+          ],
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*(cat|ls|head|tail)\\b.*/data",
+            "state": "[ \"$(kubectl get pod kukai -o jsonpath='{.status.containerStatuses[0].restartCount}')\" -ge 1 ] && kubectl exec kukai -- test -s /data/ku.txt"
+          },
+          "done": "始め直しても残っていました。"
+        },
+        {
+          "ask": "今度は Pod を消して、`kukai.yaml` で作り直しましょう。",
+          "hint": "`kubectl delete pod kukai` のあとに `kubectl apply -f kukai.yaml` です。",
+          "answer": [
+            "kubectl delete pod kukai",
+            "kubectl apply -f kukai.yaml"
+          ],
+          "check": {
+            "state": "sleep 4; kubectl get pod kukai && ! kubectl exec kukai -- test -e /data/ku.txt"
+          },
+          "done": "`/data` は空に戻りました。同じ名前でも別の Pod なので、机も新しくなっています。"
+        }
+      ]
+    },
+    "claim": {
+      "title": "棚を借りて、Pod を替える",
+      "cluster": true,
+      "intro": "管理者が PV `shelf-1` を用意してくれました。`claim.yaml` は PVC `ku-data`、`kukai.yaml` はそれを `/data` につないだ Pod です。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: shelf-1\nspec:\n  capacity:\n    storage: 10Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/shelf-1\nY\ncat > /home/student/claim.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ku-data\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nchown student: /home/student/claim.yaml; cat > /home/student/kukai.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: kukai\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: ku-data\nY\nchown student: /home/student/kukai.yaml; ",
+      "tasks": [
+        {
+          "ask": "PVC を作って、棚と結び付いたか確かめましょう。",
+          "hint": "`kubectl apply -f claim.yaml` のあとに、`kubectl get pvc` です。",
+          "answer": [
+            "kubectl apply -f claim.yaml",
+            "sleep 1",
+            "kubectl get pvc"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+(get|describe)\\s.*(pvc|persistentvolumeclaims?|\\bpv\\b|persistentvolumes?)\\b",
+            "state": "[ \"$(kubectl get pvc ku-data -o jsonpath='{.status.phase}')\" = Bound ]"
+          },
+          "done": "`Bound` になり、`shelf-1` が当たりました。"
+        },
+        {
+          "ask": "Pod `kukai` を作り、`/data/ku.txt` に句を書きましょう。",
+          "hint": "`kubectl apply -f kukai.yaml` のあと、数秒待ってから `kubectl exec kukai -- sh -c '…'` です。",
+          "answer": [
+            "kubectl apply -f kukai.yaml",
+            "sleep 4",
+            "kubectl exec kukai -- sh -c 'echo 初雪や > /data/ku.txt'"
+          ],
+          "check": {
+            "state": "kubectl exec kukai -- test -s /data/ku.txt"
+          },
+          "done": "句は Pod ではなく、棚のほうに入りました。"
+        },
+        {
+          "ask": "Pod を消して作り直し、句が残っているか読んでみましょう。",
+          "hint": "`delete`、`apply`、少し待って `cat` の順です。",
+          "answer": [
+            "kubectl delete pod kukai",
+            "kubectl apply -f kukai.yaml",
+            "sleep 4",
+            "kubectl exec kukai -- cat /data/ku.txt"
+          ],
+          "check": {
+            "ran": "^kubectl\\s.*exec\\s.*(cat|ls|head|tail)\\b.*/data",
+            "state": "kubectl get events --no-headers | grep -q 'Killing.*pod/kukai' && kubectl exec kukai -- test -s /data/ku.txt"
+          },
+          "done": "別の Pod になっても、句は残っていました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "落とし物の台帳を、消えない所へ移す",
+    "cluster": true,
+    "intro": "駅の落とし物係のアプリ `lost` は、台帳をコンテナの中の `/data/daicho.txt` に書いています。このままでは消えてしまうので、PV に移します。管理者は、棚をいくつか用意してあると言っています。",
+    "setup": "kubectl run lost --image=nginx:1.29 >/dev/null; sleep 4; kubectl exec lost -- sh -c 'mkdir -p /data; echo 傘 3番線 > /data/daicho.txt; echo 手袋 改札 >> /data/daicho.txt'; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: shelf-s\nspec:\n  capacity:\n    storage: 2Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/shelf-s\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: shelf-l\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes:\n  - ReadWriteOnce\n  nfs:\n    server: 192.168.1.50\n    path: /export/shelf-l\nY\ncat > /home/student/claim.yaml <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: daicho\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 100Gi\nY\nchown student: /home/student/claim.yaml; cat > /home/student/lost.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: lost\nspec:\n  containers:\n  - name: app\n    image: nginx:1.29\n    volumeMounts:\n    - name: data\n      mountPath: /data\n  volumes:\n  - name: data\n    emptyDir: {}\nY\nchown student: /home/student/lost.yaml; kubectl apply -f /home/student/claim.yaml >/dev/null; sleep 2",
+    "tasks": [
+      {
+        "ask": "まず控えを取ります。Pod `lost` の `/data/daicho.txt` の中身を、手元の `daicho.txt` に保存してください。",
+        "hint": "`kubectl exec lost -- cat …` の出力を、`>` で手元のファイルに入れます。`kubectl cp` でもかまいません。",
+        "answer": "kubectl exec lost -- cat /data/daicho.txt > daicho.txt",
+        "check": {
+          "state": "grep -q 傘 /home/student/daicho.txt && grep -q 手袋 /home/student/daicho.txt"
+        },
+        "done": "これで、このあと Pod を消しても安心です。"
+      },
+      {
+        "ask": "前の担当者が作った PVC `daicho` が、`Pending` のまま止まっています。わけが出る形で調べてください。",
+        "hint": "PVC をくわしく聞くと、最後に `Events` が出ます。",
+        "answer": "kubectl describe pvc daicho",
+        "check": {
+          "ran": "^kubectl\\s+(describe\\s+(pvc|persistentvolumeclaims?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+        },
+        "done": "使える PV がない、とあります。上のほうには何も当たっていません。次は、棚の大きさと見比べます。"
+      },
+      {
+        "ask": "用意されている棚の一覧を出して、大きさを確かめてください。",
+        "hint": "PersistentVolume の短い名前は `pv` です。",
+        "answer": "kubectl get pv",
+        "check": {
+          "ran": "^kubectl\\s+(get|describe)\\s+(pv|persistentvolumes?)\\b"
+        },
+        "done": "2Gi と 20Gi の2つです。`claim.yaml` は 100Gi を頼んでいたので、どちらも足りませんでした。"
+      },
+      {
+        "ask": "台帳には 5Gi あれば足ります。PVC `daicho` を消し、`claim.yaml` の大きさを `5Gi` に直して、作り直してください。",
+        "hint": "結び付く前の PVC の大きさは、あとから変えられません。`kubectl delete pvc daicho`、`vi claim.yaml`、`kubectl apply` の順です。",
+        "answer": [
+          "kubectl delete pvc daicho",
+          "sed -i 's/100Gi/5Gi/' claim.yaml",
+          "kubectl apply -f claim.yaml"
+        ],
+        "check": {
+          "state": "sleep 2; [ \"$(kubectl get pvc daicho -o jsonpath='{.spec.resources.requests.storage} {.spec.volumeName}')\" = '5Gi shelf-l' ]"
+        },
+        "done": "5Gi 以上ある `shelf-l` と結び付きました。2Gi の棚は、小さいので選ばれません。"
+      },
+      {
+        "ask": "`lost.yaml` は、`/data` を emptyDir につなぐ Pod です。PVC `daicho` につなぐように直し、いまの Pod `lost` を消して、このファイルで作り直してください。",
+        "hint": "`emptyDir: {}` の1行を、`persistentVolumeClaim:` と、1段下げた `claimName: daicho` に替えます。",
+        "answer": [
+          "sed -i 's/    emptyDir: {}/    persistentVolumeClaim:\\n      claimName: daicho/' lost.yaml",
+          "kubectl delete pod lost",
+          "kubectl apply -f lost.yaml"
+        ],
+        "check": {
+          "state": "kubectl get pod lost -o jsonpath='{.spec.volumes[*].persistentVolumeClaim.claimName}' | grep -qw daicho && [ \"$(kubectl get pod lost -o jsonpath='{.spec.containers[0].volumeMounts[0].mountPath}')\" = /data ]"
+        },
+        "done": "新しい Pod の `/data` は、借りた棚になりました。まだ空です。"
+      },
+      {
+        "ask": "控えておいた `daicho.txt` を、新しい Pod の `/data/daicho.txt` に戻してください。",
+        "hint": "Pod が `Running` になってからです。`kubectl cp 手元のファイル Pod名:置き場所` の形が使えます。",
+        "answer": [
+          "sleep 5",
+          "kubectl cp daicho.txt lost:/data/daicho.txt"
+        ],
+        "check": {
+          "state": "kubectl exec lost -- grep -q 傘 /data/daicho.txt && kubectl exec lost -- grep -q 手袋 /data/daicho.txt"
+        },
+        "done": "これからは、アプリが落ちても、Pod を作り直しても、台帳は棚に残ります。"
+      }
+    ]
+  }
+}

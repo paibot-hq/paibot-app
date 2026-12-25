@@ -1,0 +1,355 @@
+{
+  "hook": {
+    "title": "台風の夜、雨雲の画面だけが重い。犯人は、別の部屋にいた",
+    "lead": [
+      "気象観測のアプリを動かすクラスタで、雨雲の画面 `radar` の反応が鈍くなりました。`radar` 自身を調べても、いつもどおりの量しか使っていません。",
+      "1台のノードを分け合っているので、だれかが使いすぎると、隣が遅くなります。ノードから Pod、Pod からコンテナへと使用量をたどり、使いすぎの1つを見つけます。測る道具そのものが止まっていたときの直し方も、ここでやってみます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "ノードを見てから、全部の部屋を見る",
+      "paragraphs": [
+        "まず `kubectl top nodes` で、忙しいノードを見つけます。`CPU(%)` は、そのノードが Pod に使わせられる量のうち、いま何%を使っているかです。`node01` だけが 70% をこえています。",
+        "次に Pod です。`-n` を付けないと、いまの名前空間しか出ません。使いすぎの Pod が自分の担当の部屋にいるとはかぎらないので、`-A` で全部を出し、`--sort-by=cpu` で多い順に並べます。",
+        "先頭は `web` の `ticker` でした。もう終わったお知らせを流しつづける係が、1つで CPU 1300m を使っています。この端末でも、同じ道順でたどってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl top nodes\nNAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)\ncp01     182m         9%       965Mi           23%\nnode01   1539m        76%      662Mi           16%\nnode02   239m         11%      592Mi           14%\n$ kubectl top pods -A --sort-by=cpu --no-headers |\n> head -2 | awk '{print $1, $3}'\nweb 1300m\nweather 180m",
+          "lang": "shell",
+          "run": {
+            "cluster": true,
+            "setup": "{ kubectl create ns weather; kubectl create ns web; kubectl create deployment radar -n weather --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n weather deployment/radar CPU=180m MEMORY=90Mi; kubectl set resources -n weather deployment/radar --requests=cpu=250m,memory=128Mi; kubectl scale -n weather deployment/radar --replicas=2; sleep 2; kubectl create deployment ticker -n web --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n web deployment/ticker CPU=1300m MEMORY=70Mi; kubectl scale -n web deployment/ticker --replicas=1; sleep 2; kubectl create deployment page --image=nginx:1.29 --replicas=2; sleep 30; } >/dev/null 2>&1"
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/usage:hot",
+        "spec": "忙しいノードを見つけ、全部の名前空間を CPU の多い順に並べて使いすぎの Pod を探し、もとの Deployment を止める端末。"
+      },
+      "quick": {
+        "q": "ノードのメモリが足りない。いちばん多く使っている Pod を、クラスタ全体から探すには？",
+        "choices": [
+          "`kubectl top pods --sort-by=memory`",
+          "`kubectl top pods -A --sort-by=memory`",
+          "`kubectl top nodes --sort-by=memory`"
+        ],
+        "answer": "`kubectl top pods -A --sort-by=memory`",
+        "why": "`-A` がないと、いまの名前空間の中の1番しか分かりません。`top nodes` はノードごとの合計です。"
+      }
+    },
+    {
+      "heading": "1つの Pod の中に、2人いる",
+      "paragraphs": [
+        "`kubectl top pods` の数は、Pod の中のコンテナを全部足したものです。`gauge` は雨量計の値を集める Pod で、242Mi。でも、値を集める `app` と、本部へ送る `sender` のどちらが使っているのかは分かりません。",
+        "`--containers` を付けると、コンテナごとに分かれます。`app` は 7Mi、`sender` が 235Mi でした。直すときも、`kubectl set resources` に `-c sender` と書いて、使っているほうだけを変えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl top pods -n weather -l app=gauge --no-headers | awk '{print $3}'\n242Mi\n$ kubectl top pods -n weather -l app=gauge --containers | awk '{print $2, $4}'\nNAME MEMORY(bytes)\napp 7Mi\nsender 235Mi",
+          "lang": "shell",
+          "run": {
+            "cluster": true,
+            "setup": "{ kubectl create ns weather; kubectl create ns web; cat > /tmp/gauge.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: gauge, namespace: weather}\nspec:\n  replicas: 1\n  selector: {matchLabels: {app: gauge}}\n  template:\n    metadata: {labels: {app: gauge}}\n    spec:\n      containers:\n      - name: app\n        image: registry.example.com/hello:1.0\n        resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {memory: 128Mi}}\n      - name: sender\n        image: registry.example.com/hog:1.0\n        env: [{name: CPU, value: 30m}, {name: MEMORY, value: 235Mi}]\n        resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}\nY\nkubectl apply -f /tmp/gauge.yaml; rm /tmp/gauge.yaml; sleep 30; } >/dev/null 2>&1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`--containers` を付けずに `kubectl top pod gauge` と打って出る量は？",
+        "choices": [
+          "いちばん多いコンテナの量",
+          "初めに書いたコンテナの量",
+          "全部のコンテナの合計"
+        ],
+        "answer": "全部のコンテナの合計",
+        "why": "だから、Pod の数字だけを見て上限と比べると、どのコンテナがあぶないのかを取り違えます。"
+      }
+    },
+    {
+      "heading": "使っている量は、比べる相手がいて意味を持つ",
+      "paragraphs": [
+        "235Mi は多いのでしょうか。それだけでは決められません。並べて比べる相手は2つ、予約の `requests` と、上限の `limits` です。",
+        "この表の `sender` は、上限 256Mi の目の前にいます。あと少し増えると止められるので、急ぐのはこれです。`archive` は CPU を 1500m も予約して 20m しか使っておらず、ほかの Pod の場所をふさいでいます。`radar` は、予約の中で働く、手をつけなくてよい Pod です。",
+        "`top` に予約は出ないので、`kubectl get pods` の `-o custom-columns` などで、書いてある量のほうを並べます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コンテナ",
+              "使っている量",
+              "予約／上限"
+            ],
+            [
+              "`sender` のメモリ",
+              "235Mi",
+              "64Mi／256Mi"
+            ],
+            [
+              "`archive` の CPU",
+              "20m",
+              "1500m／なし"
+            ],
+            [
+              "`radar` の CPU",
+              "180m",
+              "250m／なし"
+            ]
+          ]
+        },
+        {
+          "code": "$ kubectl top pod archive -n weather --no-headers | awk '{print $2}'\n20m\n$ kubectl get pods -n weather -o custom-columns=\\\n> 'NAME:.metadata.name,CPU:.spec.containers[*].resources.requests.cpu'\nNAME      CPU\narchive   1500m\nradar     250m",
+          "lang": "shell",
+          "run": {
+            "cluster": true,
+            "setup": "{ kubectl create ns weather; kubectl create ns web; kubectl run archive -n weather --image=registry.example.com/hog:1.0 --overrides='{\"spec\": {\"containers\": [{\"name\": \"archive\", \"image\": \"registry.example.com/hog:1.0\", \"env\": [{\"name\": \"CPU\", \"value\": \"20m\"}, {\"name\": \"MEMORY\", \"value\": \"40Mi\"}], \"resources\": {\"requests\": {\"cpu\": \"1500m\"}}}]}}'; kubectl run radar -n weather --image=registry.example.com/hog:1.0 --overrides='{\"spec\": {\"containers\": [{\"name\": \"radar\", \"image\": \"registry.example.com/hog:1.0\", \"env\": [{\"name\": \"CPU\", \"value\": \"180m\"}, {\"name\": \"MEMORY\", \"value\": \"90Mi\"}], \"resources\": {\"requests\": {\"cpu\": \"250m\"}}}]}}'; sleep 30; } >/dev/null 2>&1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "予約が CPU 1500m、使っているのは 20m。この Pod のせいで起こりやすいことは？",
+        "choices": [
+          "この Pod が `OOMKilled` になる",
+          "ほかの Pod が、置く場所を見つけられない",
+          "ノードの CPU の使用量が高くなる"
+        ],
+        "answer": "ほかの Pod が、置く場所を見つけられない",
+        "why": "使っていなくても、予約した分はふさがります。ノードが空いて見えるのに `Pending` が出るときの、よくある原因です。"
+      }
+    },
+    {
+      "heading": "予約のない Pod は、計算に入らない",
+      "paragraphs": [
+        "`ticker` のいる `node01` の2つの数字をくらべてください。使っている量は 76% なのに、予約の合計は 17% です。`ticker` には `requests` が書かれていないので、予約の表では0として数えられています。",
+        "スケジューラーが見るのは予約の表だけです。混んだノードを「まだ空いている」と思って、次の Pod も置きに来ます。使いすぎを見つけたら止めるだけでなく、`requests` と `limits` を書いて、クラスタから見えるようにします。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl top node node01 --no-headers | awk '{print $3}'\n76%\n$ kubectl describe node node01 | grep '^  cpu  ' | awk '{print $2, $3}'\n350m (17%)",
+          "lang": "shell",
+          "run": {
+            "cluster": true,
+            "setup": "{ kubectl create ns weather; kubectl create ns web; kubectl create deployment radar -n weather --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n weather deployment/radar CPU=180m MEMORY=90Mi; kubectl set resources -n weather deployment/radar --requests=cpu=250m,memory=128Mi; kubectl scale -n weather deployment/radar --replicas=2; sleep 2; kubectl create deployment ticker -n web --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n web deployment/ticker CPU=1300m MEMORY=70Mi; kubectl scale -n web deployment/ticker --replicas=1; sleep 2; kubectl create deployment page --image=nginx:1.29 --replicas=2; sleep 30; } >/dev/null 2>&1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "予約を書いていない Pod が、ノードの CPU をほとんど使っている。スケジューラーは、そのノードをどう見る？",
+        "choices": [
+          "空きがあると見て、新しい Pod を置く",
+          "混んでいると見て、避ける",
+          "使っている量だけ、予約があったことにする"
+        ],
+        "answer": "空きがあると見て、新しい Pod を置く",
+        "why": "置けるかどうかは予約の合計で決まります。測った使用量は、この計算に入りません。"
+      }
+    },
+    {
+      "heading": "`Metrics API not available`：はかりが止まっている",
+      "paragraphs": [
+        "`kubectl top` が、数字の代わりに `error: Metrics API not available` と返すことがあります。`kubectl get` はふつうに答えるので、クラスタは元気です。使用量を集める係、metrics-server だけが働いていません。",
+        "metrics-server は `kube-system` にいる、ふつうの Deployment です。だから直し方も、ほかのアプリと変わりません。Pod がいるか、`READY` か、`Events` に何とあるかを順に見ます。この例では、数が0にされていました。",
+        "そもそも入っていないクラスタもあります。Kubernetes に始めから付いてくる部品ではなく、あとから足すアドオンだからです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl top nodes\nerror: Metrics API not available\n$ kubectl get deployment -n kube-system metrics-server\nNAME             READY   UP-TO-DATE   AVAILABLE   AGE\nmetrics-server   0/0     0            0           12d",
+          "lang": "shell",
+          "run": {
+            "cluster": true,
+            "setup": "kubectl -n kube-system scale deploy metrics-server --replicas=0 >/dev/null; sleep 20"
+          }
+        }
+      ],
+      "demo": {
+        "id": "repair/usage:meter",
+        "spec": "Metrics API not available のわけを kube-system で調べ、metrics-server を動かして top を使えるようにする端末。"
+      },
+      "quick": {
+        "q": "`kubectl get pods` は答えるのに、`kubectl top pods` は `Metrics API not available` になる。まず見るのは？",
+        "choices": [
+          "`cp01` の API サーバーのマニフェスト",
+          "`kube-system` の metrics-server",
+          "各ノードの kubelet のログ"
+        ],
+        "answer": "`kube-system` の metrics-server",
+        "why": "`get` が答えるなら、API サーバーは動いています。使用量の答えを用意する係がいるかどうかを見ます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "数字がここまで来る道",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「使用量を集める係」は、正確には Metrics API の答えを用意する部品です。各ノードの kubelet が測った量を、metrics-server が十数秒おきに集め、API サーバーを通して見せます。`kubectl top` も、Pod の数を自動で変える HPA も、同じ数字を読んでいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "止まった所",
+              "見え方"
+            ],
+            [
+              "metrics-server",
+              "全部の `top` がエラー。HPA の現在値も `<unknown>`"
+            ],
+            [
+              "あるノードの kubelet",
+              "そのノードと、その上の Pod だけ値が出ない"
+            ],
+            [
+              "作ったばかりの Pod",
+              "まだ集めていないので、その Pod だけ値がない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：metrics-server は、いまの値だけを持ち、過去を残しません。「昨夜の3時」を知るには、Prometheus のような、ためておく道具が要ります。",
+        "発展：入れたのに `READY` にならず、ログに `x509` が出るなら、kubelet の証明書を確かめられていません。kubeadm の初めの設定では、kubelet が自分で作った証明書を使うためです。本番では `serverTLSBootstrap` で認証局の証明書に替えます。`--kubelet-insecure-tls` は確かめるのをやめるオプションで、試すときだけのものです。"
+      ]
+    },
+    {
+      "heading": "top の書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの道順で使ったオプションを、正確に並べておきます。`nodes` は `node`・`no`、`pods` は `pod`・`po` と書いても同じです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "出るもの"
+            ],
+            [
+              "`top pods -A`",
+              "全部の名前空間の Pod"
+            ],
+            [
+              "`top pods --sort-by=memory`",
+              "メモリの多い順（`cpu` も書ける）"
+            ],
+            [
+              "`top pod gauge --containers`",
+              "中のコンテナごと"
+            ],
+            [
+              "`top pods -l app=radar`",
+              "目印の合う Pod だけ"
+            ],
+            [
+              "`top pods --sum`",
+              "終わりに合計の行を足す"
+            ],
+            [
+              "`top pods -A --field-selector spec.nodeName=node02`",
+              "1台のノードの上の Pod"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`--sort-by` に書けるのは `cpu` と `memory` だけです。`kubectl get` の `--sort-by=.metadata.name` のような書き方とは、別のものです。"
+      ]
+    },
+    {
+      "heading": "2つの数字の測り方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `CPU(cores)` は、正確には、短い時間のあいだに使った CPU の平均です。`MEMORY(bytes)` は、集めた瞬間のワーキングセット、つまり、いま使っていてすぐには手放せない量です。"
+      ],
+      "after": [
+        "CPU は平均なので、数秒だけの急な仕事は低くならされて見えます。1回だけ見て決めず、間をあけて何度か見ます。",
+        "メモリの上限で止められるかどうかを考えるときは、ワーキングセットと `limits.memory` を比べます。"
+      ]
+    },
+    {
+      "heading": "比べたあとの直し方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「比べる相手」は、正確には、コンテナごとの `resources` です。どちらに近いか、どれだけ離れているかで、次の手が決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見え方",
+              "起こること",
+              "直し方"
+            ],
+            [
+              "メモリが `limits` に近い",
+              "`OOMKilled`",
+              "上限を上げるか、使う量を減らす"
+            ],
+            [
+              "CPU が `limits` に張りつく",
+              "遅くなる",
+              "上限を上げるか、数を増やす"
+            ],
+            [
+              "`requests` よりずっと少ない",
+              "場所のむだ",
+              "予約を下げる"
+            ],
+            [
+              "`requests` よりずっと多い",
+              "隣が遅くなる。メモリなら、先に追い出されやすい",
+              "予約を上げ、上限も書く"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：予約は、いまの量ぴったりに下げません。忙しい時間の量に、少し余裕を足した数にします。",
+        "直すのは Pod ではなく、もとの Deployment です。`kubectl set resources` で変えると Pod が作り直されるので、新しい Pod の値は、少し待ってから見ます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3つのうち1つだけが忙しい",
+      "prompt": "`radar` が3つある。画面が重いので数を5つに増やしたが、よくならない。",
+      "steps": [
+        "`kubectl top pods -n weather -l app=radar` で、1つずつの量を見ます。",
+        "1つは 900m、残りは 15m ずつでした。仕事がきれいに分かれていないので、数を増やしても、忙しい1つは楽になりません。",
+        "その Pod のログを読みます。ある利用者の大きな頼みがくり返されているのか、通信がその Pod にだけ届いているのかを確かめます。"
+      ],
+      "answer": "数ではなく、かたよりが原因。忙しい1つのログから調べる"
+    },
+    {
+      "title": "`top` の合計と、ノードの数字が合わない",
+      "prompt": "`node01` の `MEMORY` は 496Mi なのに、その上の Pod を足しても 76Mi にしかならない。残りはどこへ行ったのか。",
+      "steps": [
+        "`top nodes` は、ノード全体の量です。Pod だけでなく、OS、kubelet、containerd の分も入っています。",
+        "差が大きくなりつづけるなら、Pod の外で動いているものが使っています。ノードに入って `top` や `ps` で調べます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl top node node01 --no-headers | awk '{print $4}'\n496Mi\n$ kubectl top pods -A --field-selector spec.nodeName=node01 --sum | tail -1\n                                          13m          76Mi",
+          "lang": "shell",
+          "run": {
+            "cluster": true,
+            "ignore": [
+              "^ +"
+            ]
+          }
+        }
+      ],
+      "answer": "OS と kubelet などの分。Pod の合計より大きいのがふつう"
+    }
+  ],
+  "summary": [
+    "`kubectl top nodes` で忙しいノードを、`top pods -A --sort-by` で使いすぎの Pod を、`--containers` で中の1つを見つける。",
+    "量は `requests` と `limits` に並べて読む。上限に近いメモリは急ぎ、予約だけ大きい Pod はむだ、予約のない Pod はスケジューラーに見えない。",
+    "`Metrics API not available` なら、`kube-system` の metrics-server を、ふつうの Deployment と同じように直す。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

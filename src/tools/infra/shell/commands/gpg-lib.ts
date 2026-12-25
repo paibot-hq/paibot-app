@@ -44,6 +44,8 @@ export function wrap(tag: Tag, value: unknown, armor: boolean): string {
   const data = encode(tag, value);
   return armor ? `-----BEGIN PGP ${LABELS[tag]}-----\n${tag === 'revocation' ? 'Comment: This is a revocation certificate\n' : ''}\n${b64(data).replace(/.{64}(?=.)/g, '$&\n')}\n=${crc24(data)}\n-----END PGP ${LABELS[tag]}-----\n` : unbin(data);
 }
+// What an armoured block holds; the made-up ones of the package repositories hold none, and give their own words.
+export function bytesIn(block: string): string { const hit = /^(?:\w+: .*\n)*\n([A-Za-z0-9+/=\s]+?)\n=[A-Za-z0-9+/]{4}\s*$/.exec(block), raw = hit && unb64(hit[1]); return unbin(raw || `\u0099\u0002\r\u0004${bin(block.trim())}`); }
 export interface Signature { fpr: string; algo: string; uid: string; at: number; digest: string; issuer?: string }
 export interface Message { to: { id: string; algo: string }[]; lock?: { salt: string; check: string }; data: string; name: string; sig?: Signature }
 export type Packet = { tag: 'public' | 'secret'; value: Key[] } | { tag: 'message' | 'symmetric' | 'signed'; value: Message } | { tag: 'revocation'; value: Revocation } | { tag: 'signature'; value: Signature; text?: string };

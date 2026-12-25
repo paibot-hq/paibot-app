@@ -1,8 +1,10 @@
-"""Check the shape and the wording of the Linux, network and cloud books (src/tools/infra/{linux,network,cloud}/): lessons, labs' words and
+"""Check the shape and the wording of the Linux, network, cloud and containers books (src/tools/infra/{linux,network,cloud,containers}/): lessons, labs' words and
 problems. Whether what they say happens is scripts/infra/verify.mjs's, scripts/infra/net/verify.mjs's and scripts/infra/cloud/verify.mjs's
 to check, by running it.
 
-    python3 scripts/verify_infra.py [--book network|cloud] [unit | unit/item ...]
+    python3 scripts/verify_infra.py [--book network|cloud|containers] [unit | unit/item ...]
+
+`exam` in place of a unit: the tasks of the containers book's hands-on test (containers/exam/tasks/*.json).
 """
 
 import copy
@@ -27,6 +29,9 @@ LANGS = {'shell', 'text', 'bash', 'ini', 'conf', 'yaml'} | ({'json'} if NAME == 
 FORMAL = ('LPI', 'LinuC', 'LPIC', '過去問', '本試験', 'CCNA', '200-301', 'シスコ')
 if NAME == 'cloud':
     FORMAL = ('CLF-', 'SAA-C', 'プラクティショナー', 'Cloud Practitioner', 'アソシエイト', '過去問', '本試験', '認定試験')
+if NAME == 'containers':
+    LANGS |= {'json', 'dockerfile'}
+    FORMAL = ('KCNA', 'CKA', 'CKAD', '過去問', '本試験', '認定試験')
 CODE = re.compile(r'`[^`]+`')
 # Code and TeX aside, what must not stand bare in running text: a command's marks are easy to misread there.
 BARE = re.compile(r'(?<![A-Za-z0-9])(?:-{1,2}[a-z][a-z-]*|/etc/|/var/|/usr/|~/)')
@@ -89,7 +94,7 @@ def strings(value, where=''):
     """Every text of a lesson, a lab or a problem that a learner reads, with where it stands."""
     if isinstance(value, dict):
         for k, v in value.items():
-            if k in ('blocks', 'check', 'demo', 'setup', 'answer_', 'run', 'unreal', 'ignore', 'id', 'reviewedAt', 'user', 'cwd', 'machine', 'topologies', 'topology', 'start', 'drills', 'set', 'want', 'policies', 'kind'):
+            if k in ('blocks', 'check', 'demo', 'setup', 'answer_', 'run', 'unreal', 'ignore', 'id', 'reviewedAt', 'user', 'cwd', 'machine', 'topologies', 'topology', 'start', 'drills', 'set', 'want', 'policies', 'kind', 'cluster'):
                 continue
             yield from strings(v, f'{where}.{k}')
     elif isinstance(value, list):
@@ -124,9 +129,24 @@ def lesson_errors(key, lesson):
     return errors + verify_ds.lesson_errors(key, bare, UNITS)
 
 
+def task_errors():
+    errors = []
+    for path in sorted((BOOK / 'exam' / 'tasks').glob('*.json')):
+        for task in json.loads(path.read_text(encoding='utf-8'))['tasks']:
+            read = {'title': task['title'], 'ask': task['ask'], 'needs': task['needs'], 'checks': [check['what'] for check in task['checks']], 'why': task['why']}
+            for where, text in strings(read):
+                errors += word_errors(f'exam/{task["id"]}: {where.lstrip(".")}', text)
+            for text in (task['ask'], *task['needs'], task['why']):
+                if '\n' in text or not text.endswith(('。', '）')):
+                    errors.append(f'exam/{task["id"]}: whole sentences, on one line: {text[:40]!r}')
+    return errors
+
+
 def main():
     wanted = sys.argv[1:]
     for name in wanted:
+        if NAME == 'containers' and name == 'exam':
+            continue
         unit, _, item = name.partition('/')
         if unit not in UNITS or (item and item not in UNITS[unit]):
             sys.exit(f'no such unit or item: {name}')
@@ -148,7 +168,7 @@ def main():
             for where, text in strings(labs):
                 if '.answer' not in where:
                     errors += word_errors(f'{key}: labs{where}', text)
-            if (kind in ('shell', 'lab') or NAME == 'cloud') and path.exists() and not labs.get('drill'):
+            if (kind in ('shell', 'lab', 'cluster') or NAME == 'cloud') and path.exists() and not labs.get('drill'):
                 errors.append(f'{key}: needs a drill')
             mine = [p for p in bank if p.get('item') == item]
             problems += len(mine)
@@ -157,8 +177,10 @@ def main():
                 errors += block_errors(p['id'], p.get('blocks'))
                 for where, text in strings({k: p.get(k) for k in ('question', 'choices', 'explanation')}):
                     errors += word_errors(f'{p["id"]}: {where.lstrip(".")}', text)
-            if len(mine) == 5 and kind in ('shell', 'lab', *(('calc', 'model') if NAME == 'cloud' else ())) and sum(1 for p in mine if p.get('check')) < 3:
+            if len(mine) == 5 and kind in ('shell', 'lab', 'cluster', *(('calc', 'model') if NAME == 'cloud' else ())) and sum(1 for p in mine if p.get('check')) < 3:
                 errors.append(f'{key}: at least 3 of the 5 problems carry a check')
+    if NAME == 'containers' and (not wanted or 'exam' in wanted):
+        errors += task_errors()
     for error in errors:
         print('✗', error)
     print(f'{lessons} lessons, {problems} problems: ' + (f'{len(errors)} errors' if errors else 'PASS'))

@@ -1,0 +1,553 @@
+{
+  "problems": [
+    {
+      "id": "containers-001",
+      "item": "why",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Ubuntu のサーバーで、Alpine Linux をもとにしたアプリのコンテナが動いている。アプリが動くのに使われるもののうち、イメージではなく、サーバーの側のものはどれか。",
+      "choices": [
+        "アプリが読みこむライブラリ",
+        "シェルなどの Alpine のコマンド",
+        "CPU やメモリを扱うカーネル",
+        "始めるときに動かすコマンドの指定"
+      ],
+      "answerIndex": 2,
+      "explanation": "コンテナはカーネルを持たず、動かしている機械のものを借ります。ライブラリとコマンドのファイルは Alpine のものがイメージに入っていて、始めるときに動かすコマンドも、イメージの設定に書かれています。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q alpine:3.22 >/dev/null 2>&1; docker pull -q debian:12 >/dev/null 2>&1",
+        "run": "[ \"$(docker run --rm alpine:3.22 uname -r)\" = \"$(uname -r)\" ] && ! docker run --rm alpine:3.22 grep -q Ubuntu /etc/os-release && echo kernel",
+        "values": [
+          "library",
+          "command",
+          "kernel",
+          "start"
+        ]
+      }
+    },
+    {
+      "id": "containers-002",
+      "item": "why",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "日付の計算をするアプリが、作った人のパソコンでは動き、サーバーでは「ライブラリの版が古い」というエラーで止まった。イメージを作ってコンテナで動かすと解決するのは、なぜか。",
+      "choices": [
+        "アプリが要る版のライブラリも、イメージに入れて運ぶから",
+        "サーバーに入っているライブラリを、自動で新しい版にするから",
+        "エラーになった行を飛ばして、続きから動かすから",
+        "ライブラリを使わない形に、アプリを書きかえるから"
+      ],
+      "answerIndex": 0,
+      "explanation": "コンテナの中のアプリは、イメージに入っているライブラリを使います。サーバーに入っている古い版はそのままで、書きかえられません。アプリの中身も変わらず、変わるのは、アプリから見える周りのほうです。"
+    },
+    {
+      "id": "containers-003",
+      "item": "why",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Linux の機械が1台ある。アプリ6つを、次の2つのやり方で動かす。（ア）仮想マシンを6台作り、1つずつ入れる。（イ）仮想マシンを使わず、機械の Linux の上でコンテナを6つ動かす。アプリが使うカーネルは、それぞれ合わせていくつになるか。",
+      "choices": [
+        "（ア）1、（イ）6",
+        "（ア）6、（イ）6",
+        "（ア）1、（イ）1",
+        "（ア）6、（イ）1"
+      ],
+      "answerIndex": 3,
+      "explanation": "仮想マシンは1台ごとに OS を起動するので、カーネルも6つです。コンテナは、機械の Linux で動いているカーネル1つを、6つで分け合います。この差が、メモリの使い方や始まる速さの差になります。"
+    },
+    {
+      "id": "containers-004",
+      "item": "why",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "あるチームは、イメージを作る道具を A から B に替え、置き場所のサービスも C から D に替えた。それでも、動かす側の E は設定も作り直しもなしで、新しいイメージを受け取って動かせている。いちばん大きな理由はどれか。",
+      "choices": [
+        "A から D までが、どれも Docker 社の製品だから",
+        "イメージの形と、置き場所とのやり取りが OCI の仕様でそろっているから",
+        "E が、受け取ったイメージを自分専用の形に書きかえて保存するから",
+        "コンテナの中のプログラムが、どれも同じ言葉で書かれているから"
+      ],
+      "answerIndex": 1,
+      "explanation": "イメージの形はイメージ仕様、置き場所とのやり取りは配布仕様で決まっています。どの道具も同じ仕様に従うので、途中を別のものに替えられます。作った会社や、中のプログラムの言葉がそろっている必要はありません。"
+    },
+    {
+      "id": "containers-005",
+      "item": "why",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "新しいノートパソコン（CPU は `arm64`）でイメージを作り、手元のコンテナでは正しく動いた。それを `amd64` のサーバーへ送って動かすと、`exec format error` と出て、始まりもしない。部品も設定もすべてイメージに入っている。原因と直し方の組として正しいものはどれか。",
+      "choices": [
+        "サーバーのカーネルの版が古いので、`arm64` のカーネルをイメージに入れる",
+        "部品の版が違うので、サーバーに同じ版の部品を入れる",
+        "CPU の種類が合っていないので、`amd64` 向けのイメージも作る",
+        "サーバーのほうが OS の起動を待っていないので、時間をおいて動かし直す"
+      ],
+      "answerIndex": 2,
+      "explanation": "イメージの中のプログラムは、作ったときの CPU の種類に合わせた命令でできています。種類の違う機械は、その命令をそのままでは動かせません。イメージにカーネルは入らず、サーバーに部品を足してもコンテナからは使われないので、`amd64` 向けを作って渡します。"
+    },
+    {
+      "id": "containers-006",
+      "item": "images",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "手元に `nginx` のイメージがある。`docker tag nginx:1.29 registry.example.com/shop/web` と打った。新しい名前のタグは何になるか。",
+      "choices": [
+        "`1.29`",
+        "タグなし",
+        "`web`",
+        "`latest`"
+      ],
+      "answerIndex": 3,
+      "explanation": "タグを書かなかったので、`latest` が補われます。元の `1.29` が引き継がれることはありません。`web` は、リポジトリの名前の一部です。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q nginx:1.29 >/dev/null 2>&1",
+        "lines": [
+          "docker tag nginx:1.29 registry.example.com/shop/web"
+        ],
+        "run": "docker image ls --format '{{.Tag}}' registry.example.com/shop/web",
+        "values": [
+          "1.29",
+          "<none>",
+          "web",
+          "latest"
+        ]
+      }
+    },
+    {
+      "id": "containers-007",
+      "item": "images",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "手元にはイメージが `httpd:2.4` の1つだけある。そこからコンテナを3つ動かし、そのうち1つを `docker rm -f` で消した。いま、動いているコンテナと、手元のイメージはいくつずつあるか。",
+      "choices": [
+        "コンテナ2つ、イメージ1つ",
+        "コンテナ2つ、イメージ3つ",
+        "コンテナ0、イメージ0",
+        "コンテナ3つ、イメージ1つ"
+      ],
+      "answerIndex": 0,
+      "explanation": "コンテナを3つ作っても、イメージは増えません。`docker rm -f` が止めて消すのは、名指ししたコンテナ1つだけです。元のイメージも、ほかの2つのコンテナも、そのまま残ります。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q httpd:2.4 >/dev/null 2>&1; for n in a1 a2 a3; do docker run -d --name $n httpd:2.4 >/dev/null; done",
+        "lines": [
+          "docker rm -f a2 >/dev/null"
+        ],
+        "run": "echo $(docker ps -q | wc -l) $(docker image ls -q | wc -l)",
+        "values": [
+          "2 1",
+          "2 3",
+          "0 0",
+          "3 1"
+        ]
+      }
+    },
+    {
+      "id": "containers-008",
+      "item": "images",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`docker tag nginx:1.29 blog:old` と打ってから、`docker image rm nginx:1.29` と打った。ほかにイメージもコンテナもない。このあと `docker run --rm blog:old ls /usr/share/nginx/html` は、どうなるか。",
+      "choices": [
+        "`blog:old` も一緒に消えているので、レジストリへ探しに行って失敗する",
+        "名前が外れただけで中身は残っているので、動く",
+        "レジストリから `blog:old` を取り直して、動く",
+        "動く。そのとき、消した `nginx:1.29` の名前も自動で戻る"
+      ],
+      "answerIndex": 1,
+      "explanation": "`docker image rm` は、名前を1つ外すコマンドです。`blog:old` という名前がまだ同じイメージを指しているので、中身は消えません。最後の名前を外したときに、はじめて中身も消えます。外した名前が、ひとりでに戻ることもありません。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q nginx:1.29 >/dev/null 2>&1",
+        "lines": [
+          "docker tag nginx:1.29 blog:old",
+          "docker image rm nginx:1.29 >/dev/null"
+        ],
+        "run": "docker run --rm blog:old ls /usr/share/nginx/html >/dev/null 2>&1 && docker image ls --format '{{.Repository}}' || echo fails",
+        "values": [
+          "fails",
+          "blog",
+          "pulled",
+          "blog nginx"
+        ]
+      }
+    },
+    {
+      "id": "containers-009",
+      "item": "images",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "手元のイメージ `ticket:dev` を、レジストリ `registry.example.com` のリポジトリ `event/ticket` に、タグ `2.0` で預けたい。正しい打ち方はどれか。",
+      "choices": [
+        "`docker push ticket:dev registry.example.com/event/ticket:2.0`",
+        "`docker push registry.example.com/event/ticket:2.0` だけ",
+        "`docker tag ticket:dev registry.example.com/event/ticket:2.0` のあと、その名前で `docker push`",
+        "`docker tag ticket:dev event/ticket:2.0` のあと、その名前で `docker push`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`docker push` は、渡された名前のイメージを手元から探し、名前の先頭に書かれたレジストリへ送ります。だから先に届け先入りの名前を付けます。1つ目は、`docker push` に名前を2つ渡しているのでエラー、2つ目は、その名前のイメージが手元になくて失敗します。`event/ticket:2.0` だと、レジストリが省かれているので Docker Hub が送り先になります。",
+      "check": {
+        "kind": "choice",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q nginx:1.29 >/dev/null 2>&1; docker tag nginx:1.29 ticket:dev; docker image rm nginx:1.29 >/dev/null",
+        "commands": [
+          "docker push ticket:dev registry.example.com/event/ticket:2.0",
+          "docker push registry.example.com/event/ticket:2.0",
+          "docker tag ticket:dev registry.example.com/event/ticket:2.0 && docker push registry.example.com/event/ticket:2.0",
+          "docker tag ticket:dev event/ticket:2.0 && docker push event/ticket:2.0"
+        ],
+        "test": "docker image rm -f ticket:dev registry.example.com/event/ticket:2.0; docker pull registry.example.com/event/ticket:2.0"
+      }
+    },
+    {
+      "id": "containers-010",
+      "item": "images",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "月曜に、パソコン P で `registry.example.com/library/guide:1.0` を取ってきた。中身は「13:00」の案内である。火曜に別の人が、「14:00」に直したイメージを、同じ名前 `registry.example.com/library/guide:1.0` でレジストリへ送った。水曜に P で `docker run -d -p 8080:80 registry.example.com/library/guide:1.0` と打つと、`curl localhost:8080` に出る案内はどれか。P では、ほかに何もしていない。",
+      "choices": [
+        "14:00。`docker run` は毎回レジストリの新しいものを使うから",
+        "14:00。火曜に送ったとき、P の手元のものも入れ替わったから",
+        "どちらも出ない。同じ名前が2つになり、エラーで止まるから",
+        "13:00。手元に同じ名前のイメージがあれば、それを使うから"
+      ],
+      "answerIndex": 3,
+      "explanation": "`docker run` は、指定した名前のイメージが手元にあれば、レジストリに聞かずにそれを使います。レジストリで札が貼りかえられても、P の手元の札は動きません。先に `docker pull` すれば「14:00」になりますが、直したら新しいタグを付けるほうが確実です。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /tmp/g; cd /tmp/g\nprintf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\necho '<h1>storytime: Sat 13:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.0 . >/dev/null 2>&1\ndocker push -q registry.example.com/library/guide:1.0 >/dev/null 2>&1\necho '<h1>storytime: Sat 14:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.0 . >/dev/null 2>&1\ndocker push -q registry.example.com/library/guide:1.0 >/dev/null 2>&1\necho '<h1>storytime: Sat 13:00</h1>' > index.html; docker build -q -t registry.example.com/library/guide:1.0 . >/dev/null 2>&1",
+        "lines": [
+          "docker run -d -p 8080:80 registry.example.com/library/guide:1.0 >/dev/null"
+        ],
+        "run": "curl -s localhost:8080 | grep -o '1[34]:00'",
+        "values": [
+          "14:00",
+          "14:00 ",
+          "error",
+          "13:00"
+        ]
+      }
+    },
+    {
+      "id": "containers-011",
+      "item": "dockerfile",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の Dockerfile から作ったイメージ `greet` がある。`docker run --rm greet echo goodbye` と打つと、何が表示されるか。",
+      "blocks": [
+        {
+          "code": "FROM alpine:3.22\nCMD [\"echo\", \"welcome\"]",
+          "lang": "dockerfile"
+        }
+      ],
+      "choices": [
+        "`welcome` の1行",
+        "`goodbye` の1行",
+        "`welcome` と `goodbye` の2行",
+        "`welcome echo goodbye` の1行"
+      ],
+      "answerIndex": 1,
+      "explanation": "イメージの名前のあとに書いたコマンドは、`CMD` の代わりに動きます。`CMD` に付け足されるのではなく、丸ごと置きかわるので、`welcome` は出ません。何も書かずに `docker run --rm greet` と打ったときは、`CMD` のとおりに `welcome` が出ます。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /tmp/w; cd /tmp/w; printf 'FROM alpine:3.22\\nCMD [\"echo\", \"welcome\"]\\n' > Dockerfile; docker build -q -t greet . >/dev/null 2>&1",
+        "run": "docker run --rm greet echo goodbye",
+        "values": [
+          "welcome",
+          "goodbye",
+          "welcome\ngoodbye",
+          "welcome echo goodbye"
+        ]
+      }
+    },
+    {
+      "id": "containers-012",
+      "item": "dockerfile",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "フォルダー `/home/student/zoo` に、`Dockerfile` と、そこで写す `index.html` がある。いまいる場所も同じフォルダーである。`zoo` という名前のイメージを作るコマンドはどれか。",
+      "choices": [
+        "`docker build -t zoo`",
+        "`docker run -t zoo .`",
+        "`docker build zoo`",
+        "`docker build -t zoo .`"
+      ],
+      "answerIndex": 3,
+      "explanation": "最後の点は、材料を探す場所として、いまのフォルダーを渡しています。点がないと、場所が足りないというエラーになります。`docker build zoo` は、`zoo` を名前ではなく場所として読み、`docker run` は、もうあるイメージからコンテナを動かすコマンドです。",
+      "check": {
+        "kind": "choice",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/zoo; cd /home/student/zoo; echo '<h1>zoo</h1>' > index.html; printf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\nchown -R student: /home/student",
+        "cwd": "/home/student/zoo",
+        "test": "docker image inspect zoo"
+      }
+    },
+    {
+      "id": "containers-013",
+      "item": "dockerfile",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の Dockerfile で一度ビルドしたあと、`play.sh` の中身だけを直して、同じパソコンでもう一度ビルドした。キャッシュを使わずにやり直されるのは、どの行か。",
+      "blocks": [
+        {
+          "code": "FROM alpine:3.22\nWORKDIR /app\nCOPY list.txt .\nRUN apk add --no-cache curl\nCOPY play.sh .\nCMD [\"sh\", \"play.sh\"]",
+          "lang": "dockerfile"
+        }
+      ],
+      "choices": [
+        "3行目から5行目",
+        "4行目と5行目",
+        "5行目だけ",
+        "2行目から5行目"
+      ],
+      "answerIndex": 2,
+      "explanation": "2行目から4行目は、行の文字も `list.txt` の中身も前と同じなので、キャッシュが使われます。5行目は、写す `play.sh` の中身が変わったのでやり直しです。やり直しが広がるのは下の行へ向かってだけで、上の行には及びません。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/radio; cd /home/student/radio; echo jazz > list.txt; echo 'cat list.txt' > play.sh\nprintf 'FROM alpine:3.22\\nWORKDIR /app\\nCOPY list.txt .\\nRUN apk add --no-cache curl\\nCOPY play.sh .\\nCMD [\"sh\", \"play.sh\"]\\n' > Dockerfile\ndocker build -q -t radio . >/dev/null 2>&1\nchown -R student: /home/student",
+        "cwd": "/home/student/radio",
+        "lines": [
+          "echo \"sort list.txt\" > play.sh"
+        ],
+        "run": "docker build --progress=plain -t radio . 2>&1 | grep -c CACHED",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "containers-014",
+      "item": "dockerfile",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "次の Dockerfile をビルドすると、4行目で `Permission denied` と出て止まった。`curl` を入れたうえで、コンテナは `app` として始まるようにしたい。どう直すか。",
+      "blocks": [
+        {
+          "code": "FROM alpine:3.22\nRUN adduser -D app\nUSER app\nRUN apk add --no-cache curl\nCMD [\"sleep\", \"60\"]",
+          "lang": "dockerfile"
+        }
+      ],
+      "choices": [
+        "3行目の `USER app` を、4行目の下へ移す",
+        "3行目の `USER app` を消す",
+        "4行目の `RUN` を `CMD` に変える",
+        "2行目と3行目を入れ替える"
+      ],
+      "answerIndex": 0,
+      "explanation": "`USER` より下の `RUN` は、その利用者で動きます。`app` には道具を入れる権限がないので、入れ終わってから切り替えます。`USER` を消すとビルドはできますが、root で始まってしまいます。`CMD` は、いちばん下の1つしか効かないので `curl` は入りません。2行目と3行目を入れ替えると、まだいない利用者に切り替えることになり、やはり止まります。",
+      "check": {
+        "kind": "choice",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1",
+        "commands": [
+          "printf 'FROM alpine:3.22\\nRUN adduser -D app\\nRUN apk add --no-cache curl\\nUSER app\\nCMD [\"sleep\", \"60\"]\\n' > Dockerfile; docker build -q -t clinic . >/dev/null 2>&1",
+          "printf 'FROM alpine:3.22\\nRUN adduser -D app\\nRUN apk add --no-cache curl\\nCMD [\"sleep\", \"60\"]\\n' > Dockerfile; docker build -q -t clinic . >/dev/null 2>&1",
+          "printf 'FROM alpine:3.22\\nRUN adduser -D app\\nUSER app\\nCMD apk add --no-cache curl\\nCMD [\"sleep\", \"60\"]\\n' > Dockerfile; docker build -q -t clinic . >/dev/null 2>&1",
+          "printf 'FROM alpine:3.22\\nUSER app\\nRUN adduser -D app\\nRUN apk add --no-cache curl\\nCMD [\"sleep\", \"60\"]\\n' > Dockerfile; docker build -q -t clinic . >/dev/null 2>&1"
+        ],
+        "test": "[ \"$(docker run --rm clinic id -un)\" = app ] && docker run --rm clinic ls /usr/bin/curl"
+      }
+    },
+    {
+      "id": "containers-015",
+      "item": "dockerfile",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`photos.tar` は、50MB の作業用のファイルである。次の Dockerfile で作ったイメージを、層ごとの大きさを見せる `docker history` で調べた。2行目と3行目の層の大きさは、およそどう出るか。",
+      "blocks": [
+        {
+          "code": "FROM alpine:3.22\nCOPY photos.tar /tmp/\nRUN rm /tmp/photos.tar",
+          "lang": "dockerfile"
+        }
+      ],
+      "choices": [
+        "2行目は0、3行目も0",
+        "2行目は50MB、3行目は−50MB",
+        "2行目は50MB、3行目も50MB",
+        "2行目は50MB、3行目は0"
+      ],
+      "answerIndex": 3,
+      "explanation": "2行目の `COPY` で、50MB の入った層ができます。3行目の `rm` は、その上に「もう見えない」という印の層を重ねるだけなので、大きさはほぼ0で、下の50MB は減りません。だからイメージ全体も50MB 重いままです。小さくするには、段を分けて上の段に置いていくか、そもそも写さないようにします。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; mkdir -p /tmp/p; cd /tmp/p; head -c 50000000 /dev/zero > photos.tar; printf 'FROM alpine:3.22\\nCOPY photos.tar /tmp/\\nRUN rm /tmp/photos.tar\\n' > Dockerfile; docker build -q -t album . >/dev/null 2>&1",
+        "run": "echo $(docker history album | sed -n 2,3p | grep -oE ' [0-9.]+[kMG]?B ')",
+        "values": [
+          "0B 0B",
+          "-50MB 50MB",
+          "50MB 50MB",
+          "0B 50MB"
+        ]
+      }
+    },
+    {
+      "id": "containers-016",
+      "item": "runtime",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "1台のノードで、地図のアプリと動画のアプリがコンテナで動いている。動画のアプリが CPU を使いすぎて、地図のほうまで遅くなる。動画のアプリが使える CPU の量を抑えるために使われる、カーネルの働きはどれか。",
+      "choices": [
+        "cgroup",
+        "PID の名前空間",
+        "ネットワークの名前空間",
+        "イメージの層"
+      ],
+      "answerIndex": 0,
+      "explanation": "量を抑えるのは cgroup です。名前空間は、プロセスやネットワークの見える範囲を分けるだけで、見えなくなっても CPU は使いつづけられます。イメージの層は、ファイルの持ち方の話です。"
+    },
+    {
+      "id": "containers-017",
+      "item": "runtime",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ノードで、新しいコンテナが1つ始まるまでに働く順番として、正しいものはどれか。",
+      "choices": [
+        "containerd → kubelet → runc",
+        "runc → containerd → kubelet",
+        "kubelet → containerd → runc",
+        "kubelet → runc → containerd"
+      ],
+      "answerIndex": 2,
+      "explanation": "指示を受け取るのは kubelet です。kubelet は CRI ごしに containerd へ頼み、containerd がイメージを用意してから runc を呼びます。最後に runc が囲いを作って、プログラムを始めます。"
+    },
+    {
+      "id": "containers-018",
+      "item": "runtime",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`docker` の入ったパソコンで、次の2行を続けて打った。どちらの `nginx` も、コンテナの中の80番で待つ。結果はどうなるか。",
+      "blocks": [
+        {
+          "code": "docker run -d --name cake nginx:1.29\ndocker run -d --name tea nginx:1.29",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "80番がぶつかるので、`tea` は始まらずにエラーになる",
+        "`tea` が80番を引きつぎ、`cake` は止まる",
+        "`tea` は、空いている81番に自動でずれて動く",
+        "コンテナごとにネットワークが分かれているので、どちらも80番で動く"
+      ],
+      "answerIndex": 3,
+      "explanation": "ポートの番号は、ネットワークの名前空間ごとに別々にあります。2つのコンテナはそれぞれ自分の80番を持つので、ぶつかりません。ぶつかるのは、2つとも `-p 8080:80` と書いて、パソコン側の同じ番号を取り合ったときです。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; docker pull -q nginx:1.29 >/dev/null 2>&1",
+        "lines": [
+          "docker run -d --name cake nginx:1.29 >/dev/null 2>&1",
+          "docker run -d --name tea nginx:1.29 >/dev/null 2>&1"
+        ],
+        "run": "echo $(docker ps --format '{{.Names}} {{.Ports}}' | sort)",
+        "values": [
+          "cake 80/tcp",
+          "tea 80/tcp",
+          "cake 80/tcp tea 81/tcp",
+          "cake 80/tcp tea 80/tcp"
+        ]
+      }
+    },
+    {
+      "id": "containers-019",
+      "item": "runtime",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "あるクラスタで、ノードのコンテナランタイムを containerd から CRI-O に入れ替えることになった。アプリのイメージは、すべて開発者が `docker build` で作り、レジストリに置いてある。アプリのイメージについて必要なことはどれか。",
+      "choices": [
+        "CRI-O 用の形に変えるため、すべて作り直す",
+        "何もしなくてよい。CRI-O も OCI の形のイメージを動かせる",
+        "ノードごとに `docker` を入れて、イメージを読めるようにする",
+        "`containerd` という名前の入ったタグを、`crio` に付け替える"
+      ],
+      "answerIndex": 1,
+      "explanation": "イメージの形は OCI の標準で決まっていて、作った道具にも、動かすランタイムにもよりません。変わるのは、kubelet が CRI で話しかける相手だけです。CRI の向こうに `docker` は要らず、タグの名前もランタイムとは関係がありません。"
+    },
+    {
+      "id": "containers-020",
+      "item": "runtime",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "1つの Pod に、`nginx` を動かすコンテナ `web`（80番で待つ）と、`busybox` のコンテナ `side` が入っている。`side` の中で、`wget -qO- localhost` と `ls /etc/nginx` を試した。結果の組として正しいものはどれか。`side` のイメージに `/etc/nginx` は無く、ボリュームは使っていない。",
+      "choices": [
+        "どちらもうまくいく",
+        "`wget` はページが返り、`ls` は見つからない",
+        "`wget` はつながらず、`ls` は一覧が出る",
+        "どちらもうまくいかない"
+      ],
+      "answerIndex": 1,
+      "explanation": "同じ Pod のコンテナは、ネットワークの名前空間を分け合うので、`localhost` の80番で `web` に届きます。一方、ファイルの置き場はコンテナごとに別々なので、`web` のイメージにある `/etc/nginx` は `side` から見えません。ファイルを渡したいときは、両方に同じボリュームをつなぎます。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/pair.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: pair\nspec:\n  containers:\n  - name: web\n    image: nginx:1.29\n  - name: side\n    image: busybox:1.37\n    command: [\"sleep\", \"3600\"]\nY\nkubectl apply -f /tmp/pair.yaml >/dev/null; sleep 5",
+        "run": "echo $(kubectl exec pair -c side -- wget -qO- localhost >/dev/null 2>&1 && echo page || echo none) $(kubectl exec pair -c side -- ls /etc/nginx >/dev/null 2>&1 && echo files || echo none)",
+        "values": [
+          "page files",
+          "page none",
+          "none files",
+          "none none"
+        ]
+      }
+    }
+  ]
+}

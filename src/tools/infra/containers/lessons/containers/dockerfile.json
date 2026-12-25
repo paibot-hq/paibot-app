@@ -1,0 +1,356 @@
+{
+  "hook": {
+    "title": "「あのイメージ、どうやって作ったんだっけ？」に、ファイルが答える",
+    "lead": [
+      "銭湯「つるの湯」の案内ページを、イメージにして動かしています。半年たって作り直そうとしたら、手順を覚えている人がいません。何をもとに、何を入れて、どう始めていたのか。",
+      "その手順を、上から順に書いておくファイルが Dockerfile です。読めるようになれば中身が分かり、書けるようになれば、何度でも同じものを作れます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "2行でできるイメージ",
+      "paragraphs": [
+        "案内ページのイメージの作り方は、この2行です。`FROM` は、もとにするイメージ。`COPY` は、手元のファイルをイメージの中へ写します。左が手元、右がイメージの中の場所です。",
+        "書いた手順からイメージを作ることを、ビルドといいます。`docker build -t yu .` の `-t` は付ける名前、最後の点は「材料はこのフォルダーにある」という意味です。この端末で作ってみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "FROM nginx:1.29\nCOPY index.html /usr/share/nginx/html/",
+          "lang": "dockerfile"
+        }
+      ],
+      "demo": {
+        "id": "containers/dockerfile:first",
+        "spec": "2行の Dockerfile を読み、ビルドしてコンテナを動かし、自分の案内ページが返ってくるのを見る端末。"
+      },
+      "quick": {
+        "q": "`COPY index.html /usr/share/nginx/html/` は、何をどこへ写す？",
+        "choices": [
+          "イメージの中の `index.html` を、手元の `/usr/share/nginx/html/` へ",
+          "手元の `index.html` を、イメージの中の `/usr/share/nginx/html/` へ",
+          "手元の `index.html` を、レジストリへ"
+        ],
+        "answer": "手元の `index.html` を、イメージの中の `/usr/share/nginx/html/` へ",
+        "why": "左が写す元、右が写す先です。先に書いた `FROM` のイメージの上に、1枚重なります。"
+      }
+    },
+    {
+      "heading": "作るときに動く行、始めるときに動く行",
+      "paragraphs": [
+        "命令を動かす行は2種類あります。`RUN` はビルドの途中で動き、できたファイルがイメージに残ります。`CMD` はビルドでは動かず、コンテナを始めるときのコマンドとして書きとめられます。",
+        "違いを時計で見ましょう。1行目はビルドしたときに `RUN` が書いた時刻、2行目は `CMD` がいま聞いた時刻です。2回動かすと、変わるのは2行目だけでした。"
+      ],
+      "blocks": [
+        {
+          "code": "FROM alpine:3.22\nRUN date +%T > /built.txt\nCMD [\"sh\", \"-c\", \"cat /built.txt; date +%T\"]",
+          "lang": "dockerfile"
+        },
+        {
+          "code": "$ docker run --rm stamp\n00:00:22\n00:01:22\n$ sleep 10; docker run --rm stamp\n00:00:22\n00:01:33",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/stamp; cd /home/student/stamp\nprintf 'FROM alpine:3.22\\nRUN date +%%T > /built.txt\\nCMD [\"sh\", \"-c\", \"cat /built.txt; date +%%T\"]\\n' > Dockerfile\ndocker build -q -t stamp . >/dev/null 2>&1; sleep 60\nchown -R student: /home/student",
+            "ignore": [
+              "\\d\\d:\\d\\d:\\d\\d"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "必要な道具を入れておく `apk add` は、どちらで書く？",
+        "choices": [
+          "`CMD`。始めるたびに入れ直すほうがよい",
+          "`RUN`。ビルドで1回入れれば、イメージに残る",
+          "どちらでも同じ"
+        ],
+        "answer": "`RUN`。ビルドで1回入れれば、イメージに残る",
+        "why": "`CMD` に書くと、始めるたびに取り寄せることになり、遅いうえに、回線が切れていると始まりません。"
+      }
+    },
+    {
+      "heading": "2回目のビルドは、なぜ一瞬か",
+      "paragraphs": [
+        "何も変えずにもう一度ビルドすると、`CACHED` と出てすぐ終わります。前に同じ材料で同じ行を済ませているので、できあがった層をそのまま使ったのです。これをビルドのキャッシュといいます。",
+        "写すファイルの中身が変わると、その `COPY` はやり直しです。さらに、そこから下の行も全部やり直しになります。土台が変われば、上に積むものも積み直すからです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ docker build -t yu .\n…\n => CACHED [2/2] COPY index.html /usr/share/nginx/html/                     0.0s\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/yu; cd /home/student/yu\necho '<h1>open 15:00-23:00</h1>' > index.html\nprintf 'FROM nginx:1.29\\nCOPY index.html /usr/share/nginx/html/\\n' > Dockerfile\ndocker build -q -t yu . >/dev/null 2>&1\nchown -R student: /home/student",
+            "cwd": "/home/student/yu"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "4行の Dockerfile で、2行目がやり直しになった。3行目と4行目は？",
+        "choices": [
+          "変えていないので、キャッシュが使われる",
+          "どちらもやり直しになる",
+          "3行目だけやり直しになる"
+        ],
+        "answer": "どちらもやり直しになる",
+        "why": "一度キャッシュが使えなくなると、その下はすべて作り直します。"
+      }
+    },
+    {
+      "heading": "並べ方で、待ち時間が変わる",
+      "paragraphs": [
+        "下から順にやり直しになるなら、よく変わるものは下へ、めったに変わらないものは上へ置くのが得です。道具を入れる `RUN` は、時間がかかるのに、めったに変わりません。",
+        "今日の薬湯を出す掲示板があります。`today.json` は毎日変わります。いまの並べ方では、1文字直すたびに `apk add` まで待たされます。この端末で、2行を入れ替えてみてください。"
+      ],
+      "demo": {
+        "id": "containers/dockerfile:order",
+        "spec": "毎日変わるファイルの COPY が apk add より上にある Dockerfile を直し、2回目のビルドで apk add が CACHED になるのを見る端末。"
+      },
+      "quick": {
+        "q": "ビルドの待ち時間を減らすために、いちばん下のほうに置くのは？",
+        "choices": [
+          "もとにするイメージの `FROM`",
+          "道具を入れる `RUN`",
+          "毎日直すファイルの `COPY`"
+        ],
+        "answer": "毎日直すファイルの `COPY`",
+        "why": "ここから下だけがやり直しになります。よく変わるものほど下に置けば、巻きこまれる行が減ります。"
+      }
+    },
+    {
+      "heading": "道具箱は、置いていく",
+      "paragraphs": [
+        "次は、バスの時刻を返すプログラムです。Go という言葉で書いてあり、動く形にするには `golang` のイメージの道具が要ります。その道具ごと配ると369MB。でも、動かすだけなら、できあがった1つのファイルで足ります。",
+        "`FROM` を2回書くと、段を分けられます。上の段で組み立て、下の段は小さな `alpine` から始めて、`COPY --from=build` で完成品だけを受け取ります。配られるのは、最後の段だけです。これをマルチステージビルドといいます。"
+      ],
+      "blocks": [
+        {
+          "code": "FROM golang:1.26-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN go build -o /out/app .\n\nFROM alpine:3.22\nCOPY --from=build /out/app /usr/local/bin/app\nCMD [\"app\"]",
+          "lang": "dockerfile"
+        },
+        {
+          "code": "$ docker image ls --format '{{.Tag}} {{.Size}}' bus\none 369MB\ntwo 20.9MB",
+          "lang": "shell",
+          "caption": "`one` は1段、`two` は2段で作ったもの",
+          "run": {
+            "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/bus; cd /home/student/bus\ncat > main.go <<'M'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"next bus 10:15\")\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}\nM\nprintf 'module bus\\n\\ngo 1.26\\n' > go.mod\nprintf 'FROM golang:1.26-alpine\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\nCMD [\"/out/app\"]\\n' > Dockerfile\ndocker build -q -t bus:one . >/dev/null 2>&1\nprintf 'FROM golang:1.26-alpine AS build\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\n\\nFROM alpine:3.22\\nCOPY --from=build /out/app /usr/local/bin/app\\nCMD [\"app\"]\\n' > Dockerfile\ndocker build -q -t bus:two . >/dev/null 2>&1\nchown -R student: /home/student"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "マルチステージビルドで、上の段に入れた Go の道具は、できあがったイメージでどうなる？",
+        "choices": [
+          "小さく縮めて入っている",
+          "入っていない",
+          "始めるときに取り寄せられる"
+        ],
+        "answer": "入っていない",
+        "why": "イメージになるのは最後の段だけです。上の段から持ってきたのは、`COPY --from=` で名指ししたファイルに限られます。",
+        "check": {
+          "kind": "out",
+          "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/bus; cd /home/student/bus\ncat > main.go <<'M'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"next bus 10:15\")\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}\nM\nprintf 'module bus\\n\\ngo 1.26\\n' > go.mod\nprintf 'FROM golang:1.26-alpine\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\nCMD [\"/out/app\"]\\n' > Dockerfile\ndocker build -q -t bus:one . >/dev/null 2>&1\nprintf 'FROM golang:1.26-alpine AS build\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\n\\nFROM alpine:3.22\\nCOPY --from=build /out/app /usr/local/bin/app\\nCMD [\"app\"]\\n' > Dockerfile\ndocker build -q -t bus:two . >/dev/null 2>&1\nchown -R student: /home/student",
+          "run": "docker run --rm bus:two ls /usr/local/bin/go >/dev/null 2>&1 && echo in || echo no",
+          "values": [
+            "in",
+            "no",
+            "later"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "管理者のまま動かさない",
+      "paragraphs": [
+        "`id` は、だれとして動いているかを答えるコマンドです。Dockerfile にも、もとのイメージにも指定がなければ、コンテナの中のプログラムは root、つまり何でもできる管理者で動きます。もしプログラムに穴があると、入りこんだ人も同じ力を手にします。",
+        "そこで、ふつうの利用者を作り、`USER` で切り替えます。`USER` より下の `RUN` と、始めるときの `CMD` は、その利用者で動きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ docker run --rm bus:root id -un\nroot\n$ docker run --rm bus:app id -un\napp",
+          "lang": "shell",
+          "caption": "`-un` は、名前だけを出す指定",
+          "run": {
+            "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/bus; cd /home/student/bus\ncat > main.go <<'M'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"next bus 10:15\")\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}\nM\nprintf 'module bus\\n\\ngo 1.26\\n' > go.mod\nprintf 'FROM golang:1.26-alpine AS build\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\n\\nFROM alpine:3.22\\nCOPY --from=build /out/app /usr/local/bin/app\\nCMD [\"app\"]\\n' > Dockerfile\ndocker build -q -t bus:root . >/dev/null 2>&1\nprintf 'FROM golang:1.26-alpine AS build\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\n\\nFROM alpine:3.22\\nRUN adduser -D app\\nCOPY --from=build /out/app /usr/local/bin/app\\nUSER app\\nCMD [\"app\"]\\n' > Dockerfile\ndocker build -q -t bus:app . >/dev/null 2>&1\nchown -R student: /home/student"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`USER app` を書いたイメージで、`CMD` のプログラムはだれとして動く？",
+        "choices": [
+          "`app`",
+          "root",
+          "ビルドした人"
+        ],
+        "answer": "`app`",
+        "why": "`USER` は、それより下の行と、コンテナが始まるときの利用者を決めます。",
+        "check": {
+          "kind": "out",
+          "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1\nmkdir -p /home/student/bus; cd /home/student/bus\ncat > main.go <<'M'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"next bus 10:15\")\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}\nM\nprintf 'module bus\\n\\ngo 1.26\\n' > go.mod\nprintf 'FROM golang:1.26-alpine AS build\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\n\\nFROM alpine:3.22\\nCOPY --from=build /out/app /usr/local/bin/app\\nCMD [\"app\"]\\n' > Dockerfile\ndocker build -q -t bus:root . >/dev/null 2>&1\nprintf 'FROM golang:1.26-alpine AS build\\nWORKDIR /src\\nCOPY . .\\nRUN go build -o /out/app .\\n\\nFROM alpine:3.22\\nRUN adduser -D app\\nCOPY --from=build /out/app /usr/local/bin/app\\nUSER app\\nCMD [\"app\"]\\n' > Dockerfile\ndocker build -q -t bus:app . >/dev/null 2>&1\nchown -R student: /home/student",
+          "run": "docker run --rm bus:app whoami",
+          "values": [
+            "app",
+            "root",
+            "student"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "おもな命令",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「上から順に書いておくファイル」は、正確には、イメージの層と設定を1行ずつ決めていくものです。ファイルを変える `RUN`・`COPY`・`ADD` が層を作り、そのほかは設定を書きとめます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "命令",
+              "決めること"
+            ],
+            [
+              "`FROM`",
+              "もとにするイメージ。最初に書く"
+            ],
+            [
+              "`WORKDIR`",
+              "作業する場所。無ければ作られる"
+            ],
+            [
+              "`COPY`",
+              "手元のファイルを入れる"
+            ],
+            [
+              "`RUN`",
+              "ビルド中に動かす"
+            ],
+            [
+              "`ENV`",
+              "環境変数"
+            ],
+            [
+              "`EXPOSE`",
+              "使うポートの覚え書き"
+            ],
+            [
+              "`USER`",
+              "動かす利用者"
+            ],
+            [
+              "`CMD`",
+              "始めるときのコマンド"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`CMD` は、いちばん下に書いた1つだけが効きます。`docker run yu ls` のように、イメージの名前のあとにコマンドを書くと、`CMD` の代わりにそちらが動きます。",
+        "いつも同じプログラムを始めたいときは、`ENTRYPOINT` に書きます。その場合の `CMD` は、プログラムに渡す既定の引数になります。",
+        "`CMD [\"app\"]` のように `[ ]` で書く形では、シェルを通さずに直接始まります。止める合図がプログラムへそのまま届くので、こちらが勧められています。",
+        "取り違えやすい点：`EXPOSE 8080` と書いただけでは、外からつながりません。実際につなぐのは、`docker run` の `-p` です。"
+      ]
+    },
+    {
+      "heading": "キャッシュが使われる条件",
+      "fold": null,
+      "paragraphs": [
+        "「同じ材料で同じ行」の中身を、もう少し詰めます。何を見比べるかは、命令によって違います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "命令",
+              "見比べるもの"
+            ],
+            [
+              "`COPY`・`ADD`",
+              "写すファイルの中身など（更新日時は見ない）"
+            ],
+            [
+              "`RUN`",
+              "行に書いた文字だけ"
+            ],
+            [
+              "やり直しの行より下",
+              "見比べずに、すべてやり直し"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`RUN` は文字しか見ないので、`RUN apt-get update` は、何か月たっても前の結果を使い回します。古い一覧のまま `install` しないように、`RUN apt-get update && apt-get install -y curl` と、1行につなげて書きます。",
+        "取り違えやすい点：キャッシュが効いているあいだは、もとのイメージの修正も取りこまれません。ときどき `docker build --pull --no-cache` で、最初から作り直します。`--pull` は、もとのイメージを取り直す指定です。"
+      ]
+    },
+    {
+      "heading": "入れたものは、消しても残る",
+      "fold": null,
+      "paragraphs": [
+        "「層を積む」という作りには、落とし穴があります。`COPY` で入れたファイルを、下の `RUN rm` で消しても、見えなくなるだけです。入れたときの層はイメージに残り、大きさは減らず、取り出すこともできます。"
+      ],
+      "blocks": [
+        {
+          "code": "# 材料に入れないもの（.dockerignore）\n.git\n.env\n*.log",
+          "lang": "conf"
+        }
+      ],
+      "after": [
+        "だから、秘密の値やいらないファイルは、最初から入れないようにします。`docker build` の最後に書く場所を、ビルドコンテキストといいます。`COPY . .` はその全部を写すので、入れたくないものを `.dockerignore` に並べておきます。",
+        "大きな作業ファイルが要るときは、同じ `RUN` の中で作って消すか、段を分けて上の段に置いていきます。",
+        "発展：ビルドの途中で本当に秘密の値が要るときは、`RUN --mount=type=secret` という、層に残らない渡し方があります。"
+      ]
+    },
+    {
+      "heading": "もとのイメージの選び方と、利用者",
+      "fold": "advanced",
+      "paragraphs": [
+        "「動かすだけなら1つのファイルで足りる」は、大きさだけの話ではありません。入っている道具が少ないほど、直すべき弱点も、入りこんだ人が使えるものも減ります。最後の段は、必要を満たすなかで小さいイメージから始めます。"
+      ],
+      "after": [
+        "何も入っていない `scratch` から始めることもできます。ただしシェルもないので、中に入って調べるのは難しくなります。",
+        "取り違えやすい点：`USER` を書く場所は、道具を入れる行より下です。先に切り替えると、`apk add` のような管理者の仕事が `Permission denied` で止まります。",
+        "発展：Kubernetes には、root で動くコンテナを断る `runAsNonRoot` という設定があります。`USER app` のような名前だけでは、root でないと確かめられずに断られます。使うなら、`USER 1000` のように番号で書いておきます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "直したのに、前のページが出る",
+      "prompt": "つるの湯の休みが変わり、手元の `index.html` を直した。`docker restart yu` でコンテナを動かし直しても、前の案内のままである。何をすればよいか。",
+      "steps": [
+        "コンテナが配っているのは、手元のファイルではありません。ビルドしたときに `COPY` で写した、イメージの中のファイルです。",
+        "まず `docker build -t yu:2 .` で、直したファイルの入った新しいイメージを作ります。",
+        "前のコンテナを `docker rm -f yu` で消し、`yu:2` から新しいコンテナを動かします。動いているコンテナが、新しいイメージに乗り換えることはありません。"
+      ],
+      "answer": "ビルドし直して、新しいイメージからコンテナを作り直す"
+    },
+    {
+      "title": "引き継いだ Dockerfile を読む",
+      "prompt": "前任者が残した、バザーの申し込みサイトの Dockerfile がある。何をもとに、だれが、何を始めるイメージか。気になる所はどこか。",
+      "steps": [
+        "もとは `debian:12` です。`RUN` で `curl` を入れ、`/srv/bazaar` という場所で作業します。",
+        "`COPY . .` は、フォルダーの中身を丸ごと写します。`.dockerignore` があるか、秘密のファイルが混ざっていないかを確かめたいところです。",
+        "始まるのは `start.sh` です。`USER` の行がないので、root で動きます。",
+        "`curl` を入れる行が `COPY` より上にあるので、サイトを直してもキャッシュが使えます。ここはこのままでよい所です。"
+      ],
+      "blocks": [
+        {
+          "code": "FROM debian:12\nRUN apt-get update && apt-get install -y curl\nWORKDIR /srv/bazaar\nCOPY . .\nCMD [\"sh\", \"start.sh\"]",
+          "lang": "dockerfile"
+        }
+      ],
+      "answer": "`debian:12` をもとに、root が `start.sh` を始める。`USER` と `.dockerignore` を足したい"
+    }
+  ],
+  "summary": [
+    "Dockerfile は、`FROM` から上から順に層を積む手順書。`RUN` はビルドのとき、`CMD` はコンテナを始めるときに動く。",
+    "ある行がやり直しになると、その下も全部やり直し。めったに変わらないものを上に、よく直すものを下に置く。",
+    "段を分けて完成品だけを配り、`USER` で管理者以外に切り替える。秘密の値は、あとで消すのではなく、最初から入れない。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

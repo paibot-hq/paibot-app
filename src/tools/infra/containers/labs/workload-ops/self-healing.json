@@ -1,0 +1,186 @@
+{
+  "demos": {
+    "ready": {
+      "title": "準備中は、宛先に入らない",
+      "cluster": true,
+      "clock": true,
+      "intro": "検索アプリ `lost` が動いています。この端末では、ようすを見やすいように、始まってから60秒は返事ができないようにしてあります。ホームの `lost.yaml` がマニフェスト、`client` が客の役です。",
+      "tasks": [
+        {
+          "ask": "Pod を作り直し、入れ替わったばかりのところへ、客になって `http://lost` を開いてみましょう。",
+          "hint": "`kubectl rollout restart deployment/lost` のあと、10秒ほど待って、`kubectl exec deploy/client -- wget -qO- -T 2 http://lost` です。",
+          "answer": [
+            "kubectl rollout restart deployment/lost; sleep 10",
+            "kubectl exec deploy/client -- wget -qO- -T 2 http://lost"
+          ],
+          "check": {
+            "ran": "kubectl\\s+exec\\s+.*wget.*lost",
+            "fails": true
+          },
+          "done": "断られました。それでも、一覧では `1/1` の `Running` です。古い Pod は、もう片づけられています。"
+        },
+        {
+          "ask": "`lost.yaml` のコンテナ `lost` に readinessProbe を書き足して、`apply` しましょう。`/readyz` を、8080番に尋ねます。",
+          "hint": "`env` と同じ深さに、`readinessProbe:`、その下に `httpGet:`、さらに下に `path: /readyz` と `port: 8080` を書きます。",
+          "answer": [
+            "printf '        readinessProbe:\\n          httpGet:\\n            path: /readyz\\n            port: 8080\\n' >> lost.yaml",
+            "kubectl apply -f lost.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get deployment lost -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.httpGet.path} {.spec.template.spec.containers[0].readinessProbe.httpGet.port}')\" = \"/readyz 8080\" ]"
+          },
+          "done": "ひな形が変わったので、新しい Pod への入れ替えが始まりました。"
+        },
+        {
+          "ask": "Pod の一覧で、新しい Pod の `READY` を見ましょう。",
+          "hint": "`kubectl get pods` です。",
+          "answer": "sleep 5; kubectl get pods",
+          "check": {
+            "ran": "kubectl\\s+(get|describe)\\s+.*\\b(po|pods?|all|deploy|deployments?)\\b"
+          },
+          "done": "新しいほうは `0/1`。準備ができるまで客は回らず、前の Pod も消されません。"
+        }
+      ],
+      "setup": "cat > /home/student/lost.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lost\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: lost\n  template:\n    metadata:\n      labels:\n        app: lost\n    spec:\n      containers:\n      - name: lost\n        image: registry.example.com/hello:1.0\n        env:\n        - name: START_DELAY\n          value: \"60\"\nY\nchown student: /home/student/lost.yaml\nkubectl create deployment client --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl apply -f /home/student/lost.yaml >/dev/null; kubectl expose deployment lost --port=80 --target-port=8080 >/dev/null; sleep 70"
+    },
+    "startup": {
+      "title": "起きるまで待ってやる",
+      "cluster": true,
+      "clock": true,
+      "intro": "`lost` は、始まるのに40秒かかります。livenessProbe は5秒おきに尋ね、3回続けてだめなら始め直します。マニフェストは、ホームの `lost.yaml` です。",
+      "setup": "cat > /home/student/lost.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lost\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: lost\n  template:\n    metadata:\n      labels:\n        app: lost\n    spec:\n      containers:\n      - name: lost\n        image: registry.example.com/hello:1.0\n        env:\n        - name: START_DELAY\n          value: \"40\"\n        livenessProbe:\n          httpGet:\n            path: /healthz\n            port: 8080\n          periodSeconds: 5\n          failureThreshold: 3\nY\nchown student: /home/student/lost.yaml\nkubectl apply -f /home/student/lost.yaml >/dev/null; sleep 60",
+      "tasks": [
+        {
+          "ask": "なぜ何度も始め直されているのか、Pod の `Events` を読みましょう。",
+          "hint": "`kubectl describe pod -l app=lost` です。",
+          "answer": "kubectl describe pod -l app=lost",
+          "check": {
+            "ran": "kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          },
+          "done": "`Liveness probe failed` のあとに `will be restarted`。アプリは、起き上がる前に止められています。"
+        },
+        {
+          "ask": "`lost.yaml` に startupProbe を足して、`apply` しましょう。`/healthz` を8080番に、5秒おきに尋ね、12回まで失敗を許します。livenessProbe は変えません。",
+          "hint": "livenessProbe をまるごと写して、名前を `startupProbe`、`failureThreshold` を12に変えると早く書けます。",
+          "answer": [
+            "sed -n '/livenessProbe:/,$p' lost.yaml | sed -e 's/liveness/startup/' -e 's/Threshold: 3/Threshold: 12/' >> lost.yaml",
+            "kubectl apply -f lost.yaml"
+          ],
+          "check": {
+            "state": "[ \"$(kubectl get deployment lost -o jsonpath='{.spec.template.spec.containers[0].startupProbe.httpGet.path} {.spec.template.spec.containers[0].startupProbe.httpGet.port}')\" = \"/healthz 8080\" ] && [ \"$(kubectl get deployment lost -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.httpGet.path} {.spec.template.spec.containers[0].livenessProbe.httpGet.port}')\" = \"/healthz 8080\" ] && kubectl get deployment lost -o jsonpath='{.spec.template.spec.containers[0].startupProbe.periodSeconds} {.spec.template.spec.containers[0].startupProbe.failureThreshold}' | awk '{exit !(($1==\"\"?10:$1)*($2==\"\"?3:$2)>=60)}'"
+          },
+          "done": "60秒まで待ってもらえるようになりました。"
+        },
+        {
+          "ask": "1分ほど待って、始め直されずに `1/1` になったか確かめましょう。",
+          "hint": "`sleep 60` か、時計を進めるボタンを使ってから、`kubectl get pods` です。",
+          "answer": "sleep 60; kubectl get pods",
+          "check": {
+            "ran": "kubectl\\s+(get|describe)\\s+.*\\b(po|pods?|all|deploy|deployments?)\\b",
+            "state": "[ \"$(kubectl get deployment lost -o jsonpath='{.status.updatedReplicas} {.status.availableReplicas}')\" = \"1 1\" ]"
+          },
+          "done": "`RESTARTS` は0のまま。起きたあとは、livenessProbe が見守ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "忘れ物センターの、手のかかるアプリたち",
+    "cluster": true,
+    "clock": true,
+    "intro": "忘れ物センターのアプリを、ひと晩だれも見なくても済むようにします。検索の `search`、傘の写真の `photo`、荷札の `label`、お知らせの `notice`、夜の集計の Job `tally`、受付の `counter`。マニフェストはホームにあります（`counter` を除く）。",
+    "setup": "cat > /home/student/search.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: search\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: search\n  template:\n    metadata:\n      labels:\n        app: search\n    spec:\n      containers:\n      - name: search\n        image: registry.example.com/hello:1.0\n        env:\n        - name: START_DELAY\n          value: \"40\"\n        livenessProbe:\n          httpGet:\n            path: /healthz\n            port: 8080\n          periodSeconds: 5\n          failureThreshold: 3\nY\nchown student: /home/student/search.yaml\ncat > /home/student/photo.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: photo\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: photo\n  template:\n    metadata:\n      labels:\n        app: photo\n    spec:\n      containers:\n      - name: photo\n        image: registry.example.com/hello:3.1\nY\nchown student: /home/student/photo.yaml\ncat > /home/student/label.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: label\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: label\n  template:\n    metadata:\n      labels:\n        app: label\n    spec:\n      containers:\n      - name: label\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /readyz\n            port: 80\n          periodSeconds: 5\nY\nchown student: /home/student/label.yaml\ncat > /home/student/notice.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: notice\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: notice\n  template:\n    metadata:\n      labels:\n        app: notice\n    spec:\n      initContainers:\n      - name: wait\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"until nslookup stor; do sleep 2; done\"]\n      containers:\n      - name: notice\n        image: registry.example.com/hello:1.0\nY\nchown student: /home/student/notice.yaml\ncat > /home/student/tally.yaml <<'Y'\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: tally\nspec:\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n      - name: ship-log\n        image: busybox:1.37\n        command: [\"sleep\", \"36000\"]\n      - name: tally\n        image: busybox:1.37\n        command: [\"sh\", \"-c\", \"echo 12 umbrellas\"]\nY\nchown student: /home/student/tally.yaml\nkubectl create deployment store --image=redis:8 >/dev/null; kubectl expose deployment store --port=6379 >/dev/null; for f in search photo label notice tally; do kubectl apply -f /home/student/$f.yaml >/dev/null; done; kubectl create deployment counter --image=nginx:1.29 --replicas=2 >/dev/null; kubectl create pdb counter --selector=app=counter --min-available=2 >/dev/null; sleep 5; sleep 60",
+    "tasks": [
+      {
+        "ask": "Pod の一覧を見て、手のかかっているものを見つけてください。",
+        "hint": "`READY`、`STATUS`、`RESTARTS` の3つの列を見ます。",
+        "answer": "kubectl get pods",
+        "check": {
+          "ran": "kubectl\\s+(get|describe)\\s+.*\\b(po|pods?|all|deploy|deployments?)\\b"
+        },
+        "done": "始め直しをくり返すもの、`0/1` のもの、`Init` で止まったもの、片方だけ残ったもの。`photo` は、元気そうに見えます。"
+      },
+      {
+        "ask": "`search` は、始まるのに40秒ほどかかります。livenessProbe はそのままにして、60秒以上は待ってもらえるようにしてください。尋ねる先は、同じ `/healthz` の8080番です。",
+        "hint": "`search.yaml` に、始まるまで専用のプローブを足します。待てる長さは、間隔と回数の掛け算です。",
+        "answer": [
+          "sed -n '/livenessProbe:/,$p' search.yaml | sed -e 's/liveness/startup/' -e 's/Threshold: 3/Threshold: 15/' >> search.yaml",
+          "kubectl apply -f search.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment search -o jsonpath='{.spec.template.spec.containers[0].startupProbe.httpGet.path} {.spec.template.spec.containers[0].startupProbe.httpGet.port}')\" = \"/healthz 8080\" ] && [ \"$(kubectl get deployment search -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.httpGet.path} {.spec.template.spec.containers[0].livenessProbe.httpGet.port}')\" = \"/healthz 8080\" ] && kubectl get deployment search -o jsonpath='{.spec.template.spec.containers[0].startupProbe.periodSeconds} {.spec.template.spec.containers[0].startupProbe.failureThreshold}' | awk '{exit !(($1==\"\"?10:$1)*($2==\"\"?3:$2)>=60)}' && [ \"$(kubectl get deployment search -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.periodSeconds} {.spec.template.spec.containers[0].livenessProbe.failureThreshold}')\" = \"5 3\" ]"
+        },
+        "done": "75秒まで待てるようになりました。始まったあとは、前と同じ厳しさで見守ります。"
+      },
+      {
+        "ask": "`label` は `Running` なのに `0/1` のままです。わけを読んで直してください。アプリが返事をするのは、8080番の `/readyz` です。",
+        "hint": "`kubectl describe pod -l app=label` の `Events` に、どの番号へ尋ねたかが出ています。",
+        "answer": [
+          "kubectl describe pod -l app=label",
+          "sed -i 's/port: 80$/port: 8080/' label.yaml",
+          "kubectl apply -f label.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment label -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.httpGet.path} {.spec.template.spec.containers[0].readinessProbe.httpGet.port}')\" = \"/readyz 8080\" ]"
+        },
+        "done": "尋ねる先が違っていただけでした。`1/1` になれば、Service の宛先に入ります。"
+      },
+      {
+        "ask": "`notice` は `Init:0/1` で止まっています。下準備のログを読み、`notice.yaml` を直してください。待つ相手の Service は `store` です。",
+        "hint": "`kubectl logs deploy/notice -c wait` で、何を探しているかが分かります。",
+        "answer": [
+          "kubectl logs deploy/notice -c wait",
+          "sed -i 's/nslookup stor;/nslookup store;/' notice.yaml",
+          "kubectl apply -f notice.yaml"
+        ],
+        "check": {
+          "state": "kubectl get deployment notice -o jsonpath='{.spec.template.spec.initContainers[0].command}' | grep -Eq 'nslookup store(\\.[a-z.]+)?;'"
+        },
+        "done": "1文字足りない名前を、いつまでも探していました。"
+      },
+      {
+        "ask": "`photo` は、始まって20秒ほどで固まるのに、`Running` のままです。`/healthz` を8080番に10秒おきに尋ね、だめなら始め直すようにしてください。",
+        "hint": "`photo.yaml` のコンテナに livenessProbe を書きます。",
+        "answer": [
+          "printf '        livenessProbe:\\n          httpGet:\\n            path: /healthz\\n            port: 8080\\n          periodSeconds: 10\\n' >> photo.yaml",
+          "kubectl apply -f photo.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment photo -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.httpGet.path} {.spec.template.spec.containers[0].livenessProbe.httpGet.port}')\" = \"/healthz 8080\" ] && [ \"$(kubectl get deployment photo -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.periodSeconds}')\" = 10 ]"
+        },
+        "done": "固まるたびに始め直されます。アプリを直すまでの、応急の手当てです。`RESTARTS` の増え方が、直っていないことを教えてくれます。"
+      },
+      {
+        "ask": "Job `tally` は、集計が済んだのに完了しません。隣の `ship-log` が動きつづけているからです。`ship-log` をサイドカーに直して、Job を作り直してください。",
+        "hint": "`ship-log` を `initContainers` に移し、`restartPolicy: Always` を足します。Job のひな形は変えられないので、消してから `apply` します。",
+        "answer": [
+          "sed -i -e 's/^      containers:/      initContainers:/' -e 's/^      - name: ship-log/&\\n        restartPolicy: Always/' -e 's/^      - name: tally/      containers:\\n&/' tally.yaml",
+          "kubectl delete job tally",
+          "kubectl apply -f tally.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get job tally -o jsonpath='{.spec.template.spec.initContainers[0].name} {.spec.template.spec.initContainers[0].restartPolicy} {.spec.template.spec.containers[*].name}')\" = \"ship-log Always tally\" ]"
+        },
+        "done": "本体が終われば、隣も片づきます。少し待って `kubectl get jobs` を見ると、`1/1` になります。"
+      },
+      {
+        "ask": "あす、`node01` を点検します。`counter` は2つあるのに、PDB が1つも減らすことを許していません。1つずつなら立ちのけるように、PDB を直してください。",
+        "hint": "`minAvailable` を1にします。`kubectl edit pdb counter` か `kubectl patch` です。",
+        "answer": "kubectl patch pdb counter -p '{\"spec\":{\"minAvailable\":1}}'",
+        "check": {
+          "state": "[ \"$(kubectl get pdb counter -o jsonpath='{.status.disruptionsAllowed}')\" = 1 ] && [ $(kubectl get deployment counter -o jsonpath='{.spec.replicas}') = 2 ]"
+        },
+        "done": "`ALLOWED DISRUPTIONS` が1になりました。"
+      },
+      {
+        "ask": "`node01` から、DaemonSet のもの以外の Pod を立ちのかせてください。",
+        "hint": "ノードを空にするコマンドです。DaemonSet の Pod は無視する、と伝える必要があります。",
+        "answer": "kubectl drain node01 --ignore-daemonsets",
+        "check": {
+          "state": "[ \"$(kubectl get node node01 -o jsonpath='{.spec.unschedulable}')\" = true ] && ! kubectl get pods --field-selector spec.nodeName=node01 --no-headers 2>/dev/null | grep -v Terminating | grep -q ."
+        },
+        "done": "もう1つの受付が残っていたので、窓口は空になりませんでした。点検が済んだら、`kubectl uncordon node01` で戻します。"
+      }
+    ]
+  }
+}

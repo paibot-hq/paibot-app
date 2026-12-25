@@ -1,0 +1,167 @@
+{
+  "demos": {
+    "hot": {
+      "title": "使いすぎの1つを探す",
+      "cluster": true,
+      "intro": "雨雲の画面が重い、と連絡がありました。",
+      "setup": "{ kubectl create ns weather; kubectl create ns web; kubectl create deployment radar -n weather --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n weather deployment/radar CPU=180m MEMORY=90Mi; kubectl set resources -n weather deployment/radar --requests=cpu=250m,memory=128Mi; kubectl scale -n weather deployment/radar --replicas=2; sleep 2; kubectl create deployment ticker -n web --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n web deployment/ticker CPU=1300m MEMORY=70Mi; kubectl scale -n web deployment/ticker --replicas=1; sleep 2; kubectl create deployment page --image=nginx:1.29 --replicas=2; sleep 30; } >/dev/null 2>&1",
+      "tasks": [
+        {
+          "ask": "ノードごとの使用量を出して、忙しいノードを見つけましょう。",
+          "hint": "`kubectl top` のあとに `nodes` と書きます。",
+          "answer": "kubectl top nodes",
+          "check": {
+            "ran": "^kubectl\\s+top\\s+(no|nodes?)\\b"
+          },
+          "done": "`node01` の CPU だけが、とびぬけています。"
+        },
+        {
+          "ask": "全部の名前空間の Pod を、CPU の多い順に並べましょう。",
+          "hint": "全部の名前空間は `-A`、並べかえは `--sort-by=cpu` です。",
+          "answer": "kubectl top pods -A --sort-by=cpu",
+          "check": {
+            "ran": "^kubectl\\s+top\\s+(po|pods?)\\b(?=.*(-A\\b|--all-namespaces))(?=.*--sort-by[= ]\\s*['\"]?cpu)"
+          },
+          "done": "先頭は `web` の `ticker` です。`default` や `weather` だけを見ていたら、見つかりませんでした。"
+        },
+        {
+          "ask": "`ticker` は、もう終わったお知らせの係です。設定は残したまま、Pod を0にしましょう。",
+          "hint": "`kubectl scale` に、名前空間と `--replicas=0` を付けます。",
+          "answer": "kubectl scale deployment ticker -n web --replicas=0",
+          "check": {
+            "state": "[ \"$(kubectl get deployment ticker -n web -o jsonpath='{.spec.replicas}')\" = 0 ]"
+          },
+          "done": "少し待ってから `kubectl top nodes` を見ると、`node01` が楽になっています。"
+        }
+      ]
+    },
+    "meter": {
+      "title": "はかりを直す",
+      "cluster": true,
+      "clock": true,
+      "setup": "kubectl -n kube-system scale deploy metrics-server --replicas=0 >/dev/null; sleep 20",
+      "tasks": [
+        {
+          "ask": "`kubectl top nodes` を打って、エラーを読みましょう。",
+          "hint": "失敗してかまいません。",
+          "answer": "kubectl top nodes",
+          "check": {
+            "ran": "^kubectl\\s+top\\b",
+            "fails": true
+          },
+          "done": "使用量の答えを用意する係がいません。"
+        },
+        {
+          "ask": "`kube-system` の Deployment の一覧から、使用量を集める係を探しましょう。",
+          "hint": "`-n kube-system` を付けて `get deployments` です。",
+          "answer": "kubectl get deployments -n kube-system",
+          "check": {
+            "ran": "^kubectl\\s+(get|describe)\\s+(?=.*(-n\\s*=?|--namespace[= ])kube-system\\b)(?=.*\\b(deploy|deployments?|deployments?\\.apps|all|rs|replicasets?)\\b)"
+          },
+          "done": "`metrics-server` の `READY` が `0/0`。壊れたのではなく、だれかが数を0にしていました。"
+        },
+        {
+          "ask": "`metrics-server` を1つ動かし、`kubectl top nodes` が答えるようにしましょう。",
+          "hint": "アプリの数を変えるときと同じコマンドです。`-n kube-system` を忘れずに。",
+          "answer": [
+            "kubectl scale deployment metrics-server -n kube-system --replicas=1",
+            "sleep 20"
+          ],
+          "check": {
+            "state": "kubectl top nodes"
+          },
+          "done": "また数字が出るようになりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "台風の前に、重いクラスタを軽くする",
+    "cluster": true,
+    "clock": true,
+    "intro": "今夜、台風が来ます。気象観測のアプリは名前空間 `weather`、一般向けのページは `web` にあります。予報を作る `forecast` の Pod が1つ動かず、全体も重いようです。原因を量で見つけて、台風の前に直してください。",
+    "setup": "{ kubectl create ns weather; kubectl create ns web; kubectl create deployment archive -n weather --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n weather deployment/archive CPU=20m MEMORY=40Mi; kubectl set resources -n weather deployment/archive --requests=cpu=1500m,memory=512Mi; kubectl scale -n weather deployment/archive --replicas=1; sleep 2; kubectl create deployment radar -n weather --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n weather deployment/radar CPU=180m MEMORY=90Mi; kubectl set resources -n weather deployment/radar --requests=cpu=250m,memory=128Mi --limits=memory=256Mi; kubectl scale -n weather deployment/radar --replicas=2; sleep 2; kubectl create deployment forecast -n weather --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n weather deployment/forecast CPU=450m MEMORY=80Mi; kubectl set resources -n weather deployment/forecast --requests=cpu=800m,memory=128Mi; kubectl scale -n weather deployment/forecast --replicas=2; sleep 2; kubectl create deployment share -n web --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n web deployment/share CPU=1100m MEMORY=60Mi; kubectl scale -n web deployment/share --replicas=1; sleep 2; cat > /tmp/gauge.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: gauge, namespace: weather}\nspec:\n  replicas: 1\n  selector: {matchLabels: {app: gauge}}\n  template:\n    metadata: {labels: {app: gauge}}\n    spec:\n      containers:\n      - name: app\n        image: registry.example.com/hello:1.0\n        resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {memory: 128Mi}}\n      - name: sender\n        image: registry.example.com/hog:1.0\n        env: [{name: CPU, value: 30m}, {name: MEMORY, value: 235Mi}]\n        resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}\nY\nkubectl apply -f /tmp/gauge.yaml; rm /tmp/gauge.yaml; kubectl -n kube-system scale deploy metrics-server --replicas=0; kubectl -n kube-system set image deploy/metrics-server metrics-server=registry.k8s.io/metrics-server/metrics-server:v9.0.0;  kubectl -n kube-system scale deploy metrics-server --replicas=1; sleep 40; } >/dev/null 2>&1",
+    "tasks": [
+      {
+        "ask": "まず、ノードの使用量を見てください。",
+        "hint": "失敗したら、エラーの言葉を読みます。",
+        "answer": "kubectl top nodes",
+        "check": {
+          "ran": "^kubectl\\s+top\\s+(no|nodes?|po|pods?)\\b",
+          "fails": true
+        },
+        "done": "はかりのほうが止まっていました。先にこちらを直します。"
+      },
+      {
+        "ask": "`kubectl top nodes` が答えるように、metrics-server を直してください。正しいイメージの版は `v0.9.0` です。",
+        "hint": "`kube-system` の Pod を見て、動かないわけを `describe` で読みます。イメージの名前は、版の前までは合っています。",
+        "answer": [
+          "kubectl get pods -n kube-system",
+          "kubectl describe pod -n kube-system -l k8s-app=metrics-server | tail -4",
+          "kubectl set image -n kube-system deployment/metrics-server metrics-server=registry.k8s.io/metrics-server/metrics-server:v0.9.0",
+          "sleep 20"
+        ],
+        "check": {
+          "state": "kubectl top nodes"
+        },
+        "done": "はかりが戻りました。ここからは量で判断できます。"
+      },
+      {
+        "ask": "クラスタ全体で、CPU をいちばん多く使っている Pod を見つけ、それを作った Deployment の名前だけを `hot.txt` に書いてください。",
+        "hint": "`-A` と `--sort-by=cpu` です。Pod の名前から、終わりの2つの文字列を取ると Deployment の名前になります。",
+        "answer": [
+          "kubectl top pods -A --sort-by=cpu",
+          "echo share > hot.txt"
+        ],
+        "check": {
+          "state": "[ \"$(tr -d '[:space:]' < /home/student/hot.txt)\" = share ]"
+        },
+        "done": "`web` の `share` です。写真を分け合うだけのアプリが、1つで CPU 1個分より多く使っています。"
+      },
+      {
+        "ask": "`share` には、予約も上限もありませんでした。CPU を、予約 `200m`、上限 `300m` にしてください。",
+        "hint": "`kubectl set resources` に `--requests` と `--limits` を付けます。名前空間も忘れずに。",
+        "answer": "kubectl set resources deployment share -n web --requests=cpu=200m --limits=cpu=300m",
+        "check": {
+          "state": "[ \"$(kubectl get deployment share -n web -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}') $(kubectl get deployment share -n web -o jsonpath='{.spec.template.spec.containers[0].resources.limits.cpu}')\" = '200m 300m' ]"
+        },
+        "done": "これでスケジューラーからも見えるようになり、隣の Pod を押しのけることもなくなります。"
+      },
+      {
+        "ask": "次はメモリです。雨量計の Pod `gauge` には、コンテナが2つあります。メモリを多く使っているほうのコンテナの名前を、`mem.txt` に書いてください。",
+        "hint": "`kubectl top pods` に `-n weather` と `--containers` を付けます。",
+        "answer": [
+          "kubectl top pods -n weather --containers",
+          "echo sender > mem.txt"
+        ],
+        "check": {
+          "state": "[ \"$(tr -d '[:space:]' < /home/student/mem.txt)\" = sender ]"
+        },
+        "done": "`sender` が 235Mi。いまの上限は 256Mi なので、台風で送る量が増えれば止められます。"
+      },
+      {
+        "ask": "そのコンテナのメモリの上限だけを `512Mi` に上げてください。もう1つのコンテナの上限は、いまの `128Mi` のままにします。",
+        "hint": "`kubectl set resources` に `-c` でコンテナの名前を付けます。付けないと、両方が変わります。",
+        "answer": "kubectl set resources deployment gauge -n weather -c sender --limits=memory=512Mi",
+        "check": {
+          "state": "[ \"$(kubectl get deployment gauge -n weather -o jsonpath='{.spec.template.spec.containers[?(@.name==\"sender\")].resources.limits.memory} {.spec.template.spec.containers[?(@.name==\"app\")].resources.limits.memory}')\" = '512Mi 128Mi' ]"
+        },
+        "done": "倒れてから直すのではなく、数字を見て先に直せました。"
+      },
+      {
+        "ask": "`forecast` が1つ `Pending` です。`weather` の中で、CPU をたくさん予約しているのにほとんど使っていない Deployment を見つけ、CPU の予約を `100m` に下げてください。`forecast` のほうは変えません。",
+        "hint": "`top pods` の量と、`get pods` や `describe node` に出る予約とを見くらべます。",
+        "answer": [
+          "kubectl top pods -n weather",
+          "kubectl get pods -n weather -o custom-columns='NAME:.metadata.name,CPU:.spec.containers[*].resources.requests.cpu'",
+          "kubectl set resources deployment archive -n weather --requests=cpu=100m",
+          "sleep 20"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get deployment archive -n weather -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 100m ] && [ \"$(kubectl get deployment forecast -n weather -o jsonpath='{.status.readyReplicas} {.spec.template.spec.containers[0].resources.requests.cpu}')\" = '2 800m' ]"
+        },
+        "done": "`archive` は 1500m を押さえて、20m しか使っていませんでした。空いた場所に `forecast` が入り、予報の準備が間に合いました。"
+      }
+    ]
+  }
+}

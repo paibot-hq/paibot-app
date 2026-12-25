@@ -1,0 +1,366 @@
+{
+  "hook": {
+    "title": "全部閉めたら、オークションの画面ごと止まった",
+    "lead": [
+      "切手のオークションのサイトで、「念のため、要らない通信は全部閉めよう」と決めたとします。閉める決まりを1枚渡した瞬間、入札の画面まで止まりました。",
+      "決まりの書き方を知っていても、どの線を開け直せばいいかは別の話です。止まり方から足りない線を見つけ、1本ずつ開けていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "閉める前に、要る線を書き出す",
+      "paragraphs": [
+        "いきなり書かずに、まず「だれから、だれへ、何番で」を並べます。このサイトでは、画面の `web` が入札の `api` を呼び、`api` が台帳の `db` を読み書きします。",
+        "忘れやすいのは3行目です。どの Pod も、相手を名前で呼ぶたびに、クラスタの DNS に聞きに行っています。これも立派な通信です。この表に無いものは、すべて閉めてよい線です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "だれから",
+              "だれへ",
+              "番号"
+            ],
+            [
+              "`web`",
+              "`api`",
+              "8080"
+            ],
+            [
+              "`api`",
+              "`db`",
+              "6379"
+            ],
+            [
+              "全部の Pod",
+              "DNS",
+              "53"
+            ]
+          ],
+          "caption": "番号は、受ける Pod が待っているもの"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この表どおりなら、`web` から `db` への通信は？",
+        "choices": [
+          "開けておく",
+          "閉めたままでよい",
+          "`api` が止まったときだけ開ける"
+        ],
+        "answer": "閉めたままでよい",
+        "why": "画面が台帳を直接読むことはありません。表にない線は、閉めたままにします。"
+      }
+    },
+    {
+      "heading": "止まり方の言葉が、足りない線を教える",
+      "paragraphs": [
+        "この `deny-all` は、入る向きと出る向きの両方を閉めます。渡してから `web` が `api` を呼ぶと、`bad address` と出ました。番地が悪い、つまり名前が引けていません。",
+        "`api` に届くかどうか以前に、DNS へ聞きに行く道が閉じています。同じ「つながらない」でも、`download timed out` なら話は別です。名前は引けたのに、その先で通信が捨てられています。"
+      ],
+      "blocks": [
+        {
+          "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  - Egress",
+          "lang": "yaml"
+        },
+        {
+          "code": "$ kubectl exec web -- wget -qO- -T 3 http://api\nhello 1.0 from api\n$ kubectl apply -f deny.yaml\nnetworkpolicy.networking.k8s.io/deny-all created\n$ sleep 2; kubectl exec web -- wget -qO- -T 3 http://api\nwget: bad address 'api'\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run api --image=registry.example.com/hello:1.0 --labels=app=api >/dev/null; kubectl expose pod api --port=80 --target-port=8080 >/dev/null; kubectl run web --image=busybox:1.37 --labels=app=web -- sleep 3600 >/dev/null; kubectl run db --image=redis:8 --labels=app=db >/dev/null; kubectl expose pod db --port=6379 >/dev/null; cat > /home/student/deny.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  - Egress\nY\nchown student: /home/student/deny.yaml\nsleep 6"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`wget: bad address 'db'` と出た。先に開けるのは？",
+        "choices": [
+          "DNS への出口",
+          "`db` の 6379 番の入口",
+          "`db` の Service"
+        ],
+        "answer": "DNS への出口",
+        "why": "名前を引く所で止まっています。`db` への線を開けても、名前が引けないままでは届きません。"
+      }
+    },
+    {
+      "heading": "まず、DNS への出口を開ける",
+      "paragraphs": [
+        "全部の Pod に、`kube-system` にいる DNS の 53 番へ出ることを許します。UDP のほかに TCP も書くのは、答えが大きいときなどに TCP で聞き直すからです。",
+        "`namespaceSelector` を忘れると、自分の名前空間の中で `k8s-app: kube-dns` の Pod を探してしまい、何も開きません。この端末で渡してみてください。言葉が `bad address` から `download timed out` に変わります。直ってはいませんが、1つ先へ進んだしるしです。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  podSelector: {}\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n      podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n    ports:\n    - port: 53\n      protocol: UDP\n    - port: 53\n      protocol: TCP",
+          "lang": "yaml",
+          "caption": "`podSelector` の前に `-` がないので、「`kube-system` にいて、しかも DNS の Pod」"
+        }
+      ],
+      "demo": {
+        "id": "network-ops/network-policies:dns",
+        "spec": "全部を閉めた名前空間で DNS への出口を開け、エラーの言葉が bad address から timed out に変わるのを見る端末。"
+      },
+      "quick": {
+        "q": "DNS の出口を開けたら、`web` から `api` を呼んだときの言葉が `download timed out` に変わった。これは？",
+        "choices": [
+          "名前は引けたが、`api` への線がまだ閉まっている",
+          "DNS の決まりが間違っている",
+          "`api` の Pod が止まっている"
+        ],
+        "answer": "名前は引けたが、`api` への線がまだ閉まっている",
+        "why": "相手のアドレスは分かりました。あとは `web` と `api` のあいだを開けます。"
+      }
+    },
+    {
+      "heading": "1本の線には、決まりが2枚いる",
+      "paragraphs": [
+        "出る向きも閉めたので、`web` が出ていく許しと、`api` が受け入れる許しの両方が要ります。片方だけでは、もう片方の壁で止まります。",
+        "1枚めは守られる側が `web` で、`egress` の `to` に `api`。2枚めは守られる側が `api` で、`ingress` の `from` に `web`。鏡に映したように、向きと相手が入れ替わります。番号は、どちらも受ける側の Pod の 8080 です。",
+        "返事のための決まりは要りません。許された通信の返事は、そのまま通ります。"
+      ],
+      "blocks": [
+        {
+          "code": "spec:\n  podSelector:\n    matchLabels:\n      app: web\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: api\n    ports:\n    - port: 8080",
+          "lang": "yaml",
+          "caption": "1枚め `web-out`。`web` から出る"
+        },
+        {
+          "code": "spec:\n  podSelector:\n    matchLabels:\n      app: api\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: web\n    ports:\n    - port: 8080",
+          "lang": "yaml",
+          "caption": "2枚め `api-in`。`api` に入る"
+        },
+        {
+          "code": "$ kubectl apply -f web-out.yaml\nnetworkpolicy.networking.k8s.io/web-out created\n$ sleep 2; kubectl exec web -- wget -qO- -T 3 http://api\nwget: download timed out\ncommand terminated with exit code 1\n$ kubectl apply -f api-in.yaml\nnetworkpolicy.networking.k8s.io/api-in created\n$ sleep 2; kubectl exec web -- wget -qO- -T 3 http://api\nhello 1.0 from api",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run api --image=registry.example.com/hello:1.0 --labels=app=api >/dev/null; kubectl expose pod api --port=80 --target-port=8080 >/dev/null; kubectl run web --image=busybox:1.37 --labels=app=web -- sleep 3600 >/dev/null; kubectl run db --image=redis:8 --labels=app=db >/dev/null; kubectl expose pod db --port=6379 >/dev/null; cat > /home/student/web-out.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: web-out\nspec:\n  podSelector:\n    matchLabels:\n      app: web\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: api\n    ports:\n    - port: 8080\nY\nchown student: /home/student/web-out.yaml\ncat > /home/student/api-in.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: api-in\nspec:\n  podSelector:\n    matchLabels:\n      app: api\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: web\n    ports:\n    - port: 8080\nY\nchown student: /home/student/api-in.yaml\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-all\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  - Egress\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-dns\nspec:\n  podSelector: {}\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n      podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n    ports:\n    - port: 53\n      protocol: UDP\n    - port: 53\n      protocol: TCP\nY\nsleep 6"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`api` から `db` の 6379 番への線を開けるのに要る2枚は？",
+        "choices": [
+          "`api` の `egress` と、`db` の `ingress`",
+          "`api` の `ingress` と、`db` の `egress`",
+          "`db` の `ingress` と、`db` の `egress`"
+        ],
+        "answer": "`api` の `egress` と、`db` の `ingress`",
+        "why": "出す側の出口と、受ける側の入口です。"
+      }
+    },
+    {
+      "heading": "`describe` で、通れる人を声に出して読む",
+      "paragraphs": [
+        "監視の名前空間 `kanshi` にいる `monitor` だけ、台帳を見に来られるようにしました。ところが、同じ `kanshi` の試し用の Pod `trial` からも届きます。",
+        "YAML の `-` は見落としやすいので、`describe` に読ませます。`From:` が2つ出ました。`From:` 1つが「この人なら通す」の1行分です。だから、これは「`kanshi` のだれでも、または、ここにいる `monitor`」という決まりになっています。",
+        "「`kanshi` にいて、しかも `monitor`」なら、`From:` は1つで、その中に2つの条件が並びます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe networkpolicy db-in\n…\n  Allowing ingress traffic:\n    To Port: 6379/TCP\n    From:\n      NamespaceSelector: kubernetes.io/metadata.name=kanshi\n    From:\n      PodSelector: app=monitor\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run api --image=registry.example.com/hello:1.0 --labels=app=api >/dev/null; kubectl expose pod api --port=80 --target-port=8080 >/dev/null; kubectl run web --image=busybox:1.37 --labels=app=web -- sleep 3600 >/dev/null; kubectl run db --image=redis:8 --labels=app=db >/dev/null; kubectl expose pod db --port=6379 >/dev/null; kubectl create ns kanshi >/dev/null; kubectl -n kanshi run monitor --image=busybox:1.37 --labels=app=monitor -- sleep 3600 >/dev/null; kubectl -n kanshi run trial --image=busybox:1.37 --labels=app=trial -- sleep 3600 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: db-in\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kanshi\n    - podSelector:\n        matchLabels:\n          app: monitor\n    ports:\n    - port: 6379\nY\nsleep 2"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network-ops/network-policies:wide",
+        "spec": "監視の Pod だけに開けたつもりの決まりを describe で読み、余分な - を消して、同じ名前空間のほかの Pod が入れないようにする端末。"
+      },
+      "quick": {
+        "q": "`describe` に `From:` が1つだけあり、中に `NamespaceSelector` と `PodSelector` が並んでいた。通れるのは？",
+        "choices": [
+          "どちらかに合う Pod",
+          "両方に合う Pod",
+          "その名前空間の全部の Pod"
+        ],
+        "answer": "両方に合う Pod",
+        "why": "1つの `From:` の中の条件は、全部に合う必要があります。"
+      }
+    },
+    {
+      "heading": "クラスタの外へ出る線",
+      "paragraphs": [
+        "`api` は、落札のたびに外の決済サービスも呼びます。外の相手にはラベルがないので、`ipBlock` にアドレスの範囲を書きます。",
+        "1台だけなら `/32` です。範囲の一部だけを外したいときは `except` に書きます。クラスタの Pod をアドレスで書くのは避けます。Pod のアドレスは、作り直すたびに変わるからです。"
+      ],
+      "blocks": [
+        {
+          "code": "  egress:\n  - to:\n    - ipBlock:\n        cidr: 192.0.2.0/24\n        except:\n        - 192.0.2.128/25\n    ports:\n    - port: 443",
+          "lang": "yaml"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`cidr: 192.0.2.0/24`、`except` に `192.0.2.128/25` と書いた。許されるのは？",
+        "choices": [
+          "`192.0.2.200`",
+          "`192.0.2.20`",
+          "`192.0.3.20`"
+        ],
+        "answer": "`192.0.2.20`",
+        "why": "`/25` で外れたのは、後ろ半分の 128 から 255 です。`192.0.3.20` は、もとの範囲に入っていません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "向きは `policyTypes` で決まる",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「両方を閉めた」は、正確には、`policyTypes` に `Ingress` と `Egress` の両方を書いた決まりを当てた、ということです。書いた向きについて、選ばれた Pod は許された通信だけになります。"
+      ],
+      "after": [
+        "取り違えやすい点：`policyTypes` を省くと、`Ingress` はいつも入り、`Egress` は `egress` のルールを書いたときだけ加わります。出口を決めるつもりで `egress` だけを書くと、入口まで全部閉まります。省かずに、必ず書くようにします。",
+        "順番も優先もありません。同じ Pod に当たる決まりの「許す」を、向きごとに全部足したものが答えです。`deny-all` は「何も許さない」を足しているだけなので、あとからほかの決まりで開けられます。"
+      ]
+    },
+    {
+      "heading": "空と省略の読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `podSelector: {}` のように、空の波かっこは「しぼらない」です。項目ごと省いたときと意味が違うので、表で押さえます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "意味"
+            ],
+            [
+              "`podSelector: {}`",
+              "名前空間の全部の Pod"
+            ],
+            [
+              "`namespaceSelector: {}`",
+              "全部の名前空間の、全部の Pod"
+            ],
+            [
+              "`ingress` を省く、`ingress: []`",
+              "だれも入れない"
+            ],
+            [
+              "`ingress` に `- {}`",
+              "だれでも、どの番号でも入れる"
+            ],
+            [
+              "`from` だけを省く",
+              "だれでも。ただし書いた番号だけ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`egress` と `to` でも同じです。",
+        "1つのルールの中の相手と `ports` は、両方に合う必要があります。「`web` には 8080、`monitor` には 9090」のように相手ごとに番号が違うなら、ルールを2つに分けます。"
+      ]
+    },
+    {
+      "heading": "番号の書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「受ける側の番号」は、正確には `ports` の `port` で、`protocol` を省くと TCP です。DNS のように UDP を使うものは、必ず `protocol: UDP` を書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "    ports:\n    - port: 30000\n      endPort: 30100",
+          "lang": "yaml",
+          "caption": "30000 番から 30100 番まで"
+        }
+      ],
+      "after": [
+        "`port` には、Pod の側で `containerPort` に付けた名前も書けます。`endPort` を使うときは番号だけで、`port` と同じか、それより大きい数にします。`endPort` に対応していないプラグインでは、`port` の1つだけが開きます。"
+      ]
+    },
+    {
+      "heading": "相手の名前空間を選ぶ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `kubernetes.io/metadata.name` は、正確には、どの名前空間にも自動で付く、名前と同じ値のラベルです。名前空間の名前を直接書くフィールドはないので、これで指します。いくつも許すなら、`matchExpressions` で並べます。"
+      ],
+      "blocks": [
+        {
+          "code": "    - namespaceSelector:\n        matchExpressions:\n        - key: kubernetes.io/metadata.name\n          operator: In\n          values: [kanshi, kaikei]",
+          "lang": "yaml"
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`podSelector` だけを書いた相手は、その決まりと同じ名前空間の Pod です。よその名前空間の Pod は、ラベルが同じでも通りません。"
+      ]
+    },
+    {
+      "heading": "`ipBlock` は外の相手に使う",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「外の相手はアドレスで」は、正確には、クラスタの外の CIDR（アドレスの範囲）を書く、ということです。`ipBlock` は、`podSelector` や `namespaceSelector` と1つの `-` の中に並べて書けません。"
+      ],
+      "after": [
+        "取り違えやすい点：外から入ってくる通信を `ipBlock` でしぼるときは、Pod に届いた時点の送り主が、ノードやロードバランサーのアドレスに変わっていることがあります。どう見えるかはプラグインや Service の作りで違うので、必ず試します。"
+      ]
+    },
+    {
+      "heading": "決まりの及ばない所",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの `deny-all` が必ず止めるのは、正確には TCP・UDP・SCTP の通信です。`ping` が使う ICMP の扱いは決まっておらず、プラグインによって違います。通るかどうかは `ping` ではなく、使う番号へつないで確かめます。"
+      ],
+      "after": [
+        "もう1つ、Pod が動いているノードとのあいだの通信は、いつも通ります。入口を全部閉めても、そのノードの kubelet が送るプローブは止まりません。",
+        "ノードのネットワークをそのまま使う Pod（`hostNetwork: true`）への効き方も、プラグインによって違います。多くの場合、`podSelector` などでは選べず、ノードとの通信と同じ扱いになります。",
+        "決まりを渡してから効くまでには、少し間があります。効き終わったかを Kubernetes の API から知る方法はありません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "出口を決めただけなのに、だれも入れなくなった",
+      "prompt": "`api` の出口を `db` だけにしぼる決まりを渡した。すると、`web` から `api` への通信まで止まった。ほかに決まりはない。なぜか。",
+      "steps": [
+        "ファイルには `egress` だけがあり、`policyTypes` がありません。",
+        "`describe` を見ると、`Policy Types` は `Ingress, Egress` になっています。省いたので、`Ingress` も入りました。",
+        "入ってよい相手は1つも書いていないので、`api` にはだれも入れません。`policyTypes` に `Egress` だけを書けば直ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ kubectl describe networkpolicy api-out | grep -A 1 'ingress traffic'\n  Allowing ingress traffic:\n    <none> (Selected pods are isolated for ingress connectivity)\n$ kubectl patch networkpolicy api-out -p '{\"spec\":{\"policyTypes\":[\"Egress\"]}}'\nnetworkpolicy.networking.k8s.io/api-out patched\n$ sleep 2; kubectl exec web -- wget -qO- -T 3 http://api\nhello 1.0 from api",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run api --image=registry.example.com/hello:1.0 --labels=app=api >/dev/null; kubectl expose pod api --port=80 --target-port=8080 >/dev/null; kubectl run web --image=busybox:1.37 --labels=app=web -- sleep 3600 >/dev/null; kubectl run db --image=redis:8 --labels=app=db >/dev/null; kubectl expose pod db --port=6379 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: api-out\nspec:\n  podSelector:\n    matchLabels:\n      app: api\n  egress:\n  - to:\n    - podSelector:\n        matchLabels:\n          app: db\n    ports:\n    - port: 6379\nY\nsleep 6"
+          }
+        }
+      ],
+      "answer": "`policyTypes` を省いたため、入口も閉まった。`Egress` だけを明記する"
+    },
+    {
+      "title": "表どおりに開いたか、まとめて試す",
+      "prompt": "`db` に入れるのは、`kanshi` の `monitor` だけにした。`monitor` と `trial` の両方から `db` の 6379 番へつなぎ、結果を並べたい。",
+      "steps": [
+        "つながるかだけを見るなら、`nc -zv` が手軽です。`-z` は、つないですぐ切る印です。",
+        "止まる相手はいつまでも待つので、`-w 3` で3秒に区切ります。",
+        "`open` が通る相手、`timed out` が止まる相手です。通るはずの相手だけでなく、止まるはずの相手も並べます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ for p in monitor trial; do\n>   kubectl -n kanshi exec $p -- nc -zv -w 3 db.default 6379\n> done\ndb.default (10.96.2.96:6379) open\nnc: db.default (10.96.2.96:6379): Connection timed out\ncommand terminated with exit code 1",
+          "lang": "shell",
+          "run": {
+            "setup": "kubectl run api --image=registry.example.com/hello:1.0 --labels=app=api >/dev/null; kubectl expose pod api --port=80 --target-port=8080 >/dev/null; kubectl run web --image=busybox:1.37 --labels=app=web -- sleep 3600 >/dev/null; kubectl run db --image=redis:8 --labels=app=db >/dev/null; kubectl expose pod db --port=6379 >/dev/null; kubectl create ns kanshi >/dev/null; kubectl -n kanshi run monitor --image=busybox:1.37 --labels=app=monitor -- sleep 3600 >/dev/null; kubectl -n kanshi run trial --image=busybox:1.37 --labels=app=trial -- sleep 3600 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: db-in\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kanshi\n      podSelector:\n        matchLabels:\n          app: monitor\n    ports:\n    - port: 6379\nY\nsleep 6",
+            "ignore": [
+              "10\\.96\\.\\d+\\.\\d+"
+            ]
+          }
+        }
+      ],
+      "answer": "通る相手と止まる相手の両方から、`nc -zv -w 3` でつなぐ"
+    }
+  ],
+  "summary": [
+    "書く前に「だれから、だれへ、何番」を並べる。全部閉めたら、最初に DNS の 53 番への出口を開ける。",
+    "両向きを閉めたときの1本の線には、出す側の `egress` と受ける側の `ingress` の2枚が要る。返事の決まりは要らない。",
+    "`bad address` は名前、`timed out` は線。`describe` の `From:` の数を読み、止まるはずの相手からも試す。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

@@ -1,0 +1,867 @@
+{
+  "problems": [
+    {
+      "id": "repair-001",
+      "item": "nodes",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node02` で kubelet だけを止め、1分たった。電源も通信も無事で、containerd も動いている。`kubectl describe node node02` の `Conditions` で、`Ready` の `Status` はどうなっているか。",
+      "choices": [
+        "`False`",
+        "`NotReady`",
+        "`Unknown`",
+        "`True`"
+      ],
+      "answerIndex": 2,
+      "explanation": "kubelet からの便りが50秒届かないと、ノードコントローラーが `Unknown` に書きかえます。`False` は、kubelet が動いていて、自分で「準備ができていない」と知らせたときの値です。`NotReady` は `kubectl get nodes` の表示の言葉で、`Conditions` の値にはありません。",
+      "check": {
+        "kind": "out",
+        "cluster": "nodes",
+        "setup": {
+          "node02": "systemctl stop kubelet; sleep 60"
+        },
+        "run": "kubectl get node node02 -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}'"
+      }
+    },
+    {
+      "id": "repair-002",
+      "item": "nodes",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node01` の kubelet が、`activating (auto-restart)` のまま動き出さない。倒れるわけを読むために、`node01` の上で打つものはどれか。",
+      "choices": [
+        "`journalctl -u kubelet -n 20`",
+        "`kubectl logs kubelet`",
+        "`sudo crictl logs kubelet`",
+        "`sudo systemctl enable --now kubelet`"
+      ],
+      "answerIndex": 0,
+      "explanation": "kubelet はコンテナではなく、OS の上で直接動くサービスです。だからログは systemd の側にあり、`journalctl` で読みます。`kubectl logs` と `crictl logs` が読めるのは、コンテナのログだけです。`enable --now` は始める命令で、わけは何も教えてくれません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "node01",
+        "setup": "sed -i 's/ca.crt/ca-old.crt/' /var/lib/kubelet/config.yaml; systemctl restart kubelet; sleep 30",
+        "commands": [
+          "journalctl -u kubelet -n 20 2>&1 | grep -q \"no such file or directory\" && touch /tmp/found",
+          "kubectl logs kubelet 2>&1 | grep -q \"no such file or directory\" && touch /tmp/found",
+          "sudo crictl logs kubelet 2>&1 | grep -q \"no such file or directory\" && touch /tmp/found",
+          "sudo systemctl enable --now kubelet 2>&1 | grep -q \"no such file or directory\" && touch /tmp/found"
+        ],
+        "test": "test -e /tmp/found"
+      }
+    },
+    {
+      "id": "repair-003",
+      "item": "nodes",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`node01` に `DiskPressure` が立ち、新しい Pod が置かれない。`df -h /` では、39G のうち使っているのは17%である。`node01` の `/var/lib/kubelet/config.yaml` には次の行があり、ほかの線は既定値と同じだった。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "evictionHard:\n  imagefs.available: 15%\n  imagefs.inodesFree: 5%\n  memory.available: 100Mi\n  nodefs.available: 90%\n  nodefs.inodesFree: 5%",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`90%` を `10%` に直し、`sudo systemctl daemon-reload` を打つ",
+        "`90%` を `10%` に直し、`sudo systemctl restart kubelet` を打つ",
+        "`/var/log` の古いログを消し、`sudo systemctl restart kubelet` を打つ",
+        "手もとの端末で `kubectl uncordon node01` を打つ"
+      ],
+      "answerIndex": 1,
+      "explanation": "「空きが90%を切ったら圧迫」と書いてあるので、空きが83%でも線を下回ります。まちがっているのは線のほうです。kubelet は始まるときに設定を読むので、直したら restart が要ります。`daemon-reload` は systemd の設定を読み直すだけで、kubelet は古い線のまま動きつづけます。ログを少し消しても90%には届かず、`uncordon` は `cordon` の印を外すだけです。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "setup": {
+          "node01": "printf 'evictionHard:\\n  imagefs.available: 15%%\\n  imagefs.inodesFree: 5%%\\n  memory.available: 100Mi\\n  nodefs.available: 90%%\\n  nodefs.inodesFree: 5%%\\n' >> /var/lib/kubelet/config.yaml; systemctl restart kubelet; sleep 20"
+        },
+        "commands": [
+          "ssh node01 'sudo sed -i s/90%/10%/ /var/lib/kubelet/config.yaml; sudo systemctl daemon-reload'",
+          "ssh node01 'sudo sed -i s/90%/10%/ /var/lib/kubelet/config.yaml; sudo systemctl restart kubelet'",
+          "ssh node01 'sudo rm -rf /var/log/journal/*; sudo systemctl restart kubelet'",
+          "kubectl uncordon node01"
+        ],
+        "test": "sleep 20; kubectl get node node01 -o jsonpath='{.status.conditions[?(@.type==\"DiskPressure\")].status}' | grep -qx False"
+      }
+    },
+    {
+      "id": "repair-004",
+      "item": "nodes",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `seed`（`replicas: 3`）の Pod は、3つとも `node01` にいた。`node01` のディスクがいっぱいになって3つとも `Evicted` になったが、`node02` には空きがある。その後、`node01` の空きを十分に作り、10分待った。`kubectl get pods` に出る `seed` の Pod はどれか。",
+      "choices": [
+        "`Running` が3つだけ",
+        "`Evicted` が3つだけ",
+        "`Running` が6つ",
+        "`Running` が3つと、`Evicted` が3つ"
+      ],
+      "answerIndex": 3,
+      "explanation": "追い出された Pod は `Failed` で終わり、足りなくなった3つは別の Pod として `node02` に作られます。空きが戻っても、終わった Pod は動き出しません。記録も自動ではすぐに消えないので、並んで見えます。要らなければ手で消します。",
+      "check": {
+        "kind": "out",
+        "cluster": "nodes",
+        "setup": {
+          "pc01": "kubectl cordon node02 >/dev/null; kubectl create deployment seed --image=nginx:1.29 --replicas=3 >/dev/null; sleep 5; kubectl uncordon node02 >/dev/null",
+          "node01": "fallocate -l 28G /var/lib/dump; sleep 40; rm /var/lib/dump; sleep 600"
+        },
+        "run": "echo $(kubectl get pods --no-headers | grep -c Running) $(kubectl get pods --no-headers | grep -c Evicted)",
+        "values": [
+          "3 0",
+          "0 3",
+          "6 0",
+          "3 3"
+        ]
+      }
+    },
+    {
+      "id": "repair-005",
+      "item": "nodes",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `api`（`replicas: 2`）の Pod が、`node01` と `node02` に1つずつ動いている。`node02` の kubelet だけが止まり、だれも気づかないまま10分たった。`node02` の電源は入っていて、containerd も動いている。このとき、実際に動いている `api` のコンテナはどうなっているか。",
+      "choices": [
+        "`node01` に2つ、`node02` に1つ",
+        "`node01` に2つ、`node02` に0",
+        "`node01` に1つ、`node02` に1つ",
+        "`node01` に1つ、`node02` に0"
+      ],
+      "answerIndex": 0,
+      "explanation": "5分をこえると、`node02` の Pod は消すことに決まり、代わりが `node01` に作られます。けれども、消す仕事をするのは `node02` の kubelet です。止まっているので、Pod は `Terminating` のまま、コンテナも動きつづけます。合わせて3つ動くので、同じ仕事を2か所でしては困るアプリは注意が要ります。",
+      "check": {
+        "kind": "out",
+        "cluster": "nodes",
+        "setup": {
+          "pc01": "kubectl create deployment api --image=nginx:1.29 --replicas=2 >/dev/null; sleep 5",
+          "node02": "systemctl stop kubelet; sleep 600"
+        },
+        "run": "echo $(ssh node01 sudo crictl ps --name nginx -q | wc -l) $(ssh node02 sudo crictl ps --name nginx -q | wc -l)",
+        "values": [
+          "2 1",
+          "2 0",
+          "1 1",
+          "1 0"
+        ]
+      }
+    },
+    {
+      "id": "repair-006",
+      "item": "control-plane",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "コントロールプレーンの `cp01` で、`kube-apiserver` のコンテナが倒れつづけている。`kubectl` は `refused` で断られる。倒れたわけが書いてあるログを、`cp01` の上で読むものはどれか。`番号` には、一覧で調べた番号を入れる。",
+      "choices": [
+        "`journalctl -u kube-apiserver`",
+        "`kubectl logs -n kube-system kube-apiserver-cp01`",
+        "`sudo systemctl status kube-apiserver`",
+        "`sudo crictl logs 番号`"
+      ],
+      "answerIndex": 3,
+      "explanation": "kubeadm で作ったクラスタの API サーバーは、静的 Pod のコンテナとして動いています。systemd のサービスではないので、`journalctl -u kube-apiserver` と `systemctl status` には何も出ません。`kubectl logs` は、倒れている API サーバーに頼む道具なので使えません。ランタイムにじかに聞く `crictl` なら読めます。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "setup": "sed -i 's/--tls-cert-file/--tls-cert-flie/' /etc/kubernetes/manifests/kube-apiserver.yaml; sleep 40",
+        "commands": [
+          "journalctl -u kube-apiserver 2>&1 | grep -q \"unknown flag\" && touch /tmp/found",
+          "kubectl logs -n kube-system kube-apiserver-cp01 2>&1 | grep -q \"unknown flag\" && touch /tmp/found",
+          "sudo systemctl status kube-apiserver 2>&1 | grep -q \"unknown flag\" && touch /tmp/found",
+          "sudo crictl logs $(sudo crictl ps -a --name kube-apiserver -q | head -1) 2>&1 | grep -q \"unknown flag\" && touch /tmp/found"
+        ],
+        "test": "test -e /tmp/found"
+      }
+    },
+    {
+      "id": "repair-007",
+      "item": "control-plane",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "調べもののあいだだけ、スケジューラーを止めておきたい。`cp01` の上で打って、1分後にもスケジューラーが止まったままになるものはどれか。`番号` は、スケジューラーのコンテナの番号である。",
+      "choices": [
+        "`sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/`",
+        "`kubectl delete pod -n kube-system kube-scheduler-cp01`",
+        "`sudo crictl stop 番号`",
+        "`sudo systemctl stop kube-scheduler`"
+      ],
+      "answerIndex": 0,
+      "explanation": "静的 Pod は、マニフェストのファイルがあるかぎり、kubelet が動かしつづけます。ファイルを外へ動かしたときだけ止まります。`kubectl delete pod` で消えるのは写しだけで、`crictl stop` で止めたコンテナは kubelet が始め直します。`kube-scheduler` という systemd のサービスはありません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "commands": [
+          "sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/",
+          "kubectl delete pod -n kube-system kube-scheduler-cp01",
+          "sudo crictl stop $(sudo crictl ps --name kube-scheduler -q)",
+          "sudo systemctl stop kube-scheduler"
+        ],
+        "test": "sleep 60; [ \"$(crictl ps --name kube-scheduler -q | wc -l)\" = 0 ]"
+      }
+    },
+    {
+      "id": "repair-008",
+      "item": "control-plane",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`cp01` の `kube-controller-manager.yaml` を直したあと、`kube-controller-manager` のコンテナが `crictl ps -a` に1つも出なくなった。kubelet のログには `couldn't parse as pod` とある。ファイルの初めの部分は次のとおり。直すのはどこか。",
+      "blocks": [
+        {
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  labels:\n    component: kube-controller-manager\n    tier: control-plane\n  name: kube-controller-manager\n  namespace: kube-system\nspec:\n  containers:\n  - command:\n    - kube-controller-manager\n   - --allocate-node-cidrs=true\n    - --authentication-kubeconfig=/etc/kubernetes/controller-manager.conf",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "5行めの字下げを、4行めとそろえる",
+        "10行めの字下げを、9行めとそろえる",
+        "13行めの字下げを、12行めとそろえる",
+        "14行めの `-` を消す"
+      ],
+      "answerIndex": 2,
+      "explanation": "`command` の中身は、`-` の位置がそろった一覧でなければなりません。13行めだけ字下げが1つ少なく、一覧の続きとして読めません。5行めは `metadata` の中に入るので、4行めより深くて正しい形です。9行めの `spec` と10行めの `containers` も、親と子なので深さが違います。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "setup": "sed -i '13s/^    -/   -/' /etc/kubernetes/manifests/kube-controller-manager.yaml; sleep 30",
+        "commands": [
+          "sudo sed -i '5s/^  //' /etc/kubernetes/manifests/kube-controller-manager.yaml",
+          "sudo sed -i '10s/^  //' /etc/kubernetes/manifests/kube-controller-manager.yaml",
+          "sudo sed -i '13s/^   -/    -/' /etc/kubernetes/manifests/kube-controller-manager.yaml",
+          "sudo sed -i '14s/- //' /etc/kubernetes/manifests/kube-controller-manager.yaml"
+        ],
+        "test": "sleep 40; crictl ps --name kube-controller-manager | grep -q Running"
+      }
+    },
+    {
+      "id": "repair-009",
+      "item": "control-plane",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubectl` が `refused` になった。`cp01` で `sudo crictl ps -a` を見ると、次の4つだった。この全部が元に戻るために、まずログを読んで直すべきものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "NAME",
+              "STATE",
+              "ATTEMPT"
+            ],
+            [
+              "`etcd`",
+              "`Exited`",
+              "6"
+            ],
+            [
+              "`kube-apiserver`",
+              "`Exited`",
+              "4"
+            ],
+            [
+              "`kube-scheduler`",
+              "`Running`",
+              "1"
+            ],
+            [
+              "`kube-controller-manager`",
+              "`Running`",
+              "1"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`kube-apiserver`",
+        "`etcd`",
+        "`kube-scheduler`",
+        "`kube-controller-manager`"
+      ],
+      "answerIndex": 1,
+      "explanation": "API サーバーは、etcd につながらないと倒れます。`kube-apiserver` のログにあるのは「2379番に断られた」という結果だけで、原因は etcd の側に書いてあります。etcd を直せば、API サーバーは次の試し直しで起きてきます。残りの2つの `ATTEMPT` が1なのは、API サーバーを見失って一度終わり、始め直されたからです。これも結果です。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "setup": "sed -i 's/--name=cp01/--nmae=cp01/' /etc/kubernetes/manifests/etcd.yaml; sleep 90",
+        "commands": [
+          "sudo crictl logs $(sudo crictl ps -a --name kube-apiserver -q | head -1) 2>&1 | grep -q \"not defined\" && touch /tmp/found",
+          "sudo crictl logs $(sudo crictl ps -a --name etcd -q | head -1) 2>&1 | grep -q \"not defined\" && touch /tmp/found",
+          "sudo crictl logs $(sudo crictl ps -a --name kube-scheduler -q | head -1) 2>&1 | grep -q \"not defined\" && touch /tmp/found",
+          "sudo crictl logs $(sudo crictl ps -a --name kube-controller-manager -q | head -1) 2>&1 | grep -q \"not defined\" && touch /tmp/found"
+        ],
+        "test": "test -e /tmp/found"
+      }
+    },
+    {
+      "id": "repair-010",
+      "item": "control-plane",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "証明書の期限が切れたので、`cp01` で `sudo kubeadm certs renew all` を打ち、4つの静的 Pod を始め直した。`pc01` の `kubectl`（別に作った接続情報を使う）は、もとどおり動く。ところが `cp01` にいる `student` の `kubectl` だけが、次のように断られる。これで直るものはどれか。",
+      "blocks": [
+        {
+          "code": "error: You must be logged in to the server (Unauthorized)",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`sudo kubeadm certs renew admin.conf`",
+        "`sudo systemctl restart kubelet`",
+        "`sudo cp /etc/kubernetes/admin.conf ~/.kube/config`",
+        "`sudo kubeadm certs check-expiration`"
+      ],
+      "answerIndex": 2,
+      "explanation": "ほかの所からは動くので、API サーバーは無事です。`renew` が新しくしたのは `/etc/kubernetes/admin.conf` で、ホームにある写しには、切れた証明書が残っています。写し直せば通ります（持ち主が root になったときは `chown` で戻します）。`admin.conf` はもう新しいので、もう一度更新しても写しは変わりません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "cp01",
+        "setup": {
+          "pc01": "practice-cluster certs-expired; sleep 5",
+          "cp01": "kubeadm certs renew all >/dev/null 2>&1; sleep 5"
+        },
+        "test": "su - student -c 'kubectl get nodes'"
+      }
+    },
+    {
+      "id": "repair-011",
+      "item": "usage",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "クラスタのどこかに、メモリをたくさん使っている Pod がある。名前空間は分からない。いちばん多く使っている Pod が、見出しのすぐ下に出るものはどれか。いまの名前空間は `default` で、`kube-system` の Pod は少ししか使っていないとする。",
+      "choices": [
+        "`kubectl get pods -A --sort-by=.spec.containers[0].resources.requests.memory`",
+        "`kubectl top pods --sort-by=memory`",
+        "`kubectl top nodes --sort-by=memory`",
+        "`kubectl top pods -A --sort-by=memory`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`-A` で全部の名前空間を、`--sort-by=memory` で使っている量の多い順に見ます。`-A` がないと `default` の中だけの1番になります。`top nodes` の行はノードで、Pod の名前は出ません。`get pods` で並ぶのは予約の量で、しかも少ない順です。",
+      "check": {
+        "kind": "choice",
+        "setup": "{ kubectl create ns lab; kubectl create ns shop; kubectl run cloud -n default --image=registry.example.com/hog:1.0 --overrides='{\"spec\": {\"containers\": [{\"name\": \"cloud\", \"image\": \"registry.example.com/hog:1.0\", \"env\": [{\"name\": \"CPU\", \"value\": \"30m\"}, {\"name\": \"MEMORY\", \"value\": \"80Mi\"}]}]}}'; kubectl run snow -n shop --image=registry.example.com/hog:1.0 --overrides='{\"spec\": {\"containers\": [{\"name\": \"snow\", \"image\": \"registry.example.com/hog:1.0\", \"env\": [{\"name\": \"CPU\", \"value\": \"20m\"}, {\"name\": \"MEMORY\", \"value\": \"310Mi\"}]}]}}'; kubectl run wind -n lab --image=registry.example.com/hog:1.0 --overrides='{\"spec\": {\"containers\": [{\"name\": \"wind\", \"image\": \"registry.example.com/hog:1.0\", \"env\": [{\"name\": \"CPU\", \"value\": \"400m\"}, {\"name\": \"MEMORY\", \"value\": \"50Mi\"}], \"resources\": {\"requests\": {\"memory\": \"900Mi\"}}}]}}'; sleep 30; } >/dev/null 2>&1",
+        "commands": [
+          "kubectl get pods -A --sort-by=.spec.containers[0].resources.requests.memory 2>/dev/null | head -2 | grep -q \"snow\" && touch /tmp/found",
+          "kubectl top pods --sort-by=memory 2>/dev/null | head -2 | grep -q \"snow\" && touch /tmp/found",
+          "kubectl top nodes --sort-by=memory 2>/dev/null | head -2 | grep -q \"snow\" && touch /tmp/found",
+          "kubectl top pods -A --sort-by=memory 2>/dev/null | head -2 | grep -q \"snow\" && touch /tmp/found"
+        ],
+        "test": "test -e /tmp/found"
+      }
+    },
+    {
+      "id": "repair-012",
+      "item": "usage",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`kubectl run fog --image=nginx:1.29` で Pod を作り、数秒後に `kubectl top pod fog` と打つと、値がまだない、という返事だった。`kubectl get pod fog` は `Running` で、前からいる Pod の使用量は `kubectl top pods` で見える。次にすることはどれか。",
+      "choices": [
+        "`fog` に `requests` を書いて、作り直す",
+        "少し待って、同じコマンドをもう一度打つ",
+        "metrics-server を入れ直す",
+        "`fog` のいるノードの kubelet を始め直す"
+      ],
+      "answerIndex": 1,
+      "explanation": "metrics-server は、決まった間隔でノードから値を集めます。できたばかりの Pod の値は、次に集めるまでありません。ほかの Pod の値が見えるので、metrics-server も kubelet も働いています。使用量は `requests` を書いていない Pod でも測られます。"
+    },
+    {
+      "id": "repair-013",
+      "item": "usage",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "4つのコンテナの、いまのメモリの使用量と上限を並べた。どれも、同じ速さで少しずつ増えつづけている。最初に `OOMKilled` になるのはどれか。ノードのメモリには余裕がある。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "コンテナ",
+              "`MEMORY`",
+              "`limits.memory`"
+            ],
+            [
+              "`map`",
+              "900Mi",
+              "1Gi"
+            ],
+            [
+              "`cache`",
+              "480Mi",
+              "512Mi"
+            ],
+            [
+              "`index`",
+              "1800Mi",
+              "2Gi"
+            ],
+            [
+              "`proxy`",
+              "60Mi",
+              "なし"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`map`",
+        "`cache`",
+        "`index`",
+        "`proxy`"
+      ],
+      "answerIndex": 1,
+      "explanation": "止められるのは、自分の上限をこえたときです。上限までの残りは `map` が 124Mi、`cache` が 32Mi、`index` が 248Mi。使っている量がいちばん多いのは `index` ですが、上限までは遠く離れています。`proxy` には上限がなく、ノードに余裕があるあいだは、この理由では止められません。"
+    },
+    {
+      "id": "repair-014",
+      "item": "usage",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ふつうの Pod を置けるのは、CPU が2個のノード1台だけである。ここに、CPU を 800m 予約する Pod `storm` が置けず、`Pending` で待っている。前からいる Deployment は次の3つ（Pod は1つずつ）で、ほかにクラスタの部品が 100m を予約している。どのアプリの予約も、いま使っている量より小さくはしない。`storm` を動かせるものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "Deployment",
+              "CPU の予約",
+              "使っている CPU"
+            ],
+            [
+              "`chart`",
+              "900m",
+              "850m"
+            ],
+            [
+              "`mail`",
+              "700m",
+              "30m"
+            ],
+            [
+              "`index`",
+              "100m",
+              "90m"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`kubectl set resources deployment mail --requests=cpu=100m`",
+        "`kubectl set resources deployment chart --requests=cpu=100m`",
+        "`kubectl set resources deployment index --requests=cpu=10m`",
+        "`kubectl set resources deployment mail --limits=cpu=100m`"
+      ],
+      "answerIndex": 0,
+      "explanation": "予約の合計は $900 + 700 + 100 + 100 = 1800$ で、空きは 200m です。`mail` は 30m しか使っていないので、予約を 100m に下げても足り、空きは 800m になります。`chart` は 850m を使っているので、下げると条件に合いません。`index` を下げても、空くのは 90m だけです。`limits` は置き場所の計算に入らず、予約の 700m より小さい上限は受け付けられもしません。",
+      "check": {
+        "kind": "choice",
+        "setup": "{ kubectl cordon node02; kubectl create deployment chart -n default --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n default deployment/chart CPU=850m MEMORY=30Mi; kubectl set resources -n default deployment/chart --requests=cpu=900m; kubectl scale -n default deployment/chart --replicas=1; sleep 2; kubectl create deployment mail -n default --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n default deployment/mail CPU=30m MEMORY=30Mi; kubectl set resources -n default deployment/mail --requests=cpu=700m; kubectl scale -n default deployment/mail --replicas=1; sleep 2; kubectl create deployment index -n default --image=registry.example.com/hog:1.0 --replicas=0; kubectl set env -n default deployment/index CPU=90m MEMORY=30Mi; kubectl set resources -n default deployment/index --requests=cpu=100m; kubectl scale -n default deployment/index --replicas=1; sleep 2; kubectl run storm -n default --image=registry.example.com/hog:1.0 --overrides='{\"spec\": {\"containers\": [{\"name\": \"storm\", \"image\": \"registry.example.com/hog:1.0\", \"env\": [{\"name\": \"CPU\", \"value\": \"500m\"}, {\"name\": \"MEMORY\", \"value\": \"30Mi\"}], \"resources\": {\"requests\": {\"cpu\": \"800m\"}}}]}}'; sleep 30; } >/dev/null 2>&1",
+        "commands": [
+          "kubectl set resources deployment mail --requests=cpu=100m",
+          "kubectl set resources deployment chart --requests=cpu=100m",
+          "kubectl set resources deployment index --requests=cpu=10m",
+          "kubectl set resources deployment mail --limits=cpu=100m"
+        ],
+        "test": "sleep 60; kubectl get pod storm --no-headers | grep -q Running && [ \"$(kubectl get deployment chart -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 900m ]"
+      }
+    },
+    {
+      "id": "repair-015",
+      "item": "usage",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ふつうの Pod を置けるのは `node01`（CPU 2個）だけで、`kubectl describe node node01` の予約の合計は `100m (5%)`、`kubectl top nodes` の CPU は 90% をこえている。使っているのは、`requests` も `limits` もない Pod `loop` で、メモリには余裕がある。ここに、CPU を 500m 予約する Pod `alert` を作った。1分後の `alert` と `loop` の `STATUS` はどれか。",
+      "choices": [
+        "`alert` は `Pending`、`loop` は `Running`",
+        "`alert` は `Running`、`loop` は `Evicted`",
+        "`alert` は `Running`、`loop` は `Running`",
+        "`alert` は `OOMKilled`、`loop` は `Running`"
+      ],
+      "answerIndex": 2,
+      "explanation": "置けるかどうかは予約の合計で決まり、残りは 1900m あるので `alert` は置かれます。CPU が取り合いになっても、Pod が追い出されたり止められたりはしません。分け前は予約の多いほうに厚くなるので、`alert` は働けて、`loop` が遅くなります。`OOMKilled` はメモリの話です。",
+      "check": {
+        "kind": "out",
+        "setup": "{ kubectl cordon node02; kubectl run loop -n default --image=registry.example.com/hog:1.0 --overrides='{\"spec\": {\"containers\": [{\"name\": \"loop\", \"image\": \"registry.example.com/hog:1.0\", \"env\": [{\"name\": \"CPU\", \"value\": \"1800m\"}, {\"name\": \"MEMORY\", \"value\": \"40Mi\"}]}]}}'; sleep 30; } >/dev/null 2>&1",
+        "lines": [
+          "kubectl run alert --image=nginx:1.29 --overrides='{\"spec\":{\"containers\":[{\"name\":\"alert\",\"image\":\"nginx:1.29\",\"resources\":{\"requests\":{\"cpu\":\"500m\"}}}]}}'",
+          "sleep 60"
+        ],
+        "run": "echo $(kubectl get pod alert --no-headers | awk '{print $3}') $(kubectl get pod loop --no-headers | awk '{print $3}')",
+        "values": [
+          "Pending Running",
+          "Running Evicted",
+          "Running Running",
+          "OOMKilled Running"
+        ]
+      }
+    },
+    {
+      "id": "repair-016",
+      "item": "output",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod `shop` には、コンテナが `web`、`proxy` の順に2つ書いてある。`proxy` は1回落ちて始め直され、いまの回はまだ何も書き出していない。`proxy` が落ちる前に書いた言葉を読むものはどれか。",
+      "choices": [
+        "`kubectl logs shop -p`",
+        "`kubectl logs shop -c proxy`",
+        "`kubectl logs shop -c proxy -p`",
+        "`kubectl logs proxy -p`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`-c` でコンテナを、`-p` で1つ前の回を選びます。`-c` がないと初めの `web` が選ばれ、`web` は落ちていないので「前の回はない」と断られます。`-p` がないと、まだ空のいまの回を読みます。`proxy` は Pod の名前ではないので、最後のものは見つかりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: shop, labels: {app: shop}}\nspec:\n  volumes: [{name: s, emptyDir: {}}]\n  containers:\n  - {name: web, image: 'nginx:1.29'}\n  - {name: proxy, image: 'busybox:1.37', command: [sh, -c, 'if [ -e /shared/again ]; then sleep 100000; fi; echo 鍵のファイルを読めません; touch /shared/again; exit 1'], volumeMounts: [{name: s, mountPath: /shared}]}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+        "commands": [
+          "kubectl logs shop -p 2>/dev/null | grep -q \"鍵のファイルを読めません\" && touch /tmp/found",
+          "kubectl logs shop -c proxy 2>/dev/null | grep -q \"鍵のファイルを読めません\" && touch /tmp/found",
+          "kubectl logs shop -c proxy -p 2>/dev/null | grep -q \"鍵のファイルを読めません\" && touch /tmp/found",
+          "kubectl logs proxy -p 2>/dev/null | grep -q \"鍵のファイルを読めません\" && touch /tmp/found"
+        ],
+        "test": "test -e /tmp/found"
+      }
+    },
+    {
+      "id": "repair-017",
+      "item": "output",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "夜中の2時ごろ、ある Pod が何度か始め直されたらしい。朝の9時に `kubectl get events -A` を見たが、2時ごろの出来事は1つもなかった。クラスタは、イベントの設定を変えていない。いちばん考えられるわけはどれか。",
+      "choices": [
+        "Pod の始め直しは、イベントに書かれない",
+        "古いイベントは、残しておく1時間を過ぎて消えた",
+        "`-A` を付けると、終わった出来事は出ない",
+        "イベントは、その Pod のいるノードでしか読めない"
+      ],
+      "answerIndex": 1,
+      "explanation": "API サーバーがイベントを残すのは、初めの設定では1時間です。始め直しに関わる `BackOff` や `Killing` は、起きたときには書かれています。`-A` は全部の名前空間を見るだけで、選り分けはしません。あとから調べたいなら、外の道具へ集めておきます。"
+    },
+    {
+      "id": "repair-018",
+      "item": "output",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod `bell` が何度も始め直されている。アプリのログにおかしな行はない。イベントは次のとおりだった。はじめに調べるものとして、最も適切なものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "`LAST SEEN`",
+              "`REASON`",
+              "`MESSAGE`"
+            ],
+            [
+              "20s",
+              "`BackOff`",
+              "`Back-off restarting failed container`"
+            ],
+            [
+              "95s",
+              "`Unhealthy`",
+              "`Liveness probe failed: … :9090: connection refused`"
+            ],
+            [
+              "6m",
+              "`Pulled`",
+              "`Successfully pulled image`"
+            ],
+            [
+              "90s",
+              "`Killing`",
+              "`failed liveness probe, will be restarted`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "始め直すまでの間を短くする方法",
+        "イメージの置き場所に入るための鍵",
+        "メモリの上限が足りているか",
+        "検査の行き先と、アプリが待つ番号が合っているか"
+      ],
+      "answerIndex": 3,
+      "explanation": "古い順に読むと、`Unhealthy`、`Killing`、`BackOff` です。検査に落ちたので止められ、くり返すので間があきました。始まりは検査で、9090番に断られています。`BackOff` は結果なので、間を短くしても直りません。イメージは取れていて（`Pulled`）、メモリの話は1つも出ていません。"
+    },
+    {
+      "id": "repair-019",
+      "item": "output",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "API サーバーが止まっていて `kubectl` は使えない。名前空間 `default` の Pod `bell`（コンテナの名前も `bell`）は、`node01` で動いている。`node01` の上で、このアプリが書き出した言葉を読めるものはどれか。",
+      "choices": [
+        "`sudo cat /var/log/containers/bell_default_bell-*.log`",
+        "`journalctl -u bell --no-pager`",
+        "`journalctl -u kubelet --no-pager`",
+        "`sudo cat /var/log/bell.log`"
+      ],
+      "answerIndex": 0,
+      "explanation": "コンテナが標準出力に書いた言葉は、ノードの `/var/log/pods` にたまり、`/var/log/containers` から「Pod、名前空間、コンテナ」の名前で引けます。`bell` という systemd のサービスはなく、kubelet のログにあるのは kubelet 自身の言葉です。`/var/log` のすぐ下に、アプリごとのファイルができるわけではありません。",
+      "check": {
+        "kind": "choice",
+        "cluster": "nodes",
+        "machine": "node01",
+        "setup": {
+          "pc01": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: bell, labels: {app: bell}}\nspec:\n  containers:\n  - {name: bell, image: 'busybox:1.37', command: [sh, -c, 'echo 呼び鈴の番号が重なっています; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 10",
+          "cp01": "mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/; sleep 5"
+        },
+        "commands": [
+          "sudo sh -c 'cat /var/log/containers/bell_default_bell-*.log' 2>/dev/null | grep -q \"番号が重なっています\" && touch /tmp/found",
+          "journalctl -u bell --no-pager 2>/dev/null | grep -q \"番号が重なっています\" && touch /tmp/found",
+          "journalctl -u kubelet --no-pager 2>/dev/null | grep -q \"番号が重なっています\" && touch /tmp/found",
+          "sudo cat /var/log/bell.log 2>/dev/null | grep -q \"番号が重なっています\" && touch /tmp/found"
+        ],
+        "test": "test -e /tmp/found"
+      }
+    },
+    {
+      "id": "repair-020",
+      "item": "output",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `gate` の Pod（コンテナは1つ）が `CrashLoopBackOff` だったので、`kubectl set env` で足りない環境変数を足した。1分後、新しい Pod は一度も落ちずに `Running` で、前の Pod は消えた。ここで、落ちたわけを報告に書こうと `kubectl logs deployment/gate -p` を打った。どうなるか。",
+      "choices": [
+        "前の Pod が、最後に落ちる前に書いた言葉が出る",
+        "前の Pod の全部の回のログが、続けて出る",
+        "新しい Pod の、いまの回のログが出る",
+        "前の回がない、というエラーになる"
+      ],
+      "answerIndex": 3,
+      "explanation": "`-p` で読めるのは、いまある Pod の中の、1つ前の回です。新しい Pod は一度も落ちていないので、前の回がありません。前の Pod のログは、Pod といっしょに消えています。直す前に `kubectl logs … -p > ファイル` で写しておくのが確実です。",
+      "check": {
+        "kind": "out",
+        "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: gate}\nspec:\n  replicas: 1\n  selector: {matchLabels: {app: gate}}\n  template:\n    metadata: {labels: {app: gate}}\n    spec:\n      containers:\n      - {name: gate, image: 'busybox:1.37', command: [sh, -c, 'echo \"門の鍵 $KEY を試します\"; sleep 2; if [ -z \"$KEY\" ]; then echo 鍵がありません; exit 1; fi; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+        "lines": [
+          "kubectl set env deployment/gate KEY=west >/dev/null",
+          "sleep 60"
+        ],
+        "run": "kubectl logs deployment/gate -p 2>&1 | grep -o -e '鍵がありません' -e '門の鍵 west' -e 'previous terminated' | head -1",
+        "values": [
+          "鍵がありません",
+          "門の鍵 と 鍵がありません",
+          "門の鍵 west",
+          "previous terminated"
+        ]
+      }
+    },
+    {
+      "id": "repair-021",
+      "item": "connectivity",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod `kiosk` の中から `http://coffee` を呼ぶと、すぐに断られる。同じ `kiosk` の中から、`coffee` の Pod の番地の8080番を直接呼ぶと、返事が来る。次に見る所として適切なものはどれか。",
+      "choices": [
+        "`kiosk` の `/etc/resolv.conf`",
+        "Service `coffee` のつなぎ先と `targetPort`",
+        "`coffee` のアプリのログ",
+        "`coffee` の Pod に当たっている NetworkPolicy"
+      ],
+      "answerIndex": 1,
+      "explanation": "直接なら答えるので、アプリも、`kiosk` から Pod までの道も無事です。NetworkPolicy で止まっているなら、直接呼んでも届きません。名前が引けないときは、断られるのではなく `bad address` になります。残るのは、Service から Pod へ渡す所です。"
+    },
+    {
+      "id": "repair-022",
+      "item": "connectivity",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Service `menu` には、ポートが2つある。`http://menu`（80番）は返事が来るのに、`menu` の9000番には、どの Pod からもつながらない。Pod は `1/1` で、アプリは8080番と9100番で待っている。Service と Pod の定義は次のとおりである。9000番を直すコマンドはどれか。",
+      "blocks": [
+        {
+          "code": "# Service menu\nports:\n- name: web\n  port: 80\n  targetPort: http\n- name: numbers\n  port: 9000\n  targetPort: metrics\n# Pod\nports:\n- name: http\n  containerPort: 8080\n- name: stats\n  containerPort: 9100",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`kubectl set selector service menu app=menu,port=stats`",
+        "`kubectl patch service menu --type=json -p '[{\"op\":\"replace\",\"path\":\"/spec/ports/1/port\",\"value\":9100}]'`",
+        "`kubectl patch service menu --type=json -p '[{\"op\":\"replace\",\"path\":\"/spec/ports/1/targetPort\",\"value\":\"stats\"}]'`",
+        "`kubectl rollout restart deployment menu`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`targetPort` の `metrics` という名前のポートが、Pod にありません。Pod の側の名前 `stats` に合わせれば、9100番へ渡るようになります。`port` を変えると、呼ぶ側の番号が変わるだけで、渡す先は決まらないままです。80番が動いているので、`selector` は合っています。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: menu\nspec:\n  selector:\n    matchLabels: {app: menu}\n  template:\n    metadata:\n      labels: {app: menu}\n    spec:\n      containers:\n      - name: menu\n        image: registry.example.com/hello:1.0\n        ports:\n        - name: http\n          containerPort: 8080\n        - name: stats\n          containerPort: 9100\n---\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Service\nmetadata: {name: menu}\nspec:\n  selector: {app: menu}\n  ports:\n  - {name: web, port: 80, targetPort: http}\n  - {name: numbers, port: 9000, targetPort: metrics}\nY\nsleep 5",
+        "test": "kubectl get endpointslices -l kubernetes.io/service-name=menu -o jsonpath='{.items[*].ports[*].port}' | grep -q 9100 && kubectl get service menu -o jsonpath='{.spec.ports[1].port}' | grep -qx 9000"
+      }
+    },
+    {
+      "id": "repair-023",
+      "item": "connectivity",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`http://boat` が断られる。調べると次のとおりだった。`boat` のアプリは8080番で待っていて、Pod の番地の8080番を直接呼ぶと返事が来る。`/healthz` にも答える。直し方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "NAME                    READY   STATUS    RESTARTS   AGE\nboat-5c8d7f9b64-xk2vq   0/1     Running   0          4m\n\nReadiness probe failed: Get \"http://10.244.2.6:8081/healthz\":\ndial tcp 10.244.2.6:8081: connect: connection refused",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "Service の `targetPort` を8081にする",
+        "Service の `selector` を、Pod のラベルに合わせる",
+        "Deployment の `replicas` を増やす",
+        "readinessProbe の `port` を8080にする"
+      ],
+      "answerIndex": 3,
+      "explanation": "アプリは答えているのに、調べに行く番号が8081なので、いつまでも準備ができないと見なされ、つなぎ先に入りません。直すのは調べ方のほうです。`targetPort` を8081にしても、そこではだれも待っていません。Pod を増やしても、同じひな形なので全部 `0/1` になります。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: boat\nspec:\n  selector:\n    matchLabels: {app: boat}\n  template:\n    metadata:\n      labels: {app: boat}\n    spec:\n      containers:\n      - name: boat\n        image: registry.example.com/hello:1.0\n        readinessProbe:\n          httpGet:\n            path: /healthz\n            port: 8081\n          periodSeconds: 5\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: boat\nspec:\n  selector: {app: boat}\n  ports:\n  - port: 80\n    targetPort: 8080\n---\nY\nkubectl run board --image=busybox:1.37 --labels=app=board -- sleep 36000 >/dev/null; sleep 5",
+        "commands": [
+          "kubectl patch service boat -p '{\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":8081}]}}'",
+          "kubectl set selector service boat app=boat",
+          "kubectl scale deployment boat --replicas=3",
+          "kubectl patch deployment boat --type=json -p '[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/port\",\"value\":8080}]'"
+        ],
+        "test": "sleep 20; kubectl exec board -- wget -qO- -T 2 http://boat"
+      }
+    },
+    {
+      "id": "repair-024",
+      "item": "connectivity",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Pod `sign`（ラベルは `app: sign`）には、出口をしぼる次の NetworkPolicy だけが当たっている。`sign` から `http://clock.default` を呼ぶと `bad address` になる。`clock` は同じ名前空間 `default` にあり、番地で呼べば返事が来る。名前でも呼べるようにするために、`egress` に足すものはどれか。",
+      "blocks": [
+        {
+          "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sign-out\nspec:\n  podSelector:\n    matchLabels:\n      app: sign\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector: {}",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`kube-system` の `k8s-app: kube-dns` へ、53番",
+        "`default` の `app: clock` へ、80番",
+        "`kube-system` の `k8s-app: kube-dns` へ、80番",
+        "すべての相手へ、443番"
+      ],
+      "answerIndex": 0,
+      "explanation": "番地で届くので、`clock` への道はもう開いています。足りないのは、名前を聞きに行く道です。CoreDNS は `kube-system` にいて、53番で待っています。80番や443番を開けても、名前は聞けません。",
+      "check": {
+        "kind": "choice",
+        "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: clock\nspec:\n  selector:\n    matchLabels: {app: clock}\n  template:\n    metadata:\n      labels: {app: clock}\n    spec:\n      containers:\n      - name: clock\n        image: registry.example.com/hello:1.0\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: clock\nspec:\n  selector: {app: clock}\n  ports:\n  - port: 80\n    targetPort: 8080\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: sign-out\nspec:\n  podSelector:\n    matchLabels:\n      app: sign\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - podSelector: {}\nY\nkubectl run sign --image=busybox:1.37 --labels=app=sign -- sleep 36000 >/dev/null; sleep 6",
+        "commands": [
+          "kubectl patch networkpolicy sign-out --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"kube-system\"}},\"podSelector\":{\"matchLabels\":{\"k8s-app\":\"kube-dns\"}}}],\"ports\":[{\"port\":53,\"protocol\":\"UDP\"},{\"port\":53,\"protocol\":\"TCP\"}]}}]'",
+          "kubectl patch networkpolicy sign-out --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\"to\":[{\"podSelector\":{\"matchLabels\":{\"app\":\"clock\"}}}],\"ports\":[{\"port\":80}]}}]'",
+          "kubectl patch networkpolicy sign-out --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"kube-system\"}},\"podSelector\":{\"matchLabels\":{\"k8s-app\":\"kube-dns\"}}}],\"ports\":[{\"port\":80,\"protocol\":\"UDP\"},{\"port\":80,\"protocol\":\"TCP\"}]}}]'",
+          "kubectl patch networkpolicy sign-out --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\"ports\":[{\"port\":443}]}}]'"
+        ],
+        "test": "kubectl exec sign -- wget -qO- -T 2 http://clock.default"
+      }
+    },
+    {
+      "id": "repair-025",
+      "item": "connectivity",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`usher` と `guard` は、同じ名前空間の、同じノードにいる Pod である。それぞれの中から `seat` を呼んだ結果は次のとおりだった。`seat` の Pod は1つで、`1/1` である。原因として考えられるものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "試したこと",
+              "`usher` から",
+              "`guard` から"
+            ],
+            [
+              "`seat` の名前を引く",
+              "番地が返る",
+              "番地が返る"
+            ],
+            [
+              "`http://seat`",
+              "時間切れ",
+              "返事が来る"
+            ],
+            [
+              "`seat` の Pod を番地で呼ぶ",
+              "時間切れ",
+              "返事が来る"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`seat` の Service の `targetPort` が間違っている",
+        "`seat` の入口の NetworkPolicy が、`guard` は許し、`usher` は許していない",
+        "`seat` のいるノードへの道が、ファイアウォールでふさがれている",
+        "`usher` の `dnsPolicy` が `Default` になっている"
+      ],
+      "answerIndex": 1,
+      "explanation": "`guard` から全部届くので、Service も `targetPort` も、ノードの間の道も無事です。`usher` でも名前は引けているので、DNS の設定ではありません。同じノードにいて結果が分かれるなら、Pod のラベルで相手を選ぶ NetworkPolicy を疑います。`usher` の出口がしぼられている場合も、同じ結果になります。"
+    }
+  ]
+}

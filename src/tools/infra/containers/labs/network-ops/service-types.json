@@ -1,0 +1,168 @@
+{
+  "demos": {
+    "byhand": {
+      "title": "クラスタの外へつなぐ",
+      "cluster": true,
+      "intro": "古いデータベースは `192.168.1.70` の5432番です。ホームに `service.yaml`（`selector` なし）と `slice.yaml` があります。",
+      "setup": "kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; cat > /home/student/service.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: ledger\nspec:\n  ports:\n  - port: 5432\nY\ncat > /home/student/slice.yaml <<'Y'\napiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: ledger-1\n  labels:\n    kubernetes.io/service-name: ledger\naddressType: IPv4\nports:\n- port: 5432\nendpoints:\n- addresses:\n  - 192.168.1.70\nY\nchown student: /home/student/*.yaml; sleep 5",
+      "tasks": [
+        {
+          "ask": "`service.yaml` だけを `apply` して、つなぎ先が空なのを `describe` で見ましょう。",
+          "hint": "`kubectl describe service ledger` の `Endpoints` の行です。",
+          "answer": [
+            "kubectl apply -f service.yaml",
+            "kubectl describe service ledger"
+          ],
+          "check": {
+            "ran": "^kubectl\\s+(describe\\s+(svc|services?)|get\\s+(svc|services?|ep|endpoints?|endpointslices?))\\b",
+            "state": "kubectl get service ledger"
+          },
+          "done": "`Selector` も `Endpoints` も空です。だれも一覧を作ってくれません。"
+        },
+        {
+          "ask": "`slice.yaml` を `apply` しましょう。",
+          "hint": "`service.yaml` と同じやり方です。",
+          "answer": "kubectl apply -f slice.yaml",
+          "check": {
+            "state": "kubectl describe service ledger | grep -q '192.168.1.70:5432'"
+          },
+          "done": "もう一度 `describe` すると、`Endpoints` に外の番地が入っています。"
+        },
+        {
+          "ask": "`desk` という Pod から、`ledger` の5432番につながるかを試しましょう。",
+          "hint": "`nc -zv 名前 番号` は、つながるかどうかだけを試すコマンドです。`kubectl exec desk --` のあとに書きます。",
+          "answer": "kubectl exec desk -- nc -zv ledger 5432",
+          "check": {
+            "ran": "^kubectl\\s+exec\\s+.*\\bnc\\b.*\\bledger\\S*\\s+5432"
+          },
+          "done": "アプリから見れば、中の Service と何も変わりません。"
+        }
+      ]
+    },
+    "policy": {
+      "title": "お客さんの番地を残す",
+      "cluster": true,
+      "intro": "`ticket` の Pod は `node02` にだけいます。`NodePort` は30050番。このコンピューターの番地は `192.168.1.10`、`node01` は `192.168.1.31`、`node02` は `192.168.1.32` です。",
+      "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ticket\n  labels:\n    app: ticket\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: ticket\n    image: registry.example.com/echo:1.0\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: ticket\nspec:\n  type: NodePort\n  selector:\n    app: ticket\n  ports:\n  - port: 80\n    targetPort: 8080\n    nodePort: 30050\nY\nsleep 5",
+      "tasks": [
+        {
+          "ask": "Pod のいない `node01` の30050番を、このコンピューターから開きましょう。",
+          "hint": "`curl` に `http://192.168.1.31:30050` を渡します。",
+          "answer": "curl http://192.168.1.31:30050",
+          "check": {
+            "ran": "^curl\\s+.*192\\.168\\.1\\.31:30050"
+          },
+          "done": "返事は来ました。でも `client` は `192.168.1.10` ではなく、`10.244.1.0` です。`node01` が、よそのノードへ包んで送るときに使う、自分の側の番地です。"
+        },
+        {
+          "ask": "`ticket` の `externalTrafficPolicy` を `Local` に変えましょう。",
+          "hint": "`kubectl edit service ticket` で直すか、`kubectl patch service ticket -p '{\"spec\":{\"externalTrafficPolicy\":\"Local\"}}'` です。",
+          "answer": "kubectl patch service ticket -p '{\"spec\":{\"externalTrafficPolicy\":\"Local\"}}'",
+          "check": {
+            "state": "[ \"$(kubectl get service ticket -o jsonpath='{.spec.externalTrafficPolicy}')\" = Local ]"
+          },
+          "done": "受けたノードの Pod にだけ渡すようになりました。"
+        },
+        {
+          "ask": "`node02` の30050番を開き、`client` を見ましょう。続けて `node01` も試すなら、`-m 3` を付けて3秒であきらめるようにします。",
+          "hint": "`node02` は `192.168.1.32` です。",
+          "answer": "curl http://192.168.1.32:30050",
+          "check": {
+            "ran": "^curl\\s+.*192\\.168\\.1\\.32:30050"
+          },
+          "done": "`client` が `192.168.1.10` になりました。`node01` のほうは、返事が来なくなっています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "開演までに、つなぎ直す",
+    "cluster": true,
+    "intro": "劇場のシステムを引き継ぎました。切符売り場 `ticket`、ポスター `poster`、照明 `stage`、クラスタの外の台帳。どの Pod も動いていますが、Service の形があちこち合っていません。試すときは `desk` という Pod が使えます。",
+    "setup": "practice-cluster load-balancer\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ticket\n  labels:\n    app: ticket\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node02\n  containers:\n  - name: ticket\n    image: registry.example.com/echo:1.0\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: ticket\nspec:\n  type: NodePort\n  externalTrafficPolicy: Local\n  selector:\n    app: ticket\n  ports:\n  - port: 80\n    targetPort: 8080\n    nodePort: 30050\nY\nkubectl create deployment poster --image=registry.example.com/hello:1.0 --replicas=2 >/dev/null; kubectl run desk --image=busybox:1.37 -- sleep 36000 >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: stage\nspec:\n  serviceName: stage\n  replicas: 2\n  selector:\n    matchLabels:\n      app: stage\n  template:\n    metadata:\n      labels:\n        app: stage\n    spec:\n      containers:\n      - name: stage\n        image: registry.example.com/hello:1.0\nY\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: stage\nspec:\n  selector:\n    app: stage\n  ports:\n  - port: 8080\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: ledger\nspec:\n  ports:\n  - port: 5432\n---\napiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: ledger-1\n  labels:\n    kubernetes.io/service-name: ledger-db\naddressType: IPv4\nports:\n- port: 5432\nendpoints:\n- addresses:\n  - 192.168.1.70\nY\ncat > /home/student/poster.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: poster\nspec:\n  type: NodePort\n  selector:\n    app: poster\n  ports:\n  - port: 80\n    targetPort: 8080\n    nodePort: 30050\nY\ncat > /home/student/stage.yaml <<'Y'\napiVersion: v1\nkind: Service\nmetadata:\n  name: stage\nspec:\n  selector:\n    app: stage\n  ports:\n  - port: 8080\nY\nchown student: /home/student/*.yaml; sleep 10",
+    "tasks": [
+      {
+        "ask": "`ticket` は、`http://192.168.1.32:30050` なら開けるのに、`node01` の `http://192.168.1.31:30050` では時間切れになります。Pod のいるノードと Service の設定を見比べ、原因になっている `externalTrafficPolicy` の値を `policy.txt` に書いてください。",
+        "hint": "`kubectl describe service ticket` に `External Traffic Policy` の行があります。値は1語です。",
+        "answer": "kubectl get service ticket -o jsonpath='{.spec.externalTrafficPolicy}' > policy.txt",
+        "check": {
+          "state": "grep -qw Local /home/student/policy.txt && ! grep -qw Cluster /home/student/policy.txt"
+        },
+        "done": "Pod は `node02` だけ。`Local` なので、`node01` に来た通信は捨てられていました。"
+      },
+      {
+        "ask": "聞いてみると、`ticket` はお客さんの番地を使っていないそうです。どのノードで受けても返事ができるように、Service を直してください。",
+        "hint": "よそのノードの Pod へも回す値にします。",
+        "answer": "kubectl patch service ticket -p '{\"spec\":{\"externalTrafficPolicy\":\"Cluster\"}}'",
+        "check": {
+          "state": "curl -s -m 3 http://192.168.1.31:30050/ | grep -q 'pod: ticket' && curl -s -m 3 http://192.168.1.32:30050/ | grep -q 'pod: ticket'"
+        },
+        "done": "`node01` で受けた分も、`node02` へ回されるようになりました。"
+      },
+      {
+        "ask": "次は `poster` です。`poster.yaml` を `apply` すると断られます。わけを読み、番号を30060に替えて作ってください。",
+        "hint": "`provided port is already allocated` は「もう使われている」。`poster.yaml` の `nodePort` を直します。",
+        "answer": [
+          "sed -i 's/30050/30060/' poster.yaml",
+          "kubectl apply -f poster.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get service poster -o jsonpath='{.spec.ports[0].nodePort} {.spec.ports[0].port} {.spec.ports[0].targetPort} {.spec.selector.app}')\" = '30060 80 8080 poster' ]"
+        },
+        "done": "30050番は `ticket` が使っていました。ノードの番号は、クラスタ全体で1つの Service だけのものです。"
+      },
+      {
+        "ask": "ポスターは、番号なしの番地で外に出すことになりました。`poster` を `LoadBalancer` に変え、割り当てられた番地を `address.txt` に書いてください。このクラスタには、番地を配るしくみが入っています。",
+        "hint": "`type` を変えたあと、`kubectl get service poster` の `EXTERNAL-IP` を見ます。`<pending>` なら少し待ちます。",
+        "answer": [
+          "kubectl patch service poster -p '{\"spec\":{\"type\":\"LoadBalancer\"}}'",
+          "sleep 5; kubectl get service poster",
+          "kubectl get service poster -o jsonpath='{.status.loadBalancer.ingress[0].ip}' > address.txt"
+        ],
+        "check": {
+          "state": "a=$(kubectl get service poster -o jsonpath='{.status.loadBalancer.ingress[0].ip}'); [ -n \"$a\" ] && grep -qF \"$a\" /home/student/address.txt"
+        },
+        "done": "`http://番地/` だけで開けます。30060番も、中からの番地も、そのまま残っています。"
+      },
+      {
+        "ask": "照明の `stage` は、`stage` という名前で全員の番地を調べ、そろって動くアプリです。いまは番地が1つしか返りません。Service `stage` をヘッドレスに作り直してください。`stage.yaml` が手元にあります。",
+        "hint": "`spec` に `clusterIP: None` を足します。`apply` では変えられないので、`kubectl replace --force -f stage.yaml` か、消してから `apply` です。",
+        "answer": [
+          "sed -i 's/^spec:/spec:\\n  clusterIP: None/' stage.yaml",
+          "kubectl replace --force -f stage.yaml"
+        ],
+        "check": {
+          "state": "[ \"$(kubectl get service stage -o jsonpath='{.spec.clusterIP} {.spec.selector.app} {.spec.ports[0].port}')\" = 'None stage 8080' ]"
+        },
+        "done": "`nslookup stage.default.svc.cluster.local` を `desk` から打つと、2つの番地が返ります。"
+      },
+      {
+        "ask": "2台ある照明のうち、`stage-1` だけに用があります。`desk` から `stage-1` を名指しで呼び（8080番）、返事を `one.txt` に保存してください。",
+        "hint": "StatefulSet の Pod は、`Pod の名前.Service の名前` で呼べます。",
+        "answer": "kubectl exec desk -- wget -qO- http://stage-1.stage:8080 > one.txt",
+        "check": {
+          "state": "grep -q 'from stage-1' /home/student/one.txt && ! grep -q 'from stage-0' /home/student/one.txt"
+        },
+        "done": "番地が変わっても、`stage-1.stage` という名前は同じ Pod を指し続けます。"
+      },
+      {
+        "ask": "台帳は外の `192.168.1.70` にあり、EndpointSlice `ledger-1` も作ってあります。それなのに、`desk` から `ledger` の5432番につながりません。`ledger-1` を調べて直してください。",
+        "hint": "`describe service ledger` の `Endpoints` は空です。EndpointSlice がどの Service の分かは、ラベルで決まります。`kubectl get endpointslices --show-labels` で見えます。",
+        "answer": "kubectl label endpointslice ledger-1 kubernetes.io/service-name=ledger --overwrite",
+        "check": {
+          "state": "kubectl exec desk -- nc -zv -w 2 ledger 5432 && [ \"$(kubectl get service ledger -o jsonpath='{.spec.type}')\" = ClusterIP ]"
+        },
+        "done": "ラベルの値が `ledger-db` になっていました。名前が1文字でも違うと、だれのものでもない一覧になります。"
+      },
+      {
+        "ask": "最後に、感想のサイトです。中のアプリが `review` と呼べば `www.example.com` のことになるように、Service を作ってください。",
+        "hint": "`kubectl create service externalname` に `--external-name` を付けます。",
+        "answer": "kubectl create service externalname review --external-name=www.example.com",
+        "check": {
+          "state": "[ \"$(kubectl get service review -o jsonpath='{.spec.type} {.spec.externalName}')\" = 'ExternalName www.example.com' ]"
+        },
+        "done": "サイトが引っ越したら、この1か所を直すだけで済みます。"
+      }
+    ]
+  }
+}

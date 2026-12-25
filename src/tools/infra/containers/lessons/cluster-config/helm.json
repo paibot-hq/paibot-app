@@ -1,0 +1,370 @@
+{
+  "hook": {
+    "title": "`kubectl top` が「Metrics API not available」。足りない部品を、どう足す？",
+    "lead": [
+      "新しいクラスタで、重いノードを探そうと `kubectl top nodes` を打ちました。返ってきたのは `Metrics API not available`。使った量を集める部品は、あとから自分で入れるものだったのです。",
+      "クラスタの部品の多くは、Helm のチャートで配られています。入れるのは1行でも、困るのはそのあとです。更新したら設定が消えた、途中で失敗して名前だけ残った。そういう場面を、手を動かして越えていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "版を決めて、できあがりを読んでから入れる",
+      "paragraphs": [
+        "他人の作った部品を、中身を見ずに入れるのは不安です。`helm search repo --versions` で選べる版を調べ、`helm template` で、できあがるマニフェストを先に読みます。渡したい値は `metrics.yaml` に書いておきました（`--kubelet-insecure-tls` は、ノードの証明書の検査を省く、試し用の指定です）。",
+        "`args` の終わりに、自分の書いた1行が入っています。`--version` を付けたのは、省くと、その日のいちばん新しい安定版が入るからです。今日と来月で違うものが入っては、あとで調べようがありません。この端末で、入れるところまで進めてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm search repo practice/metrics-server --versions \\\n> | awk 'NR>1 {print $1, $2, $3}'\npractice/metrics-server 3.13.0 0.8.0\npractice/metrics-server 3.12.2 0.7.2\n$ cat metrics.yaml\nreplicas: 2\nargs:\n- --kubelet-insecure-tls\n$ helm template metrics-server practice/metrics-server \\\n> --version 3.12.2 -f metrics.yaml | grep -A3 'args:'\n          args:\n            - --secure-port=10250\n            - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname\n            - --kubelet-insecure-tls",
+          "lang": "shell",
+          "caption": "`search` の3つの列は、名前、チャートの版、アプリの版",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; printf 'replicas: 2\\nargs:\\n- --kubelet-insecure-tls\\n' > /home/student/metrics.yaml; chown student: /home/student/metrics.yaml"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-config/helm:add",
+        "spec": "metrics-server のチャートを版と値を決めて入れ、kubectl top が動きだすのを見る端末。"
+      },
+      "quick": {
+        "q": "`helm install` で `--version` を省くと、どの版が入る？",
+        "choices": [
+          "前に別のクラスタへ入れたのと同じ版",
+          "置き場所にある、いちばん新しい安定版",
+          "エラーになり、何も入らない"
+        ],
+        "answer": "置き場所にある、いちばん新しい安定版",
+        "why": "同じ命令でも、打つ日によって違う版になります。仕事で使う部品は、版を書いて入れます。"
+      }
+    },
+    {
+      "heading": "入れた部品が、一覧にいない？",
+      "paragraphs": [
+        "部品は、アプリと混ざらないように専用の名前空間へ入れるのがふつうです。`--create-namespace` を付けると、無ければ作ってくれます。",
+        "ところが `helm list` を打つと、1行も出てきません。リリースは名前空間ごとに記録されるからです。`-A` を付ければ、全部の名前空間から探せます。更新や削除のときも、同じ `-n` を付け忘れないでください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm install gate practice/ingress-controller \\\n> -n edge --create-namespace | grep STATUS\nSTATUS: deployed\n$ helm list -q\n$ helm list -A -q\ngate\n$ helm status gate -n edge | grep -E '^(NAMESPACE|REVISION)'\nNAMESPACE: edge\nREVISION: 1",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`-n edge` で入れたリリース `gate` を、`helm status gate` で調べたら `release: not found` と出た。まず疑うのは？",
+        "choices": [
+          "リリースが壊れて消えた",
+          "`-n edge` を付けていない",
+          "チャートの置き場所の登録が消えた"
+        ],
+        "answer": "`-n edge` を付けていない",
+        "why": "付けなければ、いまの名前空間（ふつうは `default`）だけを探します。`helm list -A` で居場所が分かります。"
+      }
+    },
+    {
+      "heading": "版を上げただけなのに、設定が消えた",
+      "paragraphs": [
+        "売店の案内 `kiosk` は、Pod を3つ、Service を `NodePort` にして入れてあります。アプリの版だけを上げようと `--set image.tag=2.0` で更新したら、Pod が1つに減りました。外からもつながりません。",
+        "`helm get values` は、人が渡した値だけを見せてくれます。`--revision 1` で前の番号と比べると、消えた2つの値が分かりました。更新で値を1つでも渡すと、前に渡した値は捨てられます。引き継ぐなら `--reuse-values`、または全部の値を書いたファイルを毎回渡します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm upgrade kiosk practice/web --set image.tag=2.0 >/dev/null\n$ helm get values kiosk\nUSER-SUPPLIED VALUES:\nimage:\n  tag: \"2.0\"\n$ helm get values kiosk --revision 1\nUSER-SUPPLIED VALUES:\nimage:\n  tag: \"1.0\"\nreplicaCount: 3\nservice:\n  type: NodePort",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install kiosk practice/web --set replicaCount=3 --set service.type=NodePort --set image.tag=1.0' >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": {
+        "id": "cluster-config/helm:lost",
+        "spec": "更新で消えた値を helm get values で見つけ、残したい値といっしょに入れ直す端末。"
+      },
+      "quick": {
+        "q": "値を渡して入れたリリースに、`--set` で新しい値を1つだけ渡して `upgrade` した。前に渡したほかの値は？",
+        "choices": [
+          "チャートの初めの設定に戻る",
+          "そのまま残る",
+          "エラーになって更新が止まる"
+        ],
+        "answer": "チャートの初めの設定に戻る",
+        "why": "`--set` か `-f` を1つでも書くと、その分だけが「人の渡した値」になります。",
+        "check": {
+          "kind": "out",
+          "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install kiosk practice/web --set replicaCount=3 --set service.type=NodePort --set image.tag=1.0' >/dev/null; sleep 4",
+          "lines": [
+            "helm upgrade kiosk practice/web --set image.tag=2.0 >/dev/null 2>&1; echo $? > /tmp/s"
+          ],
+          "run": "kubectl get deployment kiosk-web -o jsonpath='{.spec.replicas}'; cat /tmp/s",
+          "values": [
+            "10",
+            "30",
+            "31"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "`deployed` は「動いた」ではない",
+      "paragraphs": [
+        "無い版 `9.9` を書いて更新してみます。Helm は `deployed` と答えました。クラスタが受け取った、という意味でしかなく、Pod はイメージを取れずに止まっています。",
+        "`--rollback-on-failure` を付けると、Pod の準備ができるまで見届け、`--timeout` の時間までに整わなければ、前の番号に戻してくれます。履歴には、失敗した更新と、戻した記録の両方が残ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm upgrade kiosk practice/web --reuse-values \\\n> --set image.tag=9.9 | grep STATUS\nSTATUS: deployed\n$ sleep 5; kubectl get pods | grep -c ImagePull\n1\n$ helm rollback kiosk 1 >/dev/null; sleep 5\n$ helm upgrade kiosk practice/web --reuse-values \\\n> --set image.tag=9.9 --rollback-on-failure --timeout 30s \\\n> 2>&1 | grep -o 'has been rolled back'\nhas been rolled back\n$ helm history kiosk | awk -F'\\t' '{print $1, $3}' | tail -2\n4        failed    \n5        deployed",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              " +$"
+            ],
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install kiosk practice/web --set replicaCount=3 --set service.type=NodePort --set image.tag=1.0' >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`helm upgrade` のあと `STATUS: deployed` と出た。分かることは？",
+        "choices": [
+          "新しい Pod が全部動いている",
+          "マニフェストをクラスタが受け取った",
+          "利用者が新しい版を使っている"
+        ],
+        "answer": "マニフェストをクラスタが受け取った",
+        "why": "何も付けなければ、Pod が動くまでは待ちません。`--wait` か `--rollback-on-failure` を付けると見届けます。"
+      }
+    },
+    {
+      "heading": "入れ直そうとしたら、断られた",
+      "paragraphs": [
+        "`install` が断られる理由で多いのは、次の2つです。1つめは、同じ名前のリリースがもうあるとき。はじめの `install` が失敗していても、名前は記録に残っています。",
+        "2つめは、作ろうとした Service などが、手で作られて先にあるとき。Helm は、自分の印の付いていない物を黙って上書きしません。前者は `helm upgrade --install` で続きから、後者は先にいる物の持ち主を確かめてから片づけます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm install kiosk practice/web\nError: INSTALLATION FAILED: cannot reuse a name that is still in use\n$ kubectl create service clusterip map-web --tcp=80:80\nservice/map-web created\n$ helm install map practice/web 2>&1 | grep -o 'Service .* exists'\nService \"map-web\" in namespace \"default\" exists",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install kiosk practice/web --set replicaCount=3 --set service.type=NodePort --set image.tag=1.0' >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "失敗したリリース `map` を、値を直して入れ直したい。1回で済む書き方は？",
+        "choices": [
+          "`helm upgrade --install map …`",
+          "`helm install map … --version 1.0.0`",
+          "`helm template map …`"
+        ],
+        "answer": "`helm upgrade --install map …`",
+        "why": "名前があれば更新、無ければ新しく入れます。どちらの場合でも同じ1行で済みます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "値の引き継ぎ、4つの場合",
+      "fold": null,
+      "paragraphs": [
+        "さっき消えた設定は、正確には「前のリリースに記録された、人の渡した値」です。`helm upgrade` がそれをどう扱うかは、書き方で決まります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`upgrade` の書き方",
+              "前に渡した値"
+            ],
+            [
+              "値を何も書かない",
+              "引き継ぐ"
+            ],
+            [
+              "`--set` か `-f` を書く",
+              "捨てる。書いた分だけになる"
+            ],
+            [
+              "`--reuse-values` も付ける",
+              "引き継いで、書いた分を重ねる"
+            ],
+            [
+              "`--reset-values` も付ける",
+              "必ず捨てる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`--reuse-values` は、前の版のチャートの初めの設定ごと引き継ぎます。チャートの版を上げるときに付けると、新しい版で増えた設定が入らず、ひな形が動かないことがあります。版を上げるときは、`--reset-then-reuse-values` を付けるか、値のファイルを渡します。",
+        "いちばん迷わないのは、渡す値を全部1つのファイルに書き、更新のたびに `-f` で渡すやり方です。"
+      ]
+    },
+    {
+      "heading": "見届けるための3つの指定",
+      "fold": null,
+      "paragraphs": [
+        "「受け取っただけ」と「動いた」の差をうめるのが、正確には次の3つです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "指定",
+              "働き"
+            ],
+            [
+              "`--wait`",
+              "Pod などの準備ができるまで待つ。だめなら `failed` にする"
+            ],
+            [
+              "`--timeout 2m`",
+              "待つ長さ。書かなければ5分"
+            ],
+            [
+              "`--rollback-on-failure`",
+              "待ってだめなら、前に成功した番号へ戻す。`install` なら取り消す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "古い資料にある `--atomic` は、`--rollback-on-failure` の前の名前です。Helm 4 でもまだ使えますが、非推奨になっています。",
+        "取り違えやすい点：`--wait` だけでは戻りません。`failed` の印が付いたまま、動かない版が残ります。"
+      ]
+    },
+    {
+      "heading": "入れる前に読む2つの方法",
+      "fold": null,
+      "paragraphs": [
+        "さっき先に読んだ「できあがり」は、正確には、ひな形に値をはめたマニフェストです。読み方は2つあり、クラスタに聞くかどうかが違います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打ち方",
+              "クラスタに"
+            ],
+            [
+              "`helm template 名前 チャート`",
+              "つながない。手もとだけで作る"
+            ],
+            [
+              "`helm install … --dry-run=server`",
+              "つないで、欄の型や、同じ名前の物が先にあるかも調べる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "入れたあとの物を読むなら `helm get manifest 名前` です。`helm template` の出力をファイルに残しておくと、版を上げる前と後を `diff` で比べられます。",
+        "取り違えやすい点：値の名前を打ちまちがえても、ふつうは何も言われません。`--set replicaCont=3` は、だれも読まない値として素通りします。効いたかどうかは、できあがりを見て確かめます。"
+      ]
+    },
+    {
+      "heading": "消すと、何が残るか",
+      "fold": null,
+      "paragraphs": [
+        "`helm uninstall` は、リリースの一式と、その記録を消します。記録が消えるので、あとから `rollback` はできません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "残るもの",
+              "どうする"
+            ],
+            [
+              "記録（`--keep-history` を付けたとき）",
+              "`helm history` で読め、`rollback` で戻せる"
+            ],
+            [
+              "`--create-namespace` で作った名前空間",
+              "要らなければ `kubectl delete namespace`"
+            ],
+            [
+              "チャートの `crds` フォルダから入った CRD",
+              "中の物ごと消えるので、確かめてから手で消す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "CRD は、クラスタに新しい種類を足す部品です。Helm は、`crds` フォルダの CRD を最初に入れるだけで、更新も削除もしません。チャートの版を上げるときは、CRD の更新が別に要るかを、配っている人の説明で確かめます。"
+      ]
+    },
+    {
+      "heading": "ひな形が壊れているとき",
+      "fold": "advanced",
+      "paragraphs": [
+        "自分たちで持っているチャートは、`helm template 名前 ./フォルダ` のように、フォルダを渡して試せます。値の名前がひな形と `values.yaml` でずれていると、エラーにならず、そこが空のまま出てきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ grep -n 'replica' web/values.yaml web/templates/deployment.yaml\nweb/values.yaml:2:replicaCount: 1\nweb/templates/deployment.yaml:8:  replicas: {{ .Values.replicas }}\n$ helm template t ./web | grep replicas:\n  replicas: ",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              " +$"
+            ],
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; cd /home/student; su student -c 'helm pull practice/web --version 1.1.0 --untar'; sed -i 's/.Values.replicaCount/.Values.replicas/' web/templates/deployment.yaml"
+          }
+        }
+      ],
+      "after": [
+        "`helm lint ./web` は形のまちがいを見つけますが、このずれは見のがします。できあがりを読むのが確実です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "手で増やした数を、Helm の記録に合わせる",
+      "prompt": "3つで入れた `kiosk` の Pod が足りず、急いで `kubectl scale` で5つにした。このまま次の `helm upgrade` を迎えると、何が起きるか。どうしておけばよいか。",
+      "steps": [
+        "Helm が覚えているのは、渡された値だけです。記録では3つのままです。次の更新では、Helm 4 で入れたリリースなら、ふつうは手の変更とぶつかった（`conflict`）と断られます。Helm 3 のころから使っているものなら、黙って3つに戻されます。",
+        "数も値として渡しておきます。`helm upgrade kiosk practice/web --reuse-values --set replicaCount=5` なら、記録にも残ります。",
+        "値のファイルで管理しているなら、そのファイルの数も5に直しておきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ helm upgrade kiosk practice/web --reuse-values \\\n> --set replicaCount=5 >/dev/null\n$ helm get values kiosk | grep replicaCount\nreplicaCount: 5\n$ kubectl get deployment kiosk-web --no-headers | awk '{print $2}'\n5/5",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install kiosk practice/web --set replicaCount=3 --set service.type=NodePort --set image.tag=1.0' >/dev/null; sleep 4; kubectl scale deployment kiosk-web --replicas=5 >/dev/null; sleep 4"
+          }
+        }
+      ],
+      "answer": "`replicaCount=5` を値として渡し、記録と実物をそろえる"
+    },
+    {
+      "title": "チャートの版を上げる前に、違いを見る",
+      "prompt": "チャート `web` を `1.0.0` で使っている。`1.1.0` に上げると、クラスタの何が変わるかを先に知りたい。",
+      "steps": [
+        "両方の版のできあがりを、`helm template` でファイルに出します。値は、いま使っているものを両方に渡します。",
+        "`diff` で比べると、変わる行だけが見えます。",
+        "変わるのがイメージの版とラベルだけなら、安心して `upgrade` に進めます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ for v in 1.0.0 1.1.0; do\n> helm template t practice/web --version $v > $v.yaml; done\n$ diff -u 1.0.0.yaml 1.1.0.yaml | grep image:\n-          image: \"registry.example.com/hello:1.0\"\n+          image: \"registry.example.com/hello:2.0\"",
+          "lang": "shell",
+          "run": {
+            "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null"
+          }
+        }
+      ],
+      "answer": "`helm template` の出力を2つ作り、`diff` で比べる"
+    }
+  ],
+  "summary": [
+    "部品は版と値のファイルを決めて入れる。先に `helm template` で、できあがるマニフェストを読む。",
+    "`upgrade` で値を1つでも渡すと、前の値は捨てられる。`helm get values --revision` で比べ、`--reuse-values` かファイルで引き継ぐ。",
+    "`deployed` は受け取ったというだけ。`--rollback-on-failure` で見届け、失敗して残った名前は `upgrade --install` で続ける。"
+  ],
+  "reviewedAt": "2026-12-25"
+}

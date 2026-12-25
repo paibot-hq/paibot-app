@@ -2,14 +2,18 @@
 // lessons, and the problems' checks. On the practice shell, and with --real on a real Ubuntu too, a new container for each run
 // (docker build -t linux-real scripts/infra/real), whose output must be the same.
 //
-//   node scripts/infra/verify.mjs [--real] [unit | unit/item ...]
+//   node scripts/infra/verify.mjs [--book containers] [--real] [unit | unit/item | exam | exam/task ...]
+//
+// The containers book (src/tools/infra/containers) is checked the same way, with the practice cluster (src/tools/infra/kube) behind the computer;
+// there is no real cluster to compare with, so --real is not for it. Its hands-on test (containers/exam/tasks/*.json, containers/exam/tasks.ts) goes by
+// the name of exam, or of a task: none of a task's checks may hold on a cluster nobody has touched, and all must after its model answer.
 //
 // A lab (labs/<unit>/<item>.json; src/tools/infra/lab-types.ts): each task must not count as done before its answer, and must after
 // the answer's last line. `unreal`: why it is not tried on the real one; `ignore`: regular expressions of what may differ there.
 //
 // A lesson's or a problem's block with lang "shell" that shows a session ("$ command" or "# command" as root, then what it prints)
 // has "run": {setup?, user?, machine?, cwd?, type?, ignore?, unreal?}, or {"skip": "why it cannot be run"}. A line "…" stands for
-// lines left out.
+// lines left out. In the containers book "cluster": "nodes" (or "bare", "old") there and in a check gives the computers cp01, node01 and node02 too.
 //
 // A problem's check (also a step's quick.check and an example's check, against their `answer`):
 //   {"kind": "out", "run": "wc -l < a.txt", setup?, lines?, user?, machine?, cwd?, values?, ignore?, unreal?}
@@ -20,18 +24,25 @@
 //       same shell instead
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
-import { asRoot, judge, linesOf, newWorld, openLab, twin } from '../../src/tools/infra/lab.ts';
+import { asRoot, clusterWorld, judge, linesOf, newWorld as plainWorld, openLab, twin } from '../../src/tools/infra/lab.ts';
 import { openScript, runLines, ScriptHost } from '../../src/tools/infra/shell/driver.ts';
+import { CONTAINERS_CATALOG } from '../../src/tools/infra/containers/catalog.ts';
+import { gradeTask } from '../../src/tools/infra/containers/exam/tasks-grade.ts';
+import { SLOTS, worth } from '../../src/tools/infra/containers/exam/tasks.ts';
 import { LINUX_CATALOG } from '../../src/tools/infra/linux/catalog.ts';
 import { normal } from './normal.mjs';
 
 const argv = process.argv.slice(2);
+const name = argv[0] === '--book' ? argv.splice(0, 2)[1] : 'linux', kube = name === 'containers';
+if (kube && argv.includes('--real')) throw new Error('--real is for the Linux book');
+// `cluster` of a lab, of a block's run or of a check: with the computers of the nodes too ('nodes', 'bare', 'old'; src/tools/infra/lab-types.ts).
+const newWorld = async cluster => { if (![undefined, true, 'nodes', 'bare', 'old'].includes(cluster) || (cluster && !kube)) throw new Error(`cluster: ${cluster}?`); return kube ? await clusterWorld('pc01', cluster) : plainWorld(); };
 const real = argv[0] === '--real' && !!argv.shift();
 const wanted = (unit, item) => !argv.length || argv.includes(unit) || argv.includes(`${unit}/${item}`);
-const book = new URL('../../src/tools/infra/linux/', import.meta.url);
+const book = new URL(`../../src/tools/infra/${name}/`, import.meta.url);
 const read = path => { const url = new URL(path, book); return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null; };
 const errors = [];
-const count = { labs: 0, tasks: 0, blocks: 0, checks: 0, real: 0 };
+const count = { labs: 0, tasks: 0, blocks: 0, checks: 0, exam: 0, real: 0 };
 const bad = (where, message) => errors.push(`${where}: ${message}`);
 const same = (a, b, ignore) => normal(a, ignore).trimEnd() === normal(b, ignore).trimEnd();
 // A test in the learner's shell, in a $(...) of it: that one still sees its jobs, as a ( ... ) would not.
@@ -82,12 +93,22 @@ async function onReal(where, { setup = '', user = 'student', cwd = '', lines }) 
 }
 const realOf = part => real && !part.unreal && (part.machine ?? 'pc01') === 'pc01' && (part.setup === undefined || typeof part.setup === 'string');
 
-async function lab(where, l, most) {
+// A sorting game of the containers book (src/tools/infra/cloud/lab/types.ts): cards for each of its bins, not in the order of the bins.
+function sort(where, l) {
   count.labs++;
-  for (const field of Object.keys(l)) if (!['title', 'intro', 'machine', 'user', 'cwd', 'login', 'setup', 'tasks', 'clock', 'unreal', 'ignore'].includes(field)) bad(where, `unknown field ${field}`);
+  for (const field of Object.keys(l)) if (!['kind', 'title', 'intro', 'bins', 'cards'].includes(field)) bad(where, `unknown field ${field}`);
+  if (!l.title || !(l.bins?.length >= 2 && l.bins.length <= 4) || !(l.cards?.length >= 4 && l.cards.length <= 10)) { bad(where, 'needs a title, 2-4 bins and 4-10 cards'); return; }
+  if (l.bins.some((_, n) => !l.cards.some(c => c.bin === n)) || l.cards.some(c => !(c.bin in l.bins) || !c.text || !c.why)) bad(where, 'every bin has a card, and every card a text, a bin and a why');
+  if (l.cards.length > 5 && l.cards.every((c, n) => !n || c.bin >= l.cards[n - 1].bin)) bad(where, 'the cards come sorted: mix them');
+}
+async function lab(where, l, most) {
+  if (kube && l.kind === 'sort') { sort(where, l); return; }
+  count.labs++;
+  for (const field of Object.keys(l)) if (!['title', 'intro', 'machine', 'user', 'cwd', 'login', 'setup', 'tasks', 'clock', 'cluster', 'unreal', 'ignore'].includes(field)) bad(where, `unknown field ${field}`);
   if (!l.title || !Array.isArray(l.tasks) || !l.tasks.length || l.tasks.length > most) { bad(where, `needs a title and 1-${most} tasks`); return; }
   if ((l.machine === 'server01' || (l.setup && typeof l.setup !== 'string')) && !l.unreal) bad(where, 'a lab on server01 or on two computers says why it is not tried on the real Ubuntu (unreal)');
-  if (l.setup) for (const [machine, script] of Object.entries(typeof l.setup === 'string' ? { [l.machine ?? 'pc01']: l.setup } : l.setup)) { const { out } = await asRoot(newWorld(), script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); }
+  if (kube && !l.cluster && !l.unreal) bad(where, 'a lab of this book has "cluster": true (or says in `unreal` why not)');
+  if (l.setup) for (const [machine, script] of Object.entries(typeof l.setup === 'string' ? { [l.machine ?? 'pc01']: l.setup } : l.setup)) { const { out } = await asRoot(await newWorld(l.cluster), script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); }
   const host = new ScriptHost();
   const run = await openLab(l, host);
   const outputs = [];
@@ -157,7 +178,7 @@ async function blocks(where, list) {
   }
 }
 async function play(where, part, lines) {
-  const world = newWorld();
+  const world = await newWorld(part.cluster);
   if (part.setup) for (const [machine, script] of Object.entries(typeof part.setup === 'string' ? { [part.machine ?? 'pc01']: part.setup } : part.setup)) { const { out } = await asRoot(world, script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); }
   const { sh, host } = await openScript(world, part);
   const results = await runLines(sh, host, lines);
@@ -168,7 +189,7 @@ async function play(where, part, lines) {
 const flat = text => normal(String(text)).replace(/`/g, '').replace(/\s+/g, ' ').trim();
 async function check(where, c, choices, answer) {
   count.checks++;
-  const known = ['kind', 'run', 'setup', 'lines', 'user', 'machine', 'cwd', 'login', 'values', 'ignore', 'unreal', 'status', 'test', 'out', 'shell', 'commands', 'type'];
+  const known = ['kind', 'run', 'setup', 'lines', 'user', 'machine', 'cwd', 'login', 'values', 'ignore', 'unreal', 'status', 'test', 'out', 'shell', 'commands', 'type', 'cluster'];
   for (const field of Object.keys(c)) if (!known.includes(field)) bad(where, `unknown field in check: ${field}`);
   const pre = c.lines ?? [];
   if (c.kind === 'out') {
@@ -204,7 +225,7 @@ async function check(where, c, choices, answer) {
   } else bad(where, `unknown check.kind ${c.kind}`);
 }
 
-for (const unit of LINUX_CATALOG) {
+for (const unit of kube ? CONTAINERS_CATALOG : LINUX_CATALOG) {
   const problems = read(`data/${unit.id}.json`)?.problems ?? [];
   for (const { id } of unit.items) {
     if (!wanted(unit.id, id)) continue;
@@ -225,9 +246,25 @@ for (const unit of LINUX_CATALOG) {
     } catch (error) { bad(key, `crashed: ${error.stack}`); }
   }
 }
+// A task of the hands-on test.
+async function task(where, t) {
+  count.exam++;
+  for (const field of Object.keys(t)) if (!['id', 'slot', 'item', 'title', 'published', 'reviewedAt', 'cluster', 'ask', 'needs', 'setup', 'checks', 'answer', 'why'].includes(field)) bad(where, `unknown field ${field}`);
+  if (worth(t) !== SLOTS.find(slot => slot.id === t.slot)?.points) bad(where, `the checks' points are not those of the slot ${t.slot}`);
+  if (t.setup) { const world = await newWorld(t.cluster); for (const [machine, script] of Object.entries(typeof t.setup === 'string' ? { pc01: t.setup } : t.setup)) { const { out } = await asRoot(world, script, machine); if (out.trim()) bad(where, `the setup prints: ${out.trim().slice(0, 300)}`); } }
+  const host = new ScriptHost(), run = await openLab({ title: t.title, cluster: t.cluster, setup: t.setup, tasks: [] }, host);
+  (await gradeTask(run.world, t.checks)).forEach((ok, n) => { if (ok) bad(where, `holds before anything is typed: ${t.checks[n].what}`); });
+  const results = await runLines(run.sh, host, t.answer), marks = await gradeTask(run.world, t.checks);
+  for (const r of results) if (r.status !== 0) bad(where, `a line of the answer fails: $ ${r.run}\n${r.out.trimEnd()}\n[status ${r.status}]`);
+  if (!marks.every(Boolean)) bad(where, `the answer leaves undone: ${t.checks.filter((_, n) => !marks[n]).map(c => c.what).join(' / ')}\n${results.map(r => `$ ${r.run}\n${r.out}`).join('').trimEnd()}`);
+}
+if (kube) for (const name of readdirSync(new URL('exam/tasks/', book)).filter(entry => entry.endsWith('.json')).sort()) for (const t of read(`exam/tasks/${name}`).tasks) {
+  if (argv.length && !argv.includes('exam') && !argv.includes(`exam/${t.id}`)) continue;
+  try { await task(`exam/${t.id}`, t); } catch (error) { bad(`exam/${t.id}`, `crashed: ${error.stack}`); }
+}
 await Promise.all(later);
 for (const error of errors) console.log(`✗ ${error}\n`);
-console.log(`${count.labs} labs (${count.tasks} tasks), ${count.blocks} sessions, ${count.checks} checks${real ? `, ${count.real} runs on the real Linux` : ''}: ${errors.length ? `${errors.length} errors` : 'PASS'}`);
+console.log(`${count.labs} labs (${count.tasks} tasks), ${count.blocks} sessions, ${count.checks} checks${kube ? `, ${count.exam} tasks of the hands-on test` : ''}${real ? `, ${count.real} runs on the real Linux` : ''}: ${errors.length ? `${errors.length} errors` : 'PASS'}`);
 await Promise.allSettled([...ready.init, ...ready.plain]);
 await clean();
 process.exit(errors.length ? 1 : 0);
