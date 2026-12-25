@@ -99,10 +99,10 @@ function Start({ state: { run, result }, busy, onStart, onResume, onResult }: { 
     <ul className={shared.facts}>
       <li>制限時間は{TASK_EXAM.minutes}分、{FULL}点満点です。1つの題の中にも、部分点があります。</li>
       <li>題ごとに、まっさらな練習用のクラスタが1つずつあります。どの題からでも始められます。</li>
-      <li>別の題へ移ったとき、終えたとき、時間が来たときに、その題のクラスタを見て採点します。正解かどうかは、最後にまとめて出ます。</li>
+      <li>別の題へ移ったとき、終えたとき、時間が来たときに、その題のクラスタを見て採点します。少し時間を進めてから見るので、Pod が動きだすのを待たずに移ってもかまいません。正解かどうかは、最後にまとめて出ます。</li>
       <li>一度離れた題をもう一度開くと、クラスタは始めの状態に戻ります。前に取った点が下がることはありません。</li>
     </ul>
-    <p>時計と採点の結果は、このブラウザに残り、途中でやめても続きから始められます。<strong>端末の中身は残りません。</strong>解いている途中でページを閉じたり読みこみ直したりすると、その題は始めからになります。休むときは「中断する」を押してください。</p>
+    <p>時計と採点の結果は、このブラウザに残り、途中でやめても続きから始められます。<strong>端末の中身は残りません。</strong>解いている途中でページを閉じたり読みこみ直したりすると、その題は始めからになります。休むときは「中断する」を押してください。いまの題をその場で採点して、時計を止めます。続きから解くときは、その題のクラスタも始めの状態に戻っています。</p>
     {run && <div className={shared.resume}>
       <p>{run.mode === 'exam' ? `途中の実技があります（${run.ids.length}題中${run.marks.filter(Boolean).length}題を採点しました。残り ${clock(LIMIT - run.seconds)}）。` : `やり直しの途中です（${run.ids.length}題中${run.marks.filter(Boolean).length}題を採点しました）。`}</p>
       <button type="button" className={shared.primary} disabled={busy} onClick={onResume} data-exam-resume>続きから解く</button>
@@ -116,6 +116,7 @@ function Start({ state: { run, result }, busy, onStart, onResume, onResult }: { 
       <li>本番は、本物のクラスタにつないで操作する実技です。ここで動くのは、ページの中で動きをまねた小さな模型です。使えないコマンドがあり、表示や時間のかかり方も本物と同じではありません。</li>
       <li>本番の題の数は、公式の案内で15〜20題です。この実技は{TASK_EXAM.size}題にしています。</li>
       <li>本番の合格は{TASK_EXAM.passPercent}%以上です。題ごとの点の割りふりは本サイトが決めたもので、ここでの点は合否の見込みにはなりません。</li>
+      <li>ここでは、題を離れるとそのクラスタは始めの状態に戻ります。途中の作業を残して別の題へ行くことはできません。</li>
       <li>ここの時計は、「中断する」を押したあとと、ページを見ていないあいだは止まります。本番のつもりで解くなら、続けて解いてください。</li>
       <li>この実技は非公式です。The Linux Foundation や CNCF とは関係がなく、実際の試験問題は使っていません。</li>
     </ul>
@@ -127,6 +128,7 @@ const clock = (seconds: number) => { const left = Math.max(0, Math.floor(seconds
 function Run({ tasks, run, setRun, onFinish, onLeave }: { tasks: Task[]; run: TaskRun; setRun: (change: (run: TaskRun) => TaskRun) => void; onFinish: () => void; onLeave: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [marking, setMarking] = useState(false);
+  const [failed, setFailed] = useState(false);
   // Done again: how the task stood when it was last marked, which opens its answer.
   const [seen, setSeen] = useState<Marks>(null);
   const live = useRef<LabRun | null>(null);
@@ -136,6 +138,7 @@ function Run({ tasks, run, setRun, onFinish, onLeave }: { tasks: Task[]; run: Ta
   const exam = run.mode === 'exam', last = run.at === tasks.length - 1;
   const unopened = run.marks.filter((marks, at) => marks === null && at !== run.at).length + (run.marks[run.at] === null && !live.current ? 1 : 0);
 
+  const over = exam && run.seconds >= LIMIT;
   // Looks at the task's cluster as it stands, if its terminal is open, and then goes on.
   const mark = async (then?: (marks: Marks) => void) => {
     if (lock.current) return;
@@ -146,7 +149,12 @@ function Run({ tasks, run, setRun, onFinish, onLeave }: { tasks: Task[]; run: Ta
       const { world } = live.current;
       // The page draws what it says before the clusters are copied.
       await new Promise(resolve => setTimeout(resolve, 50));
-      try { marks = await (await import('./tasks-grade')).gradeTask(world, task.checks); } catch (error) { console.error(error); }
+      try { marks = await (await import('./tasks-grade')).gradeTask(world, task.checks); } catch (error) {
+        console.error(error);
+        // The marking did not load: said once, and the same press again (or the end of the time) goes on without it.
+        if (!failed && !over) { setFailed(true); setMarking(false); lock.current = false; return; }
+      }
+      setFailed(false);
       setRun(old => markTask(old, task, marks));
       setMarking(false);
     }
@@ -172,7 +180,6 @@ function Run({ tasks, run, setRun, onFinish, onLeave }: { tasks: Task[]; run: Ta
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') setRun(old => ({ ...old, seconds: Math.min(LIMIT, old.seconds + 1) })); }, 1000);
     return () => window.clearInterval(timer);
   }, [exam, setRun]);
-  const over = exam && run.seconds >= LIMIT;
   useEffect(() => { if (over && !marking) void mark(onFinish); }, [over, marking]);
 
   return <>
@@ -186,6 +193,7 @@ function Run({ tasks, run, setRun, onFinish, onLeave }: { tasks: Task[]; run: Ta
     </article>
     <Desk key={task.id} task={task} marked={run.marks[run.at] !== null} exam={exam} onRun={value => { live.current = value; }} />
     {marking && <p role="status" className={styles.marking}>この題を採点しています…</p>}
+    {failed && !marking && <p role="alert" className={styles.marking}>採点できませんでした。通信を確かめて、もう一度押してください。それでもできないときは、この題を採点しないまま進みます。</p>}
     {!exam && <>
       <div className={shared.actions}><button type="button" className={shared.primary} disabled={marking} onClick={() => void mark(marks => setSeen(marks ?? task.checks.map(() => false)))} data-exam-check>いまの状態を採点して、答えを見る</button></div>
       <div aria-live="polite">{seen && <Explanation task={task} marks={seen} />}</div>
@@ -282,7 +290,7 @@ function Result({ tasks, result, onAgain, onNew }: { tasks: Task[]; result: Task
         return <tr key={area}><th scope="row">{t(`exams.${area}`)}</th><td className={shared.barCell} aria-hidden="true"><span style={{ width: `${points / of * 100}%` }} /></td><td>{points} / {of}</td></tr>;
       })}</tbody>
     </table>
-    <p>合格の目安は{TASK_EXAM.passPercent}点です。点の少ない分野から、もとの項目に戻って直すのに使ってください。</p>
+    <p>本番の合格は{TASK_EXAM.passPercent}%以上です。ただし、題も点の割りふりも本サイトのものなので、ここで{TASK_EXAM.passPercent}点を取れても、合格の見込みとは言えません。点の少ない分野から、もとの項目に戻って直すのに使ってください。</p>
     <div className={shared.actions}>
       {missed.length > 0 && <button type="button" className={shared.primary} onClick={() => onAgain(missed.map(at => tasks[at].id))} data-exam-retry>満点でなかった{missed.length}題をもう一度</button>}
       <button type="button" className={missed.length > 0 ? shared.secondary : shared.primary} onClick={onNew}>別の題で受ける</button>

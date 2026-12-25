@@ -25,11 +25,11 @@ test('every unit and item has a unique id, an exam and its names in all three la
   }
 });
 
-// The book is being written: an item is all there or not at all, and the pages show the rest as not ready.
+// The book is written: every item has its lesson, its labs and its problems.
 const ready = items.filter(({ unit, item }) => banks[unit].some(p => p.item === item.id));
 test('an item that is there has five problems, a reviewed lesson, its labs and its names translated', () => {
   assert.deepEqual(Object.keys(banks).sort(), CONTAINERS_CATALOG.map(unit => unit.id).sort());
-  assert.ok(ready.length >= 3);
+  assert.equal(ready.length, items.length);
   for (const { key } of items) if (!ready.some(entry => entry.key === key)) for (const part of ['lessons', 'labs']) assert.ok(!existsSync(new URL(`./containers/${part}/${key}.json`, import.meta.url)), `${key}: ${part} without problems`);
   for (const [unit, problems] of Object.entries(banks)) {
     assert.equal(new Set(problems.map(p => p.id)).size, problems.length, `${unit}: duplicate ids`);

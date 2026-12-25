@@ -13,6 +13,7 @@ const EXAMS = [
   { id: 'kcna', code: 'KCNA', certification: 'Kubernetes and Cloud Native Associate', part: 'k' },
   { id: 'cka', code: 'CKA', certification: 'Certified Kubernetes Administrator', part: 'a' },
 ] as const;
+const ITEMS = CONTAINERS_CATALOG.flatMap(unit => unit.items);
 export default function ContainersExams({ ready, open }: { ready: number; open: readonly string[] }) {
   const t = useTranslations('App.infraContainers');
   return <section className={styles.exams} aria-labelledby="containers-exams">
@@ -22,7 +23,7 @@ export default function ContainersExams({ ready, open }: { ready: number; open: 
       const test = quiz ? { count: examSize(quiz), minutes: quiz.minutes, path: examPath(CONTAINERS_EXAM_BOOK, quiz.id) } : { count: TASK_EXAM.size, minutes: TASK_EXAM.minutes, path: TASK_EXAM_PATH };
       return <li key={exam.id}>
         <p className={styles.examName}><strong>{exam.code}</strong> <span lang="en">{exam.certification}</span></p>
-        <p className={styles.examScope}>{t(`exam.scope.${exam.id}`, { items: CONTAINERS_CATALOG.flatMap(unit => unit.items).filter(item => item.exams.some(area => area[0] === exam.part)).length })}</p>
+        <p className={styles.examScope}>{t(`exam.scope.${exam.id}`, { items: ITEMS.filter(item => item.exams.some(area => area[0] === exam.part)).length })}</p>
         <p className={styles.examScope}>{t(`exam.format.${exam.id}`)}</p>
         {open.includes(exam.id) ? <>
           <p className={styles.examScope}>{t(quiz ? 'exam.count' : 'exam.tasks', { count: test.count })}</p>
@@ -32,7 +33,7 @@ export default function ContainersExams({ ready, open }: { ready: number; open: 
         </> : <p className={styles.examScope}>{t(quiz ? 'exam.preparing' : 'exam.preparingTasks')}</p>}
       </li>;
     })}</ul>
-    <p className={styles.examScope}>{t('exam.ready', { ready })}</p>
+    {ready < ITEMS.length && <p className={styles.examScope}>{t('exam.ready', { ready })}</p>}
     <p className={styles.examScope}>{t('exam.unofficial')}</p>
   </section>;
 }

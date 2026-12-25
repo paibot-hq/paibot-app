@@ -75,22 +75,19 @@
 | `repair/output` | ログとイベントを読み解く | a1.4 |
 | `repair/connectivity` | つながらないを直す | a1.5 |
 
-## 進みぐあいと順番
+## 進みぐあい
 
-1. 済み: 本の枠、練習用クラスタ、見本3項目（`basics/pods`・`workloads/deployments`・`network/services`）。
-2. 入門編の残り27項目。模型に足すもの: Dockerfile を読むための `docker build` のまね、Job・CronJob・DaemonSet・StatefulSet、プローブ、ボリュームと PV・PVC・StorageClass、Role・RoleBinding・ServiceAccount と `kubectl auth can-i`、NetworkPolicy、Ingress・HTTPRoute、`explain`・`top`・`debug`・`port-forward`。
-3. KCNA の通しのテスト（下の節）。作りは済み。問題がそろうと自動で開く。
-4. 運用編28項目。ノードに `ssh` で入り、`systemctl`・`journalctl`・`/etc/kubernetes/manifests`・`kubeadm`・`etcdctl`・`crictl` を触れるようにする（Linux の本の練習用のコンピューターを土台にする）。Helm と Kustomize。
-5. CKA に合わせた、時間を計る通しの実技（下の節）。作りと32題（2回分）の下書きは済み。どの枠にも確かめ済みの題がそろうと、自動で開く。
-6. 書いた人とは別の目で全項目を解き直す。
+2026-12-25 に、58項目（授業・実技・問題290問）、択一の通しのテスト、時間を計る実技32題がそろった。どれも、書いたのとは別の目で答えを伏せて解き直し、公式の文書と元のコードで事実を確かめて直してある。
+
+残り: 本物のクラスタとの比較、実機での確かめ、模型の違い（`containers-model-issues.md`）、公開。試験の版（いまは v1.37）が上がったら、範囲と版の話を見直す。
 
 ## 通しのテスト
 
-`/infra/containers/exam/kcna`。60問を90分で、自作の問題から受けるたびに選び直す。分野ごとの数は 26・17・10・7（44・28・16・12% × 60）。合格の目安は75%で、点は百分率で見せる。問題の数は公式のページで見つからなかったので、非公式の資料にある60問とし、ページにもそう書いた。作りはクラウド問題集と共有（`src/tools/infra/exam/`）。選ぶのはレビュー済みの問題だけで、どの分野も足りるようになるまでは入り口を出さず、開いても「準備中」と出す（`canDraw`）。CKA は実技の試験なので、別の作りにした（次の節）。
+`/infra/containers/exam/kcna`。60問を90分で、自作の問題から受けるたびに選び直す。分野ごとの数は 26・17・10・7（44・28・16・12% × 60）。合格の目安は75%で、点は百分率で見せる。問題の数は公式のページで見つからなかったので、非公式の資料にある60問とし、ページにもそう書いた。作りはクラウド問題集と共有（`src/tools/infra/exam/`）。選ぶのはレビュー済みの問題だけで、分野の数に足りなければ入り口を出さず、開いても「準備中」と出す（`canDraw`）。CKA は実技の試験なので、別の作りにした（次の節）。
 
 ## 時間を計る実技
 
-`/infra/containers/exam/cka`。2時間、16題、100点満点、合格の目安は66点。公式のページ（docs.linuxfoundation.org の CKA・CKAD の案内と FAQ、2026-12-24 に要約を通して読んだ）には「15-20 performance-based tasks」「2 hours」「66% or above」「v1.37」とある。題ごとの配点と部分点の決まりは公式のページで見つからなかったので、本サイトが決めたとページに書いた。
+`/infra/containers/exam/cka`。2時間、16題、100点満点、本番の合格は66%以上。公式のページ（docs.linuxfoundation.org の CKA・CKAD の案内と FAQ、2026-12-24 に要約を通して読んだ）には「15-20 performance-based tasks」「2 hours」「66% or above」「v1.37」とある。題ごとの配点と部分点の決まりは公式のページで見つからなかったので、本サイトが決めたとページに書いた。
 
 - 題のデータは `src/tools/infra/containers/exam/tasks/<分野>.json`。1題は、頼みごと（`ask`・`needs`）、クラスタ（`cluster`・`setup`）、部分点つきの `checks`、模範解答、解説、もとの項目。型は `exam/tasks.ts`
 - 紙は16の枠（`SLOTS`）から1題ずつ。枠ごとに配点が決まっていて、分野の合計が割合（30・25・20・15・10）になる。枠に題を足せば、組み合わせがふえる。紙の名前の終わりの1字が何回めかを表し、続けて受けると、1回めと2回めの題は重ならない
@@ -112,11 +109,11 @@ The Linux Foundation の商標の手引き（linuxfoundation.org/legal/trademark
 - `yaml.ts` YAML の読み書き、`manifest.ts` API サーバーの検査と既定値、`cluster.ts` 物と時間の進み方（Deployment・ReplicaSet・スケジューラー・kubelet・つなぎ先）、`print.ts` 表と `describe`、`kubectl.ts` コマンド
 - 時間は練習用の時計で進む。イメージの取得は1.5秒、落ちたコンテナの待ちは10秒から倍々に300秒まで
 
-**本物のクラスタとは比べていない。** 出力の形とエラーの文は、仕様と知識に基づく。省いたもの: リソースの版（resourceVersion）、イベントの期限、`Terminating` の細かな段階、CPU とメモリの実際の使用、`kubectl apply` の3者の突き合わせ（消したフィールドの扱いは単純）、クラスタの外から NodePort への通信。
+**本物のクラスタとは比べていない。** 出力の形とエラーの文は、仕様と知識に基づく。分かっている違いは `containers-model-issues.md` に並べる。できることの一覧は `scripts/infra/containers/commands.md`。
 
 ## 確かめ方
 
-- 模型: `src/tools/infra/kube.test.mjs`
+- 模型: `src/tools/infra/kube*.test.mjs`
 - 授業・実技・問題のコマンド: `scripts/infra/verify.mjs --book containers`
 - 時間を計る実技: `scripts/infra/verify.mjs --book containers exam`（模範解答で満点、何も打たないと0点）、`src/tools/infra/containers-tasks.test.mjs`
 - 形と言葉: `scripts/verify_infra.py --book containers`
