@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node02` で kubelet だけを止め、1分たった。電源も通信も無事で、containerd も動いている。`kubectl describe node node02` の `Conditions` で、`Ready` の `Status` はどうなっているか。",
       "choices": [
         "`False`",
@@ -31,7 +32,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node01` の kubelet が、`activating (auto-restart)` のまま動き出さない。倒れるわけを読むために、`node01` の上で打つものはどれか。",
       "choices": [
         "`journalctl -u kubelet -n 20`",
@@ -61,7 +63,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node01` に `DiskPressure` が立ち、新しい Pod が置かれない。`df -h /` では、39G のうち使っているのは17%である。`node01` の `/var/lib/kubelet/config.yaml` には次の行があり、ほかの線は既定値と同じだった。直し方として正しいものはどれか。",
       "blocks": [
         {
@@ -98,7 +101,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `seed`（`replicas: 3`）の Pod は、3つとも `node01` にいた。`node01` のディスクがいっぱいになって3つとも `Evicted` になったが、`node02` には空きがある。その後、`node01` の空きを十分に作り、10分待った。`kubectl get pods` に出る `seed` の Pod はどれか。",
       "choices": [
         "`Running` が3つだけ",
@@ -130,7 +134,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `api`（`replicas: 2`）の Pod が、`node01` と `node02` に1つずつ動いている。`node02` の kubelet だけが止まり、だれも気づかないまま10分たった。`node02` の電源は入っていて、containerd も動いている。このとき、実際に動いている `api` のコンテナはどうなっているか。",
       "choices": [
         "`node01` に2つ、`node02` に1つ",
@@ -162,7 +167,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "コントロールプレーンの `cp01` で、`kube-apiserver` のコンテナが倒れつづけている。`kubectl` は `refused` で断られる。倒れたわけが書いてあるログを、`cp01` の上で読むものはどれか。`番号` には、一覧で調べた番号を入れる。",
       "choices": [
         "`journalctl -u kube-apiserver`",
@@ -192,7 +198,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "調べもののあいだだけ、スケジューラーを止めておきたい。`cp01` の上で打って、1分後にもスケジューラーが止まったままになるものはどれか。`番号` は、スケジューラーのコンテナの番号である。",
       "choices": [
         "`sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /root/`",
@@ -221,7 +228,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`cp01` の `kube-controller-manager.yaml` を直したあと、`kube-controller-manager` のコンテナが `crictl ps -a` に1つも出なくなった。kubelet のログには `couldn't parse as pod` とある。ファイルの初めの部分は次のとおり。直すのはどこか。",
       "blocks": [
         {
@@ -257,7 +265,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubectl` が `refused` になった。`cp01` で `sudo crictl ps -a` を見ると、次の4つだった。この全部が元に戻るために、まずログを読んで直すべきものはどれか。",
       "blocks": [
         {
@@ -280,12 +289,12 @@
             [
               "`kube-scheduler`",
               "`Running`",
-              "3"
+              "1"
             ],
             [
               "`kube-controller-manager`",
               "`Running`",
-              "3"
+              "1"
             ]
           ]
         }
@@ -297,7 +306,7 @@
         "`kube-controller-manager`"
       ],
       "answerIndex": 1,
-      "explanation": "API サーバーは、etcd につながらないと倒れます。`kube-apiserver` のログにあるのは「2379番に断られた」という結果だけで、原因は etcd の側に書いてあります。etcd を直せば、API サーバーは次の試し直しで起きてきます。残りの2つも、API サーバーを見失うと倒れてはやり直すので `ATTEMPT` が増えますが、これも結果です。",
+      "explanation": "API サーバーは、etcd につながらないと倒れます。`kube-apiserver` のログにあるのは「2379番に断られた」という結果だけで、原因は etcd の側に書いてあります。etcd を直せば、API サーバーは次の試し直しで起きてきます。残りの2つの `ATTEMPT` が1なのは、API サーバーを見失って一度終わり、始め直されたからです。これも結果です。",
       "check": {
         "kind": "choice",
         "cluster": "nodes",
@@ -318,8 +327,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "証明書の期限が切れたので、`cp01` で `sudo kubeadm certs renew all` を打ち、4つの静的 Pod を始め直した。`pc01` の `kubectl`（別に作った接続情報を使う）は、もとどおり動く。ところが `cp01` にいる `student` の `kubectl` だけが、次のように断られる。直すものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "証明書の期限が切れたので、`cp01` で `sudo kubeadm certs renew all` を打ち、4つの静的 Pod を始め直した。`pc01` の `kubectl`（別に作った接続情報を使う）は、もとどおり動く。ところが `cp01` にいる `student` の `kubectl` だけが、次のように断られる。これで直るものはどれか。",
       "blocks": [
         {
           "code": "error: You must be logged in to the server (Unauthorized)",
@@ -351,7 +361,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "クラスタのどこかに、メモリをたくさん使っている Pod がある。名前空間は分からない。いちばん多く使っている Pod が、見出しのすぐ下に出るものはどれか。いまの名前空間は `default` で、`kube-system` の Pod は少ししか使っていないとする。",
       "choices": [
         "`kubectl get pods -A --sort-by=.spec.containers[0].resources.requests.memory`",
@@ -379,7 +390,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubectl run fog --image=nginx:1.29` で Pod を作り、数秒後に `kubectl top pod fog` と打つと、値がまだない、という返事だった。`kubectl get pod fog` は `Running` で、前からいる Pod の使用量は `kubectl top pods` で見える。次にすることはどれか。",
       "choices": [
         "`fog` に `requests` を書いて、作り直す",
@@ -396,7 +408,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "4つのコンテナの、いまのメモリの使用量と上限を並べた。どれも、同じ速さで少しずつ増えつづけている。最初に `OOMKilled` になるのはどれか。ノードのメモリには余裕がある。",
       "blocks": [
         {
@@ -444,7 +457,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ふつうの Pod を置けるのは、CPU が2個のノード1台だけである。ここに、CPU を 800m 予約する Pod `storm` が置けず、`Pending` で待っている。前からいる Deployment は次の3つ（Pod は1つずつ）で、ほかにクラスタの部品が 100m を予約している。どのアプリの予約も、いま使っている量より小さくはしない。`storm` を動かせるものはどれか。",
       "blocks": [
         {
@@ -498,7 +512,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ふつうの Pod を置けるのは `node01`（CPU 2個）だけで、`kubectl describe node node01` の予約の合計は `100m (5%)`、`kubectl top nodes` の CPU は 90% をこえている。使っているのは、`requests` も `limits` もない Pod `loop` で、メモリには余裕がある。ここに、CPU を 500m 予約する Pod `alert` を作った。1分後の `alert` と `loop` の `STATUS` はどれか。",
       "choices": [
         "`alert` は `Pending`、`loop` は `Running`",
@@ -530,7 +545,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `shop` には、コンテナが `web`、`proxy` の順に2つ書いてある。`proxy` は1回落ちて始め直され、いまの回はまだ何も書き出していない。`proxy` が落ちる前に書いた言葉を読むものはどれか。",
       "choices": [
         "`kubectl logs shop -p`",
@@ -558,7 +574,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "夜中の2時ごろ、ある Pod が何度か始め直されたらしい。朝の9時に `kubectl get events -A` を見たが、2時ごろの出来事は1つもなかった。クラスタは、イベントの設定を変えていない。いちばん考えられるわけはどれか。",
       "choices": [
         "Pod の始め直しは、イベントに書かれない",
@@ -575,7 +592,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `bell` が何度も始め直されている。アプリのログにおかしな行はない。イベントは次のとおりだった。はじめに調べるものとして、最も適切なものはどれか。",
       "blocks": [
         {
@@ -623,7 +641,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "API サーバーが止まっていて `kubectl` は使えない。名前空間 `default` の Pod `bell`（コンテナの名前も `bell`）は、`node01` で動いている。`node01` の上で、このアプリが書き出した言葉を読めるものはどれか。",
       "choices": [
         "`sudo cat /var/log/containers/bell_default_bell-*.log`",
@@ -656,7 +675,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `gate` の Pod（コンテナは1つ）が `CrashLoopBackOff` だったので、`kubectl set env` で足りない環境変数を足した。1分後、新しい Pod は一度も落ちずに `Running` で、前の Pod は消えた。ここで、落ちたわけを報告に書こうと `kubectl logs deployment/gate -p` を打った。どうなるか。",
       "choices": [
         "前の Pod が、最後に落ちる前に書いた言葉が出る",
@@ -688,7 +708,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `kiosk` の中から `http://coffee` を呼ぶと、すぐに断られる。同じ `kiosk` の中から、`coffee` の Pod の番地の8080番を直接呼ぶと、返事が来る。次に見る所として適切なものはどれか。",
       "choices": [
         "`kiosk` の `/etc/resolv.conf`",
@@ -705,7 +726,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Service `menu` には、ポートが2つある。`http://menu`（80番）は返事が来るのに、`menu` の9000番には、どの Pod からもつながらない。Pod は `1/1` で、アプリは8080番と9100番で待っている。Service と Pod の定義は次のとおりである。9000番を直すコマンドはどれか。",
       "blocks": [
         {
@@ -733,7 +755,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`http://boat` が断られる。調べると次のとおりだった。`boat` のアプリは8080番で待っていて、Pod の番地の8080番を直接呼ぶと返事が来る。`/healthz` にも答える。直し方として正しいものはどれか。",
       "blocks": [
         {
@@ -767,7 +790,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `sign`（ラベルは `app: sign`）には、出口をしぼる次の NetworkPolicy だけが当たっている。`sign` から `http://clock.default` を呼ぶと `bad address` になる。`clock` は同じ名前空間 `default` にあり、番地で呼べば返事が来る。名前でも呼べるようにするために、`egress` に足すものはどれか。",
       "blocks": [
         {
@@ -801,7 +825,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`usher` と `guard` は、同じ名前空間の、同じノードにいる Pod である。それぞれの中から `seat` を呼んだ結果は次のとおりだった。`seat` の Pod は1つで、`1/1` である。原因として考えられるものはどれか。",
       "blocks": [
         {

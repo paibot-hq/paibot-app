@@ -84,7 +84,7 @@
     "unreal": "ノードのマシンを使うため",
     "intro": "大水槽の温度も見張ることになり、`node02` をクラスタに足します。準備は前の担当者が始めていましたが、あちこち間違ったままです。直しながら仕上げて、最後にクラスタへ入れてください。クラスタの版は v1.37.0 です。",
     "setup": {
-      "node02": "{ kubeadm reset -f; apt-mark unhold kubelet kubeadm kubectl; apt-get remove -y kubelet kubeadm kubectl; swapon /swap.img; } >/dev/null 2>&1\nsed -i 's,^#/swap,/swap,' /etc/fstab\necho 'net.ipv4.ip_forward = 0' > /etc/sysctl.d/k8s.conf; sysctl -w net.ipv4.ip_forward=0 >/dev/null\nsed -i \"s/^disabled_plugins = .*/disabled_plugins = ['cri']/; s/SystemdCgroup = true/SystemdCgroup = false/\" /etc/containerd/config.toml; systemctl restart containerd\nsed -i 's/v1.37/v1.36/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null 2>&1",
+      "node02": "{ kubeadm reset -f; apt-mark unhold kubelet kubeadm kubectl; apt-get remove -y kubelet kubeadm kubectl; swapon /swap.img; } >/dev/null 2>&1\nsed -i 's,^#/swap,/swap,' /etc/fstab\necho 'net.ipv4.ip_forward = 0' > /etc/sysctl.d/k8s.conf; sysctl -w net.ipv4.ip_forward=0 >/dev/null\nsed -i \"s/^disabled_plugins = .*/disabled_plugins = ['io.containerd.grpc.v1.cri']/; s/SystemdCgroup = true/SystemdCgroup = false/\" /etc/containerd/config.toml; systemctl restart containerd\nsed -i 's/v1.37/v1.36/' /etc/apt/sources.list.d/kubernetes.list; apt-get update >/dev/null 2>&1",
       "cp01": "kubectl --kubeconfig /etc/kubernetes/admin.conf delete node node02 >/dev/null\nkubeadm token create --print-join-command | sed 's/^/sudo /' > /tmp/join.sh; chmod 644 /tmp/join.sh; su student -c 'scp -q /tmp/join.sh node02:/home/student/join.sh'"
     },
     "tasks": [
@@ -127,7 +127,7 @@
           "on": "node02",
           "ran": "\\bsystemctl\\s+(.*\\s)?(restart|reload-or-restart|start)\\s+.*containerd\\b"
         },
-        "done": "`cri` が外れて、kubelet の頼みを聞けるようになりました。"
+        "done": "CRI の窓口が開いて、kubelet の頼みを聞けるようになりました。"
       },
       {
         "ask": "パッケージの置き場が、1つ前の版の棚を向いています。v1.37 の棚に直し、品ぞろえを読み直してください。",

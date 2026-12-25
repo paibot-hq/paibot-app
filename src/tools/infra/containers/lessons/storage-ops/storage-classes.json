@@ -71,12 +71,12 @@
       "heading": "担当の名前を打ち間違えても、クラスは作れてしまう",
       "paragraphs": [
         "今度は、クラス `cheap` を新しく書きます。`provisioner` は、ディスクを作るドライバーの名前です。ところが `example` を `exmaple` と打ち間違えました。`apply` は何も言わずに通り、このクラスで頼んだ PVC だけが、いつまでも `Pending` です。",
-        "そんな名前のドライバーは、クラスタにいません。それでも Kubernetes は、「外の担当 `csi.exmaple.com` が作ってくれるのを待っている」と言うだけです。正しい名前は `kubectl get csidrivers` で分かります。",
+        "そんな名前のドライバーは、クラスタにいません。それでも Kubernetes は、「外の担当 `csi.exmaple.com` が作ってくれるのを待っている」と言うだけです。入っているドライバーの名前は、`kubectl get csidrivers` で分かります。",
         "`provisioner` は、作ったあとでは変えられない項目です。直したファイルで `kubectl replace --force -f` とすると、消して作り直してくれます。待っていた PVC は、同じ名前のクラスを見て、自分で先へ進みます。"
       ],
       "blocks": [
         {
-          "code": "$ kubectl describe pvc log | grep -o \"external provisioner '.*'\"\nexternal provisioner 'csi.exmaple.com'\n$ kubectl get csidrivers -o name\ncsidriver.storage.k8s.io/csi.example.com\ncsidriver.storage.k8s.io/files.csi.example.com\n$ sed -i 's/exmaple/example/' cheap.yaml\n$ kubectl apply -f cheap.yaml 2>&1 | grep -o 'provisioner: Forbidden'\nprovisioner: Forbidden\n$ kubectl replace --force -f cheap.yaml\nstorageclass.storage.k8s.io \"cheap\" deleted\nstorageclass.storage.k8s.io/cheap replaced\n$ sleep 4; kubectl get pvc log | cut -c1-14\nNAME   STATUS\nlog    Bound",
+          "code": "$ kubectl describe pvc log | grep -o \"external provisioner '.*'\"\nexternal provisioner 'csi.exmaple.com'\n$ kubectl get csidrivers -o name\ncsidriver.storage.k8s.io/csi.example.com\ncsidriver.storage.k8s.io/files.csi.example.com\n$ sed -i 's/exmaple/example/' cheap.yaml\n$ kubectl apply -f cheap.yaml 2>&1 | grep -o '^The .* is invalid'\nThe StorageClass \"cheap\" is invalid\n$ kubectl replace --force -f cheap.yaml\nstorageclass.storage.k8s.io \"cheap\" deleted\nstorageclass.storage.k8s.io/cheap replaced\n$ sleep 4; kubectl get pvc log | cut -c1-14\nNAME   STATUS\nlog    Bound",
           "lang": "shell",
           "run": {
             "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; sleep 2; cat > /home/student/cheap.yaml <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: cheap\nprovisioner: csi.exmaple.com\nY\nchown student: /home/student/cheap.yaml\nkubectl apply -f /home/student/cheap.yaml >/dev/null; kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: log\nspec:\n  storageClassName: cheap\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\nY\nsleep 3",
@@ -173,7 +173,7 @@
       "heading": "変えられる所と、作り直す所",
       "fold": null,
       "paragraphs": [
-        "さっきの「作ったあとでは変えられない」は、正確には、PV の作り方にかかわる項目が固定されている、ということです。変えようとすると `Forbidden` か `field is immutable` と断られます。"
+        "さっきの「作ったあとでは変えられない」は、正確には、PV の作り方にかかわる項目が固定されている、ということです。変えようとすると `is invalid` と断られ、項目の名前と `field is immutable` などのわけが出ます。"
       ],
       "blocks": [
         {
@@ -378,5 +378,6 @@
     "容量は PVC の `requests.storage` で増やす。断られたら、クラスの `allowVolumeExpansion` を `true` にする。縮めることはできない。",
     "`provisioner`・`reclaimPolicy`・`volumeBindingMode` は変えられないので、クラスを作り直す。できている PV には影響しない。",
     "既定は注釈の印で決まる。`WaitForFirstConsumer` では、`nodeName` ではなく `nodeSelector` でノードを選ぶ。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

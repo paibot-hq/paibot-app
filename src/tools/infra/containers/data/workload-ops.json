@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`replicas: 6` の Deployment `rose` で、`strategy` を `maxSurge: 0`、`maxUnavailable: 2` にした。ここで、準備のできない版への更新を始めた。更新が止まったあと、消えかけのものを除いた Pod の合計と、そのうち使える数は、それぞれいくつか。",
       "choices": [
         "合計8、使えるのは6",
@@ -38,7 +39,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "いまリビジョンが1番だけの Deployment `lily` に、`kubectl rollout pause` を打った。そのあと、イメージの変更、環境変数の追加、CPU の予約の追加を1つずつ行い、最後に `kubectl rollout resume` を打った。更新が済んだとき、`kubectl rollout history` に並ぶリビジョンはいくつか。",
       "choices": [
         "4つ",
@@ -74,7 +76,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `ribbon` を `2.0` に更新したら、新しい Pod が `0/1` の `Running` のまま止まった。ひな形には、この readinessProbe を書き足してある。Pod の `Events` には、次の警告が並んでいた。`2.0` のアプリは、準備ができたかの問い合わせに `/readyz` で答える作りである。`2.0` への更新を終わらせる操作はどれか。",
       "blocks": [
         {
@@ -112,7 +115,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の設定の Deployment `tulip`（版は `1.0`）を、いつまでも準備のできない版 `2.1` に更新した。10分後、`kubectl rollout status` はエラーで終わる状態になっている。このとき動いている Pod について正しいものはどれか。",
       "blocks": [
         {
@@ -150,7 +154,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `iris` は、`1.0`、`2.0`、`3.0` の順に更新され、リビジョンは1、2、3番になった。`3.0` に不具合があったので、`kubectl rollout undo deployment/iris --to-revision=1` で `1.0` に戻した。それを知らない同僚が、少しあとに `kubectl rollout undo deployment/iris` と、番号なしで打った。いまの版はどれか。",
       "choices": [
         "`3.0`",
@@ -188,7 +193,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ConfigMap `common` には `THEME: light` と `PAGE: \"20\"` が、`kids` には `THEME: color` と `PAGE: \"5\"` が入っている。次の設定で始めたコンテナの中で、`THEME` と `PAGE` はどうなるか。",
       "blocks": [
         {
@@ -226,7 +232,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ConfigMap `price` は `immutable: true` で、`tax` に `8` が入っている。どうしても同じ名前のまま、`tax` を `10` にしたい。できる方法はどれか。",
       "choices": [
         "`price` を消し、`tax` が `10` の `price` を作り直す",
@@ -254,7 +261,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ConfigMap `routes` には、`north.conf` と `south.conf` の2つが入っている。次の `volumes` と `volumeMounts` で始めた Pod の中で `ls /etc/guide` と打つと、何が見えるか。",
       "blocks": [
         {
@@ -292,7 +300,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `cart` には、`kubectl set env deployment/cart --from=configmap/shop` で箱 `shop` を渡してある。きょう、`shop` に `COUPON` という名前を足し、`kubectl rollout restart deployment/cart` で Pod を全部作り直した。ところが、Pod の中に `COUPON` がない。次の一覧を見て、`COUPON` を届かせる操作を選びなさい。",
       "blocks": [
         {
@@ -329,7 +338,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `quiz` は、版 `1.0` で動き、箱 `rule` を `envFrom` で受け取っていた。`rule` の `LIMIT` は `30`。ある日、`rule` の `LIMIT` を `60` に書きかえ、同時にイメージを `2.0` に更新した。不具合が出たので、`kubectl rollout undo deployment/quiz` で戻し、入れ替えが終わった。いまの Pod のイメージと、Pod の中の `LIMIT` はどれか。",
       "choices": [
         "イメージは `1.0`、`LIMIT` は `30`",
@@ -364,7 +374,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod が3つある Deployment `soup` に、CPU の目標が `50%`、`maxReplicas` が10の HPA を付けた。いまの使用率は、どの Pod も `80%`。HPA が次に決める数はいくつか。",
       "choices": [
         "4",
@@ -390,7 +401,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の `resources` を書いた Pod が、いま CPU を `150m` 使っている。この Deployment を見ている HPA の `TARGETS` には、使用率が何%と出るか。",
       "blocks": [
         {
@@ -422,7 +434,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod が4つの Deployment `oven` に、CPU（目標 `60%`）とメモリ（目標 `50%`）の2つを `metrics` に書いた HPA を付けた。いまの使用率は、どの Pod も CPU が `90%`、メモリが `40%`。`minReplicas` は2、`maxReplicas` は20。HPA が次に決める数はいくつか。",
       "choices": [
         "4",
@@ -448,7 +461,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `board` の Pod には、ページを出すコンテナ `web` と、記録を送るコンテナ `log` がある。CPU の `requests` は `web` にだけ `100m` と書いてある。HPA の `TARGETS` は `<unknown>` のままで、`kubectl top pods` は数字を返す。数を自動で変えられるようにする操作はどれか。",
       "choices": [
         "`log` にも、CPU の `requests` を書く",
@@ -476,7 +490,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`minReplicas: 3`、`maxReplicas: 10` の HPA が付いた Deployment `rental` がある。夜の点検のために `kubectl scale deployment rental --replicas=0` と打ち、戻すのを忘れて帰った。翌朝、客が大勢やって来た。`rental` の Pod は、いくつになっているか。",
       "choices": [
         "3",
@@ -504,7 +519,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `desk` の Pod は、readinessProbe にずっと不合格のままである。livenessProbe も startupProbe も書いていない。10分後、この Pod はどうなっているか。",
       "choices": [
         "何度も始め直され、`CrashLoopBackOff` になっている",
@@ -535,7 +551,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "アプリ `atlas` は、始まってから返事ができるまでに、いつも100秒かかる。livenessProbe は10秒おきで、3回続けて失敗すると始め直す。始まれるようにするために足す startupProbe の数字として、足りるものはどれか。",
       "choices": [
         "`periodSeconds: 10`、`failureThreshold: 5`",
@@ -563,7 +580,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `album` には、下準備の `a`、`b`、`c` が `initContainers` にこの順で書いてあり、本体は `main` である。どれも、始まると自分の名前をログに書く。`b` は、名前を書いたあと必ず失敗する。`restartPolicy` は書いていない。5分後、ログに名前が残っているものはどれか。",
       "choices": [
         "`a` だけ",
@@ -594,7 +612,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "アプリの Pod が20ある。livenessProbe が尋ねる `/status` は、データベースにもつながるかを調べて答える。ある晩、データベースが3分止まった。すると、20の Pod が全部始め直しをくり返し、データベースが戻ったあとも10分以上、サイトが開かなかった。いちばん合う直し方はどれか。",
       "choices": [
         "livenessProbe の尋ねる先を、自分のことだけを答えるものにし、`/status` は readinessProbe で使う",
@@ -611,7 +630,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`replicas: 3` の Deployment `gate` に、`maxUnavailable: 1` の PDB を付けた。いま、3つの Pod のうち1つが、設定の間違いで `Ready` になれずにいる。元気な2つのうちの1つがいるノードを `kubectl drain` すると、その Pod はどうなるか。",
       "choices": [
         "すぐに立ちのき、元気な Pod は1つになる",
@@ -642,7 +662,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "CPU `1900m` まで置けるノードで、優先度0の `memo` と、優先度1000の `form` が動いている。どちらも CPU を `900m` 予約する。そこへ、優先度1000で、やはり `900m` を予約する `flood` を、このノードだけを選ぶようにして作った。落ち着いたあと、動いている Pod はどれか。",
       "choices": [
         "`memo` と `form`",
@@ -674,7 +695,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `kids` には、`requests.cpu: 1` の ResourceQuota がある。すでに動いている Pod の予約は、合わせて `500m`。ここに、CPU を `200m` ずつ予約する Pod が4つの Deployment を作った。ノードの空きは十分ある。新しい Pod はいくつできるか。",
       "choices": [
         "2つ。残りの2つは `Pending` で待つ",
@@ -706,7 +728,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ふつうの Pod を置けるノードは2台。目印は、`node01` が `room=lobby` と `disk=ssd`、`node02` が `room=office` と `disk=hdd` である。次の条件を `required…` の nodeAffinity に書いた Pod は、どこに置かれるか。空きは十分ある。",
       "blocks": [
         {
@@ -744,7 +767,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `tax` で、`resources` を書いていない Pod `ledger` が動いている。そのあとで、次の LimitRange を `tax` に置き、`resources` を書いていない Pod `receipt` を作った。2つの Pod の CPU の `requests` はどうなっているか。",
       "blocks": [
         {
@@ -783,7 +807,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `lamp` は、`maxSkew: 1`、`topologyKey: kubernetes.io/hostname`、`whenUnsatisfiable: DoNotSchedule` で、自分の Pod をならして置く。nodeAffinity でコントロールプレーンは候補から外してあり、いまは `node01` と `node02` に1つずつ動いている。点検のため `node02` に `kubectl cordon` を打ち、そのあと `lamp` を5つに増やした。`Pending` になる Pod はいくつか。ノードの空きは十分ある。",
       "choices": [
         "2つ",

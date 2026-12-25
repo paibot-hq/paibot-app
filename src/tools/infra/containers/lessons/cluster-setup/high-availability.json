@@ -201,7 +201,7 @@
       "paragraphs": [
         "ワーカーノードを足すときは、トークンと指紋だけでした。コントロールプレーンを足すときは、もう1つ要ります。どの台も同じ認証局の名で証明書を出せるように、認証局の鍵を渡すのです。",
         "1台めの `kubeadm init` に `--upload-certs` を付けると、鍵を暗号にしてクラスタの Secret に預け、開けるための `--certificate-key` を表示します。2台めの `kubeadm join` には、`--control-plane` といっしょに付けます。",
-        "預けた鍵は2時間で消えます。間に合わなかったら、1台めで `sudo kubeadm init phase upload-certs --upload-certs` を打てば、預け直して新しい値を出してくれます。"
+        "預けた鍵は2時間で消えます。間に合わなかったら、1台めで `sudo kubeadm init phase upload-certs --upload-certs` を打てば、預け直して新しい値を出してくれます。トークンも切れていたら、その値を使って `sudo kubeadm token create --print-join-command --certificate-key 新しい値` と打つと、行ごと出し直せます。"
       ],
       "blocks": [
         {
@@ -311,5 +311,6 @@
     "etcd は過半数がそろわないと書きこめない。1台の故障に耐えるには3台、2台なら5台。偶数にしても強くならない。",
     "API サーバーの手前にロードバランサーを置き、その名前を `--control-plane-endpoint` に渡す。あとからは変えられないので、1台で始めるときも付ける。",
     "スタック型は3台から、外部 etcd は6台から。コントロールプレーンを足す `join` には、`--control-plane` と `--certificate-key` を付ける。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

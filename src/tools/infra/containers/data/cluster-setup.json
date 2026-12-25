@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "1.36 のクラスタのノードで、`kubelet`・`kubeadm`・`kubectl` は `apt-mark hold` してある。このノードで、パッケージの置き場を書いた `/etc/apt/sources.list.d/kubernetes.list` の `v1.36` を `v1.37` に直し、`sudo apt-get update` と `sudo apt-get upgrade -y` を実行した。kubelet の版はどうなるか。",
       "choices": [
         "`v1.36.2` のまま変わらない",
@@ -40,7 +41,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "新しいクラスタで `kubeadm init` が最後まで進んだ。ところが `kubectl get nodes` は `NotReady` のまま、`kubectl describe node` には `cni plugin not initialized` とある。足りないものはどれか。",
       "choices": [
         "ディスクを用意する CSI ドライバー",
@@ -57,7 +59,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubeadm init` が `/proc/sys/net/ipv4/ip_forward contents are not set to 1` で止まった。いますぐ通るようになり、機械を再起動しても直ったままなのはどれか。",
       "choices": [
         "`sudo sysctl -w net.ipv4.ip_forward=1`",
@@ -80,11 +83,12 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubeadm init` が `unknown service runtime.v1.RuntimeService` と出して止まった。`systemctl is-active containerd` は `active`。containerd の設定のうち、原因になっている行はどれか。",
       "blocks": [
         {
-          "code": "version = 3\ndisabled_plugins = ['cri']\n[grpc]\n  address = '/run/containerd/containerd.sock'\n[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]\n  SystemdCgroup = false",
+          "code": "version = 3\ndisabled_plugins = ['io.containerd.grpc.v1.cri']\n[grpc]\n  address = '/run/containerd/containerd.sock'\n[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]\n  SystemdCgroup = false",
           "lang": "conf"
         }
       ],
@@ -95,12 +99,12 @@
         "6行め"
       ],
       "answerIndex": 1,
-      "explanation": "`disabled_plugins` に `cri` があるので、containerd は動いていても、kubelet や `kubeadm` と話す窓口が開いていません。`[]` にして再起動します。`SystemdCgroup` も `true` が勧められますが、`false` で起きるのは資源が足りないときの不安定さで、この断り方にはなりません。",
+      "explanation": "`disabled_plugins` に CRI の部品が入っているので、containerd は動いていても、kubelet や `kubeadm` と話す窓口が開いていません。`[]` にして再起動します。`SystemdCgroup` も `true` が勧められますが、`false` で起きるのは資源が足りないときの不安定さで、この断り方にはなりません。",
       "check": {
         "kind": "choice",
         "cluster": "bare",
         "machine": "cp01",
-        "setup": "/opt/practice/prepare-node.sh; sed -i \"s/^disabled_plugins = .*/disabled_plugins = ['cri']/; s/SystemdCgroup = true/SystemdCgroup = false/\" /etc/containerd/config.toml; systemctl restart containerd",
+        "setup": "/opt/practice/prepare-node.sh; sed -i \"s/^disabled_plugins = .*/disabled_plugins = ['io.containerd.grpc.v1.cri']/; s/SystemdCgroup = true/SystemdCgroup = false/\" /etc/containerd/config.toml; systemctl restart containerd",
         "commands": [
           "sudo sed -i 's/^version = 3/version = 2/' /etc/containerd/config.toml; sudo systemctl restart containerd",
           "sudo sed -i 's/^disabled_plugins.*/disabled_plugins = []/' /etc/containerd/config.toml; sudo systemctl restart containerd",
@@ -116,7 +120,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "メモリの少ないノードで swap を残したまま使いたいと考え、kubelet の設定に下の行だけを足して再起動した。`swapon --show` には swap が出ている。結果として正しいものはどれか。",
       "blocks": [
         {
@@ -140,7 +145,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubeadm join` の行に付いている `--discovery-token-ca-cert-hash sha256:…` は、何のためのものか。",
       "choices": [
         "参加する機械の側が、つないだ相手が本物のクラスタかを確かめる",
@@ -157,7 +163,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次のファイルを `node02` の `/etc/kubernetes/manifests/` に置いた。少し待って `kubectl get pods` を見ると、この Pod はどう見えるか。",
       "blocks": [
         {
@@ -194,7 +201,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubeadm` で作ったクラスタで、API サーバーの起動オプションに `--profiling=false` を足したい。変更が実際の API サーバーに効くのはどれか。",
       "choices": [
         "`/etc/kubernetes/admin.conf` に書き足す",
@@ -223,7 +231,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`sudo kubeadm init --pod-network-cidr=10.244.0.0/16` と同じ範囲を、設定ファイルで渡したい。`（　）` に入るものはどれか。",
       "blocks": [
         {
@@ -259,7 +268,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ほかのクラスタを出てきた機械 `node02` を、いまのクラスタに入れたい。`kubeadm join` の行は正しいのに、下のように断られた。`node02` で先にすることとして、正しいものはどれか。",
       "blocks": [
         {
@@ -298,7 +308,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "v1.36.2 のクラスタの `cp01` で `sudo kubeadm upgrade apply v1.37.0` を打つと、「`kubeadm` のマイナー版より新しい」と断られた。先にすることはどれか。",
       "choices": [
         "`cp01` の kubelet を 1.37.0 に上げる",
@@ -328,7 +339,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "API サーバーは v1.37。ノードの kubelet の版として、決まりで許されないものはどれか。",
       "choices": [
         "v1.37",
@@ -345,7 +357,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`gate` という Deployment（`replicas: 4`、置き場所の指定なし）の Pod が、`node01` と `node02` に2つずつある。`node01` を `drain` して kubelet を上げ、`uncordon` した。その直後、`node01` にある `gate` の Pod はいくつか。",
       "choices": [
         "0",
@@ -383,7 +396,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node01` は、パッケージの置き場を `v1.37` に直し、`apt-get update` も済ませた。ところが `sudo apt-get install -y kubelet='1.37.0-*'` は `E: Held packages were changed` と言って止まる。kubelet を 1.37.0 にできるのはどれか。",
       "choices": [
         "`sudo apt-mark hold kubelet; sudo apt-get install -y kubelet='1.37.0-*'`",
@@ -407,7 +421,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "コントロールプレーンが3台あるクラスタを 1.36 から 1.37 へ上げている途中で、API サーバーは順に 1.37、1.37、1.36 になっている。ノードは、ロードバランサーごしにどの API サーバーにもつながる。いま kubelet として使える、いちばん新しい版はどれか。",
       "choices": [
         "1.38",
@@ -424,7 +439,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "在庫のアプリは、Deployment、Secret、そしてデータベースの Pod が PV に書くファイルでできている。毎晩取っている etcd のスナップショットだけを使って戻したとき、取り戻せないものはどれか。",
       "choices": [
         "Deployment に書いた Pod の数",
@@ -441,7 +457,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`cp01` で、下のコマンドの `（　）` に入れて控えが取れるのはどれか。クラスタは `kubeadm` の既定の置き場所で作ってある。",
       "blocks": [
         {
@@ -476,7 +493,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "夕方に控えを取った。そのあと Deployment `fair` を新しく作り、前からある `stock` を消した。夜、夕方の控えを正しい手順で戻した。`kubectl get deployments` に出るものはどれか。",
       "choices": [
         "`fair` だけ",
@@ -517,8 +535,9 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "控えのファイル `/tmp/etcd.db` が使えるものかどうかを確かめたい。etcd は 3.6 で、証明書は手もとにない。実行できるものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "控えのファイル `/tmp/etcd.db` が使えるものかどうかを確かめたい。etcd は 3.7 で、証明書は手もとにない。実行できるものはどれか。",
       "choices": [
         "`etcdctl snapshot status /tmp/etcd.db`",
         "`etcdutl snapshot status /tmp/etcd.db`",
@@ -549,7 +568,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "控えを `/var/lib/etcd-new` に戻した。下は `etcd.yaml` の一部である。1行だけ直して、戻した中身を etcd に使わせるには、どの行を直すか。",
       "blocks": [
         {
@@ -589,7 +609,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "etcd の機械が同時に2台止まっても、クラスタへの変更を受け付けつづけたい。etcd は少なくとも何台要るか。",
       "choices": [
         "3台",
@@ -606,7 +627,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "きのう `kubeadm init --upload-certs` で作ったクラスタに、けさ2台めのコントロールプレーンを足そうとしたら、預けた証明書の Secret が見つからないと断られた。トークンはまだ有効である。1台めで打つものはどれか。",
       "choices": [
         "`sudo kubeadm certs renew all`",
@@ -629,7 +651,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "いまは1台のコントロールプレーンで始め、半年後にロードバランサーを置いて3台にしたい。はじめの `kubeadm init` に付けておくものとして、いちばん合うものはどれか。",
       "choices": [
         "`--control-plane-endpoint` に、いまは1台めを指している共通の名前",
@@ -646,7 +669,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "外部 etcd の形で、コントロールプレーンが3台、etcd が別に3台ある。コントロールプレーンが2台、etcd が1台、同時に止まった。残りは互いにつながっている。クラスタへの変更はどうなるか。",
       "choices": [
         "コントロールプレーンの過半数が止まったので、受け付けない",
@@ -663,7 +687,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "スタック型の3台のうち `cp02` が壊れ、もう戻らない。代わりの `cp04` を足す前に、`etcdctl member remove` で `cp02` を名簿から外すよう勧められるのはなぜか。",
       "choices": [
         "外さないと、`cp04` に同じ名前を付けられないから",

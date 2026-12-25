@@ -11,7 +11,7 @@
           "hint": "`curl -i` を付けると、返事の番号も出ます。",
           "answer": "curl -i http://bus.example.com/",
           "check": {
-            "ran": "^curl\\s.*bus\\.example\\.com"
+            "ran": "\\bcurl\\s.*bus\\.example\\.com"
           },
           "done": "404 でした。入口は動いていますが、合うルートがありません。"
         },
@@ -20,7 +20,7 @@
           "hint": "`kubectl describe httproute bus` の終わりのほうです。",
           "answer": "kubectl describe httproute bus",
           "check": {
-            "ran": "^kubectl\\s.*(describe\\s+httproutes?|get\\s+httproutes?.*(-o\\s*=?|--output[= ])(yaml|json))"
+            "ran": "\\bkubectl\\s.*(describe\\s+httproutes?|get\\s+httproutes?.*(-o\\s*=?|--output[= ])(yaml|json))"
           },
           "done": "`NoMatchingListenerHostname`。口が受けるのは `*.example.com` なのに、ルートの名前は `bus.example.net` です。"
         },

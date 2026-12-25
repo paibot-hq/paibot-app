@@ -118,7 +118,7 @@
           "kubectl apply -f water.yaml"
         ],
         "check": {
-          "state": "kubectl get deployment water -o jsonpath='{.spec.template.spec.volumes[0].configMap.items[0].key} {.spec.template.spec.volumes[0].configMap.items[0].path}' | grep -Eqx \"( |plan.txt plan.txt)\" && [ \"$(kubectl get deployment water -o jsonpath='{.spec.template.spec.containers[0].volumeMounts[0].mountPath}')\" = /etc/water ] && [ \"$(kubectl get configmap water-plan -o jsonpath='{.data.plan\\.txt}{.data.plan}')\" = 06:00 ]"
+          "state": "kubectl get deployment water -o jsonpath='{.spec.template.spec.volumes[0].configMap.items[0].key} {.spec.template.spec.volumes[0].configMap.items[0].path}' | grep -Eqx \"( |plan.txt plan.txt)\" && kubectl get deployment water -o jsonpath='{.spec.template.spec.containers[0].volumeMounts[0].mountPath} {.spec.template.spec.containers[0].volumeMounts[0].subPath}' | grep -Eqx '/etc/water/? |/etc/water/plan.txt plan.txt' && [ \"$(kubectl get configmap water-plan -o jsonpath='{.data.plan\\.txt}{.data.plan}')\" = 06:00 ]"
         },
         "done": "`items` の `key` には、箱の中の名前をそのまま書きます。拡張子も名前のうちです。"
       },

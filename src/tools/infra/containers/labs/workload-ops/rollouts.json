@@ -139,7 +139,7 @@
         "hint": "余分は0、減ってよい数は1です。",
         "answer": "kubectl patch deployment fees -p '{\"spec\":{\"strategy\":{\"rollingUpdate\":{\"maxSurge\":0,\"maxUnavailable\":1}}}}'",
         "check": {
-          "state": "kubectl get deployment fees -o jsonpath='{.spec.strategy.rollingUpdate.maxSurge} {.spec.strategy.rollingUpdate.maxUnavailable}' | grep -Eqx '(0|0%) (1)' && [ \"$(kubectl get deployment fees -o jsonpath='{.spec.template.spec.containers[0].image}')\" = 'registry.example.com/hello:2.0' ]"
+          "state": "kubectl get deployment fees -o jsonpath='{.spec.strategy.rollingUpdate.maxSurge} {.spec.strategy.rollingUpdate.maxUnavailable}' | grep -Eqx '(0|0%) (1|25%)' && [ \"$(kubectl get deployment fees -o jsonpath='{.spec.template.spec.containers[0].image}')\" = 'registry.example.com/hello:2.0' ]"
         },
         "done": "古いものを1つ消し、空いた場所に新しい1つを置きはじめました。"
       },

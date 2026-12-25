@@ -128,7 +128,7 @@
       ],
       "blocks": [
         {
-          "code": "$ kubectl top node node01 --no-headers | awk '{print $3}'\n76%\n$ kubectl describe node node01 | grep -A 1 '^Allocated'\nAllocated resources:\n  cpu      350m (17%)",
+          "code": "$ kubectl top node node01 --no-headers | awk '{print $3}'\n76%\n$ kubectl describe node node01 | grep '^  cpu  ' | awk '{print $2, $3}'\n350m (17%)",
           "lang": "shell",
           "run": {
             "cluster": true,
@@ -350,5 +350,6 @@
     "`kubectl top nodes` で忙しいノードを、`top pods -A --sort-by` で使いすぎの Pod を、`--containers` で中の1つを見つける。",
     "量は `requests` と `limits` に並べて読む。上限に近いメモリは急ぎ、予約だけ大きい Pod はむだ、予約のない Pod はスケジューラーに見えない。",
     "`Metrics API not available` なら、`kube-system` の metrics-server を、ふつうの Deployment と同じように直す。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

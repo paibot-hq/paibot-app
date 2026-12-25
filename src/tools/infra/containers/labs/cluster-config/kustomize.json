@@ -142,7 +142,7 @@
         "check": {
           "state": "[ \"$(kubectl get service board -n park -o jsonpath='{.spec.ports[*].port} {.spec.ports[0].targetPort}')\" = '8000 8080' ] && kubectl kustomize /home/student/park/overlays/live | grep -q 'port: 8000' && grep -q 'port: 80$' /home/student/park/base/service.yaml"
         },
-        "done": "1か所を変えるだけなら、こちらの書き方が短く済みます。"
+        "done": "小さな YAML に `port: 8000` と書くと、置きかわらずに2つめのポートとして足されます。ポートの一覧は、番号で見分けられるからです。"
       },
       {
         "ask": "検証用の overlay を `overlays/test` に作り、反映してください。名前空間は `park-test`、名前の頭に `test-` を付け、イメージの版は `2.0` にします。ほかは base のままです。",

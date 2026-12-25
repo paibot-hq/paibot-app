@@ -5,7 +5,7 @@
       "slot": "access",
       "item": "cluster-config/rbac",
       "title": "配る係の ServiceAccount",
-      "published": false,
+      "published": true,
       "cluster": true,
       "ask": "新しい版を配るプログラムのために、名前空間 `release` に、できることをしぼった ServiceAccount を用意してください。",
       "needs": [
@@ -23,7 +23,7 @@
         {
           "what": "頼まれた Role と RoleBinding で、それより多くは許していない",
           "points": 3,
-          "state": "a=system:serviceaccount:release:deployer; [ \"$(kubectl -n release get rolebinding deployer-writes -o jsonpath='{.roleRef.kind}/{.roleRef.name}')\" = Role/deployment-writer ] && kubectl auth can-i create deployments.apps -n release --as=$a || exit 1\nfor q in 'delete deployments.apps -n release' 'watch deployments.apps -n release' 'create pods -n release' 'get secrets -n release' 'create deployments.apps -n ledger' 'list deployments.apps -A'; do kubectl auth can-i $q --as=$a && exit 1; done; true"
+          "state": "a=system:serviceaccount:release:deployer; [ \"$(kubectl -n release get rolebinding deployer-writes -o jsonpath='{.roleRef.kind}/{.roleRef.name}')\" = Role/deployment-writer ] && kubectl auth can-i create deployments.apps -n release --as=$a || exit 1\nfor q in 'delete deployments.apps -n release' 'watch deployments.apps -n release' 'create pods -n release' 'create statefulsets.apps -n release' 'get services -n release' 'get secrets -n release' 'create deployments.apps -n ledger' 'list deployments.apps -A'; do kubectl auth can-i $q --as=$a && exit 1; done; true"
         }
       ],
       "answer": [
@@ -32,14 +32,15 @@
         "kubectl -n release create rolebinding deployer-writes --role=deployment-writer --serviceaccount=release:deployer",
         "kubectl auth can-i --list -n release --as=system:serviceaccount:release:deployer"
       ],
-      "why": "1つの名前空間の中だけの許可は、Role と RoleBinding で作ります。ServiceAccount を相手にするときは `--serviceaccount=名前空間:名前` と書きます。`--as` を付けた `kubectl auth can-i` で、できることと、できないことの両方を確かめておくと安心です。"
+      "why": "1つの名前空間の中だけの許可は、Role と RoleBinding で作ります。ServiceAccount を相手にするときは `--serviceaccount=名前空間:名前` と書きます。`--as` を付けた `kubectl auth can-i` で、できることと、できないことの両方を確かめておくと安心です。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a2-02",
       "slot": "access",
       "item": "cluster-config/rbac",
       "title": "新しい見回り係",
-      "published": false,
+      "published": true,
       "cluster": true,
       "ask": "クラスタの見回りをする `mika` さんに、読むだけの権限を渡します。`mika` さんが作った証明書の要求が `/home/student/mika.csr` にあります。",
       "needs": [
@@ -57,7 +58,7 @@
         {
           "what": "`mika` はノードと Pod を読めて、ほかのことはできない",
           "points": 3,
-          "state": "[ \"$(kubectl get clusterrolebinding patrol-reader -o jsonpath='{.roleRef.name}')\" = patrol-reader ] || exit 1\nfor q in 'get nodes' 'list nodes' 'get pods -A' 'list pods -A'; do kubectl auth can-i $q --as=mika || exit 1; done\nfor q in 'delete pods -n default' 'update nodes' 'get secrets -n default' 'create pods -n default'; do kubectl auth can-i $q --as=mika && exit 1; done; true"
+          "state": "[ \"$(kubectl get clusterrolebinding patrol-reader -o jsonpath='{.roleRef.name}')\" = patrol-reader ] || exit 1\nfor q in 'get nodes' 'list nodes' 'get pods -A' 'list pods -A'; do kubectl auth can-i $q --as=mika || exit 1; done\nfor q in 'delete pods -n default' 'watch pods -A' 'watch nodes' 'get configmaps -n default' 'list deployments.apps -n default' 'update nodes' 'get secrets -n default' 'create pods -n default'; do kubectl auth can-i $q --as=mika && exit 1; done; true"
         }
       ],
       "answer": [
@@ -70,14 +71,15 @@
         "kubectl create clusterrolebinding patrol-reader --clusterrole=patrol-reader --user=mika",
         "kubectl auth can-i list pods -A --as=mika"
       ],
-      "why": "CertificateSigningRequest の `request` には、要求のファイルを Base64 で1行にしたものを入れます。承認すると `.status.certificate` に証明書が入るので、`base64 -d` で元の形に戻します。ノードは名前空間に入らない物なので、Role ではなく ClusterRole が要ります。"
+      "why": "CertificateSigningRequest の `request` には、要求のファイルを Base64 で1行にしたものを入れます。承認すると `.status.certificate` に証明書が入るので、`base64 -d` で元の形に戻します。ノードは名前空間に入らない物なので、Role ではなく ClusterRole が要ります。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a2-03",
       "slot": "lifecycle",
       "item": "cluster-setup/etcd",
-      "title": "etcd の控えと、朝の状態への戻し",
-      "published": false,
+      "title": "etcd の控えをとり、朝の状態に戻す",
+      "published": true,
       "cluster": "nodes",
       "ask": "`cp01` で動く etcd の控えをとり、そのあと、朝にとっておいた控えの状態へクラスタを戻します。etcd は静的 Pod で動いていて、つなぐための証明書は `/etc/kubernetes/pki/etcd` にあります。",
       "needs": [
@@ -88,10 +90,10 @@
       "setup": "kubectl create namespace timetable >/dev/null; kubectl -n timetable create configmap buses --from-literal=first=06:10 --from-literal=last=22:45 >/dev/null; sleep 2\nsu student -c \"ssh cp01 'sudo bash -s'\" <<'E' >/dev/null 2>&1\nmkdir -p /var/backups/etcd\netcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backups/etcd/morning.db\nE\nkubectl -n timetable delete configmap buses >/dev/null; kubectl -n timetable create configmap trams --from-literal=first=05:55 >/dev/null; sleep 2",
       "checks": [
         {
-          "what": "いまの控え `now.db` がある",
+          "what": "戻す前の控え `now.db` がある",
           "points": 3,
           "on": "cp01",
-          "state": "etcdutl snapshot status /var/backups/etcd/now.db && ! cmp -s /var/backups/etcd/now.db /var/backups/etcd/morning.db"
+          "state": "etcdutl snapshot status /var/backups/etcd/now.db || exit 1\nmv /etc/kubernetes/manifests/etcd.yaml /etc/kubernetes/manifests/kube-apiserver.yaml /root/; sleep 20; rm -rf /var/lib/etcd; etcdutl --data-dir /var/lib/etcd snapshot restore /var/backups/etcd/now.db && kubeadm init phase etcd local && kubeadm init phase control-plane apiserver; sleep 60\nexport KUBECONFIG=/etc/kubernetes/admin.conf; kubectl -n timetable get configmap trams && ! kubectl -n timetable get configmap buses"
         },
         {
           "what": "クラスタが朝の状態に戻っている",
@@ -106,9 +108,12 @@
             "sudo -i",
             "cd /etc/kubernetes/pki/etcd",
             "etcdctl --endpoints=https://127.0.0.1:2379 --cacert=ca.crt --cert=server.crt --key=server.key snapshot save /var/backups/etcd/now.db",
-            "etcdutl snapshot restore /var/backups/etcd/morning.db --data-dir /var/lib/etcd-morning",
+            "mv /etc/kubernetes/manifests/kube-apiserver.yaml /root/",
+            "sleep 20",
+            "etcdutl --data-dir /var/lib/etcd-morning snapshot restore /var/backups/etcd/morning.db",
             "sed -i 's#path: /var/lib/etcd$#path: /var/lib/etcd-morning#' /etc/kubernetes/manifests/etcd.yaml",
             "grep -A2 hostPath /etc/kubernetes/manifests/etcd.yaml",
+            "mv /root/kube-apiserver.yaml /etc/kubernetes/manifests/",
             "exit",
             "exit"
           ]
@@ -116,14 +121,15 @@
         "sleep 40",
         "kubectl -n timetable get configmaps"
       ],
-      "why": "控えは `etcdctl snapshot save` でとり、証明書のオプションが3つとも要ります。戻すのは `etcdutl snapshot restore` で、必ず新しい場所に書き出します。そのあと `etcd.yaml` の `hostPath` を新しい場所に変えると、kubelet が etcd を作り直します。コンテナの中の道（`--data-dir` と `mountPath`）は、そのままで済みます。"
+      "why": "控えは `etcdctl snapshot save` でとり、証明書のオプションが3つとも要ります。戻すあいだは、マニフェストを移して API サーバーを止めておくのが公式の手順です。`etcdutl snapshot restore` は新しい場所に書き出すので、`etcd.yaml` の `hostPath` をそこに変えると、kubelet が etcd を作り直します。コンテナの中のパス（`--data-dir` と `mountPath`）は、そのままで済みます。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a2-04",
       "slot": "lifecycle",
       "item": "cluster-setup/upgrade",
       "title": "コントロールプレーンの更新",
-      "published": false,
+      "published": true,
       "cluster": "old",
       "ask": "kubeadm で作った v1.36 のクラスタを v1.37 に上げる作業を始めます。今日は、コントロールプレーンの `cp01` だけを上げます。パッケージの置き場所は `pkgs.k8s.io` で、版ごとに分かれています。",
       "needs": [
@@ -139,9 +145,9 @@
           "state": "sleep 60; kubectl version | grep -q 'Server Version: v1.37.0' && [ \"$(kubectl -n kube-system get pods -l tier=control-plane -o jsonpath='{.items[*].spec.containers[0].image}' | tr ' ' '\\n' | grep -c ':v1.37.0$')\" = 3 ]"
         },
         {
-          "what": "`cp01` の kubelet が v1.37.0 で、また使える",
+          "what": "`cp01` の kubelet と kubectl が v1.37.0 で、`cp01` にまた Pod を置ける",
           "points": 3,
-          "state": "sleep 30; [ \"$(kubectl get node cp01 -o jsonpath='{.status.nodeInfo.kubeletVersion}/{.spec.unschedulable}/{.status.conditions[?(@.type==\"Ready\")].status}')\" = v1.37.0//True ] && [ \"$(kubectl get nodes node01 node02 -o jsonpath='{.items[*].status.nodeInfo.kubeletVersion}')\" = 'v1.36.2 v1.36.2' ]"
+          "state": "sleep 30; su student -c 'ssh cp01 kubectl version --client' | grep -q 'Client Version: v1.37.0' && [ \"$(kubectl get node cp01 -o jsonpath='{.status.nodeInfo.kubeletVersion}/{.spec.unschedulable}/{.status.conditions[?(@.type==\"Ready\")].status}')\" = v1.37.0//True ] && [ \"$(kubectl get nodes node01 node02 -o jsonpath='{.items[*].status.nodeInfo.kubeletVersion}')\" = 'v1.36.2 v1.36.2' ]"
         }
       ],
       "answer": [
@@ -172,14 +178,15 @@
         "sleep 20",
         "kubectl get nodes"
       ],
-      "why": "順番は、kubeadm を新しくする、`kubeadm upgrade apply` でコントロールプレーンを上げる、ノードを空けて kubelet を入れかえる、の3つです。パッケージの置き場所はマイナーバージョンごとに違うので、先に `v1.37` に書きかえます。kubelet は、入れかえただけでは古いまま動いているので、再起動して初めて `get nodes` の版が変わります。"
+      "why": "順番は、kubeadm を新しくする、`kubeadm upgrade apply` でコントロールプレーンを上げる、ノードを空けて kubelet を入れかえる、の3つです。パッケージの置き場所はマイナーバージョンごとに違うので、先に `v1.37` に書きかえます。kubelet は、入れかえただけでは古いまま動いているので、再起動して初めて `get nodes` の版が変わります。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a2-05",
       "slot": "packages",
       "item": "cluster-config/helm",
       "title": "チャートで入れる、前に戻す",
-      "published": false,
+      "published": true,
       "cluster": true,
       "ask": "社内のページを Helm で動かしています。チャートの置き場所は、`practice` という名前で登録してあります。使うチャートは `practice/web` です。",
       "needs": [
@@ -191,7 +198,7 @@
         {
           "what": "`portal` が、頼まれた版と数で動いている",
           "points": 3,
-          "state": "sleep 15; helm -n portal list | grep -q '^portal[[:space:]].*deployed.*web-1\\.1\\.0' && [ \"$(kubectl -n portal get deploy -o jsonpath='{.items[*].status.readyReplicas}')\" = 3 ]"
+          "state": "sleep 15; helm -n portal list | grep -q '^portal[[:space:]].*deployed.*web-1\\.1\\.0' && helm -n portal get values portal | grep -qx 'replicaCount: 3' && [ \"$(kubectl -n portal get deploy -o jsonpath='{.items[*].status.readyReplicas}')\" = 3 ]"
         },
         {
           "what": "`lounge` が前の状態に戻っている",
@@ -208,16 +215,17 @@
         "helm list -A",
         "kubectl -n lounge get pods"
       ],
-      "why": "入れるチャートの版は `--version` で決めます。書かないと、いちばん新しい版が入ります。`helm history` を見ると、改訂2で更新したことが分かるので、`helm rollback lounge 1` で改訂1の中身に戻します。戻した記録は、改訂3として残ります。"
+      "why": "入れるチャートの版は `--version` で決めます。書かないと、いちばん新しい版が入ります。`helm history` を見ると、改訂2で更新したことが分かるので、`helm rollback lounge 1` で改訂1の中身に戻します。戻した記録は、改訂3として残ります。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a2-06",
       "slot": "packages",
       "item": "cluster-config/kustomize",
       "title": "本番用の差分を重ねる",
-      "published": false,
+      "published": true,
       "cluster": true,
-      "ask": "弁当の注文アプリの Kustomize の土台が `/home/student/bento/base` にあります。これに重ねる、本番用の差分を作ってください。土台のファイルは変えません。",
+      "ask": "弁当の注文アプリの Kustomize の土台が `/home/student/bento/base` にあります。これに重ねる、本番用の差分（overlay）を作ってください。土台のファイルは変えません。",
       "needs": [
         "`/home/student/bento/overlays/prod` に、土台を読みこむ `kustomization.yaml` を作る。",
         "差分の中身: 置き場所は名前空間 `bento-prod`、Deployment `bento` の Pod の数は `3`、イメージのタグは `2.0`。",
@@ -244,14 +252,15 @@
         "sleep 5",
         "kubectl -n bento-prod get deployments,services,pods"
       ],
-      "why": "重ねる側の `resources` に、土台のディレクトリを相対の道で書きます。名前空間・Pod の数・イメージのタグには、専用の欄（`namespace`・`replicas`・`images`）があり、`patches` を書かずに済みます。入れる前に `kubectl kustomize` で、できあがりを読めます。タグの `2.0` は、数と読まれないように引用符で囲みます。"
+      "why": "重ねる側の `resources` に、土台のディレクトリを相対パスで書きます。名前空間・Pod の数・イメージのタグには、専用の欄（`namespace`・`replicas`・`images`）があり、`patches` を書かずに済みます。入れる前に `kubectl kustomize` で、できあがりを読めます。タグの `2.0` は、数と読まれないように引用符で囲みます。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a2-07",
       "slot": "extensions",
       "item": "cluster-config/operators",
       "title": "オペレーターにページを作らせる",
-      "published": false,
+      "published": true,
       "cluster": true,
       "ask": "店の案内ページを、オペレーターに作らせることになりました。オペレーターのマニフェストは `/opt/practice/website-operator.yaml` にあり、まだクラスタに入れていません。",
       "needs": [
@@ -281,14 +290,15 @@
         "sleep 15",
         "kubectl -n stores get websites,deployments,pods"
       ],
-      "why": "マニフェストには、新しい種類を教える CRD と、それを見張るオペレーターの両方が入っています。書ける項目は、初めて見る種類でも `kubectl explain website.spec` で読めます。`Website` を1つ書けば、Deployment と Service はオペレーターが作ります。数や版を変えたいときも、直すのは `Website` のほうです。"
+      "why": "マニフェストには、新しい種類を教える CRD と、それを見張るオペレーターの両方が入っています。書ける項目は、初めて見る種類でも `kubectl explain website.spec` で読めます。`Website` を1つ書けば、Deployment と Service はオペレーターが作ります。数や版を変えたいときも、直すのは `Website` のほうです。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a2-08",
       "slot": "extensions",
       "item": "cluster-setup/prepare",
       "title": "戻ってきたノードを加える",
-      "published": false,
+      "published": true,
       "cluster": "nodes",
       "ask": "修理から戻った `node02` を、ワーカーノードとしてクラスタに加えます。kubeadm・kubelet・containerd は入っていますが、修理のときに設定がいくつか元に戻っています。",
       "needs": [
@@ -329,7 +339,8 @@
         "kubectl label node node02 rack=b",
         "kubectl get nodes --show-labels"
       ],
-      "why": "`kubeadm join` は、始める前にノードを調べ、`ip_forward` が `0` だったり containerd が答えなかったりすると止まります。`sysctl -w` だけでは再起動で消えるので、`/etc/sysctl.d` に書いて `sysctl --system` で読みこみます。加えるためのコマンドは、`cp01` で `kubeadm token create --print-join-command` を打つと、トークンごと出てきます。"
+      "why": "`kubeadm join` は、始める前にノードを調べ、`ip_forward` が `0` だったり containerd が答えなかったりすると止まります。`sysctl -w` だけでは再起動で消えるので、`/etc/sysctl.d` に書いて `sysctl --system` で読みこみます。加えるためのコマンドは、`cp01` で `kubeadm token create --print-join-command` を打つと、トークンごと出てきます。",
+      "reviewedAt": "2026-12-25"
     }
   ]
 }

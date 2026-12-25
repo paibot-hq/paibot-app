@@ -300,7 +300,7 @@
         }
       ],
       "after": [
-        "取り違えやすい点：Deployment の Pod の名前（`photo-7c5d…`）では引けません。Pod を名前で呼びたいなら、StatefulSet とヘッドレスの Service を使うか、Pod に `hostname` と `subdomain` を書きます。",
+        "取り違えやすい点：Deployment の Pod の名前（`photo-7c5d…`）では引けません。Pod を名前で呼びたいなら、ヘッドレスの Service を作り、StatefulSet の Pod にするか、Pod に `hostname` と `subdomain`（Service と同じ名前）を書きます。",
         "番地から作る Pod の名前は、Corefile の `kubernetes` に `pods insecure` か `pods verified` と書いてあるときだけ引けます。kubeadm のクラスタでは、始めから `pods insecure` です。"
       ]
     },
@@ -425,5 +425,6 @@
     "Pod は `/etc/resolv.conf` に従って CoreDNS に聞く。点の数が `ndots` に足りない名前は、`search` の言葉を足すほうが先。",
     "CoreDNS の設定は `kube-system` の ConfigMap `coredns`。クラスタの名前は `kubernetes`、ほかは `forward` が受け持つ。",
     "引けないときは、1つの Pod だけならその `resolv.conf` と `dnsPolicy`、全部なら CoreDNS の Pod とログと `kube-dns` を見る。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

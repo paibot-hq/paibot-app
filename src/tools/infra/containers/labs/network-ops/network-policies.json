@@ -11,7 +11,7 @@
           "hint": "`kubectl exec web -- wget -qO- -T 3 http://api` です。",
           "answer": "kubectl exec web -- wget -qO- -T 3 http://api",
           "check": {
-            "ran": "^kubectl\\s.*exec\\s.*\\bweb\\b.*(wget|nc|nslookup).*\\bapi\\b",
+            "ran": "\\bkubectl\\s.*exec\\s.*\\bweb\\b.*(wget|nc|nslookup).*\\bapi\\b",
             "fails": true
           },
           "done": "`bad address` です。`api` という名前が引けませんでした。"
@@ -30,7 +30,7 @@
           "hint": "1つめと同じ行です。",
           "answer": "kubectl exec web -- wget -qO- -T 3 http://api",
           "check": {
-            "ran": "^kubectl\\s.*exec\\s.*\\bweb\\b.*(wget|nc).*\\bapi\\b",
+            "ran": "\\bkubectl\\s.*exec\\s.*\\bweb\\b.*(wget|nc).*\\bapi\\b",
             "fails": true
           },
           "done": "`download timed out` に変わりました。次は `web` と `api` のあいだを開ける番です。"
@@ -48,7 +48,7 @@
           "hint": "`kubectl -n kanshi exec trial -- nc -zv -w 3 相手 番号` です。",
           "answer": "kubectl -n kanshi exec trial -- nc -zv -w 3 db.default 6379",
           "check": {
-            "ran": "^kubectl\\s.*exec\\s.*\\btrial\\b.*\\bdb\\.default"
+            "ran": "\\bkubectl\\s.*exec\\s.*\\btrial\\b.*\\bdb\\.default"
           },
           "done": "`open` です。関係のない Pod まで入れてしまいます。"
         },
@@ -57,7 +57,7 @@
           "hint": "`kubectl describe networkpolicy db-in` です。",
           "answer": "kubectl describe networkpolicy db-in",
           "check": {
-            "ran": "^kubectl\\s.*describe\\s+(netpol|networkpolic(y|ies))\\b"
+            "ran": "\\bkubectl\\s.*describe\\s+(netpol|networkpolic(y|ies))\\b"
           },
           "done": "`From:` が2つあります。どちらかに合えば入れる、という意味です。"
         },
@@ -159,7 +159,7 @@
         "hint": "`kubectl -n report exec guest -- nc -zv -w 3 相手 番号` です。",
         "answer": "kubectl -n report exec guest -- nc -zv -w 3 store.kansoku 6379",
         "check": {
-          "ran": "^kubectl\\s.*exec\\s.*\\bguest\\b.*store\\.kansoku",
+          "ran": "\\bkubectl\\s.*exec\\s.*\\bguest\\b.*store\\.kansoku",
           "fails": true
         },
         "done": "時間切れになりました。`viewer` に変えて打つと、`open` と出ます。"

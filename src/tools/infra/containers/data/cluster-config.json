@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `ops` の ServiceAccount `nightly` の身分で、クラスタの外の機械からバックアップの命令を打たせたい。2時間で使えなくなる鍵を発行するには、どれを実行するか。",
       "choices": [
         "`kubectl create serviceaccount nightly -n ops --dry-run=client -o yaml`",
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ノードの `get` と `list` を許す ClusterRole `node-reader` がある。これを、名前空間 `ops` に作った RoleBinding で、利用者 `haru` に渡した。`haru` はほかに何も渡されていない。`haru` が `kubectl get nodes` を打つと、どうなるか。",
       "choices": [
         "全部のノードが見える",
@@ -62,7 +64,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Role を、名前空間 `ops` の RoleBinding で ServiceAccount `nightly` に渡した。Pod と Job の一覧を見せるつもりだった。実際にはどうなるか。",
       "blocks": [
         {
@@ -99,7 +102,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`ops` の ConfigMap には `menu` と `price` がある。ServiceAccount `nightly` は、次の規則だけを渡されている。`nightly` の身分で打って、通るものはどれか。",
       "blocks": [
         {
@@ -133,7 +137,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`rin` は、名前空間 `shop` の RoleBinding で ClusterRole `admin` を渡されている。ほかの許しはない。`rin` が打って、うまくいくものはどれか。`bank` は別の名前空間である。",
       "choices": [
         "`kubectl create clusterrolebinding mio --clusterrole=view --user=mio`",
@@ -161,7 +166,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "リリース `tide` を、名前空間 `port` に入れた。いまの名前空間は `default` のままである。次のうち、`tide` が一覧に出てくるものはどれか。",
       "choices": [
         "`helm list`",
@@ -189,7 +195,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "チャート `practice/web` には `1.0.0`・`1.1.0`・`2.0.0` がある。半年後にクラスタを作り直しても、必ずいまと同じ `1.1.0` を入れたい。どう書いておくか。",
       "choices": [
         "`helm install tide practice/web --version 1.1.0`",
@@ -211,7 +218,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "リリース `tide` は、次のように入れてある。このあと `helm upgrade tide practice/web --set image.tag=2.0` を実行した。`practice/web` の `replicaCount` は、初めの設定では1である。どうなるか。",
       "blocks": [
         {
@@ -251,7 +259,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "リリース `tide` の最初の `helm install` が、値のまちがいで失敗した。値を直して同じ命令を打つと、`cannot reuse a name that is still in use` と断られる。リリースの名前は変えずに、直した値で動かしたい。どれを実行するか。`fixed.yaml` が直した値である。",
       "choices": [
         "`helm rollback tide 1`",
@@ -273,7 +282,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`helm upgrade tide practice/web --reuse-values --set image.tag=9.9` は `STATUS: deployed` と答えたが、`9.9` は無い版で、新しい Pod は動かず、朝まで気づかなかった。次からは、5分待っても整わなければ、人が何もしなくても前の状態に戻るようにしたい。足すものはどれか。",
       "choices": [
         "`--wait --timeout 5m`",
@@ -282,7 +292,7 @@
         "`--reset-values --timeout 5m`"
       ],
       "answerIndex": 2,
-      "explanation": "`--rollback-on-failure` は、準備ができるまで見届け、時間切れなら前に成功した番号へ戻します。`--wait` だけでは `failed` の印が付くだけで、動かない版が残ります。`--dry-run=server` は、受け付けられるかを確かめるだけで何も入れません。`--reset-values` は、前に渡した値を捨てる指定です。",
+      "explanation": "`--rollback-on-failure` は、準備ができるまで見届け、時間切れなら前に成功した番号へ戻します。`--wait` だけでは `failed` の印が付くだけで、動かない版が残ります。`--dry-run=server` は、クラスタにつないで試すだけで何も入れません。`--reset-values` は、前に渡した値を捨てる指定です。",
       "check": {
         "kind": "choice",
         "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install tide practice/web --set replicaCount=4 --set image.tag=1.0' >/dev/null; sleep 4",
@@ -301,7 +311,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`configMapGenerator` で作った `cafe-config` を、Deployment が `envFrom` で読んでいる。値を1つ変えて `kubectl apply -k` した。`generatorOptions` は書いていない。結果として正しいものはどれか。",
       "choices": [
         "ConfigMap の中身が書きかわり、Pod は前のまま動く",
@@ -333,7 +344,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment の中の2つめのコンテナのイメージを、番地で指すパッチ（JSON patch）で変えたい。`path` に書くものはどれか。",
       "choices": [
         "`/spec/template/spec/containers/2/image`",
@@ -361,7 +373,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "base に Deployment `guide` がある（コンテナの名前は `hello`）。overlay で次のパッチを当てようとすると、`no matches for Id Deployment.v1.apps/hello` というエラーで組み立てられない。直し方として正しいものはどれか。",
       "blocks": [
         {
@@ -395,7 +408,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "base の生成器は `AREA=north` と `RAIN=no` で `guide-config` を作る。次の overlay を組み立てると、`guide-config` の中身はどうなるか。",
       "blocks": [
         {
@@ -429,7 +443,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "動いている一式の overlay に、次の `labels` を足して `kubectl apply -k` した。Service は `configured`、Deployment は `field is immutable` で断られ、サイトが見えなくなった。Pod は動いている。このまま、`team: blue` を Pod にも付けたうえで、いちばん早くつながるようにするには、どうするか。",
       "blocks": [
         {
@@ -463,7 +478,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kind: Website` の CRD は入っているが、`website-operator` はまだ入れていない。このクラスタで `Website` を1つ `apply` した。どうなるか。",
       "choices": [
         "`no matches for kind` というエラーになる",
@@ -495,7 +511,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次は、ある CRD の一部である。この種類の物を書くとき、`apiVersion` に書くものはどれか。",
       "blocks": [
         {
@@ -529,7 +546,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "オペレーターが、`Website` の `fish`（`replicas: 2`）から Deployment `fish` を作った。オペレーターは動いている。Pod を4つにして、そのまま保つものはどれか。",
       "choices": [
         "`kubectl scale deployment fish --replicas=4`",
@@ -551,7 +569,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "新しい `Website` を作っても、何も起きない。前からあるサイトは動いている。オペレーターの Pod は `Running` で、ログには次のように出ていた。直し方として合うものはどれか。",
       "blocks": [
         {
@@ -585,8 +604,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "`Website` は、`north` に3つ、`south` に2つある。`website-operator` は動いていて、それぞれの Deployment を作っている。オペレーターを新しくするつもりで、`kubectl delete crd websites.web.example.com` を実行し、すぐに同じ CRD を入れ直した。結果として正しいものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`Website` は、`north` に3つ、`south` に2つある。`website-operator` は動いていて、それぞれの Deployment を作っている。その `ownerReferences` には、もとの `Website` が書いてある。オペレーターを新しくするつもりで、`kubectl delete crd websites.web.example.com` を実行し、すぐに同じ CRD を入れ直した。結果として正しいものはどれか。",
       "choices": [
         "`Website` は5つとも消え、その Deployment もなくなる",
         "`Website` は5つとも残り、何も変わらない",

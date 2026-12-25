@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "CNI プラグインをまだ入れていないクラスタで、次の4つを動かそうとした。動く（`Running` になる）のはどれか。ほかの設定はどれも正しい。",
       "choices": [
         "CoreDNS の Pod",
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "v1.37 のクラスタで、kube-proxy の設定（ConfigMap の `config.conf`）に次の行がある。Linux のノードで、この kube-proxy が使うモードはどれか。",
       "blocks": [
         {
@@ -68,7 +70,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node03` だけが `NotReady` で、`describe` には `cni plugin not initialized` とある。プラグインの DaemonSet と Pod は次のとおりだった。次にすることとして適切なものはどれか。",
       "blocks": [
         {
@@ -91,7 +94,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node02` には、苗のアプリだけを置くために `dept=seed:NoSchedule` という taint が付けてある。このクラスタにあとから Flannel を入れたら、`cp01` と `node01` は `Ready` になり、`node02` だけ `NotReady` のまま残った。Flannel の DaemonSet には、次の `tolerations` がある。taint は残したまま `node02` を `Ready` にするのはどれか。",
       "blocks": [
         {
@@ -119,7 +123,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node01` にいる Pod から、次の3つを呼んだ。`rain` と `wind` は、どちらも8080番で正しく動いている別々の Pod である。ノードは全部 `Ready` で、NetworkPolicy は1つもない。まず調べる所はどれか。",
       "blocks": [
         {
@@ -162,7 +167,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "クラスタの中のアプリは、メールを送る相手を `mailer` という名前で呼ぶ。本当の送り先は、よその会社の `smtp.example.net` で、番地は知らされていない。`mailer` という Service を作る方法として適切なものはどれか。",
       "choices": [
         "`kubectl create service clusterip mailer --clusterip=None`",
@@ -183,7 +189,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `member` の Pod は3つあり、そのうち1つは readinessProbe に失敗していて `READY` が `0/1` である。ヘッドレスの Service `member` の名前を引くと、番地はいくつ返るか。`publishNotReadyAddresses` は書いていない。",
       "choices": [
         "0",
@@ -205,7 +212,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "外の番地のデータベースにつなぐため、次のファイルを `apply` した。エラーは出なかったが、中の Pod から `stock` の5432番につながらない。直し方として正しいものはどれか。",
       "blocks": [
         {
@@ -239,7 +247,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `cache` の Pod を動かしたまま、Service `cache` をヘッドレスに変えたい。`cache.yaml` には、`clusterIP: None` を足した新しい内容が書いてある。いまの Service には `10.96.1.87` が割り当てられている。どれを実行するか。",
       "blocks": [
         {
@@ -268,7 +277,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node01`・`node02`・`node03` の3台で、`NodePort` の Service `gate` を外に出している。`externalTrafficPolicy` は `Local`、Pod は2つある。負荷分散の装置はなく、お客さんは3台の番地のどれかを直接呼ぶ。調べた結果は次のとおりだった。このとき起きていることとして正しいものはどれか。",
       "blocks": [
         {
@@ -277,7 +287,7 @@
         }
       ],
       "choices": [
-        "3台のどれを呼んでも届くが、アプリに見える送り手の番地は、受けたノードのものになる",
+        "3台のどれを呼んでも届くが、アプリに見える送り手の番地は、お客さんのものではなくなる",
         "`node01` と `node03` を呼んだ人には返事が来て、`node02` を呼んだ人は時間切れになる",
         "`node01` を呼んだ人の通信は、`node01` と `node03` の Pod に半分ずつ渡る",
         "`node03` の Pod の準備ができるまで、どのノードを呼んでも届かない"
@@ -291,7 +301,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "劇場の Ingress を、`kubectl create ingress stage --class=practice --rule=\"stage.example.com/seat=seat:80\"` で作った。ほかの Ingress はない。Service `seat` は 80 番で受け、Pod も準備できている。`http://stage.example.com/seat/12` を開くと、入口はどう返すか。",
       "choices": [
         "`seat` の Pod が、`/seat/12` への要求として答える",
@@ -323,7 +334,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Service `news` は `port: 80`、`targetPort: 3000` で、うしろの Pod は 3000 番で待っている。この Service へ送る Ingress を書くとき、`backend.service.port.number` に書くのはどれか。",
       "choices": [
         "3000（Pod が待っている番号）",
@@ -332,7 +344,7 @@
         "80（Service が受ける番号）"
       ],
       "answerIndex": 3,
-      "explanation": "Ingress が指すのは Service なので、Service の `port` を書きます。3000 と書くと、その番号の口が Service にないため、`describe` の `Backends` のかっこが空になります。入口が 80 と 443 のどちらで受けるかは、`tls` を書いたかどうかの話で、ここには書きません。うしろが `ClusterIP` なら、`NodePort` の番号はそもそもありません。"
+      "explanation": "Ingress が指すのは Service なので、Service の `port` を書きます。3000 と書くと、その番号の口が Service にないため、入口は渡す相手を見つけられません。入口が 80 と 443 のどちらで受けるかは、`tls` を書いたかどうかの話で、ここには書きません。うしろが `ClusterIP` なら、`NodePort` の番号はそもそもありません。"
     },
     {
       "id": "network-ops-013",
@@ -340,7 +352,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Ingress `shop` は `CLASS` が `<none>`、`ADDRESS` が空だった。IngressClass `practice` に既定の印（`is-default-class` を `\"true\"`）を付けてから1分待った。`shop` の `CLASS` と `ADDRESS` はどうなっているか。",
       "choices": [
         "`CLASS` は `practice`、`ADDRESS` も付いている",
@@ -372,7 +385,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `art` の Ingress `museum` は、`tls` の `secretName` に `museum-tls` と書いてある。ところが `curl -kv https://museum.example.com/` の `subject` には、コントローラーの仮の証明書が出る。調べると、`museum-tls` は名前空間 `default` にだけあった。手元の `tls.crt` と `tls.key` を使って直すコマンドはどれか。",
       "choices": [
         "`kubectl -n art create secret tls museum-tls --cert=tls.crt --key=tls.key`",
@@ -394,7 +408,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "1つの Ingress に、この3つのルールがある。`/docs`、`/docs/old`、`/docs2` を開いたとき、答える Service の順として正しいものはどれか。",
       "blocks": [
         {
@@ -448,7 +463,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "映画館のサイトで、`HTTPRoute` の1つのルールに行き先が2つある。`old` は `weight: 30`、`new` は `weight: 20`。とても多くの要求が来たとき、`new` に流れるのは全体のおよそ何％か。",
       "choices": [
         "20％",
@@ -476,7 +492,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "証明書の Secret `zoo-tls` を `tls` に書いた Ingress を、Gateway API に書きかえる。`zoo-tls` を指定する場所はどこか。",
       "choices": [
         "`HTTPRoute` の `parentRefs`",
@@ -493,7 +510,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `shop` の `HTTPRoute` を、名前空間 `infra` の Gateway `main` につないだ。Gateway の口は `http` の1つだけで、`allowedRoutes` は書いていない。開くと 404 で、`status` はこう出ている。直し方として正しいものはどれか。",
       "blocks": [
         {
@@ -527,7 +545,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "同じ口に、同じホスト名 `park.example.com` のルートが2つつながっている。`HTTPRoute` の `park` は先に作られ、`matches` がなく、`home` へ送る。`map` はあとから作られ、`PathPrefix` の `/map` を `map` へ送る。`/map/north` を開くと、どうなるか。",
       "choices": [
         "先に作られた `park` が勝って、`home` が答える",
@@ -555,7 +574,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `web` の `HTTPRoute` が、名前空間 `api` の Service `order` を `backendRefs` で指している。`Accepted` は `True` だが、`ResolvedRefs` は `False` で、理由は `RefNotPermitted`。ReferenceGrant を1つ作って直すとき、正しい組み合わせはどれか。",
       "choices": [
         "`web` に作り、`from` は `api` の `HTTPRoute`、`to` は `Service`",
@@ -583,7 +603,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "出る向きを全部の Pod で閉めた名前空間がある。決まりはその1枚だけで、相手の `kashi` には入口の決まりはない。貸出の画面 `mado` から `wget -qO- -T 3 http://kashi` を打つと、`wget: bad address 'kashi'` と出た。この言葉を消すために、まず許す必要がある通信はどれか。",
       "choices": [
         "`mado` から `kashi` の 8080 番へ出ること",
@@ -611,7 +632,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `radio` で `kubectl describe networkpolicy onair` を打つと、途中にこう出た。`radio` にほかの決まりはない。`onair` が当たる Pod に入れるのは、だれか。",
       "blocks": [
         {
@@ -649,7 +671,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "それまで NetworkPolicy が1つもなかった名前空間に、この決まりを1枚だけ渡した。郵便の Pod `post`（`app: post`）はどうなるか。",
       "blocks": [
         {
@@ -687,7 +710,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間の全部の Pod で、入る向きも出る向きも閉めた。DNS への出口は開けてある。さらに `kaimono` から `souko` の 8080 番へ出る許しを足したが、`http://souko` を呼ぶと `download timed out` になる。Service `souko` は 80 番で受け、Pod の 8080 番へ渡している。あと1枚足して届くようにするなら、どれか。",
       "choices": [
         "`souko` の `ingress` で、`kaimono` からの 80 番を許す",
@@ -715,7 +739,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "旅行の予約アプリ `tabi` に、出る向きの決まりが2枚当たっている。1枚めと2枚めの `egress` は、このとおり。`192.0.2.10` は 80 番と 443 番で待っている。`tabi` からつながるのはどれか。",
       "blocks": [
         {
@@ -755,7 +780,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod のマニフェストに `dnsPolicy` を書かなかった。`hostNetwork` も使っていない。この Pod の `/etc/resolv.conf` の `nameserver` に入るものはどれか。",
       "choices": [
         "その Pod がいるノードの番地",
@@ -783,7 +809,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `default` の Pod（設定は何も変えていない）から、`wget` で `http://www.example.com` を開いた。IPv4 の番地を聞く問い合わせだけを数えると、CoreDNS には何回届くか。`search` には、`default.svc.cluster.local`、`svc.cluster.local`、`cluster.local` の3つがある。",
       "choices": [
         "1",
@@ -808,7 +835,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Corefile を持つ CoreDNS に、`ftp.lab.example.net` を聞いた。答えを聞きに行く先はどれか。",
       "blocks": [
         {
@@ -831,7 +859,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ConfigMap `coredns` の Corefile で、`forward` を `foward` と書き間違えたまま保存した。CoreDNS の Pod はどちらも作り直していない。5分後の様子として正しいものはどれか。`reload` プラグインは入っている。",
       "choices": [
         "2つの Pod は動き続け、ログに読み直しの失敗が書かれている",
@@ -859,7 +888,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`default` の Pod `writer` は、名前の引き方を特別に決めてあり、中の `/etc/resolv.conf` は次の1行だけである。Service `archive`（80番）は名前空間 `press` にあって、`default` のほかの Pod からは `http://archive.press` で呼べる。`writer` を作り直さずに、返事をもらえる書き方はどれか。",
       "blocks": [
         {

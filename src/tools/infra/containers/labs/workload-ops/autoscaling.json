@@ -103,7 +103,7 @@
           "kubectl scale deployment metrics-server -n kube-system --replicas=1"
         ],
         "check": {
-          "state": "[ \"$(kubectl get deployment metrics-server -n kube-system -o jsonpath='{.spec.replicas}')\" = 1 ]"
+          "state": "[ \"$(kubectl get deployment metrics-server -n kube-system -o jsonpath='{.spec.replicas}')\" -ge 1 ]"
         },
         "done": "metrics-server が、だれかの手で0にされていました。1分もすれば、数字が集まりはじめます。"
       },
@@ -142,16 +142,21 @@
         "done": "上限が上がり、足りない分が作られます。"
       },
       {
-        "ask": "`map.yaml` を `apply` するたびに、`map` の数が1に戻ってしまいます。数は HPA に任せるように `map.yaml` を直し、`apply` しておいてください。",
-        "hint": "数を書いた行を消します。",
+        "ask": "`map.yaml` を `apply` するたびに、`map` の数が1に戻ってしまいます。数は HPA に任せて、これからは `apply` しても数が変わらないようにしてください。人が来ている最中なので、できれば、いま数を1に落とさずに済ませます。",
+        "hint": "`map.yaml` から `replicas` の行を消すだけでは、次の `apply` で1度だけ1に落ちます。先に `kubectl apply edit-last-applied deployment/map` で前の `apply` の記録を開き、同じ行を消しておきます。",
         "answer": [
-          "sed -i '/replicas:/d' map.yaml",
-          "kubectl apply -f map.yaml"
+          {
+            "run": "kubectl apply edit-last-applied deployment/map",
+            "type": [
+              "/replicas:<Enter>dd:wq<Enter>"
+            ]
+          },
+          "sed -i '/replicas:/d' map.yaml"
         ],
         "check": {
-          "state": "! grep -q \"replicas:\" /home/student/map.yaml && ! kubectl get deployment map -o yaml | grep last-applied | grep -q '\"replicas\"'"
+          "state": "! grep -q \"replicas:\" /home/student/map.yaml && ! kubectl apply view-last-applied deployment/map | grep -q 'replicas:'"
         },
-        "done": "この1回だけは数がいったん1に落ちますが、HPA がすぐ戻します。次からは、`apply` しても数に触りません。"
+        "done": "記録とファイルの両方から消えたので、もう `apply` しても数に触りません。ファイルだけ直して `apply` したなら、いったん1に落ちた数を、HPA がまた増やします。"
       },
       {
         "ask": "`ticket` にも HPA を付けます。CPU の目標は `60%`、数は2から6のあいだにしてください。",

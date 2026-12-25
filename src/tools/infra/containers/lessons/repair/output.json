@@ -71,15 +71,21 @@
     {
       "heading": "大勢の言葉を、1本にまとめる",
       "paragraphs": [
-        "Pod が3つ、コンテナが2つずつなら、読む相手は6人です。1人ずつ打つ代わりに、目印とオプションでまとめます。`--all-containers` は中の全員、`--prefix` は行の頭に話し手の名前、`--timestamps` は書き出した時刻を付けます。",
-        "時刻が付くと、`app` が止まった直前に `sender` が何と言ったか、のように並べて読めます。量が多いときは、`--since=10m` で最近の10分、`--tail=50` で終わりの50行にしぼります。",
+        "Pod が2つ、コンテナが2つずつなら、読む相手は4人です。`-l app=dock` で Pod を選び、`--all-containers` で中の全員、`--prefix` で行の頭に話し手の名前を付けます。1行ずつ出すと、送り先が空なのは `dock-a` のほうだけだと、すぐに分かりました。",
+        "`--timestamps` は、書き出した時刻を付けます。ログはコンテナごとに続けて出るので、話し手をまたいで時間の順に読むなら、`sort` に渡して並べます。量が多いときは、`--since=10m` で最近の10分、`--tail=50` で、それぞれの終わりの50行にしぼります。",
         "何度も落ちている Pod を直しに入る前に、まとめて `>` でファイルに残しておくと、あとで見返せます。"
       ],
       "blocks": [
         {
-          "code": "kubectl logs -l app=dock --all-containers --prefix --timestamps --since=10m",
-          "lang": "bash",
-          "caption": "`app=dock` の Pod 全部の、全部のコンテナの、最近10分"
+          "code": "$ kubectl logs -l app=dock --all-containers --prefix --tail=1\n[pod/dock-a/app] 貸出 12 件\n[pod/dock-a/sender] 送り先 HQ が空です。例: HQ=honbu\n[pod/dock-b/app] 貸出 12 件\n[pod/dock-b/sender] honbu へ送っています\n$ kubectl logs dock-a --all-containers --timestamps --tail=2 | sort\n2027-01-18T… 本部への送信係を始めます\n2027-01-18T… 送り先 HQ が空です。例: HQ=honbu\n2027-01-18T… 貸出 11 件\n2027-01-18T… 貸出 12 件",
+          "lang": "shell",
+          "run": {
+            "setup": "cat > /tmp/all.yaml <<'Y'\napiVersion: v1\nkind: Pod\nmetadata: {name: dock-a, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\n---\napiVersion: v1\nkind: Pod\nmetadata: {name: dock-b, labels: {app: dock}}\nspec:\n  containers:\n  - {name: app, image: 'busybox:1.37', command: [sh, -c, 'n=0; while true; do n=$((n+1)); echo \"貸出 $n 件\"; sleep 5; done']}\n  - {name: sender, image: 'busybox:1.37', env: [{name: HQ, value: honbu}], command: [sh, -c, 'echo 本部への送信係を始めます; sleep 3; if [ -z \"$HQ\" ]; then echo \"送り先 HQ が空です。例: HQ=honbu\"; exit 1; fi; echo \"$HQ へ送っています\"; sleep 100000']}\nY\nkubectl apply -f /tmp/all.yaml >/dev/null; rm /tmp/all.yaml; sleep 60",
+            "ignore": [
+              "T\\S+",
+              "\\d+ 件"
+            ]
+          }
         },
         {
           "table": [
@@ -319,6 +325,7 @@
       ],
       "after": [
         "同じ出来事がくり返されると、行は増えず、回数がまとめられます。`describe` の `3m (x12 over 40m)` は、「最後は3分前、40分のあいだに12回」という意味です。初めに起きたのは40分前だと分かります。",
+        "取り違えやすい点：スケジューラーが書く `Scheduled` や `FailedScheduling` は、新しい形のイベントで、ふつう `lastTimestamp` が空です。`--sort-by=.lastTimestamp` だと、時刻に関係なく先頭に集まります。全部を混ぜて時間の順に読むなら、`kubectl events` が確かです。",
         "取り違えやすい点：イベントが何もないことも、手がかりです。`Pending` なのに `FailedScheduling` すらなければ、書くはずのスケジューラーが働いていません。残す長さは API サーバーの `--event-ttl` で決まり、初めの設定は1時間です。"
       ]
     },
@@ -430,5 +437,6 @@
     "コンテナがいくつもある Pod では、`-c` で名指しし、`-p` で前の回を読む。`Init:` なら準備の係のログを見る。",
     "ログが元気なのに落ちるなら、イベントを `--sort-by=.lastTimestamp` で並べ、くり返しの先頭から原因を読む。",
     "イベントは1時間、ログは1つ前の回まで。直す前に写す。`kubectl` が使えなければ、ノードの `crictl logs` と `/var/log/pods` で読む。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

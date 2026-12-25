@@ -11,7 +11,7 @@
           "hint": "`kubectl exec camera -- df -h /data` です。`Size` の列を見ます。",
           "answer": "kubectl exec camera -- df -h /data",
           "check": {
-            "ran": "^kubectl\\s.*exec\\s.*\\bdf\\b"
+            "ran": "\\bkubectl\\s.*exec\\s.*\\bdf\\b"
           },
           "done": "およそ 1G です。"
         },
@@ -32,7 +32,7 @@
             "kubectl exec camera -- df -h /data"
           ],
           "check": {
-            "ran": "^kubectl\\s.*exec\\s.*\\bdf\\b",
+            "ran": "\\bkubectl\\s.*exec\\s.*\\bdf\\b",
             "state": "[ \"$(kubectl get pvc gazou -o jsonpath='{.status.capacity.storage}')\" = 3Gi ]"
           },
           "done": "およそ 3G になりました。`kubectl describe pvc gazou` の `Events` に、2段階で広がった記録が残っています。"
@@ -74,7 +74,7 @@
             "kubectl get pvc"
           ],
           "check": {
-            "ran": "^kubectl\\s+(get|describe)\\s+(\\S*,)?(pvc|persistentvolumeclaims?)\\b",
+            "ran": "\\bkubectl\\s+(get|describe)\\s+(\\S*,)?(pvc|persistentvolumeclaims?)\\b",
             "state": "[ \"$(kubectl get pvc b -o jsonpath='{.spec.storageClassName}')\" = shared ]"
           },
           "done": "`a` は `standard` のまま、`b` は `shared` です。印が効くのは、これから作る PVC だけでした。"
@@ -108,7 +108,7 @@
           "kubectl exec camera -- df -h /data"
         ],
         "check": {
-          "ran": "^kubectl\\s.*exec\\s.*\\bdf\\b",
+          "ran": "\\bkubectl\\s.*exec\\s.*\\bdf\\b",
           "state": "[ \"$(kubectl get pvc gazou -o jsonpath='{.status.capacity.storage}')\" = 3Gi ]"
         },
         "done": "ファイルシステムまで広がりました。朝まで撮り続けられます。"
@@ -118,7 +118,7 @@
         "hint": "PVC をくわしく見て、`Events` に出てくる担当の名前を読みます。`kubectl get csidrivers` の名前と見比べましょう。",
         "answer": "kubectl describe pvc log",
         "check": {
-          "ran": "^kubectl\\s+(describe\\s+(pvc|persistentvolumeclaims?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+          "ran": "\\bkubectl\\s+(describe\\s+(pvc|persistentvolumeclaims?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
         },
         "done": "`csi.example.co` を待っています。正しくは `csi.example.com` で、終わりの1文字が足りません。"
       },

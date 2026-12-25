@@ -179,7 +179,7 @@
         "check": {
           "state": "[ \"$(kubectl get node node01 -o jsonpath='{.spec.unschedulable}')\" = true ] && ! kubectl get pods --field-selector spec.nodeName=node01 --no-headers 2>/dev/null | grep -v Terminating | grep -q ."
         },
-        "done": "受付は1つずつ引っ越し、窓口は空になりませんでした。点検が済んだら、`kubectl uncordon node01` で戻します。"
+        "done": "もう1つの受付が残っていたので、窓口は空になりませんでした。点検が済んだら、`kubectl uncordon node01` で戻します。"
       }
     ]
   }

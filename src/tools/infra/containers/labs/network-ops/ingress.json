@@ -4,14 +4,14 @@
       "title": "券のページの503を直す",
       "cluster": true,
       "intro": "Ingress `hanabi` のもとのファイルは、ホームの `hanabi.yaml` です。",
-      "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 hanabi.example.com\" >> /etc/hosts; kubectl create deployment guide --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment guide --port=80 --target-port=8080 >/dev/null; kubectl create deployment ticket --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment ticket --port=8000 --target-port=8080 >/dev/null; cat > /home/student/hanabi.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: hanabi\nspec:\n  ingressClassName: practice\n  rules:\n  - host: hanabi.example.com\n    http:\n      paths:\n      - path: /guide\n        pathType: Prefix\n        backend:\n          service:\n            name: guide\n            port:\n              number: 80\n      - path: /ticket\n        pathType: Prefix\n        backend:\n          service:\n            name: ticket\n            port:\n              number: 80\nY\nchown student: /home/student/hanabi.yaml\nkubectl apply -f /home/student/hanabi.yaml >/dev/null; sleep 6",
+      "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 hanabi.example.com\" >> /etc/hosts; kubectl create deployment guide --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment guide --port=80 --target-port=8080 >/dev/null; kubectl create deployment ticket --image=registry.example.com/echo:1.0 >/dev/null; kubectl create service clusterip ticket --tcp=8000:8080 >/dev/null; cat > /home/student/hanabi.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: hanabi\nspec:\n  ingressClassName: practice\n  rules:\n  - host: hanabi.example.com\n    http:\n      paths:\n      - path: /guide\n        pathType: Prefix\n        backend:\n          service:\n            name: guide\n            port:\n              number: 80\n      - path: /ticket\n        pathType: Prefix\n        backend:\n          service:\n            name: ticket\n            port:\n              number: 80\nY\nchown student: /home/student/hanabi.yaml\nkubectl apply -f /home/student/hanabi.yaml >/dev/null; sleep 6",
       "tasks": [
         {
           "ask": "Ingress `hanabi` をくわしく表示して、`Backends` の列を見ましょう。",
           "hint": "`kubectl describe ingress` です。",
           "answer": "kubectl describe ingress hanabi",
           "check": {
-            "ran": "^kubectl\\s.*describe\\s+(ing|ingress(es)?)\\b"
+            "ran": "\\bkubectl\\s.*describe\\s+(ing|ingress(es)?)\\b"
           },
           "done": "`ticket:80 ()` と、かっこの中が空です。"
         },
@@ -20,7 +20,7 @@
           "hint": "`kubectl get service` の `PORT(S)` を見ます。",
           "answer": "kubectl get service ticket",
           "check": {
-            "ran": "^kubectl\\s.*(get|describe)\\s+(svc|services?|all|endpointslices?|ep|endpoints)\\b"
+            "ran": "\\bkubectl\\s.*(get|describe)\\s+(svc|services?|all|endpointslices?|ep|endpoints)\\b"
           },
           "done": "8000 番でした。Ingress の 80 と食い違っています。"
         },
@@ -42,7 +42,7 @@
       "title": "証明書を入口に渡す",
       "cluster": true,
       "intro": "ホームに証明書 `tls.crt` と鍵 `tls.key`、いまの Ingress のファイル `hanabi.yaml` があります。",
-      "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 hanabi.example.com\" >> /etc/hosts; kubectl create deployment guide --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment guide --port=80 --target-port=8080 >/dev/null; kubectl create deployment ticket --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment ticket --port=8000 --target-port=8080 >/dev/null; practice-cluster cert hanabi.example.com; cat > /home/student/hanabi.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: hanabi\nspec:\n  ingressClassName: practice\n  rules:\n  - host: hanabi.example.com\n    http:\n      paths:\n      - path: /guide\n        pathType: Prefix\n        backend:\n          service:\n            name: guide\n            port:\n              number: 80\n      - path: /ticket\n        pathType: Prefix\n        backend:\n          service:\n            name: ticket\n            port:\n              number: 8000\nY\nchown student: /home/student/hanabi.yaml\nkubectl apply -f /home/student/hanabi.yaml >/dev/null; sleep 6",
+      "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 hanabi.example.com\" >> /etc/hosts; kubectl create deployment guide --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment guide --port=80 --target-port=8080 >/dev/null; kubectl create deployment ticket --image=registry.example.com/echo:1.0 >/dev/null; kubectl create service clusterip ticket --tcp=8000:8080 >/dev/null; practice-cluster cert hanabi.example.com; cat > /home/student/hanabi.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: hanabi\nspec:\n  ingressClassName: practice\n  rules:\n  - host: hanabi.example.com\n    http:\n      paths:\n      - path: /guide\n        pathType: Prefix\n        backend:\n          service:\n            name: guide\n            port:\n              number: 80\n      - path: /ticket\n        pathType: Prefix\n        backend:\n          service:\n            name: ticket\n            port:\n              number: 8000\nY\nchown student: /home/student/hanabi.yaml\nkubectl apply -f /home/student/hanabi.yaml >/dev/null; sleep 6",
       "tasks": [
         {
           "ask": "`tls.crt` と `tls.key` から、TLS 用の Secret `hanabi-tls` を作りましょう。",
@@ -70,7 +70,7 @@
           "hint": "出力が長いので、`2>&1 | grep subject` を付けると1行になります。",
           "answer": "curl -kv https://hanabi.example.com/guide 2>&1 | grep subject",
           "check": {
-            "ran": "^curl\\s(?=.*(-[a-zA-Z]*v|--verbose))(?=.*https://hanabi\\.example\\.com)"
+            "ran": "\\bcurl\\s(?=.*(-[a-zA-Z]*v|--verbose))(?=.*https://hanabi\\.example\\.com)"
           },
           "done": "自分の証明書の名前が出ました。"
         }
@@ -81,7 +81,7 @@
     "title": "体育館の予約サイトを引き継ぐ",
     "cluster": true,
     "intro": "市の体育館のサイト `gym.example.com` が、昨夜から開きません。Ingress `gym` のファイルは、ホームの `gym.yaml` です。アプリは、受けた要求と、答えた Pod の名前（`pod:` の行）を返します。直すときは `gym.yaml` を書きかえて `apply` していくと、あとで食い違いません。",
-    "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 gym.example.com pool.example.com\" >> /etc/hosts; kubectl create deployment top --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment top --port=80 --target-port=8080 >/dev/null; kubectl create deployment reserve --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment reserve --port=8000 --target-port=8080 >/dev/null; kubectl create ns pool >/dev/null; kubectl -n pool create deployment pool --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n pool expose deployment pool --port=80 --target-port=8080 >/dev/null; practice-cluster cert gym.example.com; cat > /home/student/gym.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: gym\nspec:\n  ingressClassName: practise\n  rules:\n  - host: gym.example.com\n    http:\n      paths:\n      - path: /reserve\n        pathType: Exact\n        backend:\n          service:\n            name: reserve\n            port:\n              number: 80\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: top\n            port:\n              number: 80\nY\nchown student: /home/student/gym.yaml\nkubectl apply -f /home/student/gym.yaml >/dev/null; sleep 6",
+    "setup": "practice-cluster load-balancer; practice-cluster ingress; echo \"192.168.1.200 gym.example.com pool.example.com\" >> /etc/hosts; kubectl create deployment top --image=registry.example.com/echo:1.0 >/dev/null; kubectl expose deployment top --port=80 --target-port=8080 >/dev/null; kubectl create deployment reserve --image=registry.example.com/echo:1.0 >/dev/null; kubectl create service clusterip reserve --tcp=8000:8080 >/dev/null; kubectl create ns pool >/dev/null; kubectl -n pool create deployment pool --image=registry.example.com/echo:1.0 >/dev/null; kubectl -n pool expose deployment pool --port=80 --target-port=8080 >/dev/null; practice-cluster cert gym.example.com; cat > /home/student/gym.yaml <<'Y'\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: gym\nspec:\n  ingressClassName: practise\n  rules:\n  - host: gym.example.com\n    http:\n      paths:\n      - path: /reserve\n        pathType: Exact\n        backend:\n          service:\n            name: reserve\n            port:\n              number: 80\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: top\n            port:\n              number: 80\nY\nchown student: /home/student/gym.yaml\nkubectl apply -f /home/student/gym.yaml >/dev/null; sleep 6",
     "tasks": [
       {
         "ask": "`gym` には、いつまでも `ADDRESS` が付きません。クラスタにある IngressClass と見比べて原因を見つけ、直してください。",
@@ -142,7 +142,7 @@
       },
       {
         "ask": "市民プールのサイト `pool.example.com` も公開します。Service `pool`（80 番）は、名前空間 `pool` にあります。名前 `pool`、クラス `practice` の Ingress を作り、全部のパスを送ってください。",
-        "hint": "Ingress が指せるのは、同じ名前空間の Service だけです。`-n` を付けて作ります。",
+        "hint": "Ingress が指せるのは、同じ名前空間の Service だけです。`-n` を付けて作ります。まちがえて `default` に作った分は、同じホスト名を取り合うので消します。",
         "answer": "kubectl -n pool create ingress pool --class=practice --rule=\"pool.example.com/*=pool:80\"",
         "check": {
           "state": "sleep 3; curl -sk --resolve pool.example.com:80:192.168.1.200 http://pool.example.com/ | grep -q 'pod: pool-' && curl -sk --resolve pool.example.com:80:192.168.1.200 http://pool.example.com/lane/3 | grep -q 'pod: pool-'"

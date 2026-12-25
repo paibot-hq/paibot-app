@@ -11,13 +11,13 @@
           "hint": "`kubectl get pv,pvc` で両方出せます。`STORAGECLASS` の列と、大きさです。PVC の頼んだ大きさは `hako.yaml` にあります。",
           "answer": "kubectl get pv,pvc",
           "check": {
-            "ran": "^kubectl\\s+(get|describe)\\s+.*\\b(pv|pvc|persistentvolume(claim)?s?)\\b"
+            "ran": "\\bkubectl\\s+(get|describe)\\s+.*\\b(pv|pvc|persistentvolume(claim)?s?)\\b"
           },
           "done": "PV はクラスがなく 3Gi、PVC は `standard` で 4Gi を頼んでいます。"
         },
         {
           "ask": "`hako.yaml` を、クラスなし、大きさ `2Gi` に直し、PVC を作り直しましょう。",
-          "hint": "`spec:` の下に `storageClassName: \"\"` を足し、`storage` を `2Gi` にします。結び付く前の PVC は直せないので、`kubectl delete pvc hako` のあとに `apply` です。",
+          "hint": "`spec:` の下に `storageClassName: \"\"` を足し、`storage` を `2Gi` にします。クラス名も、結び付く前の大きさも、あとからは直せないので、`kubectl delete pvc hako` のあとに `apply` です。",
           "answer": [
             "sed -i 's/^spec:/spec:\\n  storageClassName: \"\"/; s/4Gi/2Gi/' hako.yaml",
             "kubectl delete pvc hako",
@@ -64,7 +64,7 @@
             "kubectl exec yomu -- cat /data/daicho.txt"
           ],
           "check": {
-            "ran": "^kubectl\\s.*exec\\s.*(cat|ls|head|tail)\\b.*/data"
+            "ran": "\\bkubectl\\s.*exec\\s.*(cat|ls|head|tail)\\b.*/data"
           },
           "done": "青い壺の記録が残っていました。`Released` のあいだも、中身には手が付けられていません。"
         }

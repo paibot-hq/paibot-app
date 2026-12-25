@@ -367,7 +367,7 @@
       "prompt": "base の Deployment `ticket` には `resources` が書いてある。検証用の overlay でだけ、その欄を丸ごと消したい。",
       "steps": [
         "小さな YAML のパッチは、書いた欄を重ねるものです。欄を書かずにおいても、base の値が残るだけです。",
-        "消すなら、番地で指して `op: remove` にします。1つめのコンテナなので、番地は `/spec/template/spec/containers/0/resources` です。",
+        "消すことがはっきり伝わるのは、番地で指す `op: remove` です（小さな YAML に `resources: null` と書く方法もあります）。1つめのコンテナなので、番地は `/spec/template/spec/containers/0/resources` です。",
         "`kubectl kustomize` の結果に `resources:` が出てこなければ成功です。"
       ],
       "blocks": [
@@ -406,5 +406,6 @@
     "生成器の名前には中身から決まる文字が付くので、設定を直すと Pod も入れ替わる。overlay では `behavior: merge` で1行だけ重ねる。",
     "変える所が決まっていれば小さな YAML、消す・番号で指すなら `target` を付けた JSON patch。反映の前に `kubectl diff -k` で見る。",
     "動いている物へ足すラベルは `includeTemplates`。`selector` は変えられず、ファイルから外した物や古い ConfigMap は自分で消す。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

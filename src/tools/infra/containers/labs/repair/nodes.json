@@ -80,7 +80,7 @@
             "state": "[ \"$(du -xsm /var/log | cut -f1)\" -lt 2000 ]",
             "on": "node01"
           },
-          "done": "空きが戻りました。もう一度 `describe` すると、taint も消えています。`kubectl get pods` には、`Evicted` の記録が残っています。"
+          "done": "空きが戻りました。`DiskPressure` と taint は自動で消えます（実際のノードでは、念のため5分ほど待ってからです）。`kubectl get pods` には、`Evicted` の記録が残っています。"
         }
       ]
     }
@@ -164,7 +164,7 @@
         "done": "1つめの故障のかげに、2つめが隠れていました。直しても変わらないときは、ログが変わったかどうかを見ます。"
       },
       {
-        "ask": "2台とも `Ready` です。それでも、新しい Pod は `node02` に置かれません。`node02` の `Taints` と `Conditions` を見て、昨夜の設定の書きまちがいを直してください。本当は `100Mi` にするはずでした。",
+        "ask": "2台とも `Ready` です。それでも、新しい `mist` の Pod は `node02` に置かれません。`node02` の `Taints` と `Conditions` を見て、昨夜の設定の書きまちがいを直してください。本当は `100Mi` にするはずでした。",
         "hint": "`MemoryPressure` が立っています。追い出しの線は、`config.yaml` の `evictionHard` です。直したら kubelet を始め直し、数秒待って `describe` を見ます。",
         "answer": [
           "kubectl describe node node02 | grep -E 'Taints|Pressure'",
@@ -179,8 +179,8 @@
       },
       {
         "ask": "最後に、追い出された Pod の記録を片づけてください。いま動いている `mist` の4つは、そのまま残します。",
-        "hint": "`Failed` で終わった Pod だけを選ぶには、`--field-selector status.phase=Failed` が使えます。名前を1つずつ写して消してもかまいません。",
-        "answer": "kubectl delete $(kubectl get pods --field-selector status.phase=Failed -o name)",
+        "hint": "`Failed` で終わった Pod だけを選ぶ `--field-selector status.phase=Failed` は、`get` でも `delete` でも使えます。名前を1つずつ写して消してもかまいません。",
+        "answer": "kubectl delete pods --field-selector status.phase=Failed",
         "check": {
           "state": "[ \"$(kubectl get pods --no-headers | grep -c Evicted)\" = 0 ] && [ \"$(kubectl get deployment mist -o jsonpath='{.status.readyReplicas}')\" = 4 ]"
         },

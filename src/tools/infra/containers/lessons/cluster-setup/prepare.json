@@ -115,7 +115,7 @@
       "heading": "コンテナを動かす係に、窓口を開けてもらう",
       "paragraphs": [
         "次に、コンテナランタイムの containerd を入れます。Ubuntu なら `sudo apt-get install containerd` です。入れただけだと設定ファイルがないので、`containerd config default` の出力をもとに作ります。",
-        "見る所は、この2行です。`disabled_plugins` に `cri` があると、kubelet と話す窓口が閉まっています。`SystemdCgroup` は、CPU やメモリの上限を守らせる仕事を、OS の systemd に任せるかどうかです。Ubuntu では systemd がすでに受け持っているので、`true` にして、係を1人にそろえます。",
+        "見る所は、この2行です。`disabled_plugins` に `io.containerd.grpc.v1.cri` があると、kubelet と話す窓口が閉まっています。`SystemdCgroup` は、CPU やメモリの上限を守らせる仕事を、OS の systemd に任せるかどうかです。Ubuntu では systemd がすでに受け持っているので、`true` にして、係を1人にそろえます。",
         "設定を変えたら、containerd を再起動して読ませます。この端末で、ひととおりやってみてください。"
       ],
       "blocks": [
@@ -316,7 +316,8 @@
         }
       ],
       "after": [
-        "Docker Engine は、それだけでは CRI に応えられません。使うなら、あいだに cri-dockerd を入れます。"
+        "Docker Engine は、それだけでは CRI に応えられません。使うなら、あいだに cri-dockerd を入れます。",
+        "取り違えやすい点：窓口を閉める `disabled_plugins` の書き方は、設定ファイルの形で違います。`version = 3` や `version = 2` のファイルでは `io.containerd.grpc.v1.cri`、`version` の行がない古い形では `cri` とだけ書いてあります。どちらを見つけても、外して containerd を再起動します。"
       ]
     },
     {
@@ -399,5 +400,6 @@
     "`kubeadm` の前に、機械の条件、swap、`ip_forward`、コンテナランタイム、3つの道具を1台ずつ用意する。",
     "いまの状態を変えるコマンドと、再起動のあとも残すファイルは別。`swapoff` には `/etc/fstab`、`sysctl` には `/etc/sysctl.d/`。",
     "CRI は作る前、CNI は作った直後、CSI はディスクが要るとき。どれも `kubeadm` は入れてくれない。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

@@ -82,12 +82,12 @@
       "heading": "コンテナが1つもできていないなら、kubelet に聞く",
       "paragraphs": [
         "別の日は、`crictl ps -a` に `kube-apiserver` の行がありませんでした。始まってさえいないので、コンテナのログもありません。始める役の kubelet に、始められなかったわけを聞きます。",
-        "「YAML の13行めで、あるはずの項目名がない」。誰かがファイルを直したときに、`containers` のコロンを消していました。",
+        "「YAML の13行めで、Pod として読めなくなった」とあります。でも、壊れていたのは12行めで、`containers` のコロンが消えていました。話が合わなくなった行の番号が出るので、その前後もいっしょに見ます。",
         "直す前に控えを取るのはよい習慣ですが、置き場所に注意します。kubelet は、名前がドットで始まるもの以外、このディレクトリのファイルを全部読みます。`kube-apiserver.yaml.bak` も Pod として扱われるので、控えは必ず別の場所に置きます。"
       ],
       "blocks": [
         {
-          "code": "$ ssh cp01 sudo crictl ps -a | grep -c kube-apiserver\n0\n$ ssh cp01 journalctl -u kubelet -n 3 --no-pager | grep -o 'yaml: line.*key'\nyaml: line 13: did not find expected key",
+          "code": "$ ssh cp01 sudo crictl ps -a | grep -c kube-apiserver\n0\n$ ssh cp01 journalctl -u kubelet -n 3 --no-pager |\n> grep -o 'parse as pod(yaml: line [0-9]*'\nparse as pod(yaml: line 13",
           "lang": "shell",
           "run": {
             "cluster": "nodes",
@@ -179,7 +179,7 @@
       "paragraphs": [
         "ファイルも変えていないのに、`kubectl` が `certificate has expired` と言いだす朝があります。部品どうしの通信に使う証明書には期限があり、kubeadm が作るものは、ふつう1年です。作ってちょうど1年、更新を忘れたクラスタで起こります。",
         "`cp01` で `sudo kubeadm certs check-expiration` と打つと、証明書ごとの残りが並びます。`<invalid>` が、もう切れたものです。`sudo kubeadm certs renew all` で、まとめて1年延ばせます。",
-        "部品は古い証明書を読みこんだまま動いているので、そのあと4つの静的 Pod を始め直します。マニフェストを別の場所へ動かして20秒待ち、戻す。この端末で、いちど通してやってみてください。"
+        "新しい証明書を自分では読み直さない部品があるので、そのあと4つの静的 Pod を始め直します。マニフェストを別の場所へ動かして20秒待ち、戻す。この端末で、いちど通してやってみてください。"
       ],
       "blocks": [
         {
@@ -207,7 +207,7 @@
           "何もしなくてよい"
         ],
         "answer": "4つの静的 Pod を始め直す",
-        "why": "新しい証明書はファイルに書かれただけです。動いている部品に、読み直させる必要があります。"
+        "why": "新しい証明書はファイルに書かれただけです。どの部品も自分で読み直すとはかぎらないので、始め直して読ませます。"
       }
     }
   ],
@@ -330,7 +330,8 @@
         }
       ],
       "after": [
-        "スケジューラーとコントローラーマネージャーは、API サーバーにつなぐ側です。ログに `Unauthorized` とあれば、接続情報の中の証明書が切れたか、違うものになっています。"
+        "スケジューラーとコントローラーマネージャーは、API サーバーにつなぐ側です。ログに `Unauthorized` とあれば、接続情報の中の証明書が切れたか、違うものになっています。",
+        "取り違えやすい点：API サーバーがしばらく答えないと、この2つは「自分が当番だ」という記録を更新できず、自分から終わって始め直されます。そのあとは、API サーバーが戻るのを待ちます。`ATTEMPT` が1つ増えていても、別の故障とはかぎりません。"
       ]
     },
     {
@@ -385,5 +386,6 @@
     "`kubectl` が断られたら `cp01` に入り、`crictl ps -a` と `crictl logs`、行がなければ `journalctl -u kubelet` を読む。",
     "部品は静的 Pod なので、直すのは `/etc/kubernetes/manifests` のファイル。保存すれば kubelet が作り直す。控えは別の場所に置く。",
     "頼られている側（etcd → API サーバー → 残り）から直す。証明書が切れたら `kubeadm certs renew all` のあと、静的 Pod を始め直す。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

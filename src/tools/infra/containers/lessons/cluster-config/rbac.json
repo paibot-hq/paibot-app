@@ -142,7 +142,7 @@
       ],
       "blocks": [
         {
-          "code": "$ kubectl get rolebinding -n press -o wide | awk '{print $1, $2, $4}'\nNAME ROLE USERS\ncourier-swap Role/swap press/courier\nnight-shift ClusterRole/edit press/courier\n$ kubectl patch rolebinding night-shift -n press \\\n> -p '{\"roleRef\":{\"name\":\"view\"}}' 2>&1 | grep -o 'cannot change.*'\ncannot change roleRef",
+          "code": "$ kubectl get rolebinding -n press -o wide --no-headers \\\n> | awk '{print $1, $2, $4}'\ncourier-swap Role/swap press/courier\nnight-shift ClusterRole/edit press/courier\n$ kubectl patch rolebinding night-shift -n press \\\n> -p '{\"roleRef\":{\"name\":\"view\"}}' 2>&1 | grep -o 'cannot change.*'\ncannot change roleRef",
           "lang": "shell",
           "caption": "`awk` で、名前・紙・相手の3つだけを取り出したところ",
           "run": {
@@ -266,8 +266,8 @@
         }
       ],
       "after": [
-        "出したトークンだけを1つ選んで取り消すしくみはありません。漏れたときに止めやすいよう、期限は短く、許しは細くしておきます。",
-        "取り違えやすい点：証明書で入る設定の `kubectl` に `--token` を足しても、証明書のほうで見分けられて、管理者のままに見えることがあります。試すときは、上のようにトークンだけの利用者を登録して `--context` で選びます。",
+        "上のように出したトークンは、クラスタに控えが残らないので、1つだけ選んで取り消せません。漏れたときに止めやすいよう、期限は短く、許しは細くしておきます。",
+        "取り違えやすい点：証明書で入る設定の `kubectl` に `--token` を足しても、証明書もいっしょに送られ、そちらが先に調べられるので、管理者のままに見えます。試すときは、上のようにトークンだけの利用者を登録して `--context` で選びます。",
         "発展：期限のないトークンが要るときは、`kubernetes.io/service-account-token` 型の Secret を自分で作る方法も残っています。漏れると使われつづけるので、公式の文書は期限つきのほうを勧めています。v1.24 より前のように、ServiceAccount を作っただけで Secret ができることは、もうありません。"
       ]
     },
@@ -298,7 +298,7 @@
         "`cannot change roleRef` と断られた理由は2つあります。1つは、渡す相手の名簿だけを人に任せられるようにするため。もう1つは、紙が変われば、名簿の全員にそれを渡してよいかを考え直すべきだからです。"
       ],
       "after": [
-        "`kubectl auth reconcile -f ファイル` は、Role と結びつけをファイルに合わせるコマンドです。`roleRef` が違うときは、消して作り直すところまでしてくれます。`apply` では、そこで止まります。",
+        "`kubectl auth reconcile -f ファイル` は、ファイルに書いた許しと相手を、いまの Role と結びつけに足すコマンドです。`roleRef` が違うときは、消して作り直すところまでしてくれます。`apply` では、そこで止まります。",
         "取り違えやすい点：無い Role の名前を書いた結びつけも、作れてしまいます。使う人のエラーの終わりに `RBAC: … not found` と出ていたら、この打ちまちがいです。"
       ]
     },
@@ -310,7 +310,7 @@
       ],
       "blocks": [
         {
-          "code": "$ kubectl create clusterrole see-nodes \\\n> --verb=get,list --resource=nodes\nclusterrole.rbac.authorization.k8s.io/see-nodes created\n$ kubectl label clusterrole see-nodes \\\n> rbac.authorization.k8s.io/aggregate-to-view=true\nclusterrole.rbac.authorization.k8s.io/see-nodes labeled\n$ sleep 2; kubectl get clusterrole view -o yaml | grep -c nodes\n1",
+          "code": "$ kubectl create clusterrole see-nodes \\\n> --verb=get,list --resource=nodes\nclusterrole.rbac.authorization.k8s.io/see-nodes created\n$ kubectl label clusterrole see-nodes \\\n> rbac.authorization.k8s.io/aggregate-to-view=true\nclusterrole.rbac.authorization.k8s.io/see-nodes labeled\n$ sleep 2; kubectl describe clusterrole view \\\n> | awk '$1 == \"nodes\" {print $1, $4, $5}'\nnodes [get list]",
           "lang": "shell",
           "run": {}
         }
@@ -364,5 +364,6 @@
     "断られた文の `resource`・`API group`・動詞が、`rules` に足す行になる。相手は `resourceNames` で1つにしぼれる。",
     "`kubectl create token` は期限つきの身分証を出すだけ。できることは Role と結びつけが決め、`auth whoami` と `auth can-i` で確かめる。",
     "効く範囲は結びつけの置き場所で決まる。渡す紙を変えたいときは、結びつけを消して作り直す。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

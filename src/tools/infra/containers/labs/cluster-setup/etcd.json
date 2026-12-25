@@ -121,9 +121,9 @@
           "sudo etcdutl snapshot status /var/backups/etcd-mon.db"
         ],
         "check": {
-          "ran": "\\betcdutl\\b.*\\bstatus\\b.*\\betcd-mon\\.db\\b"
+          "ran": "^(?=.*\\betcdutl\\b.*\\bstatus\\b)(?=.*(etcd-mon|\\*|\\{))"
         },
-        "done": "火曜の分は `integrity check failed`、途中で切れたファイルでした。使えるのは月曜の分です。"
+        "done": "火曜の分はエラーになりました。控えとしては使えません。戻すのは月曜の分です。"
       },
       {
         "ask": "API サーバーを休ませます。`kube-apiserver.yaml` を、`/etc/kubernetes/manifests` から `/root` へ移してください。",
@@ -181,7 +181,7 @@
         "done": "`kubeadm` の覚えと、実際の場所がそろいました。"
       },
       {
-        "ask": "火曜の控えが壊れていたのは、毎晩動く `/usr/local/bin/etcd-backup.sh` のせいでした。証明書の指定が1つ間違っています。直してから動かし、`/var/backups/etcd-daily.db` ができることを確かめてください。",
+        "ask": "毎晩動く `/usr/local/bin/etcd-backup.sh` が作るはずの `/var/backups/etcd-daily.db` が、見あたりません。スクリプトの証明書の指定が1つ間違っていて、取れていなかったのです。直してから動かし、`etcd-daily.db` ができることを確かめてください。",
         "hint": "`sudo cat` で読み、`etcd.yaml` の `--trusted-ca-file` と比べます。直したら `sudo /usr/local/bin/etcd-backup.sh` です。",
         "answer": [
           "sudo sed -i 's#--cacert=/etc/kubernetes/pki/ca.crt#--cacert=/etc/kubernetes/pki/etcd/ca.crt#' /usr/local/bin/etcd-backup.sh",

@@ -11,7 +11,7 @@
           "hint": "`kubectl get events` か、`kubectl describe pod -l app=gakufu` です。",
           "answer": "kubectl get events --field-selector type=Warning",
           "check": {
-            "ran": "^kubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
+            "ran": "\\bkubectl\\s+(describe\\s+(po|pods?)\\b|events?\\b|get\\s+(ev|events?)\\b)"
           },
           "done": "`Multi-Attach error` です。ディスクは、もう1つの Pod がいるノードにつながっています。"
         },
@@ -50,7 +50,7 @@
           "hint": "`kubectl apply -f ssd.yaml` です。",
           "answer": "kubectl apply -f ssd.yaml",
           "check": {
-            "ran": "^kubectl\\s+(apply|create)\\s+.*ssd\\.yaml",
+            "ran": "\\bkubectl\\s+(apply|create)\\s+.*ssd\\.yaml",
             "fails": true
           },
           "done": "`Local volume requires node affinity` と断られました。どのノードのディスクなのかが、書かれていません。"
@@ -75,7 +75,7 @@
             "kubectl get pod mix -o wide"
           ],
           "check": {
-            "ran": "^kubectl\\s+(get|describe)\\s+.*\\b(po|pods?)\\b",
+            "ran": "\\bkubectl\\s+(get|describe)\\s+.*\\b(po|pods?)\\b",
             "state": "[ \"$(kubectl get pod mix -o jsonpath='{.spec.nodeName}')\" = node01 ]"
           },
           "done": "node01 です。Pod には、ノードのことを何も書いていません。PV の側の決まりが効きました。"
@@ -132,7 +132,7 @@
       },
       {
         "ask": "名前空間 `kiroku` の PVC は、だれかがまちがって消しても、中身が残るようにします。そこにある PVC の PV を全部、消しても残る決まりに変えてください。ほかの名前空間の PV は変えません。",
-        "hint": "`kubectl get pv` の `CLAIM` の列が `kiroku/` で始まるものです。`kubectl patch pv 名前 -p '{\"spec\":{…}}'` の形で、`persistentVolumeReclaimPolicy` を `Retain` にします。",
+        "hint": "`kubectl get pv` で、`CLAIM` の列が `kiroku/` で始まるものを探します。`kubectl edit pv 名前` で開き、`persistentVolumeReclaimPolicy` を `Retain` に直します。",
         "answer": [
           "kubectl get pv",
           "for p in $(kubectl get pvc -n kiroku -o jsonpath='{.items[*].spec.volumeName}'); do kubectl patch pv $p -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'; done"

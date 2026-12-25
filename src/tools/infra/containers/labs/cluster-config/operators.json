@@ -132,7 +132,7 @@
         "check": {
           "state": "[ \"$(kubectl get crd stalls.market.example.com -o jsonpath='{range .spec.versions[0].additionalPrinterColumns[*]}{.name}={.jsonPath} {end}' | grep -oi 'seller=.spec.seller')\" ] && kubectl get stall bread -n market"
         },
-        "done": "CRD を直しても、もとの `bread` は消えません。列が1つ増えただけです。"
+        "done": "CRD を直しても、もとの `bread` は消えません。変わるのは一覧の列だけです。`AGE` が消えたのは、自分で書いた列だけが出るようになったからです。"
       },
       {
         "ask": "朝市の当番 `sora` に、`market` の `Website` を見るだけの許しを渡します。動詞は `get` と `list`、Role と RoleBinding の名前はどちらも `site-reader` にしてください。",

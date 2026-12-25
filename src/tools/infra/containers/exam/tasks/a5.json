@@ -4,57 +4,61 @@
       "id": "a5-01",
       "slot": "classes",
       "item": "storage-ops/storage-classes",
-      "title": "既定のクラスを入れかえる",
-      "published": false,
+      "title": "2つある既定のクラスを、1つにする",
+      "published": true,
       "cluster": true,
-      "ask": "写真館のクラスタには、既定の StorageClass `standard` があります。消してもデータが残る、新しいクラスに既定を移します。",
+      "ask": "写真館のクラスタでは、StorageClass `standard` と `shared` の両方が既定になっています。消してもデータが残る新しいクラスを作り、既定をそれ1つにします。",
       "needs": [
-        "StorageClass `keep` を作る。provisioner は `csi.example.com`、reclaimPolicy は `Retain`、volumeBindingMode は `WaitForFirstConsumer`、あとから容量を増やせるようにする。",
-        "既定のクラスを `keep` だけにする。`standard` は消さない。",
-        "名前空間 `gallery` に、クラスを書かない PVC `photos`（`2Gi`、`ReadWriteOnce`）と、それを `/data` に使う Pod `album`（`nginx:1.29`）を作る。"
+        "StorageClass `keep` を作る。provisioner は `files.csi.example.com`、reclaimPolicy は `Retain`、volumeBindingMode は `Immediate`。",
+        "既定のクラスを `keep` だけにする。`standard` と `shared` は消さない。",
+        "名前空間 `gallery` に、クラスを書かない PVC `photos`（`4Gi`、`ReadWriteMany`）を作る。",
+        "`gallery` にもうある Deployment `album` を直し、2つの Pod がどちらも `photos` を `/data` に使うようにする。"
       ],
-      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; kubectl create namespace gallery >/dev/null; sleep 3",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; kubectl annotate storageclass shared storageclass.kubernetes.io/is-default-class=true >/dev/null\nkubectl create namespace gallery >/dev/null; kubectl -n gallery create deployment album --image=nginx:1.29 --replicas=2 >/dev/null; sleep 6",
       "checks": [
         {
           "what": "`keep` が頼まれた中身で、ただ1つの既定",
           "points": 3,
-          "state": "[ \"$(kubectl get sc keep -o jsonpath='{.provisioner}/{.reclaimPolicy}/{.volumeBindingMode}/{.allowVolumeExpansion}')\" = csi.example.com/Retain/WaitForFirstConsumer/true ] && [ \"$(kubectl get sc | grep '(default)' | awk '{print $1}')\" = keep ] && kubectl get sc standard"
+          "state": "[ \"$(kubectl get sc keep -o jsonpath='{.provisioner}/{.reclaimPolicy}/{.volumeBindingMode}')\" = files.csi.example.com/Retain/Immediate ] && [ \"$(kubectl get sc | grep '(default)' | awk '{print $1}')\" = keep ] && kubectl get sc standard shared"
         },
         {
-          "what": "`photos` が `keep` で用意され、`album` が使っている",
+          "what": "`photos` が `keep` で用意され、`album` の2つの Pod が使っている",
           "points": 2,
-          "state": "sleep 12; [ \"$(kubectl -n gallery get pvc photos -o jsonpath='{.status.phase}/{.spec.storageClassName}/{.spec.resources.requests.storage}/{.spec.accessModes[0]}')\" = Bound/keep/2Gi/ReadWriteOnce ] && kubectl -n gallery exec album -- touch /data/ok && [ \"$(kubectl -n gallery get pod album -o jsonpath='{.spec.volumes[*].persistentVolumeClaim.claimName}')\" = photos ]"
+          "state": "sleep 40; [ \"$(kubectl -n gallery get pvc photos -o jsonpath='{.status.phase}/{.spec.storageClassName}/{.spec.resources.requests.storage}/{.spec.accessModes[*]}')\" = Bound/keep/4Gi/ReadWriteMany ] && [ \"$(kubectl -n gallery get deploy album -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}/{.status.replicas}/{.spec.template.spec.volumes[*].persistentVolumeClaim.claimName}')\" = 2/2/2/photos ] && kubectl -n gallery exec deploy/album -- touch /data/ok && for p in $(kubectl -n gallery get pods -l app=album -o name); do kubectl -n gallery exec $p -- ls /data/ok || exit 1; done"
         }
       ],
       "answer": [
-        "kubectl apply -f - <<'E'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: keep\n  annotations:\n    storageclass.kubernetes.io/is-default-class: \"true\"\nprovisioner: csi.example.com\nreclaimPolicy: Retain\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: true\nE",
-        "kubectl annotate storageclass standard storageclass.kubernetes.io/is-default-class=false --overwrite",
-        "kubectl apply -f - <<'E'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: photos\n  namespace: gallery\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 2Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: album\n  namespace: gallery\nspec:\n  containers:\n  - name: album\n    image: nginx:1.29\n    volumeMounts:\n    - name: photos\n      mountPath: /data\n  volumes:\n  - name: photos\n    persistentVolumeClaim:\n      claimName: photos\nE",
-        "sleep 8",
+        "kubectl apply -f - <<'E'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: keep\n  annotations:\n    storageclass.kubernetes.io/is-default-class: \"true\"\nprovisioner: files.csi.example.com\nreclaimPolicy: Retain\nvolumeBindingMode: Immediate\nE",
+        "kubectl annotate storageclass standard shared storageclass.kubernetes.io/is-default-class=false --overwrite",
         "kubectl get storageclass",
+        "kubectl apply -f - <<'E'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: photos\n  namespace: gallery\nspec:\n  accessModes:\n  - ReadWriteMany\n  resources:\n    requests:\n      storage: 4Gi\nE",
+        "kubectl -n gallery patch deployment album --patch '\nspec:\n  template:\n    spec:\n      containers:\n      - name: nginx\n        volumeMounts:\n        - name: photos\n          mountPath: /data\n      volumes:\n      - name: photos\n        persistentVolumeClaim:\n          claimName: photos\n'",
+        "kubectl -n gallery rollout status deployment/album",
         "kubectl -n gallery get pvc,pods"
       ],
-      "why": "既定かどうかは、注釈 `storageclass.kubernetes.io/is-default-class` で決まります。もとの `standard` の注釈を `false` にして、既定を1つだけにします。`WaitForFirstConsumer` では、使う Pod が現れるまで PVC は `Pending` のままで、これは故障ではありません。"
+      "why": "既定かどうかは、注釈 `storageclass.kubernetes.io/is-default-class` で決まります。既定が2つ以上あると、クラスを書かない PVC には、いちばん新しく作られた既定のクラスが使われます。どれになるか分かりにくいので、ほかの注釈を `false` にして1つにします。PVC のクラスは作ったときに決まるので、PVC は既定を直したあとに作ります。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a5-02",
       "slot": "classes",
       "item": "storage-ops/storage-classes",
       "title": "足りない容量を増やす",
-      "published": false,
+      "published": true,
       "cluster": true,
-      "ask": "日記アプリの名前空間 `diary` で、PVC `journal` の `1Gi` が足りなくなりました。Deployment `journal` が、これを `/data` に使っています。書いてあるデータは消してはいけません。",
+      "ask": "日記アプリの名前空間 `diary` で、PVC `journal` の `2Gi` が足りなくなりました。これを `/data` に使う Deployment `journal` は、Pod の数を `0` にして止めてあります。書いてあるデータは消してはいけません。",
       "needs": [
         "StorageClass `disk` を、あとから容量を増やせるクラスに変える。",
-        "PVC `journal` を `3Gi` に増やし、`CAPACITY` も `3Gi` になるようにする。PVC は作り直さない。",
+        "PVC `journal` を `5Gi` に増やす。PVC は作り直さない。",
+        "Deployment `journal` の Pod を `1` つに戻し、PVC の `CAPACITY` も `5Gi` になるようにする。",
         "名前空間 `diary` に、たくさんのノードから同時に読み書きできる（`ReadWriteMany`）PVC `scans` を `1Gi` で作る。クラスは `shared` を使う。"
       ],
-      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; kubectl create namespace diary >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: disk\nprovisioner: csi.example.com\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: false\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: journal\n  namespace: diary\nspec:\n  storageClassName: disk\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: journal\n  namespace: diary\nspec:\n  selector:\n    matchLabels:\n      app: journal\n  template:\n    metadata:\n      labels:\n        app: journal\n    spec:\n      containers:\n      - name: journal\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: journal\nY\nsleep 12; kubectl -n diary exec deploy/journal -- sh -c 'echo day one > /data/first.txt'",
+      "setup": "kubectl apply -f /opt/practice/storage.yaml >/dev/null; kubectl create namespace diary >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: disk\nprovisioner: csi.example.com\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: false\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: journal\n  namespace: diary\nspec:\n  storageClassName: disk\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 2Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: journal\n  namespace: diary\nspec:\n  selector:\n    matchLabels:\n      app: journal\n  template:\n    metadata:\n      labels:\n        app: journal\n    spec:\n      containers:\n      - name: journal\n        image: nginx:1.29\n        volumeMounts:\n        - name: data\n          mountPath: /data\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: journal\nY\nsleep 12; kubectl -n diary exec deploy/journal -- sh -c 'echo day one > /data/first.txt'; kubectl -n diary scale deployment journal --replicas=0 >/dev/null; sleep 5",
       "checks": [
         {
-          "what": "`journal` が `3Gi` になり、データが残っている",
+          "what": "`journal` が `5Gi` になり、データが残っている",
           "points": 3,
-          "state": "sleep 20; [ \"$(kubectl get sc disk -o jsonpath='{.allowVolumeExpansion}')\" = true ] && [ \"$(kubectl -n diary get pvc journal -o jsonpath='{.status.capacity.storage}')\" = 3Gi ] && [ \"$(kubectl -n diary exec deploy/journal -- cat /data/first.txt)\" = 'day one' ]"
+          "state": "sleep 20; [ \"$(kubectl get sc disk -o jsonpath='{.allowVolumeExpansion}')\" = true ] && [ \"$(kubectl -n diary get pvc journal -o jsonpath='{.status.capacity.storage}')\" = 5Gi ] && [ \"$(kubectl -n diary exec deploy/journal -- cat /data/first.txt)\" = 'day one' ]"
         },
         {
           "what": "`scans` が `ReadWriteMany` で用意されている",
@@ -64,19 +68,21 @@
       ],
       "answer": [
         "kubectl patch storageclass disk -p '{\"allowVolumeExpansion\":true}'",
-        "kubectl -n diary patch pvc journal -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"3Gi\"}}}}'",
+        "kubectl -n diary patch pvc journal -p '{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"5Gi\"}}}}'",
+        "kubectl -n diary scale deployment journal --replicas=1",
         "kubectl apply -f - <<'E'\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: scans\n  namespace: diary\nspec:\n  storageClassName: shared\n  accessModes:\n  - ReadWriteMany\n  resources:\n    requests:\n      storage: 1Gi\nE",
         "sleep 10",
         "kubectl -n diary get pvc"
       ],
-      "why": "クラスが `allowVolumeExpansion: true` でないと、PVC の `requests` を増やす変更は断られます。許したあとは、PVC の `requests.storage` を書きかえるだけで、ディスクとファイルシステムが広がります。小さくすることはできません。`ReadWriteMany` が使えるかは、クラスの後ろのドライバーしだいです。ここでは `disk` は1台のノードだけ、`shared` は何台からでも使えます。"
+      "why": "クラスが `allowVolumeExpansion: true` でないと、PVC の `requests` を増やす変更は断られます。許したあとは、PVC の `requests.storage` を書きかえます。中のファイルシステムが広がるのは、その PVC を使う Pod が動くときなので、Pod が `0` のままでは `CAPACITY` は変わりません。いまの大きさより小さくすることはできません。`ReadWriteMany` が使えるかは、クラスの後ろのドライバーしだいです。ここでは `disk` は1台のノードだけ、`shared` は何台からでも使えます。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a5-03",
       "slot": "claims",
       "item": "storage-ops/claims",
       "title": "決まった置き場所を結びつける",
-      "published": false,
+      "published": true,
       "cluster": true,
       "ask": "資料室の名前空間 `archive` のために、ノードの上の決まった場所を、手で用意した PersistentVolume として使います。クラスタには、使ってはいけない古い PV `old-shelf` も残っています。",
       "needs": [
@@ -84,7 +90,7 @@
         "`archive` に PVC `papers` を作る。`1Gi`、`ReadWriteOnce`、クラスは `manual`。`old-shelf` ではなく、必ず `new-shelf` に結びつくようにする。",
         "`archive` に Pod `reader`（`nginx:1.29`）を作り、`papers` を `/papers` に、読みこみ専用で使う。"
       ],
-      "setup": "kubectl create namespace archive >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: old-shelf\n  labels:\n    shelf: old\nspec:\n  capacity:\n    storage: 5Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: manual\n  hostPath:\n    path: /srv/old-shelf\n    type: DirectoryOrCreate\nY\nsleep 2",
+      "setup": "kubectl create namespace archive >/dev/null\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: old-shelf\n  labels:\n    shelf: old\nspec:\n  capacity:\n    storage: 1Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: manual\n  hostPath:\n    path: /srv/old-shelf\n    type: DirectoryOrCreate\nY\nsleep 2",
       "checks": [
         {
           "what": "PV `new-shelf` が頼まれた中身",
@@ -94,7 +100,7 @@
         {
           "what": "`papers` が `new-shelf` に結びついた",
           "points": 2,
-          "state": "sleep 6; [ \"$(kubectl -n archive get pvc papers -o jsonpath='{.status.phase}/{.spec.volumeName}/{.spec.resources.requests.storage}/{.spec.storageClassName}')\" = Bound/new-shelf/1Gi/manual ]"
+          "state": "sleep 6; [ \"$(kubectl -n archive get pvc papers -o jsonpath='{.status.phase}/{.spec.volumeName}/{.spec.resources.requests.storage}/{.spec.storageClassName}/{.spec.accessModes[*]}')\" = Bound/new-shelf/1Gi/manual/ReadWriteOnce ]"
         },
         {
           "what": "`reader` が読みこみ専用で使っている",
@@ -108,14 +114,15 @@
         "kubectl get pv",
         "kubectl -n archive get pvc,pods"
       ],
-      "why": "PVC は、クラスの名前・アクセスモード・容量の合う PV に結びつきます。合う PV がいくつもあるときに相手を決めるには、`selector` でラベルを選ぶか、`volumeName` に PV の名前を書きます。`1Gi` を頼んでも、結びつくのは PV まるごとなので、`CAPACITY` は `2Gi` と出ます。"
+      "why": "PVC は、クラスの名前・アクセスモード・容量の合う PV に結びつきます。ここで相手を決めずに `1Gi` を頼むと、大きさがちょうど合う `old-shelf` のほうに結びついてしまいます。相手を決めるには、`selector` でラベルを選ぶか、`volumeName` に PV の名前を書きます。`1Gi` を頼んでも、結びつくのは PV まるごとなので、`CAPACITY` は `2Gi` と出ます。",
+      "reviewedAt": "2026-12-25"
     },
     {
       "id": "a5-04",
       "slot": "claims",
       "item": "storage-ops/claims",
       "title": "まちがえて消した PVC",
-      "published": false,
+      "published": true,
       "cluster": true,
       "ask": "経理の名前空間 `accounts` で、PVC `ledger` がまちがって消され、Deployment `ledger` の Pod が `Pending` です。データは PV `ledger-2026`（`Retain`）に残っているはずです。",
       "needs": [
@@ -128,7 +135,7 @@
         {
           "what": "PVC `ledger` が `ledger-2026` に結びついた",
           "points": 3,
-          "state": "sleep 6; [ \"$(kubectl -n accounts get pvc ledger -o jsonpath='{.status.phase}/{.spec.volumeName}')\" = Bound/ledger-2026 ] && [ \"$(kubectl get pv ledger-2026 -o jsonpath='{.status.phase}/{.spec.persistentVolumeReclaimPolicy}')\" = Bound/Retain ]"
+          "state": "sleep 6; [ \"$(kubectl -n accounts get pvc ledger -o jsonpath='{.status.phase}/{.spec.volumeName}/{.spec.resources.requests.storage}/{.spec.storageClassName}')\" = Bound/ledger-2026/2Gi/manual ] && [ \"$(kubectl get pv ledger-2026 -o jsonpath='{.status.phase}/{.spec.persistentVolumeReclaimPolicy}')\" = Bound/Retain ]"
         },
         {
           "what": "Pod が動き、前のデータが読める",
@@ -144,7 +151,8 @@
         "kubectl -n accounts get pvc,pods",
         "kubectl -n accounts exec deploy/ledger -- cat /data/total.txt"
       ],
-      "why": "`Retain` の PV は、PVC が消えてもデータを残し、`Released` になります。前の相手を `claimRef` に覚えているので、そのままでは同じ名前の新しい PVC でも結びつきません。`claimRef` を消すと `Available` に戻り、また結びつけられます。"
+      "why": "`Retain` の PV は、PVC が消えてもデータを残し、`Released` になります。前の相手を `claimRef` に覚えているので、そのままでは同じ名前の新しい PVC でも結びつきません。`claimRef` を消すと `Available` に戻り、また結びつけられます。",
+      "reviewedAt": "2026-12-25"
     }
   ]
 }

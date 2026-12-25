@@ -136,7 +136,7 @@
           "kubectl -n gate get networkpolicy pass-in -o yaml | sed 's/name: parking/name: default/' | kubectl apply -f -"
         ],
         "check": {
-          "state": "kubectl exec board -- wget -qO- -T 2 http://pass.gate && ! kubectl exec board -- wget -qO- -T 2 http://www.example.com && kubectl -n gate get networkpolicy pass-in -o jsonpath='{.spec.ingress[*].from[*].namespaceSelector}' | grep -q metadata.name"
+          "state": "kubectl exec board -- wget -qO- -T 2 http://pass.gate && ! kubectl exec board -- wget -qO- -T 2 http://www.example.com && kubectl -n gate get networkpolicy pass-in -o jsonpath='{.spec.ingress[*].from[*].namespaceSelector}' | grep -q metadata.name && kubectl create ns aside && kubectl -n aside run a --image=registry.example.com/hello:1.0 && kubectl -n aside run b --image=busybox:1.37 -- sleep 600 && sleep 5 && kubectl -n aside exec b -- nslookup pass.gate.svc.cluster.local && ! kubectl exec board -- wget -qO- -T 2 http://$(kubectl -n aside get pod a -o jsonpath='{.status.podIP}'):8080 && ! kubectl -n aside exec b -- wget -qO- -T 2 http://pass.gate"
         },
         "done": "片方だけのときは、時間切れのままでした。両側がそろって、はじめて通ります。"
       },

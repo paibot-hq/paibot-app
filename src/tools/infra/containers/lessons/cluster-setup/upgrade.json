@@ -87,8 +87,8 @@
     {
       "heading": "下見の plan、本番の apply",
       "paragraphs": [
-        "新しい `kubeadm` で `sudo kubeadm upgrade plan` を打つと、いまの版と、上げたあとの版の表が出ます。見るだけなので、クラスタは変わりません。ノードが全部 `Ready` かどうかも、ここで調べてくれます。",
-        "よければ `sudo kubeadm upgrade apply v1.37.0` です。API サーバー、コントローラーマネージャー、スケジューラーのマニフェストを1枚ずつ新しくし、CoreDNS と kube-proxy も合わせます。",
+        "新しい `kubeadm` で `sudo kubeadm upgrade plan` を打つと、いまの版と、上げたあとの版の表が出ます。見るだけなので、クラスタは変わりません。上げられる状態のクラスタかどうかも、ここで調べてくれます。",
+        "よければ `sudo kubeadm upgrade apply v1.37.0` です。etcd、API サーバー、コントローラーマネージャー、スケジューラーのマニフェストを1枚ずつ新しくし、CoreDNS と kube-proxy も合わせます。",
         "そのあいだ、ノードの上のアプリには触れません。`kubectl` が少しのあいだつながらなくなっても、ゲートは動きつづけます。この端末で、`cp01` を上げてみてください。"
       ],
       "demo": {
@@ -166,7 +166,7 @@
         {
           "code": "# node01 で\nsudo apt-mark unhold kubeadm kubectl\nsudo apt-get install -y kubeadm='1.37.0-*' kubectl='1.37.0-*'\nsudo apt-mark hold kubeadm kubectl\nsudo kubeadm upgrade node\n# kubectl が使える所で\nkubectl drain node01 --ignore-daemonsets\n# node01 で\nsudo apt-mark unhold kubelet\nsudo apt-get install -y kubelet='1.37.0-*'\nsudo apt-mark hold kubelet\nsudo systemctl daemon-reload\nsudo systemctl restart kubelet\n# kubectl が使える所で\nkubectl uncordon node01",
           "lang": "bash",
-          "caption": "`kubernetes.list` は、もう `v1.37` に直してあるとする"
+          "caption": "`kubernetes.list` を `v1.37` に直し、`apt-get update` も済んだところから"
         }
       ],
       "demo": null,
@@ -186,7 +186,7 @@
       "paragraphs": [
         "`apply` の最中に電源が落ちた。そんなときは、同じ行をもう一度打ちます。`kubeadm upgrade` は、何度打っても、同じゴールに向かってやり残しを片づけるように作られています。",
         "替える前のマニフェストは、`/etc/kubernetes/tmp` の下に日付入りで残っています。自動で戻らなかったときは、ここから手で戻せます。",
-        "それでも、始める前に etcd の控えは取っておきます。版を1つ下げて戻す、という道は用意されていないからです。"
+        "それでも、始める前に etcd の控えは取っておきます。どちらでも戻せなかったときの、最後の頼りになるからです。"
       ],
       "demo": null,
       "quick": {
@@ -273,6 +273,7 @@
       ],
       "after": [
         "CNI プラグインは、配布元の手順で別に上げます。始める前に、上げる先の版のリリースノートで、なくなる機能がないかも読みます。",
+        "コントロールプレーンが何台かあるときは、CoreDNS と kube-proxy は `apply` では上がりません。全部の台が新しくなるのを待って、最後の台の `upgrade node` が上げます。",
         "取り違えやすい点：`kubeadm upgrade` は、設定を変えるための道具ではありません。オプションを変えたいときは、別の手順を使います。"
       ]
     },
@@ -366,5 +367,6 @@
     "kubelet は API サーバーより古くてもよいが、新しくてはいけない。だから、コントロールプレーンを先に、マイナー版を1つずつ上げる。",
     "`kubeadm` を上げる、`plan` で下見、`apply`。そのあと `drain`、kubelet を上げて再起動、`uncordon`。",
     "`get nodes` の `VERSION` は kubelet の版。`kubeadm` は kubelet を上げてくれない。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }
