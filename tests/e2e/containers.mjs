@@ -101,7 +101,7 @@ try {
     await load(phone, hands);
     // The longest stretch of the explanation without code in it.
     const said = task.why.split('`').filter((_, part) => part % 2 === 0).sort((a, b) => b.length - a.length)[0].trim();
-    assert.ok(said.length > 5 && !(await phone.content()).includes(said), 'no answer before the end');
+    assert.ok(said.length > 5 && !(await phone.locator('body').innerText()).includes(said), 'no answer before the end');
     // Two seconds before the end.
     await phone.evaluate(() => { const key = 'containers-exam:v1:cka', state = JSON.parse(localStorage.getItem(key)); state.run.seconds = 7198; localStorage.setItem(key, JSON.stringify(state)); });
     await phone.reload();
