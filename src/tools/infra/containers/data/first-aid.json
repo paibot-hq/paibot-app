@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "4つの Pod が、どれも `READY` は `0/1` で、`STATUS` が次のように違う。`kubectl logs` で、アプリの書き出した言葉を読めるのはどれか。",
       "choices": [
         "`Pending`",
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `scan` は、`nodeSelector` で `disk: ssd` のラベルが付いたノードを求めている。ところが、そのラベルの付いたノードは1台もなく、`scan` は `Pending` のままである。`node01` は SSD を積んでいる。`scan` を動かすために実行するものはどれか。",
       "choices": [
         "`kubectl label node node01 disk=ssd`",
@@ -56,7 +58,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`busybox:1.37` で、`echo ok` を1回だけ実行して終わる Pod を、次のように作った。1分後の `STATUS` はどれか。",
       "blocks": [
         {
@@ -87,7 +90,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "画像を縮めるアプリの Deployment `resize`（Pod は1つ）が、起動して少しすると落ちる。`logs` に手がかりはなく、`describe` には次のようにあった。まずするべきことはどれか。アプリの使う量は正常だと分かっている。",
       "blocks": [
         {
@@ -115,7 +119,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Pod を作ったら `ImagePullBackOff` になった。クラスタに `menu-config` という ConfigMap はなく、`nginx` に `2.99` という版もない。`kubectl set image` でイメージだけを `nginx:1.29` に直し、1分待った。`STATUS` はどれになるか。",
       "blocks": [
         {
@@ -147,7 +152,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `admin` の中の 8080 番で、管理画面が動いている。外への入口はなく、作るつもりもない。自分のコンピューターのブラウザーで、今だけこの画面を開くのに使うものはどれか。",
       "choices": [
         "`kubectl expose pod admin --type=NodePort --port=8080`",
@@ -164,7 +170,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `page`（`nginx:1.29`、Pod は1つ）のトップページに誤字があった。`kubectl exec` で中に入り、`index.html` を書きかえて直した。翌日、この Pod が消えて作り直された。ページはどうなっているか。ボリュームは使っていない。",
       "choices": [
         "直した内容のまま表示される",
@@ -197,7 +204,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "動いている Pod `api`（コンテナの名前も `api`）の通信が、ときどき遅い。イメージにはシェルも調べる道具も入っておらず、作り直すと症状が消えてしまう。いま動いている `api` の中を、道具を使って調べるにはどれを実行するか。",
       "choices": [
         "`kubectl debug -it api --image=busybox:1.37 --copy-to=api-copy -- sh`",
@@ -225,7 +233,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `front` の Pod から `http://price` を呼ぶと、`bad address 'price'` と出る。Service `price`（`port: 80`）は名前空間 `api` にあり、`api` の中の Pod からは `http://price` で呼べる。`front` の Pod から呼ぶ書き方はどれか。",
       "choices": [
         "`http://price.api`",
@@ -253,7 +262,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ほかの Pod から `http://stock` を呼ぶと `Connection refused` になる。調べたところ、次の結果だった。次にすることとして、最も適切なものはどれか。",
       "blocks": [
         {

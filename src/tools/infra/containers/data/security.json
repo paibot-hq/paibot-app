@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `shop` に、Pod の `get` と `list` を許す Role `pod-reader` がある。これを ServiceAccount `report` に渡すために作るものはどれか。",
       "choices": [
         "RoleBinding",
@@ -23,7 +24,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "クラスタに次のように断られた。この文から分かることとして正しいものはどれか。",
       "blocks": [
         {
@@ -46,7 +48,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`yui` に、名前空間 `shop` の中だけを見られるようにしたい。変えたり消したりは、させない。どれを実行すればよいか。`shop` に Role はまだ1つもない。",
       "choices": [
         "`kubectl create clusterrolebinding yui --clusterrole=view --user=yui`",
@@ -68,7 +71,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Role を、`shop` の RoleBinding で ServiceAccount `batch` に渡した。ほかの許しはない。`batch` ができることはどれか。",
       "blocks": [
         {
@@ -102,7 +106,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ServiceAccount `helper` に、`shop` の Pod を見せたいが、消させたくない。そこで `get` と `list` だけの Role `reader` を、`shop` の RoleBinding で渡した。ところが `helper` は、まだ Pod を消せる。調べると、Pod の `get`・`list`・`delete` を許す ClusterRole が、ClusterRoleBinding `helper-clean` でも渡されていた。どうすればよいか。",
       "choices": [
         "ClusterRoleBinding `helper-clean` を消す",
@@ -130,7 +135,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Pod のコンテナ `app` の中で `id -u` を実行すると、何と表示されるか。`busybox:1.37` は、何も指定しなければ root（0番）で動くイメージである。",
       "blocks": [
         {
@@ -158,7 +164,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "イメージの置き場所に入り込まれ、`shop:2.0` の中身が、弱点の見つかっていない別のプログラムに置き換えられた。タグは同じままである。動かす前に「自社が作ったものではない」と気づくための手はどれか。",
       "choices": [
         "イメージの署名を確かめる",
@@ -175,7 +182,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `shop` に、ラベル `pod-security.kubernetes.io/enforce=baseline` が付いている。次のうち、`shop` に作ろうとすると断られる Pod はどれか。書いてあること以外は、ふつうの設定である。",
       "choices": [
         "`runAsNonRoot` を書かず、root で動く Pod",
@@ -203,7 +211,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`restricted` を `enforce` にした名前空間 `shop` に、`nginx:1.29` の Deployment `album` を作った。`deployment.apps/album created` と出たのに、`kubectl get pods -n shop` には何も出てこない。断られた理由を読めるのはどれか。",
       "choices": [
         "`kubectl logs deployment/album -n shop`",
@@ -231,7 +240,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `shop` には `enforce=restricted` のラベルが付いている。次の Pod を `shop` に `apply` したら断られた。受け付けられるようにするには、コンテナの `securityContext` に何を足せばよいか。",
       "blocks": [
         {

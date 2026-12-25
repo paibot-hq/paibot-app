@@ -163,7 +163,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `gallery` を新しい版に更新したら、画面の表示が崩れていた。1つ前の版に戻すコマンドはどれか。版はこれまでに2つ出している。",
       "choices": [
         "`kubectl rollout restart deployment/gallery`",
@@ -185,7 +186,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`replicas: 5` の Deployment `radio` を、`kubectl set image` で新しい版に更新し、`kubectl rollout status` が成功で終わった。このとき `kubectl get replicasets` で見えるものはどれか。それまでに更新したことはなかった。",
       "choices": [
         "数が5の ReplicaSet が1つだけ",
@@ -217,7 +219,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `wiki` に、次のどれか1つを行う。Pod の入れ替え（ロールアウト）が始まるのはどれか。",
       "choices": [
         "`kubectl scale deployment wiki --replicas=6`",
@@ -239,7 +242,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `stamp` の `kubectl rollout history` には、リビジョン 1・2・3 が並んでいる。中身はどれも違う。`kubectl rollout undo deployment/stamp --to-revision=2` のあと、並ぶ番号はどうなるか。",
       "choices": [
         "1・2",
@@ -271,7 +275,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`replicas: 4`、`strategy` は既定のままの Deployment `chat` を、存在しない版のイメージに更新した。2分後のようすとして正しいものはどれか。更新の前は4つとも使えていた。",
       "choices": [
         "古い Pod が3つ動き、新しい Pod が2つ、イメージを取れずにいる",
@@ -303,7 +308,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "8台のノードそれぞれについて、温度を測って送る小さなプログラムを動かしつづけたい。ノードは来月にも増える予定で、増えた分にも自動で入ってほしい。何で動かすのが合っているか。",
       "choices": [
         "数を8にした Deployment",
@@ -320,13 +326,14 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`replicas: 3` の StatefulSet `queue` が動いていて、すべて使える状態にある。`kubectl scale statefulset queue --replicas=2` と打って、落ち着いたあとに残っている Pod はどれか。",
       "choices": [
         "`queue-1` と `queue-2`",
         "`queue-0` と `queue-1`",
         "`queue-0` と `queue-2`",
-        "3つのうち、早く作られた順とは関係なく選ばれた2つ"
+        "3つのうちの2つで、どれが残るかは決まっていない"
       ],
       "answerIndex": 1,
       "explanation": "減らすときは、番号の大きいほうから消えます。3つは0・1・2番なので、消えるのは2番です。番号は1からではなく0から始まることにも気をつけます。どれが消えるか決まっているのが、Deployment との違いです。",
@@ -352,7 +359,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Job は、何度動かしても必ず失敗する。しばらく待って、Job の状態が `Failed` になったとき、この Job の Pod はいくつあるか。",
       "blocks": [
         {
@@ -390,7 +398,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "動作を試すために、すでにある CronJob `digest` と同じ中身を、いま1回だけ動かしたい。`digest` の時刻表は変えたくない。どのコマンドを使うか。",
       "choices": [
         "`kubectl create job digest-now --from=cronjob/digest`",
@@ -412,7 +421,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "5分ごとに動く CronJob `sync` がある。以前は1分で終わっていたが、データが増えて、いまは1回に12分かかる。`concurrencyPolicy` は書いていない。1時間後のようすとして正しいものはどれか。",
       "choices": [
         "前の回が終わるまで次は始まらず、いつも1つだけ動いている",
@@ -443,7 +453,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "同じチームの人から、Secret の YAML の一部だという `PIN: NDgyNw==` という行が送られてきた。この PIN について正しいものはどれか。",
       "choices": [
         "クラスタの鍵がないと、元の値は分からない",
@@ -470,7 +481,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次のうち、ConfigMap ではなく Secret に置くのが合っているものはどれか。",
       "choices": [
         "画面に出す会社の名前",
@@ -487,7 +499,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ConfigMap `rate` の `yen` を、ある Pod に2通りで渡している。1つは環境変数 `RATE`。もう1つは、次の `volumeMounts` で見せているファイル `/etc/app/yen` で、`rate` はボリューム `r` として付けてある。値は 150 だった。`yen` を 160 に直して5分たった。Pod は作り直していない。コンテナの中で見える値はどれか。",
       "blocks": [
         {
@@ -525,7 +538,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ConfigMap `ui` には、`color` が `green`、`size` が `large` で入っている。次の `env` を持つ Pod の中で `printenv` を使うと、どう見えるか。",
       "blocks": [
         {
@@ -559,7 +573,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `sender` が `CreateContainerConfigError` で始まらない。Pod は、環境変数 `MAIL_PORT` に、ConfigMap `mail` の `port` という `key` を渡すように書いてある。`mail` の `data` は次のとおり。Pod を作り直さずに動き出させるコマンドはどれか。",
       "blocks": [
         {

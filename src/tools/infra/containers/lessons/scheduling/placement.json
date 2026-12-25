@@ -240,7 +240,7 @@
         }
       ],
       "after": [
-        "toleration が合うのは、`key` と `effect` が同じで、`operator: Equal`（省くとこれ）なら `value` も同じときです。`operator: Exists` なら、`value` は書かず、どの値にも合います。印が2つあるノードには、両方に合う許しが要ります。",
+        "toleration が合うのは、`key` と `effect` が同じで、`operator: Equal`（省くとこれ）なら `value` も同じときです。`operator: Exists` なら、`value` は書かず、どの値にも合います。`effect` を省けば、どの `effect` にも合います。印が2つあるノードには、両方に合う許しが要ります。",
         "印を外すときは、付けたときと同じ形の最後に `-` を足します。`kubectl taint nodes node01 dedicated=video:NoSchedule-` のようになります。"
       ]
     },
@@ -283,7 +283,8 @@
       "steps": [
         "いまいる Pod も追い出すので、`effect` は `NoExecute` です。",
         "追い出された分は、Deployment が作り足します。`node02` は断られるので、もう1台に置かれます。",
-        "修理が済んだら、最後に `-` を付けて印を外します。"
+        "修理が済んだら、最後に `-` を付けて印を外します。",
+        "この方法は、いる Pod をいちどきに追い出します。止める数を加減しながら空にしたいときのために、`kubectl drain` という専用のコマンドもあります。"
       ],
       "blocks": [
         {
@@ -301,5 +302,6 @@
     "スケジューラーは、置けないノードをふるい落とし、残りに点を付けて決める。動きだした Pod は、あとから引っ越さない。",
     "Pod がノードを選ぶのが `nodeSelector` と affinity、ノードが Pod を断るのが taint。",
     "toleration は断られないための許しで、行き先の指定ではない。専用のノードには、taint と目印の両方を使う。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

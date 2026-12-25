@@ -15,7 +15,7 @@
       ],
       "blocks": [
         {
-          "code": "$ kubectl logs pool --tail=1 | grep -o '\"GET.*'\n\"GET /time.html HTTP/1.1\" 404 146 \"-\" \"Wget\" \"-\"",
+          "code": "$ kubectl logs pool --tail=1 | grep -o '\"GET.* 404'\n\"GET /time.html HTTP/1.1\" 404",
           "lang": "shell",
           "run": {
             "setup": "kubectl run pool --image=nginx:1.29 >/dev/null; kubectl expose pod pool --port=80 >/dev/null\nkubectl run phone --image=busybox:1.37 -- sleep 36000 >/dev/null; sleep 5\nkubectl exec pool -- sh -c 'echo 開放は10時からです > /usr/share/nginx/html/times.html; rm /usr/share/nginx/html/index.html'\nkubectl exec phone -- wget -qO- http://pool/time.html >/dev/null 2>&1; true"
@@ -264,7 +264,7 @@
       "heading": "port-forward が確かめるもの",
       "fold": null,
       "paragraphs": [
-        "さっきの管は、正確には、API サーバーを通って Pod まで届いています。手もとで使えるのは自分のコンピューターだけで、ほかの人には開かれません。クラスタに頼む許しさえあれば、外に入口のないアプリも見られます。"
+        "さっきの管は、正確には、API サーバーを通って Pod まで届いています。手もとの入口は、何も書かなければ `localhost` だけに開くので、ほかの人からは使えません。クラスタに頼む許しさえあれば、外に入口のないアプリも見られます。"
       ],
       "after": [
         "取り違えやすい点：`port-forward service/pool` と書いても、はじめに Pod を1つ選び、あとはその Pod に直接つなぎます。Service の振り分けは通りません。これで開けたからといって、ほかの Pod からも Service 越しに届くとは言えないので、最後は別の Pod の中から呼んで確かめます。"
@@ -343,5 +343,6 @@
     "動いているアプリは、`logs -f` で聞き、`exec` で中を見て、`port-forward` で直接つないで確かめる。",
     "道具やシェルのない Pod には、`kubectl debug` で一時コンテナを横付けする。`exec` で直したものは、作り直すと消える。",
     "Service に届かないときは、名前、`Endpoints`、Pod、`targetPort` の順。`bad address` と `Connection refused` で場所が分かれる。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

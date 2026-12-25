@@ -10,7 +10,7 @@
           "hint": "`-l` のあとに、`キー=値` を書きます。",
           "answer": "kubectl get pods -l app=dining",
           "check": {
-            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?)\\b)(?=.*(-l\\s*=?|--selector[= ])\\s*['\\\"]?app\\s?==?\\s?dining['\"]?(\\s|$))"
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?)\\b)(?=.*(-l\\s*=?|--selector[= ])\\s*['\\\"]?app(\\s?==?\\s?dining|\\s+in\\s*\\(\\s*dining\\s*\\))['\"]?(\\s|$))"
           },
           "done": "`p3` と `p4` が選ばれました。"
         },
@@ -19,7 +19,7 @@
           "hint": "条件を `env=test` に変えます。",
           "answer": "kubectl get pods -l env=test",
           "check": {
-            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?)\\b)(?=.*(-l\\s*=?|--selector[= ])\\s*['\\\"]?env\\s?==?\\s?test['\"]?(\\s|$))"
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\b(po|pods?)\\b)(?=.*(-l\\s*=?|--selector[= ])\\s*['\\\"]?env(\\s?==?\\s?test|\\s+in\\s*\\(\\s*test\\s*\\))['\"]?(\\s|$))"
           },
           "done": "`p2` と `p4` です。本番のものは混ざっていません。"
         },

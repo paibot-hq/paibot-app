@@ -22,7 +22,7 @@
           "check": {
             "ran": "^kubectl\\s+exec\\s+.*\\bpool\\b"
           },
-          "done": "あるのは `times.html` です。案内した番地のほうが、s を1つ落としていました。"
+          "done": "あるのは `times.html` です。案内したページの名前のほうが、s を1つ落としていました。"
         }
       ]
     },
@@ -47,7 +47,7 @@
           "hint": "`--` のあとの命令を替えるだけです。横付けしたものは、アプリと同じ `localhost` を使います。",
           "answer": "kubectl debug -it pool --image=busybox:1.37 --target=pool -- wget -qO- localhost/times.html",
           "check": {
-            "ran": "^kubectl\\s+debug\\b(?=.*\\bpool\\b)(?=.*\\bwget\\b.*(localhost|127\\.0\\.0\\.1))"
+            "ran": "^kubectl\\s+debug\\b(?=.*\\bpool\\b)(?=.*(\\bwget\\b.*(localhost|127\\.0\\.0\\.1)|--\\s+sh\\s*$))"
           },
           "done": "アプリは答えています。`kubectl get pods` で見ても、`pool` は一度も再起動していません。"
         }

@@ -11,7 +11,7 @@
           "hint": "`kubectl get pods -n lobby` に、`--as=system:serviceaccount:lobby:board` を付けます。",
           "answer": "kubectl get pods -n lobby --as=system:serviceaccount:lobby:board",
           "check": {
-            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\bpo(ds?)?\\b)(?=.*--as[= ][\\'\"]?system:serviceaccount:lobby:board\\b)",
+            "ran": "^kubectl\\s+(?=.*\\bget\\b)(?=.*\\bpo(ds?)?\\b)(?=.*--as[= ][\\'\"]?(system:serviceaccount:lobby:board\\b|\\$))",
             "fails": true
           },
           "done": "`Forbidden`。`board` には、まだ何も許していません。"
@@ -86,7 +86,7 @@
         "hint": "`kubectl auth can-i 動詞 種類 -n 名前空間 --as=…` です。アプリの正式な名前は `system:serviceaccount:parcel:tracker` です。",
         "answer": "kubectl auth can-i list pods -n parcel --as=system:serviceaccount:parcel:tracker",
         "check": {
-          "ran": "^kubectl\\s+(?=.*\\bauth\\s+can-i\\b)(?=.*--as[= ][\\'\"]?system:serviceaccount:parcel:tracker\\b)",
+          "ran": "^kubectl\\s+(?=.*\\bauth\\s+can-i\\b)(?=.*--as[= ][\\'\"]?(system:serviceaccount:parcel:tracker\\b|\\$))",
           "fails": true
         },
         "done": "`no` と出ました。RoleBinding `tracker-reads` があるのに、効いていません。"

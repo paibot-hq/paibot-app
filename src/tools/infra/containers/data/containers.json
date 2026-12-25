@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Ubuntu のサーバーで、Alpine Linux をもとにしたアプリのコンテナが動いている。アプリが動くのに使われるもののうち、イメージではなく、サーバーの側のものはどれか。",
       "choices": [
         "アプリが読みこむライブラリ",
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "日付の計算をするアプリが、作った人のパソコンでは動き、サーバーでは「ライブラリの版が古い」というエラーで止まった。イメージを作ってコンテナで動かすと解決するのは、なぜか。",
       "choices": [
         "アプリが要る版のライブラリも、イメージに入れて運ぶから",
@@ -51,7 +53,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Linux の機械が1台ある。アプリ6つを、次の2つのやり方で動かす。（ア）仮想マシンを6台作り、1つずつ入れる。（イ）仮想マシンを使わず、機械の Linux の上でコンテナを6つ動かす。アプリが使うカーネルは、それぞれ合わせていくつになるか。",
       "choices": [
         "（ア）1、（イ）6",
@@ -68,7 +71,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "あるチームは、イメージを作る道具を A から B に替え、置き場所のサービスも C から D に替えた。それでも、動かす側の E は設定も作り直しもなしで、新しいイメージを受け取って動かせている。いちばん大きな理由はどれか。",
       "choices": [
         "A から D までが、どれも Docker 社の製品だから",
@@ -85,7 +89,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "新しいノートパソコン（CPU は `arm64`）でイメージを作り、手元のコンテナでは正しく動いた。それを `amd64` のサーバーへ送って動かすと、`exec format error` と出て、始まりもしない。部品も設定もすべてイメージに入っている。原因と直し方の組として正しいものはどれか。",
       "choices": [
         "サーバーのカーネルの版が古いので、`arm64` のカーネルをイメージに入れる",
@@ -94,7 +99,7 @@
         "サーバーのほうが OS の起動を待っていないので、時間をおいて動かし直す"
       ],
       "answerIndex": 2,
-      "explanation": "イメージの中のプログラムは、作ったときの CPU の種類に合わせた命令でできています。種類の違う機械では、そのままでは1つも命令を読めません。イメージにカーネルは入らず、サーバーに部品を足してもコンテナからは使われないので、`amd64` 向けを作って渡します。"
+      "explanation": "イメージの中のプログラムは、作ったときの CPU の種類に合わせた命令でできています。種類の違う機械は、その命令をそのままでは動かせません。イメージにカーネルは入らず、サーバーに部品を足してもコンテナからは使われないので、`amd64` 向けを作って渡します。"
     },
     {
       "id": "containers-006",
@@ -102,7 +107,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "手元に `nginx` のイメージがある。`docker tag nginx:1.29 registry.example.com/shop/web` と打った。新しい名前のタグは何になるか。",
       "choices": [
         "`1.29`",
@@ -133,7 +139,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "手元にはイメージが `httpd:2.4` の1つだけある。そこからコンテナを3つ動かし、そのうち1つを `docker rm -f` で消した。いま、動いているコンテナと、手元のイメージはいくつずつあるか。",
       "choices": [
         "コンテナ2つ、イメージ1つ",
@@ -164,7 +171,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`docker tag nginx:1.29 blog:old` と打ってから、`docker image rm nginx:1.29` と打った。ほかにイメージもコンテナもない。このあと `docker run --rm blog:old ls /usr/share/nginx/html` は、どうなるか。",
       "choices": [
         "`blog:old` も一緒に消えているので、レジストリへ探しに行って失敗する",
@@ -196,7 +204,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "手元のイメージ `ticket:dev` を、レジストリ `registry.example.com` のリポジトリ `event/ticket` に、タグ `2.0` で預けたい。正しい打ち方はどれか。",
       "choices": [
         "`docker push ticket:dev registry.example.com/event/ticket:2.0`",
@@ -224,7 +233,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "月曜に、パソコン P で `registry.example.com/library/guide:1.0` を取ってきた。中身は「13:00」の案内である。火曜に別の人が、「14:00」に直したイメージを、同じ名前 `registry.example.com/library/guide:1.0` でレジストリへ送った。水曜に P で `docker run -d -p 8080:80 registry.example.com/library/guide:1.0` と打つと、`curl localhost:8080` に出る案内はどれか。P では、ほかに何もしていない。",
       "choices": [
         "14:00。`docker run` は毎回レジストリの新しいものを使うから",
@@ -255,7 +265,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Dockerfile から作ったイメージ `greet` がある。`docker run --rm greet echo goodbye` と打つと、何が表示されるか。",
       "blocks": [
         {
@@ -289,7 +300,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "フォルダー `/home/student/zoo` に、`Dockerfile` と、そこで写す `index.html` がある。いまいる場所も同じフォルダーである。`zoo` という名前のイメージを作るコマンドはどれか。",
       "choices": [
         "`docker build -t zoo`",
@@ -312,7 +324,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Dockerfile で一度ビルドしたあと、`play.sh` の中身だけを直して、同じパソコンでもう一度ビルドした。キャッシュを使わずにやり直されるのは、どの行か。",
       "blocks": [
         {
@@ -350,7 +363,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の Dockerfile をビルドすると、4行目で `Permission denied` と出て止まった。`curl` を入れたうえで、コンテナは `app` として始まるようにしたい。どう直すか。",
       "blocks": [
         {
@@ -384,8 +398,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "`alpine:3.22` は約13MB、作業用の `photos.tar` は50MB である。次の Dockerfile で作ったイメージの大きさは、およそどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`photos.tar` は、50MB の作業用のファイルである。次の Dockerfile で作ったイメージを、層ごとの大きさを見せる `docker history` で調べた。2行目と3行目の層の大きさは、およそどう出るか。",
       "blocks": [
         {
           "code": "FROM alpine:3.22\nCOPY photos.tar /tmp/\nRUN rm /tmp/photos.tar",
@@ -393,22 +408,22 @@
         }
       ],
       "choices": [
-        "13MB",
-        "37MB",
-        "50MB",
-        "63MB"
+        "2行目は0、3行目も0",
+        "2行目は50MB、3行目は−50MB",
+        "2行目は50MB、3行目も50MB",
+        "2行目は50MB、3行目は0"
       ],
       "answerIndex": 3,
-      "explanation": "2行目の `COPY` で、50MB の入った層ができます。3行目の `rm` は、その上に「もう見えない」という印の層を重ねるだけで、下の層は減りません。だから13MB と50MB を合わせた大きさになります。小さくするには、段を分けて上の段に置いていくか、そもそも写さないようにします。",
+      "explanation": "2行目の `COPY` で、50MB の入った層ができます。3行目の `rm` は、その上に「もう見えない」という印の層を重ねるだけなので、大きさはほぼ0で、下の50MB は減りません。だからイメージ全体も50MB 重いままです。小さくするには、段を分けて上の段に置いていくか、そもそも写さないようにします。",
       "check": {
         "kind": "out",
         "setup": "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq docker.io >/dev/null 2>&1; usermod -aG docker student >/dev/null 2>&1; mkdir -p /tmp/p; cd /tmp/p; head -c 50000000 /dev/zero > photos.tar; printf 'FROM alpine:3.22\\nCOPY photos.tar /tmp/\\nRUN rm /tmp/photos.tar\\n' > Dockerfile; docker build -q -t album . >/dev/null 2>&1",
-        "run": "docker image ls --format '{{.Size}}' album | cut -d. -f1",
+        "run": "echo $(docker history album | sed -n 2,3p | grep -oE ' [0-9.]+[kMG]?B ')",
         "values": [
-          "13",
-          "37",
-          "50",
-          "63"
+          "0B 0B",
+          "-50MB 50MB",
+          "50MB 50MB",
+          "0B 50MB"
         ]
       }
     },
@@ -418,7 +433,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "1台のノードで、地図のアプリと動画のアプリがコンテナで動いている。動画のアプリが CPU を使いすぎて、地図のほうまで遅くなる。動画のアプリが使える CPU の量を抑えるために使われる、カーネルの働きはどれか。",
       "choices": [
         "cgroup",
@@ -435,7 +451,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ノードで、新しいコンテナが1つ始まるまでに働く順番として、正しいものはどれか。",
       "choices": [
         "containerd → kubelet → runc",
@@ -452,7 +469,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`docker` の入ったパソコンで、次の2行を続けて打った。どちらの `nginx` も、コンテナの中の80番で待つ。結果はどうなるか。",
       "blocks": [
         {
@@ -490,7 +508,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "あるクラスタで、ノードのコンテナランタイムを containerd から CRI-O に入れ替えることになった。アプリのイメージは、すべて開発者が `docker build` で作り、レジストリに置いてある。アプリのイメージについて必要なことはどれか。",
       "choices": [
         "CRI-O 用の形に変えるため、すべて作り直す",
@@ -507,7 +526,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "1つの Pod に、`nginx` を動かすコンテナ `web`（80番で待つ）と、`busybox` のコンテナ `side` が入っている。`side` の中で、`wget -qO- localhost` と `ls /etc/nginx` を試した。結果の組として正しいものはどれか。`side` のイメージに `/etc/nginx` は無く、ボリュームは使っていない。",
       "choices": [
         "どちらもうまくいく",

@@ -6,8 +6,9 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
-      "question": "CPU 2個のノードで、CPU を `1500m` 予約する Pod `first` だけが動いている。`first` が実際に使っている CPU は `20m` ほど。このノードだけを選ぶようにして、CPU を `600m` 予約する Pod `second` を作ると、どうなるか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "CPU 2個のノードで、CPU を `1500m` 予約する Pod `first` が動いている。`first` が実際に使っている CPU は `20m` ほど。このノードだけを選ぶようにして、CPU を `600m` 予約する Pod `second` を作ると、どうなるか。",
       "choices": [
         "使っている量に余りがあるので、すぐ動き出す",
         "`first` が追い出され、`second` が動き出す",
@@ -15,7 +16,7 @@
         "空きが見つからず、`Pending` のまま待つ"
       ],
       "answerIndex": 3,
-      "explanation": "置けるかどうかは、予約の合計で決まります。$1500 + 600 = 2100$ で、2個分の2000m をこえるので置けません。`first` がほとんど使っていないことは、計算に入りません。予約の量を勝手に減らして置くことも、同じ優先度の Pod を追い出すこともしません。",
+      "explanation": "置けるかどうかは、予約の合計で決まります。この2つだけでも $1500 + 600 = 2100$ で、2個分の2000m をこえるので置けません。`first` がほとんど使っていないことは、計算に入りません。予約の量を勝手に減らして置くことも、同じ優先度の Pod を追い出すこともしません。",
       "check": {
         "kind": "out",
         "setup": "kubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: first\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: first\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 1500m\nY\nsleep 4\nkubectl apply -f - >/dev/null <<'Y'\napiVersion: v1\nkind: Pod\nmetadata:\n  name: second\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: node01\n  containers:\n  - name: second\n    image: nginx:1.29\n    resources:\n      requests:\n        cpu: 600m\nY\nsleep 20",
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "CPU の `limits` が `300m`、メモリの `limits` が `512Mi` のコンテナがある。急に重い計算が始まり、アプリは CPU 1個分を使おうとしている。メモリは `100Mi` しか使っていない。何が起きるか。",
       "choices": [
         "`OOMKilled` になり、始め直される",
@@ -62,7 +64,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "コンテナが1つだけの Pod に、次のように書いた。`requests` は書いておらず、値を補うしくみも名前空間に置いていない。この Pod の QoS クラスはどれか。",
       "blocks": [
         {
@@ -96,8 +99,9 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "Deployment `search` の Pod が `Pending` で、`Events` には `Insufficient memory` とある。書いてある `requests` は `memory: 6Gi`、`limits` はない。どのノードもメモリは `4Gi` で、アプリが実際に使うのは `400Mi` ほど。動き出させるコマンドはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "Deployment `search` の Pod が `Pending` で、`Events` には `Insufficient memory` とある。書いてある `requests` は `memory: 6Gi`、`limits` はない。どのノードもメモリは `4Gi`、ほかの Pod の予約は合わせて `100Mi` もない。アプリが実際に使うのは `400Mi` ほど。動き出させるコマンドはどれか。",
       "choices": [
         "`kubectl set resources deployment search --limits=memory=8Gi`",
         "`kubectl set resources deployment search --requests=memory=512Mi`",
@@ -118,8 +122,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "ふつうの Pod を置けるノードは2台で、どちらも CPU は2個。ほかに CPU を予約している Pod はない。1つの Pod につき CPU を `700m` 予約する Deployment を、`replicas: 6` で作った。`Running` と `Pending` は、それぞれいくつになるか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "ふつうの Pod を置けるノードは2台で、どちらも CPU は2個。ほかに CPU を予約しているのはクラスタの部品だけで、1台につき `100m` ずつ。1つの Pod につき CPU を `700m` 予約する Deployment を、`replicas: 6` で作った。`Running` と `Pending` は、それぞれいくつになるか。",
       "choices": [
         "`Running` 4つ、`Pending` 2つ",
         "`Running` 5つ、`Pending` 1つ",
@@ -127,7 +132,7 @@
         "`Running` 2つ、`Pending` 4つ"
       ],
       "answerIndex": 0,
-      "explanation": "1台ずつ考えます。$700 \\times 2 = 1400$ は2000に収まり、$700 \\times 3 = 2100$ はこえるので、1台に2つまでです。2台で4つ、残りの2つが待ちます。2台の CPU を合わせて4000m とみて $4000 \\div 700$ で5つ、とはなりません。1つの Pod を2台に分けて置くことはできないからです。",
+      "explanation": "1台ずつ考えます。部品の分を引くと、空きは1900m です。$700 \\times 2 = 1400$ は収まり、$700 \\times 3 = 2100$ はこえるので、1台に2つまで。2台で4つが動き、残りの2つが待ちます。空きを合わせて3800m とみて $3800 \\div 700$ で5つ、とはなりません。1つの Pod を2台に分けて置くことはできないからです。",
       "check": {
         "kind": "out",
         "setup": "kubectl create deployment six --image=nginx:1.29 --replicas=6 --dry-run=client -o yaml | sed 's/resources: {}/resources: {requests: {cpu: 700m}}/' | kubectl apply -f - >/dev/null",
@@ -149,7 +154,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node01` で `web` の Pod が2つ動いている。ここで `kubectl taint nodes node01 area=lab:NoSchedule` と打った。`web` の Pod に toleration は書いていない。1分後、この2つの Pod はどうなっているか。",
       "choices": [
         "`node01` で、そのまま動いている",
@@ -181,7 +187,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ノードの目印は、`node01` が `disk=fast`、`node02` が `disk=fast` と `zone=west`。taint は、コントロールプレーンのほかには付いていない。次の `spec` を持つ Pod は、どこに置かれるか。",
       "blocks": [
         {
@@ -215,7 +222,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "taint は `node01` の `dedicated=batch:NoSchedule` と、コントロールプレーンの分だけ。`node02` には何もない。この taint に合う toleration を書き、`nodeSelector` や affinity は書いていない Deployment `job-runner` を、数を6にして作った。空きはどちらにも十分ある。Pod の置き場所について正しい説明はどれか。",
       "choices": [
         "6つとも、許しのある `node01` に置かれると決まっている",
@@ -243,7 +251,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`node01` に taint `team=design:NoSchedule` がある。`node01` を選ぶ `nodeSelector` と、次の `tolerations` を書いた Pod が、`Pending` のまま始まらない。ほかはそのままで1か所だけ変えるなら、どれで動き出すか。",
       "blocks": [
         {
@@ -277,7 +286,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "ふつうの Pod を置けるノードは2台で、空きは十分ある。Deployment `door`（`replicas: 3`、ラベルは `app: door`）の Pod のひな形に、次の `affinity` を書いて新しく作った。どうなるか。",
       "blocks": [
         {
@@ -311,7 +321,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubectl delete pod comet` と打つと、`pods \"comet\" is forbidden: User \"rin\" cannot delete resource \"pods\" in API group \"\" in the namespace \"default\"` と断られた。頼みごとが止められたのは、どの段階か。",
       "choices": [
         "認証。`rin` がだれなのかを確かめる段階",
@@ -328,7 +339,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "新しく入った `rin` が Deployment を作ってよいことになっているかを知りたい。自分は管理者で、実際には何も作らずに `yes` か `no` で答えがほしい。打つものはどれか。",
       "choices": [
         "`kubectl auth whoami --as=rin`",
@@ -350,7 +362,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次は、手もとの `kubectl` の設定ファイルである（鍵などは省いた）。このまま `kubectl get pods --context=night` と打つと、どこの Pod の一覧を頼むことになるか。",
       "blocks": [
         {
@@ -384,7 +397,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubectl api-resources` で、次の行を見つけた。この種類の物を作るマニフェストの、`apiVersion` と `kind` の組として正しいものはどれか。",
       "blocks": [
         {
@@ -428,7 +442,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "何でもしてよい管理者が Pod `orbit` を作ろうとして、次のように断られた。この名前空間では Pod `old` と `star` が動いていて、`old` はもう使っていない。`orbit` を作れるようにする方法はどれか。",
       "blocks": [
         {

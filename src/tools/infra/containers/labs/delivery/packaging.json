@@ -74,7 +74,7 @@
   "drill": {
     "title": "港の分館が開く朝",
     "cluster": true,
-    "intro": "図書館のサイトの担当を引き継ぎました。本館のサイトは Helm で入っていますが、昨日の夕方から新しい Pod が動いていないようです。今日は、港の分館のサイトも用意します。",
+    "intro": "図書館のサイトの担当を引き継ぎました。本館のサイトは Helm で入っていますが、けさの更新のあと、新しい Pod が動いていないようです。港の分館のサイトも、これから用意します。",
     "setup": "su student -c 'helm repo add practice https://charts.example.com' >/dev/null; su student -c 'helm install honkan practice/web --set replicaCount=2 --set image.tag=1.0; helm upgrade honkan practice/web --set replicaCount=2 --set image.tag=9.9' >/dev/null; mkdir -p /home/student/kensaku/base /home/student/kensaku/overlays/minato; cd /home/student/kensaku\ncat > base/deployment.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: kensaku\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: kensaku\n  template:\n    metadata:\n      labels:\n        app: kensaku\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:1.0\nY\ncat > base/kustomization.yaml <<'Y'\nresources:\n- deployment.yaml\nY\ncat > overlays/minato/kustomization.yaml <<'Y'\nresources:\n- ../../base\nnamePrefix: minato-\nreplicas:\n- name: kensaku\n  count: 2\nY\nchown -R student: /home/student/kensaku; sleep 5",
     "tasks": [
       {
@@ -93,7 +93,7 @@
         "check": {
           "ran": "^helm\\s+(history|hist)\\s+.*honkan"
         },
-        "done": "1番が入れたとき、2番が昨日の変更です。2番で、無い版のイメージを指定していました。"
+        "done": "1番が入れたとき、2番がけさの更新です。前の担当のメモによると、2番で、無い版のイメージを指定していました。"
       },
       {
         "ask": "`honkan` を、きちんと動いていた1番の中身に戻してください。",

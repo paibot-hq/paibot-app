@@ -141,7 +141,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "クラスタに Ingress コントローラーが1つも入っていない。ここで Ingress を作ると、どうなるか。",
       "choices": [
         "コントローラーが自動で入り、少し待つと外から開ける",
@@ -169,7 +170,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Gateway API を使うクラスタで、`GatewayClass` と `Gateway` は管理者が用意してある。アプリの担当者が「`/news` で始まる要求は Service `news` へ」と決めるために作るものはどれか。",
       "choices": [
         "もう1つの `GatewayClass`",
@@ -186,7 +188,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次のルールを持つ Ingress が動いている。`shop.example.com` あての要求のうち、Service `help` に届くパスはどれか。",
       "blocks": [
         {
@@ -220,7 +223,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Ingress コントローラー（クラス `practice`）が動いている。`shop.example.com` の `/api` から始まる要求を Service `api` へ、残りの要求を Service `web` へ送りたい。どちらの Service も 80 番で受ける。正しいコマンドはどれか。",
       "choices": [
         "`kubectl create ingress s --class=practice --rule=\"shop.example.com/api*=api:80\" --rule=\"shop.example.com/*=web:80\"`",
@@ -242,7 +246,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "外から `http://shop.example.com/` を開くと、アプリの画面ではなく `404 Not Found` が返る。調べた結果は次のとおりで、Pod はどれも正常に動いている。原因はどれか。",
       "blocks": [
         {
@@ -282,7 +287,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "NetworkPolicy が1つもないクラスタで、名前空間 `a` の Pod から、名前空間 `b` の Pod の IP アドレスへ通信した。どうなるか。",
       "choices": [
         "名前空間が違うので、いつも止められる",
@@ -310,7 +316,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "CNI プラグインの仕事の説明として正しいものはどれか。",
       "choices": [
         "Pod に IP アドレスを割り当て、Pod どうしが通信できるようにする",
@@ -327,7 +334,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間には、次の2つの NetworkPolicy だけがある。`db` の Pod は 8080 番で待っている。`db` に届くのは、どの Pod からの通信か。",
       "blocks": [
         {
@@ -367,8 +375,9 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "`app: ledger` の Pod には、`app: office` の Pod だけを通す NetworkPolicy がかかっている。新しく作った Pod `night`（ラベルは `app=night`）からも、`ledger` へ届くようにしたい。決まりを書きかえずに、通るようにできるコマンドはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-25",
+      "question": "`app: ledger` の Pod には、`app: office` の Pod だけを通す NetworkPolicy がかかっている。呼ぶ側は、Service `ledger`（セレクターは `app: ledger`）を通して `http://ledger` と呼ぶ。新しく作った Pod `night`（ラベルは `app=night`）からも、この呼び方で届くようにしたい。決まりを書きかえずに、そうできるコマンドはどれか。",
       "choices": [
         "`kubectl label pod ledger app=night --overwrite`",
         "`kubectl label pod night app=office --overwrite`",
@@ -389,7 +398,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`db` への通信を閉める NetworkPolicy `close-db` を作ったが、`test` の Pod から呼ぶと、いまも返事が来る。決まりの `podSelector` と `db` のラベルは合っている。次の結果から、通信を止めるためにすることはどれか。",
       "blocks": [
         {

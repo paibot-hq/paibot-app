@@ -57,7 +57,7 @@
           "hint": "`kubectl describe deployment bus-report` の `Requests` の所です。",
           "answer": "kubectl describe deployment bus-report",
           "check": {
-            "ran": "^kubectl\\s+(describe|get)\\s+.*\\b(deploy|deployments?|po|pods?|all)\\b"
+            "ran": "^kubectl\\s+(describe\\s+.*\\b(deploy|deployments?(\\.apps)?|po|pods?|no|nodes?)\\b|get\\s+.*\\b(deploy|deployments?(\\.apps)?|po|pods?)\\b.*\\s(-o|--output)|get\\s+.*(-o|--output).*\\b(deploy|deployments?|po|pods?)\\b)"
           },
           "done": "1500m も頼んでいました。使っている 30m の50倍です。"
         },

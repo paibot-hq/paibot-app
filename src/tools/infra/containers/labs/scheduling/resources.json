@@ -24,7 +24,7 @@
             "kubectl apply -f convert.yaml"
           ],
           "check": {
-            "state": "[ \"$(kubectl get pod convert -o jsonpath='{.spec.containers[0].resources.requests.cpu}' | sed 's/^0.5$/500m/')\" = 500m ]"
+            "state": "[ \"$(kubectl get pod convert -o jsonpath='{.spec.containers[0].resources.requests.cpu}')\" = 500m ]"
           },
           "done": "今度は置き場所が見つかり、動き出します。"
         }
@@ -60,7 +60,7 @@
         "hint": "`kubectl set resources deployment 名前 --requests=cpu=…` です。",
         "answer": "kubectl set resources deployment album --requests=cpu=200m",
         "check": {
-          "state": "[ \"$(kubectl get deployment album -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}' | sed s/^0.2$/200m/)\" = 200m ]"
+          "state": "[ \"$(kubectl get deployment album -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')\" = 200m ]"
         },
         "done": "これなら、どちらのノードにも置けます。"
       },
@@ -83,7 +83,7 @@
         "done": "始め直しがおさまります。"
       },
       {
-        "ask": "`notice` には、予約も上限もありません。ノードが苦しいときに最後まで残るように、CPU は `100m`、メモリは `128Mi` で、QoS クラスが `Guaranteed` になるように書いてください。",
+        "ask": "`notice` には、予約も上限もありません。ノードが苦しいときに、なるべく後まで残るように、CPU は `100m`、メモリは `128Mi` で、QoS クラスが `Guaranteed` になるように書いてください。",
         "hint": "予約と上限を、両方とも同じ値にします。値は `cpu=100m,memory=128Mi` と、コンマでつなげます。",
         "answer": "kubectl set resources deployment notice --requests=cpu=100m,memory=128Mi --limits=cpu=100m,memory=128Mi",
         "check": {

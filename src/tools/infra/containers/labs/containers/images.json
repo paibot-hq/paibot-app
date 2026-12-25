@@ -64,7 +64,7 @@
           "hint": "`docker image ls` です。",
           "answer": "docker image ls",
           "check": {
-            "ran": "^docker\\s+(image\\s+ls|images)\\b"
+            "ran": "^(sudo\\s+)?docker\\s+(image\\s+ls|images)\\b"
           },
           "done": "`nginx:1.29` と `site:today` の `ID` が同じです。`httpd:2.4` は違います。"
         },
@@ -133,7 +133,7 @@
       },
       {
         "ask": "手元を片づけます。コンテナ `check` と、下書きの名前 `guide:draft` をなくしてください。`registry.example.com/library/guide:1.1` は残します。",
-        "hint": "使っているコンテナがあると、名前を外せません。`docker rm -f` でコンテナを消してから、`docker image rm` です。",
+        "hint": "コンテナは `docker rm -f`、イメージの名前は `docker image rm` で消します。",
         "answer": [
           "docker rm -f check",
           "docker image rm guide:draft"

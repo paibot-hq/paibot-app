@@ -82,7 +82,7 @@
       },
       {
         "ask": "別館の物だと分かるように、`guide.yaml` の `labels` に `branch: east` を足してから、クラスタに渡してください。",
-        "hint": "`run: guide` の下に、頭をそろえて1行足します。先に渡してしまったときは、`kubectl delete -f guide.yaml` で消してからやり直せます。",
+        "hint": "`run: guide` の下に、頭をそろえて1行足します。先に渡してしまっていても、足してからもう一度 `apply` すれば付きます。",
         "answer": [
           "sed -i 's/^    run: guide/    run: guide\\n    branch: east/' guide.yaml",
           "kubectl apply -f guide.yaml"

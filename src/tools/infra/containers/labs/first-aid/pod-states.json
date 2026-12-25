@@ -11,7 +11,7 @@
           "hint": "`kubectl describe pod guide` です。いちばん下に `Events` があります。",
           "answer": "kubectl describe pod guide",
           "check": {
-            "ran": "^kubectl\\s+(describe\\s+(po|pods?)(\\s*$|\\b.*\\bguide\\b)|events?\\b|get\\s+(ev|events?)\\b)"
+            "ran": "^kubectl\\s+(-n\\s*default\\s+)?(describe\\s+(-n\\s*default\\s+)?(po|pods?)\\b|events?\\b|get\\s+(-n\\s*default\\s+)?(ev|events?)\\b)"
           },
           "done": "`configmap \"guide-config\" not found`。渡すはずの ConfigMap がありません。"
         },
@@ -50,7 +50,7 @@
           "hint": "`kubectl logs` に、1つ前を表す `-p` を付けます。",
           "answer": "kubectl logs feed -p",
           "check": {
-            "ran": "^kubectl\\s+logs\\s+(?=.*\\bfeed\\b)(?=.*(-p\\b|--previous\\b))"
+            "ran": "^kubectl\\s+(?=.*\\blogs\\b)(?=.*\\bfeed\\b)(?=.*(-p\\b|--previous\\b))"
           },
           "done": "開館時刻が `25:00` になっていて、アプリが読めずにあきらめていました。"
         },
@@ -59,7 +59,7 @@
           "hint": "`kubectl describe pod feed` です。長いときは、`| grep -A 3 Last` を付けると、その辺りだけが出ます。",
           "answer": "kubectl describe pod feed | grep -A 3 Last",
           "check": {
-            "ran": "^kubectl\\s+(describe|get)\\s+.*\\bfeed\\b"
+            "ran": "^kubectl\\s+(?=.*\\b(describe\\s+(-n\\s*default\\s+)?(po|pods?)\\b|(describe|get)\\s+.*\\bfeed\\b))"
           },
           "done": "3番で終わっています。0ではないので、アプリが自分で失敗を告げたと分かります。"
         }

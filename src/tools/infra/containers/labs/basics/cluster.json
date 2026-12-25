@@ -98,7 +98,7 @@
           "ran": "^kubectl\\s+get\\s+(no|nodes?)\\b",
           "state": "[ \"$(kubectl get node node02 --no-headers | awk '{print $2}')\" = Ready ]"
         },
-        "done": "3台そろいました。`NotReady` を消したのは人ではなく、便りを見ていたコントローラーです。"
+        "done": "3台そろいました。kubelet がまた「元気です」と報告しはじめたので、表示も `Ready` に戻ったのです。"
       },
       {
         "ask": "働きを確かめます。`board` という名前の Deployment を、イメージ `nginx:1.29`、数は2で作ってください。",

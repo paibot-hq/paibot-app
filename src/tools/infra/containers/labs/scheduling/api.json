@@ -31,7 +31,7 @@
           "hint": "`kubectl auth can-i 動詞 種類` の形です。動詞は `delete`、種類は `pods` で、`--as=haru` も付けます。",
           "answer": "kubectl auth can-i delete pods --as=haru",
           "check": {
-            "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bauth\\s+can-i\\s+delete\\s+(po|pods?)\\b)",
+            "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bauth\\s+can-i\\b)(?=.*\\bdelete\\s+(po|pods?)\\b)",
             "fails": true
           },
           "done": "答えは `no` でした。`--as` を外して聞くと、自分の分が分かります。"
@@ -93,7 +93,7 @@
         "hint": "`kubectl auth can-i` に、動詞と種類と `--as=haru` を渡します。",
         "answer": "kubectl auth can-i create deployments --as=haru",
         "check": {
-          "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bauth\\s+can-i\\s+create\\s+(deploy|deployments?)(\\.apps)?\\b)",
+          "ran": "^kubectl\\s+(?=.*--as[= ]haru\\b)(?=.*\\bauth\\s+can-i\\b)(?=.*\\bcreate\\s+(deploy|deployments?)(\\.apps)?\\b)",
           "fails": true
         },
         "done": "`no` です。端末のせいでも証明書のせいでもなく、許しがないと分かりました。"

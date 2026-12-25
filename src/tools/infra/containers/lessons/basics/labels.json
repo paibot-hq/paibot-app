@@ -100,16 +100,19 @@
     {
       "heading": "選ぶためではないメモは、アノテーションに",
       "paragraphs": [
-        "「担当は木村、朝6時から11時だけ使う」のような文も、Pod に付けておけると便利です。ただ、ラベルの値には空白や日本語を入れられません。選ぶための短い目印だからです。",
+        "「担当は木村、朝6時から11時だけ使う」のような文も、Pod に付けておけると便利です。ただ、ラベルの値に空白や日本語を入れようとすると、この端末の1行めのように断られます。ラベルは、選ぶための短い目印だからです。",
         "こうしたメモは、アノテーション（注釈）に書きます。長い文も、記号や改行も入ります。その代わり、`-l` で選ぶことはできません。選ぶものはラベル、読むものはアノテーション、と分けます。",
         "人が書くメモだけではありません。`kubectl` やほかの道具が、自分用の控えを残す場所としても使われています。"
       ],
       "blocks": [
         {
-          "code": "$ kubectl annotate pod p3 example.com/memo=\"担当は木村。朝食の時間だけ使う\"\npod/p3 annotated\n$ kubectl describe pod p3 | grep memo\nAnnotations:      example.com/memo: 担当は木村。朝食の時間だけ使う",
+          "code": "$ kubectl label pod p3 memo=\"担当は木村\"\nerror: invalid label value: \"memo=担当は木村\": …\n$ kubectl annotate pod p3 example.com/memo=\"担当は木村。朝食の時間だけ使う\"\npod/p3 annotated\n$ kubectl describe pod p3 | grep memo\nAnnotations:      example.com/memo: 担当は木村。朝食の時間だけ使う",
           "lang": "shell",
           "run": {
-            "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4"
+            "setup": "kubectl run p1 --image=nginx:1.29 -l app=booking,env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l app=booking,env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l app=dining,env=prod >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining,env=test >/dev/null; sleep 4",
+            "ignore": [
+              "(?<=memo=担当は木村\": ).*"
+            ]
           }
         }
       ],
@@ -269,6 +272,14 @@
               "そのどちらでもないものと、`env` を持たないもの"
             ]
           ]
+        },
+        {
+          "code": "$ kubectl get pods -l 'env in (test,dev)' -o name\npod/p2\npod/p3\n$ kubectl get pods -l 'env notin (test,dev)' -o name\npod/p1\npod/p4",
+          "lang": "shell",
+          "caption": "`env` は、`p1` が `prod`、`p2` が `test`、`p3` が `dev`。`p4` には付いていない",
+          "run": {
+            "setup": "kubectl run p1 --image=nginx:1.29 -l env=prod >/dev/null; kubectl run p2 --image=nginx:1.29 -l env=test >/dev/null; kubectl run p3 --image=nginx:1.29 -l env=dev >/dev/null; kubectl run p4 --image=nginx:1.29 -l app=dining >/dev/null; sleep 4"
+          }
         }
       ],
       "after": [
@@ -358,7 +369,7 @@
       ],
       "after": [
         "`-n` を付ければ、そのときだけは `-n` のほうが勝ちます。マニフェストの `metadata` に `namespace: dining` と書いておく方法もあり、渡す人の設定に左右されません。",
-        "取り違えやすい点：`-A` は見るときのものです。`kubectl run` や `apply` は、必ずどこか1つの名前空間に作ります。"
+        "取り違えやすい点：Pod を作る先に `-A` は使えません。Pod は、必ずどこか1つの名前空間に入ります。いっぽう `kubectl delete` には `-A` が効き、全部の名前空間から消してしまうので、消すときは `-n` で部屋を決めます。"
       ]
     }
   ],
@@ -399,5 +410,6 @@
     "ラベルは分け方を表す目印。`-l` で合うものだけを選べて、コンマは「かつ」になる。",
     "選ぶための短い目印はラベル、読むための文や道具の控えはアノテーションに書く。",
     "名前空間は名前の範囲を分ける部屋。`-n` で1つを選び、見つからないときは `-A` で全部を見る。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

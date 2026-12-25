@@ -26,10 +26,14 @@
         },
         {
           "ask": "PV の一覧を見て、棚ができたか確かめましょう。",
-          "hint": "`kubectl get pv` です。",
-          "answer": "kubectl get pv",
+          "hint": "数秒待ってから `kubectl get pv` です。",
+          "answer": [
+            "sleep 2",
+            "kubectl get pv"
+          ],
           "check": {
-            "ran": "^kubectl\\s+(get|describe)\\s+(\\S*,)?(pv|persistentvolumes?)\\b"
+            "ran": "^kubectl\\s+(get|describe)\\s+(\\S*,)?(pv|persistentvolumes?)\\b",
+            "state": "[ \"$(kubectl get pvc rokuon -o jsonpath='{.status.phase}')\" = Bound ]"
           },
           "done": "`pvc-` で始まる名前の PV が、ちょうど 1Gi でできています。`CLAIM` の列に、頼んだ `rokuon` の名前があります。"
         }

@@ -17,6 +17,7 @@
         {
           "code": "$ kubectl diff -f yado.yaml | grep replicas:\n-  replicas: 5\n+  replicas: 2",
           "lang": "shell",
+          "caption": "`grep` で、数の行だけを取り出したところ",
           "run": {
             "setup": "cat > /home/student/yado.yaml <<'Y'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: yado\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: yado\n  template:\n    metadata:\n      labels:\n        app: yado\n    spec:\n      containers:\n      - name: hello\n        image: registry.example.com/hello:2.0\nY\nchown student: /home/student/yado.yaml; kubectl apply -f /home/student/yado.yaml >/dev/null; sleep 3; kubectl scale deployment yado --replicas=5 >/dev/null; sleep 3"
           }
@@ -272,5 +273,6 @@
     "GitOps では、あるべき姿を Git に置き、クラスタの中の見張り役が取りに来て、たえず合わせつづける。",
     "CI は作ってテストしてイメージを置くまで、CD は環境に出すまで。押しこむ push 型と、取りに来る pull 型がある。",
     "本番を手で直しても、ずれとして戻される。増やすのも、直すのも、版を戻すのも、Git の変更で行う。"
-  ]
+  ],
+  "reviewedAt": "2026-12-25"
 }

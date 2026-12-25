@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `calc` は、emptyDir を `/work` につないでいる。`/work/a.txt` と `/tmp/b.txt` を書いたあと、コンテナだけが落ちて、同じ Pod の中で始め直された。残っているファイルはどれか。",
       "choices": [
         "`a.txt` だけ",
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "PersistentVolume（PV）と PersistentVolumeClaim（PVC）の関係の説明として正しいものはどれか。",
       "choices": [
         "PV は Pod の中の一時的な置き場所で、PVC はその控えである",
@@ -51,7 +53,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "空いている PV は、20Gi のもの1つだけである。ここに、5Gi を頼む PVC `x` を作り、`Bound` になってから、同じ条件で 5Gi を頼む PVC `y` を作った。PV を自動で用意するしくみはない。`y` はどうなるか。",
       "choices": [
         "`x` と同じ PV に結び付き、余りの 15Gi を使う",
@@ -79,7 +82,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "PVC `ledger` は `Bound` で、結び付いた PV の名前は `shelf-7` である。Pod の `/data` で、この置き場所を使いたい。`volumes` の書き方として正しいものはどれか。`volumeMounts` の側は、`name: data`、`mountPath: /data` と書いてある。",
       "choices": [
         "`volumes: [{name: data, persistentVolumeClaim: {claimName: shelf-7}}]`",
@@ -107,7 +111,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `memo`（Pod は1つ）の Pod は、`/data` に emptyDir をつないでいる。イメージの版を上げたら、`/data` の中身がすべて消えた。次の更新から消えないようにする直し方はどれか。",
       "choices": [
         "更新の前に、`kubectl scale` で Pod を2つに増やす",
@@ -135,7 +140,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "StorageClass の役目の説明として正しいものはどれか。",
       "choices": [
         "Pod が書いたファイルの控えを、決まった時刻に取る",
@@ -152,7 +158,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "3台のノードに1つずつ置かれた Pod が、同じボリュームに同時に書きこむ。PVC の `accessModes` に書くものはどれか。",
       "choices": [
         "`ReadWriteMany`",
@@ -180,7 +187,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "クラスタの StorageClass は次のとおりである。`storageClassName` の行がない PVC を作ると、どうなるか。",
       "blocks": [
         {
@@ -220,7 +228,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "動的に作られた PV を使う PVC `logs` がある。この PV の `persistentVolumeReclaimPolicy` は `Delete` である。`logs` を使う Pod を消し、続けて PVC `logs` も消した。PV と中のデータはどうなるか。",
       "choices": [
         "PV は `Released` になり、データは残る",
@@ -253,7 +262,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "アプリの Pod が `Pending` で動かない。使っている PVC `uta` を調べると、次のとおりだった。クラスタには、StorageClass として `standard` と `shared` がある。直し方として正しいものはどれか。",
       "blocks": [
         {

@@ -33,7 +33,7 @@
             "kubectl get hpa"
           ],
           "check": {
-            "ran": "^(sleep\\s+\\d+\\s*(;|&&)\\s*)?kubectl\\s+get\\s+.*\\b(hpa|horizontalpodautoscalers?)\\b",
+            "ran": "^(sleep\\s+\\d+\\s*(;|&&)\\s*)?kubectl\\s+(get|describe)\\s+.*\\b(hpa|horizontalpodautoscalers?)\\b",
             "state": "[ \"$(kubectl get deployment order -o jsonpath='{.spec.replicas}')\" -gt 1 ]"
           },
           "done": "`REPLICAS` が増え、1つあたりの使い方が目標の近くまで下がりました。`customers` を消して待てば、また減っていきます。"
@@ -44,7 +44,7 @@
   "drill": {
     "kind": "sort",
     "title": "ケーキ屋の困りごと、効くのはどれ？",
-    "intro": "12月の相談です。いちばん直接効くものを選んでください。",
+    "intro": "12月の相談です。いちばん直接効くものを選んでください。HPA は、CPU かメモリの使い方を見る設定で使うものとします。",
     "bins": [
       "HPA",
       "クラスターオートスケーラー",

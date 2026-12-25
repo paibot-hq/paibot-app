@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubectl` で頼んだ内容や、クラスタのいまの状態が記録されている場所はどれか。",
       "choices": [
         "コンテナのレジストリ",
@@ -23,7 +24,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "kubeadm で作った3台のクラスタ（`cp01`・`node01`・`node02`）で、`kubectl get pods -n kube-system` を打った。全部の部品が元気に動いているのに、この一覧に出てこないものはどれか。",
       "choices": [
         "`etcd`",
@@ -44,7 +46,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "`kubectl run news --image=nginx:1.29` を打ってから、コンテナが動き出すまでの順番として正しいものはどれか。",
       "choices": [
         "スケジューラーがノードを選ぶ → API サーバーが記録する → kubelet がコンテナを始めさせる",
@@ -61,7 +64,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "数を3とした Deployment `menu` を作ったところ、`created` と返った。1分後のようすは次のとおりで、ノードは全部 `Ready` である。止まっていると考えられる部品はどれか。",
       "blocks": [
         {
@@ -102,7 +106,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "コントロールプレーンが1台だけのクラスタで、`node01` の Pod `radio` がアプリを動かしている（`restartPolicy` は初めの設定のまま）。API サーバーが止まっている間に、`radio` のコンテナが落ちた。このあと起きることはどれか。",
       "choices": [
         "API サーバーが戻るまで、コンテナは止まったままになる",
@@ -265,7 +270,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の `shelf.yaml` を `kubectl apply -f shelf.yaml` で渡した。クラスタにできるものはどれか。",
       "blocks": [
         {
@@ -303,16 +309,17 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "まだ何も動いていないクラスタで、Pod `clock` のマニフェストのひな形を `clock.yaml` に作りたい。クラスタには何も作らない。打つものはどれか。",
       "choices": [
         "`kubectl run clock --image=nginx:1.29 -o yaml > clock.yaml`",
         "`kubectl get pod clock -o yaml > clock.yaml`",
-        "`kubectl run clock --image=nginx:1.29 > clock.yaml`",
+        "`kubectl run clock --image=nginx:1.29 --dry-run=client > clock.yaml`",
         "`kubectl run clock --image=nginx:1.29 --dry-run=client -o yaml > clock.yaml`"
       ],
       "answerIndex": 3,
-      "explanation": "`--dry-run=client` が作るふりだけにする指定、`-o yaml` がマニフェストの形で出す指定で、両方が要ります。`-o yaml` だけだと、YAML は出ますが Pod も本当に作られます。`get` で取り出せるのは、もうある物だけです。",
+      "explanation": "`--dry-run=client` が作るふりだけにする指定、`-o yaml` がマニフェストの形で出す指定で、両方が要ります。`-o yaml` だけだと、YAML は出ますが Pod も本当に作られます。`--dry-run=client` だけだと、`pod/clock created (dry run)` という返事しかファイルに入りません。`get` で取り出せるのは、もうある物だけです。",
       "check": {
         "kind": "choice",
         "test": "grep -q '^kind: Pod' /home/student/clock.yaml && ! kubectl get pod clock"
@@ -324,7 +331,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の `gate.yaml` を渡すと、`unknown field \"spec.image\"` と断られた。直し方として正しいものはどれか。",
       "blocks": [
         {
@@ -359,7 +367,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `lobby` は、`lobby.yaml`（`replicas: 2`）から作って動いている。ファイルを `replicas: 4` に直したあと、実物も4つにするために打つものはどれか。",
       "choices": [
         "`kubectl create -f lobby.yaml`",
@@ -381,7 +390,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment `stage` を、`replicas: 3` と `image: nginx:1.28` を書いた `stage.yaml` で `apply` した。そのあと手で次の2行を打った。最後に `stage.yaml` のイメージだけを `nginx:1.29` に直して `apply` すると、どうなるか。なお、`stage.yaml` に `owner` という文字は一度も書いていない。",
       "blocks": [
         {
@@ -428,7 +438,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "いまの名前空間に、ラベルの付いた Pod が4つある。遊園地の券売アプリ（`app=ticket`）の、試し用（`env=test`）のものだけを一覧に出したい。打つものはどれか。",
       "blocks": [
         {
@@ -476,7 +487,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Deployment に「2027年1月、混雑に備えて上限を見直した」という変更の理由を書き残したい。この文を条件にして物を選ぶことはない。書く場所として合うものはどれか。",
       "choices": [
         "`metadata` の `name`",
@@ -493,7 +505,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "名前空間 `trial` に Pod `web` と Deployment `api`、`default` に Pod `web` がある。`kubectl delete namespace trial` を実行した。しばらくたったあとのようすはどれか。",
       "choices": [
         "`trial` の中の物は `default` へ移り、名前空間だけがなくなる",
@@ -525,7 +538,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "Pod `gate` には `zone=east` というラベルが付いている。次の2行を続けて打った。終わったあとの `gate` のラベルはどれか。",
       "blocks": [
         {
@@ -563,7 +577,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-25",
       "question": "次の4つの Pod がある（ラベルは書いてあるものだけ）。手もとの `kubectl` は、いつも見る名前空間を `garden` に設定してある。`kubectl delete pods -l 'env!=prod'` を実行したあとに残っている Pod はどれか。",
       "blocks": [
         {

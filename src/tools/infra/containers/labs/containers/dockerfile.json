@@ -100,7 +100,7 @@
         "hint": "`docker run --rm イメージ コマンド` で、`CMD` の代わりのコマンドを動かせます。",
         "answer": "docker run --rm bus:1 ls -A /src",
         "check": {
-          "ran": "^docker\\s+(container\\s+)?(run|exec)\\s+.*\\bls\\b"
+          "ran": "^(sudo\\s+)?docker\\s+(container\\s+)?(run|exec)\\s+.*\\bls\\b"
         },
         "done": "秘密の `.env` まで入っていました。イメージを受け取った人は、だれでも読めます。"
       },
