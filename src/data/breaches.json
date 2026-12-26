@@ -1,7 +1,69 @@
 {
- "asOf": "2026-12-25",
+ "asOf": "2026-12-26",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "bleague-application-system",
+   "date": "2026-12-24",
+   "name": "B.LEAGUE(Bクラブ・取引先との申請業務に使うシステム)",
+   "type": "leak",
+   "count": 1169,
+   "countNote": "Bクラブ・取引先 93社、1,169人分の情報が流出",
+   "data": "システム利用者の氏名・メールアドレス・会社名。申請データ(内容と添付ファイル)の会社名・郵便番号・住所・部署名・氏名・メールアドレス・電話番号。パスワードとファン・ブースターの情報は含まれない",
+   "cause": "委託先が構築したシステムのプログラムの脆弱性を突かれた不正アクセス。11月15〜16日に侵入、12月7〜8日にデータが外部へ送信され、12月11日に確認してシステムを停止。個人情報保護委員会へは12月14日に報告",
+   "note": "日付は公式の発表日(12月24日)。二次被害は確認されていないとしている。",
+   "verification": "official",
+   "checkedAt": "2026-12-26",
+   "sources": [
+    {
+     "name": "B.LEAGUE(お知らせ、12月24日)",
+     "url": "https://www.bleague.jp/news_detail/?id=669331",
+     "kind": "official"
+    },
+    {
+     "name": "sbbit",
+     "url": "https://www.sbbit.jp/article/cont1/189645",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月25日)",
+     "url": "https://www.security-next.com/194719",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "jka-keirin-2022vis",
+   "date": "2026-12-24",
+   "name": "JKA(競輪の基幹システム「車両情報システム(2022VIS)」、「KEIRIN.JP」)",
+   "type": "leak",
+   "count": null,
+   "countNote": "件数は未公表(漏えいの範囲・影響は調査中)",
+   "data": "「KEIRIN.JP」(競輪公式投票CTC)会員の顧客情報が漏えいした可能性",
+   "cause": "車両情報システム(2022VIS)の一部サーバーへの外部からの不正アクセス。手口は未公表。12月24日は全8開催を25日に順延、KEIRIN.JPのサービスは停止",
+   "note": "JKAの発表ページ(keirin-autorace.or.jp/NEWS/20261224.html)は403で読めなかったため、ITmedia NEWSとImpress Watchの報道(いずれも12月24日)で確認した。公式ページが読めれば official に上げる。Security NEXT(12月25日)は、開催・決済(みずほ銀行利用者の払戻し等)への影響も報じている。",
+   "verification": "reported",
+   "checkedAt": "2026-12-26",
+   "sources": [
+    {
+     "name": "ITmedia NEWS(12月24日)",
+     "url": "https://www.itmedia.co.jp/news/article/2612/24/2000004368/",
+     "kind": "press"
+    },
+    {
+     "name": "Impress Watch(12月24日)",
+     "url": "https://www.watch.impress.co.jp/docs/news/2167624.html",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月25日)",
+     "url": "https://www.security-next.com/194711",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "shachihata-official-shop",
    "date": "2026-12-24",
@@ -18,6 +80,99 @@
     {
      "name": "Security NEXT(シヤチハタ、通販サイトで個人情報流出の可能性)",
      "url": "https://www.security-next.com/194651",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "thirdwave-dospara",
+   "date": "2026-12-23",
+   "name": "サードウェーブ(PC通販「ドスパラ」の会員情報ほか)",
+   "type": "leak",
+   "count": 7275328,
+   "countNote": "対象となるお客様 7,275,328名(情報が漏えいした可能性。対象期間は2000年6月16日〜2026年12月19日)",
+   "data": "ドスパラ会員番号、氏名、メールアドレス、電話番号、FAX番号、生年月日、性別、郵便番号、住所、銀行口座情報(中古買取時)、見積もり・購入情報など。法人は法人会員番号・法人名・部署名も。クレジットカード情報、会員ログインパスワード、本人確認書類は含まれない",
+   "cause": "外部の第三者による不正アクセス(12月18〜19日)。12月21〜23日に痕跡を発見して遮断。手口は未公表",
+   "note": "12月16日に発表されたレビューサービス「Yotpo」経由の約90万件のメールアドレス流出とは別の事案で、関連は確認されていないと報じられている。",
+   "verification": "official",
+   "checkedAt": "2026-12-26",
+   "sources": [
+    {
+     "name": "ドスパラ(お知らせ、12月23日)",
+     "url": "https://www.dospara.co.jp/event/info-261223.html",
+     "kind": "official"
+    },
+    {
+     "name": "ITmedia NEWS(12月24日)",
+     "url": "https://www.itmedia.co.jp/news/article/2612/24/2000004366/",
+     "kind": "press"
+    },
+    {
+     "name": "Impress Watch(12月24日)",
+     "url": "https://www.watch.impress.co.jp/docs/news/2167689.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "suntory-shipping-system-dec",
+   "date": "2026-12-23",
+   "name": "サントリーホールディングス・サントリービバレッジ&フード(出荷管理システムを含むサーバー)",
+   "type": "leak",
+   "count": 3000,
+   "countNote": "確認された漏えいは物流企業の乗務員 約3,000名。漏えいの可能性は、グループ国内37法人の従業員 約31,000名・家族 約102,000名(2021年9月時点)、ダイナックの従業員 約900名(2022年9月時点)",
+   "data": "乗務員: 氏名・会社名・電話番号。従業員: 氏名・従業員コード・住所・電話番号・生年月日。家族: 氏名・生年月日(一部は住所)。ダイナック従業員: 氏名・住所・電話番号・2022年8月の勤怠記録(8名は生年月日・給与振込口座も)",
+   "cause": "出荷管理システムを含むサーバーへの第三者による不正アクセス(12月10日に検知)。12月11日は酒類・清涼飲料の出荷が停止し、代替システムで12日に再開。手口は未公表",
+   "note": "11月の外部クラウドサービスの件(`suntory-external-cloud`)とは別の事案。日付は12月23日の公表日。共同通信は従業員と家族で計13万人超と報じている。サントリーの発表ページ(suntory.co.jp/note/detail/261223_008220.html)は403で読めなかったため、報道2件(sbbit、LOGISTICS TODAY)とSecurity NEXTで確認した。",
+   "verification": "reported",
+   "checkedAt": "2026-12-26",
+   "sources": [
+    {
+     "name": "sbbit(12月)",
+     "url": "https://www.sbbit.jp/article/cont1/189608",
+     "kind": "press"
+    },
+    {
+     "name": "LOGISTICS TODAY(12月24日)",
+     "url": "https://www.logi-today.com/1036031",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月24日)",
+     "url": "https://www.security-next.com/194656",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "cocos-takeout",
+   "date": "2026-12-22",
+   "name": "ココスジャパン(「ココスのテイクアウト」)",
+   "type": "leak",
+   "count": 1149405,
+   "countNote": "閲覧された可能性が高い情報は総数114万9405件(ハッシュ化したメール・電話番号86万4127件、カナ氏名・電話番号28万5278件。うち6万5869件はメールアドレスまたはカード番号の一部も含む)",
+   "data": "ハッシュ化したメールアドレス・電話番号、カナ氏名と電話番号。一部はメールアドレスとクレジットカード番号の上6桁・下2桁(有効期限・氏名・セキュリティコードは含まない)",
+   "cause": "顧客情報を他システムへ連携する一時的な保管ファイルへの第三者による不正アクセス。12月17日10時51分に検知、11時30分に遮断。サイトは18日に復旧",
+   "note": "Security NEXTは件数の内訳を「86万4127件」「28万5278件」「6万5869件」と書いており、合計は公式ページの114万9405件。情報の公開や不正利用は確認されていないとしている。",
+   "verification": "official",
+   "checkedAt": "2026-12-26",
+   "sources": [
+    {
+     "name": "ココスジャパン(お知らせ、12月22日)",
+     "url": "https://www.cocos-jpn.co.jp/news/2026/notice/1222-126271.html",
+     "kind": "official"
+    },
+    {
+     "name": "sbbit",
+     "url": "https://www.sbbit.jp/article/cont1/189550",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月25日)",
+     "url": "https://www.security-next.com/194597",
      "kind": "press"
     }
    ],
@@ -149,6 +304,37 @@
    "origin": "attack"
   },
   {
+   "id": "fancl-online-dec",
+   "date": "2026-12-21",
+   "name": "ファンケル(ECサイト「ファンケルオンライン」、12月分)",
+   "type": "leak",
+   "count": 670712,
+   "countNote": "会員67万712人の個人情報が閲覧された",
+   "data": "氏名、住所、電話番号、メールアドレス、生年月日、性別、お客様番号。クレジットカードなどの決済情報は対象外",
+   "cause": "第三者による不正アクセス。12月15〜16日に閲覧され、17日に把握。手口は未公表",
+   "note": "10月のECサイトへの不正アクセス(`fancl-attenir`)とは別の公表で、ITmedia NEWSは「また」の事案として報じている(両者の関連は示されていない)。公式のニュースリリース(fancl.jp/news/pdf/20261221_1.pdf)は本文を読み取れなかったため、報道で確認した。",
+   "verification": "reported",
+   "checkedAt": "2026-12-26",
+   "sources": [
+    {
+     "name": "ITmedia NEWS(12月22日)",
+     "url": "https://www.itmedia.co.jp/news/article/2612/22/2000004266/",
+     "kind": "press"
+    },
+    {
+     "name": "techno-edge(12月22日)",
+     "url": "https://www.techno-edge.net/article/2026/12/22/6095.html",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月24日)",
+     "url": "https://www.security-next.com/194539",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "lacoste-japan-online-store",
    "date": "2026-12-21",
    "name": "ラコステジャパン(公式通販サイト)",
@@ -273,6 +459,37 @@
     {
      "name": "ScanNetSecurity(12月23日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/23/57138.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "meitetsu-tourist-service-web",
+   "date": "2026-12-15",
+   "name": "名鉄観光サービス(旅行予約用のWEBシステム)",
+   "type": "leak",
+   "count": 4000000,
+   "countNote": "最大約400万件(調査対象データの件数。流出が確定した件数ではなく、調査中)",
+   "data": "氏名、生年月日、性別、住所、連絡先、パスポート番号など(予約時に登録された情報)",
+   "cause": "WEBサーバーへの外部からの不正アクセス(12月10日)。侵入経路は未公表。予約・変更のサービスは停止、再開未定",
+   "note": "会社の発表PDF(mwt.co.jp/press/2026/press_20261215.pdf)は本文を読み取れなかったため、報道2件で確認した。二次被害は確認されていないとしている。",
+   "verification": "reported",
+   "checkedAt": "2026-12-26",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月17日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/17/57081.html",
+     "kind": "press"
+    },
+    {
+     "name": "techno-edge(12月16日)",
+     "url": "https://www.techno-edge.net/article/2026/12/16/6031.html",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月25日)",
+     "url": "https://www.security-next.com/194269",
      "kind": "press"
     }
    ],
