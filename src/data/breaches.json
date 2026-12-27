@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-26",
+ "asOf": "2026-12-27",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
   {
@@ -465,6 +465,32 @@
    "origin": "attack"
   },
   {
+   "id": "colopl-work-terminals",
+   "date": "2026-12-15",
+   "name": "コロプラ(業務用端末)",
+   "type": "leak",
+   "count": 146,
+   "countNote": "従業員の氏名など(146件)を含む社内ファイル名の一部が流出",
+   "data": "社内ファイル名の一部(従業員の氏名など146件を含む)。ファイルの中身とゲームサービスの顧客情報は流出していないとしている",
+   "cause": "外部サービス「ジョーシス」への不正アクセスで盗まれた認証情報が使われ、一部の業務用端末で不正なプログラムが実行された。12月8日に確認",
+   "note": "日付は発表日(12月15日)。",
+   "verification": "official",
+   "checkedAt": "2026-12-27",
+   "sources": [
+    {
+     "name": "コロプラ(お知らせ、12月15日)",
+     "url": "https://colopl.co.jp/news/other/2026121502.php",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月25日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/25/57167.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "meitetsu-tourist-service-web",
    "date": "2026-12-15",
    "name": "名鉄観光サービス(旅行予約用のWEBシステム)",
@@ -543,6 +569,42 @@
      "name": "Security NEXT(12月16日)",
      "url": "https://www.security-next.com/194275",
      "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "yodobashi-camera-email",
+   "date": "2026-12-14",
+   "name": "ヨドバシカメラ(外部サービスとの連携に使うシステム)",
+   "type": "leak",
+   "count": 10432119,
+   "countNote": "メールアドレス 1043万2119件が流出",
+   "data": "顧客のメールアドレスのみ。氏名・住所・電話番号・パスワード・クレジットカード情報は流出が確認されていないとしている",
+   "cause": "外部サービスとの連携に使うシステムへの第三者による不正アクセス(11月18日〜12月6日)。12月10日に判明し、システムを停止して遮断。個人情報保護委員会へ報告",
+   "note": "日付は発表日(12月14日)。発表を装ったフィッシングメールが多数確認され、同社が注意を呼びかけている(12月16日)。同社の発表ページ(global.yodobashi/announcement/2382/)は今回開けなかったため、報道で確認した。NHKは「およそ1000万件」と報じ、Impress Watchは1,043万2,119件と報じている。",
+   "verification": "reported",
+   "checkedAt": "2026-12-27",
+   "sources": [
+    {
+     "name": "Impress Watch",
+     "url": "https://watch.impress.co.jp/docs/news/2164608.html",
+     "kind": "press"
+    },
+    {
+     "name": "NHK(12月14日)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261214de91274",
+     "kind": "press"
+    },
+    {
+     "name": "Impress ネットショップ(12月16日)",
+     "url": "https://netshop.impress.co.jp/n/2026/12/16/17207",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(12月25日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/25/57163.html",
+     "kind": "aggregator"
     }
    ],
    "origin": "attack"
@@ -631,6 +693,32 @@
    "origin": "attack"
   },
   {
+   "id": "aqlife-egg-navi",
+   "date": "2026-12-11",
+   "name": "AQライフ(Web請求サービス「EGG-NAVI」)",
+   "type": "leak",
+   "count": null,
+   "countNote": "件数は未公表(保有する情報は顧客により異なる)",
+   "data": "氏名・住所・電話番号・メールアドレス・顧客番号、請求サービスのログインID・パスワード、事業者コードなど。利用・売上の明細の流出は確認されていない。銀行口座・カード番号は保有しておらず対象外",
+   "cause": "Microsoft製品の脆弱性(同社の発表では CVE-2026-142748)を悪用した不正アクセス。12月9日に侵入、12月10日にデータが外部へ送信され、同日に判明してサーバーを遮断",
+   "note": "日付は初報(12月11日)。第2報12月13日、続報12月25日(外部調査の初期結果、サービスは段階的に再開)。二次被害は確認されていないとしている。",
+   "verification": "official",
+   "checkedAt": "2026-12-27",
+   "sources": [
+    {
+     "name": "AQライフ(続報、12月25日)",
+     "url": "https://aqlife.co.jp/post20261213/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月25日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/25/57168.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "showa-womens-univ-ransomware",
    "date": "2026-12-11",
    "name": "昭和女子大学(学校法人昭和女子大学の情報システム基盤)",
@@ -678,6 +766,32 @@
      "name": "sbbit(12月12日)",
      "url": "https://www.sbbit.jp/article/cont1/189233",
      "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "gmo-globalsign-wadax-anshin-wp",
+   "date": "2026-12-10",
+   "name": "GMOグローバルサイン・ホールディングス(レンタルサーバー「WADAX byGMO」の「あんしんWPサーバー」)",
+   "type": "leak",
+   "count": 712,
+   "countNote": "対象契約件数 712件(12月9日時点)、サーバー4台",
+   "data": "確認済み(wps104): サイトのコンテンツ、メール内容、メールアドレス、データベース、WordPress設定ファイル(DB接続情報を含む)、それらを含むバックアップ。調査中(wps102・103・105): 同様のデータと、メール・FTPのパスワードの可能性",
+   "cause": "利用者サイトに不正プログラムが置かれ、同社側の管理上の不備からサーバーの管理者権限を奪われてデータが持ち出された。12月3日に侵入、12月7日に判明",
+   "note": "日付は第1報(12月10日)。第2報(12月16日)、第3報(12月22日)は対象サーバーと復旧状況。契約件数であり、個人の人数ではない。契約情報の漏えいは確認されていない。",
+   "verification": "official",
+   "checkedAt": "2026-12-27",
+   "sources": [
+    {
+     "name": "GMOグローバルサイン・HD(お知らせ)",
+     "url": "https://www.gmogshd.com/news/news-17676",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月25日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/25/57160.html",
+     "kind": "aggregator"
     }
    ],
    "origin": "attack"
@@ -2596,6 +2710,42 @@
      "name": "ネットショップ担当者フォーラム",
      "url": "https://netshop.impress.co.jp/n/2026/11/19/17067",
      "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "hankoya-com",
+   "date": "2026-11-16",
+   "name": "ハンコヤドットコム(ウェブサイト・関連システム)",
+   "type": "leak",
+   "count": 2910000,
+   "countNote": "個人情報 最大約291万件(重複メールアドレスを除く、2008〜2026年)。うちクレジットカード情報 8,220件(10月13日〜11月12日にPCでカード決済した客)。外部モール分は楽天市場 最大228,591件、Yahoo!ショッピング 最大26,442件、Amazon 最大4,110件",
+   "data": "氏名・住所・電話/FAX・メールアドレス・性別・生年月日・会社名・部署名・ログインID・ハッシュ化パスワード・会員番号など。カード情報(名義人・番号・有効期限・セキュリティコード)は8,220件。印影データの漏えいは確認されていない",
+   "cause": "第三者がサーバーに不正アクセスし、データベース内の顧客情報を取り出したおそれ。11月12日に確認して全サービスを停止、11月13日に警察へ相談",
+   "note": "日付は第1報(11月16日)。第2報(11月19日)でカード情報の可能性、第3報(12月7日)で件数、第4報(12月14日)で外部モール分を公表。件数は最大で、複数モールを使った人は重ねて数えている。2026-12-27 の実行で、これまでリストから漏れていたことに気づいて追加。",
+   "verification": "official",
+   "checkedAt": "2026-12-27",
+   "sources": [
+    {
+     "name": "ハンコヤドットコム(第3報、12月7日)",
+     "url": "https://www.hankoya.org/contents/press/20261207.html",
+     "kind": "official"
+    },
+    {
+     "name": "ハンコヤドットコム(第2報、11月19日)",
+     "url": "https://www.hankoya.org/contents/press/20261119.html",
+     "kind": "official"
+    },
+    {
+     "name": "ハンコヤドットコム(第4報、12月14日)",
+     "url": "https://www.hankoya.org/contents/press/20261214.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月25日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/25/57162.html",
+     "kind": "aggregator"
     }
    ],
    "origin": "attack"
