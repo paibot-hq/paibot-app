@@ -1,7 +1,137 @@
 {
- "asOf": "2026-12-27",
+ "asOf": "2026-12-28",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "zurich-life-mypage",
+   "date": "2026-12-25",
+   "name": "チューリッヒ生命保険(顧客向け「マイページ/Z-Life」・代理店向け「Z-Navi」)",
+   "type": "leak",
+   "count": 1500000,
+   "countNote": "最大150万件(12月24日20時時点のデータ件数で、人数とは異なる)",
+   "data": "証券番号・氏名・生年月日・電話番号・住所・メールアドレス・お客さま番号。募集人は募集人コード・登録番号。銀行口座・クレジットカード・マイナンバー・健康情報は含まれない",
+   "cause": "第三者による2つのサイトへの不正アクセス(12月21日19時〜22日15時)。12月22日に検知してサイトを停止、警察に相談。原因・手口は調査中",
+   "note": "第一報。日付は公式の発表日。保険のチューリッヒ保険会社(zurich-insurance)とは別会社・別件。二次被害は確認されていない。",
+   "verification": "official",
+   "checkedAt": "2026-12-28",
+   "sources": [
+    {
+     "name": "チューリッヒ生命(第一報、12月25日)",
+     "url": "https://www.zurichlife.co.jp/aboutus/pressrelease/2026/20261225",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月28日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/28/57179.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "benesse-digital-services-stop",
+   "date": "2026-12-24",
+   "name": "ベネッセコーポレーション(個人向け・学校向けの全デジタルサービス)",
+   "type": "outage",
+   "count": null,
+   "countNote": "",
+   "data": "漏えいの有無・件数は未公表(調査中)",
+   "cause": "12月24日に会員向けサイトの一部で不正アクセスを検知し、安全確認のため「進研ゼミ」「ミライシード」を含む個人向け・学校向けの全デジタルサービスを停止。原因は調査中",
+   "note": "日付は公式の発表日。公式は漏えいを確認したとは書いていない。再開時期は未公表。",
+   "verification": "official",
+   "checkedAt": "2026-12-28",
+   "sources": [
+    {
+     "name": "ベネッセ(お知らせ、12月24日)",
+     "url": "https://company.benesse.co.jp/notice/post.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月28日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/28/57178.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "gmo-onamae-desktop-cloud",
+   "date": "2026-12-24",
+   "name": "GMOインターネット(「お名前.com デスクトップクラウド」)",
+   "type": "other",
+   "count": null,
+   "countNote": "",
+   "data": "利用者のデータ(返却・ダウンロード・複製の提供はできないとしている)。漏えいの有無・件数は未公表",
+   "cause": "不正アクセスでサービスを停止。調査で利用者の利用領域に不正なプログラムが置かれた形跡があり、データを渡すと利用者のPC・ネットワークに影響しうるため、12月24日でサービスを終了",
+   "note": "日付は公式の発表日(12月24日17時時点の情報)。サービス終了のため、データは原則として返却できない。",
+   "verification": "official",
+   "checkedAt": "2026-12-28",
+   "sources": [
+    {
+     "name": "GMOインターネット(サービス終了のお知らせ、12月24日)",
+     "url": "https://internet.gmo/info/news/8/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月28日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/28/57180.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "ctc-stagecrew",
+   "date": "2026-12-16",
+   "name": "伊藤忠テクノソリューションズ(クラウドサービス「StageCrew」)",
+   "type": "leak",
+   "count": null,
+   "countNote": "",
+   "data": "サービス内の認証情報の一部。顧客情報も漏えいした可能性(種類・範囲は調査中)。契約者のほか過去の利用者・トライアル利用者を含む可能性",
+   "cause": "12月12日に不審なIPアドレスからの不正アクセスを検知。12月15日に認証情報の漏えいを確認。侵入経路・原因は調査中",
+   "note": "日付は公式の発表日(12月16日)。ScanNetSecurityによると、その後AI基盤とWebサービスも停止した。件数は未公表。",
+   "verification": "official",
+   "checkedAt": "2026-12-28",
+   "sources": [
+    {
+     "name": "伊藤忠テクノソリューションズ(12月16日)",
+     "url": "https://www.ctc-g.co.jp/news/release/20261216-02206.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月28日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/28/57175.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "en-japan-dev-environment",
+   "date": "2026-12-17",
+   "name": "エン株式会社(開発環境)",
+   "type": "leak",
+   "count": 224131,
+   "countNote": "公式の4つの数字の合計 224,131件(【en】チャレンジ!はたらく 利用者23,371件・企業1,722社、エン派遣・エンバイト利用者71件、配信不能メールアドレス198,967件。公式は合計を出していない)",
+   "data": "利用者は氏名・住所・電話番号・メールアドレス(派遣・バイトの71件は仮名氏名・住所・電話・職歴)。企業は名称・電話番号・メールアドレス。配信不能分はメールアドレスのみ",
+   "cause": "資格情報を使った開発環境への外部からの不正アクセス(12月7日に確認)。検証・開発に使った過去の個人情報が残っていた。個人情報保護委員会などへ報告",
+   "note": "日付は公式の発表日。count は公式の4つの数字の単純合計で、重なりがありうる(公式は合計を示していない)。流出のおそれであり、悪用は確認されていない。",
+   "verification": "official",
+   "checkedAt": "2026-12-28",
+   "sources": [
+    {
+     "name": "エン(お詫びとご報告、12月17日)",
+     "url": "https://corp.en-japan.com/newsrelease/2026/46720.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月28日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/28/57177.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "bleague-application-system",
    "date": "2026-12-24",
@@ -276,15 +406,20 @@
    "id": "digital-agency-mynaportal-dec",
    "date": "2026-12-22",
    "name": "デジタル庁(マイナポータル経由の「自治体への電子申請システム」「法人設立ワンストップサービス」)",
-   "type": "outage",
-   "count": null,
-   "countNote": "",
-   "data": "個人情報の漏えいの有無は未公表(影響範囲は調査中)",
+   "type": "leak",
+   "count": 300000,
+   "countNote": "総数 約30万人(氏名・住所など約30万人、マイナンバー約0.9万人、口座番号約1.1万人。メールアドレス・電話番号の件数は集計中)",
+   "data": "氏名・住所・メールアドレス・電話番号。一部の申請者はマイナンバーと申請書に書いた口座番号(残高の情報は含まない)。主に申請の途中で未完了のデータ",
    "cause": "12月19日に不正アクセスを検知し、同日中に両システムを停止して外部との通信を遮断。原因は未公表",
-   "note": "日付は古川デジタル大臣の記者会見(12月22日)。引っ越し関連の申請、公金受取口座の登録・変更などが停止中で、復旧時期は調査結果を踏まえて判断するとしている。9月の別件(digital-agency)とは別。",
+   "note": "日付は古川デジタル大臣の記者会見(12月22日)。12月25日にデジタル庁が漏えいの可能性と約30万人の件数を公表(当初は漏えいの有無が未公表で、type は outage だった)。二次被害は確認されていない。復旧は1月のできるだけ早い時期を目指すとしている。9月の別件(digital-agency)とは別。",
    "verification": "official",
-   "checkedAt": "2026-12-24",
+   "checkedAt": "2026-12-28",
    "sources": [
+    {
+     "name": "デジタル庁(お知らせ、12月25日)",
+     "url": "https://digital.go.jp/press/20261225_01",
+     "kind": "official"
+    },
     {
      "name": "デジタル庁(大臣記者会見、12月22日)",
      "url": "https://www.digital.go.jp/speech/minister-261222-01",
