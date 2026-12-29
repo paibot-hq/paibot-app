@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import ToolLayout from '../tool-layout';
 import MathText from '../math-text';
+import PracticeBlocks from './blocks';
 import { Link } from '../../i18n/navigation';
 import type { PracticeBook, PracticeQuestion } from '../../lib/practice';
 import { markPracticeDone, savePracticeResume, type PracticeResume } from '../../lib/practice-progress';
@@ -107,6 +108,7 @@ export default function PracticeQuiz({ book, title, setLabel, questions, crumbs,
       <p className={styles.progress} aria-live="polite">{t('quiz.progress', { current: index + 1, total })}</p>
       <div className={styles.question}>
         <p className={own.question}><MathText text={question.question} /></p>
+        <PracticeBlocks blocks={question.blocks} />
       </div>
       <div className={styles.choices} role="group" aria-label={t('quiz.choices')}>
         {question.choices.map((choice, choiceIndex) => {

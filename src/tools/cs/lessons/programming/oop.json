@@ -1,0 +1,403 @@
+{
+  "hook": {
+    "title": "敵キャラを1種類足すだけなのに、プログラムの直しは40か所。どこで間違えた？",
+    "lead": [
+      "ゲームに敵が2種類いて、攻撃の場面には「もしスライムなら5、もしドラゴンなら30」と書いてあります。同じような「もし〜なら」は、自己紹介の場面にも、得点の場面にも、合わせて40か所。ここへ3種類目の敵を足すと、その全部を探して書き足すことになります。1か所でも忘れれば、動かない敵の出来上がりです。",
+      "種類ごとの違いを、プログラムのあちこちに散らしたのが失敗でした。「スライムのことは、スライムのところに全部書く」とまとめておけば、足すのは1か所で済みます。これがオブジェクト指向の考え方です。スマホの画面に並ぶボタンも、AIを作るときに組み合わせる部品も、この形で書かれています。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "設計図は1つ、実物はいくつでも",
+      "paragraphs": [
+        "スライムには、名前と体力があり、攻撃を受けると体力が減ります。この「持っているデータ」と「できること」をひとまとめに書いた設計図を、クラスといいます。ここでは Python で書いてみます。class の行から6行目までが設計図、8行目と9行目が、それを使って実物を2匹作る行です。",
+        "設計図から作った実物を、インスタンスといいます。self は「自分」のことで、「self.hp」は自分の体力です。2行目からの部分は、実物を作るときに自動で動き、名前と体力の最初の値を入れます。",
+        "「a.hit(3)」は、a に「hit を、3 で」と頼む書き方です。減るのは a の体力だけで、同じ設計図から作った b の体力は変わりません。出力は「7 10」です。"
+      ],
+      "blocks": [
+        {
+          "code": "class Slime:\n  def __init__(self, name):\n    self.name = name\n    self.hp = 10\n  def hit(self, n):\n    self.hp = self.hp - n\n\na = Slime(\"ぷる\")\nb = Slime(\"ぴよ\")\na.hit(3)\nprint(a.hp, b.hp)",
+          "lang": "python",
+          "caption": "スライムの設計図と、2匹のスライム（Python）"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "10行目の下に「a.hit(4)」と「b.hit(1)」を書き足すと、出力される2つの数は？",
+        "choices": [
+          "3 と 9",
+          "6 と 9",
+          "2 と 2"
+        ],
+        "answer": "3 と 9",
+        "why": "a は 10 から 3 と 4 を引いて 3、b は 10 から 1 を引いて 9 です。体力は、1匹ずつ別々に持っています。",
+        "check": {
+          "expr": "python_prints('class Slime:\\n  def __init__(self, name):\\n    self.name = name\\n    self.hp = 10\\n  def hit(self, n):\\n    self.hp = self.hp - n\\n\\na = Slime(\"ぷる\")\\nb = Slime(\"ぴよ\")\\na.hit(3)', \"a.hit(4)\\nb.hit(1)\\nprint(a.hp, 'と', b.hp)\")",
+          "text": "3 と 9"
+        }
+      }
+    },
+    {
+      "heading": "中身には、決まった窓口から触る",
+      "paragraphs": [
+        "もう1つ設計図を作ります。お財布です。「入っている額より多くは払えない」という決まりを守りたいので、払うときは pay に頼み、足りなければ断るようにしました。",
+        "ところが、だれかが外から「money を 500 減らす」と直接書いてしまえば、この確認は素通りされます。そこで、データには外から直接触らせず、put や pay という窓口だけを使わせます。データと手順を1つにまとめ、中身を外から隠すことを、カプセル化といいます。",
+        "隠しておくと、もう1つ得をします。残高を円ではなく銭で持つように変えても、直すのはこの設計図の中だけです。窓口の使い方が同じなら、外のプログラムは変えなくて済みます。"
+      ],
+      "blocks": [
+        {
+          "code": "class Wallet:\n  def __init__(self):\n    self.money = 0\n  def put(self, yen):\n    self.money = self.money + yen\n  def pay(self, yen):\n    if yen > self.money:\n      return False\n    self.money = self.money - yen\n    return True",
+          "lang": "python",
+          "caption": "足りないときは払わせない財布"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "put(500) のあと、pay(800)、pay(300) の順に頼んだ。残高はいくら？",
+        "choices": null,
+        "answer": "200",
+        "why": "800 は足りないので断られ、残高は 500 のままです。次の 300 は払えるので、200 が残ります。",
+        "check": {
+          "expr": "python_prints('class Wallet:\\n  def __init__(self):\\n    self.money = 0\\n  def put(self, yen):\\n    self.money = self.money + yen\\n  def pay(self, yen):\\n    if yen > self.money:\\n      return False\\n    self.money = self.money - yen\\n    return True', \"w = Wallet()\\nw.put(500)\\nw.pay(800)\\nw.pay(300)\\nprint(w.money)\")"
+        }
+      }
+    },
+    {
+      "heading": "同じところは、親に1回だけ書く",
+      "paragraphs": [
+        "スライムにもドラゴンにも、自己紹介や攻撃があります。共通の部分を親のクラス Monster に1回だけ書き、「Monster と同じ。ただし、ここだけ違う」と書くのが継承です。「class Dragon(Monster):」は、Monster を受け継ぐという意味になります。",
+        "Slime の中身は pass、つまり「追加なし」だけですが、親から受け継いだ attack も introduce も使えます。Dragon は attack だけを書き直しました。親のメソッドを子が書き直すことを、オーバーライドといいます。",
+        "継承が合うのは、「ドラゴンはモンスターの一種である」と言えるときです。ドラゴンが宝箱を持っているからといって、宝箱を継承させるのは変ですよね。持ち物は、データとして持たせます。"
+      ],
+      "blocks": [
+        {
+          "code": "class Monster:\n  def attack(self):\n    return 5\n  def introduce(self):\n    power = self.attack()\n    return \"攻撃力\" + str(power)\n\nclass Slime(Monster):\n  pass\n\nclass Dragon(Monster):\n  def attack(self):\n    return 30",
+          "lang": "python",
+          "caption": "親の Monster と、子の Slime・Dragon"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この設計図で、「Slime().attack()」が返すのは？",
+        "choices": null,
+        "answer": "5",
+        "why": "Slime には attack が書かれていないので、親の Monster の attack が使われます。",
+        "check": {
+          "expr": "python_prints('class Monster:\\n  def attack(self):\\n    return 5\\n  def introduce(self):\\n    power = self.attack()\\n    return \"攻撃力\" + str(power)\\n\\nclass Slime(Monster):\\n  pass\\n\\nclass Dragon(Monster):\\n  def attack(self):\\n    return 30', \"print(Slime().attack())\")"
+        }
+      }
+    },
+    {
+      "heading": "頼み方は同じ、動きは相手しだい",
+      "paragraphs": [
+        "最初の困りごとに戻りましょう。次のプログラムは、3匹に同じ「attack」を頼むだけで、「もしドラゴンなら」とはどこにも書いていません。それでも、相手がスライムなら 5、ドラゴンなら 30 が返り、合計は 40 になります。",
+        "この性質を多態性（ポリモーフィズム）といいます。3種類目の敵を足すときは、新しいクラスを1つ書いて party に入れるだけです。攻撃を頼む for からの2行は、1文字も変わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "party = [Slime(), Dragon(),\n         Slime()]\ntotal = 0\nfor m in party:\n  total = total + m.attack()\nprint(total)",
+          "lang": "python",
+          "caption": "さっきの設計図の続き。だれが相手でも、頼み方は同じ"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "party を「Dragon が2匹、Slime が1匹」に変えると、出力は？",
+        "choices": null,
+        "answer": "65",
+        "why": "30 が2回と 5 が1回で、65 です。くり返しの中身は、そのままで構いません。",
+        "check": {
+          "expr": "python_prints('class Monster:\\n  def attack(self):\\n    return 5\\n  def introduce(self):\\n    power = self.attack()\\n    return \"攻撃力\" + str(power)\\n\\nclass Slime(Monster):\\n  pass\\n\\nclass Dragon(Monster):\\n  def attack(self):\\n    return 30', 'party = [Dragon(), Dragon(),\\n         Slime()]\\ntotal = 0\\nfor m in party:\\n  total = total + m.attack()\\nprint(total)')"
+        }
+      }
+    },
+    {
+      "heading": "どのクラスのメソッドが動くのか",
+      "paragraphs": [
+        "ドラゴンに introduce を頼むとします。introduce が書いてあるのは親の Monster で、その中では「self.attack()」を呼んでいます。答えは「攻撃力5」でしょうか、「攻撃力30」でしょうか。予想してから、この図で1手ずつ確かめてください。",
+        "メソッドは、いつも頼まれた本人のクラスから探し始め、無ければ親へ上がります。親の introduce の中にいても、self はドラゴン本人のことです。だから attack はドラゴンから探し直され、「攻撃力30」になります。",
+        "この決まりのおかげで、親には共通の流れを書き、違うところだけを子に任せられます。"
+      ],
+      "demo": {
+        "id": "programming/oop:lookup",
+        "spec": "Monster を親に、Slime と Dragon、さらに Dragon の子の FireDragon が並ぶクラス図。頼む相手とメソッドを選ぶと、本人のクラスから親へ1つずつ探す様子が光る。親のメソッドの中の self.attack() は、また本人のクラスから探し直される。どこにも無いメソッドはエラーになる。"
+      },
+      "quick": {
+        "q": "図の FireDragon に introduce を頼むと、返ってくるのは？",
+        "choices": [
+          "攻撃力5",
+          "攻撃力30",
+          "攻撃力60"
+        ],
+        "answer": "攻撃力30",
+        "why": "FireDragon に attack は無いので、親の Dragon の attack が使われ、30 が返ります。60 は、breath を頼んだときの答えです。",
+        "check": {
+          "expr": "python_prints('class Monster:\\n  def attack(self):\\n    return 5\\n  def introduce(self):\\n    power = self.attack()\\n    return \"攻撃力\" + str(power)\\n\\nclass Slime(Monster):\\n  pass\\n\\nclass Dragon(Monster):\\n  def attack(self):\\n    return 30', \"class FireDragon(Dragon):\\n    def breath(self):\\n        return self.attack() * 2\\nprint(FireDragon().introduce())\")"
+        }
+      }
+    },
+    {
+      "heading": "関係を、1枚の絵にする",
+      "paragraphs": [
+        "クラスが何十個もあると、プログラムを読むだけでは全体がつかめません。そこで、四角がクラス、線が関係を表す絵を、UML という決まりに沿って描きます。線の両端に書くのは、「相手1つにつき、こちら側はいくつか」です。この図で、数を変えると、どんな場面が許されなくなるかを試してください。",
+        "「0..*」は0個以上いくつでも、「1..*」は1個以上、「0..1」は無いか1個、「1」はちょうど1個です。数は、相手から見た個数を、数えられる側に書きます。「客1人に注文が何件か」は、注文の側です。",
+        "継承は、子から親へ向かう、白抜きの三角が付いた線で描きます。さっきの図で、Dragon と Monster を結んでいた線です。"
+      ],
+      "demo": {
+        "id": "programming/oop:multiplicity",
+        "spec": "客と注文を結ぶ線の両端に、1、0..1、0..*、1..* のどれかを選ぶ。「注文のない客」「3件頼んだ客」「客のない注文」「2人で1件」の4つの場面について、その図で許されるかどうかと、どの数に合わないかを示す。"
+      },
+      "quick": {
+        "q": "「注文には、必ず客がちょうど1人いる」と表すには、「1」をどちらの側に書く？",
+        "choices": [
+          "客の側",
+          "注文の側",
+          "線の真ん中"
+        ],
+        "answer": "客の側",
+        "why": "注文1件から見た客の人数なので、数えられている客の側に書きます。注文の側に書くと、「客1人に注文がちょうど1件」という別の意味になります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "クラスとインスタンス",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「設計図」と「実物」は、正確にはクラスとインスタンスです。クラスは、データを表す属性（フィールド）と、その操作であるメソッドを定義します。クラスを基にメモリ上に作られた実体がインスタンスで、オブジェクトとも呼びます。インスタンスを作ることを、インスタンス化といいます。",
+        "作るときに自動で実行され、属性の最初の値を決める特別な処理を、コンストラクタといいます。Python では、最初の例の2行目から4行目がその役をしています。"
+      ],
+      "after": [
+        "属性の値はインスタンスごとに別々で、メソッドの定義は同じクラスのインスタンスで共通です。インスタンスにメソッドの実行を頼むことを、「メッセージを送る」ともいいます。",
+        "取り違えやすい点：「b = a」と書いても、実物は増えません。Python や Java では、変数に入っているのは実物の場所なので、b は a と同じ1つのインスタンスを指します。片方から値を変えると、もう片方から見た値も変わります。"
+      ]
+    },
+    {
+      "heading": "カプセル化と情報隠蔽",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「窓口だけを使わせる」は、正確にはカプセル化です。データと、それを操作するメソッドを1つのクラスにまとめ、内部の構造を外から見えなくします。見えなくすることを、特に情報隠蔽ということもあります。",
+        "外からどこまで使えるかを可視性といい、クラス図では名前の前の記号で表します。次の Java のプログラムでは、private と書いた money は、クラスの外から直接読むことも変えることもできません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "記号と可視性",
+              "使える範囲"
+            ],
+            [
+              "＋ public",
+              "どこからでも"
+            ],
+            [
+              "－ private",
+              "そのクラスの中だけ"
+            ],
+            [
+              "＃ protected",
+              "そのクラスと、その子孫のクラス"
+            ]
+          ]
+        },
+        {
+          "code": "class Wallet {\n  private int money = 0;\n  public void put(int yen) {\n    money = money + yen;\n  }\n  public boolean pay(int yen) {\n    if (yen > money) return false;\n    money = money - yen;\n    return true;\n  }\n}",
+          "lang": "java",
+          "caption": "money を private にした財布（Java）"
+        }
+      ],
+      "after": [
+        "利点は2つです。決まりに反する値にされるのを防げることと、内部の作りを変えても、公開したメソッドの使い方が同じなら、利用する側に影響しないことです。",
+        "取り違えやすい点：カプセル化は、データを暗号にして読めなくすることではありません。プログラムの部品どうしが、お互いの内部に頼らないようにする工夫です。",
+        "発展：Python には private にあたる強い仕組みが無く、隠したい属性の名前を下線で始めて「外から触らない」という約束を示します。"
+      ]
+    },
+    {
+      "heading": "継承とオーバーライド",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「親に1回だけ書く」は、正確には継承（インヘリタンス）です。受け継がれる側をスーパークラス（上位クラス、基底クラス）、受け継ぐ側をサブクラス（下位クラス、派生クラス）といいます。サブクラスは、スーパークラスの属性とメソッドを引き継ぎ、新しく足したり、オーバーライドで定義し直したりできます。",
+        "共通の性質を抜き出してスーパークラスを作ることを汎化、逆に、性質を加えてサブクラスを作ることを特化といいます。"
+      ],
+      "after": [
+        "継承を使う目安は、「A は B の一種である」（is-a 関係）と言えることです。「A は B を持つ」（has-a 関係）なら、B のインスタンスを属性として持たせます。仕事の一部を、持っている相手のメソッドに任せることを委譲といいます。",
+        "取り違えやすい点：オーバーライドは、スーパークラスと同じ名前・同じ引数のメソッドを、サブクラスで定義し直すことです。同じクラスの中に、引数の型や個数が違う同名のメソッドを並べるのはオーバーロード（多重定義）で、別のものです。"
+      ]
+    },
+    {
+      "heading": "多態性と動的束縛",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「頼み方は同じ、動きは相手しだい」は、正確には多態性（ポリモーフィズム、多相性）です。同じ名前のメソッドの呼出しが、受け取るインスタンスのクラスに応じて、異なる処理を実行します。",
+        "どのメソッドを実行するかは、変数の名前や型ではなく、実行した時点でその変数が指しているインスタンスのクラスで決まります。これを動的束縛といいます。スーパークラスのメソッドの中から self を通して呼び出すときも、同じ決まりです。"
+      ],
+      "blocks": [
+        {
+          "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n  @abstractmethod\n  def area(self):\n    pass\n\nclass Square(Shape):\n  def __init__(self, side):\n    self.side = side\n  def area(self):\n    return self.side * self.side",
+          "lang": "python",
+          "caption": "面積を求めるメソッドを、必ず定義させる"
+        }
+      ],
+      "after": [
+        "すべてのサブクラスに必ず定義してほしいメソッドは、中身を書かずに「抽象メソッド」として宣言できます。抽象メソッドを持つクラスを抽象クラスといい、そのままではインスタンスを作れません。この例の Shape がそうで、area を定義した Square からは作れます。",
+        "メソッドの名前と引数だけを決め、実装はクラスに任せるものを、インタフェースといいます。利用する側は、相手がどのクラスかを知らなくても、決められたメソッドを呼び出せます。"
+      ]
+    },
+    {
+      "heading": "UML クラス図",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「四角と線の絵」は、正確には UML（統一モデリング言語）のクラス図です。クラスは3段に区切った四角で表し、上から順に、クラス名、属性、操作を書きます。属性や操作の段は、省くこともできます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "関係",
+              "描き方"
+            ],
+            [
+              "関連",
+              "実線"
+            ],
+            [
+              "集約",
+              "全体の側に、白いひし形の付いた実線"
+            ],
+            [
+              "コンポジション",
+              "全体の側に、黒いひし形の付いた実線"
+            ],
+            [
+              "汎化（継承）",
+              "親の側に、白抜きの三角の付いた実線"
+            ],
+            [
+              "実現",
+              "相手の側に、白抜きの三角の付いた破線"
+            ],
+            [
+              "依存",
+              "破線の矢印。使われる側へ向ける"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "集約とコンポジションは、どちらも「全体と部分」の関係です。ひし形は全体の側に付けます。コンポジションでは、部分は1つの全体だけに属し、全体が無くなれば部分も一緒に無くなります。家と部屋、注文と注文の明細がその例です。実現は、クラスがインタフェースを実装する関係で、三角はインタフェースの側に付けます。",
+        "取り違えやすい点：汎化の三角は、親（スーパークラス）の側に付きます。矢印の向きは「子から親へ」で、「受け継がせる向き」とは逆です。"
+      ]
+    },
+    {
+      "heading": "多重度",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「線の両端の数」は、正確には多重度です。クラス A と B を結ぶ線の B 側に書いた多重度は、「A のインスタンス1つに対して、つながる B のインスタンスがいくつか」の範囲を表します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "意味"
+            ],
+            [
+              "1",
+              "ちょうど1"
+            ],
+            [
+              "0..1",
+              "0か1"
+            ],
+            [
+              "0..*（ * とも書く）",
+              "0以上いくつでも"
+            ],
+            [
+              "1..*",
+              "1以上いくつでも"
+            ],
+            [
+              "2..5",
+              "2から5まで"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "客と注文の線で、客の側が「1」、注文の側が「0..*」なら、「注文にはちょうど1人の客がいて、客は注文を1件もしていなくてもよい」と読めます。",
+        "取り違えやすい点：自分の側の数ではなく、相手の側の数を読みます。「客1人につき」と声に出してから、注文の側へ目を動かすと、間違えにくくなります。"
+      ]
+    },
+    {
+      "heading": "継承が使えるための条件",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「〜の一種である」には、もう少し正確な目安があります。スーパークラスのインスタンスを使っているところを、サブクラスのインスタンスに置き換えても、利用する側の期待どおりに動くことです。これをリスコフの置換原則といいます。"
+      ],
+      "after": [
+        "たとえば「長方形」のクラスに、幅だけを変えるメソッドがあり、使う側は「幅を変えても高さは変わらない」と期待しているとします。「正方形」は図形としては長方形の一種ですが、幅を変えると高さも変わるので、この期待を破ります。言葉の上で「一種である」と言えても、継承に向かないことがあるのです。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "prompt": "次の Python のプログラムが出力する2つの数を求めてください。",
+      "blocks": [
+        {
+          "code": "class Counter:\n  def __init__(self):\n    self.n = 0\n  def up(self):\n    self.n = self.n + 1\n\na = Counter()\nb = a\nc = Counter()\na.up()\nb.up()\nc.up()\nprint(a.n, c.n)",
+          "lang": "python"
+        }
+      ],
+      "steps": [
+        "Counter() と書いてインスタンスを作っているのは、7行目と9行目の2回です。実物は2つしかありません。",
+        "8行目の「b = a」は、a と同じインスタンスを b からも指すようにするだけです。",
+        "10行目と11行目は、同じ1つのインスタンスに up を2回頼んでいるので、その n は 2 になります。",
+        "12行目は、別のインスタンスに1回頼むので、c の n は 1 です。"
+      ],
+      "answer": "「2 1」と出力されます。",
+      "check": {
+        "expr": "python_prints('class Counter:\\n  def __init__(self):\\n    self.n = 0\\n  def up(self):\\n    self.n = self.n + 1\\n\\na = Counter()\\nb = a\\nc = Counter()\\na.up()\\nb.up()\\nc.up()\\nprint(a.n, c.n)')",
+        "text": "2 1"
+      }
+    },
+    {
+      "prompt": "次の Python のプログラムは、何を出力しますか。「super().price()」は、親クラスの price を呼び出す書き方です。",
+      "blocks": [
+        {
+          "code": "class Drink:\n  def price(self):\n    return 300\n  def label(self):\n    return str(self.price()) + \"円\"\n\nclass Large(Drink):\n  def price(self):\n    return super().price() + 100\n\nfor d in [Drink(), Large()]:\n  print(d.label())",
+          "lang": "python"
+        }
+      ],
+      "steps": [
+        "1つ目は Drink のインスタンスです。label の中の「self.price()」は 300 を返し、「300円」になります。",
+        "2つ目は Large のインスタンスです。label は書かれていないので、親の Drink の label が動きます。",
+        "その中の self は Large のインスタンスなので、price は Large のものが選ばれます。親の price の 300 に 100 を足して、400 を返します。"
+      ],
+      "answer": "300円、400円の順に出力されます。",
+      "check": {
+        "expr": "python_prints('class Drink:\\n  def price(self):\\n    return 300\\n  def label(self):\\n    return str(self.price()) + \"円\"\\n\\nclass Large(Drink):\\n  def price(self):\\n    return super().price() + 100\\n\\nfor d in [Drink(), Large()]:\\n  print(d.label())')",
+        "text": "300円, 400円"
+      }
+    },
+    {
+      "prompt": "部署と社員のクラス図で、線の部署の側に「1」、社員の側に「3..*」と書いてあります。部署が4つあるとき、社員は最も少なくて何人ですか。",
+      "steps": [
+        "社員の側の「3..*」は、「部署1つにつき、社員は3人以上」という意味です。",
+        "部署の側の「1」は、「社員1人につき、部署はちょうど1つ」という意味です。2つの部署を兼ねる社員はいません。",
+        "どの部署にも別々の社員が3人以上必要なので、$4 \\times 3 = 12$ 人です。"
+      ],
+      "answer": "最も少なくて 12 人です。",
+      "check": {
+        "expr": "4 * 3",
+        "value": 12
+      }
+    }
+  ],
+  "summary": [
+    "クラスはデータと操作をまとめた設計図で、インスタンスはその実体です。属性の値はインスタンスごとに別々に持ちます。カプセル化は、内部を隠して公開したメソッドだけを使わせることです。",
+    "継承は共通部分を親にまとめる仕組みで、子はオーバーライドで定義し直せます。メソッドは本人のクラスから親へ向かって探されるので、同じ呼び出しでも相手によって動きが変わります。これが多態性です。",
+    "クラス図では、汎化は親の側の白抜き三角、全体と部分は全体側のひし形で表します。多重度は、相手1つから見た個数を、数えられる側に書きます。"
+  ],
+  "reviewedAt": "2026-12-22"
+}

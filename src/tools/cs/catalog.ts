@@ -138,7 +138,7 @@ export const CS_CATALOG: readonly CsUnit[] = [
 export const findCsItem = (unit: string | undefined, item: string | undefined) => findPracticeItem(CS_CATALOG, unit, item) as CsItem | undefined;
 
 // What the shared pages (components/practice/) need of this book.
-export const CS_BOOK: PracticeBook<CsExam> = { base: '/cs', messages: 'cs', exams: CS_EXAMS, catalog: CS_CATALOG };
+export const CS_BOOK: PracticeBook<CsExam> = { base: '/cs', messages: 'cs', exams: CS_EXAMS, catalog: CS_CATALOG, tests: true };
 
 // Not yet in the app catalog, the top page or the sitemap: every /cs page is kept out of search results (root.tsx and the
 // Worker, as /ai-ds) until it is registered in src/lib/app-catalog.ts.

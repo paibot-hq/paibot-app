@@ -44,19 +44,14 @@ test('every unit has a bank, and every problem belongs to a set of the catalog',
       if (p.published) assert.match(p.reviewedAt ?? '', /^\d{4}-\d{2}-\d{2}$/, `${p.id}: a published problem was reviewed`);
       if (item.check === 'calc') assert.ok(p.check, `${p.id}: a calculation item's problem carries a check`);
     }
+    // Where a machine can find the answer (a program, SQL, an automaton), at least three of a set's five are checked by one.
+    for (const item of CS_CATALOG.find(entry => entry.id === unit).items.filter(entry => ['run', 'sql', 'machine'].includes(entry.check))) {
+      const mine = problems.filter(p => p.item === item.id);
+      if (mine.length) assert.ok(mine.filter(p => p.check).length >= 3, `${unit}/${item.id}: at least three problems carry a check`);
+    }
     // Positions within a set are unique.
     const positions = problems.map(p => `${p.item}/${p.setId}/${p.position}`);
     assert.equal(new Set(positions).size, positions.length, `${unit}: duplicate positions`);
-  }
-});
-
-test('every lesson belongs to an item and is shown only once reviewed', () => {
-  const lessons = JSON.parse(readFileSync(new URL('./lessons.json', import.meta.url), 'utf8'));
-  for (const [key, lesson] of Object.entries(lessons)) {
-    const [unit, item] = key.split('/');
-    assert.ok(findCsItem(unit, item), `${key}: no such item`);
-    assert.match(lesson.reviewedAt ?? '', /^\d{4}-\d{2}-\d{2}$/, `${key}: only reviewed lessons are kept`);
-    assert.ok(lesson.hook && lesson.steps.length >= 3 && lesson.formal.length >= 2 && lesson.examples.length >= 2 && lesson.summary.length === 3, `${key}: hook, steps, formal sections, examples and summary`);
   }
 });
 

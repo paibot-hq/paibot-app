@@ -1,3 +1,1074 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "programming-001",
+      "item": "pseudocode",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のプログラムを実行したとき、出力される2つの値を順に並べたものはどれか。",
+      "blocks": [
+        {
+          "code": "整数型: x ← 3, y ← 8, z\nz ← x ＋ y\nx ← z － x\ny ← z － x\nx, y をこの順に出力する",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "3, 8",
+        "8, 8",
+        "8, 3",
+        "11, 3"
+      ],
+      "answerIndex": 2,
+      "explanation": "z は 11 になります。3行目で x は 11 － 3 の 8 になり、4行目で y は 11 － 8 の 3 になります。4行目の右辺で使う x は、もう 8 に変わっている点に注意してください。結果として、足し算と引き算だけで x と y が入れ替わっています。",
+      "check": {
+        "kind": "run"
+      }
+    },
+    {
+      "id": "programming-002",
+      "item": "pseudocode",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のプログラムを実行したとき、出力される数はどれか。",
+      "blocks": [
+        {
+          "code": "整数型: i, count ← 0\nfor (i を 3 から 20 まで 4 ずつ増やす)\n  count ← count ＋ 1\nendfor\ncount を出力する",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "17"
+      ],
+      "answerIndex": 1,
+      "explanation": "i は 3、7、11、15、19 と変わり、次の 23 は 20 を超えるので、中の行は5回実行されます。式で求めると、$(20 - 3) \\div 4$ を切り捨てた 4 に、最初の1回を足して 5 です。4 はこの1回を数え忘れた値、17 は 1 ずつ増えると取り違えて端の差をとった値です。",
+      "check": {
+        "kind": "run"
+      }
+    },
+    {
+      "id": "programming-003",
+      "item": "pseudocode",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のプログラムを実行したとき、出力される配列 a の内容はどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "整数型の配列: a ← {5, 1, 4, 2}\n整数型: i\nfor (i を 1 から 3 まで 1 ずつ増やす)\n  a[i ＋ 1] ← a[i]\nendfor\na を出力する",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "{5, 5, 5, 5}",
+        "{5, 5, 1, 4}",
+        "{1, 4, 2, 2}",
+        "{2, 5, 1, 4}"
+      ],
+      "answerIndex": 0,
+      "explanation": "i が 1 のとき、a[2] に a[1] の 5 が入り、もとの 1 は消えます。i が 2 のときに写すのは、もとの値ではなく、いま入れたばかりの 5 です。こうして 5 が最後まで広がり、{5, 5, 5, 5} になります。{5, 5, 1, 4} は、i を 3 から 1 へ減らしながら、後ろから順に写したときの結果です。",
+      "check": {
+        "kind": "run"
+      }
+    },
+    {
+      "id": "programming-004",
+      "item": "pseudocode",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 smallest は、1個以上の正の整数が入った配列 data の中で、最も小さい値を返す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: smallest(整数型の配列: data)\n  整数型: i, min ← ［ a ］\n  for (i を 2 から dataの要素数 まで 1 ずつ増やす)\n    if (［ b ］)\n      min ← data[i]\n    endif\n  endfor\n  return min",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：0、b：data[i] ＜ min",
+        "a：0、b：data[i] ＞ min",
+        "a：data[1]、b：data[i] ＞ min",
+        "a：data[1]、b：data[i] ＜ min"
+      ],
+      "answerIndex": 3,
+      "explanation": "最初の要素を仮の最小値にしておき、それより小さい要素が見つかるたびに min を入れ直します。a を 0 にすると、正の整数はどれも 0 より小さくないので、min が 0 のまま変わりません。b の不等号を逆にすると、仮の値より大きいものに入れ替わっていき、最大値を返します。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "0",
+            "b": "data[i] ＜ min"
+          },
+          {
+            "a": "0",
+            "b": "data[i] ＞ min"
+          },
+          {
+            "a": "data[1]",
+            "b": "data[i] ＞ min"
+          },
+          {
+            "a": "data[1]",
+            "b": "data[i] ＜ min"
+          }
+        ],
+        "tests": [
+          {
+            "main": "smallest({6, 2, 9, 3}) を出力する",
+            "out": "2"
+          },
+          {
+            "main": "smallest({4}) を出力する",
+            "out": "4"
+          },
+          {
+            "main": "smallest({7, 8, 5}) を出力する",
+            "out": "5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "programming-005",
+      "item": "pseudocode",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "配列 walked には、散歩した日を 1、しなかった日を 0 として、日付の順に値が入っている。関数 longest は、散歩が最も長く続いた日数を返すはずだが、処理に漏れがあり、誤った値を返すことがある。誤った値を返す引数はどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: longest(整数型の配列: walked)\n  整数型: i, run ← 0, best ← 0\n  for (i を 1 から walkedの要素数 まで 1 ずつ増やす)\n    if (walked[i] ＝ 1)\n      run ← run ＋ 1\n    else\n      if (run ＞ best)\n        best ← run\n      endif\n      run ← 0\n    endif\n  endfor\n  return best",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "{1, 1, 0, 1, 0}",
+        "{1, 0, 1, 1}",
+        "{1, 1, 0, 1, 1}",
+        "{0, 1, 1, 1, 0}"
+      ],
+      "answerIndex": 1,
+      "explanation": "best を更新するのは 0 に出会ったときだけなので、配列の最後まで続いた分は best に入りません。{1, 0, 1, 1} では、最後の2日が反映されず 1 を返します。{1, 1, 0, 1, 1} も最後の2日は数え漏れますが、前半の2日と同じ長さなので、返す 2 は正しい値です。くり返しのあとにも、run と best を比べる処理が要ります。",
+      "check": {
+        "kind": "run",
+        "code": "○整数型: longest(整数型の配列: walked)\n  整数型: i, run ← 0, best ← 0\n  for (i を 1 から walkedの要素数 まで 1 ずつ増やす)\n    if (walked[i] ＝ 1)\n      run ← run ＋ 1\n    else\n      if (run ＞ best)\n        best ← run\n      endif\n      run ← 0\n    endif\n  endfor\n  return best\n○整数型: right(整数型の配列: walked)\n  整数型: i, j, best ← 0, all\n  for (i を 1 から walkedの要素数 まで 1 ずつ増やす)\n    all ← 1\n    for (j を i から walkedの要素数 まで 1 ずつ増やす)\n      all ← all × walked[j]\n      if (all ＝ 1 and j － i ＋ 1 ＞ best)\n        best ← j － i ＋ 1\n      endif\n    endfor\n  endfor\n  return best",
+        "main": "整数型の配列の配列: all ← {{1, 1, 0, 1, 0}, {1, 0, 1, 1}, {1, 1, 0, 1, 1}, {0, 1, 1, 1, 0}}\n整数型: k\nfor (k を 1 から 4 まで 1 ずつ増やす)\nif (longest(all[k]) ≠ right(all[k]))\nall[k] を出力する\nendif\nendfor"
+      }
+    },
+    {
+      "id": "programming-006",
+      "item": "functions",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のプログラムで、手続 update の仮引数 x は参照渡し、y は値渡しである。3行目で出力される値を順に並べたものはどれか。",
+      "blocks": [
+        {
+          "code": "整数型: a ← 2, b ← 5\nupdate(a, b)\na, b をこの順に出力する\n\n○update(整数型: x, 整数型: y)\n  y ← x ＋ y\n  x ← y － 1",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "2, 7",
+        "2, 5",
+        "6, 7",
+        "6, 5"
+      ],
+      "answerIndex": 3,
+      "explanation": "y は b の値の写しなので、6行目で 7 になっても b は 5 のままです。x は a の別名なので、7行目で入れた 7 － 1 の 6 が a に入ります。よって 6, 5 です。2, 7 は渡し方を逆に、6, 7 は両方とも参照渡し、2, 5 は両方とも値渡しと考えたときの結果です。",
+      "check": {
+        "expr": "run_by_reference('整数型: a ← 2, b ← 5\\nupdate(a, b)\\na, b をこの順に出力する\\n\\n○update(整数型: x, 整数型: y)\\n  y ← x ＋ y\\n  x ← y － 1', \"x\")"
+      }
+    },
+    {
+      "id": "programming-007",
+      "item": "functions",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "再入可能（リエントラント）なプログラムの説明として、最も適切なものはどれか。",
+      "choices": [
+        "主記憶のどの番地に置いても、書き換えることなく正しく実行できる",
+        "複数の処理が同時に実行しても、それぞれが正しい結果を得られる",
+        "実行の途中で、自分自身を呼び出して処理を進めることができる",
+        "実行が終わるたびに読み込み直せば、何度でも正しく実行できる"
+      ],
+      "answerIndex": 1,
+      "explanation": "再入可能とは、ある処理が使っている途中に別の処理が入っても、互いに影響せず正しく動く性質です。変わる値を処理ごとに分けて持つことで実現します。番地によらず動くのは再配置可能、自分自身を呼び出せるのは再帰的です。毎回読み込み直す必要があるものは、再使用可能ですらありません。"
+    },
+    {
+      "id": "programming-008",
+      "item": "functions",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "visit が呼び出された回数を数えて 3 を出力したかったが、次のプログラムは 0 を出力した。3 を出力させるための修正として、正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "大域: 整数型: count ← 0\nvisit()\nvisit()\nvisit()\ncount を出力する\n\n○visit()\n  整数型: count ← 0\n  count ← count ＋ 1",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "8行目を削除する",
+        "1行目を削除する",
+        "8行目の「0」を「1」に変える",
+        "9行目の下に「return count」を加える"
+      ],
+      "answerIndex": 0,
+      "explanation": "8行目で、大域変数と同じ名前の局所変数 count を宣言しています。9行目で 1 増えるのは局所変数で、呼び出しが終わるたびに消えます。8行目を削除すれば、count は大域変数を指し、3回分が残ります。局所変数の最初の値を変えたり、値を返すだけにしたりしても、大域変数は 0 のままです。",
+      "check": {
+        "kind": "fill",
+        "code": "［ a ］\nvisit()\nvisit()\nvisit()\ncount を出力する\n\n○visit()\n  ［ b ］\n  count ← count ＋ 1\n  ［ c ］",
+        "fills": [
+          {
+            "a": "大域: 整数型: count ← 0",
+            "b": "",
+            "c": ""
+          },
+          {
+            "a": "",
+            "b": "整数型: count ← 0",
+            "c": ""
+          },
+          {
+            "a": "大域: 整数型: count ← 0",
+            "b": "整数型: count ← 1",
+            "c": ""
+          },
+          {
+            "a": "大域: 整数型: count ← 0",
+            "b": "整数型: count ← 0",
+            "c": "return count"
+          }
+        ],
+        "tests": [
+          {
+            "out": "3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "programming-009",
+      "item": "functions",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のプログラムを実行したとき、出力される値はどれか。ここで、「＋」の左にある呼出しを先に実行する。",
+      "blocks": [
+        {
+          "code": "大域: 整数型: seed ← 7\n整数型: r\nr ← next(16) ＋ next(16)\nr を出力する\n\n○整数型: next(整数型: m)\n  seed ← (seed × 5 ＋ 3) mod m\n  return seed",
+          "lang": "pseudo",
+          "caption": "大域変数 seed を変えながら、でたらめに見える数を作る"
+        }
+      ],
+      "choices": [
+        "12",
+        "13",
+        "7",
+        "14"
+      ],
+      "answerIndex": 2,
+      "explanation": "1回目の next(16) は、(7 × 5 ＋ 3) mod 16、つまり 38 を 16 で割った余りの 6 を返し、seed も 6 に変わります。2回目は (6 × 5 ＋ 3) mod 16 で、33 を 16 で割った余りの 1 です。足すと 7 になります。12 は、同じ引数なら同じ値が返ると考えて 6 を2回足した値です。",
+      "check": {
+        "kind": "run"
+      }
+    },
+    {
+      "id": "programming-010",
+      "item": "functions",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数 charge を、2つの処理 A、B が同時に使う。A は charge(1000, 100)、B は charge(500, 0) を呼び出し、「Aの3行目、Bの3行目、Bの4行目、Aの4行目、Aの5行目、Bの5行目」の順に実行された。A と B に返る値を順に並べたものはどれか。",
+      "blocks": [
+        {
+          "code": "大域: 整数型: work\n○整数型: charge(整数型: price, 整数型: point)\n  work ← price － point\n  work ← work × 110 ÷ 100 の商\n  return work",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "990, 550",
+        "605, 605",
+        "990, 990",
+        "605, 550"
+      ],
+      "answerIndex": 1,
+      "explanation": "work は大域変数なので、2つの処理で1つしかありません。A の 900 は B の 500 で上書きされ、B の4行目で 550、A の4行目で 605 になります。その後は代入が無いので、A も B も 605 を受け取ります。別々に実行したときの正しい値は 990 と 550 で、work を局所変数にすれば、この順でも正しくなります。",
+      "check": {
+        "expr": "charge_interleaved([[1000, 100], [500, 0]], \"ABBAAB\")"
+      }
+    },
+    {
+      "id": "programming-011",
+      "item": "oop",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Python のプログラムを実行したとき、出力される2つの値を順に並べたものはどれか。",
+      "blocks": [
+        {
+          "code": "class Lamp:\n  def __init__(self):\n    self.lv = 1\n  def up(self):\n    self.lv = self.lv * 2\n\nx = Lamp()\ny = Lamp()\nx.up()\nz = x\nz.up()\ny.up()\nprint(x.lv, y.lv)",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "2 2",
+        "4 4",
+        "4 2",
+        "2 4"
+      ],
+      "answerIndex": 2,
+      "explanation": "インスタンスは7行目と8行目で作った2つだけで、10行目の「z = x」は x と同じインスタンスを指します。x と z から up を1回ずつ頼むので、lv は 1、2、4 と変わります。y の lv は1回だけ2倍になって 2 です。z を別の実物だと思い込むと、x の lv を 2 と答えてしまいます。",
+      "check": {
+        "expr": "python_prints('class Lamp:\\n  def __init__(self):\\n    self.lv = 1\\n  def up(self):\\n    self.lv = self.lv * 2\\n\\nx = Lamp()\\ny = Lamp()\\nx.up()\\nz = x\\nz.up()\\ny.up()\\nprint(x.lv, y.lv)')"
+      }
+    },
+    {
+      "id": "programming-012",
+      "item": "oop",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "カプセル化によって得られる利点として、最も適切なものはどれか。",
+      "choices": [
+        "クラス内部のデータの持ち方を変えても、利用する側への影響を抑えられる",
+        "1つのクラスから、複数のインスタンスを作って別々に使えるようになる",
+        "上位クラスの性質を引き継ぎ、違う部分だけを書けばよくなる",
+        "同じ名前のメソッドを呼び出しても、相手に応じて違う動作になる"
+      ],
+      "answerIndex": 0,
+      "explanation": "カプセル化では、内部のデータを隠し、公開したメソッドだけを使わせます。使う側は内部の作りに頼らないので、メソッドの使い方が同じである限り、内部を変えても影響を受けません。複数の実体を作れるのはインスタンス化、性質を引き継ぐのは継承、相手に応じて動作が変わるのは多態性の説明です。"
+    },
+    {
+      "id": "programming-013",
+      "item": "oop",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Python のプログラムを実行したとき、出力される値はどれか。ここで、「super().f()」は、親クラスのメソッド f の呼出しである。",
+      "blocks": [
+        {
+          "code": "class A:\n  def f(self):\n    return self.g() + 1\n  def g(self):\n    return 10\n\nclass B(A):\n  def g(self):\n    return 20\n\nclass C(B):\n  def f(self):\n    return super().f() * 2\n\ntotal = A().f() + B().f()\nprint(total + C().f())",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "74",
+        "44",
+        "54",
+        "64"
+      ],
+      "answerIndex": 0,
+      "explanation": "A().f() は 10 + 1 で 11、B().f() は A の f が動きますが、中の self.g() は B の g を呼ぶので 21 です。C().f() は、親から受け継いだ f の結果を2倍します。C のインスタンスから g を探すと B の g が見つかるので 21 × 2 の 42 で、合計は 74 です。A の f からは A の g が呼ばれると考えると、11、11、22 で 44 になってしまいます。",
+      "check": {
+        "expr": "python_prints('class A:\\n  def f(self):\\n    return self.g() + 1\\n  def g(self):\\n    return 10\\n\\nclass B(A):\\n  def g(self):\\n    return 20\\n\\nclass C(B):\\n  def f(self):\\n    return super().f() * 2\\n\\ntotal = A().f() + B().f()\\nprint(total + C().f())')"
+      }
+    },
+    {
+      "id": "programming-014",
+      "item": "oop",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "UML のクラス図で、「棚」と「本」を結ぶ線の、棚の側に「1」、本の側に「0..*」と書かれている。次の表の状態ア〜エのうち、この図に反するものの組合せはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "状態",
+              "内容"
+            ],
+            [
+              "ア",
+              "どの棚にも置いていない本が1冊ある"
+            ],
+            [
+              "イ",
+              "1冊も本を置いていない棚が1つある"
+            ],
+            [
+              "ウ",
+              "同じ棚に、本が20冊置いてある"
+            ],
+            [
+              "エ",
+              "1冊の本が、2つの棚に登録されている"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "アとイ",
+        "アとエ",
+        "イとウ",
+        "ウとエ"
+      ],
+      "answerIndex": 1,
+      "explanation": "棚の側の「1」は、本1冊につき棚がちょうど1つという意味です。棚が無い本（ア）と、棚が2つある本（エ）は、どちらもこれに反します。本の側の「0..*」は、棚1つにつき本が0冊以上という意味なので、空の棚（イ）も、20冊ある棚（ウ）も許されます。",
+      "check": {
+        "expr": "broken_pair([[\"ア\", [], [0]], [\"イ\", [0], []], [\"ウ\", [20], [1]], [\"エ\", [1, 1], [2]]], \"1\", \"0..*\")"
+      }
+    },
+    {
+      "id": "programming-015",
+      "item": "oop",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Python のプログラムで、子ども料金は大人料金の半額である。2000、1500 の順に出力されるようにしたい。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、「//」は商を求める演算子である。",
+      "blocks": [
+        {
+          "code": "class Ticket:\n  def __init__(self, base):\n    self.base = base\n  def price(self):\n    return self.base\n  def bill(self, count):\n    return ［ a ］ * count\n\nclass Child(Ticket):\n  def price(self):\n    return ［ b ］\n\nprint(Ticket(1000).bill(2))\nprint(Child(1000).bill(3))",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "a：self.base、b：self.base // 2",
+        "a：self.base、b：self.price() // 2",
+        "a：self.price()、b：self.price() // 2",
+        "a：self.price()、b：self.base // 2"
+      ],
+      "answerIndex": 3,
+      "explanation": "bill は親クラスにだけあり、子どもの券でも同じ bill が動きます。a を self.price() にしておけば、子どもの券では Child の price が選ばれ、半額になります。a を self.base にすると、price をオーバーライドしても使われず、3枚で 3000 になります。b を self.price() // 2 にすると、a が self.price() の場合、price が自分自身を呼び続けて終わりません。",
+      "check": {
+        "expr": "python_fill_choice('class Ticket:\\n  def __init__(self, base):\\n    self.base = base\\n  def price(self):\\n    return self.base\\n  def bill(self, count):\\n    return ［ a ］ * count\\n\\nclass Child(Ticket):\\n  def price(self):\\n    return ［ b ］\\n\\nprint(Ticket(1000).bill(2))\\nprint(Child(1000).bill(3))', ['a：self.base、b：self.base // 2', 'a：self.base、b：self.price() // 2', 'a：self.price()、b：self.price() // 2', 'a：self.price()、b：self.base // 2'], [['self.base', 'self.base // 2'], ['self.base', 'self.price() // 2'], ['self.price()', 'self.price() // 2'], ['self.price()', 'self.base // 2']], \"2000, 1500\")"
+      }
+    },
+    {
+      "id": "programming-016",
+      "item": "functional",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Python のプログラムを実行したとき、出力される一覧はどれか。",
+      "blocks": [
+        {
+          "code": "xs = [2, 3, 4, 5]\nys = map(lambda x: x * 3, xs)\nzs = filter(lambda x: x > 10, ys)\nprint(list(zs))",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "[4, 5]",
+        "[6, 9, 12, 15]",
+        "[]",
+        "[12, 15]"
+      ],
+      "answerIndex": 3,
+      "explanation": "map で 6、9、12、15 になり、そのうち 10 より大きい 12 と 15 が残ります。[4, 5] は残った要素の元の値で、filter が受け取るのは変えたあとの値です。先に元の値を「10 より大きいか」で選ぶと、1つも残らず空になります。",
+      "check": {
+        "expr": "python_prints('xs = [2, 3, 4, 5]\\nys = map(lambda x: x * 3, xs)\\nzs = filter(lambda x: x > 10, ys)\\nprint(list(zs))')"
+      }
+    },
+    {
+      "id": "programming-017",
+      "item": "functional",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Python の関数のうち、純粋関数（副作用が無く、同じ内容の引数には常に同じ値を返す関数）はどれか。",
+      "blocks": [
+        {
+          "code": "total = 0\n\ndef f1(xs):\n  xs.append(0)\n  return len(xs)\n\ndef f2(xs):\n  global total\n  total = total + sum(xs)\n  return total\n\ndef f3(xs):\n  n = 0\n  for x in xs:\n    n = n + x * x\n  return n\n\ndef f4(xs):\n  print(sum(xs))\n  return sum(xs)",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "answerIndex": 2,
+      "explanation": "f3 が書き換えるのは局所変数の n だけで、呼び出しが終われば消えるので、外からは見えません。f1 は渡された一覧に要素を足し、f2 は大域変数を書き換えます。f4 は返す値は決まっていますが、画面に表示するという副作用があります。",
+      "check": {
+        "expr": "the_pure_function('total = 0\\n\\ndef f1(xs):\\n  xs.append(0)\\n  return len(xs)\\n\\ndef f2(xs):\\n  global total\\n  total = total + sum(xs)\\n  return total\\n\\ndef f3(xs):\\n  n = 0\\n  for x in xs:\\n    n = n + x * x\\n  return n\\n\\ndef f4(xs):\\n  print(sum(xs))\\n  return sum(xs)', [\"f1\", \"f2\", \"f3\", \"f4\"], [1, 2, 3])"
+      }
+    },
+    {
+      "id": "programming-018",
+      "item": "functional",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Python のプログラムを実行したとき、出力される値はどれか。",
+      "blocks": [
+        {
+          "code": "from functools import reduce\n\nr = reduce(\n  lambda a, x: a * 2 + x,\n  [1, 0, 1, 1], 0)\nprint(r)",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "3",
+        "11",
+        "13",
+        "22"
+      ],
+      "answerIndex": 1,
+      "explanation": "途中結果 a は 0 から始まり、1、0、1、1 を取り込むたびに 1、2、5、11 と変わります。左から2倍しながら足すので、2進数の 1011 を10進数に直す計算になっています。3 は要素の合計、13 は右から取り込んだときの値、22 は最後にもう一度2倍したときの値です。",
+      "check": {
+        "expr": "python_prints('from functools import reduce\\n\\nr = reduce(\\n  lambda a, x: a * 2 + x,\\n  [1, 0, 1, 1], 0)\\nprint(r)')"
+      }
+    },
+    {
+      "id": "programming-019",
+      "item": "functional",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Python のプログラムを実行したとき、出力される3つの値を順に並べたものはどれか。",
+      "blocks": [
+        {
+          "code": "a = [5, 2, 9]\nb = a\nc = sorted(a)\nb.append(1)\nprint(a[0], len(a), len(c))",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "5 4 3",
+        "5 3 3",
+        "2 4 4",
+        "5 4 4"
+      ],
+      "answerIndex": 0,
+      "explanation": "「b = a」は同じ一覧に別の名前を付けるだけなので、b.append(1) で a の個数も 4 になります。「sorted(a)」は新しい一覧を作るので、a の先頭は 5 のままで、c は [2, 5, 9] の3個です。5 3 3 は b が写しだと考えたとき、2 4 4 は sorted が a を並べ替え、c も a と同じ一覧だと考えたときの答えです。",
+      "check": {
+        "expr": "python_prints('a = [5, 2, 9]\\nb = a\\nc = sorted(a)\\nb.append(1)\\nprint(a[0], len(a), len(c))')"
+      }
+    },
+    {
+      "id": "programming-020",
+      "item": "functional",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "点数を3つの組に分け、組ごとに（合計点、人数）を求めて parts に入れた。次の Python のプログラムで、全員の平均点 10.0 を出力したい。空欄 a に入れる式はどれか。ここで、p[0] は組 p の1つ目、p[1] は2つ目の値である。",
+      "blocks": [
+        {
+          "code": "from functools import reduce\n\nparts = [(10, 2), (20, 3),\n         (30, 1)]\n\ndef merge(p, q):\n  return ［ a ］\n\nt = reduce(merge, parts,\n           (0, 0))\nprint(t[0] / t[1])",
+          "lang": "python"
+        }
+      ],
+      "choices": [
+        "(p[0] + q[0], p[1] + q[1])",
+        "(p[0] + q[1], p[1] + q[0])",
+        "(p[0] + q[0], p[1] + 1)",
+        "(p[0] / p[1], q[0] / q[1])"
+      ],
+      "answerIndex": 0,
+      "explanation": "合計点どうし、人数どうしを足せば、（60、6）になり、60 ÷ 6 で 10.0 です。この足し方は結合法則が成り立つので、どこで区切っても結果は変わりません。人数の代わりに 1 を足すと、組の数の 3 で割ることになり 20.0 になります。組ごとの平均を作って渡すと、人数が失われ、正しい平均には戻せません。",
+      "check": {
+        "expr": "python_fill_choice('from functools import reduce\\n\\nparts = [(10, 2), (20, 3),\\n         (30, 1)]\\n\\ndef merge(p, q):\\n  return ［ a ］\\n\\nt = reduce(merge, parts,\\n           (0, 0))\\nprint(t[0] / t[1])', ['(p[0] + q[0], p[1] + q[1])', '(p[0] + q[1], p[1] + q[0])', '(p[0] + q[0], p[1] + 1)', '(p[0] / p[1], q[0] / q[1])'], [['(p[0] + q[0], p[1] + q[1])'], ['(p[0] + q[1], p[1] + q[0])'], ['(p[0] + q[0], p[1] + 1)'], ['(p[0] / p[1], q[0] / q[1])']], \"10.0\")"
+      }
+    },
+    {
+      "id": "programming-021",
+      "item": "types",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "静的型付けの言語の説明として、適切なものはどれか。",
+      "choices": [
+        "変数を宣言するときは、必ず型の名前を書かなければならない",
+        "型の異なる値どうしの演算は、必ず自動的に変換されて行われる",
+        "変数に一度入れた値は、プログラムが終わるまで変更できない",
+        "変数や式の型が合っているかどうかを、実行する前に検査する"
+      ],
+      "answerIndex": 3,
+      "explanation": "静的型付けの特徴は、変数や式の型がプログラムの文面から決まり、実行の前に型検査が終わることです。型推論のある言語では、型の名前を書かなくても検査されます。型の異なる値を混ぜたときに変換するか断るかは、静的か動的かとは別の話です。値を変更できないのは不変性という別の性質で、型とは関係ありません。"
+    },
+    {
+      "id": "programming-022",
+      "item": "types",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の規則に従う言語で、下の式を計算した。x に入る値はどれか。規則：整数どうしの割り算は、小数点以下を捨てた整数になる。整数と実数の計算では、整数を実数に変えてから計算する。(int) は、直後の括弧の中の値の小数点以下を捨てて整数にする。",
+      "blocks": [
+        {
+          "code": "int x = (int)(13 / 5 * 1.9);",
+          "lang": "java"
+        }
+      ],
+      "choices": [
+        "2",
+        "3",
+        "3.8",
+        "4"
+      ],
+      "answerIndex": 1,
+      "explanation": "$13 \\div 5$ は整数どうしなので、2.6 ではなく2になります。2 と 1.9 の掛け算では2が実数に変わり、$2.0 \\times 1.9 = 3.8$ です。最後に小数点以下を捨てて3になります。4 は、割り算を 2.6 のまま進めたか、3.8 を四捨五入したときの値です。",
+      "check": {
+        "expr": "types_eval(\"int(13 / 5 * 1.9)\")",
+        "values": [
+          2,
+          3,
+          3.8,
+          4
+        ]
+      }
+    },
+    {
+      "id": "programming-023",
+      "item": "types",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数を、動的型付けの言語で動かす。この言語は、文字列と整数の「＋」を型エラーとして止める。show を別々に4回呼び出すとき、型エラーで止まるのはどれか。",
+      "blocks": [
+        {
+          "code": "○label(n)\n  if (n mod 2 ＝ 0)\n    return n ÷ 2 の商\n  endif\n  return \"奇数\"\n\n○show(n)\n  if (n ＞ 5)\n    return label(n) ＋ 1\n  endif\n  return label(n)",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "show(3)",
+        "show(4)",
+        "show(7)",
+        "show(8)"
+      ],
+      "answerIndex": 2,
+      "explanation": "型エラーになるのは、9行目を通り、しかも label が文字列を返すときだけです。7は5より大きく奇数なので、\"奇数\" ＋ 1 を計算しようとして止まります。show(3) も \"奇数\" を受け取りますが、9行目を通らず、そのまま返して終わります。show(4) は2、show(8) は $4 + 1 = 5$ を返します。",
+      "check": {
+        "expr": "types_failing(\"○label(n)\\n  if (n mod 2 ＝ 0)\\n    return n ÷ 2 の商\\n  endif\\n  return \\\"奇数\\\"\\n\\n○show(n)\\n  if (n ＞ 5)\\n    return label(n) ＋ 1\\n  endif\\n  return label(n)\", [\"show(3)\", \"show(4)\", \"show(7)\", \"show(8)\"])"
+      }
+    },
+    {
+      "id": "programming-024",
+      "item": "types",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "表の変数と関数を使う。A、B、T は、使うたびに決まる型引数である。filter(map(words, length), isEven) の型はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前",
+              "型"
+            ],
+            [
+              "words",
+              "List<文字列型>"
+            ],
+            [
+              "length",
+              "文字列型 → 整数型"
+            ],
+            [
+              "isEven",
+              "整数型 → 論理型"
+            ],
+            [
+              "map",
+              "(List<A>, A → B) → List<B>"
+            ],
+            [
+              "filter",
+              "(List<T>, T → 論理型) → List<T>"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "List<整数型>",
+        "List<文字列型>",
+        "List<論理型>",
+        "整数型"
+      ],
+      "answerIndex": 0,
+      "explanation": "内側の map では、A が文字列型、B が整数型になるので、結果は List<整数型> です。filter の T は整数型に決まり、返すのは List<T>、つまり List<整数型> です。List<論理型> は、isEven の戻り値が一覧に入ると考えた誤りです。filter では、論理型の値は残すかどうかの判断に使われるだけです。",
+      "check": {
+        "expr": "types_apply(\"filter(map(words, length), isEven)\", \"words: List<文字列型>; length: 文字列型 -> 整数型; isEven: 整数型 -> 論理型; map: (List<A>, A -> B) -> List<B>; filter: (List<T>, T -> 論理型) -> List<T>\")"
+      }
+    },
+    {
+      "id": "programming-025",
+      "item": "types",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の Java プログラムの1行目の「List<Object>」を「List<Integer>」に書き換える。Object は何でも入れられる型、Integer は整数の型、box.get(0) は一覧の先頭の要素である。(Integer) は整数型へのキャストで、実際の値が整数でなければ実行中に誤りとなる。型の誤りが見つかる場所と時点は、書き換えの前後でどう変わるか。",
+      "blocks": [
+        {
+          "code": "List<Object> box;\nbox = new ArrayList<>();\nbox.add(\"12\");\nInteger n = (Integer) box.get(0);\nSystem.out.println(n + 1);",
+          "lang": "java"
+        }
+      ],
+      "choices": [
+        "前は3行目の実行中、後は3行目のコンパイル時",
+        "前は4行目のコンパイル時、後は3行目の実行中",
+        "前は4行目の実行中、後は3行目のコンパイル時",
+        "前は5行目の実行中、後は4行目のコンパイル時"
+      ],
+      "answerIndex": 2,
+      "explanation": "書き換える前は、3行目で文字列を入れるのは正しく、コンパイルも通ります。4行目で取り出した \"12\" を整数型にキャストしようとして、実行中に初めて止まります。書き換えた後は、整数の一覧に文字列を入れる3行目が、動かす前のコンパイルで断られます。ジェネリクスを使うと、誤りが「取り出すとき」から「入れるとき」へ、「実行中」から「実行の前」へ早まります。"
+    },
+    {
+      "id": "programming-026",
+      "item": "translation",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "リンカの説明として、適切なものはどれか。",
+      "choices": [
+        "実行できる形式のファイルを主記憶に読み込み、実行を始められるようにする",
+        "別々に翻訳された目的プログラムを結合し、互いの参照を解決する",
+        "ソースプログラムを解釈しながら、目的プログラムを作らずに実行する",
+        "アセンブリ言語で書かれたプログラムを、機械語の命令に翻訳する"
+      ],
+      "answerIndex": 1,
+      "explanation": "リンカは、別々に翻訳された目的プログラムやライブラリを結合し、ほかのファイルにある関数などへの参照に番地を入れて、実行できる形にします。主記憶に読み込むのはローダ、解釈しながら実行するのはインタプリタ、アセンブリ言語を翻訳するのはアセンブラです。"
+    },
+    {
+      "id": "programming-027",
+      "item": "translation",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "名前（英字で始まる英数字の列）、数、記号をトークンとし、続けられるところまで長く取って切り分ける言語がある。記号「>=」は1つのトークンとし、if も1つのトークンと数える。次の1行を字句解析して得られるトークンの個数はどれか。",
+      "blocks": [
+        {
+          "code": "if(count>=10)sum=sum+count*2;",
+          "lang": "c"
+        }
+      ],
+      "choices": [
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
+      "answerIndex": 2,
+      "explanation": "if、(、count、>=、10、) の6個と、sum、=、sum、+、count、*、2、; の8個で、合計14個です。空白がなくても、名前や数は続くところまで長く取って区切れます。15 は「>=」を「>」と「=」の2個に数えた誤り、12 は2度目の sum と count を数えなかった誤りです。",
+      "check": {
+        "expr": "translation_tokens(\"if(count>=10)sum=sum+count*2;\")",
+        "values": [
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "id": "programming-028",
+      "item": "translation",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "1行に「名前 = 式」を1つ書く言語がある。式に使える記号は + - * / と括弧だけであり、変数は a と b だけが宣言されている。次のうち、字句解析では誤りにならず、構文解析で初めて誤りが見つかるものはどれか。",
+      "choices": [
+        "a = b @ 3 + 2",
+        "a = c * 3 + 2",
+        "a = (b * 3) + 2",
+        "a = (b * 3 + 2"
+      ],
+      "answerIndex": 3,
+      "explanation": "「a = (b * 3 + 2」は、どの単語も正しく切り出せますが、開いた括弧が閉じていないので木に組めず、構文解析で誤りになります。@ を含むものは、使えない文字なので字句解析で止まります。c を使うものは、並び方は文法どおりで、c が宣言されていないと分かるのは意味解析です。",
+      "check": {
+        "expr": "translation_stops([\"a = b @ 3 + 2\", \"a = c * 3 + 2\", \"a = (b * 3) + 2\", \"a = (b * 3 + 2\"], \"構文解析\", [\"a\", \"b\"])"
+      }
+    },
+    {
+      "id": "programming-029",
+      "item": "translation",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "最適化前の関数 f に、くり返しの間に値の変わらない計算をくり返しの前へ移す最適化（ループ不変式の移動）を行った。戻り値を変えずに掛け算の回数を減らすには、空欄 a、b に何を入れればよいか。",
+      "blocks": [
+        {
+          "code": "○整数型: f(整数型: k, 整数型: n)\n  整数型: i, s ← 0\n  for (i を 1 から n まで 1 ずつ増やす)\n    s ← s ＋ k × 60 ＋ i × 4\n  endfor\n  return s",
+          "lang": "pseudo",
+          "caption": "最適化前"
+        },
+        {
+          "code": "○整数型: f(整数型: k, 整数型: n)\n  整数型: i, t, s ← 0\n  ［ a ］\n  for (i を 1 から n まで 1 ずつ増やす)\n    ［ b ］\n  endfor\n  return s",
+          "lang": "pseudo",
+          "caption": "最適化後"
+        }
+      ],
+      "choices": [
+        "a：t ← k × 60、b：s ← s ＋ t ＋ i × 4",
+        "a：t ← i × 4、b：s ← s ＋ k × 60 ＋ t",
+        "a：t ← k × 60 ＋ i × 4、b：s ← s ＋ t",
+        "a：t ← s ＋ k × 60、b：s ← t ＋ i × 4"
+      ],
+      "answerIndex": 0,
+      "explanation": "くり返しの間に値が変わらないのは k × 60 だけなので、これを前で1度だけ計算して t に入れます。i × 4 は i が増えるたびに変わるので、中に残さなければなりません。s も1回ごとに変わるため、s を含む式を前に移すと、それまでの合計が足されなくなります。",
+      "check": {
+        "kind": "fill",
+        "code": "○整数型: f(整数型: k, 整数型: n)\n  整数型: i, t, s ← 0\n  ［ a ］\n  for (i を 1 から n まで 1 ずつ増やす)\n    ［ b ］\n  endfor\n  return s",
+        "fills": [
+          {
+            "a": "t ← k × 60",
+            "b": "s ← s ＋ t ＋ i × 4"
+          },
+          {
+            "a": "t ← i × 4",
+            "b": "s ← s ＋ k × 60 ＋ t"
+          },
+          {
+            "a": "t ← k × 60 ＋ i × 4",
+            "b": "s ← s ＋ t"
+          },
+          {
+            "a": "t ← s ＋ k × 60",
+            "b": "s ← t ＋ i × 4"
+          }
+        ],
+        "tests": [
+          {
+            "main": "f(2, 3) を出力する",
+            "out": "384"
+          },
+          {
+            "main": "f(0, 4) を出力する",
+            "out": "40"
+          }
+        ]
+      }
+    },
+    {
+      "id": "programming-030",
+      "item": "translation",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "ある処理系は、関数を最初の100回は解釈して実行し（1回8ミリ秒）、100回目が終わったところでその関数を機械語に翻訳し（150ミリ秒）、101回目からは機械語で実行する（1回2ミリ秒）。翻訳している間、実行は止まる。この関数を1,000回実行するときの合計時間は何ミリ秒か。",
+      "choices": [
+        "2,150",
+        "2,600",
+        "2,750",
+        "8,000"
+      ],
+      "answerIndex": 2,
+      "explanation": "解釈で動かす分が $8 \\times 100 = 800$、翻訳が 150、機械語で動かす分が $2 \\times 900 = 1800$ なので、合計は2,750ミリ秒です。2,600 は翻訳の時間を忘れた値、2,150 は最初の100回も機械語で動いたとした値です。ずっと解釈だけなら8,000ミリ秒かかるので、途中で翻訳する手間は十分に取り返せています。",
+      "check": {
+        "expr": "100 * 8 + 150 + (1000 - 100) * 2",
+        "values": [
+          2150,
+          2600,
+          2750,
+          8000
+        ]
+      }
+    },
+    {
+      "id": "programming-031",
+      "item": "grammars",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "文字列の全体が、正規表現「[A-Z]{2}-?[0-9]{3,}」に合うものはどれか。ここで、{2} は直前のものがちょうど2回、{3,} は3回以上、? は0回か1回であることを表す。",
+      "choices": [
+        "AB-12",
+        "A-1234",
+        "AB1234",
+        "AB--123"
+      ],
+      "answerIndex": 2,
+      "explanation": "英大文字が2つ、ハイフンは0個か1個、数字が3つ以上という形です。AB1234 は、ハイフンがなく数字が4つなので合います。AB-12 は数字が2つしかなく、A-1234 は英字が1つ足りず、AB--123 はハイフンが2つあるので合いません。",
+      "check": {
+        "kind": "machine",
+        "regex": "[A-Z]{2}-?[0-9]{3,}",
+        "accepts": true
+      }
+    },
+    {
+      "id": "programming-032",
+      "item": "grammars",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の BNF で定義される <X> に当てはまる文字列はどれか。",
+      "blocks": [
+        {
+          "code": "<X> ::= a | b<X> | <X>c",
+          "lang": "bnf"
+        }
+      ],
+      "choices": [
+        "bbac",
+        "bcac",
+        "bbcc",
+        "abcc"
+      ],
+      "answerIndex": 0,
+      "explanation": "止まる規則が a なので、a はちょうど1つ入ります。その前に付けられるのは b だけ、後ろに付けられるのは c だけです。したがって bbac は、a の後ろに c を付け、前に b を2回付けて作れます。bcac は a の前に c があり、abcc は a の後ろに b があり、bbcc には a がないので、どれも作れません。",
+      "check": {
+        "kind": "machine",
+        "cfg": {
+          "start": "X",
+          "rules": {
+            "X": [
+              "a",
+              "bX",
+              "Xc"
+            ]
+          }
+        },
+        "accepts": true
+      }
+    },
+    {
+      "id": "programming-033",
+      "item": "grammars",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "1個以上の項目をコンマで区切った並びを <一覧> とする。項目が1個だけならコンマは付けず、並びの最初と最後にもコンマは付けない。例えば「a」「a,b」「b,a,a」は <一覧> であり、「a,」「ab」「,a」は <一覧> ではない。空欄 a に入れるものはどれか。",
+      "blocks": [
+        {
+          "code": "<一覧> ::= ［ a ］\n<項目> ::= a | b",
+          "lang": "bnf"
+        }
+      ],
+      "choices": [
+        "<項目> | <一覧><項目>",
+        "<項目>, | <一覧><項目>,",
+        "<項目>,<項目> | <一覧>,<項目>",
+        "<項目> | <一覧>,<項目>"
+      ],
+      "answerIndex": 3,
+      "explanation": "項目1個で止まり、増やすときは必ず「コンマと項目」を組にして後ろに付ければ、コンマが端に来ることはありません。「<項目> | <一覧><項目>」ではコンマが入らず ab ができます。「<項目>,」で止まる規則では必ず末尾にコンマが残り、「<項目>,<項目>」で止まる規則では項目1個の並びが作れません。",
+      "check": {
+        "expr": "grammars_fitting([\"<項目> | <一覧><項目>\", \"<項目>, | <一覧><項目>,\", \"<項目>,<項目> | <一覧>,<項目>\", \"<項目> | <一覧>,<項目>\"], \"<一覧> ::= ［ a ］ ; <項目> ::= a | b\", [\"a\", \"a,b\", \"b,a,a\"], [\"a,\", \"ab\", \",a\"])"
+      }
+    },
+    {
+      "id": "programming-034",
+      "item": "grammars",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "会員番号は、英大文字1個以上のあとに数字がちょうど4個並び、そのあとに「-」と英小文字1個の組が付くことも付かないこともある。「K0123」「AB4567-x」は正しく、「0123」「K012」「K0123-」は正しくない。文字列の全体で比べるとき、この条件を過不足なく表す正規表現はどれか。",
+      "choices": [
+        "[A-Z]*[0-9]{4}(-[a-z])?",
+        "[A-Z]+[0-9]{4}(-[a-z])?",
+        "[A-Z]+[0-9]{4}-?[a-z]?",
+        "[A-Z]+[0-9]+(-[a-z])?"
+      ],
+      "answerIndex": 1,
+      "explanation": "英大文字は1個以上なので「+」、数字はちょうど4個なので「{4}」、ハイフンと英小文字は組で付くか付かないかなので、丸括弧でまとめて「?」を付けます。「[A-Z]*」では英字のない 0123 も合ってしまいます。「-?[a-z]?」と別々に省略可能にすると K0123- が、「[0-9]+」では K012 が合ってしまいます。",
+      "check": {
+        "kind": "regex-choice",
+        "yes": [
+          "K0123",
+          "AB4567-x"
+        ],
+        "no": [
+          "0123",
+          "K012",
+          "K0123-"
+        ]
+      }
+    },
+    {
+      "id": "programming-035",
+      "item": "grammars",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "ある言語の式を、次の BNF で定義する。計算は、この BNF による構文木の下にある演算から順に行う。式 9-4-2*3 の値はどれか。",
+      "blocks": [
+        {
+          "code": "<式> ::= <項> | <項> * <式>\n<項> ::= <数> | <数> - <項>\n<数> ::= 1|2|3|4|5|6|7|8|9",
+          "lang": "bnf"
+        }
+      ],
+      "choices": [
+        "-1",
+        "9",
+        "11",
+        "21"
+      ],
+      "answerIndex": 3,
+      "explanation": "この文法では、引き算が下の段の <項> にあるので、掛け算より先に計算されます。また「<数> - <項>」と自分を右に置いているので、9-4-2 は $9 - (4 - 2) = 7$ とまとまります。最後に3を掛けて21です。-1 はふだんの順番で計算した値、9 は引き算を左からまとめて $(9 - 4 - 2) \\times 3$ とした値です。",
+      "check": {
+        "expr": "grammars_eval(\"<式> ::= <項> | <項> * <式> ; <項> ::= <数> | <数> - <項> ; <数> ::= 1|2|3|4|5|6|7|8|9\", \"9-4-2*3\")",
+        "values": [
+          -1,
+          9,
+          11,
+          21
+        ]
+      }
+    }
+  ]
 }

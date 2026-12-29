@@ -1,3 +1,1216 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "discrete-001",
+      "item": "bases",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "16進数の 2F を10進数で表したものはどれか。",
+      "choices": [
+        "35",
+        "47",
+        "48",
+        "215"
+      ],
+      "answerIndex": 1,
+      "explanation": "16進数の F は15を表し、左の位の重みは16です。よって $16 \\times 2 + 15 = 47$ です。左の位の重みを10とすると35、F を16と取り違えると48になります。215 は、2と15をそのままつなげて読んだ誤りです。",
+      "check": {
+        "expr": "bases_from(\"2F\", 16)",
+        "values": [
+          35,
+          47,
+          48,
+          215
+        ]
+      }
+    },
+    {
+      "id": "discrete-002",
+      "item": "bases",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "2進数の 10110111 を8進数で表したものはどれか。",
+      "choices": [
+        "553",
+        "B7",
+        "183",
+        "267"
+      ],
+      "answerIndex": 3,
+      "explanation": "右から3桁ずつ区切ると 10、110、111 となり、それぞれ2、6、7なので 267 です。553 は、左から3桁ずつ区切って 101、101、11 と読んだ誤りです。B7 は4桁ずつ束ねた16進数、183 は10進数での値です。",
+      "check": {
+        "expr": "bases_convert(\"10110111\", 2, 8)"
+      }
+    },
+    {
+      "id": "discrete-003",
+      "item": "bases",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 toDigits を toDigits(50, 3) として呼び出した。戻り値の配列の要素を、先頭から順に並べたものはどれか。",
+      "blocks": [
+        {
+          "code": "○整数型の配列: toDigits(整数型: x, 整数型: n)\n  整数型の配列: digits ← {}\n  while (x ≠ 0)\n    digitsの末尾に x mod n を追加する\n    x ← x ÷ n の商\n  endwhile\n  return digits",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "2, 1, 2, 1",
+        "1, 2, 1, 2",
+        "0, 1, 0, 0, 1, 1",
+        "2, 1, 2"
+      ],
+      "answerIndex": 0,
+      "explanation": "x は 50、16、5、1、0 と変わり、余りは順に 2、1、2、1 です。余りは1の位から追加されるので、50 を3進数で書いた 1212 とは逆の並びになります。0 から始まる6個の並びは n を2とした場合です。商が1のときもまだ0ではないので、もう1回くり返して最後の1を追加します。",
+      "check": {
+        "kind": "run",
+        "main": "toDigits(50, 3) を出力する"
+      }
+    },
+    {
+      "id": "discrete-004",
+      "item": "bases",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の10進数の小数のうち、2進数の小数で、有限の桁数で正確に表せるものはどれか。",
+      "choices": [
+        "0.4125",
+        "0.4365",
+        "0.4375",
+        "0.4325"
+      ],
+      "answerIndex": 2,
+      "explanation": "2進数で有限の桁数になるのは、約分した分母が2のべき乗のときです。$0.4375 = \\frac{7}{16}$ なので、0.0111 と4桁で表せます。$0.4125 = \\frac{33}{80}$ のように分母に5が残る数は、2倍を何回くり返しても残りが0にならず、無限に続きます。",
+      "check": {
+        "expr": "bases_finite([\"0.4125\", \"0.4365\", \"0.4375\", \"0.4325\"], 2)"
+      }
+    },
+    {
+      "id": "discrete-005",
+      "item": "bases",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "8進数の小数 0.35 を16進数で表したものはどれか。",
+      "choices": [
+        "0.1D",
+        "0.74",
+        "0.29",
+        "0.71"
+      ],
+      "answerIndex": 1,
+      "explanation": "8進数の1桁を2進数の3桁に直すと 0.011101 です。小数点から右へ4桁ずつ区切ると 0111、01 となり、足りない桁は右に0を補って 0100 とするので、0.74 です。0.1D は右端から区切った誤り、0.71 は 01 の左に0を補った誤りです。0.29 は、35 を整数のように10進数の29に直したものです。",
+      "check": {
+        "expr": "bases_convert(\"0.35\", 8, 16)"
+      }
+    },
+    {
+      "id": "discrete-006",
+      "item": "integers",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "10ビットの2の補数で表せる整数の範囲はどれか。",
+      "choices": [
+        "$-511$ 〜 $511$",
+        "$-512$ 〜 $511$",
+        "$-511$ 〜 $512$",
+        "$-1024$ 〜 $1023$"
+      ],
+      "answerIndex": 1,
+      "explanation": "$n$ ビットの2の補数の範囲は $-2^{n-1}$ から $2^{n-1} - 1$ までで、$n = 10$ なら $-512$ から $511$ までです。0が正の側の1つを使うので、負の側のほうが1つ多くなります。$-1024$ から $1023$ までには、11ビットが必要です。",
+      "check": {
+        "expr": "ints_range(10)"
+      }
+    },
+    {
+      "id": "discrete-007",
+      "item": "integers",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "8ビットの 10110110 を2の補数として読んだとき、10進数の値はどれか。",
+      "choices": [
+        "182",
+        "-54",
+        "-73",
+        "-74"
+      ],
+      "answerIndex": 3,
+      "explanation": "最上位の重みは $-128$ なので、$-128 + 32 + 16 + 4 + 2 = -74$ です。182 は符号なし整数として読んだ値です。$-54$ は最上位を単なるマイナスの印と見た誤り、$-73$ はひっくり返したあとに1を足し忘れた誤りです。",
+      "check": {
+        "expr": "ints_signed(\"10110110\")",
+        "values": [
+          182,
+          -54,
+          -73,
+          -74
+        ]
+      }
+    },
+    {
+      "id": "discrete-008",
+      "item": "integers",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "8ビットの2の補数どうしの足し算で、オーバーフローが起きるものはどれか。",
+      "choices": [
+        "$90 + 37$",
+        "$-100 + (-28)$",
+        "$-70 + (-60)$",
+        "$120 + (-128)$"
+      ],
+      "answerIndex": 2,
+      "explanation": "表せる範囲は $-128$ から $127$ までです。$-70 + (-60) = -130$ は最小の $-128$ より小さいので、あふれて 126 になります。$90 + 37 = 127$ と $-100 + (-28) = -128$ は、範囲のちょうど端に収まります。$120 + (-128)$ のように符号の違う2数の和は、あふれません。",
+      "check": {
+        "expr": "ints_overflowing([[90, 37], [-100, -28], [-70, -60], [120, -128]], 8)"
+      }
+    },
+    {
+      "id": "discrete-009",
+      "item": "integers",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 negate は、8ビットの2の補数の符号を反転する。配列 b の要素は0か1で、b[1] が最上位、b[8] が最下位のビットである。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型の配列: negate(整数型の配列: b)\n  整数型: i, s, carry\n  carry ← 1\n  for (i を 8 から 1 まで 1 ずつ減らす)\n    s ← ［ a ］ ＋ carry\n    b[i] ← ［ b ］\n    carry ← s ÷ 2 の商\n  endfor\n  return b",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：b[i]、b：s mod 2",
+        "a：1 － b[i]、b：s ÷ 2 の商",
+        "a：1 － b[i]、b：s mod 2",
+        "a：1 － b[i]、b：1 － s"
+      ],
+      "answerIndex": 2,
+      "explanation": "符号の反転は「ひっくり返して1を足す」です。1 － b[i] でビットをひっくり返し、最下位では carry の初期値1が「足す1」になります。和 s は0から2までなので、その桁に残すのは s を2で割った余り、次の桁へ送るのが商です。空欄 a を b[i] にすると、ひっくり返さずに1を足すだけになります。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "b[i]",
+            "b": "s mod 2"
+          },
+          {
+            "a": "1 － b[i]",
+            "b": "s ÷ 2 の商"
+          },
+          {
+            "a": "1 － b[i]",
+            "b": "s mod 2"
+          },
+          {
+            "a": "1 － b[i]",
+            "b": "1 － s"
+          }
+        ],
+        "tests": [
+          {
+            "main": "negate({0, 0, 0, 0, 0, 1, 1, 0}) を出力する",
+            "out": "{1, 1, 1, 1, 1, 0, 1, 0}"
+          },
+          {
+            "main": "negate({1, 1, 1, 1, 1, 1, 1, 1}) を出力する",
+            "out": "{0, 0, 0, 0, 0, 0, 0, 1}"
+          },
+          {
+            "main": "negate({0, 0, 0, 0, 0, 0, 0, 0}) を出力する",
+            "out": "{0, 0, 0, 0, 0, 0, 0, 0}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "discrete-010",
+      "item": "integers",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "8ビットの 11010110 を右へ2ビットずらす。算術シフトと論理シフトのそれぞれについて、結果を2の補数として読んだ10進数の値の組合せはどれか。",
+      "choices": [
+        "算術 $-11$、論理 $53$",
+        "算術 $-10$、論理 $53$",
+        "算術 $-11$、論理 $-75$",
+        "算術 $-10$、論理 $-75$"
+      ],
+      "answerIndex": 0,
+      "explanation": "11010110 は $-42$ です。算術シフトでは符号ビットの1が入って 11110101、つまり $-11$ です。$-42 \\div 4 = -10.5$ が、0に近い $-10$ ではなく、小さいほうの整数になります。論理シフトでは0が入るので 00110101、つまり 53 で、負の数にはなりません。",
+      "check": {
+        "expr": "ints_shift_right_pair(\"11010110\", 2)"
+      }
+    },
+    {
+      "id": "discrete-011",
+      "item": "reals",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "小数部が5ビットの固定小数点数で 0.3 を表す。表せる値のうち、0.3 に最も近いものはどれか。",
+      "choices": [
+        "0.28125",
+        "0.296875",
+        "0.3",
+        "0.3125"
+      ],
+      "answerIndex": 3,
+      "explanation": "刻みは $\\frac{1}{32}$ です。$0.3 \\times 32 = 9.6$ なので最も近い整数は10で、$\\frac{10}{32} = 0.3125$ になります。0.28125 は $\\frac{9}{32}$ で、切り捨てた値です。0.296875（$\\frac{19}{64}$）には小数部が6ビット必要で、0.3 そのものは $\\frac{1}{32}$ の整数倍ではないため、どちらも表せません。",
+      "check": {
+        "expr": "reals_fixed(0.3, 5)"
+      }
+    },
+    {
+      "id": "discrete-012",
+      "item": "reals",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "10進数の 20 を、IEEE 754 の単精度浮動小数点数で表す。指数部の8ビットはどれか。ここで、指数部には、実際の指数に127を足した値が入る。",
+      "choices": [
+        "00000100",
+        "10000011",
+        "10000100",
+        "01111011"
+      ],
+      "answerIndex": 1,
+      "explanation": "20 は2進数で 10100、つまり $1.01 \\times 2^4$ です。指数部は $4 + 127 = 131$ なので 10000011 になります。00000100 は127を足し忘れたもの、10000100 は 10100 の桁数の5に127を足したもの、01111011 は127から4を引いたものです。",
+      "check": {
+        "expr": "reals_exponent_bits(20)"
+      }
+    },
+    {
+      "id": "discrete-013",
+      "item": "reals",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "IEEE 754 の単精度浮動小数点数のビットの並びが、次のとおりである。表している値はどれか。ここで、指数部には、実際の指数に127を足した値が入る。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "符号部",
+              "指数部",
+              "仮数部"
+            ],
+            [
+              "0",
+              "01111101",
+              "11000000000000000000000"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "0.1875",
+        "1.75",
+        "0.4375",
+        "7"
+      ],
+      "answerIndex": 2,
+      "explanation": "指数部は125なので、実際の指数は $125 - 127 = -2$ です。仮数部には先頭の1が省かれているので $(1.11)_2 = 1.75$ と読み、$1.75 \\times 2^{-2} = 0.4375$ です。0.1875 は省かれた1を補わずに 0.75 とした誤り、7 は指数の符号を逆にした誤りです。",
+      "check": {
+        "expr": "reals_single(\"0 01111101 11000000000000000000000\")"
+      }
+    },
+    {
+      "id": "discrete-014",
+      "item": "reals",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の式に現れる数は、どれも四捨五入して有効数字5桁で得た近似値である。計算結果の有効数字の桁数が最も少なくなるものはどれか。",
+      "choices": [
+        "$0.0054321 - 0.0012345$",
+        "$5.4321 - 5.4319$",
+        "$54321 - 54298$",
+        "$5.4321 + 5.4319$"
+      ],
+      "answerIndex": 1,
+      "explanation": "$5.4321 - 5.4319 = 0.0002$ では上の4桁が打ち消し合い、1桁しか残りません。$54321 - 54298 = 23$ も桁落ちしますが、2桁残ります。$0.0054321 - 0.0012345 = 0.0041976$ は、値は小さくても5桁残ります。和では、上位の桁が打ち消し合うことはありません。",
+      "check": {
+        "expr": "reals_least_digits([\"0.0054321 - 0.0012345\", \"5.4321 - 5.4319\", \"54321 - 54298\", \"5.4321 + 5.4319\"])"
+      }
+    },
+    {
+      "id": "discrete-015",
+      "item": "reals",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "IEEE 754 の単精度浮動小数点数（仮数部23ビット）の変数を 0 から始めて、1 を足すことをくり返す。足しても値が変わらなくなるのは、値がいくつになったときか。ここで、結果は最も近い表せる値に丸め、ちょうど中間のときは仮数部の最下位ビットが0になるほうへ丸める。",
+      "choices": [
+        "8388608",
+        "2147483647",
+        "4294967296",
+        "16777216"
+      ],
+      "answerIndex": 3,
+      "explanation": "省略された先頭の1を含めると24ビットあるので、$2^{24} = 16777216$ までの整数はもれなく表せます。$2^{24}$ から先は間隔が2なので、1 を足した値は中間に来て $2^{24}$ に丸められ、進まなくなります。8388608（$2^{23}$）では間隔がちょうど1で、まだ足せます。2147483647 は、32ビットの2の補数の最大値です。",
+      "check": {
+        "expr": "reals_count_stops()",
+        "values": [
+          8388608,
+          2147483647,
+          4294967296,
+          16777216
+        ]
+      }
+    },
+    {
+      "id": "discrete-016",
+      "item": "logic",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "$A = 1$、$B = 0$、$C = 1$ のとき、値が1になる論理式はどれか。ここで、$\\cdot$ は論理積、$+$ は論理和、上の線は否定を表す。",
+      "choices": [
+        "$A \\cdot B + \\overline{C}$",
+        "$\\overline{A + C} + B$",
+        "$\\overline{A \\cdot B} \\cdot C$",
+        "$\\overline{A} + B \\cdot C$"
+      ],
+      "answerIndex": 2,
+      "explanation": "$A \\cdot B = 0$ なので $\\overline{A \\cdot B} = 1$、これと $C = 1$ の論理積は1です。$A \\cdot B + \\overline{C}$ は $0 + 0$、$\\overline{A + C} + B$ は $\\overline{1} + 0$、$\\overline{A} + B \\cdot C$ は $0 + 0$ で、どれも0になります。",
+      "check": {
+        "expr": "logic_true_at([\"A \\\\cdot B + \\\\overline{C}\", \"\\\\overline{A + C} + B\", \"\\\\overline{A \\\\cdot B} \\\\cdot C\", \"\\\\overline{A} + B \\\\cdot C\"], \"ABC\", [1, 0, 1])"
+      }
+    },
+    {
+      "id": "discrete-017",
+      "item": "logic",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "ある店では、購入額が5,000円以上、または会員であれば、送料が無料になる。購入額を整数型の変数 price、会員かどうかを論理型の変数 member で表すとき、送料がかかる条件を表す式はどれか。",
+      "choices": [
+        "price ＜ 5000 or not member",
+        "price ＜ 5000 and not member",
+        "price ≦ 5000 and not member",
+        "not (price ＜ 5000 and member)"
+      ],
+      "answerIndex": 1,
+      "explanation": "送料がかかるのは「price ≧ 5000 or member」が成り立たないときです。ド・モルガンの法則で、それぞれを打ち消して or を and に替えると「price ＜ 5000 and not member」になります。or のままだと、会員で少額の人にも送料がかかってしまいます。「≦」では、ちょうど5,000円の人が無料になりません。",
+      "check": {
+        "expr": "logic_same_condition(\"not (price ≧ 5000 or member)\", [\"price ＜ 5000 or not member\", \"price ＜ 5000 and not member\", \"price ≦ 5000 and not member\", \"not (price ＜ 5000 and member)\"], [[\"price\", [4999, 5000, 5001]], [\"member\", [0, 1]]])"
+      }
+    },
+    {
+      "id": "discrete-018",
+      "item": "logic",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "論理式 $\\overline{\\overline{A} + B} + A \\cdot B$ と等しいものはどれか。ここで、$\\cdot$ は論理積、$+$ は論理和、上の線は否定を表す。",
+      "choices": [
+        "$A$",
+        "$B$",
+        "$A + B$",
+        "$A \\cdot \\overline{B}$"
+      ],
+      "answerIndex": 0,
+      "explanation": "ド・モルガンの法則で $\\overline{\\overline{A} + B} = A \\cdot \\overline{B}$ です。よって式は $A \\cdot \\overline{B} + A \\cdot B = A \\cdot (\\overline{B} + B) = A$ となり、$B$ は消えます。$A \\cdot \\overline{B}$ は、後ろの $A \\cdot B$ を足し忘れたものです。",
+      "check": {
+        "expr": "logic_equal(\"\\\\overline{\\\\overline{A} + B} + A \\\\cdot B\", [\"A\", \"B\", \"A + B\", \"A \\\\cdot \\\\overline{B}\"], \"AB\")"
+      }
+    },
+    {
+      "id": "discrete-019",
+      "item": "logic",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "2科目の点数 m と e から合否を返す関数 judge を作る。合格は、2科目とも40点以上で、かつ合計が120点以上のときとする。空欄 a に入れる条件として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "○文字列型: judge(整数型: m, 整数型: e)\n  if (［ a ］)\n    return \"不合格\"\n  endif\n  return \"合格\"",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "m ＜ 40 and e ＜ 40 and m ＋ e ＜ 120",
+        "(m ＜ 40 or e ＜ 40) and m ＋ e ＜ 120",
+        "m ≦ 40 or e ≦ 40 or m ＋ e ≦ 120",
+        "m ＜ 40 or e ＜ 40 or m ＋ e ＜ 120"
+      ],
+      "answerIndex": 3,
+      "explanation": "空欄は不合格の条件なので、「m ≧ 40 and e ≧ 40 and m ＋ e ≧ 120」全体の打ち消しです。ド・モルガンの法則で and はすべて or に替わり、「≧」は「＜」になります。すべて and でつなぐと、1科目だけ40点未満の人が合格してしまいます。「≦」では、ちょうど40点や合計120点の人が不合格になります。",
+      "check": {
+        "kind": "fill",
+        "tests": [
+          {
+            "main": "judge(40, 80) を出力する",
+            "out": "合格"
+          },
+          {
+            "main": "judge(39, 100) を出力する",
+            "out": "不合格"
+          },
+          {
+            "main": "judge(100, 39) を出力する",
+            "out": "不合格"
+          },
+          {
+            "main": "judge(60, 59) を出力する",
+            "out": "不合格"
+          },
+          {
+            "main": "judge(60, 60) を出力する",
+            "out": "合格"
+          },
+          {
+            "main": "judge(30, 30) を出力する",
+            "out": "不合格"
+          }
+        ]
+      }
+    },
+    {
+      "id": "discrete-020",
+      "item": "logic",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次のカルノー図で表される論理関数 $F$ を、最も簡単な積和形で表したものはどれか。ここで、最も簡単とは、論理積の項の数が最も少ないことをいう。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "AB / CD",
+              "00",
+              "01",
+              "11",
+              "10"
+            ],
+            [
+              "00",
+              "1",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "01",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "11",
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "10",
+              "1",
+              "0",
+              "0",
+              "1"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "$\\overline{B} \\cdot \\overline{D} + A \\cdot B + A \\cdot \\overline{D}$",
+        "$\\overline{A} \\cdot \\overline{B} \\cdot \\overline{D} + A \\cdot \\overline{B} \\cdot \\overline{D} + A \\cdot B$",
+        "$\\overline{B} \\cdot \\overline{D} + A \\cdot \\overline{D}$",
+        "$\\overline{B} \\cdot \\overline{D} + A \\cdot B$"
+      ],
+      "answerIndex": 3,
+      "explanation": "四すみの1は、上下と左右の端がつながっているので1つに囲めて、共通する $\\overline{B} \\cdot \\overline{D}$ になります。残りは $AB = 11$ の行の4つで、$A \\cdot B$ です。これで1はすべて覆えるので、$A \\cdot \\overline{D}$ の囲みは余分です。四すみを上下に分けると項が3つになり、$\\overline{B} \\cdot \\overline{D} + A \\cdot \\overline{D}$ では、$AB = 11$ の行の $D = 1$ のマスが漏れます。",
+      "check": {
+        "expr": "logic_simplest([0, 2, 8, 10, 12, 13, 14, 15], [\"\\\\overline{B} \\\\cdot \\\\overline{D} + A \\\\cdot B + A \\\\cdot \\\\overline{D}\", \"\\\\overline{A} \\\\cdot \\\\overline{B} \\\\cdot \\\\overline{D} + A \\\\cdot \\\\overline{B} \\\\cdot \\\\overline{D} + A \\\\cdot B\", \"\\\\overline{B} \\\\cdot \\\\overline{D} + A \\\\cdot \\\\overline{D}\", \"\\\\overline{B} \\\\cdot \\\\overline{D} + A \\\\cdot B\"], \"ABCD\")"
+      }
+    },
+    {
+      "id": "discrete-021",
+      "item": "sets",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "ある店の会員全体を $U$、先月に買い物をした会員の集合を $A$、メール配信を受け取っている会員の集合を $B$ とする。先月に買い物をしておらず、メール配信も受け取っていない会員の集合を表す式はどれか。",
+      "choices": [
+        "$\\overline{A \\cap B}$",
+        "$\\overline{A} \\cup B$",
+        "$\\overline{A \\cup B}$",
+        "$\\overline{A} \\cap B$"
+      ],
+      "answerIndex": 2,
+      "explanation": "「どちらにも入らない」は、$A \\cup B$（少なくとも片方に入る）の残りなので $\\overline{A \\cup B}$ です。ド・モルガンの法則で $\\overline{A} \\cap \\overline{B}$ とも書けます。$\\overline{A \\cap B}$ は「両方に入る会員」以外の全部で、片方だけに入る会員も含んでしまいます。",
+      "check": {
+        "expr": "set_formula('not a and not b', ['\\\\overline{A \\\\cap B}', '\\\\overline{A} \\\\cup B', '\\\\overline{A \\\\cup B}', '\\\\overline{A} \\\\cap B'])"
+      }
+    },
+    {
+      "id": "discrete-022",
+      "item": "sets",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "全体集合 $U$ を1から20までの整数とし、$A$ をそのうちの3の倍数、$B$ をそのうちの4の倍数の集合とする。$\\overline{A} \\cup B$ の要素の個数はいくつか。",
+      "choices": [
+        "4",
+        "10",
+        "14",
+        "15"
+      ],
+      "answerIndex": 3,
+      "explanation": "$A = \\{3, 6, 9, 12, 15, 18\\}$、$B = \\{4, 8, 12, 16, 20\\}$ です。$\\overline{A}$ は $20 - 6 = 14$ 個で、$B$ のうち $\\overline{A}$ に入っていないのは12だけなので、合わせて15個です。14は $B$ を合わせ忘れた数、4は $\\overline{A} \\cap B$、10は $\\overline{A \\cup B}$ の個数です。",
+      "check": {
+        "expr": "len(set_value('\\\\overline{A} \\\\cup B', whole_numbers(1, 20), multiples(3, 1, 20), multiples(4, 1, 20)))",
+        "values": [
+          4,
+          10,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "id": "discrete-023",
+      "item": "sets",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "集合 $S = \\{1, 2, 3, 4\\}$ の上の関係 $R$ を、次の8個の組の集合とする。$R$ の性質として正しいものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "(1, 1)",
+              "(2, 2)",
+              "(3, 3)",
+              "(4, 4)"
+            ],
+            [
+              "(1, 2)",
+              "(2, 1)",
+              "(2, 3)",
+              "(3, 2)"
+            ]
+          ],
+          "head": false,
+          "caption": "関係 R に入る組"
+        }
+      ],
+      "choices": [
+        "反射的・対称的だが、推移的でない",
+        "反射的・推移的だが、対称的でない",
+        "対称的・推移的だが、反射的でない",
+        "反射的・対称的・推移的のすべてを満たす"
+      ],
+      "answerIndex": 0,
+      "explanation": "1から4までのどれも自分自身との組があるので反射的です。$(1, 2)$ には $(2, 1)$、$(2, 3)$ には $(3, 2)$ があり、対称的です。しかし $(1, 2)$ と $(2, 3)$ があるのに $(1, 3)$ が無いので、推移的ではありません。",
+      "check": {
+        "expr": "relation_verdict([1, 2, 3, 4], [[1, 1], [2, 2], [3, 3], [4, 4], [1, 2], [2, 1], [2, 3], [3, 2]])"
+      }
+    },
+    {
+      "id": "discrete-024",
+      "item": "sets",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "1から $n$ までの整数の上の関係を、二次元配列 r で表す。$i$ と $j$ が関係にあれば r[i, j] は true、なければ false である。次の関数は、この関係が推移的なら true、そうでなければ false を返す。空欄 a に入れる条件はどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○論理型: isTransitive(論理型の二次元配列: r, 整数型: n)\n  整数型: i, j, k\n  for (i を 1 から n まで 1 ずつ増やす)\n    for (j を 1 から n まで 1 ずつ増やす)\n      for (k を 1 から n まで 1 ずつ増やす)\n        if (［ a ］)\n          return false\n        endif\n      endfor\n    endfor\n  endfor\n  return true",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "r[i, j] and r[j, k] and r[i, k]",
+        "r[i, j] and r[j, k] and not r[i, k]",
+        "r[i, j] and r[i, k] and not r[j, k]",
+        "not r[i, j] and not r[j, k] and r[i, k]"
+      ],
+      "answerIndex": 1,
+      "explanation": "false を返すのは反例が見つかったときです。推移的でない証拠は、$i$ から $j$、$j$ から $k$ とたどれるのに、$i$ から $k$ への直接のつながりが無いことです。そこで、r[i, k] だけを not にします。最後の not が無い条件では、正しくつながっている場合に false を返してしまいます。",
+      "check": {
+        "kind": "fill",
+        "tests": [
+          {
+            "main": "isTransitive({{true, true, true}, {false, true, true}, {false, false, true}}, 3) を出力する",
+            "out": "true"
+          },
+          {
+            "main": "isTransitive({{true, true, false}, {true, true, true}, {false, true, true}}, 3) を出力する",
+            "out": "false"
+          },
+          {
+            "main": "isTransitive({{false, true, true}, {false, false, true}, {false, false, false}}, 3) を出力する",
+            "out": "true"
+          },
+          {
+            "main": "isTransitive({{false, true, false}, {false, false, true}, {false, false, false}}, 3) を出力する",
+            "out": "false"
+          },
+          {
+            "main": "isTransitive({{false, false, true}, {false, false, false}, {false, false, false}}, 3) を出力する",
+            "out": "true"
+          }
+        ]
+      }
+    },
+    {
+      "id": "discrete-025",
+      "item": "sets",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "0から5までの会員番号 $x$ を、0から5までの番号に置きかえて保存し、必要なときに元の番号へただ1つに戻せるようにしたい。置きかえた番号を「式の値を6で割った余り」とするとき、式として使えるものはどれか。",
+      "choices": [
+        "$2x + 1$",
+        "$3x + 2$",
+        "$5x + 2$",
+        "$x^2$"
+      ],
+      "answerIndex": 2,
+      "explanation": "元に戻せるのは、行き先が重ならず余りもない全単射のときです。$5x + 2$ を6で割った余りは、$x = 0, 1, \\ldots, 5$ の順に 2, 1, 0, 5, 4, 3 となり、6つの番号が1回ずつ現れます。$2x + 1$ は 1, 3, 5 の3種類、$3x + 2$ は 2 と 5 の2種類、$x^2$ は 0, 1, 4, 3 の4種類しか現れず、どれも違う会員が同じ番号になります。",
+      "check": {
+        "expr": "bijection_among(6, ['2x + 1', '3x + 2', '5x + 2', 'x^2'])"
+      }
+    },
+    {
+      "id": "discrete-026",
+      "item": "proofs",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "あるアプリについて、「入力欄が空ならば、エラーを表示する」が成り立っている。この命題の対偶はどれか。",
+      "choices": [
+        "エラーを表示するならば、入力欄は空である",
+        "入力欄が空でないならば、エラーを表示しない",
+        "エラーを表示しないならば、入力欄は空でない",
+        "エラーを表示しないならば、入力欄は空である"
+      ],
+      "answerIndex": 2,
+      "explanation": "対偶は、前後を入れかえて両方を否定した形です。元の命題が真なら対偶も必ず真なので、エラーが出ていなければ入力欄は空でないと分かります。前後の入れかえだけなら逆、否定だけなら裏で、どちらも元が真でも真とは限りません（空でなくても、文字の種類が違ってエラーになるかもしれません）。"
+    },
+    {
+      "id": "discrete-027",
+      "item": "proofs",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "「どのテストデータも、学習データに含まれていない」ことを背理法で示したい。最初に仮定することとして、正しいものはどれか。",
+      "choices": [
+        "どのテストデータも、学習データに含まれている",
+        "学習データに含まれているテストデータが、少なくとも1件ある",
+        "学習データに含まれていないテストデータが、少なくとも1件ある",
+        "どの学習データも、テストデータに含まれていない"
+      ],
+      "answerIndex": 1,
+      "explanation": "背理法では、示したいことの否定を仮定します。「すべてが含まれていない」の否定は「含まれているものが少なくとも1つある」です。「どれも含まれている」は言い過ぎで、否定ではありません。「どの学習データも、テストデータに含まれていない」は、示したいことを言いかえただけです。"
+    },
+    {
+      "id": "discrete-028",
+      "item": "proofs",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "$n$ を正の整数とする。「$n$ は4の倍数であり、かつ6の倍数である」は、「$n$ は24の倍数である」ための何条件か。",
+      "choices": [
+        "必要条件だが十分条件ではない",
+        "十分条件だが必要条件ではない",
+        "必要十分条件である",
+        "必要条件でも十分条件でもない"
+      ],
+      "answerIndex": 0,
+      "explanation": "24の倍数は必ず4の倍数であり6の倍数でもあるので、欠かせない条件、つまり必要条件です。一方、$n = 12$ は4の倍数であり6の倍数でもありますが、24の倍数ではないので、十分条件ではありません。4と6は2を共通の約数に持つため、両方の倍数であることは12の倍数であることと同じです。",
+      "check": {
+        "expr": "condition_kind('n % 4 == 0 and n % 6 == 0', 'n % 24 == 0', 1, 500)"
+      }
+    },
+    {
+      "id": "discrete-029",
+      "item": "proofs",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の「証明」は、正しくない主張を証明したことになっている（実際、$n = 3$ のとき左辺は6、右辺は7である）。この証明の誤りはどれか。",
+      "blocks": [
+        {
+          "code": "主張：すべての正の整数 n で\n      1 ＋ 2 ＋ … ＋ n ＝ (n² ＋ n ＋ 2) ÷ 2\n証明：\n(1) n ＝ k のとき成り立つと仮定する。\n(2) 両辺に k ＋ 1 を足すと、右辺は\n      (k² ＋ k ＋ 2) ÷ 2 ＋ (k ＋ 1)\n(3) これを計算すると\n      ((k ＋ 1)² ＋ (k ＋ 1) ＋ 2) ÷ 2\n(4) よって n ＝ k ＋ 1 のときも成り立つ。\n(5) したがって、すべての正の整数で成り立つ。",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "(1) で、示したいことをそのまま認めている",
+        "(2) で足す数は、$k + 1$ ではなく $k$ である",
+        "(3) の計算の結果が正しくない",
+        "$n = 1$ のとき成り立つことを確かめていない"
+      ],
+      "answerIndex": 3,
+      "explanation": "(2) と (3) の計算は正しく、「$k$ で成り立つなら $k + 1$ でも成り立つ」という帰納段階は通っています。しかし $n = 1$ のとき、左辺は1、右辺は $(1 + 1 + 2) \\div 2 = 2$ で成り立ちません。基底段階が欠けているので、つながりの出発点が無いのです。(1) の仮定は、帰納段階で必ず置く正しい手順です。",
+      "check": {
+        "expr": "induction_flaw('n', '(n * n + n + 2) / 2', 'k + 1', '((k + 1) ** 2 + (k + 1) + 2) / 2')",
+        "values": [
+          "(1)",
+          "(2)",
+          "(3)",
+          "n = 1"
+        ]
+      }
+    },
+    {
+      "id": "discrete-030",
+      "item": "proofs",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "3つのAIモデル A、B、C に、4種類のテストを受けさせた。$P(x, y)$ を「モデル $x$ はテスト $y$ に合格した」とし、結果は次の表のとおりである（○は合格、×は不合格）。真である命題はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "モデル",
+              "テスト1",
+              "テスト2",
+              "テスト3",
+              "テスト4"
+            ],
+            [
+              "A",
+              "○",
+              "○",
+              "×",
+              "×"
+            ],
+            [
+              "B",
+              "○",
+              "×",
+              "○",
+              "×"
+            ],
+            [
+              "C",
+              "×",
+              "○",
+              "○",
+              "×"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "$\\exists x \\, \\forall y \\, P(x, y)$",
+        "$\\exists y \\, \\forall x \\, P(x, y)$",
+        "$\\forall x \\, \\exists y \\, \\lnot P(x, y)$",
+        "$\\forall y \\, \\exists x \\, P(x, y)$"
+      ],
+      "answerIndex": 2,
+      "explanation": "$\\forall x \\, \\exists y \\, \\lnot P(x, y)$ は「どのモデルにも、不合格のテストがある」で、テスト4が全員不合格なので真です。その否定にあたる $\\exists x \\, \\forall y \\, P(x, y)$（全部に合格したモデルがある）は偽です。全モデルが合格したテストは無いので $\\exists y \\, \\forall x \\, P(x, y)$ は偽、テスト4に合格したモデルがいないので $\\forall y \\, \\exists x \\, P(x, y)$ も偽です。",
+      "check": {
+        "expr": "true_statement([[1, 1, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0]], ['\\\\exists x \\\\, \\\\forall y \\\\, P(x, y)', '\\\\exists y \\\\, \\\\forall x \\\\, P(x, y)', '\\\\forall x \\\\, \\\\exists y \\\\, \\\\lnot P(x, y)', '\\\\forall y \\\\, \\\\exists x \\\\, P(x, y)'])"
+      }
+    },
+    {
+      "id": "discrete-031",
+      "item": "counting",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "7人の役員の中から、議長、書記、会計を1人ずつ選ぶ。同じ人が2つ以上の役を兼ねることはできない。選び方は全部で何通りか。",
+      "choices": [
+        "343",
+        "210",
+        "35",
+        "21"
+      ],
+      "answerIndex": 1,
+      "explanation": "3つの役は区別されるので、順番を区別する順列です。議長が7通り、書記が残りの6通り、会計が5通りで、$7 \\times 6 \\times 5 = 210$ 通りになります。35は役を区別せずに3人を選ぶ組合せの数、343は兼任を許した $7^3$ です。",
+      "check": {
+        "expr": "perm(7, 3)",
+        "values": [
+          343,
+          210,
+          35,
+          21
+        ]
+      }
+    },
+    {
+      "id": "discrete-032",
+      "item": "counting",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "40人に聞いたところ、アプリAを使っている人が26人、アプリBを使っている人が17人、両方を使っている人が9人だった。どちらも使っていない人は何人か。",
+      "choices": [
+        "6",
+        "14",
+        "25",
+        "34"
+      ],
+      "answerIndex": 0,
+      "explanation": "少なくとも一方を使っている人は $26 + 17 - 9 = 34$ 人なので、どちらも使っていない人は $40 - 34 = 6$ 人です。14はアプリAを使っていない人、25はどちらか一方だけを使っている人の数です。両方の9人を引き忘れると $26 + 17 = 43$ 人となり、全体の40人を超えてしまいます。",
+      "check": {
+        "expr": "40 - (26 + 17 - 9)",
+        "values": [
+          6,
+          14,
+          25,
+          34
+        ]
+      }
+    },
+    {
+      "id": "discrete-033",
+      "item": "counting",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数 countTriples を countTriples(6) として呼び出したときの戻り値はどれか。ここで、for 文は、始まりの値が終わりの値を超えているときは1回も実行されない。",
+      "blocks": [
+        {
+          "code": "○整数型: countTriples(整数型: n)\n  整数型: i, j, k\n  整数型: count ← 0\n  for (i を 1 から n まで 1 ずつ増やす)\n    for (j を i ＋ 1 から n まで 1 ずつ増やす)\n      for (k を j ＋ 1 から n まで 1 ずつ増やす)\n        count ← count ＋ 1\n      endfor\n    endfor\n  endfor\n  return count",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "216",
+        "120",
+        "20",
+        "15"
+      ],
+      "answerIndex": 2,
+      "explanation": "7行目が実行されるのは $1 \\le i < j < k \\le 6$ となる $(i, j, k)$ の1組につき1回です。小さい順に並べると決まっているので、6個の数から3個を選ぶ組合せの数と同じで、$\\frac{6 \\times 5 \\times 4}{3 \\times 2 \\times 1} = 20$ になります。120は順番も区別した順列の数、216は3つの変数がそれぞれ1から6まで動くときの数です。",
+      "check": {
+        "kind": "run",
+        "main": "countTriples(6) を出力する"
+      }
+    },
+    {
+      "id": "discrete-034",
+      "item": "counting",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "10個の部品の中に、不良品が3個混ざっている。この中から同時に2個を取り出すとき、少なくとも1個が不良品である確率はどれか。どの2個が取り出される確率も等しいとする。",
+      "choices": [
+        "$\\frac{3}{10}$",
+        "$\\frac{7}{15}$",
+        "$\\frac{51}{100}$",
+        "$\\frac{8}{15}$"
+      ],
+      "answerIndex": 3,
+      "explanation": "2個の選び方は45通り、2個とも良品なのは7個から2個を選ぶ21通りです。求める確率は $1 - \\frac{21}{45} = \\frac{24}{45} = \\frac{8}{15}$ です。$\\frac{7}{15}$ は2個とも良品の確率、$\\frac{51}{100}$ は1個目を戻してから2個目を取り出すとした $1 - 0.7^2$ です。",
+      "check": {
+        "expr": "draw_probability([3, 7], 2, 'a >= 1')",
+        "values": [
+          0.3,
+          0.4666666666666667,
+          0.51,
+          0.5333333333333333
+        ]
+      }
+    },
+    {
+      "id": "discrete-035",
+      "item": "counting",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "ある装置は、データを1回送信するごとに確率0.8で成功する。各回の成否は独立とする。成功したらそこで終わり、失敗したら再び送信するが、送信は合わせて3回までとし、3回目が失敗でも終わる。送信回数の期待値は何回か。",
+      "choices": [
+        "1.2",
+        "1.216",
+        "1.24",
+        "1.25"
+      ],
+      "answerIndex": 2,
+      "explanation": "1回で終わる確率は0.8、2回で終わる確率は $0.2 \\times 0.8 = 0.16$、3回になるのは最初の2回とも失敗する場合で $0.2 \\times 0.2 = 0.04$ です。期待値は $1 \\times 0.8 + 2 \\times 0.16 + 3 \\times 0.04 = 1.24$ 回になります。3回目も失敗する場合を数え忘れると1.216、回数の上限が無いとすると1.25になります。",
+      "check": {
+        "expr": "mean_attempts(0.8, 3)",
+        "values": [
+          1.2,
+          1.216,
+          1.24,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "discrete-036",
+      "item": "graphs",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "頂点が8個あり、どの頂点の次数も3である無向グラフがある。このグラフの辺の本数はいくつか。",
+      "choices": [
+        "28",
+        "24",
+        "12",
+        "11"
+      ],
+      "answerIndex": 2,
+      "explanation": "次数の合計は $3 \\times 8 = 24$ です。どの辺も両端の頂点で1回ずつ、合わせて2回数えられているので、辺は $24 \\div 2 = 12$ 本です。24は2で割り忘れた数、28は8個の頂点の完全グラフの辺の本数です。",
+      "check": {
+        "expr": "regular_edges(8, 3)",
+        "values": [
+          28,
+          24,
+          12,
+          11
+        ]
+      }
+    },
+    {
+      "id": "discrete-037",
+      "item": "graphs",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "頂点が12個、辺が17本の連結な無向グラフがある。すべての頂点を連結に保ったまま辺を取り除き、木にしたい。取り除く辺は何本か。",
+      "choices": [
+        "5",
+        "6",
+        "7",
+        "11"
+      ],
+      "answerIndex": 1,
+      "explanation": "頂点が12個の木の辺は $12 - 1 = 11$ 本です。17本から11本に減らすので、取り除くのは6本です。11は残す辺の本数、5は木の辺が頂点と同じ12本あると考えたときの数です。",
+      "check": {
+        "expr": "edges_to_cut(12, 17)",
+        "values": [
+          5,
+          6,
+          7,
+          11
+        ]
+      }
+    },
+    {
+      "id": "discrete-038",
+      "item": "graphs",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の表は、4つの頂点 A〜D を持つ有向グラフの隣接行列である。行の頂点から列の頂点への辺があるとき1、ないとき0としている。入次数が最も大きい頂点はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            [
+              "A",
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "B",
+              "1",
+              "0",
+              "1",
+              "1"
+            ],
+            [
+              "C",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "D",
+              "0",
+              "1",
+              "0",
+              "0"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answerIndex": 3,
+      "explanation": "入次数は入ってくる辺の本数なので、列を縦に足します。A から順に 1, 2, 1, 3 となり、最大は D です。行を横に足した 2, 3, 1, 1 は出ていく辺の本数（出次数）で、こちらで比べると B を選んでしまいます。",
+      "check": {
+        "expr": "largest_in_degree(['A', 'B', 'C', 'D'], [[0, 1, 0, 1], [1, 0, 1, 1], [0, 0, 0, 1], [0, 1, 0, 0]])"
+      }
+    },
+    {
+      "id": "discrete-039",
+      "item": "graphs",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の選択肢は、無向グラフの辺をすべて並べたものである。たとえば AB は、頂点 A と B を結ぶ辺を表し、頂点は辺に現れるものだけとする。すべての辺をちょうど1回ずつ通る経路があり、その経路が出発点に戻らないグラフはどれか。",
+      "choices": [
+        "AB, AC, BC, BD, CD",
+        "AB, BC, CD, DA",
+        "AB, BC, CA, DE",
+        "AB, AC, AD, BC, BD, CD"
+      ],
+      "answerIndex": 0,
+      "explanation": "出発点と終点が違う一筆書きができるのは、連結で、次数が奇数の頂点がちょうど2個のときです。「AB, AC, BC, BD, CD」では B と C の次数が3、A と D が2なので、B から始めて C で終われます。「AB, BC, CD, DA」はすべて偶数なので出発点に戻り、「AB, AC, AD, BC, BD, CD」は奇数の頂点が4個あって描けません。「AB, BC, CA, DE」は奇数の頂点が D と E の2個ですが、連結ではないので、全部の辺を続けて通れません。",
+      "check": {
+        "expr": "open_trail_among(['AB, AC, BC, BD, CD', 'AB, BC, CD, DA', 'AB, BC, CA, DE', 'AB, AC, AD, BC, BD, CD'])"
+      }
+    },
+    {
+      "id": "discrete-040",
+      "item": "graphs",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数は、辺を1本以上持つ連結な無向グラフの隣接行列 adj（多重辺と自己ループは無い）と頂点の数 n を受け取り、すべての辺をちょうど1回ずつ通る経路があれば true、なければ false を返す。出発点に戻る経路でも、戻らない経路でもよい。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○論理型: canTrace(整数型の二次元配列: adj, 整数型: n)\n  整数型: i, j\n  整数型: degree ← 0, odd ← 0\n  for (i を 1 から n まで 1 ずつ増やす)\n    ［ a ］\n    for (j を 1 から n まで 1 ずつ増やす)\n      degree ← degree ＋ adj[i, j]\n    endfor\n    if (degree mod 2 ＝ 1)\n      odd ← odd ＋ 1\n    endif\n  endfor\n  return ［ b ］",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：degree ← 0、b：odd ＝ 2",
+        "a：odd ← 0、b：odd ＝ 0 or odd ＝ 2",
+        "a：degree ← 0、b：odd ＝ 0 or odd ＝ 2",
+        "a：degree ← 0、b：odd ＜ 2"
+      ],
+      "answerIndex": 2,
+      "explanation": "変数 degree には頂点 i の次数を求めるので、頂点が変わるたびに0に戻します。ここで odd を0に戻すと、それまでに数えた奇数の頂点が消え、degree には前の頂点の分が残ってしまいます。経路があるのは奇数の頂点が0個か2個のときです。「odd ＝ 2」だけでは出発点に戻る場合を、「odd ＜ 2」では奇数の頂点が2個の場合を見落とします。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "degree ← 0",
+            "b": "odd ＝ 2"
+          },
+          {
+            "a": "odd ← 0",
+            "b": "odd ＝ 0 or odd ＝ 2"
+          },
+          {
+            "a": "degree ← 0",
+            "b": "odd ＝ 0 or odd ＝ 2"
+          },
+          {
+            "a": "degree ← 0",
+            "b": "odd ＜ 2"
+          }
+        ],
+        "tests": [
+          {
+            "main": "canTrace({{0, 1, 1}, {1, 0, 1}, {1, 1, 0}}, 3) を出力する",
+            "out": "true"
+          },
+          {
+            "main": "canTrace({{0, 1, 0}, {1, 0, 1}, {0, 1, 0}}, 3) を出力する",
+            "out": "true"
+          },
+          {
+            "main": "canTrace({{0, 1, 1, 1}, {1, 0, 1, 1}, {1, 1, 0, 1}, {1, 1, 1, 0}}, 4) を出力する",
+            "out": "false"
+          },
+          {
+            "main": "canTrace({{0, 1, 1, 1}, {1, 0, 0, 0}, {1, 0, 0, 0}, {1, 0, 0, 0}}, 4) を出力する",
+            "out": "false"
+          }
+        ]
+      }
+    }
+  ]
 }

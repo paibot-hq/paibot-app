@@ -107,9 +107,17 @@ finds goes back to Claude, three rounds at most; only a lesson that passes is sa
 The pages are shared with computer science practice (`/cs`, `src/tools/cs/`; plan: `docs/plans/cs-practice.md`), the same kind of
 book over the IPA exams (ITパスポート, 基本情報, 応用情報) and the J17-CS university curriculum: `src/lib/practice.ts` (types, the
 loaders, banks, lessons, the noindex check) and `src/components/practice/` (top page with the exam filter, item page, quiz). A book
-is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, `lessons.json`, three thin route files), its routes in
+is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, its lessons, three thin route files), its routes in
 `src/routes.ts`, its noindex check in `root.tsx` and `response-headers.server.ts`, and its names under `App.<book>`; what every book says is under
-`App.practice`. `/cs` has its catalog (15 units, 84 items) but no problems or lessons yet.
+`App.practice`. `/cs` has a lesson, demos and a set of five for each of its 84 items (15 units). It differs from `/ai-ds` in this:
+a lesson is a file of its own, `src/tools/cs/lessons/<unit>/<item>.json`; a problem, step, section or example can carry `blocks`
+(a program or a table, `src/components/practice/blocks.tsx`); demos are built from `src/tools/cs/lesson-demos/kit.tsx`, with their
+arithmetic in `<item>-math.ts` and tests in `src/tools/cs/*-demos.test.mjs`. `scripts/verify_cs.py` (in `test:sympy`) checks
+answers by what the problem shows: it runs the pseudocode (`scripts/pseudo.py`, IPA's notation; what it can't read is an error),
+runs the SQL in SQLite, runs automata and regular expressions, or recomputes with a function from `scripts/cs_checks/`. The
+briefs for a writer and for a second reader, who solves the problems without the answers, are `scripts/cs-prompts/write.md` and
+`review.md`; `scripts/cs_bank.py` puts a set in the bank, prints it blind, grades answers and publishes. Law items name the law and
+article and say when they were checked (December 2026); go over them again when a law changes. Not in the app catalog, and noindex.
 
 ## Workshops
 

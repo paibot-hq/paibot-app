@@ -1,0 +1,628 @@
+{
+  "hook": {
+    "title": "最後の1席を、同時に2人へ売らないためには？",
+    "lead": [
+      "小さな劇場の予約アプリを想像してください。残り1席の画面を、離れた場所の2人が開いています。アプリは予約を書き込む前に空席を確かめますが、2人の確認がほぼ同時なら、どちらも「空いている」と答えが返ります。そして2人とも、予約のボタンを押します。",
+      "画面の側でどれだけ丁寧に確かめても、確かめてから書き込むまでの、わずかなすき間は残ります。最後の門番は、記録をしまう表そのものに置くのが確実です。",
+      "AIにアプリを書いてもらうときも同じです。動く画面ができたら、その裏の表にどんな約束が付いているかを見てください。このページを読み終えたら、自分で確かめられます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "表を作るとは、約束を決めること",
+      "paragraphs": [
+        "劇場に必要な表は2つ、会員の members と、予約の bookings です。「CREATE TABLE」に続けて表の名前を書き、かっこの中に列を1つずつ並べます。",
+        "列には、名前と、入れるものの種類である型を書きます。INTEGER は整数、「VARCHAR(20)」は20文字までの文字列です。その後ろの大文字の言葉が、値が守るべき約束です。",
+        "7行目から8行目の「seat CHAR(2) NOT NULL UNIQUE」は、座席は2文字で、空にはできず、同じ座席の行は2つ入れない、と読みます。最後の1席の門番は、ここにいます。"
+      ],
+      "blocks": [
+        {
+          "code": "CREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  name VARCHAR(20) NOT NULL\n);\nCREATE TABLE bookings (\n  id INTEGER PRIMARY KEY,\n  seat CHAR(2) NOT NULL\n    UNIQUE,\n  member INTEGER NOT NULL\n    REFERENCES members(id),\n  price INTEGER NOT NULL\n    CHECK (price >= 0)\n);",
+          "lang": "sql"
+        },
+        {
+          "table": [
+            [
+              "id",
+              "name"
+            ],
+            [
+              "1",
+              "林"
+            ],
+            [
+              "2",
+              "原"
+            ],
+            [
+              "3",
+              "辻"
+            ]
+          ],
+          "caption": "表 members（会員）"
+        },
+        {
+          "table": [
+            [
+              "id",
+              "seat",
+              "member",
+              "price"
+            ],
+            [
+              "101",
+              "A1",
+              "1",
+              "3000"
+            ],
+            [
+              "102",
+              "A2",
+              "2",
+              "3000"
+            ],
+            [
+              "103",
+              "B1",
+              "1",
+              "2500"
+            ]
+          ],
+          "caption": "表 bookings（予約）"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "bookings の表が「同じ席の予約を2つ入れない」ための約束は？",
+        "choices": [
+          "PRIMARY KEY",
+          "UNIQUE",
+          "CHECK"
+        ],
+        "answer": "UNIQUE",
+        "why": "seat に付けた UNIQUE が、同じ値の行を拒みます。PRIMARY KEY は、ここでは予約番号 id の重なりを防ぐ役です。"
+      }
+    },
+    {
+      "heading": "破る行は、入れてもらえない",
+      "paragraphs": [
+        "このような約束を制約といいます。制約のある表に変な行を入れようとすると、何が起きるでしょう。この図で、困った予約をいろいろ試してください。次に、制約をわざと外して、もう一度入れてみましょう。",
+        "制約があるうちは、エラーになって1行も入りません。席の重なりは UNIQUE、予約番号の重なりは PRIMARY KEY、いない会員は REFERENCES、マイナスの料金は CHECK、空の会員は NOT NULL が止めます。",
+        "最後の1席の2人なら、先に届いた書込みだけが通り、後の書込みはエラーになります。アプリはそのエラーを受け取って「売り切れました」と伝えればよいのです。"
+      ],
+      "demo": {
+        "id": "databases/sql-definitions:guard",
+        "spec": "予約の表に、困った行（席の重なり、予約番号の重なり、いない会員、マイナスの料金、空の会員）と正しい行を入れてみる。5つの制約を1つずつ外したり付け直したりでき、外すと変な行が入って色が付く。違反の行が残ったままでは、制約を付け直せないことも分かる。"
+      },
+      "quick": {
+        "q": "bookings に (104, 'C1', 7, 3000) を入れようとした。members の id は 1、2、3 だけ。どうなる？",
+        "choices": [
+          "REFERENCES に反するので、入らない",
+          "UNIQUE に反するので、入らない",
+          "どの約束も守っているので、入る"
+        ],
+        "answer": "REFERENCES に反するので、入らない",
+        "why": "会員番号 7 が members に無いので、外部キーの約束に反します。予約番号も席も、まだ使われていないので、重なりの問題はありません。"
+      }
+    },
+    {
+      "heading": "足す、直す、消す",
+      "paragraphs": [
+        "表ができたら、行を足す「INSERT」、値を直す「UPDATE」、行を消す「DELETE」の3つで中身を変えていきます。さっきの3件の予約に、この3つの文を順に実行しました。",
+        "辻さんの予約が1件増え、B1 の料金が 2000 円になり、102番が消えています。UPDATE と DELETE の「WHERE」は、どの行を相手にするかを決める言葉です。",
+        "では、WHERE を書き忘れると？ 文法の誤りではないので、データベースは素直に「全部の行」を相手にします。本番の表で実行する前に、同じ WHERE を付けた SELECT で対象の行を見ておくのが、よい習慣です。"
+      ],
+      "blocks": [
+        {
+          "code": "INSERT INTO bookings\n  (id, seat, member, price)\nVALUES (104, 'B2', 3, 2500);\n\nUPDATE bookings\nSET price = 2000\nWHERE seat = 'B1';\n\nDELETE FROM bookings\nWHERE id = 102;",
+          "lang": "sql"
+        },
+        {
+          "table": [
+            [
+              "id",
+              "seat",
+              "member",
+              "price"
+            ],
+            [
+              "101",
+              "A1",
+              "1",
+              "3000"
+            ],
+            [
+              "103",
+              "B1",
+              "1",
+              "2000"
+            ],
+            [
+              "104",
+              "B2",
+              "3",
+              "2500"
+            ]
+          ],
+          "caption": "3つの文を実行した後の bookings"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "最初の3件が入った bookings に「UPDATE bookings SET price = 2000;」を実行した。料金が 2000 円の行は何行になる？",
+        "choices": null,
+        "answer": "3",
+        "why": "WHERE が無いので、3行すべてが書き換わります。",
+        "check": {
+          "expr": "sql_theater(['UPDATE bookings SET price = 2000'], 'SELECT COUNT(*) FROM bookings WHERE price = 2000')"
+        }
+      }
+    },
+    {
+      "heading": "会員が退会したら、予約はどうする？",
+      "paragraphs": [
+        "1番の林さんが退会するので、members から行を消したいとします。ところが bookings には、会員 1 を指す予約が2件あります。何も決めていなければ、行き先のない予約を残さないよう、データベースは削除を拒みます。",
+        "拒む以外の片付け方も、表を作るときに決めておけます。「REFERENCES members(id) ON DELETE CASCADE」と書くと、会員を消したとき、その人の予約も一緒に消えます。member の NOT NULL をやめて「ON DELETE SET NULL」にすれば、予約は残り、会員の欄だけが空の NULL になります。",
+        "どれが正しいかは、仕事の決まりしだいです。買い物かごの中身なら一緒に消えてよくても、売上の記録が一緒に消えたら大変です。CASCADE は便利な分だけ、思わぬ範囲まで消えることがあります。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "予約の会員が、上から 1、2、1 の3件ある。外部キーが ON DELETE CASCADE のとき、会員 1 を消すと予約は何件残る？",
+        "choices": null,
+        "answer": "1",
+        "why": "会員 1 を指す2件が一緒に消え、会員 2 の1件だけが残ります。",
+        "check": {
+          "expr": "sql_theater(['DELETE FROM members WHERE id = 1'], 'SELECT COUNT(*) FROM bookings', 'CASCADE')"
+        }
+      }
+    },
+    {
+      "heading": "見せたいところだけの窓を付ける",
+      "paragraphs": [
+        "受付の係には、どの席にだれが座るかだけを見せたいとします。料金まで見せる必要はありません。そこで、2つの表をつないで2列だけを出す SELECT 文に、「reception」という名前を付けて保存しました。これがビューです。",
+        "使う側からは「SELECT * FROM reception;」のように、ふつうの表と同じに見えます。では、元の表を書き換えたら、ビューの中身はどうなるでしょう。同じ時点で写しをとった表と並べて、この図で確かめてください。",
+        "ビューには、いつでも元の表のいまの姿が映ります。しまってあるのは行ではなく、SELECT 文だからです。写しのほうは、写した時点のまま古くなっていきます。"
+      ],
+      "blocks": [
+        {
+          "code": "CREATE VIEW reception AS\nSELECT seat, name\nFROM bookings\n  JOIN members\n  ON member = members.id;",
+          "lang": "sql"
+        },
+        {
+          "table": [
+            [
+              "seat",
+              "name"
+            ],
+            [
+              "A1",
+              "林"
+            ],
+            [
+              "A2",
+              "原"
+            ],
+            [
+              "B1",
+              "林"
+            ]
+          ],
+          "caption": "「SELECT * FROM reception;」の結果"
+        }
+      ],
+      "demo": {
+        "id": "databases/sql-definitions:window",
+        "spec": "予約と会員の表に、INSERT・UPDATE・DELETE のボタンで変更を加える。元の表、ビュー、写しの表が並び、ビューだけが元の表についていく。「WHERE を忘れる」に切り替えると、全部の行が書き換わったり消えたりし、制約に助けられることもある。"
+      },
+      "quick": {
+        "q": "ビュー reception を作ったあとで、bookings に予約を1件足した。reception を見ると？",
+        "choices": [
+          "足した予約も出てくる",
+          "作り直すまで、足した予約は出てこない"
+        ],
+        "answer": "足した予約も出てくる",
+        "why": "ビューは、見るたびに元の表への問合せとして計算されます。作り直したり、更新したりする必要はありません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "SQL の文の分類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「表を作る」文と「足す、直す、消す」文は、正確には、データ定義言語（DDL）とデータ操作言語（DML）に分けられます。DDL は入れ物の形を、DML は中身の行を扱います。だれに何を許すかを決める文は、データ制御言語（DCL）といいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "分類",
+              "主な文"
+            ],
+            [
+              "DDL",
+              "CREATE（作る）、ALTER（形を変える）、DROP（捨てる）"
+            ],
+            [
+              "DML",
+              "SELECT、INSERT、UPDATE、DELETE"
+            ],
+            [
+              "DCL",
+              "GRANT（権限を与える）、REVOKE（取り消す）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "表に列を足すには「ALTER TABLE members ADD COLUMN mail VARCHAR(50);」のように書きます。すでにある行の新しい列には、既定値が、無ければ NULL が入ります。",
+        "取り違えやすい点：「DELETE FROM bookings;」は行を全部消しますが、空の表は残り、また行を入れられます。「DROP TABLE bookings;」は、表の定義ごと無くします。",
+        "発展：SELECT は行を変えませんが、行を扱う文なので、ふつう DML に含めます。問合せだけを分けて、データ問合せ言語（DQL）と呼ぶ説明もあります。"
+      ]
+    },
+    {
+      "heading": "CREATE TABLE の書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名前と、型と、約束」は、正確には、列の定義と呼ばれます。型は、列に入れられる値の範囲を決めます。主なものは次のとおりです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "型",
+              "入れるもの"
+            ],
+            [
+              "INTEGER",
+              "整数"
+            ],
+            [
+              "DECIMAL(8, 2)",
+              "全体で8桁、うち小数点以下2桁の数"
+            ],
+            [
+              "CHAR(2)",
+              "長さが2文字に決まった文字列"
+            ],
+            [
+              "VARCHAR(20)",
+              "20文字までの、長さの変わる文字列"
+            ],
+            [
+              "DATE",
+              "日付"
+            ]
+          ]
+        },
+        {
+          "code": "CREATE TABLE tickets (\n  day DATE,\n  seat CHAR(2),\n  price INTEGER\n    DEFAULT 3000,\n  PRIMARY KEY (day, seat)\n);",
+          "lang": "sql",
+          "caption": "公演日と席の組が主キーの表"
+        }
+      ],
+      "after": [
+        "「DEFAULT 3000」は既定値です。INSERT で price を書かなかったときに使われます。6行目のように、2つ以上の列にまたがる制約は、列の定義の後に独立して書きます。同じ席でも、公演日が違えば別の行として入ります。",
+        "取り違えやすい点：主キーは1つの表に1つだけです。「day DATE PRIMARY KEY, seat CHAR(2) PRIMARY KEY」と2つに付けると、組の主キーにはならず、エラーになります。"
+      ]
+    },
+    {
+      "heading": "制約の種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「約束」は、正確には整合性制約（制約）です。データベース管理システムは、特に指定しなければ、行を変える文を実行するたびに制約を調べます。破られるなら、その文をエラーにして表を変えません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "制約",
+              "守られること"
+            ],
+            [
+              "NOT NULL",
+              "NULL が入らない"
+            ],
+            [
+              "UNIQUE",
+              "値（または値の組）が重複しない"
+            ],
+            [
+              "PRIMARY KEY",
+              "重複せず、NULL も入らない"
+            ],
+            [
+              "REFERENCES、FOREIGN KEY",
+              "参照先に実在する値か、NULL だけが入る"
+            ],
+            [
+              "CHECK (条件)",
+              "条件が偽になる行が入らない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：UNIQUE だけの列には NULL を入れられます。多くのデータベースは NULL どうしを重複とみなさないので、NULL の行が何行でも入ります。1行しか許さない製品もあります。",
+        "取り違えやすい点：CHECK が拒むのは、条件が偽のときだけです。price が NULL のとき「price >= 0」は偽ではなく不明なので、行は入ってしまいます。値が必要なら NOT NULL も付けます。",
+        "発展：「CONSTRAINT 名前」を付けておくと、後から ALTER TABLE で外したり、どの制約に反したかをエラーから読み取ったりしやすくなります。いまある行がすでに違反していると、制約を後から足す文は失敗します。"
+      ]
+    },
+    {
+      "heading": "参照動作",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「片付け方」は、正確には参照動作です。外部キーで指されている行が削除されるとき（ON DELETE）と、指されている値が変更されるとき（ON UPDATE）に、指している側の行をどうするかを決めます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "指定",
+              "指されている行を消すと"
+            ],
+            [
+              "NO ACTION",
+              "指す行が残るなら、エラーで消せない（書かないときの動作）"
+            ],
+            [
+              "RESTRICT",
+              "指す行があれば、ただちに拒む"
+            ],
+            [
+              "CASCADE",
+              "指している行も消える"
+            ],
+            [
+              "SET NULL",
+              "指している列が NULL になる"
+            ],
+            [
+              "SET DEFAULT",
+              "指している列が既定値になる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "外部キーが何段にもつながっていると、CASCADE は順に伝わります。A を消すと A を指す B が消え、その B を指す C も消える、という具合です。",
+        "取り違えやすい点：消える向きは、指されている側から、指している側です。予約を消しても、会員は消えません。",
+        "取り違えやすい点：NOT NULL の列に「ON DELETE SET NULL」を付けると、NULL を入れられないので、会員の削除そのものがエラーになります。表を作る時点で断る製品もあります。"
+      ]
+    },
+    {
+      "heading": "INSERT・UPDATE・DELETE",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「足す、直す、消す」は、正確には、次の働きをする文です。INSERT で書かなかった列には、既定値が、無ければ NULL が入ります。UPDATE と DELETE は、WHERE の条件が真になる行だけを対象にし、WHERE が無ければすべての行を対象にします。"
+      ],
+      "blocks": [
+        {
+          "code": "UPDATE bookings\nSET price = price - 500\nWHERE member IN (\n  SELECT id\n  FROM members\n  WHERE name = '林'\n);",
+          "lang": "sql",
+          "caption": "林さんの予約を 500 円引きにする"
+        }
+      ],
+      "after": [
+        "SET の右辺の price は、書き換える前の値です。WHERE には副問合せも書けます。「INSERT INTO 表 SELECT …」と書けば、問合せの結果をまとめて足せます。",
+        "1つの文は、全部が成功するか、何も変えないかのどちらかです。3行を書き換える途中で1行でも制約に反すれば、残りの2行も元のままです。",
+        "取り違えやすい点：NULL との比較は不明になります。member に NULL を許す表なら、「DELETE FROM bookings WHERE member <> 1」を実行しても、member が NULL の行は消えずに残ります。"
+      ]
+    },
+    {
+      "heading": "ビュー",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「窓」は、正確にはビュー（view）といい、問合せに名前を付けて保存した、仮想的な表です。ビューを使った問合せは、保存された SELECT 文と組み合わされ、元の表（実表）に対して実行されます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "使いみち",
+              "例"
+            ],
+            [
+              "見せる範囲を絞る",
+              "料金の列を含めない"
+            ],
+            [
+              "複雑な問合せに名前を付ける",
+              "結合や集計を毎回書かずに済ませる"
+            ],
+            [
+              "形の変化を隠す",
+              "表を分割しても、同じ名前と列で見せ続ける"
+            ]
+          ],
+          "caption": "ビューを使う理由"
+        }
+      ],
+      "after": [
+        "ビューを通して INSERT や UPDATE ができるのは、どの実表のどの行を変えるかが1つに決まる場合だけです。集計関数、GROUP BY、DISTINCT を使ったビューは、この条件を満たさないので更新できません。結合したビューを更新できるかどうかは、形や製品によります。",
+        "取り違えやすい点：ビューは結果をためておくものではないので、作っただけで問合せが速くなるわけではありません。",
+        "発展：結果の行を実際に保存しておくものは、マテリアライズドビュー（体現ビュー）と呼びます。読むのは速くなりますが、元の表とずれるので、更新する時期を決める必要があります。"
+      ]
+    },
+    {
+      "heading": "権限とビュー",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「受付の係に見せたいところだけ」を確実にするには、正確には、権限の設定が要ります。ビューを作っても、元の表を読む権限が係にあれば、料金は見えてしまうからです。",
+        "「GRANT SELECT ON reception TO uketsuke;」と書くと、利用者 uketsuke に、ビューを読む権限だけを与えられます。元の bookings の権限は与えません。取り消すときは「REVOKE SELECT ON reception FROM uketsuke;」です。"
+      ],
+      "after": [
+        "権限は、SELECT、INSERT、UPDATE、DELETE のように操作ごとに分けて与えます。仕事に必要な分だけを与えるのが基本です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "prompt": "工具の貸出表 loans を作り、続けて INSERT 文を上から1つずつ実行しました。エラーになった文は無視して次へ進みます。最後に表に残る no をすべて答えてください。",
+      "blocks": [
+        {
+          "code": "CREATE TABLE loans (\n  no INTEGER PRIMARY KEY,\n  tool CHAR(3) NOT NULL\n    UNIQUE,\n  days INTEGER\n    CHECK (days BETWEEN\n           1 AND 14)\n);",
+          "lang": "sql"
+        },
+        {
+          "table": [
+            [
+              "no",
+              "tool",
+              "days"
+            ],
+            [
+              "1",
+              "T01",
+              "7"
+            ],
+            [
+              "2",
+              "T02",
+              "0"
+            ],
+            [
+              "3",
+              "T01",
+              "3"
+            ],
+            [
+              "4",
+              "T03",
+              "NULL"
+            ],
+            [
+              "1",
+              "T04",
+              "5"
+            ]
+          ],
+          "caption": "INSERT する行（上から順に）"
+        }
+      ],
+      "steps": [
+        "1つ目は、どの制約にも反しないので入ります。",
+        "2つ目は days が 0 で、CHECK の条件が偽になるので拒まれます。",
+        "3つ目は T01 が1つ目と重なり、UNIQUE に反します。",
+        "4つ目の days は NULL です。CHECK の条件は偽ではなく不明なので拒まれず、days には NOT NULL も無いので入ります。",
+        "5つ目は no の 1 が重なり、PRIMARY KEY に反します。"
+      ],
+      "answer": "no が 1、4 の2行です。",
+      "check": {
+        "expr": "sql_script(['CREATE TABLE loans (no INTEGER PRIMARY KEY, tool CHAR(3) NOT NULL UNIQUE, days INTEGER CHECK (days BETWEEN 1 AND 14))', \"INSERT INTO loans VALUES (1, 'T01', 7)\", \"INSERT INTO loans VALUES (2, 'T02', 0)\", \"INSERT INTO loans VALUES (3, 'T01', 3)\", \"INSERT INTO loans VALUES (4, 'T03', NULL)\", \"INSERT INTO loans VALUES (1, 'T04', 5)\"], 'SELECT no FROM loans ORDER BY no')",
+        "text": "1、4"
+      }
+    },
+    {
+      "prompt": "部 clubs、部員 players、ロッカー lockers の表があります。players の club は clubs を「ON DELETE CASCADE」で、lockers の player は players を「ON DELETE SET NULL」で参照しています。clubs から id が 1 の行を消すと、lockers はどうなりますか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "id",
+              "club"
+            ],
+            [
+              "11",
+              "1"
+            ],
+            [
+              "12",
+              "2"
+            ],
+            [
+              "13",
+              "1"
+            ]
+          ],
+          "caption": "表 players"
+        },
+        {
+          "table": [
+            [
+              "no",
+              "player"
+            ],
+            [
+              "501",
+              "11"
+            ],
+            [
+              "502",
+              "12"
+            ],
+            [
+              "503",
+              "13"
+            ],
+            [
+              "504",
+              "NULL"
+            ]
+          ],
+          "caption": "表 lockers"
+        }
+      ],
+      "steps": [
+        "部 1 を消すと、CASCADE によって、それを指す部員 11 と 13 の行も消えます。",
+        "部員 11 と 13 が消えるので、それを指すロッカー 501 と 503 に SET NULL が働き、player が NULL になります。",
+        "部員 12 は部 2 の人なので残り、ロッカー 502 は変わりません。もともと空の 504 もそのままです。"
+      ],
+      "answer": "4行とも残り、player は順に NULL、12、NULL、NULL になります。",
+      "check": {
+        "expr": "sql_script(['CREATE TABLE clubs (id INTEGER PRIMARY KEY)', 'CREATE TABLE players (id INTEGER PRIMARY KEY, club INTEGER REFERENCES clubs(id) ON DELETE CASCADE)', 'CREATE TABLE lockers (no INTEGER PRIMARY KEY, player INTEGER REFERENCES players(id) ON DELETE SET NULL)', 'INSERT INTO clubs VALUES (1), (2)', 'INSERT INTO players VALUES (11, 1), (12, 2), (13, 1)', 'INSERT INTO lockers VALUES (501, 11), (502, 12), (503, 13), (504, NULL)', 'DELETE FROM clubs WHERE id = 1'], 'SELECT player FROM lockers ORDER BY no')",
+        "text": "NULL、12、NULL、NULL"
+      }
+    },
+    {
+      "prompt": "商品の表 goods に対してビュー cheap を作り、その後で UPDATE 文を実行しました。このあと「SELECT name FROM cheap;」で返る商品をすべて答えてください。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "name",
+              "price"
+            ],
+            [
+              "皿",
+              "800"
+            ],
+            [
+              "鍋",
+              "3200"
+            ],
+            [
+              "箸",
+              "400"
+            ],
+            [
+              "壺",
+              "1400"
+            ]
+          ],
+          "caption": "表 goods"
+        },
+        {
+          "code": "CREATE VIEW cheap AS\nSELECT name\nFROM goods\nWHERE price < 1000;\n\nUPDATE goods\nSET price = price / 2\nWHERE price > 1000;",
+          "lang": "sql"
+        }
+      ],
+      "steps": [
+        "ビューを作った時点で条件に合うのは、皿と箸です。ただし、ビューは行を保存しません。",
+        "UPDATE で、鍋は 1600 円、壺は 700 円になります。皿と箸は、WHERE に合わないので変わりません。",
+        "ビューを見た時点で 1000 円未満の商品を選び直すと、壺が加わります。鍋は 1600 円なので入りません。"
+      ],
+      "answer": "皿、箸、壺 の3つです。",
+      "check": {
+        "expr": "sql_script(['CREATE TABLE goods (name TEXT, price INTEGER)', \"INSERT INTO goods VALUES ('皿', 800), ('鍋', 3200), ('箸', 400), ('壺', 1400)\", 'CREATE VIEW cheap AS SELECT name FROM goods WHERE price < 1000', 'UPDATE goods SET price = price / 2 WHERE price > 1000'], 'SELECT name FROM cheap')",
+        "text": "皿、箸、壺"
+      }
+    }
+  ],
+  "summary": [
+    "CREATE TABLE では、列の名前と型に加えて制約を決めます。NOT NULL、UNIQUE、PRIMARY KEY、外部キー、CHECK に反する変更は、文ごとエラーになります。",
+    "INSERT は行を足し、UPDATE は値を直し、DELETE は行を消します。UPDATE と DELETE は、WHERE が無ければ全部の行を対象にします。指されている行を消したときの動作は、ON DELETE で決めます。",
+    "ビューは名前を付けて保存した問合せで、見るたびに実表のいまの内容を映します。見せる範囲を絞ったり、複雑な問合せを隠したりするのに使います。"
+  ],
+  "reviewedAt": "2026-12-22"
+}
