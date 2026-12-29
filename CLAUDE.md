@@ -104,6 +104,11 @@ KaTeX. A step's demo id is `site:<unit>/<item>` (the item's demo from `demos/*.t
 finds goes back to Claude, three rounds at most; only a lesson that passes is saved (with `reviewedAt`), the rest stay in
 `.ai-ds-work/lesson-drafts.json`. The models are called through `scripts/lib/ai-ds-models.mjs`.
 
+`/ai-ds/mock` (`src/tools/ai-ds/mock/`, reached from the tests tab, noindex): three mocks of 30 problems for E資格's scope, half calculation and
+half a blank in NumPy or PyTorch code, done against the clock or problem by problem, kept in this browser (`progress.ts`). The problems are written
+in `scripts/ai-ds-mock/mock1.py` to `mock3.py`; `build.py` recomputes every calculation (the wrong choices too, by the mistake each names), runs every
+code choice (only the right one may pass; needs PyTorch, so not in CI) and writes `mock/problems.json`, which is never edited by hand.
+
 The pages are shared with computer science practice (`/cs`, `src/tools/cs/`; plan: `docs/plans/cs-practice.md`), the same kind of
 book over the IPA exams (ITパスポート, 基本情報, 応用情報) and the J17-CS university curriculum: `src/lib/practice.ts` (types, the
 loaders, banks, lessons, the noindex check) and `src/components/practice/` (top page with the exam filter, item page, quiz). A book
