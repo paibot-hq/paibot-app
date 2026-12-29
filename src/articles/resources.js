@@ -11,6 +11,15 @@ export const categories = [
 
 export const guides = [
   {
+    icon: '◎',
+    title: { ja: 'Claudeをこれから使う', en: 'New to Claude' },
+    description: {
+      ja: 'どのアプリを開くか、モデルの違い、Claude Codeの始め方を順に。',
+      en: 'Which app to open, how the models differ, and starting with Claude Code, in order.'
+    },
+    ids: ['claude-chat-duet-code', 'llm-models', 'claude-code-start']
+  },
+  {
     icon: '✳',
     title: { ja: 'Claude Codeを使いこなす', en: 'Get the most out of Claude Code' },
     description: {
