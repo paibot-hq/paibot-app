@@ -1,0 +1,138 @@
+{
+  "demos": {
+    "mask": {
+      "title": "カーテンを閉めてから書く",
+      "setup": "cd /home/student; echo hello > old.txt; chown student: old.txt",
+      "tasks": [
+        {
+          "ask": "これから作るファイルを自分だけのものにするため、`umask` を `077` に変えてみましょう。",
+          "hint": "`umask` のあとに、消したい許可を数字で書きます。",
+          "answer": "umask 077",
+          "check": {
+            "shell": "[ \"$(umask)\" = 0077 ]"
+          },
+          "done": "何も表示されなければ成功です。`umask` とだけ打つと、今の値が見えます。"
+        },
+        {
+          "ask": "`touch` で `diary.txt` を作り、`ls -l` で `old.txt` と見比べてみましょう。",
+          "hint": "`touch diary.txt` と打ち、次の行で `ls -l` と打ちます。",
+          "answer": [
+            "touch diary.txt",
+            "ls -l"
+          ],
+          "check": {
+            "ran": "(^|[;&]\\s*)(ls|stat|ll)\\b",
+            "state": "[ \"$(stat -c %a /home/student/diary.txt)\" = 600 ] && [ \"$(stat -c %a /home/student/old.txt)\" = 644 ]"
+          },
+          "done": "`diary.txt` は `rw-------`、前からある `old.txt` は `rw-r--r--` のままです。"
+        }
+      ]
+    },
+    "share": {
+      "title": "グループを引き継ぐフォルダー",
+      "setup": "groupadd dev; usermod -aG dev student; mkdir /srv/share; chown student:dev /srv/share; chmod 775 /srv/share",
+      "tasks": [
+        {
+          "ask": "`/srv/share` はグループが dev の共有フォルダーです。まず、中に `before.txt` を `touch` で作り、`ls -l /srv/share` でグループを見てみましょう。",
+          "hint": "`touch /srv/share/before.txt` のあとに、`ls -l /srv/share` です。",
+          "answer": [
+            "touch /srv/share/before.txt",
+            "ls -l /srv/share"
+          ],
+          "check": {
+            "ran": "(^|[;&]\\s*)(ls|stat|ll)\\b",
+            "state": "[ -e /srv/share/before.txt ]"
+          },
+          "done": "グループは dev ではなく student。あなたの主グループになりました。"
+        },
+        {
+          "ask": "`/srv/share` に SGID を付けてみましょう。",
+          "hint": "グループの組に `s` を足します。`chmod` の対象は `g` です。",
+          "answer": "chmod g+s /srv/share",
+          "check": {
+            "state": "[ \"$(stat -c %a /srv/share)\" = 2775 ]"
+          },
+          "done": "`ls -ld /srv/share` で見ると、`drwxrwsr-x` になっています。"
+        },
+        {
+          "ask": "今度は `after.txt` を作って、`before.txt` と比べてみましょう。",
+          "hint": "さっきと同じ2行の、ファイル名だけを変えます。",
+          "answer": [
+            "touch /srv/share/after.txt",
+            "ls -l /srv/share"
+          ],
+          "check": {
+            "ran": "(^|[;&]\\s*)(ls|stat|ll)\\b",
+            "state": "[ \"$(stat -c %G /srv/share/after.txt)\" = dev ]"
+          },
+          "done": "`after.txt` のグループは dev です。前に作った `before.txt` は、さかのぼって変わったりはしません。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "共有サーバーの置き場を整える",
+    "intro": "dev チームの共有フォルダー `/srv/team` と、全員が使う提出箱 `/srv/submit` を任されました。最後に、前の担当者が残した `/srv/tools` も点検します。あなたは dev の一員で、`sudo` が使えます。",
+    "setup": "groupadd dev; usermod -aG dev student; mkdir /srv/team; chown root:dev /srv/team; chmod 775 /srv/team; mkdir /srv/submit; chmod 777 /srv/submit; mkdir /srv/tools; cp /usr/bin/id /srv/tools/whoruns; cp /usr/bin/id /srv/tools/count; cp /usr/bin/id /srv/tools/sync-old; chmod 755 /srv/tools/*; chmod u+s /srv/tools/sync-old",
+    "tasks": [
+      {
+        "ask": "この端末でこれから作るファイルが `rw-rw----`、ディレクトリが `rwxrwx---` になるように、`umask` を変えてください。",
+        "hint": "`777` から `770` にするには、その他の人の `r`・`w`・`x` を全部消します。グループからは何も消しません。",
+        "answer": "umask 007",
+        "check": {
+          "shell": "[ \"$(umask)\" = 0007 ]"
+        },
+        "done": "その他の人には何も見せず、グループには全部許すマスクです。"
+      },
+      {
+        "ask": "`/srv/team` の中に作る物が、作った人に関係なく dev グループになるようにしてください。ほかの許可は変えません。",
+        "hint": "ディレクトリの SGID です。`/srv/team` の持ち主は root なので `sudo` が要ります。",
+        "answer": "sudo chmod g+s /srv/team",
+        "check": {
+          "state": "[ \"$(stat -c %a /srv/team)\" = 2775 ]"
+        },
+        "done": "`drwxrwsr-x` になりました。中に作るディレクトリにも、この印が引き継がれます。"
+      },
+      {
+        "ask": "`/srv/team` の中に `docs` というディレクトリを作り、`ls -l /srv/team` で許可とグループを確かめてください。",
+        "hint": "`mkdir` のあとで `ls -l` です。`sudo` は要りません。",
+        "answer": [
+          "mkdir /srv/team/docs",
+          "ls -l /srv/team"
+        ],
+        "check": {
+          "ran": "(^|[;&]\\s*)(ls|stat|ll)\\b",
+          "state": "[ \"$(stat -c '%a %U %G' /srv/team/docs)\" = '2770 student dev' ]"
+        },
+        "done": "`drwxrws---` で、グループは dev。許可は `umask` が、グループと `s` は `/srv/team` が決めました。"
+      },
+      {
+        "ask": "`/srv/submit` は誰でも書けるので、他人の提出物まで消せてしまいます。置くことは今までどおり全員に許したまま、他人のファイルを消せないようにしてください。",
+        "hint": "`/tmp` と同じ形にします。`/tmp` の許可を `ls -ld /tmp` で見てみましょう。",
+        "answer": "sudo chmod +t /srv/submit",
+        "check": {
+          "state": "[ \"$(stat -c %a /srv/submit)\" = 1777 ]"
+        },
+        "done": "最後の文字が `t` になりました。消せるのは、置いた本人と、このディレクトリの持ち主の root だけです。"
+      },
+      {
+        "ask": "`/srv/tools` の中から、SUID の付いたファイルを `find` で探して、パスを表示してください。",
+        "hint": "条件は `-perm` です。SUID は4桁で書くと `4000` で、「含む」の `-` を前に付けます。",
+        "answer": "find /srv/tools -perm -4000",
+        "check": {
+          "out": true
+        },
+        "done": "`sync-old` が見つかりました。所有者が root なので、誰が動かしても root の権限で動く状態です。"
+      },
+      {
+        "ask": "見つかったファイルから SUID を外してください。実行できる状態は残します。",
+        "hint": "付けるのが `u+s` なら、外すのは？",
+        "answer": "sudo chmod u-s /srv/tools/sync-old",
+        "check": {
+          "state": "[ \"$(stat -c %a /srv/tools/sync-old)\" = 755 ]"
+        },
+        "done": "`-rwxr-xr-x` に戻り、実行した人の権限で動くようになりました。"
+      }
+    ]
+  }
+}

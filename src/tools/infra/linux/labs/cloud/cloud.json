@@ -1,0 +1,86 @@
+{
+  "demos": {
+    "disk": {
+      "title": "消える置き場と、残る置き場",
+      "intro": "借りたサーバーのつもりで使います。`/mnt/scratch` は消えるディスクの代役（メモリーの上の `tmpfs`）、`/srv/data` は残るディスクです。",
+      "setup": "mkdir -p /mnt/scratch /srv/data; echo 'tmpfs /mnt/scratch tmpfs size=1G,mode=1777 0 0' >> /etc/fstab; systemctl daemon-reload; mount /mnt/scratch; chown student: /srv/data",
+      "unreal": "コンピューターごと再起動するため",
+      "tasks": [
+        {
+          "ask": "`/mnt/scratch` と `/srv/data` が、それぞれどこに保存される場所なのかを、`df -h` で見てみましょう。",
+          "hint": "`df -h` の後ろに、調べたい場所を2つ並べます。",
+          "answer": "df -h /mnt/scratch /srv/data",
+          "check": {
+            "ran": "^(df|findmnt|mount)\\b"
+          },
+          "done": "`/mnt/scratch` は `tmpfs`、つまりメモリーの上です。`/srv/data` のほうは、`/` と同じディスクに入っています。"
+        },
+        {
+          "ask": "両方の場所に `sales.txt` というファイルを作り、`100` と書いておきましょう。",
+          "hint": "`echo 100 > 場所/sales.txt` を2回打ちます。`tee` に2つの場所を渡す手もあります。",
+          "answer": [
+            "echo 100 > /mnt/scratch/sales.txt",
+            "echo 100 > /srv/data/sales.txt"
+          ],
+          "check": {
+            "state": "[ \"$(cat /mnt/scratch/sales.txt)\" = 100 ] && [ \"$(cat /srv/data/sales.txt)\" = 100 ]"
+          },
+          "done": "いまは、どちらも同じように読めます。見た目では違いが分かりません。"
+        },
+        {
+          "ask": "`sudo reboot` で再起動してから、`ls /mnt/scratch /srv/data` で2か所の中を見てみましょう。",
+          "hint": "再起動が終わったら、`ls` に2つの場所を渡します。",
+          "answer": [
+            "sudo reboot",
+            "ls /mnt/scratch /srv/data"
+          ],
+          "check": {
+            "ran": "^ls\\b",
+            "state": "[ ! -e /mnt/scratch/sales.txt ] && [ \"$(cat /srv/data/sales.txt)\" = 100 ]"
+          },
+          "done": "`/mnt/scratch` は空になりました。場所は元どおり使えるので、中を見るまで、消えたことに気づきにくいのです。"
+        }
+      ]
+    },
+    "reboot": {
+      "title": "再起動しても動きつづける",
+      "intro": "店の受付をするサービス `shop` は、前の担当者が手で起動したものです。来週、事業者のメンテナンスで再起動があります。",
+      "setup": "printf '[Unit]\\nDescription=Shop front desk\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/shop.service; systemctl daemon-reload; systemctl start shop; touch /run/before-reboot",
+      "unreal": "コンピューターごと再起動するため",
+      "tasks": [
+        {
+          "ask": "`shop` が、起動のときに自動で始まる設定になっているかを調べましょう。",
+          "hint": "`systemctl is-enabled サービス名` です。いま動いているかどうかは `is-active` で、別のことです。",
+          "answer": "systemctl is-enabled shop",
+          "check": {
+            "ran": "^(sudo\\s+)?systemctl\\s+(.*\\s)?(is-enabled|status|list-unit-files)\\b",
+            "fails": true
+          },
+          "done": "`disabled` でした。いまは動いていても、次の再起動で止まったままになります。"
+        },
+        {
+          "ask": "`shop` を、起動のたびに自動で始まるようにしましょう。",
+          "hint": "設定を変えるので `sudo` を付けます。`start` ではなく `enable` です。",
+          "answer": "sudo systemctl enable shop",
+          "check": {
+            "state": "systemctl is-enabled shop"
+          },
+          "done": "起動のときに始まるサービスの一覧に、`shop` が入りました。"
+        },
+        {
+          "ask": "メンテナンスの日を先取りします。`sudo reboot` で再起動し、`systemctl is-active shop` で動いているかを確かめましょう。",
+          "hint": "再起動が終わってから、2つ目のコマンドを打ちます。",
+          "answer": [
+            "sudo reboot",
+            "systemctl is-active shop"
+          ],
+          "check": {
+            "ran": "systemctl\\s+(.*\\s)?(is-active|status)\\b.*\\bshop\\b",
+            "state": "[ ! -e /run/before-reboot ] && systemctl is-active shop"
+          },
+          "done": "`active` です。誰も手を出さなくても、店が開きました。"
+        }
+      ]
+    }
+  }
+}

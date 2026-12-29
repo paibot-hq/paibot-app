@@ -1,0 +1,134 @@
+{
+  "demos": {
+    "run": {
+      "title": "断られたスクリプトを動かす",
+      "setup": "cd /home/student; printf '#!/bin/bash\\necho hello\\n' > hi.sh; chown student: hi.sh",
+      "tasks": [
+        {
+          "ask": "`hi.sh` の持ち主に、実行の許可を足してみましょう。",
+          "hint": "`chmod` のあとに、持ち主の `u`、足す `+`、実行の `x` を続けて書き、最後にファイル名です。",
+          "answer": "chmod u+x hi.sh",
+          "check": {
+            "state": "[ $(( 0$(stat -c %a /home/student/hi.sh) & 0100 )) -ne 0 ]"
+          },
+          "done": "持ち主の組が `rwx` になりました。`ls -l hi.sh` で見えます。"
+        },
+        {
+          "ask": "もう一度 `./hi.sh` を動かしてみましょう。",
+          "hint": "今いる場所のファイルなので、前に `./` を付けます。",
+          "answer": "./hi.sh",
+          "check": {
+            "out": true
+          },
+          "done": "今度は `hello` と返ってきました。中身は1文字も変えていません。変えたのは札だけです。"
+        },
+        {
+          "ask": "そのほかの人が `hi.sh` を読めないようにしましょう。持ち主とグループの許可はそのままにします。",
+          "hint": "そのほかの人は `o`、取り上げるのは `-` です。",
+          "answer": "chmod o-r hi.sh",
+          "check": {
+            "state": "p=0$(stat -c %a /home/student/hi.sh); [ $(( p & 0004 )) -eq 0 ] && [ $(( p & 0540 )) -eq $(( 0540 )) ]"
+          },
+          "done": "いちばん右の組から `r` が消えました。`ls -l hi.sh` で10文字を読んでみてください。"
+        }
+      ]
+    },
+    "dir": {
+      "title": "ディレクトリの札を試す",
+      "setup": "cd /home/student; mkdir box; echo 'secret plan' > box/note.txt; echo old > box/old.txt; chown -R student: box; chown root: box/old.txt; chmod 444 box/old.txt",
+      "tasks": [
+        {
+          "ask": "`box` から、持ち主の実行の許可 `x` を外してみましょう。そのあと `cat box/note.txt` を試してください。",
+          "hint": "`chmod u-x box` と打ち、次の行で `cat box/note.txt` と打ちます。",
+          "answer": [
+            "chmod u-x box",
+            "cat box/note.txt"
+          ],
+          "check": {
+            "ran": "note\\.txt",
+            "state": "[ $(( 0$(stat -c %a /home/student/box) & 0100 )) -eq 0 ]",
+            "fails": true
+          },
+          "done": "`note.txt` 自身は読める札のままなのに、手前のディレクトリで止められました。"
+        },
+        {
+          "ask": "`x` を戻して、`note.txt` を読んでみましょう。",
+          "hint": "`-` で外したものは、`+` で戻せます。",
+          "answer": [
+            "chmod u+x box",
+            "cat box/note.txt"
+          ],
+          "check": {
+            "out": true
+          },
+          "done": "通れるようになったので、中のファイルを開けました。"
+        },
+        {
+          "ask": "`box/old.txt` は root のもので、`-r--r--r--` です。`sudo` を使わずに消してみましょう。",
+          "hint": "確認を聞かずに消すには、`rm` に `-f` を付けます。",
+          "answer": "rm -f box/old.txt",
+          "check": {
+            "state": "[ -d /home/student/box ] && [ ! -e /home/student/box/old.txt ]"
+          },
+          "done": "消えました。`box` の持ち主はあなたで、`box` に `w` と `x` があるからです。消えたファイルは戻らないので、本物では中身を確かめてから打ちます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだファイルの札を直す",
+    "intro": "前の担当者から、ホームのファイルと `/srv/site` を引き継ぎました。許可がちぐはぐで、動くはずのものが動きません。1つずつ直してください。あなたは dev グループの一員です。",
+    "setup": "groupadd dev; usermod -aG dev student; cd /home/student; printf '#!/bin/bash\\necho backup done\\n' > backup.sh; echo 'pass=abcd' > secret.txt; chmod 666 secret.txt; mkdir inbox; echo 'meeting at 10' > inbox/today.txt; chown -R student: backup.sh secret.txt inbox; chmod 644 inbox; mkdir -p /srv/site/img /srv/site/news; echo top > /srv/site/index.html; echo png > /srv/site/img/logo.png; echo n1 > /srv/site/news/1.html; chmod -R go= /srv/site",
+    "tasks": [
+      {
+        "ask": "`backup.sh` を、所有者だけが実行できるようにしてください。読み書きの許可は、今の `rw-r--r--` のまま変えません。",
+        "hint": "所有者だけに足すので、対象は `u` です。",
+        "answer": "chmod u+x backup.sh",
+        "check": {
+          "state": "[ \"$(stat -c %a /home/student/backup.sh)\" = 744 ]"
+        },
+        "done": "`-rwxr--r--` になりました。`./backup.sh` で動きます。"
+      },
+      {
+        "ask": "`secret.txt` は今、誰でも書き換えられます。所有者だけが読み書きできて、ほかの人は何もできないようにしてください。",
+        "hint": "`rw-` と `---` と `---` を、それぞれ数字にします。",
+        "answer": "chmod 600 secret.txt",
+        "check": {
+          "state": "[ \"$(stat -c %a /home/student/secret.txt)\" = 600 ]"
+        },
+        "done": "`-rw-------` です。パスワードや秘密の鍵を置くファイルは、この形にします。"
+      },
+      {
+        "ask": "`cat inbox/today.txt` が断られます。`inbox` の札を調べ、所有者は何でもでき、ほかの人は何もできないディレクトリに直してから、`today.txt` を読んでください。",
+        "hint": "`ls -ld inbox` で、ディレクトリ自身の札が見えます。中へ通るには `x` が要ります。",
+        "answer": [
+          "chmod 700 ~/inbox",
+          "cat ~/inbox/today.txt"
+        ],
+        "check": {
+          "out": true,
+          "state": "[ \"$(stat -c %a /home/student/inbox)\" = 700 ]"
+        },
+        "done": "`inbox` が `rw-r--r--` で、`x` がなかったのが原因でした。ファイルのほうは、最初から読める札だったのです。"
+      },
+      {
+        "ask": "`/srv/site` を、中身ごと、所有者 student・所有グループ dev に変えてください。",
+        "hint": "今の持ち主は root なので `sudo` が要ります。中身ごと変えるのは `-R` です。",
+        "answer": "sudo chown -R student:dev /srv/site",
+        "check": {
+          "state": "[ -z \"$(find /srv/site ! -user student -o ! -group dev)\" ]"
+        },
+        "done": "ディレクトリも中のファイルも、まとめて引き継げました。"
+      },
+      {
+        "ask": "`/srv/site` を中身ごと、ディレクトリは `rwxrwxr-x`、ファイルは `rw-rw-r--` にそろえてください。",
+        "hint": "`-R` と、ディレクトリにだけ `x` を付ける大文字の `X` を使うと、1行で書けます。所有者とグループは同じ許可です。",
+        "answer": "chmod -R ug=rwX,o=rX /srv/site",
+        "check": {
+          "state": "[ -z \"$(find /srv/site -type d ! -perm 775 -o -type f ! -perm 664)\" ] && [ -f /srv/site/news/1.html ]"
+        },
+        "done": "dev の全員が編集でき、ほかの人は見るだけの形になりました。`ls -lR /srv/site` で全体を見渡せます。"
+      }
+    ]
+  }
+}

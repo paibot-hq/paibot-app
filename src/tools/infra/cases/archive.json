@@ -1,0 +1,1469 @@
+[
+ {
+  "name": "tar basics",
+  "setup": "umask 022; cd /home/student; mkdir -p d/sub; echo hello > d/a.txt; seq 1 500 > d/n.txt; echo x > d/sub/b.sh; chmod 755 d/sub/b.sh; ln -s a.txt d/link; echo top > t.txt; mkdir one; echo 1 > one/f; mkdir secret; echo s > secret/k; chown root secret/k; chmod 600 secret/k; touch -d '2026-01-02 03:04' d/a.txt d/sub/b.sh; chown -hR student:student d t.txt one; chown student:student secret",
+  "ignore": [
+   "is [\\d.]+ s in the future"
+  ],
+  "lines": [
+   "tar cvf one.tar one",
+   "tar tf one.tar",
+   "tar tvf one.tar",
+   "tar cvf d.tar d | sort",
+   "tar tf d.tar | sort",
+   "tar tvf d.tar | wc -l",
+   "tar cf d.tar --sort=name d; tar tvf d.tar",
+   "tar -tvf d.tar d/a.txt",
+   "tar tf d.tar nosuch",
+   "tar tf d.tar d/sub",
+   "ls -l d.tar | cut -d' ' -f5",
+   "tar czf d.tar.gz --sort=name d; tar cjf d.tar.bz2 d; tar cJf d.tar.xz d; echo $?",
+   "tar tf d.tar.gz",
+   "tar tzf d.tar.bz2",
+   "tar tjf d.tar.gz",
+   "tar tzf d.tar",
+   "tar xJf d.tar.gz",
+   "file one.tar | cut -c1-30",
+   "mkdir out; tar xvf d.tar.gz -C out",
+   "find out | sort; readlink out/d/link; stat -c '%h %a %U %Y' out/d/a.txt out/d/sub/b.sh; cat out/d/a.txt",
+   "tar xf d.tar -C nodir",
+   "tar xf nofile.tar",
+   "tar cf x.tar nofile",
+   "ls x.tar",
+   "tar cf x.tar nofile t.txt; tar tf x.tar",
+   "tar cf secret.tar secret; echo $?; tar tf secret.tar",
+   "tar cvf abs.tar /etc/hostname",
+   "tar cPf abs2.tar /etc/hostname; tar tf abs2.tar; tar tPf abs2.tar",
+   "tar xvf abs.tar; ls etc; tar xvf abs2.tar",
+   "tar cvzf",
+   "tar",
+   "tar cf",
+   "tar -c d",
+   "tar xf t.txt",
+   "tar -xvf d.tar d/a.txt; tar xf d.tar d/none; echo $?",
+   "tar rf d.tar t.txt; tar tf d.tar | tail -2",
+   "tar rvf d.tar.gz t.txt",
+   "tar uvf d.tar t.txt d/a.txt",
+   "echo more >> t.txt; touch -d '2030-01-01' t.txt; tar uvf d.tar t.txt; tar tf d.tar | grep -c t.txt",
+   "tar cvf - one | tar tf - | wc -l",
+   "tar czf - d | tar xzf - -C out; echo $?",
+   "tar tf - < one.tar",
+   "cat one.tar | tar tvf -",
+   "cat d.tar.gz | tar tf -",
+   "cat d.tar.gz | tar tzf - | wc -l",
+   "tar cvzf ex.tgz --exclude='*.txt' d | sort",
+   "tar cvf ex.tar --exclude=d/sub d | sort",
+   "tar cvf ex.tar --exclude sub --exclude '*.txt' d t.txt | sort",
+   "tar cf one/self.tar one; echo $?",
+   "cd d; tar cf ../dot.tar .; tar tf ../dot.tar | sort; cd ..",
+   "tar cvf c.tar -C d a.txt n.txt -C sub b.sh",
+   "tar cvf two.tar one/ t.txt",
+   "tar --list --file=two.tar",
+   "tar --create --gzip --verbose --file two.tgz t.txt",
+   "tar -zcvf two.tgz t.txt",
+   "tar cfv two.tar t.txt",
+   "tar -cfv two.tar t.txt; ls v; rm v",
+   "tar -czvf two.txt one; tar xzvf two.txt",
+   "tar -y",
+   "tar --foo",
+   "tar -cx",
+   "tar czf x.zip --sort=name d; tar xvf x.zip --strip-components=1 -C out",
+   "tar cvvf vv.tar t.txt d/sub",
+   "tar cf /etc/x.tar d",
+   "tar cf d d",
+   "tar czf empty.tar.gz",
+   "tar xf empty.txt",
+   "> e.tar; tar tf e.tar; echo $?",
+   "tar -tf d.tar --wildcards '*.txt'",
+   "tar tf d.tar '*.txt'",
+   "tar df d.tar",
+   "tar xkf one.tar",
+   "tar --version | head -1",
+   "tar xOf one.tar one/f",
+   "tar cf - d",
+   "tar cf - d | cat | wc -c",
+   "tar -cavf a.tar.xz one; tar tJf a.tar.xz",
+   "tar caf a.tar.bz2 one; tar tjf a.tar.bz2",
+   "tar --delete -f d.tar t.txt; tar tf d.tar",
+   "tar czf b.tar.gz d | tar xz",
+   "umask 077; mkdir u; tar xf one.tar -C u; stat -c %a u/one u/one/f; tar xpf one.tar -C u; stat -c %a u/one u/one/f; umask 022",
+   "cd out; tar xf ../secret.tar; ls -d secret; cd .."
+  ],
+  "real": [
+   {
+    "out": "one/\none/f\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\n",
+    "status": 0
+   },
+   {
+    "out": "drwxr-xr-x student/student   0 DATE one/\n-rw-r--r-- student/student   2 DATE one/f\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/a.txt\nd/link\nd/n.txt\nd/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/a.txt\nd/link\nd/n.txt\nd/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "6\n",
+    "status": 0
+   },
+   {
+    "out": "drwxr-xr-x student/student   0 DATE d/\n-rw-r--r-- student/student   6 DATE d/a.txt\nlrwxrwxrwx student/student   0 DATE d/link -> a.txt\n-rw-r--r-- student/student 1892 DATE d/n.txt\ndrwxr-xr-x student/student    0 DATE d/sub/\n-rwxr-xr-x student/student    2 DATE d/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- student/student   6 DATE d/a.txt\n",
+    "status": 0
+   },
+   {
+    "out": "tar: nosuch: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "d/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "10240\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/a.txt\nd/link\nd/n.txt\nd/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "bzip2: (stdin) is not a bzip2 file.\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "xz: (stdin): File format not recognized\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "one.tar: POSIX tar archive (GN\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/a.txt\nd/link\nd/n.txt\nd/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "out\nout/d\nout/d/a.txt\nout/d/link\nout/d/n.txt\nout/d/sub\nout/d/sub/b.sh\na.txt\n1 644 student 1767290640\n1 755 student 1767290640\nhello\n",
+    "status": 0
+   },
+   {
+    "out": "tar: nodir: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: nofile.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: nofile: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "x.tar\n",
+    "status": 0
+   },
+   {
+    "out": "tar: nofile: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\nt.txt\n",
+    "status": 0
+   },
+   {
+    "out": "tar: secret/k: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors\n2\nsecret/\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Removing leading `/' from member names\n/etc/hostname\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Removing leading `/' from member names\n/etc/hostname\n/etc/hostname\n",
+    "status": 0
+   },
+   {
+    "out": "etc/hostname\nhostname\ntar: Removing leading `/' from member names\n/etc/hostname\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Old option 'f' requires an argument.\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Old option 'f' requires an argument.\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Refusing to write archive contents to terminal (missing -f option?)\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "d/a.txt\ntar: d/none: Not found in archive\ntar: Exiting with failure status due to previous errors\n2\n",
+    "status": 0
+   },
+   {
+    "out": "d/sub/b.sh\nt.txt\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Cannot update compressed archives\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "t.txt\n2\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\n2\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\n",
+    "status": 0
+   },
+   {
+    "out": "drwxr-xr-x student/student   0 DATE one/\n-rw-r--r-- student/student   2 DATE one/f\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Archive is compressed. Use -z option\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "6\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/link\nd/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/a.txt\nd/link\nd/n.txt\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/link\n",
+    "status": 0
+   },
+   {
+    "out": "tar: one/self.tar: archive cannot contain itself; not dumped\n0\n",
+    "status": 0
+   },
+   {
+    "out": "./\n./a.txt\n./link\n./n.txt\n./sub/\n./sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "a.txt\nn.txt\nb.sh\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\none/self.tar\nt.txt\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\none/self.tar\nt.txt\n",
+    "status": 0
+   },
+   {
+    "out": "t.txt\n",
+    "status": 0
+   },
+   {
+    "out": "t.txt\n",
+    "status": 0
+   },
+   {
+    "out": "t.txt\n",
+    "status": 0
+   },
+   {
+    "out": "v\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\none/self.tar\none/\none/f\none/self.tar\n",
+    "status": 0
+   },
+   {
+    "out": "tar: invalid option -- 'y'\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "tar: unrecognized option '--foo'\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "tar: You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "d/a.txt\nd/link\nd/n.txt\nd/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- student/student   9 DATE t.txt\ndrwxr-xr-x student/student   0 DATE d/sub/\n-rwxr-xr-x student/student   2 DATE d/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "tar: /etc/x.tar: Cannot open: Permission denied\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: d: Cannot open: Is a directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Cowardly refusing to create an empty archive\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: empty.txt: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors\n2\n",
+    "status": 0
+   },
+   {
+    "out": "d/a.txt\nd/n.txt\nt.txt\nt.txt\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\ntar: *.txt: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "t.txt: Mod time differs\nt.txt: Size differs\n",
+    "status": 1
+   },
+   {
+    "out": "tar: one/f: Cannot open: File exists\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "tar (GNU tar) 1.35\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Refusing to write archive contents to terminal (missing -f option?)\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "10240\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\none/self.tar\none/\none/f\none/self.tar\n",
+    "status": 0
+   },
+   {
+    "out": "one/\none/f\none/self.tar\n",
+    "status": 0
+   },
+   {
+    "out": "d/\nd/a.txt\nd/link\nd/n.txt\nd/sub/\nd/sub/b.sh\n",
+    "status": 0
+   },
+   {
+    "out": "\ngzip: stdin: unexpected end of file\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "700\n600\n755\n644\n",
+    "status": 0
+   },
+   {
+    "out": "secret\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "tar root",
+  "user": "root",
+  "cwd": "/root/w",
+  "setup": "umask 022; rm -rf /root/w; mkdir -p /root/w/p; cd /root/w; echo a > p/a; echo b > p/b; chown student:student p/a; chown 4242:4343 p/b; chmod 4755 p/a",
+  "lines": [
+   "tar cf p.tar --sort=name p; tar tvf p.tar",
+   "tar tvf p.tar --numeric-owner",
+   "rm -r p; tar xf p.tar; stat -c '%n %u %g %a' p p/a p/b",
+   "tar xf p.tar --no-same-owner; stat -c '%n %u %g' p/b",
+   "tar xf p.tar -C /nodir",
+   "tar cf p2.tar /root/w/p/a /root/w/p/b",
+   "tar cf p3.tar --sort=name p /dev/null; tar tvf p3.tar",
+   "tar cf p4.tar ../w/p; tar tf p4.tar | sort",
+   "tar czpf /tmp/etc.tar.gz /etc/skel; echo $?; tar tzf /tmp/etc.tar.gz | grep -c bashrc",
+   "rm -rf /root/w/*"
+  ],
+  "real": [
+   {
+    "out": "drwxr-xr-x root/root         0 DATE p/\n-rwsr-xr-x student/student   2 DATE p/a\n-rw-r--r-- 4242/4343         2 DATE p/b\n",
+    "status": 0
+   },
+   {
+    "out": "drwxr-xr-x 0/0               0 DATE p/\n-rwsr-xr-x 1000/1000         2 DATE p/a\n-rw-r--r-- 4242/4343         2 DATE p/b\n",
+    "status": 0
+   },
+   {
+    "out": "p 0 0 755\np/a 1000 1000 4755\np/b 4242 4343 644\n",
+    "status": 0
+   },
+   {
+    "out": "p/b 0 0\n",
+    "status": 0
+   },
+   {
+    "out": "tar: /nodir: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Removing leading `/' from member names\ndrwxr-xr-x root/root         0 DATE p/\n-rwsr-xr-x root/root         2 DATE p/a\n-rw-r--r-- root/root         2 DATE p/b\ncrw-rw-rw- root/root       1,3 DATE dev/null\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Removing leading `../' from member names\nw/p/\nw/p/a\nw/p/b\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Removing leading `/' from member names\n0\n1\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "tar links and errors",
+  "setup": "umask 022; cd /home/student; seq 1 500 > n; echo hi > t; ln t t2; ln -s n l; mkdir d 日本 h; echo a > h/1; ln h/1 h/2; echo a > '日本/あ い'; echo b > 'd/a b'; chown -hR student:student .; chmod 000 'd/a b'",
+  "lines": [
+   "tar xf n",
+   "gzip -k n; tar xf n.gz; tar xzf n.gz",
+   "tar xzf nofile.tar.gz",
+   "tar xJf nofile.tar.xz",
+   "tar tf nofile.tar.gz",
+   {
+    "run": "tar czf /etc/x.tgz n",
+    "skip": "本物は Broken pipe の行が出たり出なかったりする"
+   },
+   {
+    "run": "tar czf nodir/x.tgz n",
+    "skip": "同じ"
+   },
+   "tar cvf j.tar 日本; tar tf j.tar",
+   "tar cf z.tar d",
+   "tar xzf",
+   "tar -xz -f",
+   "tar --file",
+   "tar x",
+   "tar t",
+   "tar xf z.tar -C",
+   "tar cf - n | tar xvf -",
+   "tar xvf z.tar n",
+   "tar cf h.tar --sort=name h; tar tvf h.tar; rm -r h; tar xf h.tar; stat -c '%h' h/1 h/2; rm -r h; tar xf h.tar h/2",
+   "tar xf j.tar --one-top-level=k; ls k",
+   "echo n | tar -cf T.tar -T -; tar tf T.tar",
+   "printf 'n*\\n' > ex; tar cf X.tar -X ex n t; tar tf X.tar",
+   "tar -tvf j.tar 日本/",
+   "tar tf j.tar 日",
+   "tar xvf j.tar -C /etc",
+   "tar cf q.tar n; tar -x -v -f q.tar -C /tmp n; ls /tmp",
+   "tar cvf q.tar ./n .//t",
+   "tar --help | head -3",
+   "tar -cvf",
+   "tar -f x.tar",
+   "tar cjvf",
+   "tar cf x.tar -C nodir n",
+   "tar cf x.tar -C",
+   "tar czvf n.tgz n --remove-files; ls n",
+   "tar zxvf n.tgz",
+   "tar -zxvf n.tgz -C /root",
+   "tar xf n.tgz --to-stdout | wc -l",
+   "tar cf q.tar l d; tar tvf q.tar | cut -c1-10",
+   "tar chf q.tar l; tar tvf q.tar | cut -c1-26",
+   "tar -czf a.tgz -- n; tar tf a.tgz",
+   "tar czf - n",
+   "tar tzvf",
+   "mkdir ro; chmod 555 ro; cd ro; tar xvf ../j.tar; cd ..; tar cf a.tar n; tar Af a.tar j.tar; tar tf a.tar",
+   "tar xvfC a.tar /tmp",
+   "tar xvf a.tar no1 no2",
+   "tar tvf a.tar no1 n",
+   "tar vf a.tar",
+   "tar xf a.tar b.tar",
+   {
+    "run": "tar -n -tf a.tar",
+    "skip": "使わないオプションは日本語で断る"
+   }
+  ],
+  "real": [
+   {
+    "out": "tar: This does not look like a tar archive\ntar: Skipping to next header\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "tar: This does not look like a tar archive\ntar: Skipping to next header\ntar: Exiting with failure status due to previous errors\ntar: This does not look like a tar archive\ntar: Skipping to next header\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "tar (child): nofile.tar.gz: Cannot open: No such file or directory\ntar (child): Error is not recoverable: exiting now\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar (child): nofile.tar.xz: Cannot open: No such file or directory\ntar (child): Error is not recoverable: exiting now\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: nofile.tar.gz: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar (child): /etc/x.tgz: Cannot open: Permission denied\ntar (child): Error is not recoverable: exiting now\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar (child): nodir/x.tgz: Cannot open: No such file or directory\ntar (child): Error is not recoverable: exiting now\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "日本/\n日本/あ い\n日本/\n日本/あ い\n",
+    "status": 0
+   },
+   {
+    "out": "tar: d/a b: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Old option 'f' requires an argument.\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: option requires an argument -- 'f'\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "tar: option '--file' requires an argument\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "tar: Refusing to read archive contents from terminal (missing -f option?)\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Refusing to read archive contents from terminal (missing -f option?)\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: option requires an argument -- 'C'\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "n\n",
+    "status": 0
+   },
+   {
+    "out": "tar: n: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "drwxr-xr-x student/student   0 DATE h/\n-rw-r--r-- student/student   2 DATE h/1\nhrw-r--r-- student/student   0 DATE h/2 link to h/1\n2\n2\ntar: h/2: Cannot hard link to ‘h/1’: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "日本\n",
+    "status": 0
+   },
+   {
+    "out": "n\n",
+    "status": 0
+   },
+   {
+    "out": "t\n",
+    "status": 0
+   },
+   {
+    "out": "drwxr-xr-x student/student   0 DATE 日本/\n-rw-r--r-- student/student   2 DATE 日本/あ い\n",
+    "status": 0
+   },
+   {
+    "out": "tar: 日: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "日本/\ntar: 日本: Cannot mkdir: Permission denied\n日本/あ い\ntar: 日本: Cannot mkdir: Permission denied\ntar: 日本/あ い: Cannot open: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "n\nn\n",
+    "status": 0
+   },
+   {
+    "out": "./n\n.//t\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: tar [OPTION...] [FILE]...\nGNU 'tar' saves many files together into a single tape or disk archive, and can\nrestore individual files from the archive.\n",
+    "status": 0
+   },
+   {
+    "out": "tar: option requires an argument -- 'f'\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "tar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Old option 'f' requires an argument.\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: nodir: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: option requires an argument -- 'C'\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "n\nls: cannot access 'n': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "n\n",
+    "status": 0
+   },
+   {
+    "out": "n\ntar: n: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "500\n",
+    "status": 0
+   },
+   {
+    "out": "tar: d/a b: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors\nlrwxrwxrwx\ndrwxr-xr-x\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- student/student\n",
+    "status": 0
+   },
+   {
+    "out": "n\n",
+    "status": 0
+   },
+   {
+    "out": "tar: Refusing to write archive contents to terminal (missing -f option?)\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "out": "tar: Old option 'f' requires an argument.\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "日本/\ntar: 日本: Cannot mkdir: Permission denied\n日本/あ い\ntar: 日本: Cannot mkdir: Permission denied\ntar: 日本/あ い: Cannot open: No such file or directory\ntar: Exiting with failure status due to previous errors\nn\n日本/\n日本/あ い\n",
+    "status": 0
+   },
+   {
+    "out": "n\n日本/\n日本/あ い\n",
+    "status": 0
+   },
+   {
+    "out": "tar: no1: Not found in archive\ntar: no2: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "-rw-r--r-- student/student 1892 DATE n\ntar: no1: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "tar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "out": "tar: b.tar: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "out": "n\n日本/\n日本/あ い\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "gzip",
+  "setup": "umask 022; cd /home/student; seq 1 5000 > n; echo hi > tiny; cp n n2; mkdir d; echo q > d/q; echo w > d/w; ln -s n l; echo a > h; ln h h2; echo a > su; chown -hR student:student .; chmod 4755 su; touch -d '2026-01-02 03:04' n2",
+  "ignore": [
+   "^ +\\d+ +23893  5\\d\\.\\d%",
+   "5\\d\\.\\d%",
+   "(?<=overwrite \\(y or n\\)\\?)\\s*"
+  ],
+  "lines": [
+   "gzip n; ls n*",
+   "gunzip n.gz; ls n*",
+   "gzip -k n; ls n*",
+   {
+    "run": "gzip n",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "gzip n",
+    "type": [
+     "y"
+    ]
+   },
+   "ls n*",
+   "gunzip -k n.gz; echo n | gzip n; echo $?",
+   "gzip -f n; ls n*",
+   "zcat n.gz | tail -2",
+   "gzip -l n.gz",
+   "gzip -v n2",
+   "stat -c '%Y %a %U' n2.gz",
+   "gunzip -v n2.gz",
+   "stat -c '%Y' n2",
+   "gzip -c n2 > c.gz; ls c.gz n2; zcat c.gz | wc -l",
+   "gzip -d c.gz; ls c",
+   "gzip nofile",
+   "gunzip nofile",
+   "gunzip nofile.gz",
+   "zcat nofile",
+   "gunzip n2",
+   "cp n2 fake.gz; gunzip fake.gz",
+   "zcat fake.gz",
+   "gzip d",
+   "gzip -r d; ls d",
+   "gunzip -r d; ls d",
+   "gzip l; ls -l l | cut -c1-10",
+   "gzip h",
+   "gzip su",
+   "gzip",
+   "gzip -c n2 | cat > /dev/null; echo $?",
+   "gzip < n2 | gunzip | wc -c",
+   "echo hello | gzip | zcat",
+   "gzip n.gz",
+   "gzip -9 -k n2; ls",
+   "gzip -tv n2.gz; echo $?",
+   "gzip -t fake.gz; echo $?",
+   "gzip -z",
+   "gzip --foo",
+   {
+    "run": "gunzip -k n2.gz",
+    "type": [
+     "n"
+    ]
+   },
+   "echo y | gunzip -k n2.gz; echo $?",
+   "gzip -l n2.gz nofile",
+   "gzip -S .zz n2; ls n2*",
+   "gunzip n2.zz; gunzip -S .zz n2.zz; ls n2*",
+   "rm n2.gz; gzip -kv tiny n2",
+   "cp n2.gz x.tgz; gunzip x.tgz; ls x*",
+   "gzip -h | head -2",
+   "gzip -V | head -1",
+   "gunzip -c n2.gz > z; cmp z n2; cat n2.gz n2.gz > dd.gz; zcat dd.gz | wc -l",
+   "zcat < n2.gz | wc -l",
+   "zcat n2.gz no.gz | tail -1",
+   "gzip /etc/hostname",
+   "gzip -kc /etc/hostname | zcat",
+   "ls -l n2.gz | cut -c1-10",
+   "touch e; gzip -kv e; gzip -l e.gz",
+   "zcat",
+   "gzip -v < n2 | wc -l > /dev/null",
+   "gzip -cv n2 > /dev/null",
+   "gzip -d -f -k n2.gz; ls n2*"
+  ],
+  "real": [
+   {
+    "out": "n.gz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "n  n2\n",
+    "status": 0
+   },
+   {
+    "out": "n  n.gz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: n.gz already exists; do you wish to overwrite (y or n)?IGNnot overwritten\n",
+    "status": 2
+   },
+   {
+    "out": "gzip: n.gz already exists; do you wish to overwrite (y or n)?IGN",
+    "status": 0
+   },
+   {
+    "out": "n.gz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: n.gz already exists;\tnot overwritten\n2\n",
+    "status": 0
+   },
+   {
+    "out": "n.gz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "4999\n5000\n",
+    "status": 0
+   },
+   {
+    "out": "         compressed        uncompressed  ratio uncompressed_name\nIGN n\n",
+    "status": 0
+   },
+   {
+    "out": "n2:\t IGN -- replaced with n2.gz\n",
+    "status": 0
+   },
+   {
+    "out": "1767290640 644 student\n",
+    "status": 0
+   },
+   {
+    "out": "n2.gz:\t IGN -- replaced with n2\n",
+    "status": 0
+   },
+   {
+    "out": "1767290640\n",
+    "status": 0
+   },
+   {
+    "out": "c.gz  n2\n5000\n",
+    "status": 0
+   },
+   {
+    "out": "c\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: nofile: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: nofile.gz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: nofile.gz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: nofile.gz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: n2: unknown suffix -- ignored\n",
+    "status": 2
+   },
+   {
+    "out": "\ngzip: fake.gz: not in gzip format\n",
+    "status": 1
+   },
+   {
+    "out": "\ngzip: fake.gz: not in gzip format\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: d is a directory -- ignored\n",
+    "status": 2
+   },
+   {
+    "out": "q.gz  w.gz\n",
+    "status": 0
+   },
+   {
+    "out": "q  w\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: l: Too many levels of symbolic links\nlrwxrwxrwx\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: h has 1 other link -- file ignored\n",
+    "status": 2
+   },
+   {
+    "out": "gzip: su is set-user-ID on execution - ignored\n",
+    "status": 2
+   },
+   {
+    "out": "gzip: compressed data not written to a terminal. Use -f to force compression.\nFor help, type: gzip -h\n",
+    "status": 1
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "23893\n",
+    "status": 0
+   },
+   {
+    "out": "hello\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: n.gz already has .gz suffix -- unchanged\n",
+    "status": 0
+   },
+   {
+    "out": "c  d  fake.gz  h  h2  l  n.gz  n2  n2.gz  su  tiny\n",
+    "status": 0
+   },
+   {
+    "out": "n2.gz:\t OK\n0\n",
+    "status": 0
+   },
+   {
+    "out": "\ngzip: fake.gz: not in gzip format\n1\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: invalid option -- 'z'\nTry `gzip --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: unrecognized option '--foo'\nTry `gzip --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "gzip: n2 already exists; do you wish to overwrite (y or n)?IGNnot overwritten\n",
+    "status": 2
+   },
+   {
+    "out": "gzip: n2 already exists;\tnot overwritten\n2\n",
+    "status": 0
+   },
+   {
+    "out": "         compressed        uncompressed  ratio uncompressed_name\nIGN n2\ngzip: nofile.gz: No such file or directory\nIGN (totals)\n",
+    "status": 1
+   },
+   {
+    "out": "n2.gz  n2.zz\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: n2.zz: unknown suffix -- ignored\nn2  n2.gz\n",
+    "status": 0
+   },
+   {
+    "out": "tiny:\t-66.7% -- created tiny.gz\nn2:\t IGN -- created n2.gz\n",
+    "status": 0
+   },
+   {
+    "out": "x.tar\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: gzip [OPTION]... [FILE]...\nCompress or uncompress FILEs (by default, compress FILES in-place).\n",
+    "status": 0
+   },
+   {
+    "out": "gzip 1.12\n",
+    "status": 0
+   },
+   {
+    "out": "10000\n",
+    "status": 0
+   },
+   {
+    "out": "5000\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: no.gz: No such file or directory\n5000\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: /etc/hostname.gz: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r--\n",
+    "status": 0
+   },
+   {
+    "out": "e:\t  0.0% -- created e.gz\n         compressed        uncompressed  ratio uncompressed_name\n                 22                   0   0.0% e\n",
+    "status": 0
+   },
+   {
+    "out": "gzip: compressed data not read from a terminal. Use -f to force decompression.\nFor help, type: gzip -h\n",
+    "status": 1
+   },
+   {
+    "out": " IGN\n",
+    "status": 0
+   },
+   {
+    "out": "n2:\t IGN -- replaced with stdout\n",
+    "status": 0
+   },
+   {
+    "out": "n2  n2.gz\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "bzip2",
+  "setup": "umask 022; cd /home/student; seq 1 5000 > n; echo hi > tiny; cp n n2; mkdir d; ln -s n l; echo a > h; ln h h2; chown -hR student:student .",
+  "ignore": [
+   " +[\\d.]+:1,.*saved, 23893 in, \\d+ out"
+  ],
+  "lines": [
+   "bzip2 n; ls n*",
+   "bzip2 n",
+   "bunzip2 n.bz2; ls n*",
+   "bzip2 -k n; ls n*",
+   "bzip2 n",
+   "bzip2 -f n; ls n*",
+   "bzcat n.bz2 | tail -1",
+   "bzip2 -v n2",
+   "bunzip2 -v n2.bz2",
+   "bzip2 -d n.bz2; ls n*",
+   "bunzip2 n",
+   "bunzip2 nofile.bz2",
+   "bzip2 d",
+   "bzip2 l",
+   "bzip2 h",
+   "bzip2 -kc n | bunzip2 | wc -l",
+   "cp n f.bz2; bunzip2 f.bz2",
+   "bzcat f.bz2",
+   "bzip2",
+   "bzip2 -c n",
+   "bzip2 -z9k tiny; ls",
+   "bzip2 -tv tiny.bz2",
+   "bzip2 -t tiny.bz2 f.bz2",
+   "bunzip2 tiny.bz2",
+   "bzip2 --foo",
+   "bzip2 -y n",
+   "bzip2 tiny.bz2",
+   "bzcat nofile",
+   "bzcat",
+   "echo a | bzip2 | bzcat",
+   "bunzip2 -kv tiny.bz2 f.bz2",
+   "ls"
+  ],
+  "real": [
+   {
+    "out": "n.bz2  n2\n",
+    "status": 0
+   },
+   {
+    "out": "bzip2: Can't open input file n: No such file or directory.\n",
+    "status": 1
+   },
+   {
+    "out": "n  n2\n",
+    "status": 0
+   },
+   {
+    "out": "n  n.bz2  n2\n",
+    "status": 0
+   },
+   {
+    "out": "bzip2: Output file n.bz2 already exists.\n",
+    "status": 1
+   },
+   {
+    "out": "n.bz2  n2\n",
+    "status": 0
+   },
+   {
+    "out": "5000\n",
+    "status": 0
+   },
+   {
+    "out": "  n2:IGN.\n",
+    "status": 0
+   },
+   {
+    "out": "  n2.bz2:  done\n",
+    "status": 0
+   },
+   {
+    "out": "n  n2\n",
+    "status": 0
+   },
+   {
+    "out": "bunzip2: Can't guess original name for n -- using n.out\nbunzip2: n is not a bzip2 file.\n",
+    "status": 2
+   },
+   {
+    "out": "bunzip2: Can't open input file nofile.bz2: No such file or directory.\n",
+    "status": 1
+   },
+   {
+    "out": "bzip2: Input file d is a directory.\n",
+    "status": 1
+   },
+   {
+    "out": "bzip2: Input file l is not a normal file.\n",
+    "status": 1
+   },
+   {
+    "out": "bzip2: Input file h has 1 other link.\n",
+    "status": 1
+   },
+   {
+    "out": "5000\n",
+    "status": 0
+   },
+   {
+    "out": "bunzip2: f.bz2 is not a bzip2 file.\n",
+    "status": 2
+   },
+   {
+    "out": "bzcat: f.bz2 is not a bzip2 file.\n",
+    "status": 2
+   },
+   {
+    "out": "bzip2: I won't write compressed data to a terminal.\nbzip2: For help, type: `bzip2 --help'.\n",
+    "status": 1
+   },
+   {
+    "out": "bzip2: I won't write compressed data to a terminal.\nbzip2: For help, type: `bzip2 --help'.\n",
+    "status": 1
+   },
+   {
+    "out": "d  f.bz2  h  h2  l  n  n2  tiny  tiny.bz2\n",
+    "status": 0
+   },
+   {
+    "out": "  tiny.bz2: ok\n",
+    "status": 0
+   },
+   {
+    "out": "bzip2: f.bz2: bad magic number (file not created by bzip2)\n\nYou can use the `bzip2recover' program to attempt to recover\ndata from undamaged sections of corrupted files.\n\n",
+    "status": 2
+   },
+   {
+    "out": "bunzip2: Output file tiny already exists.\n",
+    "status": 1
+   },
+   {
+    "out": "bzip2: Bad flag `--foo'\nbzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019.\n\n   usage: bzip2 [flags and input files in any order]\n\n   -h --help           print this message\n   -d --decompress     force decompression\n   -z --compress       force compression\n   -k --keep           keep (don't delete) input files\n   -f --force          overwrite existing output files\n   -t --test           test compressed file integrity\n   -c --stdout         output to standard out\n   -q --quiet          suppress noncritical error messages\n   -v --verbose        be verbose (a 2nd -v gives more)\n   -L --license        display software version & license\n   -V --version        display software version & license\n   -s --small          use less memory (at most 2500k)\n   -1 .. -9            set block size to 100k .. 900k\n   --fast              alias for -1\n   --best              alias for -9\n\n   If invoked as `bzip2', default action is to compress.\n              as `bunzip2',  default action is to decompress.\n              as `bzcat', default action is to decompress to stdout.\n\n   If no file names are given, bzip2 compresses or decompresses\n   from standard input to standard output.  You can combine\n   short flags, so `-v -4' means the same as -v4 or -4v, &c.\n\n",
+    "status": 1
+   },
+   {
+    "out": "bzip2: Bad flag `-y'\nbzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019.\n\n   usage: bzip2 [flags and input files in any order]\n\n   -h --help           print this message\n   -d --decompress     force decompression\n   -z --compress       force compression\n   -k --keep           keep (don't delete) input files\n   -f --force          overwrite existing output files\n   -t --test           test compressed file integrity\n   -c --stdout         output to standard out\n   -q --quiet          suppress noncritical error messages\n   -v --verbose        be verbose (a 2nd -v gives more)\n   -L --license        display software version & license\n   -V --version        display software version & license\n   -s --small          use less memory (at most 2500k)\n   -1 .. -9            set block size to 100k .. 900k\n   --fast              alias for -1\n   --best              alias for -9\n\n   If invoked as `bzip2', default action is to compress.\n              as `bunzip2',  default action is to decompress.\n              as `bzcat', default action is to decompress to stdout.\n\n   If no file names are given, bzip2 compresses or decompresses\n   from standard input to standard output.  You can combine\n   short flags, so `-v -4' means the same as -v4 or -4v, &c.\n\n",
+    "status": 1
+   },
+   {
+    "out": "bzip2: Input file tiny.bz2 already has .bz2 suffix.\n",
+    "status": 1
+   },
+   {
+    "out": "bzcat: Can't open input file nofile: No such file or directory.\n",
+    "status": 1
+   },
+   {
+    "out": "bzcat: I won't read compressed data from a terminal.\nbzcat: For help, type: `bzcat --help'.\n",
+    "status": 1
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "bunzip2: Output file tiny already exists.\n  f.bz2:    not a bzip2 file.\n",
+    "status": 2
+   },
+   {
+    "out": "d  f.bz2  h  h2  l  n  n2  tiny  tiny.bz2\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "xz",
+  "setup": "umask 022; cd /home/student; seq 1 5000 > n; echo hi > tiny; cp n n2; mkdir d; ln -s n l; echo a > h; ln h h2; chown -hR student:student .",
+  "ignore": [
+   " *[\\d.,]+ [KMG]?i?B +23\\.3 KiB +[\\d.]+",
+   "^ *Strms.*"
+  ],
+  "lines": [
+   "xz n; ls n*",
+   "xz n",
+   "unxz n.xz; ls n*",
+   "xz -k n; ls n*",
+   "xz n",
+   "xz -f n; ls n*",
+   "xzcat n.xz | tail -1",
+   "xz -dk n.xz; ls n*",
+   "xz -d n.xz",
+   "xz -v tiny; ls",
+   "unxz tiny.xz; ls",
+   "unxz n",
+   "unxz nofile.xz",
+   "xz d",
+   "xz l",
+   "xz h",
+   "xz -kc n | xz -dc | wc -l",
+   "cp n f.xz; unxz f.xz",
+   "xzcat f.xz",
+   "xz -c n",
+   "xz",
+   "xz -l n.xz",
+   "xz -l n",
+   "xz --foo",
+   "xz -y",
+   "xz n.xz",
+   "echo a | xz | xzcat",
+   "xzcat nofile",
+   "xzcat",
+   "xz -9 -e -k tiny; ls t*",
+   "xz -T0 -kf tiny; echo $?",
+   "xz -t n.xz; echo $?",
+   "xz -t f.xz; echo $?",
+   "gzip n2; unxz n2.gz; bunzip2 n2.gz; cp n2.gz q.xz; unxz q.xz; xzcat n2.gz | tail -1",
+   "bzcat n2.gz",
+   "zcat tiny.xz",
+   "cp n.xz m; unxz m",
+   "gzip n.xz; ls n*"
+  ],
+  "real": [
+   {
+    "out": "n.xz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "xz: n: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "n  n2\n",
+    "status": 0
+   },
+   {
+    "out": "n  n.xz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "xz: n.xz: File exists\n",
+    "status": 1
+   },
+   {
+    "out": "n.xz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "5000\n",
+    "status": 0
+   },
+   {
+    "out": "n  n.xz  n2\n",
+    "status": 0
+   },
+   {
+    "out": "xz: n: File exists\n",
+    "status": 1
+   },
+   {
+    "out": "tiny (1/1)\n\n  100 %                  60 B / 3 B > 9.999\nd  h  h2  l  n  n.xz  n2  tiny.xz\n",
+    "status": 0
+   },
+   {
+    "out": "d  h  h2  l  n  n.xz  n2  tiny\n",
+    "status": 0
+   },
+   {
+    "out": "unxz: n: File format not recognized\n",
+    "status": 1
+   },
+   {
+    "out": "unxz: nofile.xz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "xz: d: Is a directory, skipping\n",
+    "status": 2
+   },
+   {
+    "out": "xz: l: Is a symbolic link, skipping\n",
+    "status": 2
+   },
+   {
+    "out": "xz: h: Input file has more than one hard link, skipping\n",
+    "status": 2
+   },
+   {
+    "out": "5000\n",
+    "status": 0
+   },
+   {
+    "out": "unxz: f.xz: File format not recognized\n",
+    "status": 1
+   },
+   {
+    "out": "xzcat: f.xz: File format not recognized\n",
+    "status": 1
+   },
+   {
+    "out": "xz: Compressed data cannot be written to a terminal\nxz: Try `xz --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "xz: Compressed data cannot be written to a terminal\nxz: Try `xz --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "IGN\n    1       1IGN  CRC64   n.xz\n",
+    "status": 0
+   },
+   {
+    "out": "xz: n: File format not recognized\n",
+    "status": 1
+   },
+   {
+    "out": "xz: unrecognized option '--foo'\nxz: Try `xz --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "xz: invalid option -- 'y'\nxz: Try `xz --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "xz: n.xz: File already has `.xz' suffix, skipping\n",
+    "status": 2
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "xzcat: nofile: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "xzcat: Compressed data cannot be read from a terminal\n",
+    "status": 1
+   },
+   {
+    "out": "tiny  tiny.xz\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "xz: f.xz: File format not recognized\n1\n",
+    "status": 0
+   },
+   {
+    "out": "unxz: n2.gz: File format not recognized\nbunzip2: Can't guess original name for n2.gz -- using n2.gz.out\nbunzip2: n2.gz is not a bzip2 file.\nunxz: q.xz: File format not recognized\nxzcat: n2.gz: File format not recognized\n",
+    "status": 0
+   },
+   {
+    "out": "bzcat: n2.gz is not a bzip2 file.\n",
+    "status": 2
+   },
+   {
+    "out": "\ngzip: tiny.xz: not in gzip format\n",
+    "status": 1
+   },
+   {
+    "out": "unxz: m: Filename has an unknown suffix, skipping\n",
+    "status": 2
+   },
+   {
+    "out": "n  n.xz.gz  n2.gz\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "sizes",
+  "setup": "umask 022; cd /home/student; seq 1 5000 > n; echo hi > tiny; chown -R student:student .",
+  "lines": [
+   "small() { [ $(wc -c < $1) -lt $(wc -c < $2) ] && echo $1 smaller || echo $1 larger; }",
+   "gzip -k n; bzip2 -k n; xz -k n; small n.gz n; small n.bz2 n.gz; small n.xz n.bz2",
+   "gzip -k tiny; wc -c tiny.gz",
+   "mkdir d; cp n d; tar cf d.tar d; tar czf d.tgz d; wc -c d.tar; small d.tgz d.tar",
+   "ls -s d.tar | cut -c1-3"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "n.gz smaller\nn.bz2 smaller\nn.xz smaller\n",
+    "status": 0
+   },
+   {
+    "out": "28 tiny.gz\n",
+    "status": 0
+   },
+   {
+    "out": "30720 d.tar\nd.tgz smaller\n",
+    "status": 0
+   },
+   {
+    "out": "32\n",
+    "status": 0
+   }
+  ]
+ }
+]

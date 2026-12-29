@@ -1,0 +1,140 @@
+{
+  "demos": {
+    "bashrc": {
+      "title": "エイリアスを残す",
+      "tasks": [
+        {
+          "ask": "`~/.bashrc` の最後に、`alias lt='ls -ltr'` という行を書き足しましょう。",
+          "hint": "`echo \"足したい行\" >> ~/.bashrc` と打ちます。`>` は1つではなく2つです。",
+          "answer": "echo \"alias lt='ls -ltr'\" >> ~/.bashrc",
+          "check": {
+            "state": "cd /home/student; grep -Eq '^ *alias lt=.?ls -ltr' .bashrc && grep -q HISTSIZE .bashrc"
+          },
+          "done": "ファイルには書けました。でも、今のシェルはまだ知りません。"
+        },
+        {
+          "ask": "今のシェルが `lt` を知っているか、`type lt` で聞いてみましょう。",
+          "hint": "そのまま `type lt` と打ちます。",
+          "answer": "type lt",
+          "check": {
+            "ran": "^(type|alias)\\s+lt$",
+            "fails": true
+          },
+          "done": "まだ見つかりません。このシェルが `~/.bashrc` を読んだのは、書き足す前だったからです。"
+        },
+        {
+          "ask": "`~/.bashrc` を、今のシェルに読み直させましょう。",
+          "hint": "`source` のあとに、ファイルの名前を書きます。",
+          "answer": "source ~/.bashrc",
+          "check": {
+            "shell": "alias lt"
+          },
+          "done": "読み直しました。もう `lt` が使えます。次に開く端末では、何もしなくても使えます。"
+        }
+      ]
+    },
+    "login": {
+      "title": "名乗り出る設定ファイル",
+      "setup": "cd /home/student; echo 'echo \"[.bashrc を読みました]\"' >> .bashrc; echo 'echo \"[.profile を読みました]\"' >> .profile",
+      "unreal": "シェルの中でもう1つ対話的なシェルを開くので、本物では端末の制御文字と sudo の案内が混ざる",
+      "tasks": [
+        {
+          "ask": "`bash` と打って、ふつうのシェルを1つ開きましょう。名乗りを見たら、`exit` で戻ります。",
+          "hint": "`bash`、次の行で `exit` です。",
+          "answer": [
+            {
+              "run": "bash",
+              "type": [
+                "exit"
+              ]
+            }
+          ],
+          "check": {
+            "ran": "^bash$",
+            "fails": true
+          },
+          "done": "名乗ったのは `~/.bashrc` だけでした。"
+        },
+        {
+          "ask": "今度は `bash -l` で、ログインシェルを開きましょう。見たら `exit` で戻ります。",
+          "hint": "`-l` は小文字のエルです。",
+          "answer": [
+            {
+              "run": "bash -l",
+              "type": [
+                "exit"
+              ]
+            }
+          ],
+          "check": {
+            "ran": "^bash\\s+(-l|--login)$",
+            "fails": true
+          },
+          "done": "2つとも名乗りました。`~/.profile` の中から `~/.bashrc` が呼ばれているので、`~/.bashrc` のほうが先に出ます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引っ越したパソコンを、自分の環境にする",
+    "intro": "新しいパソコンに、前から使っていた自作のコマンド `tools/hello` と、設定ファイル `app.sh` だけを持ってきました。使いやすく整えてください。",
+    "setup": "cd /home/student; mkdir tools; printf \"#!/bin/bash\\necho Hello\\n\" > tools/hello; chmod +x tools/hello; echo \"export APP_MODE=practice\" > app.sh; echo memo > notes.txt; chown -R student: tools app.sh notes.txt",
+    "tasks": [
+      {
+        "ask": "今の端末で、`hello` と名前だけで打てるようにしてください。ほかのコマンドも今までどおり使えるままにします。",
+        "hint": "`PATH` に、今の中身を残したまま `$HOME/tools` を足します。",
+        "answer": "PATH=\"$PATH:$HOME/tools\"",
+        "check": {
+          "shell": "[ \"$(command -v hello)\" = /home/student/tools/hello ] && command -v cat > /dev/null"
+        },
+        "done": "シェルが `tools` の中も探すようになりました。`hello` と打って確かめられます。"
+      },
+      {
+        "ask": "ログインし直しても `hello` が使えるように、同じ行を `~/.profile` の最後に書き足してください。元の中身は消さないこと。",
+        "hint": "`echo` で書くなら、`$PATH` が今の値に変わらないよう、全体をシングルクォートで囲みます。",
+        "answer": "echo 'PATH=\"$PATH:$HOME/tools\"' >> ~/.profile",
+        "check": {
+          "state": "grep -q BASH_VERSION /home/student/.profile && [ \"$(sudo -iu student bash -c 'command -v hello')\" = /home/student/tools/hello ]"
+        },
+        "done": "ログインシェルは `~/.profile` を読むので、次のログインからは初めから使えます。"
+      },
+      {
+        "ask": "`lt` と打つと `ls -ltr` が動くエイリアスを、`~/.bashrc` に書き足してください。",
+        "hint": "`alias 名前='中身'` の1行を、`>>` で後ろに足します。",
+        "answer": "echo \"alias lt='ls -ltr'\" >> ~/.bashrc",
+        "check": {
+          "state": "cd /home/student; grep -Eq '^ *alias lt=.?ls -ltr' .bashrc && grep -q HISTSIZE .bashrc"
+        },
+        "done": "これで、新しく開く端末では `lt` が使えます。"
+      },
+      {
+        "ask": "そのエイリアスを、端末を開き直さずに、今すぐ使えるようにしてください。",
+        "hint": "今のシェルに、書いたファイルを読み直させます。",
+        "answer": "source ~/.bashrc",
+        "check": {
+          "shell": "alias lt"
+        },
+        "done": "今のシェルが `~/.bashrc` を上から実行し直しました。"
+      },
+      {
+        "ask": "`app.sh` には環境変数 `APP_MODE` の設定が書いてあります。今のシェルに、その設定を取り込んでください。",
+        "hint": "`bash app.sh` では、子どものシェルと一緒に消えてしまいます。",
+        "answer": ". ./app.sh",
+        "check": {
+          "shell": "[ \"$(printenv APP_MODE)\" = practice ]"
+        },
+        "done": "`.` は `source` と同じ働きです。`echo $APP_MODE` で値を見られます。"
+      },
+      {
+        "ask": "`backup` ディレクトリを作り、成功したときだけ `notes.txt` をその中にコピーする。これを、1行で書いて実行してください。",
+        "hint": "`mkdir` と `cp` を、「成功したときだけ次へ」の記号でつなぎます。`backup` をもう作ってしまったなら、`rmdir backup` で消してからどうぞ。",
+        "answer": "mkdir backup && cp notes.txt backup/",
+        "check": {
+          "ran": "&&",
+          "state": "cmp /home/student/notes.txt /home/student/backup/notes.txt"
+        },
+        "done": "ディレクトリができたので、コピーまで進みました。もう一度打つと、`mkdir` が失敗してそこで止まります。"
+      }
+    ]
+  }
+}

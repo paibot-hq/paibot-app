@@ -1,0 +1,822 @@
+[
+ {
+  "name": "vi: writing and quitting",
+  "setup": "umask 022; cd /home/student; echo 'set viminfo= backspace=indent,eol,start' > .vimrc; seq 1 5 > n; printf 'red apple\\ngreen pear\\nblue sky\\n' > f; echo keep > ro; chmod 444 ro; echo root > r; chown student:student n f ro",
+  "lines": [
+   {
+    "run": "vi new.txt",
+    "type": [
+     "ihello<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat new.txt; wc -c new.txt; ls -l new.txt | cut -c1-10",
+   {
+    "run": "vim new.txt",
+    "type": [
+     "Aworld<Esc>:q<Enter>:q!<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat new.txt",
+   {
+    "run": "vi new.txt",
+    "type": [
+     "osecond<Esc>Ofirst.5<Esc>ggOtop<Esc>ZZ"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat new.txt",
+   {
+    "run": "vi new.txt",
+    "type": [
+     "ddZQ"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat new.txt",
+   {
+    "run": "vi new.txt",
+    "type": [
+     "dd:x<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat new.txt",
+   {
+    "run": "vi new.txt",
+    "type": [
+     ":w copy.txt<Enter>dG:q!<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat copy.txt; cat new.txt | wc -l",
+   {
+    "run": "vi ro",
+    "type": [
+     "Ax<Esc>:w<Enter>:q<Enter>:wq!<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat ro; ls -l ro | cut -c1-10",
+   {
+    "run": "vi r",
+    "type": [
+     "Ax<Esc>:w<Enter>:q!<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat r",
+   {
+    "run": "vi /etc/hostname",
+    "type": [
+     "Ax<Esc>:w!<Enter>:q!<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat /etc/hostname",
+   {
+    "run": "vi n",
+    "type": [
+     ":3<Enter>dd:w<Enter>:e!<Enter>ggdd:q!<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat n",
+   {
+    "run": "view n",
+    "type": [
+     "dd:q<Enter>:wq<Enter>:q!<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat n",
+   {
+    "run": "vi +3 f",
+    "type": [
+     "x:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat f",
+   {
+    "run": "vi + f",
+    "type": [
+     "Aend<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat f",
+   {
+    "run": "vi",
+    "type": [
+     "ino name<Esc>:wq<Enter>:w named<Enter>:q<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat named",
+   {
+    "run": "vi f",
+    "type": [
+     "gg:2,3w part<Enter>:r n<Enter>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat part; cat f",
+   {
+    "run": "vi f",
+    "type": [
+     ":cq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "ls",
+   {
+    "run": "vi -Z9 f",
+    "skip": "起動しないときの表示が長いので、短くしてある"
+   }
+  ],
+  "ignore": [
+   "(?<![\\s\\S])(?:[\\s\\S]*\\u001b[\\s\\S]*|(?![\\s\\S]))"
+  ],
+  "real": [
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "hello\n6 new.txt\n-rw-r--r--\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "hello\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "top\nhello\nfirst.5\nsecond\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "top\nhello\nfirst.5\nsecond\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "hello\nfirst.5\nsecond\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "hello\nfirst.5\nsecond\n3\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "keepx\n-r--r--r--\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "root\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "1\n2\n4\n5\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "1\n2\n4\n5\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "red apple\ngreen pear\nlue sky\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "red apple\ngreen pear\nlue skyend\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "no name\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "green pear\nlue skyend\nred apple\n1\n2\n4\n5\ngreen pear\nlue skyend\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 1
+   },
+   {
+    "out": "copy.txt  f  n  named  new.txt  part  r  ro\n",
+    "status": 0
+   },
+   {
+    "out": "VIM - Vi IMproved 9.1 (2024 Jan 02, compiled DATE 01:39:52)\nUnknown option argument: \"-Z9\"\nMore info with: \"vim -h\"\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "vi: editing",
+  "setup": "umask 022; cd /home/student; echo 'set viminfo= backspace=indent,eol,start' > .vimrc; printf 'one two three\\n  four five\\nsix\\n\\nseven eight nine\\n' > a; seq 1 12 > n; chown student:student a n",
+  "lines": [
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "wcwTWO<Esc>jj0iX<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "dwjdwu:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "yyjpP2dd:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "2yyGpkJ:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "xx.3x:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "$D0rZwwDjccnew line<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "ddddu\u0012u:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "/eight<Enter>cwEIGHT<Esc>?o<Enter>nrO:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "Isay <Esc>j.G.:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp n b; vi b",
+    "type": [
+     "5Gdd3j2ddggddG$a!<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     ":%s/e/E/g<Enter>:s/n/N/<Enter>:1,2s/t/T/<Enter>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     ":%s/\\([a-z]*\\) \\([a-z]*\\)$/\\2 \\1/<Enter>:$s/seven/&&/<Enter>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp n b; vi b",
+    "type": [
+     ":%s/1/x/gc<Enter>ynya:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp n b; vi b",
+    "type": [
+     ":3,5d<Enter>:$<Enter>x:1m3<Enter>:2t0<Enter>:g/1/d<Enter>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "Vjd:2<Enter>vllyPGvbc!<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "wdiwjdawjyiwjP:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     ">>j<<:set sw=2 et<Enter>j>>o\tz<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat -A b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "3ihey <Esc>2j2Aq<Esc>2oline<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "\"ayyj\"ap/nine<Enter>\"aP~~wdT 0d$:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp a b; vi b",
+    "type": [
+     "iabc<Down>down<Up>up<Esc>:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "cp n b; vi b",
+    "type": [
+     "qaddjq@a@aqbA.<Esc>jq2@b:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b",
+   {
+    "run": "vi j",
+    "type": [
+     "i日本語を書く。\rつぎの行<Esc>kx$xxjbdw:wq<Enter>"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat j; wc -c j",
+   {
+    "run": "vi s",
+    "type": [
+     "i#!/bin/bash\rif true; then\r\techo ok\rfi<Esc>:w<Enter>:q<Enter>"
+    ],
+    "raw": true,
+    "skip": "本物は .sh の字下げを自動で行う",
+    "delay": 0.9
+   }
+  ],
+  "ignore": [
+   "(?<![\\s\\S])(?:[\\s\\S]*\\u001b[\\s\\S]*|(?![\\s\\S]))"
+  ],
+  "real": [
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one TWO three\n  four five\nXsix\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "two three\n  four five\nsix\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one two three\n  four five\nsix\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one two three\n  four five\nsix\n\nseven eight nine one two three\n  four five\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "o three\n  four five\nsix\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "Zne two\nnew line\nsix\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "  four five\nsix\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one twO three\n  four five\nsix\n\nseven EIGHT nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "say one two three\n  say four five\nsix\n\nsay seven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "2\n3\n4\n6\n7\n8\n11\n12!\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "onE Two thrEE\n  four fivE\nsix\n\nsEvEN Eight ninE\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one three two\n  five four\nsix\n\nsevenseven nine eight\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "x\n2\n3\n4\n5\n6\n7\n8\n9\n10\nxx\nx2\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "6\n2\n6\n7\n8\n9\n2\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "six\n\n!even eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one  three\n  five\nsix\nsix\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "^Ione two three$\nfour five$\n  six$\n        z$\n$\nseven eight nine$\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "hey hey hey one two three\n  four five\nsixqq\nline\nline\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one two three\n  four five\none two three\nsix\n\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "acone uptwo three\n  downfour five\nsix\n\nseven eight nine\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "2\n4\n6\n7.\n8.\n9.\n10\n11\n12\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "日本語書\n行\n17 j\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "nano",
+  "setup": "umask 022; cd /home/student; echo 'set viminfo= backspace=indent,eol,start' > .vimrc; printf 'one\\ntwo\\nthree\\n' > a; chown student:student a",
+  "lines": [
+   {
+    "run": "nano new",
+    "type": [
+     "hello\rworld\u000f\r\u0018"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat new",
+   {
+    "run": "nano a",
+    "type": [
+     "X\u0018n"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat a",
+   {
+    "run": "nano a",
+    "type": [
+     "X\u0018y\r"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat a",
+   {
+    "run": "nano a",
+    "type": [
+     "\u000b<Down>\u0015\u000f\r\u0018"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat a",
+   {
+    "run": "nano a",
+    "type": [
+     "\u0017three\r!\u000fb2\ry\u0018"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat b2; ls",
+   {
+    "run": "nano +2 a",
+    "type": [
+     "z\u0013\u0018"
+    ],
+    "raw": true,
+    "delay": 0.9
+   },
+   "cat a"
+  ],
+  "ignore": [
+   "(?<![\\s\\S])(?:[\\s\\S]*\\u001b[\\s\\S]*|(?![\\s\\S]))"
+  ],
+  "real": [
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "hello\nworld\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo\nthree\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "Xone\ntwo\nthree\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "two\nXone\nthree\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "two\nXone\n!three\na  b2  new\n",
+    "status": 0
+   },
+   {
+    "out": "IGN",
+    "status": 0
+   },
+   {
+    "out": "two\nzXone\nthree\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "emacs",
+  "lines": [
+   {
+    "run": "emacs f",
+    "skip": "練習用の環境に無いことを日本語で伝える"
+   }
+  ],
+  "ignore": [
+   "(?<![\\s\\S])(?:[\\s\\S]*\\u001b[\\s\\S]*|(?![\\s\\S]))"
+  ],
+  "real": [
+   {
+    "out": "bash: emacs: command not found\n",
+    "status": 127
+   }
+  ]
+ }
+]

@@ -1,0 +1,153 @@
+{
+  "demos": {
+    "mount": {
+      "title": "新しい区画を、木につなぐ",
+      "unreal": "本物のコンテナには練習用のディスクがない",
+      "setup": "parted -s /dev/sdb mklabel gpt mkpart data 1MiB 4GiB; mkfs.ext4 -q /dev/sdb1",
+      "tasks": [
+        {
+          "ask": "`sudo mkdir /data` でつなぐ場所を作り、`df -h /data` で、そこがいまどの区画の上にあるかを見てみましょう。",
+          "hint": "2行に分けて打ちます。",
+          "answer": [
+            "sudo mkdir /data",
+            "df -h /data"
+          ],
+          "check": {
+            "ran": "^df\\b.*/data",
+            "state": "[ -d /data ]"
+          },
+          "done": "まだ `/dev/sda2`、つまり `/` と同じ区画です。空のディレクトリを作っただけだからです。"
+        },
+        {
+          "ask": "`/dev/sdb1` を `/data` につないでみましょう。",
+          "hint": "`sudo mount` のあとに、機器、つなぐ場所の順に書きます。",
+          "answer": "sudo mount /dev/sdb1 /data",
+          "check": {
+            "state": "[ \"$(findmnt -no SOURCE /data)\" = /dev/sdb1 ]"
+          },
+          "done": "何も出なければ成功です。"
+        },
+        {
+          "ask": "もう一度 `df -h /data` を打って、答えの違いを見てみましょう。",
+          "hint": "`↑` で前の行を呼び出せます。",
+          "answer": "df -h /data",
+          "check": {
+            "out": true
+          },
+          "done": "同じ `/data` なのに、今度は `/dev/sdb1` の上です。ここに置いたファイルは、新しいディスクに入ります。"
+        }
+      ]
+    },
+    "swap": {
+      "title": "スワップをファイルで足す",
+      "unreal": "本物のコンテナの置き場では、スワップファイルを使えない",
+      "tasks": [
+        {
+          "ask": "512MiB のファイル `/swapfile` を作り、管理者だけが読み書きできるようにしましょう。",
+          "hint": "`sudo fallocate -l 512M /swapfile` のあとに、`sudo chmod 600 /swapfile` です。",
+          "answer": [
+            "sudo fallocate -l 512M /swapfile",
+            "sudo chmod 600 /swapfile"
+          ],
+          "check": {
+            "state": "[ \"$(stat -c '%a %s' /swapfile)\" = '600 536870912' ]"
+          },
+          "done": "場所を取って、鍵をかけました。まだ、ただの大きなファイルです。"
+        },
+        {
+          "ask": "`sudo mkswap /swapfile` で整え、`sudo swapon /swapfile` で使い始めましょう。",
+          "hint": "2行に分けて打ちます。",
+          "answer": [
+            "sudo mkswap /swapfile",
+            "sudo swapon /swapfile"
+          ],
+          "check": {
+            "state": "swapon --show=NAME --noheadings | grep -qx /swapfile"
+          },
+          "done": "印を付けてから、カーネルに渡しました。"
+        },
+        {
+          "ask": "`swapon --show` で、いま使われているスワップを見てみましょう。",
+          "hint": "上の行をそのまま打ちます。",
+          "answer": "swapon --show",
+          "check": {
+            "ran": "^(sudo\\s+)?(swapon\\s+(--show|-s)|cat\\s+/proc/swaps|free)"
+          },
+          "done": "もとからある `/swap.img` の下に、512MB分が加わりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "写真置き場を足す",
+    "intro": "pc01 に付けた新しいディスクは、もう2つに区切ってあります。4GBの `/dev/sdb1` を写真置き場 `/photos` に、残りの `/dev/sdb2` をスワップにして、再起動しても写真置き場が使えるようにしてください。",
+    "unreal": "本物のコンテナには練習用のディスクがない",
+    "setup": "parted -s /dev/sdb mklabel gpt mkpart photos 1MiB 4GiB mkpart swap 4GiB 100%",
+    "tasks": [
+      {
+        "ask": "`/dev/sdb1` に、`photos` というラベルの付いた ext4 のファイルシステムを作ってください。",
+        "hint": "形式ごとの `mkfs` に、`-L` でラベルを渡します。打つ前に `lsblk` で相手を確かめます。",
+        "answer": "sudo mkfs.ext4 -L photos /dev/sdb1",
+        "check": {
+          "state": "[ \"$(blkid -o value -s TYPE /dev/sdb1)\" = ext4 ] && [ \"$(blkid -o value -s LABEL /dev/sdb1)\" = photos ]"
+        },
+        "done": "白紙だった区画に、帳面と名札が付きました。"
+      },
+      {
+        "ask": "ディレクトリ `/photos` を作り、`/dev/sdb1` をつないでください。",
+        "hint": "つなぐ場所は、先に作っておく必要があります。",
+        "answer": [
+          "sudo mkdir /photos",
+          "sudo mount /dev/sdb1 /photos"
+        ],
+        "check": {
+          "state": "[ \"$(findmnt -no SOURCE /photos)\" = /dev/sdb1 ]"
+        },
+        "done": "これで `/photos` の中身は、新しいディスクに入ります。"
+      },
+      {
+        "ask": "いまは root しか `/photos` に書けません。持ち主を `student` に変えて、`sudo` なしでファイルを置けるようにしてください。",
+        "hint": "持ち主を変えるコマンドは `chown` です。`/photos` に `sdb1` をつないだままで打ちます。",
+        "answer": "sudo chown student: /photos",
+        "check": {
+          "state": "[ \"$(findmnt -no SOURCE /photos)\" = /dev/sdb1 ] && [ \"$(stat -c %U /photos)\" = student ] && su student -c 'test -w /photos'"
+        },
+        "done": "持ち主の記録は新しいディスクの側に残るので、つなぎ直しても変わりません。"
+      },
+      {
+        "ask": "起動のたびに `/photos` につながるように、`/etc/fstab` に1行足してください。相手は UUID で指定し、形式は `ext4`、設定は `defaults`、残りの2つの欄は `0 2` です。",
+        "hint": "番号は `lsblk -f` で見られます。`echo \"UUID=$(lsblk -no UUID /dev/sdb1) …\" | sudo tee -a /etc/fstab` なら、書き写さずに足せます。`-a` を忘れると、元の表が消えます。",
+        "answer": "echo \"UUID=$(lsblk -no UUID /dev/sdb1) /photos ext4 defaults 0 2\" | sudo tee -a /etc/fstab",
+        "check": {
+          "state": "u=$(blkid -o value -s UUID /dev/sdb1); grep -qE \"^[[:space:]]*UUID=\\\"?$u\\\"?[[:space:]]+/photos/?[[:space:]]+ext4[[:space:]]+defaults[[:space:]]+0[[:space:]]+2[[:space:]]*$\" /etc/fstab && grep -qE '[[:space:]]/[[:space:]]+ext4' /etc/fstab"
+        },
+        "done": "表に載りました。ただ、書いただけでは、正しいかどうかまでは分かりません。"
+      },
+      {
+        "ask": "`/photos` をいったん外してから、`sudo mount -a` で表のとおりにつながるかを試してください。",
+        "hint": "外すコマンドは `umount` です。その中にいると外せません。",
+        "answer": [
+          "sudo umount /photos",
+          "sudo mount -a"
+        ],
+        "check": {
+          "ran": "(^|\\s)mount\\s+(-a|--all|/photos/?)(\\s|$)",
+          "state": "[ \"$(findmnt -no SOURCE /photos)\" = /dev/sdb1 ]"
+        },
+        "done": "つながりました。`(hint)` の文は、systemd に表の読み直しをすすめる知らせで、失敗ではありません。"
+      },
+      {
+        "ask": "`/dev/sdb2` をスワップとして整え、いますぐ使い始めてください。",
+        "hint": "印を付けるコマンドと、使い始めるコマンドの2つです。",
+        "answer": [
+          "sudo mkswap /dev/sdb2",
+          "sudo swapon /dev/sdb2"
+        ],
+        "check": {
+          "state": "swapon --show=NAME --noheadings | grep -qx /dev/sdb2"
+        },
+        "done": "`free -h` の `Swap` が、8GBほどに増えています。これも残したいなら、`/etc/fstab` に `swap` の行を足します。"
+      }
+    ]
+  }
+}

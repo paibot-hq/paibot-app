@@ -1,0 +1,1120 @@
+[
+ {
+  "name": "install and remove",
+  "setup": "dnf clean all >/dev/null 2>&1; dnf -y -q remove tree jq >/dev/null 2>&1",
+  "user": "root",
+  "lines": [
+   "dnf repolist",
+   {
+    "run": "dnf install tree",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "dnf install tree",
+    "type": [
+     "y"
+    ]
+   },
+   "dnf install tree",
+   "dnf install -y tree",
+   "command -v tree",
+   "rpm -q tree",
+   "rpm -qa tree",
+   "rpm -q tree nosuch",
+   "rpm -qf /usr/bin/tree",
+   "dnf list installed tree",
+   "dnf list --installed nosuch",
+   "dnf list nosuch",
+   "dnf info nosuch",
+   "dnf remove nosuch",
+   {
+    "run": "dnf remove tree",
+    "type": [
+     "n"
+    ]
+   },
+   "dnf remove -y tree",
+   "rpm -q tree",
+   "dnf remove -y tree",
+   "dnf install",
+   "dnf install nosuch",
+   "dnf install -y nosuch tree",
+   "dnf reinstall tree",
+   "dnf upgrade nosuch",
+   "dnf foo",
+   "dnf install -y jq",
+   "dnf autoremove -y",
+   "dnf remove -y jq",
+   "dnf install -q -y jq",
+   "dnf remove -q -y oniguruma",
+   "dnf --assumeno install jq",
+   "dnf -y in jq",
+   "dnf reinstall -y jq",
+   "rpm -e oniguruma",
+   "rpm -e jq",
+   "rpm -e jq",
+   "rpm -ev oniguruma",
+   "dnf clean all",
+   "dnf makecache",
+   "dnf makecache",
+   "dnf clean",
+   "dnf clean foo",
+   "dnf history undo 99999"
+  ],
+  "machine": "server01",
+  "ignore": [
+   "<cr>",
+   [
+    "^(\\w.*\\.\\.\\.|   \\d+:\\S+) +(\\([ \\d]+%\\).*|#+ \\[[ \\d]+%\\])$",
+    "$1 BAR"
+   ],
+   [
+    "\\x1b\\(B",
+    ""
+   ],
+   [
+    "Is this ok \\[y/N\\]:\n",
+    "Is this ok [y/N]: "
+   ],
+   [
+    ".* (B/s|ETA) .*ETA\n",
+    ""
+   ],
+   [
+    "^AlmaLinux 9 - .*\\n",
+    ""
+   ],
+   [
+    "^Extra Packages.*\\n",
+    ""
+   ],
+   [
+    "^Last metadata expiration check.*\\n",
+    ""
+   ],
+   [
+    "[\\d.]+ [kMG]?B?/s \\| +[\\d.]+ [kMG]?B? +\\d+:\\d+",
+    "RATE"
+   ],
+   [
+    " +RATE",
+    " RATE"
+   ],
+   [
+    "^\\(\\d+/\\d+\\): \\S+",
+    "(n) FILE"
+   ],
+   [
+    "^(( \\S+)( +\\S+){3}?)( +\\d[\\d.]*( [kMG])?)$",
+    "$1"
+   ],
+   [
+    "^(Total download size|Installed size|Freed space|Total size): .*",
+    "$1"
+   ],
+   [
+    "^  Running scriptlet.*\\n",
+    ""
+   ],
+   [
+    "\\w{3} \\w{3} [ \\d]\\d \\d\\d:\\d\\d:\\d\\d \\d{4}",
+    "DATE"
+   ],
+   [
+    "^(Size +): .*",
+    "$1"
+   ],
+   [
+    "\\d+ files removed",
+    "N files removed"
+   ]
+  ],
+  "real": [
+   {
+    "out": "repo id                          repo name\nappstream                        AlmaLinux 9 - AppStream\nbaseos                           AlmaLinux 9 - BaseOS\nextras                           AlmaLinux 9 - Extras\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package        Architecture     Version                 Repository        Size\n================================================================================\nInstalling:\n tree           x86_64           1.8.0-10.el9            baseos\n\nTransaction Summary\n================================================================================\nInstall  1 Package\n\nTotal download size\nInstalled size\nIs this ok [y/N]: Operation aborted.\n",
+    "status": 1
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package        Architecture     Version                 Repository        Size\n================================================================================\nInstalling:\n tree           x86_64           1.8.0-10.el9            baseos\n\nTransaction Summary\n================================================================================\nInstall  1 Package\n\nTotal download size\nInstalled size\nIs this ok [y/N]: Downloading Packages:\ntree-1.8.0-10.el9.x86_64.rpm RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Installing       : tree-1.8.0-10.el9.x86_64                               1/1\n  Verifying        : tree-1.8.0-10.el9.x86_64                               1/1\n\nInstalled:\n  tree-1.8.0-10.el9.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Package tree-1.8.0-10.el9.x86_64 is already installed.\nDependencies resolved.\nNothing to do.\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Package tree-1.8.0-10.el9.x86_64 is already installed.\nDependencies resolved.\nNothing to do.\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/tree\n",
+    "status": 0
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64\npackage nosuch is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "Installed Packages\ntree.x86_64                         1.8.0-10.el9                         @baseos\n",
+    "status": 0
+   },
+   {
+    "out": "Error: No matching Packages to list\n",
+    "status": 1
+   },
+   {
+    "out": "Error: No matching Packages to list\n",
+    "status": 1
+   },
+   {
+    "out": "Error: No matching Packages to list\n",
+    "status": 1
+   },
+   {
+    "out": "No match for argument: nosuch\nNo packages marked for removal.\nDependencies resolved.\nNothing to do.\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package        Architecture     Version                Repository         Size\n================================================================================\nRemoving:\n tree           x86_64           1.8.0-10.el9           @baseos\n\nTransaction Summary\n================================================================================\nRemove  1 Package\n\nFreed space\nIs this ok [y/N]: Operation aborted.\n",
+    "status": 1
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package        Architecture     Version                Repository         Size\n================================================================================\nRemoving:\n tree           x86_64           1.8.0-10.el9           @baseos\n\nTransaction Summary\n================================================================================\nRemove  1 Package\n\nFreed space\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Erasing          : tree-1.8.0-10.el9.x86_64                               1/1\n  Verifying        : tree-1.8.0-10.el9.x86_64                               1/1\n\nRemoved:\n  tree-1.8.0-10.el9.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "package tree is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "No match for argument: tree\nNo packages marked for removal.\nDependencies resolved.\nNothing to do.\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "usage: dnf install [-c CONFIG_FILE] [-q] [-v] [--version] [--installroot PATH]\n                   [--nodocs] [--noplugins] [--enableplugin PLUGIN]\n                   [--disableplugin PLUGIN] [--releasever RELEASEVER]\n                   [--releasever-major RELEASEVER_MAJOR]\n                   [--releasever-minor RELEASEVER_MINOR] [--setopt SETOPTS]\n                   [--skip-broken] [-h] [--allowerasing] [-b | --nobest] [-C]\n                   [-R MINUTES] [-d DEBUG_LEVEL] [--debugsolver]\n                   [--showduplicates] [-e ERRORLEVEL] [--obsoletes]\n                   [--rpmverbosity DEBUG_LEVEL_NAME] [-y] [--assumeno]\n                   [--enablerepo REPO] [--disablerepo REPO | --repo REPO]\n                   [--enable | --disable] [-x PACKAGE]\n                   [--disableexcludes {all, main, REPOID}]\n                   [--repofrompath REPO,PATH] [--noautoremove] [--nogpgcheck]\n                   [--color COLOR] [--refresh] [-4] [-6] [--destdir DESTDIR]\n                   [--downloadonly] [--transient] [--comment COMMENT]\n                   [--bugfix] [--enhancement] [--newpackage] [--security]\n                   [--advisory ADVISORY] [--bz BUGZILLA] [--cve CVES]\n                   [--sec-severity {Critical,Important,Moderate,Low}]\n                   [--forcearch ARCH]\n                   PACKAGE [PACKAGE ...]\ndnf install: error: the following arguments are required: PACKAGE\n",
+    "status": 2
+   },
+   {
+    "out": "No match for argument: nosuch\nError: Unable to find a match: nosuch\n",
+    "status": 1
+   },
+   {
+    "out": "No match for argument: nosuch\nError: Unable to find a match: nosuch\n",
+    "status": 1
+   },
+   {
+    "out": "Package tree available, but not installed.\nNo match for argument: tree\nError: No packages marked for reinstall.\n",
+    "status": 1
+   },
+   {
+    "out": "No match for argument: nosuch\nError: No packages marked for upgrade.\n",
+    "status": 1
+   },
+   {
+    "out": "No such command: foo. Please use /usr/bin/dnf --help\nIt could be a DNF plugin command, try: \"dnf install 'dnf-command(foo)'\"\n",
+    "status": 1
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package           Architecture   Version                  Repository      Size\n================================================================================\nInstalling:\n jq                x86_64         1.6-17.el9               baseos\nInstalling dependencies:\n oniguruma         x86_64         6.9.6-1.el9.6            baseos\n\nTransaction Summary\n================================================================================\nInstall  2 Packages\n\nTotal download size\nInstalled size\nDownloading Packages:\n(n) FILE RATE\n(n) FILE RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Installing       : oniguruma-6.9.6-1.el9.6.x86_64                         1/2\n  Installing       : jq-1.6-17.el9.x86_64                                   2/2\n  Verifying        : jq-1.6-17.el9.x86_64                                   1/2\n  Verifying        : oniguruma-6.9.6-1.el9.6.x86_64                         2/2\n\nInstalled:\n  jq-1.6-17.el9.x86_64              oniguruma-6.9.6-1.el9.6.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\nNothing to do.\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package           Architecture   Version                 Repository       Size\n================================================================================\nRemoving:\n jq                x86_64         1.6-17.el9              @baseos\nRemoving unused dependencies:\n oniguruma         x86_64         6.9.6-1.el9.6           @baseos\n\nTransaction Summary\n================================================================================\nRemove  2 Packages\n\nFreed space\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Erasing          : jq-1.6-17.el9.x86_64                                   1/2\n  Erasing          : oniguruma-6.9.6-1.el9.6.x86_64                         2/2\n  Verifying        : jq-1.6-17.el9.x86_64                                   1/2\n  Verifying        : oniguruma-6.9.6-1.el9.6.x86_64                         2/2\n\nRemoved:\n  jq-1.6-17.el9.x86_64              oniguruma-6.9.6-1.el9.6.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "\nInstalled:\n  jq-1.6-17.el9.x86_64              oniguruma-6.9.6-1.el9.6.x86_64\n\n",
+    "status": 0
+   },
+   {
+    "out": "\nRemoved:\n  jq-1.6-17.el9.x86_64              oniguruma-6.9.6-1.el9.6.x86_64\n\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package           Architecture   Version                  Repository      Size\n================================================================================\nInstalling:\n jq                x86_64         1.6-17.el9               baseos\nInstalling dependencies:\n oniguruma         x86_64         6.9.6-1.el9.6            baseos\n\nTransaction Summary\n================================================================================\nInstall  2 Packages\n\nTotal download size\nInstalled size\nOperation aborted.\n",
+    "status": 1
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package           Architecture   Version                  Repository      Size\n================================================================================\nInstalling:\n jq                x86_64         1.6-17.el9               baseos\nInstalling dependencies:\n oniguruma         x86_64         6.9.6-1.el9.6            baseos\n\nTransaction Summary\n================================================================================\nInstall  2 Packages\n\nTotal download size\nInstalled size\nDownloading Packages:\n(n) FILE RATE\n(n) FILE RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Installing       : oniguruma-6.9.6-1.el9.6.x86_64                         1/2\n  Installing       : jq-1.6-17.el9.x86_64                                   2/2\n  Verifying        : jq-1.6-17.el9.x86_64                                   1/2\n  Verifying        : oniguruma-6.9.6-1.el9.6.x86_64                         2/2\n\nInstalled:\n  jq-1.6-17.el9.x86_64              oniguruma-6.9.6-1.el9.6.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package       Architecture      Version                Repository         Size\n================================================================================\nReinstalling:\n jq            x86_64            1.6-17.el9             baseos\n\nTransaction Summary\n================================================================================\n\nTotal download size\nInstalled size\nDownloading Packages:\njq-1.6-17.el9.x86_64.rpm RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Reinstalling     : jq-1.6-17.el9.x86_64                                   1/2\n  Cleanup          : jq-1.6-17.el9.x86_64                                   2/2\n  Verifying        : jq-1.6-17.el9.x86_64                                   1/2\n  Verifying        : jq-1.6-17.el9.x86_64                                   2/2\n\nReinstalled:\n  jq-1.6-17.el9.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "error: Failed dependencies:\n\toniguruma is needed by (installed) jq-1.6-17.el9.x86_64\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "error: package jq is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "Preparing packages...\noniguruma-6.9.6-1.el9.6.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "N files removed\n",
+    "status": 0
+   },
+   {
+    "out": "Metadata cache created.\n",
+    "status": 0
+   },
+   {
+    "out": "Metadata cache created.\n",
+    "status": 0
+   },
+   {
+    "out": "usage: dnf clean [-c CONFIG_FILE] [-q] [-v] [--version] [--installroot PATH]\n                 [--nodocs] [--noplugins] [--enableplugin PLUGIN]\n                 [--disableplugin PLUGIN] [--releasever RELEASEVER]\n                 [--releasever-major RELEASEVER_MAJOR]\n                 [--releasever-minor RELEASEVER_MINOR] [--setopt SETOPTS]\n                 [--skip-broken] [-h] [--allowerasing] [-b | --nobest] [-C]\n                 [-R MINUTES] [-d DEBUG_LEVEL] [--debugsolver]\n                 [--showduplicates] [-e ERRORLEVEL] [--obsoletes]\n                 [--rpmverbosity DEBUG_LEVEL_NAME] [-y] [--assumeno]\n                 [--enablerepo REPO] [--disablerepo REPO | --repo REPO]\n                 [--enable | --disable] [-x PACKAGE]\n                 [--disableexcludes {all, main, REPOID}]\n                 [--repofrompath REPO,PATH] [--noautoremove] [--nogpgcheck]\n                 [--color COLOR] [--refresh] [-4] [-6] [--destdir DESTDIR]\n                 [--downloadonly] [--transient] [--comment COMMENT] [--bugfix]\n                 [--enhancement] [--newpackage] [--security]\n                 [--advisory ADVISORY] [--bz BUGZILLA] [--cve CVES]\n                 [--sec-severity {Critical,Important,Moderate,Low}]\n                 [--forcearch ARCH]\n                 {metadata,packages,dbcache,expire-cache,all}\n                 [{metadata,packages,dbcache,expire-cache,all} ...]\ndnf clean: error: the following arguments are required: type\n",
+    "status": 2
+   },
+   {
+    "out": "usage: dnf clean [-c CONFIG_FILE] [-q] [-v] [--version] [--installroot PATH]\n                 [--nodocs] [--noplugins] [--enableplugin PLUGIN]\n                 [--disableplugin PLUGIN] [--releasever RELEASEVER]\n                 [--releasever-major RELEASEVER_MAJOR]\n                 [--releasever-minor RELEASEVER_MINOR] [--setopt SETOPTS]\n                 [--skip-broken] [-h] [--allowerasing] [-b | --nobest] [-C]\n                 [-R MINUTES] [-d DEBUG_LEVEL] [--debugsolver]\n                 [--showduplicates] [-e ERRORLEVEL] [--obsoletes]\n                 [--rpmverbosity DEBUG_LEVEL_NAME] [-y] [--assumeno]\n                 [--enablerepo REPO] [--disablerepo REPO | --repo REPO]\n                 [--enable | --disable] [-x PACKAGE]\n                 [--disableexcludes {all, main, REPOID}]\n                 [--repofrompath REPO,PATH] [--noautoremove] [--nogpgcheck]\n                 [--color COLOR] [--refresh] [-4] [-6] [--destdir DESTDIR]\n                 [--downloadonly] [--transient] [--comment COMMENT] [--bugfix]\n                 [--enhancement] [--newpackage] [--security]\n                 [--advisory ADVISORY] [--bz BUGZILLA] [--cve CVES]\n                 [--sec-severity {Critical,Important,Moderate,Low}]\n                 [--forcearch ARCH]\n                 {metadata,packages,dbcache,expire-cache,all}\n                 [{metadata,packages,dbcache,expire-cache,all} ...]\ndnf clean: error: argument type: invalid choice: 'foo' (choose from 'metadata', 'packages', 'dbcache', 'expire-cache', 'all')\n",
+    "status": 2
+   },
+   {
+    "out": "Error: Transaction ID \"99999\" not found.\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "as an ordinary user",
+  "setup": "dnf -y -q install tree >/dev/null 2>&1; dnf clean all >/dev/null 2>&1",
+  "user": "student",
+  "lines": [
+   "rpm -e tree",
+   "dnf install tree",
+   "dnf remove tree",
+   "dnf upgrade",
+   "rpm -q bash",
+   "dnf config-manager --set-enabled extras",
+   "rpm -qa bash"
+  ],
+  "machine": "server01",
+  "ignore": [
+   "<cr>",
+   [
+    "^(\\w.*\\.\\.\\.|   \\d+:\\S+) +(\\([ \\d]+%\\).*|#+ \\[[ \\d]+%\\])$",
+    "$1 BAR"
+   ],
+   [
+    "\\x1b\\(B",
+    ""
+   ],
+   [
+    "Is this ok \\[y/N\\]:\n",
+    "Is this ok [y/N]: "
+   ],
+   [
+    ".* (B/s|ETA) .*ETA\n",
+    ""
+   ],
+   [
+    "^AlmaLinux 9 - .*\\n",
+    ""
+   ],
+   [
+    "^Extra Packages.*\\n",
+    ""
+   ],
+   [
+    "^Last metadata expiration check.*\\n",
+    ""
+   ],
+   [
+    "[\\d.]+ [kMG]?B?/s \\| +[\\d.]+ [kMG]?B? +\\d+:\\d+",
+    "RATE"
+   ],
+   [
+    " +RATE",
+    " RATE"
+   ],
+   [
+    "^\\(\\d+/\\d+\\): \\S+",
+    "(n) FILE"
+   ],
+   [
+    "^(( \\S+)( +\\S+){3}?)( +\\d[\\d.]*( [kMG])?)$",
+    "$1"
+   ],
+   [
+    "^(Total download size|Installed size|Freed space|Total size): .*",
+    "$1"
+   ],
+   [
+    "^  Running scriptlet.*\\n",
+    ""
+   ],
+   [
+    "\\w{3} \\w{3} [ \\d]\\d \\d\\d:\\d\\d:\\d\\d \\d{4}",
+    "DATE"
+   ],
+   [
+    "^(Size +): .*",
+    "$1"
+   ],
+   [
+    "\\d+ files removed",
+    "N files removed"
+   ]
+  ],
+  "real": [
+   {
+    "out": "error: can't create transaction lock on /var/lib/rpm/.rpm.lock (Permission denied)\n",
+    "status": 1
+   },
+   {
+    "out": "Error: This command has to be run with superuser privileges (under the root user on most systems).\n",
+    "status": 1
+   },
+   {
+    "out": "Error: This command has to be run with superuser privileges (under the root user on most systems).\n",
+    "status": 1
+   },
+   {
+    "out": "Error: This command has to be run with superuser privileges (under the root user on most systems).\n",
+    "status": 1
+   },
+   {
+    "out": "bash-5.1.8-9.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "Error: This command has to be run with superuser privileges (under the root user on most systems).\n",
+    "status": 1
+   },
+   {
+    "out": "bash-5.1.8-9.el9.x86_64\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "web server",
+  "setup": "dnf clean all >/dev/null 2>&1; dnf -y -q remove httpd nginx >/dev/null 2>&1",
+  "user": "root",
+  "lines": [
+   "dnf install -y nginx",
+   "dnf install -y httpd",
+   "rpm -qR nosuch",
+   "dnf remove -y nginx",
+   "dnf history | head -2",
+   "dnf remove -y httpd",
+   "dnf install --setopt=install_weak_deps=False -y httpd",
+   "dnf remove -y httpd",
+   "dnf install -y --repo baseos httpd"
+  ],
+  "machine": "server01",
+  "ignore": [
+   "<cr>",
+   [
+    "^(\\w.*\\.\\.\\.|   \\d+:\\S+) +(\\([ \\d]+%\\).*|#+ \\[[ \\d]+%\\])$",
+    "$1 BAR"
+   ],
+   [
+    "\\x1b\\(B",
+    ""
+   ],
+   [
+    "Is this ok \\[y/N\\]:\n",
+    "Is this ok [y/N]: "
+   ],
+   [
+    ".* (B/s|ETA) .*ETA\n",
+    ""
+   ],
+   [
+    "^AlmaLinux 9 - .*\\n",
+    ""
+   ],
+   [
+    "^Extra Packages.*\\n",
+    ""
+   ],
+   [
+    "^Last metadata expiration check.*\\n",
+    ""
+   ],
+   [
+    "[\\d.]+ [kMG]?B?/s \\| +[\\d.]+ [kMG]?B? +\\d+:\\d+",
+    "RATE"
+   ],
+   [
+    " +RATE",
+    " RATE"
+   ],
+   [
+    "^\\(\\d+/\\d+\\): \\S+",
+    "(n) FILE"
+   ],
+   [
+    "^(( \\S+)( +\\S+){3}?)( +\\d[\\d.]*( [kMG])?)$",
+    "$1"
+   ],
+   [
+    "^(Total download size|Installed size|Freed space|Total size): .*",
+    "$1"
+   ],
+   [
+    "^  Running scriptlet.*\\n",
+    ""
+   ],
+   [
+    "\\w{3} \\w{3} [ \\d]\\d \\d\\d:\\d\\d:\\d\\d \\d{4}",
+    "DATE"
+   ],
+   [
+    "^(Size +): .*",
+    "$1"
+   ],
+   [
+    "\\d+ files removed",
+    "N files removed"
+   ]
+  ],
+  "real": [
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package                  Arch      Version                  Repository    Size\n================================================================================\nInstalling:\n nginx                    x86_64    2:1.20.1-22.el9_6.2      appstream\nInstalling dependencies:\n almalinux-logos-httpd    noarch    90.5.1-1.1.el9           appstream\n nginx-core               x86_64    2:1.20.1-22.el9_6.2      appstream\n nginx-filesystem         noarch    2:1.20.1-22.el9_6.2      appstream\n\nTransaction Summary\n================================================================================\nInstall  4 Packages\n\nTotal download size\nInstalled size\nDownloading Packages:\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Installing       : nginx-filesystem-2:1.20.1-22.el9_6.2.noarch            1/4\n  Installing       : nginx-core-2:1.20.1-22.el9_6.2.x86_64                  2/4\n  Installing       : almalinux-logos-httpd-90.5.1-1.1.el9.noarch            3/4\n  Installing       : nginx-2:1.20.1-22.el9_6.2.x86_64                       4/4\n  Verifying        : almalinux-logos-httpd-90.5.1-1.1.el9.noarch            1/4\n  Verifying        : nginx-2:1.20.1-22.el9_6.2.x86_64                       2/4\n  Verifying        : nginx-core-2:1.20.1-22.el9_6.2.x86_64                  3/4\n  Verifying        : nginx-filesystem-2:1.20.1-22.el9_6.2.noarch            4/4\n\nInstalled:\n  almalinux-logos-httpd-90.5.1-1.1.el9.noarch\n  nginx-2:1.20.1-22.el9_6.2.x86_64\n  nginx-core-2:1.20.1-22.el9_6.2.x86_64\n  nginx-filesystem-2:1.20.1-22.el9_6.2.noarch\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package                Architecture Version              Repository       Size\n================================================================================\nInstalling:\n httpd                  x86_64       2.4.62-4.el9         appstream\nInstalling dependencies:\n apr                    x86_64       1.7.0-12.el9_3       appstream\n apr-util               x86_64       1.6.1-23.el9         appstream\n httpd-core             x86_64       2.4.62-4.el9         appstream\n httpd-filesystem       noarch       2.4.62-4.el9         appstream\n httpd-tools            x86_64       2.4.62-4.el9         appstream\n mailcap                noarch       2.1.49-5.el9         baseos\nInstalling weak dependencies:\n apr-util-bdb           x86_64       1.6.1-23.el9         appstream\n apr-util-openssl       x86_64       1.6.1-23.el9         appstream\n mod_http2              x86_64       2.0.26-4.el9         appstream\n mod_lua                x86_64       2.4.62-4.el9         appstream\n\nTransaction Summary\n================================================================================\nInstall  11 Packages\n\nTotal download size\nInstalled size\nDownloading Packages:\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Installing       : apr-1.7.0-12.el9_3.x86_64                             1/11\n  Installing       : apr-util-bdb-1.6.1-23.el9.x86_64                      2/11\n  Installing       : apr-util-openssl-1.6.1-23.el9.x86_64                  3/11\n  Installing       : apr-util-1.6.1-23.el9.x86_64                          4/11\n  Installing       : httpd-tools-2.4.62-4.el9.x86_64                       5/11\n  Installing       : mailcap-2.1.49-5.el9.noarch                           6/11\n  Installing       : httpd-filesystem-2.4.62-4.el9.noarch                  7/11\n  Installing       : httpd-core-2.4.62-4.el9.x86_64                        8/11\n  Installing       : mod_http2-2.0.26-4.el9.x86_64                         9/11\n  Installing       : mod_lua-2.4.62-4.el9.x86_64                          10/11\n  Installing       : httpd-2.4.62-4.el9.x86_64                            11/11\n  Verifying        : apr-1.7.0-12.el9_3.x86_64                             1/11\n  Verifying        : apr-util-1.6.1-23.el9.x86_64                          2/11\n  Verifying        : apr-util-bdb-1.6.1-23.el9.x86_64                      3/11\n  Verifying        : apr-util-openssl-1.6.1-23.el9.x86_64                  4/11\n  Verifying        : httpd-2.4.62-4.el9.x86_64                             5/11\n  Verifying        : httpd-core-2.4.62-4.el9.x86_64                        6/11\n  Verifying        : httpd-filesystem-2.4.62-4.el9.noarch                  7/11\n  Verifying        : httpd-tools-2.4.62-4.el9.x86_64                       8/11\n  Verifying        : mod_http2-2.0.26-4.el9.x86_64                         9/11\n  Verifying        : mod_lua-2.4.62-4.el9.x86_64                          10/11\n  Verifying        : mailcap-2.1.49-5.el9.noarch                          11/11\n\nInstalled:\n  apr-1.7.0-12.el9_3.x86_64              apr-util-1.6.1-23.el9.x86_64\n  apr-util-bdb-1.6.1-23.el9.x86_64       apr-util-openssl-1.6.1-23.el9.x86_64\n  httpd-2.4.62-4.el9.x86_64              httpd-core-2.4.62-4.el9.x86_64\n  httpd-filesystem-2.4.62-4.el9.noarch   httpd-tools-2.4.62-4.el9.x86_64\n  mailcap-2.1.49-5.el9.noarch            mod_http2-2.0.26-4.el9.x86_64\n  mod_lua-2.4.62-4.el9.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "package nosuch is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package              Arch       Version                   Repository      Size\n================================================================================\nRemoving:\n nginx                x86_64     2:1.20.1-22.el9_6.2       @appstream\nRemoving unused dependencies:\n nginx-core           x86_64     2:1.20.1-22.el9_6.2       @appstream\n nginx-filesystem     noarch     2:1.20.1-22.el9_6.2       @appstream\n\nTransaction Summary\n================================================================================\nRemove  3 Packages\n\nFreed space\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Erasing          : nginx-2:1.20.1-22.el9_6.2.x86_64                       1/3\n  Erasing          : nginx-core-2:1.20.1-22.el9_6.2.x86_64                  2/3\n  Erasing          : nginx-filesystem-2:1.20.1-22.el9_6.2.noarch            3/3\n  Verifying        : nginx-2:1.20.1-22.el9_6.2.x86_64                       1/3\n  Verifying        : nginx-core-2:1.20.1-22.el9_6.2.x86_64                  2/3\n  Verifying        : nginx-filesystem-2:1.20.1-22.el9_6.2.noarch            3/3\n\nRemoved:\n  nginx-2:1.20.1-22.el9_6.2.x86_64\n  nginx-core-2:1.20.1-22.el9_6.2.x86_64\n  nginx-filesystem-2:1.20.1-22.el9_6.2.noarch\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "ID     | Command line              | Date and time    | Action(s)      | Altered\n--------------------------------------------------------------------------------\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package                   Arch       Version              Repository      Size\n================================================================================\nRemoving:\n httpd                     x86_64     2.4.62-4.el9         @appstream\nRemoving unused dependencies:\n almalinux-logos-httpd     noarch     90.5.1-1.1.el9       @appstream\n apr                       x86_64     1.7.0-12.el9_3       @appstream\n apr-util                  x86_64     1.6.1-23.el9         @appstream\n apr-util-bdb              x86_64     1.6.1-23.el9         @appstream\n apr-util-openssl          x86_64     1.6.1-23.el9         @appstream\n httpd-core                x86_64     2.4.62-4.el9         @appstream\n httpd-filesystem          noarch     2.4.62-4.el9         @appstream\n httpd-tools               x86_64     2.4.62-4.el9         @appstream\n mailcap                   noarch     2.1.49-5.el9         @baseos\n mod_http2                 x86_64     2.0.26-4.el9         @appstream\n mod_lua                   x86_64     2.4.62-4.el9         @appstream\n\nTransaction Summary\n================================================================================\nRemove  12 Packages\n\nFreed space\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Erasing          : httpd-2.4.62-4.el9.x86_64                             1/12\n  Erasing          : mod_http2-2.0.26-4.el9.x86_64                         2/12\n  Erasing          : mod_lua-2.4.62-4.el9.x86_64                           3/12\n  Erasing          : httpd-core-2.4.62-4.el9.x86_64                        4/12\n  Erasing          : httpd-tools-2.4.62-4.el9.x86_64                       5/12\n  Erasing          : apr-util-1.6.1-23.el9.x86_64                          6/12\n  Erasing          : apr-1.7.0-12.el9_3.x86_64                             7/12\n  Erasing          : apr-util-bdb-1.6.1-23.el9.x86_64                      8/12\n  Erasing          : apr-util-openssl-1.6.1-23.el9.x86_64                  9/12\n  Erasing          : httpd-filesystem-2.4.62-4.el9.noarch                 10/12\n  Erasing          : almalinux-logos-httpd-90.5.1-1.1.el9.noarch          11/12\n  Erasing          : mailcap-2.1.49-5.el9.noarch                          12/12\n  Verifying        : almalinux-logos-httpd-90.5.1-1.1.el9.noarch           1/12\n  Verifying        : apr-1.7.0-12.el9_3.x86_64                             2/12\n  Verifying        : apr-util-1.6.1-23.el9.x86_64                          3/12\n  Verifying        : apr-util-bdb-1.6.1-23.el9.x86_64                      4/12\n  Verifying        : apr-util-openssl-1.6.1-23.el9.x86_64                  5/12\n  Verifying        : httpd-2.4.62-4.el9.x86_64                             6/12\n  Verifying        : httpd-core-2.4.62-4.el9.x86_64                        7/12\n  Verifying        : httpd-filesystem-2.4.62-4.el9.noarch                  8/12\n  Verifying        : httpd-tools-2.4.62-4.el9.x86_64                       9/12\n  Verifying        : mailcap-2.1.49-5.el9.noarch                          10/12\n  Verifying        : mod_http2-2.0.26-4.el9.x86_64                        11/12\n  Verifying        : mod_lua-2.4.62-4.el9.x86_64                          12/12\n\nRemoved:\n  almalinux-logos-httpd-90.5.1-1.1.el9.noarch\n  apr-1.7.0-12.el9_3.x86_64\n  apr-util-1.6.1-23.el9.x86_64\n  apr-util-bdb-1.6.1-23.el9.x86_64\n  apr-util-openssl-1.6.1-23.el9.x86_64\n  httpd-2.4.62-4.el9.x86_64\n  httpd-core-2.4.62-4.el9.x86_64\n  httpd-filesystem-2.4.62-4.el9.noarch\n  httpd-tools-2.4.62-4.el9.x86_64\n  mailcap-2.1.49-5.el9.noarch\n  mod_http2-2.0.26-4.el9.x86_64\n  mod_lua-2.4.62-4.el9.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package                   Arch       Version               Repository     Size\n================================================================================\nInstalling:\n httpd                     x86_64     2.4.62-4.el9          appstream\nInstalling dependencies:\n almalinux-logos-httpd     noarch     90.5.1-1.1.el9        appstream\n apr                       x86_64     1.7.0-12.el9_3        appstream\n apr-util                  x86_64     1.6.1-23.el9          appstream\n httpd-core                x86_64     2.4.62-4.el9          appstream\n httpd-filesystem          noarch     2.4.62-4.el9          appstream\n httpd-tools               x86_64     2.4.62-4.el9          appstream\n mailcap                   noarch     2.1.49-5.el9          baseos\n\nTransaction Summary\n================================================================================\nInstall  8 Packages\n\nTotal download size\nInstalled size\nDownloading Packages:\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n(n) FILE RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Installing       : apr-1.7.0-12.el9_3.x86_64                              1/8\n  Installing       : apr-util-1.6.1-23.el9.x86_64                           2/8\n  Installing       : httpd-tools-2.4.62-4.el9.x86_64                        3/8\n  Installing       : mailcap-2.1.49-5.el9.noarch                            4/8\n  Installing       : httpd-filesystem-2.4.62-4.el9.noarch                   5/8\n  Installing       : httpd-core-2.4.62-4.el9.x86_64                         6/8\n  Installing       : almalinux-logos-httpd-90.5.1-1.1.el9.noarch            7/8\n  Installing       : httpd-2.4.62-4.el9.x86_64                              8/8\n  Verifying        : almalinux-logos-httpd-90.5.1-1.1.el9.noarch            1/8\n  Verifying        : apr-1.7.0-12.el9_3.x86_64                              2/8\n  Verifying        : apr-util-1.6.1-23.el9.x86_64                           3/8\n  Verifying        : httpd-2.4.62-4.el9.x86_64                              4/8\n  Verifying        : httpd-core-2.4.62-4.el9.x86_64                         5/8\n  Verifying        : httpd-filesystem-2.4.62-4.el9.noarch                   6/8\n  Verifying        : httpd-tools-2.4.62-4.el9.x86_64                        7/8\n  Verifying        : mailcap-2.1.49-5.el9.noarch                            8/8\n\nInstalled:\n  almalinux-logos-httpd-90.5.1-1.1.el9.noarch\n  apr-1.7.0-12.el9_3.x86_64\n  apr-util-1.6.1-23.el9.x86_64\n  httpd-2.4.62-4.el9.x86_64\n  httpd-core-2.4.62-4.el9.x86_64\n  httpd-filesystem-2.4.62-4.el9.noarch\n  httpd-tools-2.4.62-4.el9.x86_64\n  mailcap-2.1.49-5.el9.noarch\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package                   Arch       Version              Repository      Size\n================================================================================\nRemoving:\n httpd                     x86_64     2.4.62-4.el9         @appstream\nRemoving unused dependencies:\n almalinux-logos-httpd     noarch     90.5.1-1.1.el9       @appstream\n apr                       x86_64     1.7.0-12.el9_3       @appstream\n apr-util                  x86_64     1.6.1-23.el9         @appstream\n httpd-core                x86_64     2.4.62-4.el9         @appstream\n httpd-filesystem          noarch     2.4.62-4.el9         @appstream\n httpd-tools               x86_64     2.4.62-4.el9         @appstream\n mailcap                   noarch     2.1.49-5.el9         @baseos\n\nTransaction Summary\n================================================================================\nRemove  8 Packages\n\nFreed space\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Erasing          : httpd-2.4.62-4.el9.x86_64                              1/8\n  Erasing          : httpd-core-2.4.62-4.el9.x86_64                         2/8\n  Erasing          : httpd-tools-2.4.62-4.el9.x86_64                        3/8\n  Erasing          : apr-util-1.6.1-23.el9.x86_64                           4/8\n  Erasing          : apr-1.7.0-12.el9_3.x86_64                              5/8\n  Erasing          : httpd-filesystem-2.4.62-4.el9.noarch                   6/8\n  Erasing          : almalinux-logos-httpd-90.5.1-1.1.el9.noarch            7/8\n  Erasing          : mailcap-2.1.49-5.el9.noarch                            8/8\n  Verifying        : almalinux-logos-httpd-90.5.1-1.1.el9.noarch            1/8\n  Verifying        : apr-1.7.0-12.el9_3.x86_64                              2/8\n  Verifying        : apr-util-1.6.1-23.el9.x86_64                           3/8\n  Verifying        : httpd-2.4.62-4.el9.x86_64                              4/8\n  Verifying        : httpd-core-2.4.62-4.el9.x86_64                         5/8\n  Verifying        : httpd-filesystem-2.4.62-4.el9.noarch                   6/8\n  Verifying        : httpd-tools-2.4.62-4.el9.x86_64                        7/8\n  Verifying        : mailcap-2.1.49-5.el9.noarch                            8/8\n\nRemoved:\n  almalinux-logos-httpd-90.5.1-1.1.el9.noarch\n  apr-1.7.0-12.el9_3.x86_64\n  apr-util-1.6.1-23.el9.x86_64\n  httpd-2.4.62-4.el9.x86_64\n  httpd-core-2.4.62-4.el9.x86_64\n  httpd-filesystem-2.4.62-4.el9.noarch\n  httpd-tools-2.4.62-4.el9.x86_64\n  mailcap-2.1.49-5.el9.noarch\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "No match for argument: httpd\nError: Unable to find a match: httpd\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "looking up",
+  "setup": "dnf clean all >/dev/null 2>&1; dnf -y -q remove httpd nginx tree jq >/dev/null 2>&1; dnf -q makecache >/dev/null 2>&1",
+  "user": "root",
+  "lines": [
+   "dnf search nginx",
+   "dnf search nosuchthing",
+   "dnf search tree",
+   "dnf list tree",
+   "dnf list available tree jq",
+   "dnf list bash",
+   "dnf list \"ht*\"",
+   "dnf list \"httpd*\" | cat",
+   "dnf provides nosuchfile",
+   "dnf provides /usr/bin/tree",
+   "dnf provides tree",
+   "dnf provides \"*/bin/jq\"",
+   "dnf repoquery tree",
+   "dnf repoquery jq httpd",
+   "dnf search",
+   "dnf provides",
+   "dnf deplist jq | grep -A1 onig",
+   "dnf --repo nosuch list nosuch",
+   "dnf --disablerepo=nosuch repolist",
+   "dnf --enablerepo=nosuch repolist",
+   "dnf config-manager --set-enabled nosuch",
+   "dnf check-update tree",
+   "dnf group install nosuch",
+   "dnf history info 99999"
+  ],
+  "machine": "server01",
+  "ignore": [
+   "<cr>",
+   [
+    "^(\\w.*\\.\\.\\.|   \\d+:\\S+) +(\\([ \\d]+%\\).*|#+ \\[[ \\d]+%\\])$",
+    "$1 BAR"
+   ],
+   [
+    "\\x1b\\(B",
+    ""
+   ],
+   [
+    "Is this ok \\[y/N\\]:\n",
+    "Is this ok [y/N]: "
+   ],
+   [
+    ".* (B/s|ETA) .*ETA\n",
+    ""
+   ],
+   [
+    "^AlmaLinux 9 - .*\\n",
+    ""
+   ],
+   [
+    "^Extra Packages.*\\n",
+    ""
+   ],
+   [
+    "^Last metadata expiration check.*\\n",
+    ""
+   ],
+   [
+    "[\\d.]+ [kMG]?B?/s \\| +[\\d.]+ [kMG]?B? +\\d+:\\d+",
+    "RATE"
+   ],
+   [
+    " +RATE",
+    " RATE"
+   ],
+   [
+    "^\\(\\d+/\\d+\\): \\S+",
+    "(n) FILE"
+   ],
+   [
+    "^(( \\S+)( +\\S+){3}?)( +\\d[\\d.]*( [kMG])?)$",
+    "$1"
+   ],
+   [
+    "^(Total download size|Installed size|Freed space|Total size): .*",
+    "$1"
+   ],
+   [
+    "^  Running scriptlet.*\\n",
+    ""
+   ],
+   [
+    "\\w{3} \\w{3} [ \\d]\\d \\d\\d:\\d\\d:\\d\\d \\d{4}",
+    "DATE"
+   ],
+   [
+    "^(Size +): .*",
+    "$1"
+   ],
+   [
+    "\\d+ files removed",
+    "N files removed"
+   ]
+  ],
+  "real": [
+   {
+    "out": "========================= Name Exactly Matched: nginx ==========================\nnginx.x86_64 : A high performance web server and reverse proxy server\n======================== Name & Summary Matched: nginx =========================\nnginx-core.x86_64 : nginx minimal core\nnginx-filesystem.noarch : The basic directory layout for the Nginx server\n",
+    "status": 0
+   },
+   {
+    "out": "No matches found.\n",
+    "status": 0
+   },
+   {
+    "out": "========================= Name & Summary Matched: tree =========================\ntree.x86_64 : File system tree viewer\n",
+    "status": 0
+   },
+   {
+    "out": "Available Packages\ntree.x86_64                         1.8.0-10.el9                          baseos\n",
+    "status": 0
+   },
+   {
+    "out": "Available Packages\njq.x86_64                           1.6-17.el9                            baseos\ntree.x86_64                         1.8.0-10.el9                          baseos\n",
+    "status": 0
+   },
+   {
+    "out": "Installed Packages\nbash.x86_64                         5.1.8-9.el9                          @baseos\n",
+    "status": 0
+   },
+   {
+    "out": "Available Packages\nhttpd.x86_64                             2.4.62-4.el9                  appstream\nhttpd-core.x86_64                        2.4.62-4.el9                  appstream\nhttpd-filesystem.noarch                  2.4.62-4.el9                  appstream\nhttpd-tools.x86_64                       2.4.62-4.el9                  appstream\n",
+    "status": 0
+   },
+   {
+    "out": "Available Packages\nhttpd.x86_64                             2.4.62-4.el9                  appstream\nhttpd-core.x86_64                        2.4.62-4.el9                  appstream\nhttpd-filesystem.noarch                  2.4.62-4.el9                  appstream\nhttpd-tools.x86_64                       2.4.62-4.el9                  appstream\n",
+    "status": 0
+   },
+   {
+    "out": "Error: No matches found. If searching for a file, try specifying the full path or using a wildcard prefix (\"*/\") at the beginning.\n",
+    "status": 1
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64 : File system tree viewer\nRepo        : baseos\nMatched from:\nFilename    : /usr/bin/tree\n\n",
+    "status": 0
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64 : File system tree viewer\nRepo        : baseos\nMatched from:\nProvide    : tree = 1.8.0-10.el9\n\n",
+    "status": 0
+   },
+   {
+    "out": "jq-1.6-17.el9.x86_64 : Command-line JSON processor\nRepo        : baseos\nMatched from:\nFilename    : /usr/bin/jq\n\n",
+    "status": 0
+   },
+   {
+    "out": "tree-0:1.8.0-10.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "httpd-0:2.4.62-4.el9.x86_64\njq-0:1.6-17.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "usage: dnf search [-c CONFIG_FILE] [-q] [-v] [--version] [--installroot PATH]\n                  [--nodocs] [--noplugins] [--enableplugin PLUGIN]\n                  [--disableplugin PLUGIN] [--releasever RELEASEVER]\n                  [--releasever-major RELEASEVER_MAJOR]\n                  [--releasever-minor RELEASEVER_MINOR] [--setopt SETOPTS]\n                  [--skip-broken] [-h] [--allowerasing] [-b | --nobest] [-C]\n                  [-R MINUTES] [-d DEBUG_LEVEL] [--debugsolver]\n                  [--showduplicates] [-e ERRORLEVEL] [--obsoletes]\n                  [--rpmverbosity DEBUG_LEVEL_NAME] [-y] [--assumeno]\n                  [--enablerepo REPO] [--disablerepo REPO | --repo REPO]\n                  [--enable | --disable] [-x PACKAGE]\n                  [--disableexcludes {all, main, REPOID}]\n                  [--repofrompath REPO,PATH] [--noautoremove] [--nogpgcheck]\n                  [--color COLOR] [--refresh] [-4] [-6] [--destdir DESTDIR]\n                  [--downloadonly] [--transient] [--comment COMMENT]\n                  [--bugfix] [--enhancement] [--newpackage] [--security]\n                  [--advisory ADVISORY] [--bz BUGZILLA] [--cve CVES]\n                  [--sec-severity {Critical,Important,Moderate,Low}]\n                  [--forcearch ARCH] [--all]\n                  KEYWORD [KEYWORD ...]\ndnf search: error: the following arguments are required: KEYWORD\n",
+    "status": 2
+   },
+   {
+    "out": "usage: dnf provides [-c CONFIG_FILE] [-q] [-v] [--version]\n                    [--installroot PATH] [--nodocs] [--noplugins]\n                    [--enableplugin PLUGIN] [--disableplugin PLUGIN]\n                    [--releasever RELEASEVER]\n                    [--releasever-major RELEASEVER_MAJOR]\n                    [--releasever-minor RELEASEVER_MINOR] [--setopt SETOPTS]\n                    [--skip-broken] [-h] [--allowerasing] [-b | --nobest] [-C]\n                    [-R MINUTES] [-d DEBUG_LEVEL] [--debugsolver]\n                    [--showduplicates] [-e ERRORLEVEL] [--obsoletes]\n                    [--rpmverbosity DEBUG_LEVEL_NAME] [-y] [--assumeno]\n                    [--enablerepo REPO] [--disablerepo REPO | --repo REPO]\n                    [--enable | --disable] [-x PACKAGE]\n                    [--disableexcludes {all, main, REPOID}]\n                    [--repofrompath REPO,PATH] [--noautoremove] [--nogpgcheck]\n                    [--color COLOR] [--refresh] [-4] [-6] [--destdir DESTDIR]\n                    [--downloadonly] [--transient] [--comment COMMENT]\n                    [--bugfix] [--enhancement] [--newpackage] [--security]\n                    [--advisory ADVISORY] [--bz BUGZILLA] [--cve CVES]\n                    [--sec-severity {Critical,Important,Moderate,Low}]\n                    [--forcearch ARCH]\n                    PROVIDE [PROVIDE ...]\ndnf provides: error: the following arguments are required: PROVIDE\n",
+    "status": 2
+   },
+   {
+    "out": "  dependency: oniguruma\n   provider: oniguruma-6.9.6-1.el9.6.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "Error: Unknown repo: 'nosuch'\n",
+    "status": 1
+   },
+   {
+    "out": "No repository match: nosuch\nrepo id                          repo name\nappstream                        AlmaLinux 9 - AppStream\nbaseos                           AlmaLinux 9 - BaseOS\nextras                           AlmaLinux 9 - Extras\n",
+    "status": 0
+   },
+   {
+    "out": "Error: Unknown repo: 'nosuch'\n",
+    "status": 1
+   },
+   {
+    "out": "Error: No matching repo to modify: nosuch.\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Module or Group 'nosuch' is not available.\nError: Nothing to do.\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "rpm files",
+  "setup": "dnf -y -q remove tree jq >/dev/null 2>&1; cd /root; rm -f *.rpm; dnf -q download tree jq oniguruma >/dev/null 2>&1",
+  "user": "root",
+  "cwd": "/root",
+  "lines": [
+   "ls",
+   "rpm -i tree-*.rpm",
+   "rpm -q tree",
+   "rpm -i tree-*.rpm",
+   "rpm -Uvh tree-*.rpm",
+   "rpm -ivh jq-*.rpm",
+   "rpm -ivh jq-*.rpm oniguruma-*.rpm",
+   "rpm -e --test jq",
+   "rpm -evh jq",
+   "rpm -evh oniguruma",
+   "rpm -qp tree-*.rpm",
+   "rpm -q --qf \"%{NAME} %{VERSION}\\n\" tree",
+   "rpm -ivh nosuch.rpm",
+   "rpm -V tree",
+   "rpm -qf /etc/nosuch",
+   "rpm -qf /root",
+   "rpm -q",
+   "rpm -ql nosuch",
+   "rpm -qi nosuch",
+   "rpm -V nosuch",
+   "rpm -e nosuch",
+   "rpm -qf /etc/passwd",
+   "rpm -qf /usr/bin/bash",
+   "rpm -qc bash",
+   "rpm -qf /bin/bash",
+   "rpm -q --whatprovides /usr/bin/bash",
+   "rpm -q bash --qf \"%{NAME}-%{VERSION}\\n\"",
+   "dnf install -y ./jq-*.rpm",
+   "dnf install -y ./nosuch.rpm",
+   "rpm -e jq oniguruma tree",
+   "rpm -q gpg-pubkey",
+   "rpm -qip tree-*.rpm | head -5",
+   "rpm --version",
+   "rpm -qz",
+   "rpm -Uvh --test tree-*.rpm",
+   "rpm -q tree"
+  ],
+  "machine": "server01",
+  "ignore": [
+   "<cr>",
+   [
+    "^(\\w.*\\.\\.\\.|   \\d+:\\S+) +(\\([ \\d]+%\\).*|#+ \\[[ \\d]+%\\])$",
+    "$1 BAR"
+   ],
+   [
+    "\\x1b\\(B",
+    ""
+   ],
+   [
+    "Is this ok \\[y/N\\]:\n",
+    "Is this ok [y/N]: "
+   ],
+   [
+    ".* (B/s|ETA) .*ETA\n",
+    ""
+   ],
+   [
+    "^AlmaLinux 9 - .*\\n",
+    ""
+   ],
+   [
+    "^Extra Packages.*\\n",
+    ""
+   ],
+   [
+    "^Last metadata expiration check.*\\n",
+    ""
+   ],
+   [
+    "[\\d.]+ [kMG]?B?/s \\| +[\\d.]+ [kMG]?B? +\\d+:\\d+",
+    "RATE"
+   ],
+   [
+    " +RATE",
+    " RATE"
+   ],
+   [
+    "^\\(\\d+/\\d+\\): \\S+",
+    "(n) FILE"
+   ],
+   [
+    "^(( \\S+)( +\\S+){3}?)( +\\d[\\d.]*( [kMG])?)$",
+    "$1"
+   ],
+   [
+    "^(Total download size|Installed size|Freed space|Total size): .*",
+    "$1"
+   ],
+   [
+    "^  Running scriptlet.*\\n",
+    ""
+   ],
+   [
+    "\\w{3} \\w{3} [ \\d]\\d \\d\\d:\\d\\d:\\d\\d \\d{4}",
+    "DATE"
+   ],
+   [
+    "^(Size +): .*",
+    "$1"
+   ],
+   [
+    "\\d+ files removed",
+    "N files removed"
+   ]
+  ],
+  "real": [
+   {
+    "out": "jq-1.6-17.el9.x86_64.rpm            tree-1.8.0-10.el9.x86_64.rpm\noniguruma-6.9.6-1.el9.6.x86_64.rpm\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "\tpackage tree-1.8.0-10.el9.x86_64 is already installed\n",
+    "status": 1
+   },
+   {
+    "out": "Verifying... BAR\nPreparing... BAR\n\tpackage tree-1.8.0-10.el9.x86_64 is already installed\n",
+    "status": 2
+   },
+   {
+    "out": "error: Failed dependencies:\n\toniguruma is needed by jq-1.6-17.el9.x86_64\n",
+    "status": 1
+   },
+   {
+    "out": "Verifying... BAR\nPreparing... BAR\nUpdating / installing...\n   1:oniguruma-6.9.6-1.el9.6 BAR\n   2:jq-1.6-17.el9 BAR\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Preparing... BAR\nCleaning up / removing...\n   1:jq-1.6-17.el9 BAR\n",
+    "status": 0
+   },
+   {
+    "out": "Preparing... BAR\nCleaning up / removing...\n   1:oniguruma-6.9.6-1.el9.6 BAR\n",
+    "status": 0
+   },
+   {
+    "out": "tree-1.8.0-10.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "tree 1.8.0\n",
+    "status": 0
+   },
+   {
+    "out": "error: open of nosuch.rpm failed: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "error: file /etc/nosuch: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "filesystem-3.16-5.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "rpm: no arguments given for query\n",
+    "status": 1
+   },
+   {
+    "out": "package nosuch is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "package nosuch is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "package nosuch is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "error: package nosuch is not installed\n",
+    "status": 1
+   },
+   {
+    "out": "setup-2.13.7-10.el9.noarch\n",
+    "status": 0
+   },
+   {
+    "out": "bash-5.1.8-9.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/skel/.bash_logout\n/etc/skel/.bash_profile\n/etc/skel/.bashrc\n",
+    "status": 0
+   },
+   {
+    "out": "bash-5.1.8-9.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "bash-5.1.8-9.el9.x86_64\n",
+    "status": 0
+   },
+   {
+    "out": "bash-5.1.8\n",
+    "status": 0
+   },
+   {
+    "out": "Dependencies resolved.\n================================================================================\n Package          Architecture  Version               Repository           Size\n================================================================================\nInstalling:\n jq               x86_64        1.6-17.el9            @commandline\nInstalling dependencies:\n oniguruma        x86_64        6.9.6-1.el9.6         baseos\n\nTransaction Summary\n================================================================================\nInstall  2 Packages\n\nTotal size\nTotal download size\nInstalled size\nDownloading Packages:\noniguruma-6.9.6-1.el9.6.x86_64.rpm RATE\n--------------------------------------------------------------------------------\nTotal RATE\nRunning transaction check\nTransaction check succeeded.\nRunning transaction test\nTransaction test succeeded.\nRunning transaction\n  Preparing        :                                                        1/1\n  Installing       : oniguruma-6.9.6-1.el9.6.x86_64                         1/2\n  Installing       : jq-1.6-17.el9.x86_64                                   2/2\n  Verifying        : oniguruma-6.9.6-1.el9.6.x86_64                         1/2\n  Verifying        : jq-1.6-17.el9.x86_64                                   2/2\n\nInstalled:\n  jq-1.6-17.el9.x86_64              oniguruma-6.9.6-1.el9.6.x86_64\n\nComplete!\n",
+    "status": 0
+   },
+   {
+    "out": "Can not load RPM file: ./nosuch.rpm.\nCould not open: ./nosuch.rpm\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "gpg-pubkey-b86b3716-61e69f29\n",
+    "status": 0
+   },
+   {
+    "out": "Name        : tree\nVersion     : 1.8.0\nRelease     : 10.el9\nArchitecture: x86_64\nInstall Date: (not installed)\n",
+    "status": 0
+   },
+   {
+    "out": "RPM version 4.16.1.3\n",
+    "status": 0
+   },
+   {
+    "out": "rpm: -qz: unknown option\n",
+    "status": 1
+   },
+   {
+    "out": "Verifying... BAR\nPreparing... BAR\n",
+    "status": 0
+   },
+   {
+    "out": "package tree is not installed\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "config",
+  "setup": "",
+  "user": "root",
+  "lines": [
+   "cat /etc/dnf/dnf.conf",
+   "readlink /etc/yum.conf",
+   "yum list nosuch",
+   "yum foo",
+   "dnf --version | head -1",
+   "dnf -q list nosuch",
+   "ls /etc/pki/rpm-gpg",
+   "rpm -qf --qf \"%{NAME}\\n\" /etc/dnf/dnf.conf /etc/yum.conf",
+   "rpm -qf --qf \"%{NAME}\\n\" /etc/redhat-release"
+  ],
+  "machine": "server01",
+  "ignore": [
+   "<cr>",
+   [
+    "^(\\w.*\\.\\.\\.|   \\d+:\\S+) +(\\([ \\d]+%\\).*|#+ \\[[ \\d]+%\\])$",
+    "$1 BAR"
+   ],
+   [
+    "\\x1b\\(B",
+    ""
+   ],
+   [
+    "Is this ok \\[y/N\\]:\n",
+    "Is this ok [y/N]: "
+   ],
+   [
+    ".* (B/s|ETA) .*ETA\n",
+    ""
+   ],
+   [
+    "^AlmaLinux 9 - .*\\n",
+    ""
+   ],
+   [
+    "^Extra Packages.*\\n",
+    ""
+   ],
+   [
+    "^Last metadata expiration check.*\\n",
+    ""
+   ],
+   [
+    "[\\d.]+ [kMG]?B?/s \\| +[\\d.]+ [kMG]?B? +\\d+:\\d+",
+    "RATE"
+   ],
+   [
+    " +RATE",
+    " RATE"
+   ],
+   [
+    "^\\(\\d+/\\d+\\): \\S+",
+    "(n) FILE"
+   ],
+   [
+    "^(( \\S+)( +\\S+){3}?)( +\\d[\\d.]*( [kMG])?)$",
+    "$1"
+   ],
+   [
+    "^(Total download size|Installed size|Freed space|Total size): .*",
+    "$1"
+   ],
+   [
+    "^  Running scriptlet.*\\n",
+    ""
+   ],
+   [
+    "\\w{3} \\w{3} [ \\d]\\d \\d\\d:\\d\\d:\\d\\d \\d{4}",
+    "DATE"
+   ],
+   [
+    "^(Size +): .*",
+    "$1"
+   ],
+   [
+    "\\d+ files removed",
+    "N files removed"
+   ]
+  ],
+  "real": [
+   {
+    "out": "[main]\ngpgcheck=1\ninstallonly_limit=3\nclean_requirements_on_remove=True\nbest=True\nskip_if_unavailable=False\n",
+    "status": 0
+   },
+   {
+    "out": "dnf/dnf.conf\n",
+    "status": 0
+   },
+   {
+    "out": "Error: No matching Packages to list\n",
+    "status": 1
+   },
+   {
+    "out": "No such command: foo. Please use /usr/bin/yum --help\nIt could be a YUM plugin command, try: \"yum install 'dnf-command(foo)'\"\n",
+    "status": 1
+   },
+   {
+    "out": "4.14.0\n",
+    "status": 0
+   },
+   {
+    "out": "Error: No matching Packages to list\n",
+    "status": 1
+   },
+   {
+    "out": "RPM-GPG-KEY-AlmaLinux-9\n",
+    "status": 0
+   },
+   {
+    "out": "dnf-data\nyum\n",
+    "status": 0
+   },
+   {
+    "out": "almalinux-release\n",
+    "status": 0
+   }
+  ]
+ }
+]

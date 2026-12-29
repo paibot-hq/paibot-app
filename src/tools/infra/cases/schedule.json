@@ -1,0 +1,1112 @@
+[
+ {
+  "name": "crontab",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; ",
+  "ignore": [
+   [
+    "\\(y/n\\) ?\\n?",
+    "(y/n) "
+   ],
+   [
+    "Y or N: ?\\n?",
+    "Y or N: "
+   ]
+  ],
+  "lines": [
+   "crontab -l",
+   "crontab -r",
+   "crontab -h",
+   "printf '0 5 * * * /home/student/backup.sh\\n' > jobs; crontab jobs; crontab -l",
+   "crontab nofile",
+   "crontab .",
+   "echo '* * * * * date' | crontab -; crontab -l",
+   "crontab - < /dev/null; crontab -l; echo $?",
+   "echo '60 * * * * date' | crontab -",
+   "echo '* 24 * * * date' | crontab -",
+   "echo '* * 32 * * date' | crontab -",
+   "echo '* * * 13 * date' | crontab -",
+   "echo '* * * * 8 date' | crontab -",
+   "echo '* * * *' | crontab -",
+   "echo '* * * * *' | crontab -",
+   "echo 'foo' | crontab -",
+   "echo '@foo date' | crontab -",
+   "echo '*/0 * * * * date' | crontab -",
+   "echo '5-1 * * * * date' | crontab -; crontab -l",
+   "printf '# comment\\nMAILTO=\"\"\\n\\n*/5 9-17 * * mon-fri /bin/true\\n0,30 * 1,15 jan-mar * echo a%%b\\n@daily /bin/x\\n@reboot echo hi\\n' | crontab -; crontab -l; echo $?",
+   "printf '1 2 3 4 5 a\\n* * * * * b\\n70 * * * * c\\n* * * * d\\n' | crontab -",
+   "printf '0 5 * * * no-newline' | crontab -; crontab -l; echo",
+   "crontab -l | head -n 1; crontab -l | wc -l",
+   "crontab -u root -l",
+   "crontab -u nobody jobs",
+   "sudo crontab -u student -l",
+   "sudo crontab -l",
+   "sudo crontab -u nosuch -l",
+   "crontab -x",
+   "crontab a b",
+   "crontab < jobs; crontab -l",
+   "crontab -l foo",
+   "crontab /etc/shadow",
+   "crontab -r foo",
+   "echo '0 9 * * MON,Fri /bin/x' | crontab -; crontab -l",
+   "echo '0 9 * * 1-5/2 /bin/x' | crontab -; echo '0 9 * * mon-foo x' | crontab -; echo '5/10 * * * * x' | crontab -; echo '0 9 1,,2 * * x' | crontab -; echo '0 24 * * * x' | crontab -; echo '-1 * * * * x' | crontab -",
+   "crontab -l -r",
+   "crontab -u",
+   "crontab -e foo",
+   "crontab -n jobs; echo '61 * * * * x' > badjobs; crontab -n badjobs; crontab badjobs",
+   {
+    "run": "crontab -i -r",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "crontab -ir",
+    "type": [
+     "maybe",
+     "y"
+    ]
+   },
+   "crontab -l",
+   "ls /var/spool/cron/crontabs",
+   "ls -ld /var/spool/cron/crontabs | awk '{print $1,$3,$4}'; sudo ls -l /var/spool/cron/crontabs | awk '{print $1,$3,$4,$9}'",
+   "crontab jobs; sudo ls -l /var/spool/cron/crontabs/student | awk '{print $1,$3,$4,$9}'; sudo cat /var/spool/cron/crontabs/student | sed 's/installed on.*/x/; s/^# (.* x/# x/'",
+   "cat /var/spool/cron/crontabs/student",
+   "ls -l $(which crontab) | awk '{print $1,$3,$4}'",
+   "crontab -r; crontab -l"
+  ],
+  "real": [
+   {
+    "out": "no crontab for student\n",
+    "status": 1
+   },
+   {
+    "out": "no crontab for student\n",
+    "status": 1
+   },
+   {
+    "out": "usage:\tcrontab [-u user] [-n] file\n\tcrontab [ -u user ] [ -i ] { -e | -l | -r }\n\n\t-h\t(displays this help message)\n\n\tfile\t(default operation is replace, per 1003.2)\n\t-n\t(dry run: checks the syntax, then bails out)\n\t-u user\t(choose the user whose crontab is touched)\n\n\t-e\t(edit user's crontab)\n\t-l\t(list user's crontab)\n\t-r\t(delete user's crontab)\n\n\t-i\t(prompt before deleting user's crontab)\n",
+    "status": 1
+   },
+   {
+    "out": "0 5 * * * /home/student/backup.sh\n",
+    "status": 0
+   },
+   {
+    "out": "nofile: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": ".: Not a regular file.\n",
+    "status": 1
+   },
+   {
+    "out": "* * * * * date\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "\"-\":0: bad minute\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "\"-\":0: bad hour\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "\"-\":0: bad day-of-month\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "\"-\":0: bad month\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "\"-\":0: bad day-of-week\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "\"-\":1: bad day-of-week\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "\"-\":1: bad minute\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "\"-\":0: bad time specifier\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "\"-\":0: bad minute\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "5-1 * * * * date\n",
+    "status": 0
+   },
+   {
+    "out": "# comment\nMAILTO=\"\"\n\n*/5 9-17 * * mon-fri /bin/true\n0,30 * 1,15 jan-mar * echo a%b\n@daily /bin/x\n@reboot echo hi\n0\n",
+    "status": 0
+   },
+   {
+    "out": "\"-\":2: bad minute\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "new crontab file is missing newline before EOF, can't install.\n# comment\nMAILTO=\"\"\n\n*/5 9-17 * * mon-fri /bin/true\n0,30 * 1,15 jan-mar * echo a%b\n@daily /bin/x\n@reboot echo hi\n\n",
+    "status": 0
+   },
+   {
+    "out": "# comment\n7\n",
+    "status": 0
+   },
+   {
+    "out": "must be privileged to use -u\n",
+    "status": 1
+   },
+   {
+    "out": "must be privileged to use -u\n",
+    "status": 1
+   },
+   {
+    "out": "# comment\nMAILTO=\"\"\n\n*/5 9-17 * * mon-fri /bin/true\n0,30 * 1,15 jan-mar * echo a%b\n@daily /bin/x\n@reboot echo hi\n",
+    "status": 0
+   },
+   {
+    "out": "no crontab for root\n",
+    "status": 1
+   },
+   {
+    "out": "crontab:  user `nosuch' unknown\n",
+    "status": 1
+   },
+   {
+    "out": "crontab: option requires an argument -- 'x'\ncrontab: usage error: unrecognized option\nusage:\tcrontab [-u user] [-n] file\n\tcrontab [ -u user ] [ -i ] { -e | -l | -r }\n\n\t-h\t(displays this help message)\n\n\tfile\t(default operation is replace, per 1003.2)\n\t-n\t(dry run: checks the syntax, then bails out)\n\t-u user\t(choose the user whose crontab is touched)\n\n\t-e\t(edit user's crontab)\n\t-l\t(list user's crontab)\n\t-r\t(delete user's crontab)\n\n\t-i\t(prompt before deleting user's crontab)\n",
+    "status": 1
+   },
+   {
+    "out": "a: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "0 5 * * * /home/student/backup.sh\n",
+    "status": 0
+   },
+   {
+    "out": "crontab: usage error: no arguments permitted after this option\nusage:\tcrontab [-u user] [-n] file\n\tcrontab [ -u user ] [ -i ] { -e | -l | -r }\n\n\t-h\t(displays this help message)\n\n\tfile\t(default operation is replace, per 1003.2)\n\t-n\t(dry run: checks the syntax, then bails out)\n\t-u user\t(choose the user whose crontab is touched)\n\n\t-e\t(edit user's crontab)\n\t-l\t(list user's crontab)\n\t-r\t(delete user's crontab)\n\n\t-i\t(prompt before deleting user's crontab)\n",
+    "status": 1
+   },
+   {
+    "out": "/etc/shadow: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "crontab: usage error: no arguments permitted after this option\nusage:\tcrontab [-u user] [-n] file\n\tcrontab [ -u user ] [ -i ] { -e | -l | -r }\n\n\t-h\t(displays this help message)\n\n\tfile\t(default operation is replace, per 1003.2)\n\t-n\t(dry run: checks the syntax, then bails out)\n\t-u user\t(choose the user whose crontab is touched)\n\n\t-e\t(edit user's crontab)\n\t-l\t(list user's crontab)\n\t-r\t(delete user's crontab)\n\n\t-i\t(prompt before deleting user's crontab)\n",
+    "status": 1
+   },
+   {
+    "out": "0 9 * * MON,Fri /bin/x\n",
+    "status": 0
+   },
+   {
+    "out": "\"-\":0: bad day-of-week\nerrors in crontab file, can't install.\n\"-\":0: bad minute\nerrors in crontab file, can't install.\n\"-\":0: bad day-of-month\nerrors in crontab file, can't install.\n\"-\":0: bad hour\nerrors in crontab file, can't install.\n\"-\":0: bad minute\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "crontab: usage error: only one operation permitted\nusage:\tcrontab [-u user] [-n] file\n\tcrontab [ -u user ] [ -i ] { -e | -l | -r }\n\n\t-h\t(displays this help message)\n\n\tfile\t(default operation is replace, per 1003.2)\n\t-n\t(dry run: checks the syntax, then bails out)\n\t-u user\t(choose the user whose crontab is touched)\n\n\t-e\t(edit user's crontab)\n\t-l\t(list user's crontab)\n\t-r\t(delete user's crontab)\n\n\t-i\t(prompt before deleting user's crontab)\n",
+    "status": 1
+   },
+   {
+    "out": "crontab: option requires an argument -- 'u'\ncrontab: usage error: unrecognized option\nusage:\tcrontab [-u user] [-n] file\n\tcrontab [ -u user ] [ -i ] { -e | -l | -r }\n\n\t-h\t(displays this help message)\n\n\tfile\t(default operation is replace, per 1003.2)\n\t-n\t(dry run: checks the syntax, then bails out)\n\t-u user\t(choose the user whose crontab is touched)\n\n\t-e\t(edit user's crontab)\n\t-l\t(list user's crontab)\n\t-r\t(delete user's crontab)\n\n\t-i\t(prompt before deleting user's crontab)\n",
+    "status": 1
+   },
+   {
+    "out": "crontab: usage error: no arguments permitted after this option\nusage:\tcrontab [-u user] [-n] file\n\tcrontab [ -u user ] [ -i ] { -e | -l | -r }\n\n\t-h\t(displays this help message)\n\n\tfile\t(default operation is replace, per 1003.2)\n\t-n\t(dry run: checks the syntax, then bails out)\n\t-u user\t(choose the user whose crontab is touched)\n\n\t-e\t(edit user's crontab)\n\t-l\t(list user's crontab)\n\t-r\t(delete user's crontab)\n\n\t-i\t(prompt before deleting user's crontab)\n",
+    "status": 1
+   },
+   {
+    "out": "The syntax of the crontab file was successfully checked.\n\"badjobs\":0: bad minute\nerrors in crontab file, can't install.\n\"badjobs\":0: bad minute\nerrors in crontab file, can't install.\n",
+    "status": 1
+   },
+   {
+    "out": "crontab: really delete student's crontab? (y/n) ",
+    "status": 0
+   },
+   {
+    "out": "crontab: really delete student's crontab? (y/n) Please enter Y or N: ",
+    "status": 0
+   },
+   {
+    "out": "no crontab for student\n",
+    "status": 1
+   },
+   {
+    "out": "ls: cannot open directory '/var/spool/cron/crontabs': Permission denied\n",
+    "status": 2
+   },
+   {
+    "out": "drwx-wx--T root crontab\ntotal\n",
+    "status": 0
+   },
+   {
+    "out": "-rw------- student crontab /var/spool/cron/crontabs/student\n# DO NOT EDIT THIS FILE - edit the master and reinstall.\n# x\n# (Cron version -- $Id: crontab.c,v 2.13 1994/01/17 03:20:37 vixie Exp $)\n0 5 * * * /home/student/backup.sh\n",
+    "status": 0
+   },
+   {
+    "out": "cat: /var/spool/cron/crontabs/student: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "-rwxr-sr-x root crontab\n",
+    "status": 0
+   },
+   {
+    "out": "no crontab for student\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "crontab -e",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; rm -f /home/student/.selected_editor",
+  "ignore": [
+   [
+    "\\(y/n\\) ?\\n?",
+    "(y/n) "
+   ],
+   [
+    "^(Choose .*:) ?\\n?",
+    "$1 "
+   ],
+   [
+    "/tmp/crontab\\.\\w+/",
+    "/tmp/crontab.X/"
+   ]
+  ],
+  "lines": [
+   {
+    "run": "EDITOR=vi crontab -e",
+    "skip": "本物の出力には vi の画面が入る",
+    "type": [
+     "Go*/10 * * * * echo hi<Esc>:wq<Enter>"
+    ],
+    "delay": 1.4
+   },
+   "crontab -l | grep -v '^#'",
+   "crontab -l | head -n 5",
+   {
+    "run": "EDITOR=vi crontab -e",
+    "skip": "本物の出力には vi の画面が入る",
+    "type": [
+     ":q!<Enter>"
+    ],
+    "delay": 1.4
+   },
+   {
+    "run": "EDITOR=vi crontab -e",
+    "skip": "本物の出力には vi の画面が入る",
+    "type": [
+     "Go99 * * * * echo bad<Esc>:wq<Enter>",
+     "maybe",
+     "n"
+    ],
+    "delay": 1.4
+   },
+   "crontab -l | grep -v '^#'",
+   "EDITOR='sleep 1.2; sed -i s/10/20/' crontab -e",
+   "crontab -l | grep -v '^#'",
+   "EDITOR=true crontab -e",
+   "EDITOR=false crontab -e",
+   "EDITOR=nosuch crontab -e",
+   {
+    "run": "EDITOR='sleep 1.2; sed -i s/./99/' crontab -e",
+    "type": [
+     "maybe",
+     "n"
+    ],
+    "delay": 1.4
+   },
+   {
+    "run": "crontab -e",
+    "skip": "本物の出力には vi の画面が入る",
+    "type": [
+     "9",
+     "2",
+     ":q!<Enter>"
+    ],
+    "delay": 1.4
+   },
+   "cat .selected_editor",
+   {
+    "run": "crontab -e",
+    "skip": "本物の出力には vi の画面が入る",
+    "type": [
+     ":q!<Enter>"
+    ],
+    "delay": 1.4
+   },
+   {
+    "run": "select-editor",
+    "type": [
+     "1"
+    ],
+    "delay": 1.4
+   },
+   "cat .selected_editor",
+   "sudo EDITOR=true crontab -e",
+   "sudo crontab -l"
+  ],
+  "real": [
+   {
+    "out": "no crontab for student - using an empty one\n\u001b[>4;2m\u001b=\"/tmp/crontab.X/crontab\" 23L, 889B▽  \u001bPzz\u001b\\\u001b[0%m           \u001b[>c\u001b]10;?\u0007\u001b]11;?\u0007# Edit this file to introduce tasks to be run by cron.\n# # Each task to run has to be defined through a single line# indicating with different fields when the task will be run\n# and what command to run for the task\n#\n# To define the time you can provide concrete values for\n# minute (m), hour (h), day of month (dom), month (mon),\n# and day of week (dow) or use '*' in these fields (for 'any').\n#\n# Notice that tasks will be started based on the cron's system\n# daemon's notion of time and timezones.\n#\n# Output of the crontab jobs (including errors) is sent through\n# email to the user the crontab file belongs to (unless redirected).\n#\n# For example, you can run a backup of all your user accounts\n# at 5 a.m every week with:\n# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/\n#\n# For more information see the manual pages of crontab(5) and cron(8)\n#\n# m h  dom mon dow   command1,1All23,1\n-- INSERT --24,1Top\n*/10 * * * * echo hi24,20Bot:wq\n\u001b[>4;m\"crontab.tF4klJ/crontab\" 24L, 910B written\n\n\u001b>\u001b[>4;mcrontab: installing new crontab\n",
+    "status": 0
+   },
+   {
+    "out": "*/10 * * * * echo hi\n",
+    "status": 0
+   },
+   {
+    "out": "# Edit this file to introduce tasks to be run by cron.\n#\n# Each task to run has to be defined through a single line\n# indicating with different fields when the task will be run\n# and what command to run for the task\n",
+    "status": 0
+   },
+   {
+    "out": "\u001b[>4;2m\u001b=\"/tmp/crontab.X/crontab\" 24L, 910B▽  \u001bPzz\u001b\\\u001b[0%m           \u001b[>c\u001b]10;?\u0007\u001b]11;?\u0007# Edit this file to introduce tasks to be run by cron.\n# # Each task to run has to be defined through a single line# indicating with different fields when the task will be run\n# and what command to run for the task\n#\n# To define the time you can provide concrete values for\n# minute (m), hour (h), day of month (dom), month (mon),\n# and day of week (dow) or use '*' in these fields (for 'any').\n#\n# Notice that tasks will be started based on the cron's system\n# daemon's notion of time and timezones.\n#\n# Output of the crontab jobs (including errors) is sent through\n# email to the user the crontab file belongs to (unless redirected).\n#\n# For example, you can run a backup of all your user accounts\n# at 5 a.m every week with:\n# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/\n#\n# For more information see the manual pages of crontab(5) and cron(8)\n#\n# m h  dom mon dow   command1,1Top:q!\n\u001b[>4;m\u001b>\u001b[>4;mNo modification made\n",
+    "status": 0
+   },
+   {
+    "out": "\u001b[>4;2m\u001b=\"/tmp/crontab.X/crontab\" 24L, 910B▽  \u001bPzz\u001b\\\u001b[0%m           \u001b[>c\u001b]10;?\u0007\u001b]11;?\u0007# Edit this file to introduce tasks to be run by cron.\n# # Each task to run has to be defined through a single line# indicating with different fields when the task will be run\n# and what command to run for the task\n#\n# To define the time you can provide concrete values for\n# minute (m), hour (h), day of month (dom), month (mon),\n# and day of week (dow) or use '*' in these fields (for 'any').\n#\n# Notice that tasks will be started based on the cron's system\n# daemon's notion of time and timezones.\n#\n# Output of the crontab jobs (including errors) is sent through\n# email to the user the crontab file belongs to (unless redirected).\n#\n# For example, you can run a backup of all your user accounts\n# at 5 a.m every week with:\n# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/\n#\n# For more information see the manual pages of crontab(5) and cron(8)\n#\n# m h  dom mon dow   command1,1Top\n*/10 * * * * echo hi24,1Bot\n-- INSERT --25,150%\n99 * * * * echo bad25,19Bot:wq\n\u001b[>4;m\"crontab.MVoq2Z/crontab\" 25L, 930B written\n\n\u001b>\u001b[>4;mcrontab: installing new crontab\n\"/tmp/crontab.X/crontab\":24: bad minute\nerrors in crontab file, can't install.\nDo you want to retry the same edit? (y/n) Enter Y or N\nDo you want to retry the same edit? (y/n) crontab: edits left in /tmp/crontab.X/crontab\n",
+    "status": 0
+   },
+   {
+    "out": "*/10 * * * * echo hi\n",
+    "status": 0
+   },
+   {
+    "out": "crontab: installing new crontab\n",
+    "status": 0
+   },
+   {
+    "out": "*/20 * * * * echo hi\n",
+    "status": 0
+   },
+   {
+    "out": "No modification made\n",
+    "status": 0
+   },
+   {
+    "out": "crontab: \"false\" exited with status 1\n",
+    "status": 1
+   },
+   {
+    "out": "/bin/sh: 1: nosuch: not found\ncrontab: \"nosuch\" exited with status 127\n",
+    "status": 1
+   },
+   {
+    "out": "crontab: installing new crontab\n\"/tmp/crontab.X/crontab\":0: bad minute\nerrors in crontab file, can't install.\nDo you want to retry the same edit? (y/n) Enter Y or N\nDo you want to retry the same edit? (y/n) crontab: edits left in /tmp/crontab.X/crontab\n",
+    "status": 0
+   },
+   {
+    "out": "\nSelect an editor.  To change later, run 'select-editor'.\n  1. /bin/nano        <---- easiest\n  2. /usr/bin/vim.basic\n\nChoose 1-2 [1]: Choose 1-2 [1]: \u001b[>4;2m\u001b=\"/tmp/crontab.X/crontab\" 24L, 910B▽  \u001bPzz\u001b\\\u001b[0%m           \u001b[>c\u001b]10;?\u0007\u001b]11;?\u0007# Edit this file to introduce tasks to be run by cron.\n# # Each task to run has to be defined through a single line# indicating with different fields when the task will be run\n# and what command to run for the task\n#\n# To define the time you can provide concrete values for\n# minute (m), hour (h), day of month (dom), month (mon),\n# and day of week (dow) or use '*' in these fields (for 'any').\n#\n# Notice that tasks will be started based on the cron's system\n# daemon's notion of time and timezones.\n#\n# Output of the crontab jobs (including errors) is sent through\n# email to the user the crontab file belongs to (unless redirected).\n#\n# For example, you can run a backup of all your user accounts\n# at 5 a.m every week with:\n# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/\n#\n# For more information see the manual pages of crontab(5) and cron(8)\n#\n# m h  dom mon dow   command1,1Top:q!\n\u001b[>4;m\u001b>\u001b[>4;mNo modification made\n",
+    "status": 0
+   },
+   {
+    "out": "# Generated by /usr/bin/select-editor\nSELECTED_EDITOR=\"/usr/bin/vim.basic\"\n",
+    "status": 0
+   },
+   {
+    "out": "\u001b[>4;2m\u001b=\"/tmp/crontab.X/crontab\" 24L, 910B▽  \u001bPzz\u001b\\\u001b[0%m           \u001b[>c\u001b]10;?\u0007\u001b]11;?\u0007# Edit this file to introduce tasks to be run by cron.\n# # Each task to run has to be defined through a single line# indicating with different fields when the task will be run\n# and what command to run for the task\n#\n# To define the time you can provide concrete values for\n# minute (m), hour (h), day of month (dom), month (mon),\n# and day of week (dow) or use '*' in these fields (for 'any').\n#\n# Notice that tasks will be started based on the cron's system\n# daemon's notion of time and timezones.\n#\n# Output of the crontab jobs (including errors) is sent through\n# email to the user the crontab file belongs to (unless redirected).\n#\n# For example, you can run a backup of all your user accounts\n# at 5 a.m every week with:\n# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/\n#\n# For more information see the manual pages of crontab(5) and cron(8)\n#\n# m h  dom mon dow   command1,1Top:q!\n\u001b[>4;m\u001b>\u001b[>4;mNo modification made\n",
+    "status": 0
+   },
+   {
+    "out": "\nSelect an editor.  To change later, run 'select-editor'.\n  1. /bin/nano        <---- easiest\n  2. /usr/bin/vim.basic\n\nChoose 1-2 [1]: ",
+    "status": 0
+   },
+   {
+    "out": "# Generated by /usr/bin/select-editor\nSELECTED_EDITOR=\"/bin/nano\"\n",
+    "status": 0
+   },
+   {
+    "out": "no crontab for root - using an empty one\nNo modification made\n",
+    "status": 0
+   },
+   {
+    "out": "no crontab for root\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "cron.allow",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; ",
+  "lines": [
+   "echo root | sudo tee /etc/cron.allow > /dev/null; crontab -l",
+   "crontab -e",
+   "sudo crontab -l",
+   "echo student | sudo tee -a /etc/cron.allow > /dev/null; crontab -l; sudo rm /etc/cron.allow",
+   "echo student | sudo tee /etc/cron.deny > /dev/null; crontab -l; crontab -r; sudo rm /etc/cron.deny",
+   "echo ALL | sudo tee /etc/cron.deny > /dev/null; crontab -l; sudo rm /etc/cron.deny"
+  ],
+  "real": [
+   {
+    "out": "You (student) are not allowed to use this program (crontab)\nSee crontab(1) for more information\n",
+    "status": 1
+   },
+   {
+    "out": "You (student) are not allowed to use this program (crontab)\nSee crontab(1) for more information\n",
+    "status": 1
+   },
+   {
+    "out": "no crontab for root\n",
+    "status": 1
+   },
+   {
+    "out": "no crontab for student\n",
+    "status": 0
+   },
+   {
+    "out": "You (student) are not allowed to use this program (crontab)\nSee crontab(1) for more information\nYou (student) are not allowed to use this program (crontab)\nSee crontab(1) for more information\n",
+    "status": 0
+   },
+   {
+    "out": "no crontab for student\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "run-parts",
+  "setup": "rm -rf /tmp/p; mkdir /tmp/p; cd /tmp/p; for n in 10-a 20_b c.sh D 'x y' .hid; do printf '#!/bin/sh\\necho run '\"$n\"' $1\\n' > \"$n\"; chmod 755 \"$n\"; done; echo 'echo no' > noexec; mkdir sub; printf '#!/bin/sh\\necho oops >&2; exit 3\\n' > z9; printf '#!/bin/sh\\n:\\n' > quiet; chmod 755 z9 quiet; chmod -R a+rX /tmp/p",
+  "lines": [
+   "run-parts --test /tmp/p",
+   "run-parts /tmp/p",
+   "run-parts --report /tmp/p",
+   "run-parts -v /tmp/p",
+   "run-parts --list /tmp/p",
+   "run-parts -a hello /tmp/p",
+   "run-parts --exit-on-error /tmp/p",
+   "run-parts --regex '\\.sh$' /tmp/p",
+   "run-parts --reverse --test /tmp/p",
+   "run-parts",
+   "run-parts /nonexistent",
+   "run-parts /etc/hostname",
+   "run-parts --foo /tmp/p",
+   "run-parts --test --regex 'sh' /tmp/p /x",
+   "run-parts --test /etc/cron.daily; run-parts --test /etc/cron.hourly; run-parts --test /etc/cron.weekly",
+   "run-parts --lsbsysinit --test /tmp/p",
+   "run-parts --arg=a --arg=b /tmp/p/. 2>/dev/null | cat",
+   "run-parts --report --test /tmp/p; run-parts --test --list /tmp/p",
+   {
+    "run": "run-parts -h | head -n 1",
+    "skip": "説明は日本語にしてある"
+   }
+  ],
+  "real": [
+   {
+    "out": "/tmp/p/10-a\n/tmp/p/20_b\n/tmp/p/D\n/tmp/p/quiet\n/tmp/p/z9\n",
+    "status": 0
+   },
+   {
+    "out": "run 10-a\nrun 20_b\nrun D\noops\nrun-parts: /tmp/p/z9 exited with return code 3\n",
+    "status": 3
+   },
+   {
+    "out": "/tmp/p/10-a:\nrun 10-a\n/tmp/p/20_b:\nrun 20_b\n/tmp/p/D:\nrun D\n/tmp/p/z9:\noops\nrun-parts: /tmp/p/z9 exited with return code 3\n",
+    "status": 3
+   },
+   {
+    "out": "run-parts: executing /tmp/p/10-a\nrun 10-a\nrun-parts: executing /tmp/p/20_b\nrun 20_b\nrun-parts: executing /tmp/p/D\nrun D\nrun-parts: executing /tmp/p/quiet\nrun-parts: executing /tmp/p/z9\noops\nrun-parts: /tmp/p/z9 exited with return code 3\n",
+    "status": 3
+   },
+   {
+    "out": "/tmp/p/10-a\n/tmp/p/20_b\n/tmp/p/D\n/tmp/p/noexec\n/tmp/p/quiet\n/tmp/p/z9\n",
+    "status": 0
+   },
+   {
+    "out": "run 10-a hello\nrun 20_b hello\nrun D hello\noops\nrun-parts: /tmp/p/z9 exited with return code 3\n",
+    "status": 3
+   },
+   {
+    "out": "run 10-a\nrun 20_b\nrun D\noops\nrun-parts: /tmp/p/z9 exited with return code 3\n",
+    "status": 3
+   },
+   {
+    "out": "run c.sh\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/p/z9\n/tmp/p/quiet\n/tmp/p/D\n/tmp/p/20_b\n/tmp/p/10-a\n",
+    "status": 0
+   },
+   {
+    "out": "run-parts: missing operand\nTry `run-parts --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "run-parts: failed to open directory /nonexistent: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "run-parts: failed to open directory /etc/hostname: Not a directory\n",
+    "status": 1
+   },
+   {
+    "out": "run-parts: unrecognized option '--foo'\nTry `run-parts --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "run-parts: missing operand\nTry `run-parts --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "/etc/cron.daily/0anacron\n/etc/cron.daily/apt-compat\n/etc/cron.daily/dpkg\n/etc/cron.daily/logrotate\n/etc/cron.daily/man-db\n/etc/cron.daily/plocate\n/etc/cron.weekly/0anacron\n/etc/cron.weekly/man-db\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/p/10-a\n/tmp/p/20_b\n/tmp/p/quiet\n/tmp/p/z9\n",
+    "status": 0
+   },
+   {
+    "out": "run 10-a a\nrun 20_b a\nrun D a\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/p/10-a\n/tmp/p/20_b\n/tmp/p/D\n/tmp/p/quiet\n/tmp/p/z9\nrun-parts: --list and --test can not be used together\nTry `run-parts --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "Usage: run-parts [OPTION]... DIRECTORY\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "cron files",
+  "lines": [
+   "cat /etc/crontab",
+   "ls -A /etc/cron.d /etc/cron.hourly /etc/cron.daily /etc/cron.weekly /etc/cron.monthly",
+   "cat /etc/cron.d/e2scrub_all; cat /etc/cron.d/anacron",
+   "cat /etc/anacrontab",
+   "ls -l /etc/crontab /etc/anacrontab /etc/cron.daily/logrotate /etc/cron.d/.placeholder | awk '{print $1,$3,$4,$9}'; ls -ld /etc/cron.d /var/spool/cron /var/spool/cron/atjobs /var/spool/anacron | awk '{print $1,$3,$4,$9}'",
+   "cat /etc/at.deny",
+   "sudo head -n 3 /etc/at.deny",
+   "sudo ls /var/spool/anacron; sudo cat /var/spool/anacron/cron.daily | tr 0-9 N",
+   "cat /etc/default/cron",
+   "cat /etc/cron.daily/0anacron; cat /etc/cron.d/.placeholder"
+  ],
+  "real": [
+   {
+    "out": "# /etc/crontab: system-wide crontab\n# Unlike any other crontab you don't have to run the `crontab'\n# command to install the new version when you edit this file\n# and files in /etc/cron.d. These files also have username fields,\n# that none of the other crontabs do.\n\nSHELL=/bin/sh\n# You can also override PATH, but by default, newer versions inherit it from the environment\n#PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n\n# Example of job definition:\n# .---------------- minute (0 - 59)\n# |  .------------- hour (0 - 23)\n# |  |  .---------- day of month (1 - 31)\n# |  |  |  .------- month (1 - 12) OR jan,feb,mar,apr ...\n# |  |  |  |  .---- day of week (0 - 6) (Sunday=0 or 7) OR sun,mon,tue,wed,thu,fri,sat\n# |  |  |  |  |\n# *  *  *  *  * user-name command to be executed\n17 *\t* * *\troot\tcd / && run-parts --report /etc/cron.hourly\n25 6\t* * *\troot\ttest -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.daily; }\n47 6\t* * 7\troot\ttest -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.weekly; }\n52 6\t1 * *\troot\ttest -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.monthly; }\n#\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/cron.d:\n.placeholder  anacron  e2scrub_all\n\n/etc/cron.daily:\n.placeholder  0anacron  apt-compat  dpkg  logrotate  man-db  plocate\n\n/etc/cron.hourly:\n.placeholder\n\n/etc/cron.monthly:\n.placeholder  0anacron\n\n/etc/cron.weekly:\n.placeholder  0anacron  man-db\n",
+    "status": 0
+   },
+   {
+    "out": "30 3 * * 0 root test -e /run/systemd/system || SERVICE_MODE=1 /usr/lib/x86_64-linux-gnu/e2fsprogs/e2scrub_all_cron\n10 3 * * * root test -e /run/systemd/system || SERVICE_MODE=1 /sbin/e2scrub_all -A -r\n# /etc/cron.d/anacron: crontab entries for the anacron package\n\nSHELL=/bin/sh\n\n30 7-23 * * *   root\t[ -x /etc/init.d/anacron ] && if [ ! -d /run/systemd/system ]; then /usr/sbin/invoke-rc.d anacron start >/dev/null; fi\n",
+    "status": 0
+   },
+   {
+    "out": "# /etc/anacrontab: configuration file for anacron\n\n# See anacron(8) and anacrontab(5) for details.\n\nSHELL=/bin/sh\nHOME=/root\nLOGNAME=root\n\n# These replace cron's entries\n1\t5\tcron.daily\trun-parts --report /etc/cron.daily\n7\t10\tcron.weekly\trun-parts --report /etc/cron.weekly\n@monthly\t15\tcron.monthly\trun-parts --report /etc/cron.monthly\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- root root /etc/anacrontab\n-rw-r--r-- root root /etc/cron.d/.placeholder\n-rwxr-xr-x root root /etc/cron.daily/logrotate\n-rw-r--r-- root root /etc/crontab\ndrwxr-xr-x root root /etc/cron.d\ndrwxr-xr-x root root /var/spool/anacron\ndrwxr-xr-x root root /var/spool/cron\ndrwxrwx--T daemon daemon /var/spool/cron/atjobs\n",
+    "status": 0
+   },
+   {
+    "out": "cat: /etc/at.deny: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "alias\nbackup\nbin\n",
+    "status": 0
+   },
+   {
+    "out": "cron.daily  cron.monthly  cron.weekly\nNNNNNNNN\n",
+    "status": 0
+   },
+   {
+    "out": "# This file has been deprecated. Please add custom options for cron using\n# $ systemctl edit cron.service\n# or\n# $ systemctl edit --full cron.service\n",
+    "status": 0
+   },
+   {
+    "out": "#!/bin/sh\n#\n# anacron's cron script\n#\n# This script updates anacron time stamps. It is called through run-parts\n# either by anacron itself or by cron.\n#\n# The script is called \"0anacron\" to assure that it will be executed\n# _before_ all other scripts.\n\ntest -x /usr/sbin/anacron || exit 0\nanacron -u cron.daily\n# DO NOT EDIT OR REMOVE\n# This file is a simple placeholder to keep dpkg from removing this directory\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "at",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; ",
+  "ignore": [
+   [
+    "^(\\d+)\\t",
+    "N\t"
+   ],
+   [
+    "job \\d+ at",
+    "job N at"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}",
+    "D"
+   ],
+   [
+    "^(at>) ?\\n?",
+    "$1 "
+   ],
+   [
+    "at> ?\\n",
+    "at> "
+   ]
+  ],
+  "lines": [
+   "atq",
+   "at -l",
+   "echo 'echo hi' | at now + 5 minutes",
+   "echo 'echo hi' | at 17:00 2027-12-24 | cat; echo 'date' | at noon tomorrow 2>&1 | sed 's/[0-9]* at .*//'",
+   "atq | awk '{print $1,$7,$8}' | sed 's/^[0-9]*/N/'",
+   "at",
+   "at foo",
+   "at 25:00",
+   "at 17:00 foo",
+   "echo x | at",
+   "echo x | at now + 5 foo",
+   "echo x | at yesterday",
+   "echo x | at 12:00 2020-01-01",
+   "at -f nofile now + 1 hour",
+   "echo 'echo from file' > job.sh; at -f job.sh now + 1 hour",
+   "at -c 99999",
+   "atrm 99999",
+   "atrm",
+   "atrm foo",
+   "at -d",
+   "at -x",
+   "at -q",
+   "atq -x",
+   "echo x | at -q b now + 2 hours; atq | awk '{print $7,$8}' | sort",
+   "echo x | at -m now + 1 min; echo x | at -M now + 1 min",
+   "for i in $(atq | cut -f1); do atrm $i; done; atq",
+   {
+    "run": "at now + 3 minutes",
+    "type": [
+     "echo one",
+     "echo two",
+     "<C-d>"
+    ]
+   },
+   "atq | awk '{print $7,$8}'; at -c $(atq | cut -f1) | tail -n 5; at -c $(atq | cut -f1) | head -n 4",
+   "sudo atq | awk '{print $7,$8}'; sudo ls /var/spool/cron/atjobs | wc -l; ls /var/spool/cron/atjobs",
+   "at -d $(atq | cut -f1); atq",
+   "echo 'uptime' | batch",
+   "batch -f nofile",
+   "batch foo",
+   "echo x | at -t 202712241700; echo x | at -t 1700; echo x | at -t foo",
+   "at -v 17:00 2027-12-24 < job.sh"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N at D\n",
+    "status": 0
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N at D\nwarning: commands will be executed using /bin/sh\njob\n",
+    "status": 0
+   },
+   {
+    "out": "N a student\nN a student\nN a student\n",
+    "status": 0
+   },
+   {
+    "out": "Garbled time\n",
+    "status": 1
+   },
+   {
+    "out": "syntax error. Last token seen: f\nGarbled time\n",
+    "status": 1
+   },
+   {
+    "out": "Problem in hours specification. Last token seen: 25:00\nGarbled time\n",
+    "status": 1
+   },
+   {
+    "out": "syntax error. Last token seen: f\nGarbled time\n",
+    "status": 1
+   },
+   {
+    "out": "Garbled time\n",
+    "status": 1
+   },
+   {
+    "out": "syntax error. Last token seen: f\nGarbled time\n",
+    "status": 1
+   },
+   {
+    "out": "syntax error. Last token seen: y\nGarbled time\n",
+    "status": 1
+   },
+   {
+    "out": "at: refusing to create job destined in the past\n",
+    "status": 1
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\nCannot open input file nofile: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N at D\n",
+    "status": 0
+   },
+   {
+    "out": "Cannot find jobid 99999\n",
+    "status": 1
+   },
+   {
+    "out": "Cannot find jobid 99999\n",
+    "status": 1
+   },
+   {
+    "out": "Usage: at [-V] [-q x] [-f file] [-u username] [-mMlbv] timespec ...\n       at [-V] [-q x] [-f file] [-u username] [-mMlbv] -t time\n       at -c job ...\n       at [-V] -l [-o timeformat] [job ...]\n       atq [-V] [-q x] [-o timeformat] [job ...]\n       at [ -rd ] job ...\n       atrm [-V] job ...\n       batch\n",
+    "status": 1
+   },
+   {
+    "out": "at: unknown jobid: foo\n",
+    "status": 1
+   },
+   {
+    "out": "Usage: at [-V] [-q x] [-f file] [-u username] [-mMlbv] timespec ...\n       at [-V] [-q x] [-f file] [-u username] [-mMlbv] -t time\n       at -c job ...\n       at [-V] -l [-o timeformat] [job ...]\n       atq [-V] [-q x] [-o timeformat] [job ...]\n       at [ -rd ] job ...\n       atrm [-V] job ...\n       batch\n",
+    "status": 1
+   },
+   {
+    "out": "at: invalid option -- 'x'\nUsage: at [-V] [-q x] [-f file] [-u username] [-mMlbv] timespec ...\n       at [-V] [-q x] [-f file] [-u username] [-mMlbv] -t time\n       at -c job ...\n       at [-V] -l [-o timeformat] [job ...]\n       atq [-V] [-q x] [-o timeformat] [job ...]\n       at [ -rd ] job ...\n       atrm [-V] job ...\n       batch\n",
+    "status": 1
+   },
+   {
+    "out": "at: option requires an argument -- 'q'\nUsage: at [-V] [-q x] [-f file] [-u username] [-mMlbv] timespec ...\n       at [-V] [-q x] [-f file] [-u username] [-mMlbv] -t time\n       at -c job ...\n       at [-V] -l [-o timeformat] [job ...]\n       atq [-V] [-q x] [-o timeformat] [job ...]\n       at [ -rd ] job ...\n       atrm [-V] job ...\n       batch\n",
+    "status": 1
+   },
+   {
+    "out": "atq: invalid option -- 'x'\nUsage: at [-V] [-q x] [-f file] [-u username] [-mMlbv] timespec ...\n       at [-V] [-q x] [-f file] [-u username] [-mMlbv] -t time\n       at -c job ...\n       at [-V] -l [-o timeformat] [job ...]\n       atq [-V] [-q x] [-o timeformat] [job ...]\n       at [ -rd ] job ...\n       atrm [-V] job ...\n       batch\n",
+    "status": 1
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N at D\na student\na student\na student\na student\nb student\n",
+    "status": 0
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N at D\nwarning: commands will be executed using /bin/sh\njob N at D\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\nat D\nat> at> at> <EOT>\njob N at D\n",
+    "status": 0
+   },
+   {
+    "out": "a student\n\t exit 1\n}\necho one\necho two\n\n#!/bin/sh\n# atrun uid=1000 gid=1000\n# mail student 0\numask 22\n",
+    "status": 0
+   },
+   {
+    "out": "a student\n1\nls: cannot open directory '/var/spool/cron/atjobs': Permission denied\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N at D\n",
+    "status": 0
+   },
+   {
+    "out": "batch accepts no parameters\n",
+    "status": 1
+   },
+   {
+    "out": "batch accepts no parameters\n",
+    "status": 1
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N at D\ninvalid date format: 1700\ninvalid date format: foo\n",
+    "status": 1
+   },
+   {
+    "out": "D\n\nwarning: commands will be executed using /bin/sh\njob N at D\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "at times",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; ",
+  "ignore": [
+   [
+    "job \\d+ at",
+    "job N at"
+   ],
+   [
+    "warning: commands will be executed using /bin/sh\\n",
+    ""
+   ]
+  ],
+  "lines": [
+   "for t in 'teatime 2027-12-24' 'noon 2027-12-24' 'midnight 2027-12-24' '5pm 2027-12-24' '5:30pm Dec 24 2027' '17:30 24.12.2027' '0930 122427' '9am Dec 24 2027' '1:15 12/24/27' '1:15 12/24/2027' '9:00 24 Dec 2027' '9:00 Dec 24 2027 + 2 days' '9am 2027-12-24 + 1 week' 'noon 2027-12-24 + 3 hours' '23:59 2027-12-31 + 1 minute'; do echo x | at $t 2>&1 | sed 's/Mon\\|Tue\\|Wed\\|Thu\\|Fri\\|Sat\\|Sun/W/' | awk '/^job/{print $5,$6,$7,$8}'; done",
+   "for t in now 'now + 1 minute' 'now + 2 hours' 'now + 3 days' 'now + 1 week' 'now + 1 month' 'now + 1 year' 'now + 5 min' 'now +5 minutes' 'now+5minutes' tomorrow 'tomorrow noon' 'noon tomorrow' teatime 'next monday' monday 'next week' '10:00 monday' '10am Jul 31' '5pm + 3 days' '0815am Jan 24' 'today' '8:00 today + 1 day' 'now - 1 min' 'midnight' 'now next hour' 'next day'; do echo \"$t: $(echo x | at $t 2>&1 | grep -c ^job)\"; done"
+  ],
+  "real": [
+   {
+    "out": "DATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nDATE 2027\nJan 1 00:00:00 2028\n",
+    "status": 0
+   },
+   {
+    "out": "now: 1\nnow + 1 minute: 1\nnow + 2 hours: 1\nnow + 3 days: 1\nnow + 1 week: 1\nnow + 1 month: 1\nnow + 1 year: 1\nnow + 5 min: 1\nnow +5 minutes: 1\nnow+5minutes: 1\ntomorrow: 1\ntomorrow noon: 0\nnoon tomorrow: 1\nteatime: 1\nnext monday: 1\nmonday: 1\nnext week: 1\n10:00 monday: 1\n10am Jul 31: 1\n5pm + 3 days: 1\n0815am Jan 24: 0\ntoday: 1\n8:00 today + 1 day: 1\nnow - 1 min: 0\nmidnight: 1\nnow next hour: 0\nnext day: 1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "at.allow",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; ",
+  "lines": [
+   "echo root | sudo tee /etc/at.allow >/dev/null; echo x | at now + 1 hour; atq; sudo rm /etc/at.allow",
+   "echo student | sudo tee -a /etc/at.deny >/dev/null; echo x | at now + 1 hour; batch; sudo sed -i '/^student$/d' /etc/at.deny"
+  ],
+  "real": [
+   {
+    "out": "You do not have permission to use at.\nYou do not have permission to use atq.\n",
+    "status": 0
+   },
+   {
+    "out": "You do not have permission to use at.\nYou do not have permission to use at.\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "atd stopped",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; systemctl stop atd",
+  "ignore": [
+   [
+    "job \\d+ at.*",
+    "job N"
+   ]
+  ],
+  "lines": [
+   "echo x | at now + 1 hour",
+   "echo x | sudo at now + 1 hour",
+   "sudo systemctl start atd; atq | wc -l"
+  ],
+  "real": [
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N\nCan't open /run/atd.pid to signal atd. No atd running?\n",
+    "status": 0
+   },
+   {
+    "out": "warning: commands will be executed using /bin/sh\njob N\nCan't open /run/atd.pid to signal atd. No atd running?\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "anacron",
+  "user": "root",
+  "ignore": [
+   "started on \\S+"
+  ],
+  "lines": [
+   "anacron -T; echo $?",
+   "anacron -V | head -n 1; anacron -h | head -n 2",
+   "anacron -x",
+   "printf '1 5 my.job echo hi\\nfoo\\n' > t; anacron -T -t t; echo $?",
+   "anacron -u; cat /var/spool/anacron/cron.daily | tr 0-9 N; ls -l /var/spool/anacron | awk '{print $1,$9}'",
+   "mkdir -p /tmp/spool; printf 'SHELL=/bin/sh\\n1 0 my.job echo done >> /tmp/spool/out\\n@monthly 0 m.job echo month >> /tmp/spool/out\\n' > t; anacron -d -n -t t -S /tmp/spool | sed 's/[0-9-]\\{10\\}/D/; s/[0-9]\\+$/P/'; cat /tmp/spool/out",
+   "anacron -d -n -t t -S /tmp/spool 2>&1 | sed 's/[0-9-]\\{10\\}/D/'; anacron -d -f -n -t t -S /tmp/spool my.job 2>/dev/null; cat /tmp/spool/out; cat /tmp/spool/my.job | tr 0-9 N",
+   "anacron -d -n -t t -S /nonexistent; anacron -d -t nofile"
+  ],
+  "real": [
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "Anacron 2.3\nUsage:  anacron [-s] [-f] [-n] [-d] [-q] [-t anacrontab] [-S spooldir] [job] ...\n        anacron [-S spooldir] -u [job] ...\n",
+    "status": 0
+   },
+   {
+    "out": "anacron: invalid option: x\ntype: `anacron -h' for more information\n",
+    "status": 1
+   },
+   {
+    "out": "anacron: Invalid syntax in t on line 2 - skipping this line\n1\n",
+    "status": 0
+   },
+   {
+    "out": "NNNNNNNN\ntotal\n-rw------- cron.daily\n-rw------- cron.monthly\n-rw------- cron.weekly\n",
+    "status": 0
+   },
+   {
+    "out": "Anacron 2.3 IGN\nWill run job `my.job'\nWill run job `m.job'\nJobs will be executed sequentially\nJob `my.job' started\nJob `my.job' terminated\nJob `m.job' started\nJob `m.job' terminated\nNormal exit (2 jobs run)\ndone\nmonth\n",
+    "status": 0
+   },
+   {
+    "out": "Anacron 2.3 IGN\nNormal exit (0 jobs run)\ndone\nmonth\ndone\nNNNNNNNN\n",
+    "status": 0
+   },
+   {
+    "out": "anacron: Can't chdir to /nonexistent: No such file or directory\nAnacron 2.3 IGN\nanacron: Error opening nofile: No such file or directory\nanacron: Aborted\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "anacron as student",
+  "ignore": [
+   "started on \\S+"
+  ],
+  "lines": [
+   "anacron -T",
+   "anacron -n",
+   "anacron -d -f"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Anacron 2.3 IGN\nanacron: Can't open timestamp file for job cron.daily: Permission denied\nanacron: Aborted\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "cron runs a job",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; ",
+  "lines": [
+   "printf '* * * * * id -un > ~/who; pwd >> ~/who; echo $HOME $LOGNAME $SHELL $MAILTO $FOO >> ~/who\\n' > t; { echo MAILTO=me; echo 'FOO=\"a b\"'; cat t; } | crontab -; crontab -l",
+   "echo 'pwd > at.out; echo $HOME $1 >> at.out; id -un >> at.out' | at now + 1 minute 2>/dev/null; echo $?",
+   {
+    "run": "sleep 62; cat who; cat at.out; atq",
+    "limit": 100
+   },
+   "journalctl -u cron | grep 'CMD (id' | tail -n 1 | sed 's/.*: //'",
+   "crontab -r; ls"
+  ],
+  "real": [
+   {
+    "out": "MAILTO=me\nFOO=\"a b\"\n* * * * * id -un > ~/who; pwd >> ~/who; echo $HOME $LOGNAME $SHELL $MAILTO $FOO >> ~/who\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "student\n/home/student\n/home/student student /bin/sh me a b\n/home/student\n/home/student\nstudent\n",
+    "status": 0
+   },
+   {
+    "out": "(student) CMD (id -un > ~/who; pwd >> ~/who; echo $HOME $LOGNAME $SHELL $MAILTO $FOO >> ~/who)\n",
+    "status": 0
+   },
+   {
+    "out": "at.out  t  who\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "cron.d",
+  "user": "root",
+  "setup": "crontab -u student -r 2>/dev/null; crontab -r 2>/dev/null; rm -f /etc/cron.allow /etc/cron.deny /etc/at.allow; atq | cut -f1 | xargs -r atrm; umask 022; rm -f /etc/cron.d/t*; systemctl restart cron",
+  "lines": [
+   "printf 'PATH=/usr/bin:/bin\\nT=1\\n* * * * * student echo $T $PATH $LOGNAME $HOME > /tmp/t1; pwd >> /tmp/t1\\n' > /etc/cron.d/t1",
+   "printf '* * * * * root echo dot > /tmp/t2\\n' > /etc/cron.d/t2.sh",
+   "printf '* * * * * echo nouser > /tmp/t3\\n' > /etc/cron.d/t3",
+   "printf '* * * * * root echo nonewline > /tmp/t4' > /etc/cron.d/t4",
+   "printf '61 * * * * root echo bad > /tmp/t5\\n' > /etc/cron.d/t5",
+   "printf '* * * * * root echo open > /tmp/t6\\n' > /etc/cron.d/t6; chmod 666 /etc/cron.d/t6",
+   "printf '* * 31 2 * root echo never > /tmp/t7\\n* * * * * root echo 50\\\\%% > /tmp/t8; cat >> /tmp/t8%%line one%%line two\\n' > /etc/cron.d/t7",
+   {
+    "run": "sleep 62; ls /tmp/t*; cat /tmp/t1 /tmp/t8",
+    "limit": 100
+   },
+   "journalctl -u cron --since '90 sec ago' | grep -e ERROR -e Error -e INSECURE | sed 's/.*]: //' | sort -u",
+   "journalctl -u cron --since '90 sec ago' | grep 'CMD (echo' | tail -n 2 | sed 's/.*]: //' | sort",
+   "rm -f /etc/cron.d/t*; ls /etc/cron.d"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/tmp/t1  /tmp/t8\n1 /usr/bin:/bin student /home/student\n/home/student\n50%\nline one\nline two\n",
+    "status": 0
+   },
+   {
+    "out": "(*system*t3) ERROR (Syntax error, this crontab file will be ignored)\n(*system*t4) ERROR (Missing newline before EOF, this crontab file will be ignored)\n(*system*t5) ERROR (Syntax error, this crontab file will be ignored)\n(*system*t6) INSECURE MODE (group/other writable) (/etc/cron.d/t6)\nError: bad minute; while reading /etc/cron.d/t5\nError: bad username; while reading /etc/cron.d/t3\n",
+    "status": 0
+   },
+   {
+    "out": "(root) CMD (echo 50% > /tmp/t8; cat >> /tmp/t8)\n(student) CMD (echo $T $PATH $LOGNAME $HOME > /tmp/t1; pwd >> /tmp/t1)\n",
+    "status": 0
+   },
+   {
+    "out": "anacron  e2scrub_all\n",
+    "status": 0
+   }
+  ]
+ }
+]

@@ -1,0 +1,469 @@
+{
+  "hook": {
+    "title": "引き継ぎ資料なし。この1台の、どこに何がある？",
+    "lead": [
+      "動いているサーバーを、ある日とつぜん任されました。前の担当者はもういません。設定はどこ、記録はどこ、ディスクを埋めているのは何か。ファイルは何万個もあります。",
+      "ところが慣れた人は、初めて触るサーバーでも、1分で設定ファイルを開きます。置き場所には共通の決まりがあり、決まりから外れたものは、条件を言えば探してくれる道具があるからです。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "置き場所は、町の区画のように決まっている",
+      "paragraphs": [
+        "知らない町でも「役所は駅の近く」と見当がつくように、Linuxのディレクトリにも役割の決まりがあります。まず覚えるのは4つ。設定は `/etc`、記録など増えていくデータは `/var`、人ごとのファイルは `/home`、コマンドやアプリの本体は `/usr` です。",
+        "だから、Webサーバーが動かないと言われたら、設定を見に `/etc` へ、何が起きたかを見に `/var/log` へ行きます。この決まりには、FHS（Filesystem Hierarchy Standard）という名前がついています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls -d /etc/default /var/log /home/student /usr/bin\n/etc/default  /home/student  /usr/bin  /var/log",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "昨夜アプリが止まった。何が起きたかの記録を読みたい。最初に見に行く場所は？",
+        "choices": [
+          "`/etc`",
+          "`/var/log`",
+          "`/usr/bin`"
+        ],
+        "answer": "`/var/log`",
+        "why": "動いているあいだに増えていくデータは `/var` に置かれ、記録（ログ）はその中の `log` に集まります。"
+      }
+    },
+    {
+      "heading": "`find` は、足で歩いて探す",
+      "paragraphs": [
+        "見当が外れたら、`find` の出番です。「どこから」と「どんなものを」を言うと、そこから下のディレクトリを1つ残らず歩いて、合うものを並べます。",
+        "条件は名前だけではありません。大きさなら `-size`、中身が変わってからの日数なら `-mtime`、種類なら `-type`。「名前は忘れたけれど、やたら大きいファイル」も探せます。この端末で3通り試してください。",
+        "名前に `*` を使うときは `'*.html'` と引用符で囲みます。囲まないと、`find` に届く前に、シェルが今いる場所のファイル名へ広げてしまうからです。"
+      ],
+      "demo": {
+        "id": "files/locations:find",
+        "spec": "/srv/shop の下で、名前（-name）、大きさ（-size）、日数（-mtime）の3通りの条件で find を打つ端末。"
+      },
+      "quick": {
+        "q": "`/srv` の下から、`log` という名前の「ディレクトリ」だけを探したい。`-name log` に足すのは？",
+        "choices": [
+          "`-type f`",
+          "`-type d`",
+          "`-size d`"
+        ],
+        "answer": "`-type d`",
+        "why": "`d` は directory の頭文字です。`-type f` は普通のファイル（file）に絞ります。",
+        "check": {
+          "kind": "choice",
+          "setup": "mkdir -p /srv/a/log /srv/b; touch /srv/b/log",
+          "commands": [
+            "find /srv -name log -type f",
+            "find /srv -name log -type d",
+            "find /srv -name log -size d"
+          ],
+          "out": "/srv/a/log"
+        }
+      }
+    },
+    {
+      "heading": "見つけたら、そのまま手を下す",
+      "paragraphs": [
+        "見つけたものが50個あったら、1つずつ打ち直したくはありません。後ろに `-exec` と書くと、見つけるたびに、そのあとのコマンドを動かしてくれます。`{}` が、見つけたファイルの名前に入れ替わる場所です。",
+        "終わりの `\\;` は「コマンドはここまで」という印です。消すだけなら `-delete` と書けます。ただし、いきなり付けないこと。条件だけで打って相手を眺め、それから最後に足します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ find . -name '*.bak' -size +1M -exec ls -lh {} \\;\n-rw-r--r-- 1 student student 3.0M Jan 18 09:00 ./web/data.bak\n$ find . -name '*.bak' -size +1M -delete\n$ find . -name '*.bak'\n./note.bak",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /srv/a/web; cd /srv/a; truncate -s 3M web/data.bak; echo 1 > note.bak; chown -R student: /srv/a",
+            "cwd": "/srv/a"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`find . -name '*.txt' -exec wc -l {} \\;` で、見つけたファイルの名前が入るのはどこ？",
+        "choices": [
+          "`{}` の場所",
+          "`\\;` の場所",
+          "`wc` の場所"
+        ],
+        "answer": "`{}` の場所",
+        "why": "`a.txt` が見つかれば、`wc -l ./a.txt` が実行されます。`\\;` は、コマンドの終わりの印です。"
+      }
+    },
+    {
+      "heading": "`locate` は、目次を引く",
+      "paragraphs": [
+        "`find` は確かですが、全部を歩くので、`/` から探すと時間がかかります。`locate` は、前もって作った目次を引くだけなので、一瞬で答えます。名前の一部を言えば十分です。",
+        "速さの代わりに、弱点が1つ。目次が古いと、さっき作ったファイルは出てこず、もう消したファイルが出てきます。目次を作り直すのが `updatedb` です。この端末で、置いていかれる目次を見てください。"
+      ],
+      "demo": {
+        "id": "files/locations:index",
+        "spec": "ファイルを作った直後に locate しても見つからず、sudo updatedb のあとで見つかるのを確かめる端末。"
+      },
+      "quick": {
+        "q": "`locate` が答えた場所を開いたら、「No such file or directory」と言われた。いちばんありそうな理由は？",
+        "choices": [
+          "目次を作ったあとで、そのファイルが消された",
+          "`locate` は、似た名前の別の場所を答えることがある",
+          "ファイルが大きすぎて開けない"
+        ],
+        "answer": "目次を作ったあとで、そのファイルが消された",
+        "why": "`locate` は今のディスクではなく、作った時点の目次を見ています。次の `updatedb` までは、消えたファイルも載ったままです。"
+      }
+    },
+    {
+      "heading": "打ったコマンドの、正体を聞く",
+      "paragraphs": [
+        "`ls` と打つと、どのファイルが動いているのでしょう。`which` は、コマンドを探す場所の一覧 `PATH` を前から順に見て、最初に見つかった場所を答えます。",
+        "ところが `type` に聞くと、答えが違います。`ls` は、色を付けるオプション込みの別名（エイリアス）でした。`cd` にいたっては、ファイルではなくシェルの一部です。`type` はシェル自身が答えるので、本当に動くものが分かります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ which ls\n/usr/bin/ls\n$ type ls cd passwd\nls is aliased to `ls --color=auto'\ncd is a shell builtin\npasswd is /usr/bin/passwd",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`which cd` と打つと、何も表示されない。なぜ？",
+        "choices": [
+          "`cd` はシェルに組み込まれていて、`PATH` のどこにもファイルが無いから",
+          "`cd` を調べるには、管理者の権限が要るから",
+          "`which` は、2文字のコマンドを調べられないから"
+        ],
+        "answer": "`cd` はシェルに組み込まれていて、`PATH` のどこにもファイルが無いから",
+        "why": "`which` が見るのは、`PATH` に並んだ場所のファイルだけです。組み込みコマンドかどうかは `type cd` で分かります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "FHS のおもなディレクトリ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「区画の決まり」は、正確にはFHSという標準で、多くのディストリビューションがほぼこれに沿っています。出発点はルートディレクトリ `/` で、ほかはすべてその下にぶら下がります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "場所",
+              "置くもの"
+            ],
+            [
+              "`/etc`",
+              "そのコンピューターの設定ファイル"
+            ],
+            [
+              "`/var`",
+              "動くうちに増えたり変わったりするデータ（`/var/log` は記録）"
+            ],
+            [
+              "`/usr`",
+              "コマンド、ライブラリ、説明書（`/usr/bin` `/usr/lib` `/usr/share`）"
+            ],
+            [
+              "`/usr/local`",
+              "管理者が自分で入れたもの"
+            ],
+            [
+              "`/opt`",
+              "まとめて足したアプリ（設定は `/etc/opt`）"
+            ],
+            [
+              "`/home`",
+              "ふつうの利用者のホーム"
+            ],
+            [
+              "`/root`",
+              "管理者 root のホーム"
+            ],
+            [
+              "`/srv`",
+              "Webなど、このコンピューターが配るデータ"
+            ]
+          ],
+          "caption": "人やアプリが使う場所"
+        },
+        {
+          "table": [
+            [
+              "場所",
+              "置くもの"
+            ],
+            [
+              "`/bin` `/sbin` `/lib`",
+              "起動や修理にも要る、基本のコマンドとライブラリ"
+            ],
+            [
+              "`/boot`",
+              "カーネルなど、起動に使うファイル"
+            ],
+            [
+              "`/dev`",
+              "ディスクや端末を表すデバイスファイル"
+            ],
+            [
+              "`/proc` `/sys`",
+              "カーネルが見せる、動作中の情報（ディスク上には無い）"
+            ],
+            [
+              "`/run`",
+              "起動してからの一時的な状態"
+            ],
+            [
+              "`/tmp`",
+              "だれでも書ける一時ファイル"
+            ],
+            [
+              "`/mnt` `/media`",
+              "ディスクをつなぐ場所。`/media` は取り外せるもの用"
+            ]
+          ],
+          "caption": "システムが使う場所"
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`/root` は「いちばん上のディレクトリ」ではありません。いちばん上は `/` で、`/root` は管理者のホームです。",
+        "`/tmp` の中身は、再起動や日数の経過で消されることがあります。再起動をまたいで残したい一時ファイルには `/var/tmp` を使いますが、ここも古いものから消されることがあります。",
+        "発展：最近の Ubuntu や AlmaLinux では、`/bin`、`/sbin`、`/lib` は `/usr` の下の同じ名前の場所へのシンボリックリンクです。`ls -ld /bin` と打つと `/bin -> usr/bin` と出ます。"
+      ]
+    },
+    {
+      "heading": "find の条件",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どこから、どんなものを」は、正確には `find 場所 条件` という形です。条件を並べると「すべてに合うもの」になります。場所を省くと、今いるディレクトリから探します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "条件",
+              "合うもの"
+            ],
+            [
+              "`-name '*.log'`",
+              "名前が合う（`-iname` は大文字と小文字を区別しない）"
+            ],
+            [
+              "`-type f`",
+              "普通のファイル（`d` はディレクトリ、`l` はリンク）"
+            ],
+            [
+              "`-size +10M`",
+              "10MBより大きい（`k` `M` `G`、バイトなら `c`）"
+            ],
+            [
+              "`-mtime +7`",
+              "中身が変わって8日以上たつ"
+            ],
+            [
+              "`-mtime -7`",
+              "中身が変わって7日たっていない"
+            ],
+            [
+              "`-user mio`",
+              "持ち主が mio"
+            ],
+            [
+              "`-perm 644`",
+              "権限がちょうど 644"
+            ],
+            [
+              "`-empty`",
+              "空のファイルか、空のディレクトリ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "数の前の `+` は「より大きい」、`-` は「より小さい」、何も無ければ「ちょうど」です。日数は24時間ごとに区切り、端数を切り捨てて数えます。だから `+7` は、7日と少しではまだ合わず、丸8日たつと合います。",
+        "取り違えやすい点：`-size` は、書いた単位に切り上げてから比べます。`-size -1M` は「1MBより小さい」つもりでも、1バイトのファイルが1MBと数えられるので、合うのは空のファイルだけです。小さいものを探すなら `-size -1000k` のように、細かい単位で書きます。",
+        "発展：「または」は `-o`、「ではない」は `!` です。`find . \\( -name '*.jpg' -o -name '*.png' \\) -size +1M` のように、かっこには `\\` を付けて、シェルに読ませないようにします。降りる深さは `-maxdepth 1` のように止められます。"
+      ]
+    },
+    {
+      "heading": "find で見つけたものを処理する",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「そのまま手を下す」部分は、正確にはアクションといいます。何も書かなければ、場所を表示する `-print` が付いているものとして動きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "働き"
+            ],
+            [
+              "`-exec コマンド {} \\;`",
+              "1つ見つけるたびに、1回実行する"
+            ],
+            [
+              "`-exec コマンド {} +`",
+              "まとめて引数に並べ、少ない回数で実行する"
+            ],
+            [
+              "`-ok コマンド {} \\;`",
+              "1つずつ、実行してよいか聞く"
+            ],
+            [
+              "`-delete`",
+              "見つけたものを消す"
+            ]
+          ]
+        },
+        {
+          "code": "$ find . -name '*.txt' -exec echo got {} +\ngot ./a.txt ./b.txt\n$ find . -name 'a.txt' -exec echo got {} \\;\ngot ./a.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /srv/a; cd /srv/a; touch a.txt; touch b.txt; chown -R student: /srv/a",
+            "cwd": "/srv/a",
+            "ignore": [
+              [
+                "\\./b\\.txt \\./a\\.txt",
+                "./a.txt ./b.txt"
+              ]
+            ]
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`find` は、書いた順に左から判断します。`find . -delete -name '*.tmp'` と書くと、名前を見る前に `-delete` が働き、その場所のものが全部消えます。`-delete` は必ず最後です。",
+        "`Permission denied` がたくさん出るのは、入れないディレクトリがあるからです。見たいのが結果だけなら `2> /dev/null` を付け、残らず探したいなら `sudo` で実行します。"
+      ]
+    },
+    {
+      "heading": "locate と updatedb",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「目次」は、正確には `updatedb` が作るデータベースです。Ubuntu の `plocate` なら `/var/lib/plocate/plocate.db` にあり、毎日1回ほど自動で作り直されます。AlmaLinux 9 では、昔からの `mlocate` が同じ役をし、使い方も同じです。`locate` が無いと言われたら、このどちらかのパッケージを入れます。",
+        "何を目次に載せないかは、`/etc/updatedb.conf` に書かれています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "項目",
+              "載せないもの"
+            ],
+            [
+              "`PRUNEPATHS`",
+              "ここに並べた場所と、その下"
+            ],
+            [
+              "`PRUNENAMES`",
+              "この名前のディレクトリ（`.git` など）"
+            ],
+            [
+              "`PRUNEFS`",
+              "この種類のファイルシステム（ネットワーク越しのものなど）"
+            ]
+          ]
+        },
+        {
+          "code": "$ touch /tmp/zebra.txt ~/zebra.txt\n$ sudo updatedb\n$ locate zebra\n/home/student/zebra.txt",
+          "lang": "shell",
+          "caption": "`/tmp` は、はじめから `PRUNEPATHS` に入っている",
+          "run": {}
+        }
+      ],
+      "after": [
+        "`locate` は、場所全体のどこかに言葉が含まれていれば答えます。`-i` で大文字と小文字を区別せず、`-e` で今も本当にあるものだけに絞れます。",
+        "発展：目次には管理者しか見られない場所も載りますが、`locate` は、使う人が見てよいものだけを答えます。"
+      ]
+    },
+    {
+      "heading": "コマンドの場所を調べる3つ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「正体を聞く」道具は3つあり、正確には見る場所が違います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コマンド",
+              "見る場所",
+              "分かること"
+            ],
+            [
+              "`which`",
+              "`PATH` の並び",
+              "最初に見つかるファイル（`-a` で全部）"
+            ],
+            [
+              "`whereis`",
+              "決まった場所",
+              "本体、説明書、ソースコードの場所"
+            ],
+            [
+              "`type`",
+              "シェル自身",
+              "エイリアス、組み込み、ファイルの別"
+            ]
+          ]
+        },
+        {
+          "code": "$ whereis ls\nls: /usr/bin/ls /usr/share/man/man1/ls.1.gz",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "シェルは、エイリアス、関数、組み込みコマンド、`PATH` のファイルの順に探して、先に見つかったものを動かします。`type -a 名前` と打つと、候補がその順に全部並びます。",
+        "取り違えやすい点：`which` や `type` は、ふつうのファイルを探す道具ではありません。`which report.txt` と打っても、`PATH` にある実行できるファイルしか見ないので、見つかりません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "直したはずのコマンドが、古いまま動く",
+      "prompt": "新しい版の `greet` を `/usr/bin` に入れたのに、`greet` と打つと古い版が動く。どう調べるか。",
+      "steps": [
+        "同じ名前が、別の場所にもあるのではと疑います。`type -a greet` なら、候補を動く順に全部出せます。",
+        "`/usr/local/bin/greet` が先に出ました。`PATH` では、`/usr/local/bin` が `/usr/bin` より前にあります。",
+        "古いほうを消すか、新しい版を `/usr/local/bin` に置けば直ります。自分で入れるものは、もともと `/usr/local/bin` に置くのが決まりです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ greet\nold version\n$ type -a greet | head -2\ngreet is /usr/local/bin/greet\ngreet is /usr/bin/greet",
+          "lang": "shell",
+          "run": {
+            "setup": "printf '#!/bin/sh\\necho old version\\n' > /usr/local/bin/greet; printf '#!/bin/sh\\necho new version\\n' > /usr/bin/greet; chmod 755 /usr/local/bin/greet /usr/bin/greet"
+          }
+        }
+      ],
+      "answer": "`type -a greet` で並びを見る。`PATH` で先にある `/usr/local/bin` の古い版が動いていた"
+    },
+    {
+      "title": "3か月前の記録だけを片づける",
+      "prompt": "`/srv/a/log` の下に、`.log` で終わる記録がたまっている。中身が最後に変わってから91日以上たったものだけを消したい。",
+      "steps": [
+        "場所は `/srv/a/log`、種類は普通のファイル、名前は `'*.log'`、日数は `-mtime +90`（丸91日から合う）です。",
+        "まず条件だけで打ちます。1つだけ出て、それが古い記録だと確かめられました。",
+        "`↑` で同じ行を呼び出し、最後に `-delete` を足します。打ち直さないので、条件が変わる心配がありません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ find /srv/a/log -type f -name '*.log' -mtime +90\n/srv/a/log/2026/spring.log\n$ find /srv/a/log -type f -name '*.log' -mtime +90 -delete\n$ find /srv/a/log -type f\n/srv/a/log/today.log",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /srv/a/log/2026; cd /srv/a/log; echo 1 > today.log; echo 1 > 2026/spring.log; touch -d '200 days ago' 2026/spring.log; chown -R student: /srv/a"
+          }
+        }
+      ],
+      "answer": "`find /srv/a/log -type f -name '*.log' -mtime +90 -delete`"
+    }
+  ],
+  "summary": [
+    "置き場所には決まり（FHS）がある。設定は `/etc`、増えるデータと記録は `/var`、コマンドは `/usr/bin`、自分で入れたものは `/usr/local`。",
+    "`find` は今のディスクを歩いて条件で探し、`-exec` や `-delete` で処理までできる。`locate` は `updatedb` の作った目次を引くので、速いが古いことがある。",
+    "コマンドの場所は `which`、説明書なども含めるなら `whereis`、エイリアスや組み込みまで見分けるなら `type`。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

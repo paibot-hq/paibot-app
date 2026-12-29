@@ -1,0 +1,787 @@
+[
+ {
+  "name": "ctrl-z and ctrl-c",
+  "setup": "",
+  "lines": [
+   {
+    "run": "sleep 300",
+    "type": [
+     "<C-z>"
+    ]
+   },
+   "jobs",
+   "jobs | cat",
+   "x=$(jobs); echo \"$x\"",
+   "( jobs ); (jobs | cat); { jobs; } | cat; bash -c jobs",
+   "x=$(jobs | grep -c Stopped); echo $x; f() { jobs; }; x=$(f); echo \"$x\"; jobs -s | wc -l; jobs -r | wc -l; jobs %1 | cat",
+   "ps -o stat=,comm=,args= -C sleep",
+   "bg",
+   "ps -o stat= -C sleep; jobs",
+   "kill %1; sleep 0.1",
+   {
+    "run": "sleep 300",
+    "type": [
+     "<C-c>"
+    ]
+   },
+   "echo $?",
+   {
+    "run": "sleep 300; echo no",
+    "type": [
+     "<C-c>"
+    ]
+   },
+   {
+    "run": "sleep 300; echo yes $?",
+    "type": [
+     "<C-z>"
+    ]
+   },
+   {
+    "run": "fg",
+    "type": [
+     "<C-z>"
+    ]
+   },
+   {
+    "run": "fg",
+    "type": [
+     "<C-c>"
+    ]
+   },
+   "echo $?; jobs",
+   {
+    "run": "sleep 300 && echo no",
+    "type": [
+     "<C-z>"
+    ]
+   },
+   "kill -9 %1; sleep 0.1",
+   {
+    "run": "for i in 1 2 3; do sleep 300; done",
+    "type": [
+     "<C-z>"
+    ]
+   },
+   "jobs",
+   "kill -9 %1; sleep 0.1",
+   "jobs"
+  ],
+  "real": [
+   {
+    "out": "\n[1]+  Stopped                 sleep 300\n",
+    "status": 148
+   },
+   {
+    "out": "[1]+  Stopped                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Stopped                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Stopped                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "1\n[1]+  Stopped                 sleep 300\n1\n0\n[1]+  Stopped                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "T    sleep           sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+ sleep 300 &\n",
+    "status": 0
+   },
+   {
+    "out": "S\n[1]+  Running                 sleep 300 &\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 130
+   },
+   {
+    "out": "130\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 130
+   },
+   {
+    "out": "\n[1]+  Stopped                 sleep 300\nyes 148\n",
+    "status": 0
+   },
+   {
+    "out": "sleep 300\n\n[1]+  Stopped                 sleep 300\n",
+    "status": 148
+   },
+   {
+    "out": "sleep 300\n\n",
+    "status": 130
+   },
+   {
+    "out": "130\n",
+    "status": 0
+   },
+   {
+    "out": "\n[1]+  Stopped                 sleep 300\n",
+    "status": 148
+   },
+   {
+    "out": "[1]+  Killed                  sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "\n[1]+  Stopped                 sleep 300\n",
+    "status": 148
+   },
+   {
+    "out": "[1]+  Stopped                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Killed                  sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "current and previous",
+  "lines": [
+   "sleep 300 & sleep 400 & sleep 500 & sleep 0.1; jobs",
+   "kill -STOP %1; sleep 0.1; jobs",
+   "kill -STOP %2; sleep 0.1; jobs",
+   "bg; jobs",
+   "bg; jobs",
+   "bg; bg %9; fg %9",
+   "kill %2; sleep 0.1; jobs",
+   "kill %-; sleep 0.1",
+   "kill %%; sleep 0.1",
+   "jobs; kill %1; fg; bg; wait %1; disown; jobs %1; echo $?",
+   "sleep 300 & sleep 0.1; kill %?300; sleep 0.1",
+   "sleep 300 & sleep 0.1; kill %slee; sleep 0.1",
+   "jobs -z; echo $?"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n[2] PID\n[3] PID\n[1]   Running                 sleep 300 &\n[2]-  Running                 sleep 400 &\n[3]+  Running                 sleep 500 &\n",
+    "status": 0
+   },
+   {
+    "out": "\n[1]+  Stopped                 sleep 300\n[1]+  Stopped                 sleep 300\n[2]   Running                 sleep 400 &\n[3]-  Running                 sleep 500 &\n",
+    "status": 0
+   },
+   {
+    "out": "\n[2]+  Stopped                 sleep 400\n[1]-  Stopped                 sleep 300\n[2]+  Stopped                 sleep 400\n[3]   Running                 sleep 500 &\n",
+    "status": 0
+   },
+   {
+    "out": "[2]+ sleep 400 &\n[1]+  Stopped                 sleep 300\n[2]   Running                 sleep 400 &\n[3]-  Running                 sleep 500 &\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+ sleep 300 &\n[1]   Running                 sleep 300 &\n[2]-  Running                 sleep 400 &\n[3]+  Running                 sleep 500 &\n",
+    "status": 0
+   },
+   {
+    "out": "bash: bg: job 3 already in background\nbash: bg: %9: no such job\nbash: fg: %9: no such job\n",
+    "status": 1
+   },
+   {
+    "out": "[2]-  Terminated              sleep 400\n[1]-  Running                 sleep 300 &\n[3]+  Running                 sleep 500 &\n",
+    "status": 0
+   },
+   {
+    "out": "[1]-  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[3]+  Terminated              sleep 500\n",
+    "status": 0
+   },
+   {
+    "out": "bash: kill: %1: no such job\nbash: fg: current: no such job\nbash: bg: current: no such job\nbash: wait: %1: no such job\nbash: disown: current: no such job\nbash: jobs: %1: no such job\n1\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "bash: jobs: -z: invalid option\njobs: usage: jobs [-lnprs] [jobspec ...] or jobs -x command [args]\n2\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "stopped jobs and signals",
+  "lines": [
+   "sleep 300 & sleep 0.1; kill -STOP $!; sleep 0.1; pkill sleep; sleep 0.1; jobs; ps -o stat= -C sleep",
+   "kill -CONT $!; sleep 0.1",
+   "sleep 300 & sleep 0.1; kill -STOP $!; sleep 0.1; pkill -9 sleep; sleep 0.1",
+   "sleep 300 & sleep 0.2; kill -HUP %1; sleep 0.1",
+   "sleep 300 & sleep 0.2; kill -INT %1; sleep 0.1",
+   "sleep 300 & sleep 0.2; kill -QUIT %1; sleep 0.1",
+   "sleep 300 & sleep 0.2; kill -USR1 %1; sleep 0.1",
+   "sleep 300 & sleep 0.2; kill -SEGV %1; sleep 0.1",
+   "sleep 300 & sleep 0.2; kill -ALRM %1; sleep 0.1",
+   "sleep 300 & sleep 0.2; kill -ABRT %1; sleep 0.1",
+   "sleep 300 & sleep 0.1; kill -- -$!; sleep 0.1",
+   "sleep 300 & sleep 0.1; kill -CHLD $!; kill -0 $!; echo $?; jobs; kill $!; wait $!; echo $?",
+   "kill $$; echo $?",
+   "kill -INT $$; echo $?",
+   "kill -s NOPE 1; kill -s TERM; echo $?",
+   "sleep 300 & sleep 0.1; disown; jobs; pkill sleep; sleep 0.1; echo $?"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n\n[1]+  Stopped                 sleep 300\n[1]+  Stopped                 sleep 300\nT\n",
+    "status": 0
+   },
+   {
+    "out": "[1].  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n\n[1]+  Stopped                 sleep 300\n[1]+  Killed                  sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Hangup                  sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Interrupt               sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Quit                    sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  User defined signal 1   sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Segmentation fault      sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Alarm clock             sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Aborted                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1].  Terminated              sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n0\n[1]+  Running                 sleep 300 &\n[1].  Terminated              sleep 300\n143\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 130
+   },
+   {
+    "out": "bash: kill: NOPE: invalid signal specification\nkill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\n2\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n0\n",
+    "status": 0
+   }
+  ],
+  "ignore": [
+   [
+    "^(\\[1\\])[-+](  Terminated)",
+    "$1.$2"
+   ]
+  ]
+ },
+ {
+  "name": "leaving with stopped jobs",
+  "lines": [
+   "sleep 300 & sleep 0.1; kill -STOP %1; sleep 0.1",
+   "exit",
+   "jobs",
+   "echo $?",
+   "exit",
+   "kill %1; sleep 0.1"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n\n[1]+  Stopped                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "exit\nThere are stopped jobs.\n",
+    "status": 1
+   },
+   {
+    "out": "[1]+  Stopped                 sleep 300\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "exit\nThere are stopped jobs.\n",
+    "status": 1
+   },
+   {
+    "out": "[1].  Terminated              sleep 300\n",
+    "status": 0
+   }
+  ],
+  "ignore": [
+   [
+    "^(\\[1\\])[-+](  Terminated)",
+    "$1.$2"
+   ]
+  ]
+ },
+ {
+  "name": "scripts and their jobs",
+  "ignore": [
+   "^ *\\d+(?= sleep)",
+   [
+    "line 3: +\\d+",
+    "line 3: N"
+   ]
+  ],
+  "setup": "printf '#!/bin/bash\\n%s\\n' 'echo start\nsleep 100\necho after $?' > /home/student/a.sh; chmod 755 /home/student/a.sh; chown student: /home/student/a.sh; printf '#!/bin/bash\\n%s\\n' 'while :; do :; done' > /home/student/busy; chmod 755 /home/student/busy; chown student: /home/student/busy; printf '#!/bin/bash\\n%s\\n' 'sleep 0.6\necho one\nsleep 0.6\necho two' > /home/student/f.sh; chmod 755 /home/student/f.sh; chown student: /home/student/f.sh; ",
+  "lines": [
+   "./a.sh & sleep 0.2",
+   "ps -C a.sh -o stat,comm,args; pgrep -c a.sh; pgrep -xc sleep; ps -o args= --ppid $!",
+   "kill -9 %1; sleep 0.1",
+   "ps -C sleep -o args=",
+   "./a.sh & sleep 0.2",
+   "kill $!; sleep 0.1",
+   "ps -C sleep -o ppid=,args=; pkill sleep",
+   "./a.sh & sleep 0.2",
+   "pkill -9 sleep; sleep 0.2",
+   "./a.sh & sleep 0.2",
+   "pkill sleep; sleep 0.2",
+   {
+    "run": "./a.sh",
+    "type": [
+     "<C-z>"
+    ]
+   },
+   "ps -o stat=,args= -C sleep,a.sh; jobs",
+   "bg; sleep 0.1; ps -o stat=,args= -C sleep,a.sh",
+   "kill -STOP %1; sleep 0.1; ps -o stat= -C sleep,a.sh",
+   "kill %1; sleep 0.1",
+   {
+    "run": "./a.sh",
+    "type": [
+     "<C-c>"
+    ]
+   },
+   "echo $?",
+   {
+    "run": "./f.sh",
+    "type": [
+     "<C-z>"
+    ]
+   },
+   "fg",
+   "bash a.sh & sleep 0.2; ps -C bash,a.sh -o comm,args | grep a.sh; kill %1; sleep 0.1",
+   "./busy & sleep 1.5; ps -o stat=,args= -p $!; ps -o pcpu= -p $! | awk '{print ($1>50)}'; pgrep -c busy; pkill -KILL busy; sleep 0.1",
+   "ps -C sleep -o args="
+  ],
+  "real": [
+   {
+    "out": "[1] PID\nstart\n",
+    "status": 0
+   },
+   {
+    "out": "STAT COMMAND         COMMAND\nS    a.sh            /bin/bash ./a.sh\n1\n1\nsleep 100\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Killed                  ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "[1] PID\nstart\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Terminated              ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "IGN sleep 100\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\nstart\n",
+    "status": 0
+   },
+   {
+    "out": "./a.sh: line 3: N Killed                  sleep 100\nafter 137\n[1]+  Done                    ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\nstart\n",
+    "status": 0
+   },
+   {
+    "out": "Terminated\nafter 143\n[1]+  Done                    ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "start\n\n[1]+  Stopped                 ./a.sh\n",
+    "status": 148
+   },
+   {
+    "out": "T    /bin/bash ./a.sh\nT    sleep 100\n[1]+  Stopped                 ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+ ./a.sh &\nS    /bin/bash ./a.sh\nS    sleep 100\n",
+    "status": 0
+   },
+   {
+    "out": "\n[1]+  Stopped                 ./a.sh\nT\nT\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Terminated              ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "start\n\n",
+    "status": 130
+   },
+   {
+    "out": "130\n",
+    "status": 0
+   },
+   {
+    "out": "\n[1]+  Stopped                 ./f.sh\n",
+    "status": 148
+   },
+   {
+    "out": "./f.sh\none\ntwo\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\nstart\nbash            bash a.sh\n[1]+  Terminated              bash a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\nR    /bin/bash ./busy\n1\n1\n[1]+  Killed                  ./busy\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "trap",
+  "ignore": [
+   "^bash: line 1: kill: \\(\\d+\\)",
+   "^ *\\d+(?= sleep)"
+  ],
+  "setup": "printf '#!/bin/bash\\n%s\\n' 'trap \"echo saving; exit 0\" TERM\nwhile :; do sleep 1; done' > /home/student/a.sh; chmod 755 /home/student/a.sh; chown student: /home/student/a.sh; printf '#!/bin/bash\\n%s\\n' 'trap \"echo got\" INT\nsleep 5\necho after $?\nsleep 0.1' > /home/student/c.sh; chmod 755 /home/student/c.sh; chown student: /home/student/c.sh; printf '#!/bin/bash\\n%s\\n' 'trap \"echo bye\" EXIT\nsleep 4\necho after $?' > /home/student/d.sh; chmod 755 /home/student/d.sh; chown student: /home/student/d.sh; printf '#!/bin/bash\\n%s\\n' 'trap \"\" TERM\nwhile :; do sleep 1; done' > /home/student/e.sh; chmod 755 /home/student/e.sh; chown student: /home/student/e.sh; printf '#!/bin/bash\\n%s\\n' 'trap \"\" TERM\nwhile :; do :; done' > /home/student/s.sh; chmod 755 /home/student/s.sh; chown student: /home/student/s.sh; ",
+  "lines": [
+   "./a.sh & sleep 0.2",
+   "kill %1; sleep 0.2",
+   "./a.sh & sleep 0.2",
+   "kill $!; sleep 0.1; jobs",
+   "sleep 1.2",
+   {
+    "run": "./c.sh",
+    "type": [
+     "<C-c>"
+    ]
+   },
+   "echo $?",
+   {
+    "run": "./d.sh",
+    "type": [
+     "<C-c>"
+    ]
+   },
+   "echo $?",
+   "./d.sh & sleep 0.2; kill $!; sleep 0.2",
+   "pkill sleep; ./d.sh & sleep 0.2",
+   "kill -9 $!; sleep 0.1; pkill sleep",
+   "./e.sh & sleep 0.2; kill %1; sleep 0.2; jobs",
+   "pkill -KILL e.sh; sleep 0.1; jobs",
+   "./s.sh & sleep 0.2; pkill s.sh; sleep 0.1; jobs",
+   "pkill -KILL s.sh; sleep 0.1",
+   "bash -c 'trap \"echo caught\" TERM; kill -TERM $$; echo alive'; echo $?",
+   "bash -c 'kill -TERM $$; echo alive'; echo $?",
+   "bash -c 'kill -9 $$; echo alive'; echo $?",
+   "bash -c 'kill -HUP $$; echo alive'; echo $?",
+   "bash -c 'kill -USR1 $$; echo alive'; echo $?",
+   "bash -c 'kill -QUIT $$; echo alive'; echo $?",
+   "bash -c 'trap \"echo bye\" EXIT; kill -TERM $$; echo alive'; echo $?",
+   "bash -c 'trap \"echo bye\" EXIT; kill -KILL $$; echo alive'; echo $?",
+   "bash -c 'trap \"echo t; exit\" TERM; false; kill -TERM $$; echo no'; echo $?",
+   "bash -c '(sleep 0.3; kill -USR1 $$) & trap \"echo usr\" USR1; wait; echo w $?; sleep 0.1; echo z'; echo $?",
+   "bash -c 'kill -INT $$; echo alive'; echo $?",
+   "trap 'echo usr' USR1; kill -USR1 $$; echo x",
+   "trap - USR1",
+   "(trap 'echo out' EXIT; echo in); echo $?"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "Terminated\nsaving\n[1]+  Done                    ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Running                 ./a.sh &\n",
+    "status": 0
+   },
+   {
+    "out": "saving\n[1]+  Done                    ./a.sh\n",
+    "status": 0
+   },
+   {
+    "out": "got\nafter 130\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "bye\n\n",
+    "status": 130
+   },
+   {
+    "out": "130\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\nbye\n[1]+  Terminated              ./d.sh\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Killed                  ./d.sh\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Running                 ./e.sh &\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Killed                  ./e.sh\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Running                 ./s.sh &\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Killed                  ./s.sh\n",
+    "status": 0
+   },
+   {
+    "out": "caught\nalive\n0\n",
+    "status": 0
+   },
+   {
+    "out": "Terminated\n143\n",
+    "status": 0
+   },
+   {
+    "out": "Killed\n137\n",
+    "status": 0
+   },
+   {
+    "out": "Hangup\n129\n",
+    "status": 0
+   },
+   {
+    "out": "User defined signal 1\n138\n",
+    "status": 0
+   },
+   {
+    "out": "alive\n0\n",
+    "status": 0
+   },
+   {
+    "out": "bye\nTerminated\n143\n",
+    "status": 0
+   },
+   {
+    "out": "Killed\n137\n",
+    "status": 0
+   },
+   {
+    "out": "t\n0\n",
+    "status": 0
+   },
+   {
+    "out": "usr\nw 138\nz\n0\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 130
+   },
+   {
+    "out": "usr\nx\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "in\nout\n0\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "yes, timeout, one process",
+  "lines": [
+   "yes > /dev/null &",
+   "sleep 1.2; ps -o stat=,args= -p $!; ps -o pcpu= -p $! | awk '{print ($1>50)}'",
+   "kill %1; sleep 0.1",
+   {
+    "run": "yes > /dev/null",
+    "type": [
+     "<C-c>"
+    ]
+   },
+   "bash -c 'sleep 0.4' & sleep 0.1; ps -o comm=,args= -p $!; wait",
+   "env A=1 sleep 0.4 & sleep 0.1; ps -o comm=,args= -p $!; ps -C env -o args=; wait",
+   "timeout 0.3 sleep 5; echo $?",
+   "timeout -s KILL 0.3 sleep 5; echo $?",
+   "timeout 5 sleep 0.1; echo $?",
+   "timeout 5 false; echo $?",
+   "timeout -k 0.2 0.2 bash -c 'trap \"\" TERM; while :; do :; done'; echo $?",
+   "timeout 1 nosuch; echo $?",
+   "sleep 0.2 & wait; echo $?",
+   "sleep 300 & sleep 0.1; kill $!; wait $!; echo $?",
+   "wait 99999; echo $?; wait %7; echo $?",
+   "(exit 3) & wait $!; echo $?",
+   "sleep 0.1 & sleep 0.4 & sleep 0.05; wait -n; echo $?; wait"
+  ],
+  "real": [
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "R    yes\n1\n",
+    "status": 0
+   },
+   {
+    "out": "[1]+  Terminated              yes > /dev/null\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 130
+   },
+   {
+    "out": "[1] PID\nsleep           sleep 0.4\n[1]+  Done                    bash -c 'sleep 0.4'\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\nsleep           sleep 0.4\n[1]+  Done                    env A=1 sleep 0.4\n",
+    "status": 0
+   },
+   {
+    "out": "124\n",
+    "status": 0
+   },
+   {
+    "out": "Killed\n137\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "Killed\n137\n",
+    "status": 0
+   },
+   {
+    "out": "timeout: failed to run command ‘nosuch’: No such file or directory\n127\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Done                    sleep 0.2\n0\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Terminated              sleep 300\n143\n",
+    "status": 0
+   },
+   {
+    "out": "bash: wait: pid 99999 is not a child of this shell\n127\nbash: wait: %7: no such job\n127\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[1]+  Exit 3                  ( exit 3 )\n3\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n[2] PID\n[1]-  Done                    sleep 0.1\n0\n[2]+  Done                    sleep 0.4\n",
+    "status": 0
+   }
+  ]
+ }
+]

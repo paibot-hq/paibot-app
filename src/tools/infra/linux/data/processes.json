@@ -1,0 +1,426 @@
+{
+  "problems": [
+    {
+      "id": "processes-001",
+      "item": "processes",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次は `ps -ef` の出力から4行を抜き出し、列をしぼったものである。`gzip` を始めたプロセスはどれか。",
+      "blocks": [
+        {
+          "code": "UID        PID    PPID  CMD\nroot       640       1  /usr/sbin/cron -f\nroot      2101     640  /bin/bash /opt/nightly.sh\nroot      2115    2101  gzip -9 /srv/dump.sql\nstudent   2120    1800  ps -ef",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`cron`",
+        "`nightly.sh` を動かしている `bash`",
+        "PID が1のプロセス",
+        "`ps -ef` を打ったシェル"
+      ],
+      "answerIndex": 1,
+      "explanation": "`gzip` の行の PPID は 2101 で、これは `nightly.sh` を動かしている `bash` の PID です。`cron` はその `bash` の親なので、`gzip` から見ると親の親です。`ps -ef` の親は 1800 で、`gzip` とは関係がありません。"
+    },
+    {
+      "id": "processes-002",
+      "item": "processes",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "利用者 student が、`crawler` という名前のプログラムを何度も動かし、いま student の `crawler` が3つ残っている。PID は調べていない。1行で3つとも終わらせるコマンドはどれか。",
+      "choices": [
+        "`kill crawler`",
+        "`killall crawl`",
+        "`pgrep crawler`",
+        "`pkill crawler`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`pkill` は、名前が合うプロセスのすべてに、既定の `TERM` を送ります。`kill` が受け取るのは PID かジョブの番号なので、名前を渡すとエラーです。`killall` は名前全体が同じものだけを選ぶので、`crawl` では1つも見つかりません。`pgrep` は PID を表示するだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "cp /usr/bin/sleep /usr/local/bin/crawler; su student -c 'exec > /dev/null 2>&1; crawler 3001 & crawler 3002 & crawler 3003 &'",
+        "test": "! pgrep -x crawler"
+      }
+    },
+    {
+      "id": "processes-003",
+      "item": "processes",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "student が動かしている `encode` というプロセスが、出番を待って眠っている。student が次の2行を順に打つと、2行目は何を表示するか。",
+      "blocks": [
+        {
+          "code": "pkill -STOP encode\nps -C encode -o stat=",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`T`",
+        "`Z`",
+        "`S`",
+        "何も表示しない"
+      ],
+      "answerIndex": 0,
+      "explanation": "`STOP` は、プロセスを終わらせずに一時停止させるシグナルで、停止中の `STAT` は `T` です。プロセスは残っているので、何も表示されないのは `TERM` や `KILL` で終わらせたときです。`Z` は、終わったのに親が結果を受け取っていない状態です。",
+      "check": {
+        "kind": "out",
+        "setup": "cp /usr/bin/sleep /usr/local/bin/encode; su student -c 'exec > /dev/null 2>&1; encode 4000 &'",
+        "lines": [
+          "pkill -STOP encode"
+        ],
+        "run": "ps -C encode -o stat=",
+        "values": [
+          "T",
+          "Z",
+          "S",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "processes-004",
+      "item": "processes",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "root で動くデーモン `relayd` の説明書に「HUP シグナルで設定ファイルを読み直す。TERM では受け付け中の処理を終えてから終了する」とある。設定ファイルを書き直したあと、`relayd` を動かしたまま新しい設定にするコマンドはどれか。",
+      "choices": [
+        "`sudo pkill -x relayd`",
+        "`sudo pkill -CONT -x relayd`",
+        "`sudo pkill -HUP -x relayd`",
+        "`sudo pkill -KILL -x relayd`"
+      ],
+      "answerIndex": 2,
+      "explanation": "説明書のとおり、読み直しの合図は `HUP` です。シグナルを書かない `pkill` は `TERM` を送るので、`relayd` は終了します。`KILL` はその場で終わらせ、`CONT` は一時停止をとくだけで、設定は読み直されません。"
+    },
+    {
+      "id": "processes-005",
+      "item": "processes",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "student が `pgrep -af sync` と打つと、次の3つが出た（どれも student のプロセス）。1つめの `sync2` だけを終わらせ、ほかの2つは動かしたままにするコマンドはどれか。",
+      "blocks": [
+        {
+          "code": "1310 sync2 5000\n1311 sync2web 5000\n1312 /bin/bash /usr/local/bin/watcher sync2.log",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`pkill sync2`",
+        "`pkill -x sync2`",
+        "`pkill -f sync2`",
+        "`kill sync2`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`-x` は、コマンド名の全体が `sync2` と同じものだけを選びます。何も付けないと名前の一部でも合うので、`sync2web` まで終わります。`-f` は引数まで含めた行と比べるので、`sync2.log` を渡された `watcher` も巻きぞえになります。`kill` は名前を受け取りません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cp /usr/bin/sleep /usr/local/bin/sync2; cp /usr/bin/sleep /usr/local/bin/sync2web; printf '#!/bin/bash\\nsleep 5000\\n' > /usr/local/bin/watcher; chmod 755 /usr/local/bin/watcher; su student -c 'exec > /dev/null 2>&1; sync2 5000 & sync2web 5000 & watcher sync2.log & sleep 0.5'",
+        "test": "! pgrep -x sync2 && pgrep -x sync2web && pgrep -x watcher"
+      }
+    },
+    {
+      "id": "processes-006",
+      "item": "jobs",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`tmux new -s lab` で入ったセッションの中で、時間のかかる計算を前面で動かしている。ここで Ctrl+b を押し、続けて `d` を押した。どうなるか。",
+      "choices": [
+        "計算が一時停止し、tmux の外のシェルに戻る",
+        "計算は続いたまま、tmux の外のシェルに戻る",
+        "計算が裏に回り、セッションの中で次の行を打てる",
+        "計算が終わり、セッションも消える"
+      ],
+      "answerIndex": 1,
+      "explanation": "Ctrl+b のあとの `d` は、セッションを動かしたまま切り離す操作です。計算には何のシグナルも届かず、`tmux attach -t lab` で同じ画面に戻れます。一時停止は Ctrl+Z、セッションが消えるのは中のシェルを `exit` で終えたときです。"
+    },
+    {
+      "id": "processes-007",
+      "item": "jobs",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "bash で裏のジョブを `jobs` で見ると、1番の `sleep 1000` は `Stopped`、2番の `sleep 2000` は `Running` だった。続けて別のコマンドを打てる状態のまま、1番も動かしたい。打つのはどれか。",
+      "choices": [
+        "`fg %1`",
+        "`jobs %1`",
+        "`bg 1000`",
+        "`bg %1`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`bg` は、止まっているジョブを裏で再開します。`fg %1` でも再開しますが、前に出てくるので、終わるまで次の行を打てません。`jobs %1` は状態を表示するだけです。1000 は `sleep` の引数で、ジョブの番号ではありません。",
+      "check": {
+        "kind": "choice",
+        "lines": [
+          "sleep 1000 &",
+          "kill -STOP %1",
+          "sleep 2000 &"
+        ],
+        "test": "sleep 1; [ \"$(ps -o stat= -C sleep | grep -c '^S')\" = 2 ]"
+      }
+    },
+    {
+      "id": "processes-008",
+      "item": "jobs",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "student が、空のディレクトリ `/srv/work`（student のもの）で次の1行を打った。終わったあと、このディレクトリにあるファイルはどれか。",
+      "blocks": [
+        {
+          "code": "nohup date > today.log 2>&1",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`nohup.out` だけ",
+        "`today.log` と `nohup.out` の両方",
+        "`today.log` だけ",
+        "どちらもない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`nohup.out` が作られるのは、標準出力が端末を向いているときだけです。ここでは結果もエラーも `today.log` に向けてあるので、`nohup` が行き先を変える必要はありません。`nohup date` とだけ打ったのなら、`nohup.out` だけが残ります。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir /srv/work; chown student: /srv/work",
+        "cwd": "/srv/work",
+        "lines": [
+          "nohup date > today.log 2>&1"
+        ],
+        "run": "ls",
+        "values": [
+          "nohup.out",
+          "nohup.out today.log",
+          "today.log",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "processes-009",
+      "item": "jobs",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "一般ユーザーが、開いたばかりの bash で `sleep 500 &`、`sleep 600 &`、`sleep 700 &` を順に打ち、続けて `kill 2` と打った。このあと `jobs` で `Running` と出るジョブはいくつか。",
+      "choices": [
+        "3",
+        "2",
+        "1",
+        "0"
+      ],
+      "answerIndex": 0,
+      "explanation": "`%` のない `2` は、ジョブの番号ではなく PID です。PID が2のプロセスは自分のものではないので（またはないので）エラーになり、3つのジョブはどれも動いたままです。2番のジョブを終わらせるなら `kill %2` と書きます。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "sleep 500 &",
+          "sleep 600 &",
+          "sleep 700 &",
+          "kill 2"
+        ],
+        "run": "jobs -r > list; wc -l < list"
+      }
+    },
+    {
+      "id": "processes-010",
+      "item": "jobs",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "SSH で入ったサーバーで `./train.sh > train.log &` と始めたら、回線が切れたときに計算も終わっていた。次は、回線が切れて `HUP` が届いても続き、始めたあとも同じ端末で別のコマンドを打てて、結果とエラーの両方が `train.log` に残るようにしたい。適切なものはどれか。",
+      "choices": [
+        "`nohup ./train.sh > train.log 2>&1`",
+        "`./train.sh > train.log 2>&1 &`",
+        "`nohup ./train.sh > train.log 2>&1 &`",
+        "`./train.sh 2>&1 | tee train.log &`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`HUP` を無視させる `nohup` と、裏に回す `&` の両方が要り、結果とエラーは `> train.log 2>&1` で同じファイルに向けます。`&` がないと、続きはしても端末がふさがります。`nohup` がないものは、`&` や `tee` を付けても `HUP` が届いて終わります。",
+      "check": {
+        "kind": "choice",
+        "setup": "cp /usr/bin/sleep /usr/local/bin/train",
+        "commands": [
+          "nohup train 5000 > train.log 2>&1",
+          "train 5000 > train.log 2>&1 & sleep 1; pkill -HUP -x train; sleep 1",
+          "nohup train 5000 > train.log 2>&1 & sleep 1; pkill -HUP -x train; sleep 1",
+          "train 5000 2>&1 | tee train.log & sleep 1; pkill -HUP -x train; sleep 1"
+        ],
+        "test": "pgrep -x train"
+      }
+    },
+    {
+      "id": "processes-011",
+      "item": "systemd",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "UEFI の機械で Linux の電源を入れてから、ログインできるようになるまでに動くものの順番として正しいものはどれか。",
+      "choices": [
+        "UEFI → GRUB → カーネル → `systemd`",
+        "UEFI → カーネル → GRUB → `systemd`",
+        "GRUB → UEFI → カーネル → `systemd`",
+        "UEFI → GRUB → `systemd` → カーネル"
+      ],
+      "answerIndex": 0,
+      "explanation": "UEFI が、ディスクからブートローダーの GRUB を読みます。GRUB がカーネルと `initramfs` をメモリーに置いて始め、カーネルが最初のプロセスとして `systemd` を起こします。`systemd` もプロセスなので、カーネルより先には動けません。"
+    },
+    {
+      "id": "processes-012",
+      "item": "systemd",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`systemctl status wiki` と打つと、次の2行が出た（行の終わりは省いてある）。サービス `wiki` の状態として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "Loaded: loaded (/usr/lib/systemd/system/wiki.service; disabled)\nActive: active (running)",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "いまは止まっていて、次に起動したときに自動で始まる",
+        "いまは止まっていて、次に起動したときも自動では始まらない",
+        "いま動いていて、次に起動したときも自動で始まる",
+        "いま動いているが、次に起動したときは自動では始まらない"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Active:` の行がいまの状態、`Loaded:` の行の `disabled` が起動時の設定です。`start` だけして `enable` していないと、こうなります。`loaded` は設定ファイルを読めたという意味で、自動で始まることは表しません。",
+      "check": {
+        "kind": "out",
+        "setup": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n[Install]\\nWantedBy=multi-user.target\\n' > /usr/lib/systemd/system/wiki.service; systemctl daemon-reload; systemctl start wiki",
+        "run": "systemctl is-active wiki; systemctl is-enabled wiki",
+        "values": [
+          "inactive enabled",
+          "inactive disabled",
+          "active enabled",
+          "active disabled"
+        ]
+      }
+    },
+    {
+      "id": "processes-013",
+      "item": "systemd",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "管理者が `/etc/systemd/system/cleaner.service` を次の内容で作り、`daemon-reload` まで済ませた。`systemctl is-enabled cleaner` は何を表示するか。",
+      "blocks": [
+        {
+          "code": "[Unit]\nDescription=Temporary file cleaner\n\n[Service]\nExecStart=/usr/local/bin/cleaner",
+          "lang": "ini"
+        }
+      ],
+      "choices": [
+        "`disabled`",
+        "`static`",
+        "`masked`",
+        "`enabled`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`[Install]` の部分がないので、`enable` してもどのターゲットにつなげばよいか決まりません。このようなユニットは `static` と表示されます。`WantedBy=` が書いてあって、まだ `enable` していないときが `disabled` です。`masked` は、`mask` で封をしたときに出ます。",
+      "check": {
+        "kind": "out",
+        "setup": "cp /usr/bin/true /usr/local/bin/cleaner; printf '[Unit]\\nDescription=Temporary file cleaner\\n\\n[Service]\\nExecStart=/usr/local/bin/cleaner\\n' > /etc/systemd/system/cleaner.service; systemctl daemon-reload",
+        "run": "systemctl is-enabled cleaner",
+        "values": [
+          "disabled",
+          "static",
+          "masked",
+          "enabled"
+        ]
+      }
+    },
+    {
+      "id": "processes-014",
+      "item": "systemd",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "デスクトップつきで動いているコンピューターを、次に起動したときから文字の画面だけにしたい。いま開いているデスクトップの作業は続ける。適切なものはどれか。",
+      "choices": [
+        "`sudo systemctl isolate multi-user.target`",
+        "`sudo systemctl set-default multi-user.target`",
+        "`sudo systemctl set-default rescue.target`",
+        "`sudo systemctl enable multi-user.target`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`set-default` は、起動したときの行き先だけを変えるので、いまの画面はそのままです。`isolate` は、その場で切り替えてしまい、開いていたデスクトップが終わります。`rescue.target` は、修理のための最小限の状態です。`enable` は、起動の行き先を変える命令ではありません。",
+      "check": {
+        "kind": "choice",
+        "test": "[ \"$(systemctl get-default)\" = multi-user.target ]",
+        "unreal": "コンテナで isolate を試すと、確かめている側のつながりまで止まることがある"
+      }
+    },
+    {
+      "id": "processes-015",
+      "item": "systemd",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "パッケージで入れたサービス `agent` は `enabled` で、いま動いている。管理者が次の4行を順に打った。最初の `is-active` と最後の `is-active` の表示の組み合わせはどれか。",
+      "blocks": [
+        {
+          "code": "sudo systemctl mask agent\nsystemctl is-active agent\nsudo systemctl restart agent\nsystemctl is-active agent",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`inactive` と `inactive`",
+        "`inactive` と `active`",
+        "`active` と `active`",
+        "`active` と `inactive`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`mask` は、これから始めることを禁じるだけで、いま動いているものは止めません。`restart` は封をされているので、止める段階にも入らずにエラーで断られます。だから `agent` は動いたままです。止めたいなら `sudo systemctl stop agent`、はじめからまとめるなら `mask --now` です。",
+      "check": {
+        "kind": "out",
+        "setup": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n[Install]\\nWantedBy=multi-user.target\\n' > /usr/lib/systemd/system/agent.service; systemctl daemon-reload; systemctl -q enable --now agent",
+        "lines": [
+          "sudo systemctl mask agent"
+        ],
+        "run": "systemctl is-active agent; sudo systemctl restart agent 2> /dev/null; systemctl is-active agent",
+        "values": [
+          "inactive inactive",
+          "inactive active",
+          "active active",
+          "active inactive"
+        ]
+      }
+    }
+  ]
+}

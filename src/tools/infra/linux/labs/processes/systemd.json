@@ -1,0 +1,108 @@
+{
+  "demos": {
+    "service": {
+      "title": "止めて、始める",
+      "tasks": [
+        {
+          "ask": "`cron` を止めてみましょう。変更なので `sudo` が要ります。",
+          "hint": "`sudo systemctl` のあとに、`stop` とサービスの名前を書きます。",
+          "answer": "sudo systemctl stop cron",
+          "check": { "state": "! systemctl is-active -q cron" },
+          "done": "何も表示されないのは、うまくいったしるしです。"
+        },
+        {
+          "ask": "いま動いているかどうかだけを、`is-active` で聞いてみましょう。",
+          "hint": "聞くだけなので `sudo` は要りません。`systemctl is-active cron` です。",
+          "answer": "systemctl is-active cron",
+          "check": { "out": true, "fails": true },
+          "done": "`inactive` と返ってきました。止まっています。"
+        },
+        {
+          "ask": "`cron` を、もう一度動かしましょう。",
+          "hint": "`stop` の反対は `start` です。`restart` でも動き出します。",
+          "answer": "sudo systemctl start cron",
+          "check": { "state": "systemctl is-active -q cron" },
+          "done": "元どおりです。`systemctl status cron` を開いてみると、始まった時刻が新しくなっています（`q` で閉じます）。"
+        }
+      ]
+    },
+    "boot": {
+      "title": "再起動しても、残るか",
+      "intro": "`shop` は予約サイトの代わりです。いまは止まっていて、起動時に始まる設定もありません。",
+      "setup": "cp /usr/bin/sleep /usr/local/bin/shop; printf '[Unit]\\nDescription=Shop web site\\nAfter=network.target\\n\\n[Service]\\nExecStart=/usr/local/bin/shop infinity\\nRestart=on-failure\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/shop.service; systemctl daemon-reload",
+      "tasks": [
+        {
+          "ask": "まず `shop` を、`start` だけで動かしましょう。",
+          "hint": "`sudo systemctl start` に名前を続けます。",
+          "answer": "sudo systemctl start shop",
+          "check": { "state": "systemctl is-active -q shop && ! systemctl is-enabled -q shop" },
+          "done": "動きました。ここまでは昨日と同じです。"
+        },
+        {
+          "ask": "`sudo reboot` で再起動し、`systemctl is-active shop` で様子を聞きましょう。",
+          "hint": "練習用のコンピューターなので、安心して再起動してください。すぐに戻ってきます。",
+          "answer": ["sudo reboot", "systemctl is-active shop"],
+          "check": { "ran": "systemctl\\s+(is-active|status)\\s.*shop", "state": "! systemctl is-active -q shop && ! systemctl is-enabled -q shop && [ \"$(cut -d. -f1 /proc/uptime)\" -lt 1800 ]", "fails": true },
+          "done": "`inactive` です。`start` したことは、再起動で忘れられました。"
+        },
+        {
+          "ask": "今度は1行で、いま動かし、次の起動でも始まるようにしましょう。",
+          "hint": "`enable` に `--now` を足します。",
+          "answer": "sudo systemctl enable --now shop",
+          "check": { "state": "systemctl is-active -q shop && systemctl is-enabled -q shop" },
+          "done": "もう一度 `sudo reboot` しても、今度は `active` のままです。試してみてください。"
+        }
+      ],
+      "unreal": "コンテナは再起動すると消えてしまう"
+    }
+  },
+  "drill": {
+    "title": "引き継いだサーバーの朝",
+    "intro": "3つのサービスを引き継ぎました。`shop`（予約サイト）は動いていません。`oldsync` は用済みです。`noisy` は、止めても誰かがすぐ始めてしまう困りものです。",
+    "setup": "for n in shop oldsync noisy; do printf '[Unit]\\nDescription=%s service\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' \"$n\" > /usr/lib/systemd/system/$n.service; done; systemctl daemon-reload; systemctl -q enable --now oldsync noisy",
+    "tasks": [
+      {
+        "ask": "`shop` が起動時に始まる設定になっているかを、1語で答えるコマンドで確かめてください。",
+        "hint": "`is-active` ではなく、起動時の設定を聞くほうです。",
+        "answer": "systemctl is-enabled shop",
+        "check": { "out": true, "fails": true },
+        "done": "`disabled` でした。このままでは、いま動かしても次の再起動で消えます。"
+      },
+      {
+        "ask": "`shop` をいま動かし、次の起動でも自動で始まるようにしてください。",
+        "hint": "`start` と `enable` の2行でも、`enable --now` の1行でも構いません。",
+        "answer": "sudo systemctl enable --now shop",
+        "check": { "state": "systemctl is-active -q shop && systemctl is-enabled -q shop" },
+        "done": "「いま」と「次の起動」の両方がそろいました。"
+      },
+      {
+        "ask": "`shop` の設定を直したつもりで、`shop` を一度止めて始め直してください。プロセスが新しくなれば成功です。",
+        "hint": "`stop` と `start` を1つにまとめた命令があります。",
+        "answer": "sudo systemctl restart shop",
+        "check": { "state": "systemctl is-active -q shop && systemctl is-enabled -q shop && journalctl -u shop --no-pager | grep -q 'Stopped shop'" },
+        "done": "`systemctl status shop` の `Main PID` が、新しい番号に変わっています。"
+      },
+      {
+        "ask": "`oldsync` を止め、次の起動でも始まらないようにしてください。",
+        "hint": "`enable --now` の反対です。",
+        "answer": "sudo systemctl disable --now oldsync",
+        "check": { "state": "! systemctl is-active -q oldsync && ! systemctl is-enabled -q oldsync" },
+        "done": "起動時のリンクが消え、いま動いていた分も止まりました。"
+      },
+      {
+        "ask": "`noisy` を止めたうえで、誰が `start` と打っても始められないようにしてください。",
+        "hint": "`disable` では足りません。封をして、`--now` でいまの分も止めます。",
+        "answer": "sudo systemctl mask --now noisy",
+        "check": { "state": "! systemctl is-active -q noisy && [ \"$(systemctl is-enabled noisy)\" = masked ]" },
+        "done": "試しに `sudo systemctl start noisy` と打つと、断られます。"
+      },
+      {
+        "ask": "このサーバーにデスクトップは要りません。次の起動から、文字の画面までで止まるようにしてください。",
+        "hint": "起動の行き先を `multi-user.target` に変えます。いまの行き先は `systemctl get-default` で見られます。",
+        "answer": "sudo systemctl set-default multi-user.target",
+        "check": { "state": "[ \"$(systemctl get-default)\" = multi-user.target ]" },
+        "done": "`default.target` のリンクが張りかわりました。効くのは次の起動からです。"
+      }
+    ]
+  }
+}

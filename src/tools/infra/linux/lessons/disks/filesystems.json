@@ -1,0 +1,517 @@
+{
+  "hook": {
+    "title": "ディスクを足して区切ったのに、`df` の空きは1GBも増えない",
+    "lead": [
+      "写真の置き場が足りなくなり、新しいディスクを付けました。パーティションも作りました。`lsblk` にはちゃんと出ています。それなのに、写真を置ける場所はどこにも増えていません。",
+      "足りないのは、あと2つの仕事です。区画の中に、どこに何を置いたかを書く「帳面」を用意すること。そして、その区画を Linux の1本の木につなぐこと。さらに、再起動しても外れないように書き残せば完成です。学習用のデータを大きなディスクに置くときも、クラウドのサーバーに容量を足すときも、手順は同じです。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "区画は、まだ白紙",
+      "paragraphs": [
+        "作ったばかりの区画 `sdb1` を `lsblk` で見ると、`FSTYPE` の列が空です。どこにどのファイルがあるかを書く帳面が、まだ無いのです。この帳面のつけ方が「ファイルシステム」で、`mkfs.ext4` は、区画を ext4 というつけ方で使えるようにします。",
+        "打つ前に、必ず相手の名前を見直してください。`mkfs` は、新しい空の帳面で上書きする命令です。中身のある区画に打つと、それまでのファイルにはたどり着けなくなります。ext4 なら「前のものがあるが進めるか」と聞いてくれますが、`y` と答えれば終わりです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ lsblk -o NAME,SIZE,FSTYPE /dev/sdb\nNAME   SIZE FSTYPE\nsdb     10G\n└─sdb1   4G\n$ sudo mkfs.ext4 -q /dev/sdb1\n$ lsblk -o NAME,SIZE,FSTYPE /dev/sdb\nNAME   SIZE FSTYPE\nsdb     10G\n└─sdb1   4G ext4",
+          "lang": "shell",
+          "caption": "`-q` は、途中の報告を出さない",
+          "run": {
+            "setup": "parted -s /dev/sdb mklabel gpt mkpart data 1MiB 4GiB",
+            "unreal": "本物のコンテナには練習用のディスクがない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "写真が入っている `sdc1` に、まちがえて `sudo mkfs.ext4 /dev/sdc1` を打ち、`y` と答えた。写真は？",
+        "choices": [
+          "新しい帳面に書き写される",
+          "空の帳面で上書きされ、たどり着けなくなる",
+          "読み取り専用になって残る"
+        ],
+        "answer": "空の帳面で上書きされ、たどり着けなくなる",
+        "why": "`mkfs` は中身を引き継ぎません。だから打つ前に、`lsblk` で名前、大きさ、`FSTYPE` を確かめます。"
+      }
+    },
+    {
+      "heading": "木の枝につなぐのが「マウント」",
+      "paragraphs": [
+        "Linux には、Windows の「Dドライブ」のような別の入口がありません。すべてのファイルは `/` から始まる1本の木にぶら下がります。新しい区画も、どこかのディレクトリに重ねてつなぎます。これがマウントで、つなぐ先をマウントポイントといいます。",
+        "この端末で、`/data` というディレクトリを作り、`sdb1` をつないでみてください。`df -h /data` の答えが、つなぐ前と後で変わります。はじめの困りごとが解ける瞬間です。",
+        "`umount` で外すと、`/data` は元の空のディレクトリに戻ります。ファイルが消えたのではなく、区画ごと木から外れただけです。つなぎ直せば、また見えます。"
+      ],
+      "demo": {
+        "id": "disks/filesystems:mount",
+        "spec": "ext4 を作った sdb1 を /data にマウントし、df -h /data の答えが sda2 から sdb1 に変わることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`/data` にもともと `old.txt` があった。そこへ空の区画をマウントすると、`old.txt` は？",
+        "choices": [
+          "消えてしまう",
+          "新しい区画のほうへ移る",
+          "マウントしている間だけ見えなくなる"
+        ],
+        "answer": "マウントしている間だけ見えなくなる",
+        "why": "上に重なった区画が見えるだけで、下のディレクトリの中身はそのままです。`umount` すると、また出てきます。"
+      }
+    },
+    {
+      "heading": "「使用中です」と言われて外せない",
+      "paragraphs": [
+        "外そうとして `target is busy` と断られることがあります。だれかが、その中のファイルを開いているか、その中にいるのです。いちばん多い犯人は、自分です。",
+        "`cd` で外に出れば、外せます。ほかに使っている人がいるかは、`sudo fuser -vm /data` で調べられます。",
+        "USBメモリも、抜く前に `umount` します。書いたつもりのデータがまだメモリの上にあり、ディスクに届いていないことがあるからです。`umount` は、残りを書き終えてから外します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cd /data\n$ sudo umount /data\numount: /data: target is busy.\n$ cd\n$ sudo umount /data",
+          "lang": "shell",
+          "run": {
+            "setup": "truncate -s 64M /root/s.img; mkfs.ext4 -q /root/s.img; mkdir /data; mount /root/s.img /data"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`umount` のつづりで、正しいのは？",
+        "choices": [
+          "`umount`",
+          "`unmount`",
+          "`mount -u`"
+        ],
+        "answer": "`umount`",
+        "why": "英語の unmount から、最初の `n` が抜けた形です。よくまちがえるので、手で覚えてしまいましょう。"
+      }
+    },
+    {
+      "heading": "再起動しても、つながったままに",
+      "paragraphs": [
+        "`mount` でつないだものは、再起動すると外れます。起動のたびにつなぐものは、`/etc/fstab` という表に1行ずつ書きます。左から、何を、どこに、何の形式で、どんな設定で、です。",
+        "「何を」には `/dev/sdb1` とも書けますが、`sdb` の文字は見つかった順なので、ディスクを足すと入れ替わることがあります。そこで、ファイルシステムを作ったときに付く、重ならない番号 UUID を使います。番号は `lsblk -f` や `sudo blkid` で見られます。",
+        "書きまちがえたまま再起動すると、つなぐ相手が見つからず、起動が途中で止まることがあります。だから、書いたらその場で `sudo mount -a` を打ちます。表に従ってまだつないでいないものを全部つなぐ命令で、何も言われなければ成功です。"
+      ],
+      "blocks": [
+        {
+          "code": "UUID=29e4377a-7112-46e1-8211-4d101c4eb17a /data ext4 defaults 0 2",
+          "lang": "conf",
+          "caption": "`/etc/fstab` に足す1行の例"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/etc/fstab` に行を足した。再起動の前に打って、まちがいを見つけるコマンドは？",
+        "choices": [
+          "`sudo mkfs -a`",
+          "`sudo mount -a`",
+          "`sudo umount -a`"
+        ],
+        "answer": "`sudo mount -a`",
+        "why": "表の中身を、いま試せます。まちがいがあれば、起動が止まる前に、ここで教えてもらえます。"
+      }
+    },
+    {
+      "heading": "空きがあるのに「空きがない」",
+      "paragraphs": [
+        "`df` は区画ごとの空き、`du` はディレクトリの中身の合計を出します。まず `df -h` でどの区画が苦しいかを見て、次に `du -sh` で何が太っているかを探す、という順に使います。`-h` は、読みやすい単位で出す印です。",
+        "ところが、`df -h` では余っているのに、ファイルが作れないことがあります。ファイルシステムは、中身を置く場所とは別に、ファイル1つにつき1枚の札（iノード）を使います。小さなファイルを何十万も作ると、場所より先に札がなくなるのです。札の残りは `df -i` で見ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ df -h /data\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1       3.9G   24K  3.7G   1% /data\n$ df -i /data\nFilesystem     Inodes IUsed  IFree IUse% Mounted on\n/dev/sdb1      262144    11 262133    1% /data",
+          "lang": "shell",
+          "run": {
+            "setup": "parted -s /dev/sdb mklabel gpt mkpart data 1MiB 4GiB; mkfs.ext4 -q /dev/sdb1; mkdir /data; mount /dev/sdb1 /data",
+            "unreal": "本物のコンテナには練習用のディスクがない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/` がほとんど満杯だと `df` で分かった。`/var` と `/home` のどちらが太っているかを見るのは？",
+        "choices": [
+          "`sudo du -sh /var /home`",
+          "`df -i /var /home`",
+          "`lsblk /var /home`"
+        ],
+        "answer": "`sudo du -sh /var /home`",
+        "why": "`du` は、ディレクトリの中身を足し合わせます。`df` は区画の単位でしか答えません。"
+      }
+    },
+    {
+      "heading": "メモリのあふれ先、スワップ",
+      "paragraphs": [
+        "メモリが足りなくなると、Linux は動きの少ない中身をディスクに逃がします。その場所がスワップです。専用の区画でも、ふつうのファイルでも作れます。ファイルなら、区画を切り直さずに、あとから足せます。",
+        "手順は、場所を取る、他人に読ませない、スワップとして整える、使い始める、の4つです。この端末で512MBを足してみてください。スワップには、だれかのメモリの中身（パスワードかもしれません）が書かれます。だから、使い始める前に `chmod 600` で管理者だけのものにします。"
+      ],
+      "demo": {
+        "id": "disks/filesystems:swap",
+        "spec": "fallocate・chmod 600・mkswap・swapon で 512MiB のスワップファイルを作り、swapon --show で確かめる端末。"
+      },
+      "quick": {
+        "q": "スワップファイルを `chmod 600` にするのは、なぜ？",
+        "choices": [
+          "書き込みを速くするため",
+          "メモリの中身を、ほかの利用者に読まれないため",
+          "ファイルの大きさを固定するため"
+        ],
+        "answer": "メモリの中身を、ほかの利用者に読まれないため",
+        "why": "逃がされた中身には、秘密が混ざっているかもしれません。`mkswap` も、権限が広すぎると注意を出します。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ファイルシステムの種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「帳面のつけ方」は、正確にはファイルシステムの形式です。形式によって、扱える大きさ、機能、ほかのOSで読めるかが変わります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "形式",
+              "特徴",
+              "主な使い所"
+            ],
+            [
+              "ext4",
+              "長く使われ、情報が多い。拡大も縮小もできる",
+              "Debian 系の標準"
+            ],
+            [
+              "XFS",
+              "大きなファイルと同時の書き込みに強い。縮小はできないと考える",
+              "RHEL 系の標準"
+            ],
+            [
+              "Btrfs",
+              "スナップショットやデータの検査を、自分で持つ",
+              "一部のディストリビューションの標準"
+            ],
+            [
+              "VFAT（FAT32）",
+              "ほとんどの機器で読める。1ファイル4GBまで",
+              "ESP、小さなUSBメモリ"
+            ],
+            [
+              "exFAT",
+              "4GBを超えるファイルも置ける",
+              "大きなUSBメモリ、SDカード"
+            ],
+            [
+              "tmpfs",
+              "メモリの上に作る。電源を切ると消える",
+              "`/run`、`/dev/shm`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ext4、XFS、Btrfs は、書き込みの途中で電源が切れても、帳面のつじつまが合うように作られています。ext4 と XFS は、変更の予定を先に記録するジャーナルというしくみを使います。守られるのは主に帳面のほうで、書きかけのファイルの中身まで元どおりになるとは限りません。",
+        "取り違えやすい点：VFAT と exFAT には、Linux の持ち主や権限を記録する場所がありません。`chown` や `chmod` で1つずつ変えるのではなく、マウントするときに `uid=` などの設定でまとめて決めます。"
+      ]
+    },
+    {
+      "heading": "mkfs と、名札（UUID・ラベル）",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `mkfs.ext4` は、正確には形式ごとに用意された作成コマンドの1つです。`mkfs -t ext4` と書いても、中では `mkfs.ext4` が呼ばれます。このとき、ファイルシステムに UUID が付きます。人が読める名前（ラベル）も、`-L` で付けられます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo mkfs.xfs -q -L photos /dev/sdb1\n$ lsblk -o NAME,FSTYPE,LABEL /dev/sdb\nNAME   FSTYPE LABEL\nsdb\n└─sdb1 xfs    photos\n$ sudo mkdir /photos\n$ sudo mount LABEL=photos /photos\n$ findmnt -no SOURCE,FSTYPE /photos\n/dev/sdb1 xfs",
+          "lang": "shell",
+          "run": {
+            "setup": "parted -s /dev/sdb mklabel gpt mkpart data 1MiB 4GiB",
+            "unreal": "本物のコンテナには練習用のディスクがない"
+          }
+        }
+      ],
+      "after": [
+        "番号とラベルは、`sudo blkid` か `lsblk -f` で見られます。ラベルは覚えやすい代わりに、別のディスクと同じ名前になることがあります。UUID は作り直すたびに変わるので、`mkfs` をやり直したら `/etc/fstab` も直します。",
+        "取り違えやすい点：`mkfs` を打つ相手は、ふつう `/dev/sdb1` のような区画です。`/dev/sdb` と書くと、ディスク全体が1つのファイルシステムになり、パーティションの表ごと上書きします。",
+        "取り違えやすい点：中身があるときの止め方は、形式で違います。ext4 は続けるかを聞き、XFS は `-f` を付けないかぎり断り、VFAT は何も聞かずに上書きします。マウント中の区画には、どれも作れません。頼れるのは、打つ前の `lsblk` です。"
+      ]
+    },
+    {
+      "heading": "mount と umount",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「木につなぐ」は、正確には `mount 機器 マウントポイント` という形です。マウントポイントは、先に `mkdir` で作っておきます。形式はたいてい自動で見分けるので、`-t` は省けます。引数なしの `mount` か `findmnt` で、いまつながっているものを見られます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`-o` の設定",
+              "働き"
+            ],
+            [
+              "`ro`・`rw`",
+              "読み取り専用・読み書きできる"
+            ],
+            [
+              "`noexec`",
+              "中のプログラムを直接は実行させない"
+            ],
+            [
+              "`nosuid`",
+              "中のファイルの SUID・SGID を効かせない"
+            ],
+            [
+              "`remount`",
+              "つないだまま、設定だけを変える"
+            ]
+          ]
+        },
+        {
+          "code": "$ sudo mount /root/s.img /data\n$ sudo mount -o remount,ro /data\n$ sudo touch /data/a\ntouch: cannot touch '/data/a': Read-only file system\n$ sudo mount -o remount,rw /data\n$ sudo touch /data/a",
+          "lang": "shell",
+          "caption": "ファイルに作ったファイルシステムも、同じようにつなげる",
+          "run": {
+            "setup": "truncate -s 64M /root/s.img; mkfs.ext4 -q /root/s.img; mkdir /data"
+          }
+        }
+      ],
+      "after": [
+        "つなぐ場所には習わしがあります。`/mnt` は管理者が一時的につなぐ所、`/media` は USBメモリやDVDのような取り外せるものの所です。デスクトップでは、挿すと `/media/利用者名/ラベル` に自動でつながるのがふつうです。",
+        "取り違えやすい点：ext4 や XFS を作ってすぐは、いちばん上のディレクトリの持ち主が root です。だから、つないだだけでは、ふつうの利用者は書けません。つないだあとで `sudo chown student: /data` のように、中のほうの持ち主を変えます。",
+        "発展：こわれたと思ったら、まず外してから、ext4 なら `sudo fsck /dev/sdb1`、XFS なら `sudo xfs_repair /dev/sdb1` で調べます。つないだまま直そうとすると、動いている帳面を横から書き換えることになり、かえってこわします。"
+      ]
+    },
+    {
+      "heading": "`/etc/fstab` の6つの欄",
+      "fold": null,
+      "paragraphs": [
+        "さっきの1行は、正確には、空白で区切った6つの欄でできています。5つめと6つめは省くと0とみなされます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "欄",
+              "書くもの",
+              "例"
+            ],
+            [
+              "1",
+              "何を",
+              "`UUID=…`、`LABEL=photos`、`/swapfile`"
+            ],
+            [
+              "2",
+              "どこに（スワップなら `none`）",
+              "`/data`"
+            ],
+            [
+              "3",
+              "形式",
+              "`ext4`、`xfs`、`vfat`、`swap`"
+            ],
+            [
+              "4",
+              "設定（コンマで並べ、空白は入れない）",
+              "`defaults`、`noauto,user`"
+            ],
+            [
+              "5",
+              "`dump` で控えを取るか",
+              "ふつう `0`"
+            ],
+            [
+              "6",
+              "起動のときに検査する順",
+              "`/` は `1`、ほかは `2`、しないなら `0`"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "4つめの欄",
+              "働き"
+            ],
+            [
+              "`defaults`",
+              "ふつうの設定（読み書きできる、起動のときにつなぐ、など）"
+            ],
+            [
+              "`noauto`",
+              "起動のときも `mount -a` でも、つながない"
+            ],
+            [
+              "`nofail`",
+              "相手がいなくても、起動を止めない"
+            ],
+            [
+              "`user`",
+              "ふつうの利用者にもつなぐことを許す（外せるのは、つないだ人）"
+            ],
+            [
+              "`users`",
+              "だれでもつなげて、だれでも外せる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "表に載っているものは、`sudo mount /data` のように、マウントポイントだけを言えばつなげます。残りは表から読んでくれます。",
+        "`mount: (hint) your fstab has been modified` と出たら、systemd がまだ古い表を覚えているという知らせです。`sudo systemctl daemon-reload` で読み直させます。つなぐこと自体は成功しています。",
+        "取り違えやすい点：`user` と `users` を付けると、安全のために `noexec`、`nosuid`、`nodev` も一緒に付きます。USBメモリの中のプログラムを直接実行できなくなるのは、そのためです。",
+        "発展：起動のときに `/etc/fstab` の相手が見つからないと、systemd はしばらく待ったあと、復旧用の画面で止まります。遠くのサーバーでは入れなくなるので、なくても動けるディスクには `nofail` を付けておきます。"
+      ]
+    },
+    {
+      "heading": "df と du の数が合わないとき",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `df` と `du` は、正確には数え方が違います。`df` はファイルシステムに空きを尋ね、`du` はディレクトリをたどって、見えるファイルの使用量を足します。だから、答えが食い違うことがあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "見えるもの"
+            ],
+            [
+              "`df -h`",
+              "区画ごとの大きさと空き"
+            ],
+            [
+              "`df -i`",
+              "区画ごとの iノードの残り"
+            ],
+            [
+              "`df -T`",
+              "形式の列も出す"
+            ],
+            [
+              "`du -sh 場所`",
+              "その場所の合計だけ"
+            ],
+            [
+              "`du -h -d 1 場所`",
+              "1段下までの内訳"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "よくある食い違いは、消したはずの大きな記録です。プログラムがまだ開いているファイルは、`rm` しても、閉じるまで場所が空きません。`du` には見えないのに `df` は減ったままになります。そのプログラムを再起動すると空きます。",
+        "取り違えやすい点：ext4 は、ふつう全体の5%を root のために取っておきます。`Size` から `Used` を引いた数より `Avail` が小さいのは、故障ではありません。",
+        "`du` は読めないディレクトリを数えられないので、全体を調べるときは `sudo` を付けます。`-x` を付けると、ほかの区画にはまたがりません。"
+      ]
+    },
+    {
+      "heading": "スワップの作成と切り替え",
+      "fold": null,
+      "paragraphs": [
+        "さっきの4つの手順は、正確には、`mkswap` がスワップの印を書き、`swapon` がカーネルに使わせる、という分担です。区画をスワップにするなら、場所を取る手順と `chmod` は要りません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コマンド",
+              "働き"
+            ],
+            [
+              "`fallocate -l 1G f`",
+              "1GiB のファイルの場所を、一気に取る"
+            ],
+            [
+              "`dd if=/dev/zero of=f bs=1M count=1024`",
+              "同じ大きさのファイルを、0を書いて作る"
+            ],
+            [
+              "`mkswap 相手`",
+              "スワップの印を付ける（中身は失われる）"
+            ],
+            [
+              "`swapon 相手`・`swapoff 相手`",
+              "使い始める・やめる"
+            ],
+            [
+              "`swapon --show`・`free -h`",
+              "いまの様子を見る"
+            ]
+          ]
+        },
+        {
+          "code": "/swapfile none swap sw 0 0",
+          "lang": "conf",
+          "caption": "起動のたびに使うための、`/etc/fstab` の1行"
+        }
+      ],
+      "after": [
+        "`/etc/fstab` に書いたスワップは、`sudo swapon -a` でまとめて使い始められます。`mount -a` は、スワップの行を相手にしません。",
+        "取り違えやすい点：スワップファイルは、中に穴（場所を取っていない所）があると使えません。`truncate` で作ったものは断られます。`fallocate` で作ったものが断られるファイルシステムでは、`dd` で実際に0を書いて作ります。",
+        "取り違えやすい点：`dd` の `of=` は、書き込む先です。ここに `/dev/sda` のようなディスクの名前を書くと、確認もなく先頭から上書きされ、起動できなくなります。ファイルのつもりなのか機器なのか、打つ前に `of=` だけをもう一度読みます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "何が太っているのかを突き止める",
+      "prompt": "`/srv/app` の置いてある区画が苦しい。中のどのディレクトリがいちばん場所を取っているかを、大きい順が分かる形で知りたい。",
+      "steps": [
+        "ディレクトリごとの合計を知りたいので、`du` を使います。全部の階層を出すと長いので、`-d 1` で1段下までにします。",
+        "`-h` で読みやすい単位にすると、`K` と `M` と `G` が混ざります。`sort -h` なら、単位を考えて並べてくれます。",
+        "最後の行は `/srv/app` 全体の合計です。その1つ上が、いちばん大きいディレクトリです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ du -h -d 1 /srv/app | sort -h\n3.1M  /srv/app/logs\n8.1M  /srv/app/img\n41M  /srv/app/cache\n52M  /srv/app",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /srv/app/{logs,cache,img}; cd /srv/app; dd if=/dev/zero of=logs/a bs=1M count=3 status=none; dd if=/dev/zero of=cache/b bs=1M count=40 status=none; dd if=/dev/zero of=img/c bs=1M count=8 status=none",
+            "ignore": [
+              [
+                "\\t",
+                "  "
+              ]
+            ]
+          }
+        }
+      ],
+      "answer": "`/srv/app/cache`",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir -p /srv/app/{logs,cache,img}; cd /srv/app; dd if=/dev/zero of=logs/a bs=1M count=3 status=none; dd if=/dev/zero of=cache/b bs=1M count=40 status=none; dd if=/dev/zero of=img/c bs=1M count=8 status=none",
+        "run": "du -h -d 1 /srv/app | sort -h | tail -2 | head -1 | cut -f2"
+      }
+    },
+    {
+      "title": "USBメモリを、管理者でなくてもつなげるようにする",
+      "prompt": "pc01 で、`sudo` を使えない人にも、VFAT のUSBメモリ（ラベルは `USBSTICK`）を `/media/usb` につないで、書き込んでもらいたい。",
+      "steps": [
+        "ふつうの利用者が `mount` を打つと断られます。許すのは `/etc/fstab` の `user` です。",
+        "いつも挿さっているわけではないので、`noauto` も付けて、起動のときにはつながないようにします。",
+        "VFAT には持ち主の欄がないので、`uid=student` で、中のファイルを student のものとして見せます。",
+        "これで student は、`sudo` なしで `mount /media/usb` と打てます。外すのも `umount /media/usb` だけです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tail -1 /etc/fstab\nLABEL=USBSTICK /media/usb vfat noauto,user,uid=student 0 0\n$ mount /media/usb\n$ findmnt -no SOURCE,FSTYPE /media/usb\n/dev/sdd1 vfat\n$ umount /media/usb",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-usb plug > /dev/null; mkdir /media/usb; echo 'LABEL=USBSTICK /media/usb vfat noauto,user,uid=student 0 0' >> /etc/fstab; systemctl daemon-reload",
+            "unreal": "USB メモリは練習用のしかけ"
+          }
+        }
+      ],
+      "answer": "`/etc/fstab` に `LABEL=USBSTICK /media/usb vfat noauto,user,uid=student 0 0` と書く。"
+    }
+  ],
+  "summary": [
+    "区画は、`mkfs` でファイルシステムを作り、`mount` で木につないで、初めて使える。`mkfs` は中身を引き継がないので、打つ前に `lsblk` で相手を確かめる。",
+    "再起動しても残すには、`/etc/fstab` に UUID で書き、`sudo mount -a` でその場で試す。",
+    "空きは `df -h` と `df -i`、太った場所は `du -sh` で見る。スワップは `mkswap` で整え、`swapon` で使い始める。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

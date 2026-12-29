@@ -1,0 +1,443 @@
+[
+ {
+  "name": "login",
+  "setup": "userdel -rf hanako 2>/dev/null; userdel -rf svc 2>/dev/null; sleep 0; useradd -m -s /bin/bash hanako; echo hanako:pw | chpasswd; touch /home/hanako/.hushlogin; useradd -m -s /usr/sbin/nologin svc; echo svc:pw | chpasswd; touch /home/svc/.hushlogin",
+  "lines": [
+   "login; echo $?",
+   "login hanako; echo $?",
+   "sudo login -x; echo $?",
+   {
+    "run": "sudo login",
+    "type": [
+     "hanako",
+     "pw",
+     "id; echo $0; pwd; shopt login_shell; echo $HOME $USER $LOGNAME $SHELL $MAIL; exit"
+    ]
+   },
+   "whoami",
+   {
+    "run": "sudo login -f hanako",
+    "type": [
+     "whoami; exit"
+    ]
+   },
+   {
+    "run": "sudo login svc",
+    "type": [
+     "pw"
+    ]
+   },
+   "whoami"
+  ],
+  "ignore": [
+   [
+    "(?<=login:) hanako",
+    ""
+   ],
+   [
+    " id; echo \\$0.*exit\n",
+    ""
+   ],
+   [
+    " whoami; exit\n",
+    ""
+   ]
+  ],
+  "real": [
+   {
+    "out": "login: Cannot possibly work without effective root\n1\n",
+    "status": 0
+   },
+   {
+    "out": "login: Cannot possibly work without effective root\n1\n",
+    "status": 0
+   },
+   {
+    "out": "login: invalid option -- 'x'\nUsage: login [-p] [name]\n       login [-p] [-h host] [-f name]\n1\n",
+    "status": 0
+   },
+   {
+    "out": "pc01 login:\nPassword:\nhanako@pc01:~$\nuid=1001(hanako) gid=1001(hanako) groups=1001(hanako)\n-bash\n/home/hanako\nlogin_shell    \ton\n/home/hanako hanako hanako /bin/bash /var/mail/hanako\nlogout\n",
+    "status": 0
+   },
+   {
+    "out": "student\n",
+    "status": 0
+   },
+   {
+    "out": "hanako@pc01:~$\nhanako\nlogout\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nThis account is currently not available.\n",
+    "status": 0
+   },
+   {
+    "out": "student\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "disk image: inodes, and a loop that is only read",
+  "lines": [
+   "truncate -s 4M s.img",
+   "mkfs.ext4 -q -N 16 s.img",
+   "sudo mount s.img /box; df -i /box | tail -1 | awk '{print $2,$3,$4,$5}'",
+   "sudo touch /box/{1..20}; echo $?",
+   "ls /box | wc -l; df -i /box | tail -1 | awk '{print $2,$3,$4,$5}'",
+   "sudo mkdir /box/d; echo x | sudo tee /box/new",
+   "sudo rm /box/1; sudo touch /box/again; echo $?",
+   "sudo umount /box",
+   "sudo mount -o ro s.img /data; findmnt -no FSTYPE /data",
+   "sudo touch /data/x",
+   "sudo mount -o remount,rw /data 2>&1 | sed 's/loop[0-9]*/loopN/'",
+   "sudo umount /data"
+  ],
+  "setup": "umount /box /data 2>/dev/null; mkdir -p /box /data",
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "\nFilesystem too small for a journal\n",
+    "status": 0
+   },
+   {
+    "out": "16 11 5 69%\n",
+    "status": 0
+   },
+   {
+    "out": "touch: cannot touch '/box/6': No space left on device\ntouch: cannot touch '/box/7': No space left on device\ntouch: cannot touch '/box/8': No space left on device\ntouch: cannot touch '/box/9': No space left on device\ntouch: cannot touch '/box/10': No space left on device\ntouch: cannot touch '/box/11': No space left on device\ntouch: cannot touch '/box/12': No space left on device\ntouch: cannot touch '/box/13': No space left on device\ntouch: cannot touch '/box/14': No space left on device\ntouch: cannot touch '/box/15': No space left on device\ntouch: cannot touch '/box/16': No space left on device\ntouch: cannot touch '/box/17': No space left on device\ntouch: cannot touch '/box/18': No space left on device\ntouch: cannot touch '/box/19': No space left on device\ntouch: cannot touch '/box/20': No space left on device\n1\n",
+    "status": 0
+   },
+   {
+    "out": "6\n16 16 0 100%\n",
+    "status": 0
+   },
+   {
+    "out": "mkdir: cannot create directory ‘/box/d’: No space left on device\ntee: /box/new: No space left on device\nx\n",
+    "status": 1
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ext4\n",
+    "status": 0
+   },
+   {
+    "out": "touch: cannot touch '/data/x': Read-only file system\n",
+    "status": 1
+   },
+   {
+    "out": "mount: /data: cannot remount /dev/loopN read-write, is write-protected.\n       dmesg(1) may have more information after failed mount system call.\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "apt: packages with something missing",
+  "lines": [
+   "sudo apt-get update -q >/dev/null 2>&1; apt-get download sl >/dev/null 2>&1; ls sl_*.deb | cut -d_ -f1",
+   "sudo dpkg -i ./sl_*.deb 2>&1 | grep -v Reading; echo $?",
+   "dpkg -l sl | tail -1 | awk '{print $1,$2}'",
+   "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ./sl_*.deb 2>&1 | grep -v '^Reading\\|^Building'; dpkg -l sl | tail -1 | awk '{print $1,$2}'",
+   "sudo apt-get check 2>&1 | grep -v '^Reading\\|^Building'; sudo apt check 2>/dev/null; echo $?",
+   "sudo DEBIAN_FRONTEND=noninteractive apt-get --fix-broken install -y >/dev/null 2>&1; dpkg -l sl libncurses6 | tail -2 | awk '{print $1,$2}'",
+   "sudo apt-get autoremove -y sl 2>&1 | grep '^The following\\|^  \\|upgraded'; dpkg -l | grep -c 'libncurses6'"
+  ],
+  "setup": "dpkg --purge sl >/dev/null 2>&1; dpkg --purge --force-depends libncurses6 >/dev/null 2>&1; true",
+  "ignore": [
+   [
+    "and \\d+ not upgraded",
+    "and N not upgraded"
+   ]
+  ],
+  "real": [
+   {
+    "out": "sl\n",
+    "status": 0
+   },
+   {
+    "out": "Selecting previously unselected package sl.\nPreparing to unpack ./sl_5.02-1_amd64.deb ...\nUnpacking sl (5.02-1) ...\ndpkg: dependency problems prevent configuration of sl:\n sl depends on libncurses6 (>= 6); however:\n  Package libncurses6 is not installed.\n\ndpkg: error processing package sl (--install):\n dependency problems - leaving unconfigured\nProcessing triggers for man-db (2.12.0-4build2) ...\nErrors were encountered while processing:\n sl\n0\n",
+    "status": 0
+   },
+   {
+    "out": "iU sl\n",
+    "status": 0
+   },
+   {
+    "out": "You might want to run 'apt --fix-broken install' to correct these.\nThe following packages have unmet dependencies:\n sl : Depends: libncurses6 (>= 6) but it is not installed\nE: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).\niU sl\n",
+    "status": 0
+   },
+   {
+    "out": "You might want to run 'apt --fix-broken install' to correct these.\nThe following packages have unmet dependencies:\n sl : Depends: libncurses6 (>= 6) but it is not installed\nE: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).\n100\n",
+    "status": 0
+   },
+   {
+    "out": "ii libncurses6:amd64\nii sl\n",
+    "status": 0
+   },
+   {
+    "out": "The following packages will be REMOVED:\n  libncurses6 sl\n0 upgraded, 0 newly installed, 2 to remove and N not upgraded.\n0\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "debconf-show",
+  "lines": [
+   "sudo debconf-show nosuch; echo $?"
+  ],
+  "real": [
+   {
+    "out": "0\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "services: mask and set-default",
+  "lines": [
+   "sudo systemctl -q set-default graphical.target; systemctl get-default",
+   "sudo systemctl set-default multi-user.target",
+   "sudo systemctl -q set-default graphical.target; echo $?"
+  ],
+  "real": [
+   {
+    "out": "graphical.target\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/multi-user.target.\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "resolvectl and firewall-cmd arguments",
+  "lines": [
+   "resolvectl dns nosuch0 192.0.2.1; echo $?"
+  ],
+  "real": [
+   {
+    "out": "Failed to resolve interface \"nosuch0\": No such device\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ssh -R and -P",
+  "setup": "mkdir -p /run/sshd; [ -S /run/systemd/private ] || true",
+  "lines": [
+   "ssh -G -P tag -p 2222 example.lan | grep -E '^(port|hostname)'",
+   "ssh -R x example.lan; echo $?"
+  ],
+  "real": [
+   {
+    "out": "hostname example.lan\nport 2222\n",
+    "status": 0
+   },
+   {
+    "out": "Bad remote forwarding specification 'x'\n255\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "gpg: lsign and revoke",
+  "lines": [
+   "mkdir -m 700 x y; for n in alice bob; do gpg -q --batch --passphrase '' --quick-gen-key \"$n <$n@example.com>\"; done; gpg --homedir ~/x -q --batch --passphrase '' --quick-gen-key 'carol <carol@example.com>'; gpg --homedir ~/x --export -a carol > c.asc; gpg --import c.asc",
+   {
+    "run": "gpg --lsign-key carol",
+    "type": [
+     "y"
+    ]
+   },
+   "gpg --list-sigs carol; gpg -k carol",
+   "gpg --lsign-key carol",
+   "gpg --export carol > e; gpg --homedir ~/y --import e; gpg --homedir ~/y --list-sigs",
+   {
+    "run": "gpg --output r.asc --gen-revoke alice",
+    "type": [
+     "y",
+     "1",
+     "lost it",
+     "",
+     "y"
+    ]
+   },
+   {
+    "run": "gpg --gen-revoke alice",
+    "type": [
+     "y",
+     "0",
+     "",
+     "y"
+    ]
+   },
+   {
+    "run": "gpg --gen-revoke alice",
+    "type": [
+     "n"
+    ]
+   },
+   "gpg --quick-lsign-key $(gpg -k --with-colons carol | awk -F: '/^fpr/{print $10; exit}'); echo $?",
+   "gpg --import r.asc; gpg --import r.asc; gpg -k alice; gpg -K alice; gpg --list-sigs alice; echo x > f; gpg -s f; gpg -s -u alice f; gpg -e -r alice f; gpg --with-colons -k alice",
+   "cat ~/.gnupg/openpgp-revocs.d/$(gpg -k --with-colons alice | awk -F: '/^fpr/{print $10; exit}').rev; gpg --import ~/.gnupg/openpgp-revocs.d/*.rev"
+  ],
+  "ignore": [
+   "[0-9A-F]{40}",
+   "\\b[0-9A-F]{16}\\b",
+   "(?:[0-9A-F]{4} +){9}[0-9A-F]{4}",
+   "\\d{4}-\\d\\d-\\d\\d",
+   "\\b1[78]\\d{8}\\b",
+   "^(?:gpg: +Signature made|gpg: Signature made).*$",
+   "^[A-Za-z0-9+/=]{4,64}$"
+  ],
+  "real": [
+   {
+    "out": "gpg: key IGN: public key \"carol <carol@example.com>\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\n",
+    "status": 0
+   },
+   {
+    "out": "\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: next trustdb check due at IGN\npub  ed25519/IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: unknown\nsub  cv25519/IGN\n     created: IGN  expires: never       usage: E\n[ unknown] (1). carol <carol@example.com>\n\n\npub  ed25519/IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: unknown\n Primary key fingerprint: IGN\n\n     carol <carol@example.com>\n\nThis key is due to expire on IGN.\nAre you sure that you want to sign this key with your\nkey \"alice <alice@example.com>\" (IGN)\n\nThe signature will be marked as non-exportable.\n\nReally sign? (y/N)\n\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: depth: 1  valid:   1  signed:   0  trust: 1-, 0q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [  full  ] carol <carol@example.com>\nsig 3        IGN IGN  [self-signature]\nsig   L      IGN IGN  alice <alice@example.com>\nsub   cv25519 IGN [E]\nsig          IGN IGN  [self-signature]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [  full  ] carol <carol@example.com>\nsub   cv25519 IGN [E]\n\n",
+    "status": 0
+   },
+   {
+    "out": "\npub  ed25519/IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: full\nsub  cv25519/IGN\n     created: IGN  expires: never       usage: E\n[  full  ] (1). carol <carol@example.com>\n\n\"carol <carol@example.com>\" was already locally signed by key IGN\nNothing to sign with key IGN\n\nKey not changed so no update needed.\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: keybox '/home/student/y/pubring.kbx' created\ngpg: /home/student/y/trustdb.gpg: trustdb created\ngpg: key IGN: public key \"carol <carol@example.com>\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\n/home/student/y/pubring.kbx\n---------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ unknown] carol <carol@example.com>\nsig 3        IGN IGN  [self-signature]\nsub   cv25519 IGN [E]\nsig          IGN IGN  [self-signature]\n\n",
+    "status": 0
+   },
+   {
+    "out": "\nsec  ed25519/IGN IGN alice <alice@example.com>\n\nCreate a revocation certificate for this key? (y/N)\nPlease select the reason for the revocation:\n  0 = No reason specified\n  1 = Key has been compromised\n  2 = Key is superseded\n  3 = Key is no longer used\n  Q = Cancel\n(Probably you want to select 1 here)\nYour decision?\nEnter an optional description; end it with an empty line:\n>\n>\nReason for revocation: Key has been compromised\nlost it\nIs this okay? (y/N)\nASCII armored output forced.\nRevocation certificate created.\n\nPlease move it to a medium which you can hide away; if Mallory gets\naccess to this certificate he can use it to make your key unusable.\nIt is smart to print this certificate and store it away, just in case\nyour media become unreadable.  But have some caution:  The print system of\nyour machine might store the data and make it available to others!\n",
+    "status": 0
+   },
+   {
+    "out": "\nsec  ed25519/IGN IGN alice <alice@example.com>\n\nCreate a revocation certificate for this key? (y/N)\nPlease select the reason for the revocation:\n  0 = No reason specified\n  1 = Key has been compromised\n  2 = Key is superseded\n  3 = Key is no longer used\n  Q = Cancel\n(Probably you want to select 1 here)\nYour decision?\nEnter an optional description; end it with an empty line:\n>\nReason for revocation: No reason specified\n(No description given)\nIs this okay? (y/N)\nASCII armored output forced.\n-----BEGIN PGP PUBLIC KEY BLOCK-----\nComment: This is a revocation certificate\n\nIGN\nIGN\nIGN\nIGN\n-----END PGP PUBLIC KEY BLOCK-----\nRevocation certificate created.\n\nPlease move it to a medium which you can hide away; if Mallory gets\naccess to this certificate he can use it to make your key unusable.\nIt is smart to print this certificate and store it away, just in case\nyour media become unreadable.  But have some caution:  The print system of\nyour machine might store the data and make it available to others!\n",
+    "status": 0
+   },
+   {
+    "out": "\nsec  ed25519/IGN IGN alice <alice@example.com>\n\nCreate a revocation certificate for this key? (y/N)\n",
+    "status": 0
+   },
+   {
+    "out": "\"carol <carol@example.com>\" was already locally signed by key IGN\nNothing to sign with key IGN\ngpg: Key not changed so no update needed.\n0\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: key IGN: \"alice <alice@example.com>\" revocation certificate imported\ngpg: Total number processed: 1\ngpg:    new key revocations: 1\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: depth: 1  valid:   1  signed:   0  trust: 1-, 0q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\ngpg: Total number processed: 1\npub   ed25519 IGN [SC] [revoked: IGN]\n      IGN\nuid           [ revoked] alice <alice@example.com>\n\nsec   ed25519 IGN [SC] [revoked: IGN]\n      IGN\nuid           [ revoked] alice <alice@example.com>\n\npub   ed25519 IGN [SC] [revoked: IGN]\n      IGN\nrev          IGN IGN  [self-signature]\n      reason for revocation: Key has been compromised\n         revocation comment: lost it\nuid           [ revoked] alice <alice@example.com>\nsig 3        IGN IGN  [self-signature]\n\ngpg: skipped \"alice\": Unusable secret key\ngpg: signing failed: Unusable secret key\ngpg: alice: skipped: No public key\ngpg: f: encryption failed: No public key\ntru::1:IGN:IGN:3:1:5\npub:r:255:22:IGN:IGN:IGN::-:::sc:::::ed25519:::0:\nfpr:::::::::IGN:\nuid:r::::IGN::IGN::alice <alice@example.com>::::::::::0:\nsub:r:255:18:IGN:IGN::::::e:::::cv25519::\nfpr:::::::::IGN:\n",
+    "status": 0
+   },
+   {
+    "out": "This is a revocation certificate for the OpenPGP key:\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid          alice <alice@example.com>\n\nA revocation certificate is a kind of \"kill switch\" to publicly\ndeclare that a key shall not anymore be used.  It is not possible\nto retract such a revocation certificate once it has been published.\n\nUse it to revoke this key in case of a compromise or loss of\nthe secret key.  However, if the secret key is still accessible,\nit is better to generate a new revocation certificate and give\na reason for the revocation.  For details see the description of\nof the gpg command \"--generate-revocation\" in the GnuPG manual.\n\nTo avoid an accidental use of this file, a colon has been inserted\nbefore the 5 dashes below.  Remove this colon with a text editor\nbefore importing and publishing this revocation certificate.\n\n:-----BEGIN PGP PUBLIC KEY BLOCK-----\nComment: This is a revocation certificate\n\nIGN\nIGN\nIGN\nIGN\n-----END PGP PUBLIC KEY BLOCK-----\ngpg: no valid OpenPGP data found.\ngpg: no valid OpenPGP data found.\ngpg: Total number processed: 0\n",
+    "status": 2
+   }
+  ]
+ },
+ {
+  "name": "gpg: revoked keys",
+  "lines": [
+   "mkdir -m 700 x y; for n in alice bob; do gpg -q --batch --passphrase '' --quick-gen-key \"$n <$n@example.com>\"; done; gpg --homedir ~/x -q --batch --passphrase '' --quick-gen-key 'carol <carol@example.com>'; gpg --homedir ~/x --export -a carol > c.asc; gpg -q --import c.asc; F=$(gpg -k --with-colons carol 2>/dev/null | awk -F: '/^fpr/{print $10; exit}'); G=$(gpg -k --with-colons bob 2>/dev/null | awk -F: '/^fpr/{print $10; exit}'); echo hi > f; gpg --clear-sign f",
+   "gpg --quick-lsign-key $F; echo ==; gpg --quick-lsign-key $F; echo ==;gpg --quick-sign-key $F; echo ==; gpg --quick-lsign-key $G",
+   {
+    "run": "gpg --sign-key carol </dev/null"
+   },
+   {
+    "run": "gpg -o r.asc --gen-revoke alice",
+    "type": [
+     "y",
+     "2",
+     "",
+     "y"
+    ]
+   },
+   "gpg --import r.asc; gpg --verify f.asc; gpg --check-sigs alice; gpg --edit-key alice quit; gpg -e -r bob -r carol f; gpg -d f.gpg; gpg -k; gpg --export -a alice > a.asc; gpg --homedir ~/y --import a.asc r.asc;  gpg --homedir ~/x --import r.asc; echo $?",
+   {
+    "run": "gpg --gen-revoke bob",
+    "type": [
+     "y",
+     "q"
+    ]
+   },
+   {
+    "run": "gpg --gen-revoke bob",
+    "type": [
+     "y",
+     "0",
+     "",
+     "n",
+     "0",
+     "",
+     "y"
+    ]
+   },
+   "gpg --passphrase '' --batch --yes --gen-revoke bob; echo $?; gpg --lsign-key nobody; gpg --lsign-key"
+  ],
+  "ignore": [
+   "[0-9A-F]{40}",
+   "\\b[0-9A-F]{16}\\b",
+   "(?:[0-9A-F]{4} +){9}[0-9A-F]{4}",
+   "\\d{4}-\\d\\d-\\d\\d",
+   "\\b1[78]\\d{8}\\b",
+   "^(?:gpg: +Signature made|gpg: Signature made).*$",
+   "^[A-Za-z0-9+/=]{4,64}$"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "\npub  ed25519/IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: unknown\n Primary key fingerprint: IGN\n\n     carol <carol@example.com>\n\nThis key is due to expire on IGN.\n\nThe signature will be marked as non-exportable.\n\n==\n\"carol <carol@example.com>\" was already locally signed by key IGN\nNothing to sign with key IGN\ngpg: Key not changed so no update needed.\n==\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: depth: 1  valid:   1  signed:   0  trust: 1-, 0q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\nYour current signature on \"carol <carol@example.com>\"\nis a local signature.\n\npub  ed25519/IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: full\n Primary key fingerprint: IGN\n\n     carol <carol@example.com>\n\nThis key is due to expire on IGN.\n\n==\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: depth: 1  valid:   1  signed:   0  trust: 1-, 0q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\n\nsec  ed25519/IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: ultimate      validity: ultimate\n Primary key fingerprint: IGN\n\n     bob <bob@example.com>\n\nThis key is due to expire on IGN.\n\nThe signature will be marked as non-exportable.\n\n",
+    "status": 0
+   },
+   {
+    "out": "\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: depth: 1  valid:   1  signed:   0  trust: 1-, 0q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\npub  ed25519/IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: full\nsub  cv25519/IGN\n     created: IGN  expires: never       usage: E\n[  full  ] (1). carol <carol@example.com>\n\n\"carol <carol@example.com>\" was already signed by key IGN\nNothing to sign with key IGN\n\nKey not changed so no update needed.\n",
+    "status": 0
+   },
+   {
+    "out": "\nsec  ed25519/IGN IGN alice <alice@example.com>\n\nCreate a revocation certificate for this key? (y/N)\nPlease select the reason for the revocation:\n  0 = No reason specified\n  1 = Key has been compromised\n  2 = Key is superseded\n  3 = Key is no longer used\n  Q = Cancel\n(Probably you want to select 1 here)\nYour decision?\nEnter an optional description; end it with an empty line:\n>\nReason for revocation: Key is superseded\n(No description given)\nIs this okay? (y/N)\nASCII armored output forced.\nRevocation certificate created.\n\nPlease move it to a medium which you can hide away; if Mallory gets\naccess to this certificate he can use it to make your key unusable.\nIt is smart to print this certificate and store it away, just in case\nyour media become unreadable.  But have some caution:  The print system of\nyour machine might store the data and make it available to others!\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: key IGN: \"alice <alice@example.com>\" revocation certificate imported\ngpg: Total number processed: 1\ngpg:    new key revocations: 1\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: depth: 1  valid:   1  signed:   0  trust: 1-, 0q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\nIGN\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"alice <alice@example.com>\" [ultimate]\ngpg: WARNING: This key has been revoked by its owner!\ngpg:          This could mean that the signature is forged.\ngpg: reason for revocation: Key is superseded\ngpg: WARNING: not a detached signature; file 'f' was NOT verified!\npub   ed25519 IGN [SC] [revoked: IGN]\n      IGN\nrev!         IGN IGN  [self-signature]\n      reason for revocation: Key is superseded\nuid           [ revoked] alice <alice@example.com>\nsig!3        IGN IGN  [self-signature]\n\ngpg: 2 good signatures\ngpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nSecret key is available.\n\nThe following key was revoked on IGN by ? key IGN alice <alice@example.com>\nsec  ed25519/IGN\n     created: IGN  revoked: IGN  usage: SC\n     trust: unknown       validity: revoked\nThe following key was revoked on IGN by ? key IGN alice <alice@example.com>\nssb  cv25519/IGN\n     created: IGN  revoked: IGN  usage: E\n[ revoked] (1). alice <alice@example.com>\n\ngpg: encrypted with cv25519 key, ID IGN, created IGN\n      \"carol <carol@example.com>\"\ngpg: encrypted with cv25519 key, ID IGN, created IGN\n      \"bob <bob@example.com>\"\nhi\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [revoked: IGN]\n      IGN\nuid           [ revoked] alice <alice@example.com>\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] bob <bob@example.com>\nsub   cv25519 IGN [E]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [  full  ] carol <carol@example.com>\nsub   cv25519 IGN [E]\n\ngpg: keybox '/home/student/y/pubring.kbx' created\ngpg: /home/student/y/trustdb.gpg: trustdb created\ngpg: key IGN: public key \"alice <alice@example.com>\" imported\ngpg: Total number processed: 2\ngpg:               imported: 1\ngpg: key IGN: no public key - can't apply revocation certificate\ngpg: Total number processed: 1\n2\n",
+    "status": 0
+   },
+   {
+    "out": "\nsec  ed25519/IGN IGN bob <bob@example.com>\n\nCreate a revocation certificate for this key? (y/N)\nPlease select the reason for the revocation:\n  0 = No reason specified\n  1 = Key has been compromised\n  2 = Key is superseded\n  3 = Key is no longer used\n  Q = Cancel\n(Probably you want to select 1 here)\nYour decision?\n",
+    "status": 0
+   },
+   {
+    "out": "\nsec  ed25519/IGN IGN bob <bob@example.com>\n\nCreate a revocation certificate for this key? (y/N)\nPlease select the reason for the revocation:\n  0 = No reason specified\n  1 = Key has been compromised\n  2 = Key is superseded\n  3 = Key is no longer used\n  Q = Cancel\n(Probably you want to select 1 here)\nYour decision?\nEnter an optional description; end it with an empty line:\n>\nReason for revocation: No reason specified\n(No description given)\nIs this okay? (y/N)\nPlease select the reason for the revocation:\n  0 = No reason specified\n  1 = Key has been compromised\n  2 = Key is superseded\n  3 = Key is no longer used\n  Q = Cancel\n(Probably you want to select 1 here)\nYour decision?\nEnter an optional description; end it with an empty line:\n>\nReason for revocation: No reason specified\n(No description given)\nIs this okay? (y/N)\nASCII armored output forced.\n-----BEGIN PGP PUBLIC KEY BLOCK-----\nComment: This is a revocation certificate\n\nIGN\nIGN\nIGN\nIGN\n-----END PGP PUBLIC KEY BLOCK-----\nRevocation certificate created.\n\nPlease move it to a medium which you can hide away; if Mallory gets\naccess to this certificate he can use it to make your key unusable.\nIt is smart to print this certificate and store it away, just in case\nyour media become unreadable.  But have some caution:  The print system of\nyour machine might store the data and make it available to others!\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: can't do this in batch mode\n2\ngpg: key \"nobody\" not found: No public key\nusage: gpg [options] --lsign-key user-id\n",
+    "status": 2
+   }
+  ]
+ }
+]

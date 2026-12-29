@@ -1,0 +1,373 @@
+{
+  "hook": {
+    "title": "ダウンロードは100%まで進んだ。そのファイル、本物だと言い切れる？",
+    "lead": [
+      "画面には「100%」。ファイルもちゃんと手元にあります。でも、開いてみたら中身がエラーの画面だったり、最後の1行だけ欠けていたり。進み具合の数字は、中身が正しいことまでは約束してくれません。",
+      "サーバーにプログラムを置く、AIのモデルを取ってくる、記録を手元に集める。Linuxの仕事は、ファイルの受け渡しだらけです。ここでは、送る、取る、そして「本当に同じものか」を確かめるところまでを、ひと続きで身につけます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "サーバーに送る：`scp`",
+      "paragraphs": [
+        "`cp` はコンピューターの中でファイルをコピーします。前に `s` を付けた `scp` は、別のコンピューターとの間でコピーします。通信は、遠隔操作と同じSSHで暗号化されます。",
+        "書く順番は `cp` と同じで、元、先です。違うのは、相手の側を `server01:場所` のように、名前とコロンで書くこと。コロンの後ろが空なら、相手のホームディレクトリに入ります。",
+        "初めての相手だと「本当にこの相手でよいか」と聞かれるので、`yes` と答えます。そのあと相手のパスワードを入れます。この端末で送ってみましょう。"
+      ],
+      "blocks": [
+        {
+          "code": "$ scp -q report.txt server01:\nstudent@server01's password:",
+          "lang": "shell",
+          "caption": "`-q` は、進み具合の表示を消す",
+          "run": {
+            "setup": {
+              "pc01": "su - student -c 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes server01 true' > /dev/null 2>&1; echo hello > /home/student/report.txt; chown student: /home/student/report.txt"
+            },
+            "type": [
+              [
+                "student"
+              ]
+            ],
+            "ignore": [
+              "<cr>"
+            ],
+            "unreal": "2台とネットワークが要る"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network/transfer:scp",
+        "spec": "手元の report.txt を server01 に送り、server01 の記録を手元に取ってくる端末。"
+      },
+      "quick": {
+        "q": "`scp memo.txt server01:/tmp/` で、ファイルはどちらへ動く？",
+        "choices": [
+          "手元から `server01` の `/tmp` へ",
+          "`server01` の `/tmp` から手元へ",
+          "`server01` のホームから手元の `/tmp` へ"
+        ],
+        "answer": "手元から `server01` の `/tmp` へ",
+        "why": "前が元、後ろが先です。`server01:` の付いたほうが相手の側なので、手元の `memo.txt` を送っています。"
+      }
+    },
+    {
+      "heading": "コロンを忘れると、手元で何が起きるか",
+      "paragraphs": [
+        "`scp` でいちばん多い失敗は、コロンの付け忘れです。この例では、パスワードも聞かれずに一瞬で終わりました。エラーも出ません。",
+        "`ls` を見ると、`server01` という名前のファイルができています。コロンがないので、`scp` は「手元の `server01` というファイルにコピーする」と受け取ったのです。パスワードを聞かれなかったら、送れていないしるしだと思ってください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ scp report.txt server01\n$ ls\nreport.txt  server01",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /srv/w; echo hello > /srv/w/report.txt; chown -R student: /srv/w",
+            "cwd": "/srv/w",
+            "unreal": "2台とネットワークが要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`scp a.txt server01` と打ったら、何も聞かれずに終わった。`a.txt` の写しはどこにある？",
+        "choices": [
+          "`server01` のホームディレクトリ",
+          "手元の、`server01` という名前のファイル",
+          "どこにもない"
+        ],
+        "answer": "手元の、`server01` という名前のファイル",
+        "why": "相手を表すのは名前ではなくコロンです。コロンがなければ、ただの手元のコピーになります。"
+      }
+    },
+    {
+      "heading": "Webから取る：`curl` と `wget`",
+      "paragraphs": [
+        "相手がWebで公開しているファイルなら、パスワードは要りません。使うのは `curl` か `wget` です。よく似ていますが、ふだんの動きが逆です。",
+        "`curl` は、取ったものをそのまま画面に流します。ファイルにするには、相手の名前のまま保存する `-O` か、自分で名前を決める `-o 名前` を付けます。`wget` は、何も付けなくても相手の名前で保存します。",
+        "中身を見たり、次のコマンドへ流したりするなら `curl`。とにかく手元に置きたいなら `wget`。そう覚えておくと迷いません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ curl -s http://files.example.net/sales.csv | head -n 2\ndate,item,price,count\n2027-01-04,notebook,180,12\n$ curl -s -O http://files.example.net/sales.csv\n$ wget -q http://files.example.net/words.txt\n$ ls\nsales.csv  words.txt",
+          "lang": "shell",
+          "caption": "`-s` と `-q` は、進み具合の表示を消す",
+          "run": {
+            "setup": "mkdir /srv/w; chown student: /srv/w",
+            "cwd": "/srv/w",
+            "unreal": "2台とネットワークが要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`http://files.example.net/access.log` を、`web1.log` という名前で保存したい。正しいのは？",
+        "choices": [
+          "`curl -O web1.log http://files.example.net/access.log`",
+          "`curl -o web1.log http://files.example.net/access.log`",
+          "`curl http://files.example.net/access.log web1.log`"
+        ],
+        "answer": "`curl -o web1.log http://files.example.net/access.log`",
+        "why": "名前を自分で決めるのは小文字の `-o` です。大文字の `-O` は後ろに名前を取らず、相手の名前のまま保存します。",
+        "check": {
+          "kind": "choice",
+          "test": "cd /home/student; [ -s web1.log ] && [ ! -e access.log ]",
+          "unreal": "2台とネットワークが要る"
+        }
+      }
+    },
+    {
+      "heading": "エラーの画面を保存してしまう",
+      "paragraphs": [
+        "相手にないファイルを頼むと、Webサーバーは「404 Not Found」と書いたページを返します。`curl` から見れば、それも立派な返事です。",
+        "だから、この例の `data.csv` はちゃんと保存され、終わり方も「成功」です。中身はCSVではなく、エラーのページなのに。夜中に自動で動かすスクリプトなら、朝まで誰も気づきません。",
+        "`-f` を付けると、404などのエラーのときは保存せず、失敗として終わります。人が見ていない所で使うなら、いつも付けておきましょう。"
+      ],
+      "blocks": [
+        {
+          "code": "$ curl -s -o data.csv http://files.example.net/data.csv && echo OK\nOK\n$ grep title data.csv\n<head><title>404 Not Found</title></head>\n$ curl -sf -o data2.csv http://files.example.net/data.csv || echo NG\nNG",
+          "lang": "shell",
+          "run": {
+            "unreal": "2台とネットワークが要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "スクリプトの中で `curl -o data.csv …` を使う。相手にファイルがなかったとき、失敗だと気づけるようにするには？",
+        "choices": [
+          "`-s` を付ける",
+          "`-f` を付ける",
+          "`-O` に変える"
+        ],
+        "answer": "`-f` を付ける",
+        "why": "`-f` は、HTTPのエラーを `curl` の失敗として扱わせます。`-s` は表示を消すだけなので、かえって気づきにくくなります。"
+      }
+    },
+    {
+      "heading": "中身の「指紋」をくらべる",
+      "paragraphs": [
+        "最後は、取ったファイルが本物と同じかの確認です。`sha256sum` は、ファイルの中身から64文字の値を計算します。中身が1文字でも違えば、まったく別の値になるので、指紋のように使えます。",
+        "配る側は、正しい値の一覧を `SHA256SUMS` のような名前で一緒に置いています。`sha256sum -c 一覧` と打つと、手元のファイルから計算し直して、1つずつくらべてくれます。",
+        "この端末の `words.txt` は、別の置き場から取った写しです。見た目では分からない違いを、指紋で見つけてください。"
+      ],
+      "demo": {
+        "id": "network/transfer:verify",
+        "spec": "写しの置き場から取った words.txt を sha256sum -c で調べ、違いに気づいて取り直す端末。"
+      },
+      "quick": {
+        "q": "`sha256sum -c SHA256SUMS` の結果に `data.zip: FAILED` と出た。まずすることは？",
+        "choices": [
+          "使わずに、取り直して確かめ直す",
+          "一覧のほうを、自分の計算した値に書き換える",
+          "少しの違いなら問題ないので使う"
+        ],
+        "answer": "使わずに、取り直して確かめ直す",
+        "why": "`FAILED` は、一覧の値と中身が合わないという意味です。途中で壊れた、別のものにすり替わった、一覧と版が違う、などが考えられます。どれにしても、そのままは使えません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "scpの書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名前とコロン」は、正確には `利用者名@ホスト名:パス` です。利用者名を省くと、手元と同じ名前でログインします。パスを `/` から始めなければ、相手のホームディレクトリからの場所になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つ行",
+              "すること"
+            ],
+            [
+              "`scp a.txt server01:/tmp/`",
+              "送る"
+            ],
+            [
+              "`scp server01:/etc/hosts .`",
+              "取ってくる（`.` は今いる場所）"
+            ],
+            [
+              "`scp -r site server01:/srv/`",
+              "ディレクトリごと送る"
+            ],
+            [
+              "`scp -P 2222 a.txt server01:`",
+              "SSHのポートが22番でない相手に送る"
+            ],
+            [
+              "`scp -p a.txt server01:`",
+              "更新日時と権限も写す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`-r` で送るとき、先のディレクトリがもうあれば、その中に入ります。先がなければ、その名前のディレクトリが作られて、元の中身が入ります。",
+        "取り違えやすい点：ポートの指定は大文字の `-P` です。`ssh` は小文字の `-p` なので混ざりやすく、`scp` の `-p` は日時と権限を写す指定です。",
+        "相手の側で読み書きできるかは、ログインした利用者の権限で決まります。管理者しか書けない場所へは、いったんホームに送り、相手の上で `sudo mv` します。"
+      ]
+    },
+    {
+      "heading": "curlとwgetの使い分け",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「ふだんの動きが逆」は、正確には、`curl` の出力先が標準出力、`wget` の出力先がファイルだということです。どちらもHTTPとHTTPSで取れます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "curl",
+              "wget"
+            ],
+            [
+              "相手の名前で保存",
+              "`-O`",
+              "（付けない）"
+            ],
+            [
+              "名前を決めて保存",
+              "`-o 名前`",
+              "`-O 名前`"
+            ],
+            [
+              "途中から続きを取る",
+              "`-C -`",
+              "`-c`"
+            ],
+            [
+              "表示を消す",
+              "`-s`",
+              "`-q`"
+            ],
+            [
+              "移転先を追いかける",
+              "`-L`",
+              "（自動）"
+            ],
+            [
+              "見出し（ヘッダー）だけ見る",
+              "`-I`",
+              "`--spider -S`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：大文字の `-O` は、`curl` では「相手の名前のまま」、`wget` では「この名前で」です。意味がほぼ逆なので、`wget -O` の後ろには必ず名前を書きます。",
+        "`wget` は、同じ名前のファイルがもうあると、消さずに `words.txt.1` のような名前で保存します。`curl -O` は上書きします。"
+      ]
+    },
+    {
+      "heading": "HTTPの返事と、失敗の扱い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「エラーの画面も返事」は、正確には、HTTPの通信そのものは成功していて、ステータスコードという番号で中身の事情を伝えている、ということです。`200` は成功、`301` や `302` は移転、`404` は見つからない、`500` 番台はサーバー側の故障です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ curl -sI http://files.example.net/mirror | grep -E 'HTTP|Location'\nHTTP/1.1 301 Moved Permanently\nLocation: /mirror/\n$ curl -sL http://files.example.net/mirror | grep title\n<head><title>ミラー（写し）</title></head>",
+          "lang": "shell",
+          "caption": "`-L` を付けると、移転先まで取りにいく",
+          "run": {
+            "unreal": "2台とネットワークが要る"
+          }
+        },
+        {
+          "code": "$ curl -fsSL -O http://files.example.net/nofile.csv\ncurl: (22) The requested URL returned error: 404",
+          "lang": "shell",
+          "caption": "スクリプトでよく使う組み合わせ",
+          "run": {
+            "unreal": "2台とネットワークが要る"
+          }
+        }
+      ],
+      "after": [
+        "`-fsSL` は、`-f`（HTTPのエラーを失敗にする）、`-s`（進み具合を消す）、`-S`（それでもエラーの文は出す）、`-L`（移転先を追う）をまとめたものです。",
+        "`wget` は、404なら失敗として終わり、ファイルも作りません。ただし `-O` で名前を決めたときは、空のファイルが残ります。同じ名前のファイルが前からあれば、その中身も消えます。",
+        "取り違えやすい点：HTTPSで証明書のエラーが出たとき、`curl -k` を付けると確かめずに進めます。相手が本物かを確かめなくなるので、原因が分かるまで使いません。"
+      ]
+    },
+    {
+      "heading": "ハッシュ値とチェックサムのファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「指紋」は、正確にはハッシュ値といい、確認に使うときはチェックサムとも呼びます。`sha256sum` はSHA-256という計算方法で、どんな大きさのファイルからも256ビット、16進数で64文字の値を作ります。",
+        "一覧のファイルは、値、空白2つ、ファイル名、の順です。`sha256sum ファイル > SHA256SUMS` で自分でも作れます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo hello > a.txt\n$ sha256sum a.txt > SHA256SUMS\n$ cat SHA256SUMS\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt\n$ sha256sum -c SHA256SUMS\na.txt: OK\n$ echo hello. > a.txt\n$ sha256sum -c SHA256SUMS\na.txt: FAILED\nsha256sum: WARNING: 1 computed checksum did NOT match",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "一覧にあるファイルの一部しか持っていないときは、`--ignore-missing` を付けます。付けないと、手元にないものが `FAILED open or read` と報告され、全体も失敗になります。",
+        "`md5sum` は、古くからあるMD5という方法で、値は32文字です。使い方は同じですが、違う中身でわざと同じ値を作る方法が知られています。壊れていないかの確認には使えても、すり替えを見抜く目的には使えません。",
+        "取り違えやすい点：ファイルと一覧を同じ怪しい場所から取ると、両方がすり替えられていても `OK` になります。一覧は配布元の本来のサイトからHTTPSで取るか、配布元の署名で確かめます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "送ったファイルが、相手でも同じか",
+      "prompt": "手元の `report.txt` を `server01` のホームに送った。壊れずに届いたことを、中身を開かずに確かめたい。",
+      "steps": [
+        "手元で `sha256sum` を計算します。",
+        "相手の側でも、同じファイルの値を計算します。`ssh 相手 コマンド` と書くと、相手の上で1行だけ実行できます。",
+        "2つの値が最後まで同じなら、中身は同じです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sha256sum report.txt\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  report.txt\n$ scp -q report.txt server01:\nstudent@server01's password:\n$ ssh server01 sha256sum report.txt\nstudent@server01's password:\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  report.txt",
+          "lang": "shell",
+          "run": {
+            "setup": {
+              "pc01": "su - student -c 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes server01 true' > /dev/null 2>&1; echo hello > /home/student/report.txt; chown student: /home/student/report.txt"
+            },
+            "type": [
+              [],
+              [
+                "student"
+              ],
+              [
+                "student"
+              ]
+            ],
+            "ignore": [
+              "<cr>"
+            ],
+            "unreal": "2台とネットワークが要る"
+          }
+        }
+      ],
+      "answer": "両方の `sha256sum` の値が一致するので、同じ中身"
+    },
+    {
+      "title": "毎朝の取り込みを、静かに失敗させない",
+      "prompt": "毎朝、`http://files.example.net/sales.csv` を `sales.csv` として取り込むスクリプトを書く。相手にファイルがない日は、昨日の `sales.csv` を残したまま `skip` と表示したい。",
+      "steps": [
+        "404のとき失敗にするには `-f` です。エラーの文は記録に残したいので、`-s` と `-S` も組み合わせます。",
+        "保存先は、いきなり本番の名前にせず `new.csv` にします。",
+        "成功したときだけ `mv` で置き換え、失敗したら `skip` と表示します。`&&` と `||` でつなぎます。"
+      ],
+      "blocks": [
+        {
+          "code": "URL=http://files.example.net/sales.csv\ncurl -fsS -o new.csv \"$URL\" \\\n  && mv new.csv sales.csv \\\n  || echo skip",
+          "lang": "bash"
+        }
+      ],
+      "answer": "`curl -fsS -o new.csv http://files.example.net/sales.csv && mv new.csv sales.csv || echo skip`"
+    }
+  ],
+  "summary": [
+    "`scp 元 先` はSSHで暗号化して送る。相手の側には必ずコロンを付け、ディレクトリは `-r`、ポートは大文字の `-P`。",
+    "`curl` は画面に流し、`-O` や `-o` で保存する。`wget` は最初からファイルに保存する。スクリプトでは `curl -f` で404を失敗にする。",
+    "取ったファイルは `sha256sum -c 一覧` で確かめる。`FAILED` なら使わない。MD5はすり替えの見張りには使えない。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

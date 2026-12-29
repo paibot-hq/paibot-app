@@ -1,0 +1,141 @@
+{
+  "demos": {
+    "vars": {
+      "title": "変数を作って、使って、消す",
+      "tasks": [
+        {
+          "ask": "`color` という変数に、`blue` という値を入れてみましょう。",
+          "hint": "`=` の前後に空白を入れずに、1つにつなげて打ちます。",
+          "answer": "color=blue",
+          "check": {
+            "shell": "[ \"$color\" = blue ]"
+          },
+          "done": "何も表示されませんが、シェルが覚えました。"
+        },
+        {
+          "ask": "`echo` で、`color` の値を表示しましょう。",
+          "hint": "名前の前に `$` を付けます。",
+          "answer": "echo $color",
+          "check": {
+            "out": true
+          },
+          "done": "`echo` に届いたのは、置き換わったあとの `blue` です。"
+        },
+        {
+          "ask": "もう使わないので、`color` を消しましょう。",
+          "hint": "`unset` に、`$` を付けない名前を渡します。",
+          "answer": "unset color",
+          "check": {
+            "shell": "[ -z \"${color+x}\" ]"
+          },
+          "done": "もう一度 `echo $color` と打つと、空の行だけが返ってきます。"
+        }
+      ]
+    },
+    "keys": {
+      "title": "打たずに呼び出す",
+      "setup": "cd /home/student; echo 'coffee beans: 12 bags' > inventory-2026-december.txt; chown student: inventory-2026-december.txt",
+      "tasks": [
+        {
+          "ask": "ホームに `inventory` で始まる長い名前のファイルが1つあります。`cat inv` まで打って Tab を押し、残りを埋めてから Enter を押しましょう。",
+          "hint": "端末の下にある Tab のボタンでも補完できます。",
+          "answer": "cat inventory-2026-december.txt",
+          "check": {
+            "out": true
+          },
+          "done": "25文字以上の名前を、数文字で呼び出せました。"
+        },
+        {
+          "ask": "同じファイルをもう一度表示しましょう。今度は `↑` か `!!` を使ってみてください。",
+          "hint": "`↑` を1回押すと前の行が出てきます。そのまま Enter を押します。",
+          "answer": "cat inventory-2026-december.txt",
+          "check": {
+            "ran": "^(!|cat\\s.*inv)"
+          },
+          "done": "前の行がそのまま実行されました。`!!` では、実行する行を先に見せてから、その結果が出ます。"
+        },
+        {
+          "ask": "ここまでに打った行を、番号付きで並べて見てみましょう。",
+          "hint": "「履歴」を英語で打ちます。",
+          "answer": "history",
+          "check": {
+            "ran": "^history\\b"
+          },
+          "done": "左の番号に `!` を付けて `!1` のように打つと、その行を実行できます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "喫茶店の案内プログラムを動かす",
+    "intro": "店の案内を出すプログラム `greet` を引き継ぎました。ホームの `tools` に入っています。店の名前を、変数で教える作りだそうです。",
+    "setup": "cd /home/student; mkdir tools; printf '#!/bin/bash\\necho \"Welcome to ${shop:-(no name)}\"\\n' > tools/greet; chmod +x tools/greet; chown -R student: tools",
+    "tasks": [
+      {
+        "ask": "変数 `shop` に、`Blue Cafe` という値を入れてください。真ん中の空白も値の一部です。",
+        "hint": "値を引用符で囲みます。`=` の前後は詰めます。",
+        "answer": "shop=\"Blue Cafe\"",
+        "check": {
+          "shell": "[ \"$shop\" = 'Blue Cafe' ]"
+        },
+        "done": "空白も含めて、1つの値として入りました。囲まないと、`Cafe` がコマンドの名前だと思われます。"
+      },
+      {
+        "ask": "`shop` の値と同じ名前のディレクトリを、ホームに1つだけ作ってください。値は手で打たず、変数から取り出します。",
+        "hint": "`mkdir` に `$shop` を渡します。ただし、値には空白があります。",
+        "answer": "mkdir \"$shop\"",
+        "check": {
+          "state": "[ -d '/home/student/Blue Cafe' ]"
+        },
+        "done": "`Blue Cafe` が1つできました。引用符が無いと、`Blue` と `Cafe` の2つに分かれます。"
+      },
+      {
+        "ask": "ホームの `tools` の中にある `greet` を実行して、いまの表示を見てください。",
+        "hint": "`tools` は `PATH` に入っていないので、名前だけでは見つかりません。`~/tools/` から始めて、パスで指定します。",
+        "answer": "~/tools/greet",
+        "check": {
+          "out": true
+        },
+        "done": "`(no name)` と出ました。`shop` は、まだこのプログラムに届いていません。"
+      },
+      {
+        "ask": "`shop` を、動かすプログラムにも渡るようにしてください。",
+        "hint": "環境変数にするコマンドに、`$` を付けない名前を渡します。",
+        "answer": "export shop",
+        "check": {
+          "shell": "[ \"$(printenv shop)\" = 'Blue Cafe' ]"
+        },
+        "done": "`env` の一覧にも `shop` が並びました。もう一度 `~/tools/greet` を打つと、店の名前が出ます。"
+      },
+      {
+        "ask": "変数 `today` に、`date +%F` の出力（今日の日付）を入れてください。日付は手で打ちません。",
+        "hint": "コマンドの出力をはめ込む書き方は `$( )` です。",
+        "answer": "today=$(date +%F)",
+        "check": {
+          "shell": "[ -n \"$today\" ] && [ \"$today\" = \"$(date +%F)\" ]"
+        },
+        "done": "`echo $today` で確かめられます。中のコマンドの出力が、そのまま値になりました。"
+      },
+      {
+        "ask": "利用者の一覧ファイル `/etc/passwd` の書き方を、手引きで開いてください。コマンドの `passwd` の手引きではありません。読んだら `q` で閉じます。",
+        "hint": "ファイルの形式はセクション5です。番号は名前の前に書きます。",
+        "answer": {
+          "run": "man 5 passwd",
+          "type": [
+            "q"
+          ]
+        },
+        "check": {
+          "ran": "^man\\s+(-s\\s*)?5\\s+passwd|^man\\s+passwd[.(]5"
+        },
+        "done": "見出しに `PASSWD(5)` と出ていました。番号を付けないと、コマンドのほうが開きます。"
+      }
+    ],
+    "ignore": [
+      [
+        "[\\s\\S]*PASSWD\\(5\\)[\\s\\S]*",
+        ""
+      ]
+    ]
+  }
+}

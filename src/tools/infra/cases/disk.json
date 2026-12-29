@@ -1,0 +1,1604 @@
+[
+ {
+  "name": "fdisk-gpt",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "fdisk -l /dev/sdb",
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "g",
+     "n",
+     "",
+     "",
+     "+1G",
+     "n",
+     "",
+     "",
+     "+100M",
+     "n",
+     "",
+     "",
+     "",
+     "t",
+     "1",
+     "1",
+     "t",
+     "2",
+     "swap",
+     "t",
+     "9",
+     "3",
+     "20",
+     "p",
+     "d",
+     "2",
+     "a",
+     "m",
+     "w"
+    ]
+   },
+   "sleep 1; fdisk -l /dev/sdc",
+   "ls /dev/sdc*",
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "d",
+     "1",
+     "d",
+     "d",
+     "n",
+     "200",
+     "5",
+     "100",
+     "",
+     "+20G",
+     "+1G",
+     "F",
+     "v",
+     "p",
+     "q"
+    ]
+   },
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "z",
+     "n",
+     "",
+     "",
+     "+100",
+     "p",
+     "q"
+    ]
+   },
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "o",
+     "p",
+     "w"
+    ]
+   },
+   "sleep 1; fdisk -l /dev/sdc; ls /dev/sdc*",
+   "fdisk /dev/sdz",
+   "fdisk -l /dev/sdz",
+   "fdisk",
+   "fdisk -l /dev/sdb /dev/sdc /dev/sdz",
+   "fdisk --version"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "Disk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\n",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier IGN.\n\nIGNCreated a new GPT disklabel (GUID: IGN).\n\nIGNPartition number (1-128, IGNFirst sector (2048-10485726, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485726, IGNCreated a new partition 1 of type 'Linux filesystem' and of size 1 GiB.\n\nIGNPartition number (2-128, IGNFirst sector (2099200-10485726, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2099200-10485726, IGNCreated a new partition 2 of type 'Linux filesystem' and of size 100 MiB.\n\nIGNPartition number (3-128, IGNFirst sector (2304000-10485726, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2304000-10485726, IGNCreated a new partition 3 of type 'Linux filesystem' and of size 3.9 GiB.\n\nIGNPartition number (1-3, IGNPartition type or alias (type L IGNChanged type of partition 'Linux filesystem' to 'EFI System'.\n\nIGNPartition number (1-3, IGNPartition type or alias (type L IGNChanged type of partition 'Linux filesystem' to 'Linux swap'.\n\nIGNPartition number (1-3, IGNValue out of range.\nPartition number (1-3, IGNPartition type or alias (type L IGNChanged type of partition 'Linux filesystem' to 'Linux filesystem'.\n\nIGNDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: IGN\n\nDevice       Start      End Sectors  Size Type\n/dev/sdc1     2048  2099199 2097152    1G EFI System\n/dev/sdc2  2099200  2303999  204800  100M Linux swap\n/dev/sdc3  2304000 10483711 8179712  3.9G Linux filesystem\n\nIGNPartition number (1-3, IGNPartition 2 has been deleted.\n\nIGNa: unknown command\n\nIGNHelp:\n\n  GPT\n   M   enter protective/hybrid MBR\n\n  Generic\n   d   delete a partition\n   F   list free unpartitioned space\n   l   list known partition types\n   n   add a new partition\n   p   print the partition table\n   t   change a partition type\n   v   verify the partition table\n   i   print information about a partition\n\n  Misc\n   m   print this menu\n   x   extra functionality (experts only)\n\n  Script\n   I   load disk layout from sfdisk script file\n   O   dump disk layout to sfdisk script file\n\n  Save & Exit\n   w   write table to disk and exit\n   q   quit without saving changes\n\n  Create a new label\n   g   create a new empty GPT partition table\n   G   create a new empty SGI (IRIX) partition table\n   o   create a new empty MBR (DOS) partition table\n   s   create a new empty Sun partition table\n\n\nIGNThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: IGN\n\nDevice       Start      End Sectors  Size Type\n/dev/sdc1     2048  2099199 2097152    1G EFI System\n/dev/sdc3  2304000 10483711 8179712  3.9G Linux filesystem\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdc  /dev/sdc1  /dev/sdc3\n",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\n\nIGNPartition number (1,3, IGNPartition 1 has been deleted.\n\nIGNSelected partition 3\nPartition 3 has been deleted.\n\nIGNNo partition is defined yet!\n\nIGNPartition number (1-128, IGNValue out of range.\nPartition number (1-128, IGNFirst sector (2048-10485726, IGNValue out of range.\nFirst sector (2048-10485726, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485726, IGNValue out of range.\nLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485726, IGNCreated a new partition 5 of type 'Linux filesystem' and of size 1 GiB.\n\nIGNUnpartitioned space /dev/sdc: 4 GiB, 4293901824 bytes, 8386527 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\n\n  Start      End Sectors Size\n2099200 10485726 8386527   4G\n\nIGNNo errors detected.\nHeader version: 1.0\nUsing 1 out of 128 partitions.\nA total of 8386527 free sectors is available in 1 segment.\n\nIGNDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: IGN\n\nDevice     Start     End Sectors Size Type\n/dev/sdc5   2048 2099199 2097152   1G Linux filesystem\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\n\nIGNz: unknown command\n\nIGNPartition number (2,4-128, IGNFirst sector (2099200-10485726, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2099200-2303999, IGNCreated a new partition 2 of type 'Linux filesystem' and of size 50.5 KiB.\n\nIGNDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: IGN\n\nDevice       Start      End Sectors  Size Type\n/dev/sdc1     2048  2099199 2097152    1G EFI System\n/dev/sdc2  2099200  2099300     101 50.5K Linux filesystem\n/dev/sdc3  2304000 10483711 8179712  3.9G Linux filesystem\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\n\nIGNCreated a new DOS (MBR) disklabel with disk identifier IGN.\nThe device contains 'gpt' signature and it will be removed by a write command. See fdisk(8) man page and --wipe option for more details.\n\nIGNDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nIGNThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n/dev/sdc\n",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nfdisk: cannot open /dev/sdz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "fdisk: cannot open /dev/sdz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "fdisk: bad usage\nTry 'fdisk --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "Disk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\n\n\nDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\nfdisk: cannot open /dev/sdz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "fdisk from util-linux 2.39.3\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "fdisk-mbr",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   {
+    "run": "fdisk /dev/sdb",
+    "type": [
+     "m",
+     "p",
+     "n",
+     "p",
+     "",
+     "",
+     "+2G",
+     "n",
+     "e",
+     "",
+     "",
+     "",
+     "n",
+     "",
+     "+500M",
+     "n",
+     "",
+     "+1G",
+     "p",
+     "t",
+     "5",
+     "82",
+     "t",
+     "1",
+     "8e",
+     "a",
+     "1",
+     "p",
+     "w"
+    ]
+   },
+   "sleep 1; ls /dev/sdb*; fdisk -l /dev/sdb",
+   {
+    "run": "fdisk /dev/sdb",
+    "type": [
+     "d",
+     "5",
+     "p",
+     "v",
+     "t",
+     "1",
+     "linux",
+     "a",
+     "9",
+     "1",
+     "q"
+    ]
+   },
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "n",
+     "",
+     "",
+     "",
+     "+100",
+     "n",
+     "",
+     "",
+     "",
+     "9999999",
+     "n",
+     "",
+     "",
+     "100",
+     "",
+     "",
+     "p",
+     "q"
+    ]
+   },
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "n",
+     "",
+     "",
+     "",
+     "+1000K",
+     "n",
+     "",
+     "",
+     "",
+     "+1.5G",
+     "n",
+     "",
+     "",
+     "",
+     "-1G",
+     "n",
+     "",
+     "",
+     "",
+     "p",
+     "q"
+    ]
+   },
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "n",
+     "",
+     "",
+     "",
+     "",
+     "n",
+     "t",
+     "zz",
+     "t",
+     "83",
+     "i",
+     "q"
+    ]
+   },
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "n",
+     "p",
+     "1",
+     "",
+     "+10x",
+     "+1TB",
+     "+100MB",
+     "d",
+     "d",
+     "p",
+     "q"
+    ]
+   }
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier IGN.\n\nIGNHelp:\n\n  DOS (MBR)\n   a   toggle a bootable flag\n   b   edit nested BSD disklabel\n   c   toggle the dos compatibility flag\n\n  Generic\n   d   delete a partition\n   F   list free unpartitioned space\n   l   list known partition types\n   n   add a new partition\n   p   print the partition table\n   t   change a partition type\n   v   verify the partition table\n   i   print information about a partition\n\n  Misc\n   m   print this menu\n   u   change display/entry units\n   x   extra functionality (experts only)\n\n  Script\n   I   load disk layout from sfdisk script file\n   O   dump disk layout to sfdisk script file\n\n  Save & Exit\n   w   write table to disk and exit\n   q   quit without saving changes\n\n  Create a new label\n   g   create a new empty GPT partition table\n   G   create a new empty SGI (IRIX) partition table\n   o   create a new empty MBR (DOS) partition table\n   s   create a new empty Sun partition table\n\n\nIGNDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nIGNPartition type\n   p   primary (0 primary, 0 extended, 4 free)\n   e   extended (container for logical partitions)\nSelect (IGNPartition number (1-4, IGNFirst sector (2048-20971519, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-20971519, IGNCreated a new partition 1 of type 'Linux' and of size 2 GiB.\n\nIGNPartition type\n   p   primary (1 primary, 0 extended, 3 free)\n   e   extended (container for logical partitions)\nSelect (IGNPartition number (2-4, IGNFirst sector (4196352-20971519, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (4196352-20971519, IGNCreated a new partition 2 of type 'Extended' and of size 8 GiB.\n\nIGNAll space for primary partitions is in use.\nAdding logical partition 5\nFirst sector (4198400-20971519, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (4198400-20971519, IGNCreated a new partition 5 of type 'Linux' and of size 500 MiB.\n\nIGNAll space for primary partitions is in use.\nAdding logical partition 6\nFirst sector (5224448-20971519, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (5224448-20971519, IGNCreated a new partition 6 of type 'Linux' and of size 1 GiB.\n\nIGNDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot   Start      End  Sectors  Size Id Type\n/dev/sdb1          2048  4196351  4194304    2G 83 Linux\n/dev/sdb2       4196352 20971519 16775168    8G  5 Extended\n/dev/sdb5       4198400  5222399  1024000  500M 83 Linux\n/dev/sdb6       5224448  7321599  2097152    1G 83 Linux\n\nIGNPartition number (1,2,5,6, IGNHex code or alias (type L IGNChanged type of partition 'Linux' to 'Linux swap / Solaris'.\n\nIGNPartition number (1,2,5,6, IGNHex code or alias (type L IGNChanged type of partition 'Linux' to 'Linux LVM'.\n\nIGNPartition number (1,2,5,6, IGNThe bootable flag on partition 1 is enabled now.\n\nIGNDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot   Start      End  Sectors  Size Id Type\n/dev/sdb1  *       2048  4196351  4194304    2G 8e Linux LVM\n/dev/sdb2       4196352 20971519 16775168    8G  5 Extended\n/dev/sdb5       4198400  5222399  1024000  500M 82 Linux swap / Solaris\n/dev/sdb6       5224448  7321599  2097152    1G 83 Linux\n\nIGNThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb5  /dev/sdb6\nDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot   Start      End  Sectors  Size Id Type\n/dev/sdb1  *       2048  4196351  4194304    2G 8e Linux LVM\n/dev/sdb2       4196352 20971519 16775168    8G  5 Extended\n/dev/sdb5       4198400  5222399  1024000  500M 82 Linux swap / Solaris\n/dev/sdb6       5224448  7321599  2097152    1G 83 Linux\n",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\n\nIGNPartition number (1,2,5,6, IGNPartition 5 has been deleted.\n\nIGNDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot   Start      End  Sectors Size Id Type\n/dev/sdb1  *       2048  4196351  4194304   2G 8e Linux LVM\n/dev/sdb2       4196352 20971519 16775168   8G  5 Extended\n/dev/sdb5       5224448  7321599  2097152   1G 83 Linux\n\nIGNNo errors detected.\nRemaining 14678015 unallocated 512-byte sectors.\n\nIGNPartition number (1,2,5, IGNHex code or alias (type L IGNChanged type of partition 'Linux LVM' to 'Linux'.\n\nIGNPartition number (1,2,5, IGNValue out of range.\nPartition number (1,2,5, IGNThe bootable flag on partition 1 is disabled now.\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier IGN.\n\nIGNPartition type\n   p   primary (0 primary, 0 extended, 4 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (1-4, IGNFirst sector (2048-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, IGNCreated a new partition 1 of type 'Linux' and of size 50.5 KiB.\n\nIGNPartition type\n   p   primary (1 primary, 0 extended, 3 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (2-4, IGNFirst sector (2149-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (4096-10485759, IGNCreated a new partition 2 of type 'Linux' and of size 4.8 GiB.\n\nIGNPartition type\n   p   primary (2 primary, 0 extended, 2 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (3,4, IGNFirst sector (2149-10485759, IGNValue out of range.\nFirst sector (2149-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (10000384-10485759, IGNCreated a new partition 3 of type 'Linux' and of size 237 MiB.\n\nIGNDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot    Start      End Sectors  Size Id Type\n/dev/sdc1           2048     2148     101 50.5K 83 Linux\n/dev/sdc2           4096  9999999 9995904  4.8G 83 Linux\n/dev/sdc3       10000384 10485759  485376  237M 83 Linux\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier IGN.\n\nIGNPartition type\n   p   primary (0 primary, 0 extended, 4 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (1-4, IGNFirst sector (2048-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, IGNCreated a new partition 1 of type 'Linux' and of size 1000.5 KiB.\n\nIGNPartition type\n   p   primary (1 primary, 0 extended, 3 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (2-4, IGNFirst sector (4049-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (4096-10485759, IGNCreated a new partition 2 of type 'Linux' and of size 1.5 GiB.\n\nIGNPartition type\n   p   primary (2 primary, 0 extended, 2 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (3,4, IGNFirst sector (4049-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (3149824-10485759, IGNCreated a new partition 3 of type 'Linux' and of size 2.5 GiB.\n\nIGNPartition type\n   p   primary (3 primary, 0 extended, 1 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response e.\nSelected partition 4\nFirst sector (4049-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (8388608-10485759, IGNCreated a new partition 4 of type 'Extended' and of size 1 GiB.\n\nIGNDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot   Start      End Sectors    Size Id Type\n/dev/sdc1          2048     4048    2001 1000.5K 83 Linux\n/dev/sdc2          4096  3149823 3145728    1.5G 83 Linux\n/dev/sdc3       3149824  8388607 5238784    2.5G 83 Linux\n/dev/sdc4       8388608 10485759 2097152      1G  5 Extended\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier IGN.\n\nIGNPartition type\n   p   primary (0 primary, 0 extended, 4 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (1-4, IGNFirst sector (2048-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, IGNCreated a new partition 1 of type 'Linux' and of size 5 GiB.\n\nIGNAll space for primary partitions is in use.\n\nIGNSelected partition 1\nHex code or alias (type L IGNType 0 means free space to many systems. Having partitions of type 0 is probably unwise.\n\nChanged type of partition 'Linux' to 'unknown'.\n\nIGNSelected partition 1\nHex code or alias (type L IGNChanged type of partition 'Empty' to 'Linux'.\n\nIGNSelected partition 1\n         Device: /dev/sdc1\n          Start: 2048\n            End: 10485759\n        Sectors: 10483712\n      Cylinders: 653\n           Size: 5G\n             Id: 83\n           Type: Linux\n    Start-C/H/S: 0/32/33\n      End-C/H/S: 652/180/40\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier IGN.\n\nIGNPartition type\n   p   primary (0 primary, 0 extended, 4 free)\n   e   extended (container for logical partitions)\nSelect (IGNPartition number (1-4, IGNFirst sector (2048-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, IGNValue out of range.\nLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, IGNCreated a new partition 1 of type 'Linux' and of size 95 MiB.\n\nIGNSelected partition 1\nPartition 1 has been deleted.\n\nIGNNo partition is defined yet!\n\nIGNDisk /dev/sdc: 5 GiB, 5368709120 bytes, 10485760 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nIGN",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "fdisk-signature",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "printf 'n\\n\\n\\n\\n+1G\\nn\\n\\n\\n\\n+1G\\nw\\n' | fdisk /dev/sdb >/dev/null; sleep 1; ls /dev/sdb*",
+   "mkfs.ext4 -q /dev/sdb1; mkfs.xfs -q /dev/sdb2",
+   {
+    "run": "fdisk /dev/sdb",
+    "type": [
+     "d",
+     "1",
+     "n",
+     "",
+     "",
+     "",
+     "",
+     "N",
+     "p",
+     "w"
+    ]
+   },
+   "sleep 1; blkid -s TYPE /dev/sdb1",
+   {
+    "run": "fdisk /dev/sdb",
+    "type": [
+     "d",
+     "1",
+     "n",
+     "",
+     "",
+     "",
+     "",
+     "Y",
+     "p",
+     "w"
+    ]
+   },
+   "sleep 1; blkid -s TYPE /dev/sdb1; echo $?",
+   "mkfs.ext4 -q /dev/sdb1; mount /dev/sdb1 /mnt",
+   {
+    "run": "fdisk /dev/sdb",
+    "type": [
+     "n",
+     "",
+     "",
+     "",
+     "+1G",
+     "w"
+    ]
+   },
+   "sleep 1; ls /dev/sdb*",
+   {
+    "run": "fdisk /dev/sdb",
+    "type": [
+     "d",
+     "1",
+     "w"
+    ]
+   },
+   "sleep 1; ls /dev/sdb*; umount /mnt",
+   "mkfs.ext4 -q /dev/sdc",
+   {
+    "run": "fdisk /dev/sdc",
+    "type": [
+     "n",
+     "",
+     "",
+     "",
+     "",
+     "w"
+    ]
+   },
+   "sleep 1; blkid /dev/sdc; ls /dev/sdc*",
+   "wipefs /dev/sdb2; wipefs -a /dev/sdb2; blkid -s TYPE /dev/sdb2; wipefs /dev/sdz"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\n\nIGNPartition number (1,2, IGNPartition 1 has been deleted.\n\nIGNPartition type\n   p   primary (1 primary, 0 extended, 3 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (1,3,4, IGNFirst sector (2048-20971519, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-2099199, IGNCreated a new partition 1 of type 'Linux' and of size 1 GiB.\nPartition #1 contains a ext4 signature.\n\nDo you want to remove the signature? [Y]es/IGNIGNDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot   Start     End Sectors Size Id Type\n/dev/sdb1          2048 2099199 2097152   1G 83 Linux\n/dev/sdb2       2099200 4196351 2097152   1G 83 Linux\n\nIGNThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdb1: TYPE=\"ext4\"\n",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\n\nIGNPartition number (1,2, IGNPartition 1 has been deleted.\n\nIGNPartition type\n   p   primary (1 primary, 0 extended, 3 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (1,3,4, IGNFirst sector (2048-20971519, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-2099199, IGNCreated a new partition 1 of type 'Linux' and of size 1 GiB.\nPartition #1 contains a ext4 signature.\n\nDo you want to remove the signature? [Y]es/IGNThe signature will be removed by a write command.\n\nIGNDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot   Start     End Sectors Size Id Type\n/dev/sdb1          2048 2099199 2097152   1G 83 Linux\n/dev/sdb2       2099200 4196351 2097152   1G 83 Linux\n\nFilesystem/RAID signature on partition 1 will be wiped.\n\nIGNThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nThis disk is currently in use - repartitioning is probably a bad idea.\nIt's recommended to umount all file systems, and swapoff all swap\npartitions on this disk.\n\n\nIGNPartition type\n   p   primary (2 primary, 0 extended, 2 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (3,4, IGNFirst sector (4196352-20971519, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (4196352-20971519, IGNCreated a new partition 3 of type 'Linux' and of size 1 GiB.\n\nIGNThe partition table has been altered.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb3\n",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nThis disk is currently in use - repartitioning is probably a bad idea.\nIt's recommended to umount all file systems, and swapoff all swap\npartitions on this disk.\n\n\nIGNPartition number (1-3, IGNPartition 1 has been deleted.\n\nIGNThe partition table has been altered.\nFailed to remove partition 1 from system: Device or resource busy\n\nThe kernel still uses the old partitions. The new table will be used at the next reboot.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb3\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nThe device contains 'ext4' signature and it will be removed by a write command. See fdisk(8) man page and --wipe option for more details.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier IGN.\n\nIGNPartition type\n   p   primary (0 primary, 0 extended, 4 free)\n   e   extended (container for logical partitions)\nSelect (IGNUsing default response p.\nPartition number (1-4, IGNFirst sector (2048-10485759, IGNLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485759, IGNCreated a new partition 1 of type 'Linux' and of size 5 GiB.\n\nIGNThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdc: IGN PTTYPE=\"dos\"\n/dev/sdc  /dev/sdc1\n",
+    "status": 0
+   },
+   {
+    "out": "DEVICE OFFSET TYPE UUID                                 LABEL\nsdb2   0x0    xfs  IGN\n/dev/sdb2: 4 bytes were erased at offset IGN (xfs): 58 46 53 42\nwipefs: error: /dev/sdz: probing initialization failed: No such file or directory\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "gdisk",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh nopoll\n",
+  "user": "root",
+  "lines": [
+   {
+    "run": "gdisk /dev/sdb",
+    "type": [
+     "p",
+     "n",
+     "",
+     "",
+     "+1G",
+     "",
+     "n",
+     "",
+     "",
+     "+500M",
+     "8200",
+     "p",
+     "?",
+     "v",
+     "w",
+     "y"
+    ]
+   },
+   "gdisk -l /dev/sdb",
+   "fdisk -l /dev/sdb",
+   {
+    "run": "gdisk /dev/sdb",
+    "type": [
+     "t",
+     "1",
+     "8e00",
+     "d",
+     "2",
+     "d",
+     "p",
+     "c",
+     "d",
+     "q"
+    ]
+   },
+   {
+    "run": "gdisk /dev/sdb",
+    "type": [
+     "w",
+     "n",
+     "o",
+     "y",
+     "p",
+     "c",
+     "q"
+    ]
+   },
+   {
+    "run": "gdisk /dev/sdb",
+    "type": [
+     "c",
+     "1",
+     "data",
+     "i",
+     "1",
+     "q"
+    ]
+   },
+   "gdisk /dev/sdz"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "GPT fdisk (gdisk) version 1.0.10\n\nPartition table scan:\n  MBR: not present\n  BSD: not present\n  APM: not present\n  GPT: not present\n\nCreating new GPT entries in memory.\n\nIGNDisk /dev/sdb: 20971520 sectors, 10.0 GiB\nSector size (logical/physical): 512/512 bytes\nDisk identifier (GUID): IGN\nPartition table holds up to 128 entries\nMain partition table begins at sector 2 and ends at sector 33\nFirst usable sector is 34, last usable sector is 20971486\nPartitions will be aligned on 2048-sector boundaries\nTotal free space is 20971453 sectors (10.0 GiB)\n\nNumber  Start (sector)    End (sector)  Size       Code  Name\n\nIGNPartition number (1-128, IGNFirst sector (34-20971486, IGNor {+-}IGNLast sector (2048-20971486, IGNor {+-}IGNCurrent type is 8300 (Linux filesystem)\nHex code or GUID (L to show codes, IGNChanged type of partition to 'Linux filesystem'\n\nIGNPartition number (2-128, IGNFirst sector (34-20971486, IGNor {+-}IGNLast sector (2099200-20971486, IGNor {+-}IGNCurrent type is 8300 (Linux filesystem)\nHex code or GUID (L to show codes, IGNChanged type of partition to 'Linux swap'\n\nIGNDisk /dev/sdb: 20971520 sectors, 10.0 GiB\nSector size (logical/physical): 512/512 bytes\nDisk identifier (GUID): IGN\nPartition table holds up to 128 entries\nMain partition table begins at sector 2 and ends at sector 33\nFirst usable sector is 34, last usable sector is 20971486\nPartitions will be aligned on 2048-sector boundaries\nTotal free space is 17850301 sectors (8.5 GiB)\n\nNumber  Start (sector)    End (sector)  Size       Code  Name\n   1            2048         2099199   1024.0 MiB  8300  Linux filesystem\n   2         2099200         3123199   500.0 MiB   8200  Linux swap\n\nIGNb\tback up GPT data to a file\nc\tchange a partition's name\nd\tdelete a partition\ni\tshow detailed information on a partition\nl\tlist known partition types\nn\tadd a new partition\no\tcreate a new empty GUID partition table (GPT)\np\tprint the partition table\nq\tquit without saving changes\nr\trecovery and transformation options (experts only)\ns\tsort partitions\nt\tchange a partition's type code\nv\tverify disk\nw\twrite table to disk and exit\nx\textra functionality (experts only)\n?\tprint this menu\n\nIGNNo problems found. 17850301 free sectors (8.5 GiB) available in 2\nsegments, the largest of which is 17848287 (8.5 GiB) in size.\n\nIGNFinal checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING\nPARTITIONS!!\n\nDo you want to proceed? IGNOK; writing new GUID partition table (GPT) to /dev/sdb.\nThe operation has completed successfully.\n",
+    "status": 0
+   },
+   {
+    "out": "GPT fdisk (gdisk) version 1.0.10\n\nPartition table scan:\n  MBR: protective\n  BSD: not present\n  APM: not present\n  GPT: present\n\nFound valid GPT with protective MBR; using GPT.\nDisk /dev/sdb: 20971520 sectors, 10.0 GiB\nSector size (logical/physical): 512/512 bytes\nDisk identifier (GUID): IGN\nPartition table holds up to 128 entries\nMain partition table begins at sector 2 and ends at sector 33\nFirst usable sector is 34, last usable sector is 20971486\nPartitions will be aligned on 2048-sector boundaries\nTotal free space is 17850301 sectors (8.5 GiB)\n\nNumber  Start (sector)    End (sector)  Size       Code  Name\n   1            2048         2099199   1024.0 MiB  8300  Linux filesystem\n   2         2099200         3123199   500.0 MiB   8200  Linux swap\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: IGN\n\nDevice       Start     End Sectors  Size Type\n/dev/sdb1     2048 2099199 2097152    1G Linux filesystem\n/dev/sdb2  2099200 3123199 1024000  500M Linux swap\n",
+    "status": 0
+   },
+   {
+    "out": "GPT fdisk (gdisk) version 1.0.10\n\nPartition table scan:\n  MBR: protective\n  BSD: not present\n  APM: not present\n  GPT: present\n\nFound valid GPT with protective MBR; using GPT.\n\nIGNPartition number IGNCurrent type is 8300 (Linux filesystem)\nHex code or GUID (L to show codes, IGNChanged type of partition to 'Linux LVM'\n\nIGNPartition number IGNIGNUsing 1\n\nIGNDisk /dev/sdb: 20971520 sectors, 10.0 GiB\nSector size (logical/physical): 512/512 bytes\nDisk identifier (GUID): IGN\nPartition table holds up to 128 entries\nMain partition table begins at sector 2 and ends at sector 33\nFirst usable sector is 34, last usable sector is 20971486\nPartitions will be aligned on 2048-sector boundaries\nTotal free space is 20971453 sectors (10.0 GiB)\n\nNumber  Start (sector)    End (sector)  Size       Code  Name\n\nIGNNo partitions\n\nIGNNo partitions\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "GPT fdisk (gdisk) version 1.0.10\n\nPartition table scan:\n  MBR: protective\n  BSD: not present\n  APM: not present\n  GPT: present\n\nFound valid GPT with protective MBR; using GPT.\n\nIGNFinal checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING\nPARTITIONS!!\n\nDo you want to proceed? IGNAborting write of new partition table.\n\nIGNThis option deletes all partitions and creates a new protective MBR.\nProceed? IGNIGNDisk /dev/sdb: 20971520 sectors, 10.0 GiB\nSector size (logical/physical): 512/512 bytes\nDisk identifier (GUID): IGN\nPartition table holds up to 128 entries\nMain partition table begins at sector 2 and ends at sector 33\nFirst usable sector is 34, last usable sector is 20971486\nPartitions will be aligned on 2048-sector boundaries\nTotal free space is 20971453 sectors (10.0 GiB)\n\nNumber  Start (sector)    End (sector)  Size       Code  Name\n\nIGNNo partitions\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "GPT fdisk (gdisk) version 1.0.10\n\nPartition table scan:\n  MBR: protective\n  BSD: not present\n  APM: not present\n  GPT: present\n\nFound valid GPT with protective MBR; using GPT.\n\nIGNPartition number IGNIGNIGNPartition number IGNPartition GUID code: IGN (Linux filesystem)\nPartition unique GUID: IGN\nFirst sector: 2048 (at 1024.0 KiB)\nLast sector: 2099199 (at 1025.0 MiB)\nPartition size: 2097152 sectors (1024.0 MiB)\nAttribute flags: 0000000000000000\nPartition name: 'data'\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "GPT fdisk (gdisk) version 1.0.10\n\nProblem opening /dev/sdz for reading! Error is 2.\nThe specified file does not exist!\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "parted",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh nopoll\n",
+  "user": "root",
+  "lines": [
+   "parted /dev/sdc print",
+   "parted -s /dev/sdc mkpart primary 1MiB 1GiB",
+   "parted /dev/sdc mklabel gpt",
+   {
+    "run": "parted /dev/sdc mklabel msdos",
+    "type": [
+     "foo",
+     "no"
+    ]
+   },
+   {
+    "run": "parted /dev/sdc mklabel msdos",
+    "type": [
+     "yes"
+    ]
+   },
+   "parted -s /dev/sdc mklabel gpt",
+   "parted -s /dev/sdc mkpart data ext4 1MiB 1GiB; echo $?",
+   "parted -s /dev/sdc mkpart primary xfs 1GiB 100%",
+   "parted /dev/sdc print",
+   {
+    "run": "parted -l",
+    "skip": "the real container has no sda"
+   },
+   "parted /dev/sdc rm 2",
+   "parted /dev/sdc mkpart data2 1074MB 2GB",
+   "parted /dev/sdc print free",
+   "parted /dev/sdc unit MiB print",
+   "parted /dev/sdc unit s print",
+   "parted /dev/sdc unit GB print",
+   "parted -s /dev/sdc set 1 lvm on; parted -s /dev/sdc p",
+   "parted -s /dev/sdc mkpart primary 100MB 200MB; parted -s /dev/sdc rm 7; parted -s /dev/sdc mklabel zzz",
+   "parted /dev/sdc align-check optimal 1",
+   "partprobe -s /dev/sdc",
+   "parted -s /dev/sdz print",
+   "parted -s /dev/sdb mklabel msdos; parted -s /dev/sdb mkpart primary ext4 0% 50%; parted -s /dev/sdb mkpart primary linux-swap 50% 60%; parted -s /dev/sdb mkpart extended 60% 100%; parted -s /dev/sdb mkpart logical 60% 70%; parted -s /dev/sdb set 1 boot on; parted -s /dev/sdb p; fdisk -l /dev/sdb",
+   "parted -s /dev/sdb mklabel; parted -s /dev/sdb mkpart foo 1GB 2GB; parted -s /dev/sdb print free",
+   "parted -s /dev/sdb rm 5; parted -s /dev/sdb p; parted -s /dev/sdb mklabel gpt"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}",
+   "<cr>"
+  ],
+  "real": [
+   {
+    "out": "Error: /dev/sdc: unrecognised disk label\nDisk /dev/sdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags:\n",
+    "status": 0
+   },
+   {
+    "out": "Error: /dev/sdc: unrecognised disk label\n",
+    "status": 1
+   },
+   {
+    "out": "Information: You may need to update /etc/fstab.\n\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: The existing disk label on /dev/sdc will be destroyed and all data on\nthis disk will be lost. Do you want to continue?\nIGNparted: invalid token: foo\nIGN",
+    "status": 1
+   },
+   {
+    "out": "Warning: The existing disk label on /dev/sdc will be destroyed and all data on\nthis disk will be lost. Do you want to continue?\nIGNInformation: You may need to update /etc/fstab.\n\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name     Flags\n 1      1049kB  1074MB  1073MB               data\n 2      1074MB  5368MB  4294MB               primary\n\n",
+    "status": 0
+   },
+   {
+    "out": "Error: /dev/sdb: unrecognised disk label\nDisk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags:\n\nDisk /dev/sdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name     Flags\n 1      1049kB  1074MB  1073MB               data\n 2      1074MB  5368MB  4294MB               primary\n\n\n",
+    "status": 0
+   },
+   {
+    "out": "Information: You may need to update /etc/fstab.\n\n",
+    "status": 0
+   },
+   {
+    "out": "Information: You may need to update /etc/fstab.\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name   Flags\n        17.4kB  1049kB  1031kB  Free Space\n 1      1049kB  1074MB  1073MB               data\n 2      1074MB  2000MB  926MB                data2\n        2000MB  5369MB  3369MB  Free Space\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 5120MiB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start    End      Size     File system  Name   Flags\n 1      1.00MiB  1024MiB  1023MiB               data\n 2      1024MiB  1907MiB  883MiB                data2\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 10485760s\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start     End       Size      File system  Name   Flags\n 1      2048s     2097151s  2095104s               data\n 2      2097152s  3905535s  1808384s               data2\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 5.37GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name   Flags\n 1      0.00GB  1.07GB  1.07GB               data\n 2      1.07GB  2.00GB  0.93GB               data2\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name   Flags\n 1      1049kB  1074MB  1073MB               data   lvm\n 2      1074MB  2000MB  926MB                data2\n\n",
+    "status": 0
+   },
+   {
+    "out": "Error: You requested a partition from 100MB to 200MB (sectors 195312..390625).\nThe closest location we can manage is 2000MB to 2000MB (sectors 3905536..3905536).\nError: Partition doesn't exist.\nparted: invalid token: zzz\nError: Expecting a disk label type.\n",
+    "status": 1
+   },
+   {
+    "out": "1 aligned\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdc: gpt partitions 1 2\n",
+    "status": 0
+   },
+   {
+    "out": "Error: Could not stat device /dev/sdz - No such file or directory.\n",
+    "status": 1
+   },
+   {
+    "out": "Disk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: msdos\nDisk Flags:\n\nNumber  Start   End     Size    Type      File system  Flags\n 1      1049kB  5369MB  5368MB  primary                boot\n 2      5369MB  6442MB  1074MB  primary                swap\n 3      6442MB  10.7GB  4295MB  extended               lba\n 5      6443MB  7516MB  1073MB  logical\n\nDisk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors\nIGNUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: dos\nDisk identifier: IGN\n\nDevice     Boot    Start      End  Sectors  Size Id Type\n/dev/sdb1  *        2048 10485759 10483712    5G 83 Linux\n/dev/sdb2       10485760 12582911  2097152    1G 82 Linux swap / Solaris\n/dev/sdb3       12582912 20971519  8388608    4G  f W95 Ext'd (LBA)\n/dev/sdb5       12584960 14680063  2095104 1023M 83 Linux\n",
+    "status": 0
+   },
+   {
+    "out": "Error: Expecting a disk label type.\nparted: invalid token: foo\nError: Expecting a partition type.\nDisk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: msdos\nDisk Flags:\n\nNumber  Start   End     Size    Type      File system  Flags\n        1024B   1049kB  1048kB            Free Space\n 1      1049kB  5369MB  5368MB  primary                boot\n 2      5369MB  6442MB  1074MB  primary                swap\n 3      6442MB  10.7GB  4295MB  extended               lba\n        6442MB  6443MB  945kB             Free Space\n 5      6443MB  7516MB  1073MB  logical\n        7516MB  10.7GB  3221MB            Free Space\n\n",
+    "status": 0
+   },
+   {
+    "out": "Disk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: msdos\nDisk Flags:\n\nNumber  Start   End     Size    Type      File system  Flags\n 1      1049kB  5369MB  5368MB  primary                boot\n 2      5369MB  6442MB  1074MB  primary                swap\n 3      6442MB  10.7GB  4295MB  extended               lba\n\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "parted-session",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh nopoll\n",
+  "user": "root",
+  "lines": [
+   {
+    "run": "parted /dev/sdb",
+    "type": [
+     "print",
+     "mklabel gpt",
+     "mkpart",
+     "x1",
+     "ext4",
+     "1MiB",
+     "1GiB",
+     "p",
+     "set 1 boot on",
+     "p",
+     "mkpart p2 ext4 1025MiB 100%",
+     "rm 9",
+     "name 1 zz",
+     "resizepart 2 3GB",
+     "yes",
+     "p",
+     "rm 1",
+     "p",
+     "help",
+     "quit"
+    ]
+   }
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}",
+   "<cr>",
+   [
+    "(IGN)? *(?=align-check)|IGN|Partition name +\\[|File system type +\\[ext2|Model: .*\\n",
+    ""
+   ]
+  ],
+  "real": [
+   {
+    "out": "GNU Parted 3.6\nUsing /dev/sdb\nWelcome to GNU Parted! Type 'help' to view a list of commands.\nError: /dev/sdb: unrecognised disk label\nDisk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags:\nDisk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  1074MB  1073MB  ext4         x1\n\nDisk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  1074MB  1073MB  ext4         x1    boot, esp\n\nError: Partition doesn't exist.\nWarning: Shrinking a partition can cause data loss, are you sure you want to\ncontinue?\nDisk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  1074MB  1073MB               zz    boot, esp\n 2      1075MB  3000MB  1925MB               p2\n\nDisk /dev/sdb: 10.7GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags:\n\nNumber  Start   End     Size    File system  Name  Flags\n 2      1075MB  3000MB  1925MB               p2\n\nalign-check TYPE N                       check partition N for TYPE(min|opt)\n        alignment\n  help [COMMAND]                           print general help, or help on\n        COMMAND\n  mklabel,mktable LABEL-TYPE               create a new disklabel (partition\n        table)\n  mkpart PART-TYPE [FS-TYPE] START END     make a partition\n  name NUMBER NAME                         name partition NUMBER as NAME\n  print [devices|free|list,all]            display the partition table, or\n        available devices, or free space, or all found partitions\n  quit                                     exit program\n  rescue START END                         rescue a lost partition near START\n        and END\n  resizepart NUMBER END                    resize partition NUMBER\n  rm NUMBER                                delete partition NUMBER\n  select DEVICE                            choose the device to edit\n  disk_set FLAG STATE                      change the FLAG on selected device\n  disk_toggle [FLAG]                       toggle the state of FLAG on selected\n        device\n  set NUMBER FLAG STATE                    change the FLAG on partition NUMBER\n  toggle [NUMBER [FLAG]]                   toggle the state of FLAG on partition\n        NUMBER\n  type NUMBER TYPE-ID or TYPE-UUID         type set TYPE-ID or TYPE-UUID of\n        partition NUMBER\n  unit UNIT                                set the default unit to UNIT\n  version                                  display the version number and\n        copyright information of GNU Parted\nInformation: You may need to update /etc/fstab.\n\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "mkfs",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "printf 'g\\nn\\n\\n\\n+1G\\nn\\n\\n\\n+2G\\nn\\n\\n\\n+512M\\nw\\n' | fdisk /dev/sdb >/dev/null; sleep 1; ls /dev/sdb*",
+   "mkfs.ext4 /dev/sdb1",
+   {
+    "run": "mkfs.ext4 /dev/sdb1",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "mkfs -t ext4 -L data /dev/sdb1",
+    "type": [
+     "y"
+    ]
+   },
+   "mkfs /dev/sdb2",
+   "mkfs -t foo /dev/sdb2",
+   "mkfs.ext4",
+   "mkfs.ext4 /dev/sdz",
+   "mkfs.xfs /dev/sdb2",
+   "mkfs.xfs -f -L xdata /dev/sdb2",
+   "mkfs -t xfs /dev/sdb1",
+   "mkfs.vfat /dev/sdb3",
+   "mkfs.vfat -n USB -F 32 /dev/sdb3",
+   {
+    "run": "mke2fs /dev/sdb3",
+    "type": [
+     "y"
+    ]
+   },
+   "blkid -s LABEL -s TYPE /dev/sdb1 /dev/sdb2 /dev/sdb3",
+   "blkid -L data; blkid -U zzz; echo $?",
+   "blkid /dev/sdb9; echo $?",
+   "blkid -s TYPE -o value /dev/sdb1",
+   "blkid -o export /dev/sdb2 | grep -v UUID",
+   "e2label /dev/sdb1; e2label /dev/sdb1 new; e2label /dev/sdb1; tune2fs -L foo /dev/sdb1; e2label /dev/sdb2; tune2fs -c 30 /dev/sdb1; tune2fs -m 1 /dev/sdb1; tune2fs -i 1m /dev/sdb1",
+   "tune2fs -l /dev/sdb1",
+   "tune2fs -l /dev/sdz",
+   "fsck /dev/sdb1",
+   "fsck -f /dev/sdb1",
+   "e2fsck /dev/sdb1",
+   "fsck.ext4 -n /dev/sdb1",
+   "fsck -N /dev/sdb1; fsck /dev/sdb2; fsck /dev/sdz; fsck /dev/sdb3",
+   "xfs_info /dev/sdb2",
+   "mount /dev/sdb1 /mnt; fsck /dev/sdb1; echo $?; e2fsck /dev/sdb1; mkfs.ext4 -F /dev/sdb1; mkfs.vfat /dev/sdb1; umount /mnt",
+   {
+    "run": "mkfs.ext3 -L old /dev/sdb1",
+    "type": [
+     "y"
+    ]
+   },
+   "mkfs.ext4 -F /dev/sdc",
+   "mkfs.xfs -f /dev/sdc",
+   "mkfs.ext4 -q -F /dev/sdc; echo $?",
+   "mkfs.ext4 -m 1 -F /dev/sdb"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}",
+   "Directory Hash Seed:.*",
+   "Checksum: +0x\\w+",
+   "IGN",
+   "Lifetime writes.*"
+  ],
+  "real": [
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb3\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\nCreating filesystem with 262144 4k blocks and 65536 inodes\nFilesystem UUID: IGN\nSuperblock backups stored on blocks:\n\t32768, 98304, 163840, 229376\n\nAllocating group tablesIGN\nWriting inode tablesIGN\nCreating journal (8192 blocks)IGN\nWriting superblocks and filesystem accounting informationIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\n/dev/sdb1 contains a ext4 file system\n\tcreated on IGN\nProceed anyway? IGN",
+    "status": 1
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\n/dev/sdb1 contains a ext4 file system\n\tcreated on IGN\nProceed anyway? IGNCreating filesystem with 262144 4k blocks and 65536 inodes\nFilesystem UUID: IGN\nSuperblock backups stored on blocks:\n\t32768, 98304, 163840, 229376\n\nAllocating group tablesIGN\nWriting inode tablesIGN\nCreating journal (8192 blocks)IGN\nWriting superblocks and filesystem accounting informationIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\nCreating filesystem with 524288 4k blocks and 131072 inodes\nFilesystem UUID: IGN\nSuperblock backups stored on blocks:\n\t32768, 98304, 163840, 229376, 294912\n\nAllocating group tablesIGN\nWriting inode tablesIGN\nWriting superblocks and filesystem accounting informationIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "mkfs: failed to execute mkfs.foo: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "Usage: mkfs.ext4 [-c|-l filename] [-b block-size] [-C cluster-size]\n\t[-i bytes-per-inode] [-I inode-size] [-J journal-options]\n\t[-G flex-group-size] [-N number-of-inodes] [-d root-directory]\n\t[-m reserved-blocks-percentage] [-o creator-os]\n\t[-g blocks-per-group] [-L volume-label] [-M last-mounted-directory]\n\t[-O feature[,...]] [-r fs-revision] [-E extended-option[,...]]\n\t[-t fs-type] [-T usage-type ] [-U UUID] [-e errors_behavior][-z undo_file]\n\t[-jnqvDFSV] device [blocks-count]\n",
+    "status": 1
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\nThe file /dev/sdz does not exist and no size was specified.\n",
+    "status": 1
+   },
+   {
+    "out": "mkfs.xfs: /dev/sdb2 appears to contain an existing filesystem (ext2).\nmkfs.xfs: Use the -f option to force overwrite.\n",
+    "status": 1
+   },
+   {
+    "out": "meta-data=/dev/sdb2              isize=512    agcount=4, agsize=131072 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=1\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=0\ndata     =                       bsize=4096   blocks=524288, imaxpct=25\n         =                       sunit=0      swidth=0 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\n",
+    "status": 0
+   },
+   {
+    "out": "mkfs.xfs: /dev/sdb1 appears to contain an existing filesystem (ext4).\nmkfs.xfs: Use the -f option to force overwrite.\n",
+    "status": 1
+   },
+   {
+    "out": "mkfs.fat 4.2 (2021-01-31)\n",
+    "status": 0
+   },
+   {
+    "out": "mkfs.fat 4.2 (2021-01-31)\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\n/dev/sdb3 contains a vfat file system labelled 'USB'\nProceed anyway? IGNCreating filesystem with 131072 4k blocks and 32768 inodes\nFilesystem UUID: IGN\nSuperblock backups stored on blocks:\n\t32768, 98304\n\nAllocating group tablesIGN\nWriting inode tablesIGN\nWriting superblocks and filesystem accounting informationIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdb1: LABEL=\"data\" TYPE=\"ext4\"\n/dev/sdb2: LABEL=\"xdata\" TYPE=\"xfs\"\n/dev/sdb3: TYPE=\"ext2\"\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdb1\n2\n",
+    "status": 0
+   },
+   {
+    "out": "2\n",
+    "status": 0
+   },
+   {
+    "out": "ext4\n",
+    "status": 0
+   },
+   {
+    "out": "DEVNAME=/dev/sdb2\nLABEL=xdata\nBLOCK_SIZE=512\nTYPE=xfs\n",
+    "status": 0
+   },
+   {
+    "out": "data\nnew\ntune2fs 1.47.0 (5-Feb-2023)\ne2label: Bad magic number in super-block while trying to open /dev/sdb2\n/dev/sdb2 contains a xfs file system labelled 'xdata'\ntune2fs 1.47.0 (5-Feb-2023)\nSetting maximal mount count to 30\ntune2fs 1.47.0 (5-Feb-2023)\nSetting reserved blocks percentage to 1% (2621 blocks)\ntune2fs 1.47.0 (5-Feb-2023)\nSetting interval between checks to 2592000 seconds\n",
+    "status": 0
+   },
+   {
+    "out": "tune2fs 1.47.0 (5-Feb-2023)\nFilesystem volume name:   foo\nLast mounted on:          <not available>\nFilesystem UUID:          IGN\nFilesystem magic number:  0xEF53\nFilesystem revision #:    1 (dynamic)\nFilesystem features:      has_journal ext_attr resize_inode dir_index filetype extent 64bit flex_bg sparse_super large_file huge_file dir_nlink extra_isize metadata_csum\nFilesystem flags:         signed_directory_hash\nDefault mount options:    user_xattr acl\nFilesystem state:         clean\nErrors behavior:          Continue\nFilesystem OS type:       Linux\nInode count:              65536\nBlock count:              262144\nReserved block count:     2621\nOverhead clusters:        12949\nFree blocks:              249189\nFree inodes:              65525\nFirst block:              0\nBlock size:               4096\nFragment size:            4096\nGroup descriptor size:    64\nReserved GDT blocks:      127\nBlocks per group:         32768\nFragments per group:      32768\nInodes per group:         8192\nInode blocks per group:   512\nFlex block group size:    16\nFilesystem created:       IGN\nLast mount time:          n/a\nLast write time:          IGN\nMount count:              0\nMaximum mount count:      30\nLast checked:             IGN\nCheck interval:           2592000 (1 month)\nNext check after:         IGN\nIGN\nReserved blocks uid:      0 (user root)\nReserved blocks gid:      0 (group root)\nFirst inode:              11\nInode size:\t          256\nRequired extra isize:     32\nDesired extra isize:      32\nJournal inode:            8\nDefault directory hash:   half_md4\nIGN\nJournal backup:           inode blocks\nChecksum type:            crc32c\nChecksum:                 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "tune2fs 1.47.0 (5-Feb-2023)\ntune2fs: No such file or directory while trying to open /dev/sdz\nCouldn't find valid filesystem superblock.\n",
+    "status": 1
+   },
+   {
+    "out": "fsck from util-linux 2.39.3\ne2fsck 1.47.0 (5-Feb-2023)\nfoo: clean, 11/65536 files, 12955/262144 blocks\n",
+    "status": 0
+   },
+   {
+    "out": "fsck from util-linux 2.39.3\ne2fsck 1.47.0 (5-Feb-2023)\nPass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nfoo: 11/65536 files (0.0% non-contiguous), 12955/262144 blocks\n",
+    "status": 0
+   },
+   {
+    "out": "e2fsck 1.47.0 (5-Feb-2023)\nfoo: clean, 11/65536 files, 12955/262144 blocks\n",
+    "status": 0
+   },
+   {
+    "out": "e2fsck 1.47.0 (5-Feb-2023)\nfoo: clean, 11/65536 files, 12955/262144 blocks\n",
+    "status": 0
+   },
+   {
+    "out": "fsck from util-linux 2.39.3\n[/usr/sbin/fsck.ext4 (1) -- /dev/sdb1] fsck.ext4 /dev/sdb1\nfsck from util-linux 2.39.3\nIf you wish to check the consistency of an XFS filesystem or\nrepair a damaged filesystem, see xfs_repair(8).\nfsck from util-linux 2.39.3\ne2fsck 1.47.0 (5-Feb-2023)\nfsck.ext2: No such file or directory while trying to open /dev/sdz\nPossibly non-existent device?\nfsck from util-linux 2.39.3\ne2fsck 1.47.0 (5-Feb-2023)\n/dev/sdb3: clean, 11/32768 files, 2161/131072 blocks\n",
+    "status": 0
+   },
+   {
+    "out": "meta-data=/dev/sdb2              isize=512    agcount=4, agsize=131072 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=1\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=0\ndata     =                       bsize=4096   blocks=524288, imaxpct=25\n         =                       sunit=0      swidth=0 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\n",
+    "status": 0
+   },
+   {
+    "out": "fsck from util-linux 2.39.3\ne2fsck 1.47.0 (5-Feb-2023)\n/dev/sdb1 is mounted.\ne2fsck: Cannot continue, aborting.\n\n\n8\ne2fsck 1.47.0 (5-Feb-2023)\n/dev/sdb1 is mounted.\ne2fsck: Cannot continue, aborting.\n\n\nmke2fs 1.47.0 (5-Feb-2023)\n/dev/sdb1 is mounted; will not make a filesystem here!\nmkfs.fat 4.2 (2021-01-31)\nmkfs.vfat: /dev/sdb1 contains a mounted filesystem.\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\n/dev/sdb1 contains a ext4 file system labelled 'foo'\n\tlast mounted on IGN\nProceed anyway? IGNCreating filesystem with 262144 4k blocks and 65536 inodes\nFilesystem UUID: IGN\nSuperblock backups stored on blocks:\n\t32768, 98304, 163840, 229376\n\nAllocating group tablesIGN\nWriting inode tablesIGN\nCreating journal (8192 blocks)IGN\nWriting superblocks and filesystem accounting informationIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\nCreating filesystem with 1310720 4k blocks and 327680 inodes\nFilesystem UUID: IGN\nSuperblock backups stored on blocks:\n\t32768, 98304, 163840, 229376, 294912, 819200, 884736\n\nAllocating group tablesIGN\nWriting inode tablesIGN\nCreating journal (16384 blocks)IGN\nWriting superblocks and filesystem accounting informationIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "meta-data=/dev/sdc               isize=512    agcount=4, agsize=327680 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=1\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=0\ndata     =                       bsize=4096   blocks=1310720, imaxpct=25\n         =                       sunit=0      swidth=0 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdc contains a xfs file system\n0\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\nFound a gpt partition table in /dev/sdb\nCreating filesystem with 2621440 4k blocks and 655360 inodes\nFilesystem UUID: IGN\nSuperblock backups stored on blocks:\n\t32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632\n\nAllocating group tablesIGN\nWriting inode tablesIGN\nCreating journal (16384 blocks)IGN\nWriting superblocks and filesystem accounting informationIGN\n\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "mount",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "printf 'g\\nn\\n\\n\\n+1G\\nn\\n\\n\\n+2G\\nn\\n\\n\\n+512M\\nw\\n' | fdisk /dev/sdb >/dev/null; sleep 1; ls /dev/sdb*",
+   "mkfs.ext4 -q -L data /dev/sdb1; mkfs.xfs -q /dev/sdb2; mkdir -p /data /mnt/x",
+   "mount /dev/sdb1 /data; echo hi > /data/a; ls -A /data; df -h /data",
+   "mount /dev/sdb1 /data; echo $?; mount /dev/sdb1 /mnt/x; ls /mnt/x; umount /mnt/x",
+   "umount /data; ls /data; mount LABEL=data /data; cat /data/a; mount | tail -1; umount /dev/sdb1",
+   "mount UUID=$(blkid -s UUID -o value /dev/sdb1) /data; mount -o remount,ro /data; touch /data/b; echo z > /data/a; mount | tail -1; mount -o remount,rw /data; touch /data/b; umount /data",
+   "mount /dev/sdb3 /mnt/x; mount /dev/sdb9 /mnt/x; mount /dev/sdb1 /nodir; mount /dev/sdb1; mount /data; mount -t xfs /dev/sdb1 /data; mount UUID=1234 /data; mount LABEL=nope /data",
+   "mount -t foo /dev/sdb1 /data; mount -o foo /dev/sdb1 /data; echo $?; mount /dev/sdb1 /etc/passwd",
+   "umount /data; umount /nodir; umount /dev/sdb9; umount; echo $?",
+   "mount -o noexec,nosuid /dev/sdb1 /data; tail -1 /proc/mounts; printf '#!/bin/sh\\necho hi\\n' > /data/s.sh; chmod +x /data/s.sh; /data/s.sh; sh /data/s.sh; cp /bin/ls /data/; /data/ls; rm /data/ls",
+   "cd /data; umount /data; cd; umount /data; echo $?",
+   "cd /data; umount -l /data; cd; mount /dev/sdb2 /data; mount | tail -1; df -T /data; df -i /data; umount -v /data; mount -v /dev/sdb1 /data",
+   "findmnt /data; findmnt -n -o SOURCE /data; findmnt /nodir; echo $?; mountpoint /data; mountpoint /etc; echo $?; findmnt -o TARGET,FSTYPE /dev/sdb1",
+   "mount -t tmpfs tmpfs /mnt/x -o size=64m; df -h /mnt/x; echo a > /mnt/x/b; umount /mnt/x; ls /mnt/x",
+   "mkdir /mnt/y; echo 1 > /mnt/y/f; mount --bind /mnt/y /mnt/x; ls /mnt/x; umount /mnt/x; ls /mnt/x",
+   "df -h /data /etc/nofile; df -T /data; df -i /data; df -m /data; df --output=source,size /data; df -k /data; df -hT /data; df -H /data; df -B M /data; df --total /data; df -P /data; df -x tmpfs -h /data; df --output=source,pcent,target /data",
+   "umount /data; mkfs.ext4 -q -F /dev/sdc; mount /dev/sdc /data; df /data; dd if=/dev/zero of=/data/big bs=1M count=300 status=none; df -h /data; df -i /data; rm /data/big; df /data; umount /data; mount /dev/sdc /data -o ro; tail -1 /proc/mounts; touch /data/x; umount /data"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}",
+   ",inode64"
+  ],
+  "real": [
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb3\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "a  lost+found\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1       974M   28K  907M   1% /data\n",
+    "status": 0
+   },
+   {
+    "out": "mount: /data: /dev/sdb1 already mounted on /data.\n       dmesg(1) may have more information after failed mount system call.\n32\na  lost+found\n",
+    "status": 0
+   },
+   {
+    "out": "hi\n/dev/sdb1 on /data type ext4 (rw,relatime)\n",
+    "status": 0
+   },
+   {
+    "out": "touch: cannot touch '/data/b': Read-only file system\nbash: /data/a: Read-only file system\n/dev/sdb1 on /data type ext4 (ro,relatime)\n",
+    "status": 0
+   },
+   {
+    "out": "mount: /mnt/x: wrong fs type, bad option, bad superblock on /dev/sdb3, missing codepage or helper program, or other error.\n       dmesg(1) may have more information after failed mount system call.\nmount: /mnt/x: special device /dev/sdb9 does not exist.\n       dmesg(1) may have more information after failed mount system call.\nmount: /nodir: mount point does not exist.\n       dmesg(1) may have more information after failed mount system call.\nmount: /dev/sdb1: can't find in /etc/fstab.\nmount: /data: can't find in /etc/fstab.\nmount: /data: wrong fs type, bad option, bad superblock on /dev/sdb1, missing codepage or helper program, or other error.\n       dmesg(1) may have more information after failed mount system call.\nmount: /data: can't find UUID=1234.\nmount: /data: can't find LABEL=nope.\n",
+    "status": 1
+   },
+   {
+    "out": "mount: /data: unknown filesystem type 'foo'.\n       dmesg(1) may have more information after failed mount system call.\nmount: /data: wrong fs type, bad option, bad superblock on /dev/sdb1, missing codepage or helper program, or other error.\n       dmesg(1) may have more information after failed mount system call.\n32\nmount: /etc/passwd: mount point is not a directory.\n       dmesg(1) may have more information after failed mount system call.\n",
+    "status": 32
+   },
+   {
+    "out": "umount: /data: not mounted.\numount: /nodir: no mount point specified.\numount: /dev/sdb9: no mount point specified.\numount: bad usage\nTry 'umount --help' for more information.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/sdb1 /data ext4 rw,nosuid,noexec,relatime 0 0\nbash: /data/s.sh: Permission denied\nhi\nbash: /data/ls: Permission denied\n",
+    "status": 0
+   },
+   {
+    "out": "umount: /data: target is busy.\n0\n",
+    "status": 0
+   },
+   {
+    "out": "umount: /data: not mounted.\n/dev/sdb2 on /data type xfs (rw,relatimeIGN,logbufs=8,logbsize=32k,noquota)\nFilesystem     Type 1K-blocks  Used Available Use% Mounted on\n/dev/sdb2      xfs    2031616 71988   1959628   4% /data\nFilesystem      Inodes IUsed   IFree IUse% Mounted on\n/dev/sdb2      1048576     3 1048573    1% /data\numount: /data unmounted\nmount: /dev/sdb1 mounted on /data.\n",
+    "status": 0
+   },
+   {
+    "out": "TARGET\n      SOURCE    FSTYPE OPTIONS\n/data /dev/sdb1 ext4   rw,relatime\n/dev/sdb1\n1\n/data is a mountpoint\n/etc is not a mountpoint\n32\nTARGET\n      FSTYPE\n/data ext4\n",
+    "status": 0
+   },
+   {
+    "out": "Filesystem      Size  Used Avail Use% Mounted on\ntmpfs            64M     0   64M   0% /mnt/x\n",
+    "status": 0
+   },
+   {
+    "out": "f\n",
+    "status": 0
+   },
+   {
+    "out": "df: /etc/nofile: No such file or directory\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1       974M   32K  907M   1% /data\nFilesystem     Type 1K-blocks  Used Available Use% Mounted on\n/dev/sdb1      ext4    996780    32    927936   1% /data\nFilesystem     Inodes IUsed IFree IUse% Mounted on\n/dev/sdb1       65536    14 65522    1% /data\nFilesystem     1M-blocks  Used Available Use% Mounted on\n/dev/sdb1            974     1       907   1% /data\nFilesystem     1K-blocks\n/dev/sdb1         996780\nFilesystem     1K-blocks  Used Available Use% Mounted on\n/dev/sdb1         996780    32    927936   1% /data\nFilesystem     Type  Size  Used Avail Use% Mounted on\n/dev/sdb1      ext4  974M   32K  907M   1% /data\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1       1.1G   33k  951M   1% /data\nFilesystem     1M-blocks  Used Available Use% Mounted on\n/dev/sdb1           974M    1M      907M   1% /data\nFilesystem     1K-blocks  Used Available Use% Mounted on\n/dev/sdb1         996780    32    927936   1% /data\ntotal             996780    32    927936   1% -\nFilesystem     1024-blocks  Used Available Capacity Mounted on\n/dev/sdb1           996780    32    927936       1% /data\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1       974M   32K  907M   1% /data\nFilesystem     Use% Mounted on\n/dev/sdb1        1% /data\n",
+    "status": 0
+   },
+   {
+    "out": "Filesystem     1K-blocks  Used Available Use% Mounted on\n/dev/sdc         5074592    24   4796040   1% /data\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdc        4.9G  301M  4.3G   7% /data\nFilesystem     Inodes IUsed  IFree IUse% Mounted on\n/dev/sdc       327680    12 327668    1% /data\nFilesystem     1K-blocks  Used Available Use% Mounted on\n/dev/sdc         5074592    24   4796040   1% /data\n/dev/sdc /data ext4 ro,relatime 0 0\ntouch: cannot touch '/data/x': Read-only file system\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "fstab",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\nprintf '# /etc/fstab\\n' > /etc/fstab; touch -d 2020-01-01 /etc/fstab\n",
+  "user": "root",
+  "lines": [
+   "printf 'g\\nn\\n\\n\\n+1G\\nn\\n\\n\\n+2G\\nn\\n\\n\\n+512M\\nw\\n' | fdisk /dev/sdb >/dev/null; sleep 1; ls /dev/sdb*",
+   "mkfs.ext4 -q -L data /dev/sdb1; mkfs.xfs -q /dev/sdb2; mkdir -p /data /mnt/x",
+   "echo \"UUID=$(blkid -s UUID -o value /dev/sdb1) /data ext4 defaults 0 2\" >> /etc/fstab; mount -a; echo $?; mount | tail -1; umount /data; mount /data; touch /data/ok; ls /data",
+   "echo '/dev/sdb9 /mnt/x ext4 defaults 0 0' >> /etc/fstab; mount -a; echo $?; mount /mnt/x; findmnt --verify | tail -7",
+   "sed -i '$d' /etc/fstab; echo '/dev/sdb2 /mnt/y xfs defaults,nofail 0 0' >> /etc/fstab; mount -a; echo $?",
+   "sed -i '$d' /etc/fstab; echo 'garbage' >> /etc/fstab; mount -a; echo $?; sed -i '$d' /etc/fstab",
+   "echo '/dev/sdb2 /mnt/x xfs noauto,noexec 0 0' >> /etc/fstab; mount -a; findmnt /mnt/x; mount /dev/sdb2; findmnt /mnt/x; umount /mnt/x; mount /mnt/x; mount | tail -1; umount -a -t xfs; findmnt /mnt/x",
+   "umount /data; findmnt --fstab -t xfs"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb3\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "mount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload.\n0\n/dev/sdb1 on /data type ext4 (rw,relatime)\nmount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload.\nlost+found  ok\n",
+    "status": 0
+   },
+   {
+    "out": "mount: /mnt/x: special device /dev/sdb9 does not exist.\n       dmesg(1) may have more information after failed mount system call.\nmount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload.\n32\nmount: /mnt/x: special device /dev/sdb9 does not exist.\n       dmesg(1) may have more information after failed mount system call.\nmount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload.\n\n0 parse errors, 0 errors, 3 warnings\n/mnt/x\n   [W] unreachable source: /dev/sdb9: No such file or directory\n   [W] cannot detect on-disk filesystem type (No such file or directory)\n   [W] your fstab has been modified, but systemd still uses the old version;\n       use 'systemctl daemon-reload' to reload\n",
+    "status": 0
+   },
+   {
+    "out": "mount: /mnt/y: mount point does not exist.\n       dmesg(1) may have more information after failed mount system call.\nmount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload.\n32\n",
+    "status": 0
+   },
+   {
+    "out": "mount: /etc/fstab: parse error at line 3 -- ignored\n0\n",
+    "status": 0
+   },
+   {
+    "out": "mount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload.\nTARGET SOURCE    FSTYPE OPTIONS\n/mnt/x /dev/sdb2 xfs    rw,noexec,relatime,inode64,logbufs=8,logbsize=32k,noquot\nmount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload.\n/dev/sdb2 on /mnt/x type xfs (rw,noexec,relatime,inode64,logbufs=8,logbsize=32k,noquota)\n",
+    "status": 1
+   },
+   {
+    "out": "TARGET SOURCE    FSTYPE OPTIONS\n/mnt/x /dev/sdb2 xfs    noauto,noexec\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "student",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "printf 'g\\nn\\n\\n\\n+1G\\nn\\n\\n\\n+2G\\nn\\n\\n\\n+512M\\nw\\n' | fdisk /dev/sdb >/dev/null; sleep 1; ls /dev/sdb*",
+   "mkfs.ext4 -q /dev/sdb1; mkdir -p /data /mnt/x; mount /dev/sdb1 /data; chmod 644 /dev/sdb1; chmod 660 /dev/sdb1",
+   "su student -c 'mount /dev/sdb1 /mnt/x'",
+   "su student -c 'umount /data'",
+   "su student -c 'mkfs.ext4 /dev/sdb3; mkfs.vfat /dev/sdb3; mkswap /dev/sdb3; swapon /dev/sdb3; fdisk -l /dev/sdb; dd if=/dev/zero of=/dev/sdb count=1'",
+   "su student -c 'fdisk /dev/sdb'",
+   "su student -c 'df -h /data; mount | grep sdb; pvs; lvcreate -L 1G -n x vg0; mount /nofile'"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb3\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "mount: /mnt/x: must be superuser to use mount.\n       dmesg(1) may have more information after failed mount system call.\n",
+    "status": 32
+   },
+   {
+    "out": "umount: /data: must be superuser to unmount.\n",
+    "status": 32
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\nmkfs.ext4: Permission denied while trying to determine filesystem size\nmkfs.fat 4.2 (2021-01-31)\nmkfs.vfat: unable to open /dev/sdb3: Permission denied\nmkswap: cannot open /dev/sdb3: Permission denied\nswapon: cannot open /dev/sdb3: Permission denied\nfdisk: cannot open /dev/sdb: Permission denied\ndd: failed to open '/dev/sdb': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nfdisk: cannot open /dev/sdb: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1       974M   24K  907M   1% /data\n/dev/sdb1 on /data type ext4 (rw,relatime)\n  WARNING: Running as a non-root user. Functionality may be unavailable.\n  /run/lock/lvm/P_global:aux: open failed: Permission denied\n  WARNING: Running as a non-root user. Functionality may be unavailable.\n  /run/lock/lvm/V_vg0:aux: open failed: Permission denied\n  Can't get lock for vg0.\n  Cannot process volume group vg0\nmount: /nofile: can't find in /etc/fstab.\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "swap",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\nswapoff -a; printf '# /etc/fstab\\n' > /etc/fstab; touch -d 2020-01-01 /etc/fstab\n",
+  "user": "root",
+  "lines": [
+   "printf 'g\\nn\\n\\n\\n+1G\\nn\\n\\n\\n+2G\\nn\\n\\n\\n+512M\\nw\\n' | fdisk /dev/sdb >/dev/null; sleep 1; ls /dev/sdb*",
+   "mkswap /dev/sdb3; mkswap -L sw /dev/sdb3; mkswap; mkswap /dev/sdz",
+   "swapon /dev/sdb3; echo $?; swapon --show; swapon -s; cat /proc/swaps; swapon; swapon /dev/sdb3; mkswap /dev/sdb3",
+   "swapoff /dev/sdb3; swapoff /dev/sdb3; swapon --show; swapon /dev/sdb1; swapon /dev/sdz; swapoff -a; swapoff",
+   "mkfs.ext4 -q /dev/sdb2; mkdir -p /mnt/i; mount /dev/sdb2 /mnt/i; cd /mnt/i",
+   "fallocate -l 100M swap2; chmod 644 swap2; swapon /mnt/i/swap2; mkswap /mnt/i/swap2; swapon /mnt/i/swap2; swapon --show; chmod 600 swap2; swapoff /mnt/i/swap2; mkswap /mnt/i/swap2; swapon -v /mnt/i/swap2; swapon /mnt/i/swap2; swapoff -v /mnt/i/swap2",
+   "dd if=/dev/zero of=swap3 bs=1M count=100 status=none; chmod 600 swap3; mkswap swap3",
+   "echo '/mnt/i/swap3 none swap sw 0 0' >> /etc/fstab; swapon -a; swapon --show; swapon --show=NAME,SIZE; swapon --noheadings --show --bytes; swapon -a -v; swapoff -a -v",
+   "truncate -s 50M hole; mkswap hole; swapon hole",
+   "cd; umount /mnt/i"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2  /dev/sdb3\n",
+    "status": 0
+   },
+   {
+    "out": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nno label, UUID=IGN\nmkswap: /dev/sdb3: warning: wiping old swap signature.\nSetting up swapspace version 1, size = 512 MiB (536866816 bytes)\nLABEL=sw, UUID=IGN\nmkswap: error: Nowhere to set up swap on?\nTry 'mkswap --help' for more information.\nmkswap: cannot open /dev/sdz: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "0\nNAME      TYPE      SIZE USED PRIO\n/dev/sdb3 partition 512M   0B   -2\nFilename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n/dev/sdb3                               partition\t524284\t\t0\t\t-2\nFilename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n/dev/sdb3                               partition\t524284\t\t0\t\t-2\nNAME      TYPE      SIZE USED PRIO\n/dev/sdb3 partition 512M   0B   -2\nswapon: /dev/sdb3: swapon failed: Device or resource busy\nmkswap: error: /dev/sdb3 is mounted; will not make swapspace\n",
+    "status": 1
+   },
+   {
+    "out": "swapoff: /dev/sdb3: swapoff failed: Invalid argument\nswapon: /dev/sdb1: read swap header failed\nswapon: cannot open /dev/sdz: No such file or directory\nswapoff: bad usage\nTry 'swapoff --help' for more information.\n",
+    "status": 16
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "swapon: /mnt/i/swap2: insecure permissions 0644, 0600 suggested.\nswapon: /mnt/i/swap2: read swap header failed\nmkswap: /mnt/i/swap2: insecure permissions 0644, fix with: chmod 0600 /mnt/i/swap2\nSetting up swapspace version 1, size = 100 MiB (104853504 bytes)\nno label, UUID=IGN\nswapon: /mnt/i/swap2: insecure permissions 0644, 0600 suggested.\nNAME         TYPE SIZE USED PRIO\n/mnt/i/swap2 file 100M   0B   -2\nmkswap: /mnt/i/swap2: warning: wiping old swap signature.\nSetting up swapspace version 1, size = 100 MiB (104853504 bytes)\nno label, UUID=IGN\nswapon: /mnt/i/swap2: found signature [pagesize=4096, signature=swap]\nswapon: /mnt/i/swap2: pagesize=4096, swapsize=104857600, devsize=104857600\nswapon /mnt/i/swap2\nswapon: /mnt/i/swap2: swapon failed: Device or resource busy\nswapoff /mnt/i/swap2\n",
+    "status": 0
+   },
+   {
+    "out": "Setting up swapspace version 1, size = 100 MiB (104853504 bytes)\nno label, UUID=IGN\n",
+    "status": 0
+   },
+   {
+    "out": "NAME         TYPE SIZE USED PRIO\n/mnt/i/swap3 file 100M   0B   -2\nNAME         SIZE\n/mnt/i/swap3 100M\n/mnt/i/swap3 file 104853504    0   -2\nswapon: /mnt/i/swap3: already active -- ignored\nswapoff /mnt/i/swap3\n",
+    "status": 0
+   },
+   {
+    "out": "mkswap: hole: insecure permissions 0644, fix with: chmod 0600 hole\n\nmkswap: hole contains holes or other unsupported extents.\n        This swap file can be rejected by kernel on swap activation!\n        Use --verbose for more details.\n\nSetting up swapspace version 1, size = 50 MiB (52424704 bytes)\nno label, UUID=IGN\nswapon: /mnt/i/hole: insecure permissions 0644, 0600 suggested.\nswapon: /mnt/i/hole: skipping - it appears to have holes.\n",
+    "status": 255
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "dd",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "student",
+  "lines": [
+   "dd if=/dev/zero of=f bs=1M count=10; ls -l f; dd if=/dev/zero of=f bs=1M count=10 status=progress; dd if=/dev/zero of=g bs=512 count=1; dd if=/dev/zero of=g bs=512 count=1 status=none",
+   "echo hello | dd; echo hello | dd of=h; cat h; dd if=/nofile of=x; dd foo; dd bs=zz",
+   "dd if=/etc/hostname of=h bs=2 count=1; cat h; dd if=/dev/zero of=/nodir/x count=1; echo; dd if=/etc/hostname conv=ucase",
+   "dd if=f of=k bs=1M skip=8; ls -l k; dd if=f of=/dev/null; dd if=/dev/zero of=f bs=1K count=1 seek=100; ls -l f; dd if=/tmp of=x",
+   "echo abcdef > u; printf XY | dd of=u bs=1 seek=2 conv=notrunc status=none; cat u; dd if=u bs=1 skip=1 count=3 status=none; echo; dd if=/etc/hostname of=x status=noxfer; dd status=bad",
+   "truncate -s 1G t; ls -lh t; ls -s t; truncate -s +10 t; truncate -s -10 t; stat -c %s t; truncate t; truncate -s 5; truncate -s x t; truncate -s 0 t; ls -l t; truncate -c -s 3 nn; ls nn; echo abcdef > u; truncate -s 3 u; cat u; truncate -s 1M /nodir/t",
+   "fallocate z; fallocate -l z; fallocate -l 1x z; fallocate -l 1MB z; stat -c %s z; fallocate -l 10 /nodir/z; fallocate -l 5M z; ls -s z; sync; sync /nofile; echo $?",
+   "chmod 400 z; truncate -s 1 z; dd if=/dev/zero of=z count=1 status=none; dd if=/dev/zero of=/root/q count=1; truncate -s 1 /root/q"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}",
+   "copied, .*"
+  ],
+  "real": [
+   {
+    "out": "10+0 records in\n10+0 records out\n10485760 bytes (10 MB, 10 MiB) IGN\n-rw-r--r-- 1 student student 10485760 DATE f\n10+0 records in\n10+0 records out\n10485760 bytes (10 MB, 10 MiB) IGN\n1+0 records in\n1+0 records out\n512 bytes IGN\n",
+    "status": 0
+   },
+   {
+    "out": "hello\n0+1 records in\n0+1 records out\n6 bytes IGN\n0+1 records in\n0+1 records out\n6 bytes IGN\nhello\ndd: failed to open '/nofile': No such file or directory\ndd: unrecognized operand 'foo'\nTry 'dd --help' for more information.\ndd: invalid number: 'zz'\n",
+    "status": 1
+   },
+   {
+    "out": "1+0 records in\n1+0 records out\n2 bytes IGN\npcdd: failed to open '/nodir/x': No such file or directory\n\nPC01\n0+1 records in\n0+1 records out\n5 bytes IGN\n",
+    "status": 0
+   },
+   {
+    "out": "2+0 records in\n2+0 records out\n2097152 bytes (2.1 MB, 2.0 MiB) IGN\n-rw-r--r-- 1 student student 2097152 DATE k\n20480+0 records in\n20480+0 records out\n10485760 bytes (10 MB, 10 MiB) IGN\n1+0 records in\n1+0 records out\n1024 bytes (1.0 kB, 1.0 KiB) IGN\n-rw-r--r-- 1 student student 103424 DATE f\ndd: error reading '/tmp': Is a directory\n0+0 records in\n0+0 records out\n0 bytes IGN\n",
+    "status": 1
+   },
+   {
+    "out": "abXYef\nbXY\n0+1 records in\n0+1 records out\ndd: invalid status level: ‘bad’\nTry 'dd --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 1.0G DATE t\n0 t\n1073741824\ntruncate: you must specify either ‘--size’ or ‘--reference’\nTry 'truncate --help' for more information.\ntruncate: missing file operand\nTry 'truncate --help' for more information.\ntruncate: Invalid number: ‘x’\n-rw-r--r-- 1 student student 0 DATE t\nls: cannot access 'nn': No such file or directory\nabctruncate: cannot open '/nodir/t' for writing: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "fallocate: no length argument specified\nfallocate: no filename specified\nfallocate: invalid length value specified\n1000000\nfallocate: cannot open /nodir/z: No such file or directory\n5120 z\nsync: error opening '/nofile': No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "truncate: cannot open 'z' for writing: Permission denied\ndd: failed to open 'z': Permission denied\ndd: failed to open '/root/q': Permission denied\ntruncate: cannot open '/root/q' for writing: Permission denied\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "image",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "rm -f disk.img; truncate -s 100M disk.img; mkfs.ext4 -q disk.img; mkdir -p /mnt/i; mount disk.img /mnt/i; df -h /mnt/i; ls /mnt/i; echo hi > /mnt/i/f; umount /mnt/i; mount -o loop disk.img /mnt/i; cat /mnt/i/f; umount /mnt/i; losetup -f | cut -c1-9",
+   {
+    "run": "mkfs.ext4 disk.img",
+    "type": [
+     "n"
+    ]
+   }
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/loop0       90M   24K   83M   1% /mnt/i\nlost+found\nhi\n/dev/loop\n",
+    "status": 0
+   },
+   {
+    "out": "mke2fs 1.47.0 (5-Feb-2023)\ndisk.img contains a ext4 file system\n\tlast mounted on /mnt/i on IGN\nProceed anyway? IGN",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "resize",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "mkfs.ext4 -F -q /dev/sdc 1G; mount /dev/sdc /mnt; df -h /mnt; umount /mnt; e2fsck -f -y /dev/sdc >/dev/null 2>&1",
+   "resize2fs /dev/sdc 2G; resize2fs /dev/sdc 2G; resize2fs /dev/sdc 20G; resize2fs; resize2fs /dev/sdc; mount /dev/sdc /mnt; df -h /mnt; resize2fs /dev/sdc; umount /mnt",
+   "mkfs.xfs -f -q -d size=1g /dev/sdc; mount /dev/sdc /mnt; xfs_growfs /mnt; xfs_growfs /mnt | tail -2; xfs_growfs /dev/sdc | tail -1; resize2fs /dev/sdc; umount /mnt; xfs_growfs /dev/sdc"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdc        974M   24K  907M   1% /mnt\n",
+    "status": 0
+   },
+   {
+    "out": "resize2fs 1.47.0 (5-Feb-2023)\nResizing the filesystem on /dev/sdc to 524288 (4k) blocks.\nThe filesystem on /dev/sdc is now 524288 (4k) blocks long.\n\nresize2fs 1.47.0 (5-Feb-2023)\nThe filesystem is already 524288 (4k) blocks long.  Nothing to do!\n\nresize2fs 1.47.0 (5-Feb-2023)\nThe containing partition (or device) is only 1310720 (4k) blocks.\nYou requested a new size of 5242880 blocks.\n\nresize2fs 1.47.0 (5-Feb-2023)\nUsage: resize2fs [-d debug_flags] [-f] [-F] [-M] [-P] [-p] device [-b|-s|new_size] [-S RAID-stride] [-z undo_file]\n\nresize2fs 1.47.0 (5-Feb-2023)\nResizing the filesystem on /dev/sdc to 1310720 (4k) blocks.\nThe filesystem on /dev/sdc is now 1310720 (4k) blocks long.\n\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdc        4.9G   24K  4.7G   1% /mnt\nresize2fs 1.47.0 (5-Feb-2023)\nThe filesystem is already 1310720 (4k) blocks long.  Nothing to do!\n\n",
+    "status": 0
+   },
+   {
+    "out": "meta-data=/dev/sdc               isize=512    agcount=4, agsize=65536 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=1\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=0\ndata     =                       bsize=4096   blocks=262144, imaxpct=25\n         =                       sunit=0      swidth=0 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\ndata blocks changed from 262144 to 1310720\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\nresize2fs 1.47.0 (5-Feb-2023)\nresize2fs: Bad magic number in super-block while trying to open /dev/sdc\nCouldn't find valid filesystem superblock.\nxfs_growfs: /dev/sdc is not a mounted XFS filesystem\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "lvm",
+  "setup": "[ -d /lab ] && bash /lab/lab.sh\n",
+  "user": "root",
+  "lines": [
+   "printf 'g\\nn\\n\\n\\n+2G\\nn\\n\\n\\n+3G\\nw\\n' | fdisk /dev/sdb >/dev/null; sleep 1; ls /dev/sdb*",
+   "pvs; vgs; lvs; pvcreate /dev/sdb1; pvs; pvs /dev/sdb1; pvdisplay; pvcreate /dev/sdb1; pvcreate /dev/sdz; pvcreate; pvcreate /dev/sdb",
+   "vgcreate vg0 /dev/sdb1; vgs; vgdisplay; pvs; pvdisplay; vgcreate vg0 /dev/sdb2; vgcreate; vgcreate vg1; pvcreate /dev/sdb1; pvremove /dev/sdb1",
+   "vgextend vg0 /dev/sdb2; vgs; pvs; vgextend vg0 /dev/sdb2; pvs -o pv_name,pv_size; vgdisplay -s; vgdisplay vgx; pvdisplay -s",
+   "lvcreate -L 1G -n data vg0",
+   "lvs; lvdisplay; vgs; pvs; vgdisplay vg0 | tail -8; lvs -o +devices; lvs vg0/data; lvs nope; lvs /dev/vg0/nope",
+   "lvcreate -L 100G -n big vg0; lvcreate -L 1G -n data vg0; lvcreate -L 1G vg0; lvcreate -L 10M -n small vg0; lvcreate -l 100%FREE -n rest vg0; lvcreate -l 50%VG -n zz vg0; lvs; vgs; lvcreate -l 10 -n ten nope",
+   "lvremove -y vg0/rest; lvremove -y vg0/small; lvremove vg0/none; lvremove -y vg0/lvol0",
+   "lvextend -L +500M vg0/data; lvextend -L +510M /dev/vg0/data; lvextend -L 500M vg0/data; lvextend -L +100G vg0/data; lvextend -l +100%FREE vg0/data; lvextend -l +100%FREE vg0/data; lvextend vg0/data; pvs",
+   "lvreduce -y -L 1G vg0/data 2>&1 | grep -v \"WARN\\|THIS\"; lvreduce -L 2G vg0/data; lvresize -L 2G vg0/data; lvresize -L +1G vg0/nope; lvextend -L 2G vg0/data; lvextend -L +1G nope/data; lvextend -L +1G /dev/sdc; lvextend -L +1G; lvextend -L 1x vg0/data; lvcreate -L zz -n q vg0; lvcreate -L 1G -n \"a b\" vg0",
+   {
+    "run": "vgremove vg0",
+    "type": [
+     "n"
+    ]
+   },
+   "lvremove -y vg0/data; vgremove vg0; vgs; pvremove /dev/sdb1 /dev/sdb2; pvs; pvremove /dev/sdb1",
+   "vgcreate -s 8M vg2 /dev/sdb1 /dev/sdb2 /dev/sdc; pvscan; vgscan; lvcreate -L 1G -n a vg2; vgreduce vg2 /dev/sdc; vgreduce vg2 /dev/sdb1; lvrename vg2 a b; lvrename vg2/b vg2/c; vgrename vg2 vg3; lvs; vgs --units m; lvs --noheadings; vgs vgz; lvremove -y vg3; vgremove -f vg3; pvs",
+   "pvremove /dev/sdb1 /dev/sdb2 /dev/sdc; mkfs.ext4 -q /dev/sdb2",
+   {
+    "run": "vgcreate vv /dev/sdb2",
+    "type": [
+     "y"
+    ]
+   },
+   "vgs; pvs; vgcreate vv2 /etc/passwd; lvs -a; vgremove vv; pvremove /dev/sdb2"
+  ],
+  "ignore": [
+   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+   "0x[0-9a-f]{8}",
+   "PTUUID=\"[0-9a-f]{8}\"",
+   "\"[0-9a-f]{8}-0\\d\"",
+   "(?<=sectors\\n)(Disk model:.*\\n)?(?=Units)",
+   "(Command \\(m for help\\)|Command \\(\\? for help\\)|default [^)\\n]*\\)|to list all\\)|size\\{KMGTP\\}|\\(Y/N\\)|\\(y,N\\)|Enter = 8300\\)|\\(\\d+-\\d+\\)|Enter name|\\[N\\]o|\\[y/n\\]|\\(parted\\)|Yes/No\\?|\\]\\?|Start\\?|End\\?|number\\?):?[ ]*\\n*[ ]*",
+   [
+    "^Model: .*\\n",
+    ""
+   ],
+   ": [ \\d/\\x08]*done *",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE \\d{4}",
+   "[A-Za-z0-9]{6}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{6}",
+   "-wi-..----",
+   [
+    "^  (LV Status|- currently set|Block device|# open) .*\\n",
+    ""
+   ]
+  ],
+  "real": [
+   {
+    "out": "/dev/sdb  /dev/sdb1  /dev/sdb2\n",
+    "status": 0
+   },
+   {
+    "out": "  Physical volume \"/dev/sdb1\" successfully created.\n  PV         VG Fmt  Attr PSize PFree\n  /dev/sdb1     lvm2 ---  2.00g 2.00g\n  PV         VG Fmt  Attr PSize PFree\n  /dev/sdb1     lvm2 ---  2.00g 2.00g\n  \"/dev/sdb1\" is a new physical volume of \"2.00 GiB\"\n  --- NEW Physical volume ---\n  PV Name               /dev/sdb1\n  VG Name\n  PV Size               2.00 GiB\n  Allocatable           NO\n  PE Size               0\n  Total PE              0\n  Free PE               0\n  Allocated PE          0\n  PV UUID               IGN\n\n  Physical volume \"/dev/sdb1\" successfully created.\n  No device found for /dev/sdz.\n  No command with matching syntax recognised.  Run 'pvcreate --help' for more information.\n  Correct command syntax is:\n  pvcreate PV ...\n\n  Cannot use /dev/sdb: device is partitioned\n",
+    "status": 5
+   },
+   {
+    "out": "  Volume group \"vg0\" successfully created\n  VG  #PV #LV #SN Attr   VSize  VFree\n  vg0   1   0   0 wz--n- <2.00g <2.00g\n  --- Volume group ---\n  VG Name               vg0\n  System ID\n  Format                lvm2\n  Metadata Areas        1\n  Metadata Sequence No  1\n  VG Access             read/write\n  VG Status             resizable\n  MAX LV                0\n  Cur LV                0\n  Open LV               0\n  Max PV                0\n  Cur PV                1\n  Act PV                1\n  VG Size               <2.00 GiB\n  PE Size               4.00 MiB\n  Total PE              511\n  Alloc PE / Size       0 / 0\n  Free  PE / Size       511 / <2.00 GiB\n  VG UUID               IGN\n\n  PV         VG  Fmt  Attr PSize  PFree\n  /dev/sdb1  vg0 lvm2 a--  <2.00g <2.00g\n  --- Physical volume ---\n  PV Name               /dev/sdb1\n  VG Name               vg0\n  PV Size               2.00 GiB / not usable 4.00 MiB\n  Allocatable           yes\n  PE Size               4.00 MiB\n  Total PE              511\n  Free PE               511\n  Allocated PE          0\n  PV UUID               IGN\n\n  A volume group called vg0 already exists.\n  No command with matching syntax recognised.  Run 'vgcreate --help' for more information.\n  Correct command syntax is:\n  vgcreate VG_new PV ...\n\n  No command with matching syntax recognised.  Run 'vgcreate --help' for more information.\n  Correct command syntax is:\n  vgcreate VG_new PV ...\n\n  Can't initialize physical volume \"/dev/sdb1\" of volume group \"vg0\" without -ff\n  /dev/sdb1: physical volume not initialized.\n  PV /dev/sdb1 is used by VG vg0 so please use vgreduce first.\n  (If you are certain you need pvremove, then confirm by using --force twice.)\n  /dev/sdb1: physical volume label not removed.\n",
+    "status": 5
+   },
+   {
+    "out": "  Physical volume \"/dev/sdb2\" successfully created.\n  Volume group \"vg0\" successfully extended\n  VG  #PV #LV #SN Attr   VSize VFree\n  vg0   2   0   0 wz--n- 4.99g 4.99g\n  PV         VG  Fmt  Attr PSize  PFree\n  /dev/sdb1  vg0 lvm2 a--  <2.00g <2.00g\n  /dev/sdb2  vg0 lvm2 a--  <3.00g <3.00g\n  Physical volume '/dev/sdb2' is already in volume group 'vg0'\n  Unable to add physical volume '/dev/sdb2' to volume group 'vg0'\n  /dev/sdb2: physical volume not initialized.\n  PV         PSize\n  /dev/sdb1  <2.00g\n  /dev/sdb2  <3.00g\n  \"vg0\" 4.99 GiB  [0         used / 4.99 GiB free]\n  Volume group \"vgx\" not found\n  Cannot process volume group vgx\n  Device \"/dev/sdb1\" has a capacity of <2.00 GiB\n  Device \"/dev/sdb2\" has a capacity of <3.00 GiB\n",
+    "status": 0
+   },
+   {
+    "out": "  Logical volume \"data\" created.\n",
+    "status": 0
+   },
+   {
+    "out": "  LV   VG  Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  data vg0 IGN 1.00g\n  --- Logical volume ---\n  LV Path                /dev/vg0/data\n  LV Name                data\n  VG Name                vg0\n  LV UUID                IGN\n  LV Write Access        read/write\n  LV Creation host, time pc01, DATE\n  LV Size                1.00 GiB\n  Current LE             256\n  Segments               1\n  Allocation             inherit\n  Read ahead sectors     auto\n\n  VG  #PV #LV #SN Attr   VSize VFree\n  vg0   2   1   0 wz--n- 4.99g 3.99g\n  PV         VG  Fmt  Attr PSize  PFree\n  /dev/sdb1  vg0 lvm2 a--  <2.00g 1020.00m\n  /dev/sdb2  vg0 lvm2 a--  <3.00g   <3.00g\n  Act PV                2\n  VG Size               4.99 GiB\n  PE Size               4.00 MiB\n  Total PE              1278\n  Alloc PE / Size       256 / 1.00 GiB\n  Free  PE / Size       1022 / 3.99 GiB\n  VG UUID               IGN\n\n  LV   VG  Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert Devices\n  data vg0 IGN 1.00g                                                     /dev/sdb1(0)\n  LV   VG  Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  data vg0 IGN 1.00g\n  Volume group \"nope\" not found\n  Cannot process volume group nope\n  Failed to find logical volume \"vg0/nope\"\n",
+    "status": 5
+   },
+   {
+    "out": "  Volume group \"vg0\" has insufficient free space (1022 extents): 25600 required.\n  Logical Volume \"data\" already exists in volume group \"vg0\"\n  Logical volume \"lvol0\" created.\n  Rounding up size to full physical extent 12.00 MiB\n  Logical volume \"small\" created.\n  Logical volume \"rest\" created.\n  Reducing 50%VG to remaining free space 0    in VG.\n  Calculated size of logical volume is 0 extents. Needs to be larger.\n  LV    VG  Attr       LSize  Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  data  vg0 IGN  1.00g\n  lvol0 vg0 IGN  1.00g\n  rest  vg0 IGN  2.98g\n  small vg0 IGN 12.00m\n  VG  #PV #LV #SN Attr   VSize VFree\n  vg0   2   4   0 wz--n- 4.99g    0\n  Volume group \"nope\" not found\n  Cannot process volume group nope\n",
+    "status": 5
+   },
+   {
+    "out": "  Logical volume \"rest\" successfully removed.\n  Logical volume \"small\" successfully removed.\n  Failed to find logical volume \"vg0/none\"\n  Logical volume \"lvol0\" successfully removed.\n",
+    "status": 0
+   },
+   {
+    "out": "  Size of logical volume vg0/data changed from 1.00 GiB (256 extents) to <1.49 GiB (381 extents).\n  Logical volume vg0/data successfully resized.\n  Rounding size to boundary between physical extents: 512.00 MiB.\n  Size of logical volume vg0/data changed from <1.49 GiB (381 extents) to <1.99 GiB (509 extents).\n  Logical volume vg0/data successfully resized.\n  New size given (125 extents) not larger than existing size (509 extents)\n  Insufficient free space: 25600 extents needed, but only 769 available\n  Size of logical volume vg0/data changed from <1.99 GiB (509 extents) to 4.99 GiB (1278 extents).\n  Logical volume vg0/data successfully resized.\n  New size (1278 extents) matches existing size (1278 extents).\n  No command with matching syntax recognised.  Run 'lvextend --help' for more information.\n  PV         VG  Fmt  Attr PSize  PFree\n  /dev/sdb1  vg0 lvm2 a--  <2.00g    0\n  /dev/sdb2  vg0 lvm2 a--  <3.00g    0\n",
+    "status": 0
+   },
+   {
+    "out": "  Size of logical volume vg0/data changed from 4.99 GiB (1278 extents) to 1.00 GiB (256 extents).\n  Logical volume vg0/data successfully resized.\n  New size given (512 extents) not less than existing size (256 extents)\n  Size of logical volume vg0/data changed from 1.00 GiB (256 extents) to 2.00 GiB (512 extents).\n  Logical volume vg0/data successfully resized.\n  Logical volume nope not found in volume group vg0.\n  New size (512 extents) matches existing size (512 extents).\n  Volume group \"nope\" not found\n  Cannot process volume group nope\n  \"/dev/sdc\": Invalid path for Logical Volume.\n  Run `lvextend --help' for more information.\n  No command with matching syntax recognised.  Run 'lvextend --help' for more information.\n  Nearest similar command has syntax:\n  lvextend -L|--size [+]Size[m|UNIT] LV\n  Extend an LV by a specified size.\n\n  Can't parse size argument.\n  Invalid argument for --size: 1x\n  Error during parsing of command line.\n  Size requires number argument.\n  Invalid argument for --size: zz\n  Error during parsing of command line.\n  Logical volume name \"a b\" is invalid.\n  Run `lvcreate --help' for more information.\n",
+    "status": 3
+   },
+   {
+    "out": "Do you really want to remove volume group \"vg0\" containing 1 logical volumes? IGNVolume group \"vg0\" not removed\n",
+    "status": 5
+   },
+   {
+    "out": "  Logical volume \"data\" successfully removed.\n  Volume group \"vg0\" successfully removed\n  Labels on physical volume \"/dev/sdb1\" successfully wiped.\n  Labels on physical volume \"/dev/sdb2\" successfully wiped.\n  No PV found on device /dev/sdb1.\n",
+    "status": 5
+   },
+   {
+    "out": "  Physical volume \"/dev/sdb1\" successfully created.\n  Physical volume \"/dev/sdb2\" successfully created.\n  Physical volume \"/dev/sdc\" successfully created.\n  Volume group \"vg2\" successfully created\n  PV /dev/sdb1   VG vg2             lvm2 [1.99 GiB / 1.99 GiB free]\n  PV /dev/sdb2   VG vg2             lvm2 [2.99 GiB / 2.99 GiB free]\n  PV /dev/sdc    VG vg2             lvm2 [4.99 GiB / 4.99 GiB free]\n  Total: 3 [<9.98 GiB] / in use: 3 [<9.98 GiB] / in no VG: 0 [0   ]\n  Found volume group \"vg2\" using metadata type lvm2\n  Logical volume \"a\" created.\n  Removed \"/dev/sdc\" from volume group \"vg2\"\n  Physical volume \"/dev/sdb1\" still in use\n  Renamed \"a\" to \"b\" in volume group \"vg2\"\n  Renamed \"b\" to \"c\" in volume group \"vg2\"\n  Volume group \"vg2\" successfully renamed to \"vg3\"\n  LV   VG  Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  c    vg3 IGN 1.00g\n  VG  #PV #LV #SN Attr   VSize    VFree\n  vg3   2   1   0 wz--n- 5104.00m 4080.00m\n  c    vg3 IGN 1.00g\n  Volume group \"vgz\" not found\n  Cannot process volume group vgz\n  Logical volume \"c\" successfully removed.\n  Volume group \"vg3\" successfully removed\n  PV         VG Fmt  Attr PSize PFree\n  /dev/sdb1     lvm2 ---  2.00g 2.00g\n  /dev/sdb2     lvm2 ---  3.00g 3.00g\n  /dev/sdc      lvm2 ---  5.00g 5.00g\n",
+    "status": 0
+   },
+   {
+    "out": "  Labels on physical volume \"/dev/sdb1\" successfully wiped.\n  Labels on physical volume \"/dev/sdb2\" successfully wiped.\n  Labels on physical volume \"/dev/sdc\" successfully wiped.\n",
+    "status": 0
+   },
+   {
+    "out": "WARNING: ext4 signature detected on /dev/sdb2 at offset 1080. Wipe it? IGNWiping ext4 signature on /dev/sdb2.\n  Physical volume \"/dev/sdb2\" successfully created.\n  Volume group \"vv\" successfully created\n",
+    "status": 0
+   },
+   {
+    "out": "  VG #PV #LV #SN Attr   VSize  VFree\n  vv   1   0   0 wz--n- <3.00g <3.00g\n  PV         VG Fmt  Attr PSize  PFree\n  /dev/sdb2  vv lvm2 a--  <3.00g <3.00g\n  No device found for /etc/passwd.\n  Volume group \"vv\" successfully removed\n  Labels on physical volume \"/dev/sdb2\" successfully wiped.\n",
+    "status": 0
+   }
+  ]
+ }
+]

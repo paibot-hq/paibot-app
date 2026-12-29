@@ -1,0 +1,463 @@
+{
+  "hook": {
+    "title": "去年のファイルの持ち主が「1101」さんだった",
+    "lead": [
+      "共有フォルダーを `ls -l` で見たら、持ち主の欄に名前ではなく `1101` と出ています。そんな人は会社にいません。誰のファイルで、消してよいのでしょう。",
+      "答えは、Linux が人を何で見分けているかを知ると分かります。人が増えたら入り口を作り、部署が変わったらグループを移し、去ったらきちんと片づける。小さなチームのサーバーでも、AIの計算機を何人かで使う場合でも、最初に要る仕事です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "名札は名前、中身は番号",
+      "paragraphs": [
+        "`id` は、自分が誰として扱われているかを答えます。`uid=1000(student)` の1000が、本当の身元です。名前のほうは、人が読むための名札にすぎません。",
+        "この番号を UID、グループの番号を GID といいます。ファイルに記録されているのも番号です。`ls -l` は、そのつど番号に合う名前を探して見せています。1人だけ特別なのが、UID が0の `root` で、ほとんどの制限を受けない管理者です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ id | tr ' ' '\\n'\nuid=1000(student)\ngid=1000(student)\ngroups=1000(student),4(adm),27(sudo),100(users)",
+          "lang": "shell",
+          "caption": "1行で出るものを、空白の所で折り返した",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ファイルの持ち主として、ディスクに記録されているのは？",
+        "choices": [
+          "ユーザーの名前",
+          "ユーザーの番号（UID）",
+          "名前と番号の両方"
+        ],
+        "answer": "ユーザーの番号（UID）",
+        "why": "`ls -l` に名前が出るのは、表示するときに番号から引いているからです。"
+      }
+    },
+    {
+      "heading": "新しい人の入り口を作る",
+      "paragraphs": [
+        "仲間の入り口を作るのは `useradd` です。`-m` はホームディレクトリも作る指定、`-s` はログインしたときのシェルの指定です。Ubuntu では、この2つを付け忘れると、ホームの無い、使いにくいユーザーができてしまいます。",
+        "作っただけでは、まだパスワードでログインできません。`sudo passwd 名前` で、最初のパスワードを決めます。打った文字は画面に出ませんが、入力はされています。この端末で、`hanako` さんを迎えてください。"
+      ],
+      "demo": {
+        "id": "accounts/users:add",
+        "spec": "useradd でホームとシェルを指定してユーザーを作り、id で確かめ、passwd で最初のパスワードを付ける端末。"
+      },
+      "quick": {
+        "q": "Ubuntu で `sudo useradd taro` とだけ打つと、`/home/taro` は？",
+        "choices": [
+          "作られる",
+          "作られない"
+        ],
+        "answer": "作られない",
+        "why": "Ubuntu の `useradd` は、`-m` を付けたときだけホームを作ります。",
+        "check": {
+          "kind": "choice",
+          "commands": [
+            "true",
+            "sudo useradd taro"
+          ],
+          "test": "id taro && [ ! -e /home/taro ]"
+        }
+      }
+    },
+    {
+      "heading": "ユーザーの正体は、1行の文字",
+      "paragraphs": [
+        "作った人は、`/etc/passwd` という1つのファイルに1行ずつ並んでいます。`:` で区切られた7つの欄は、名前、パスワードの場所、UID、GID、説明、ホーム、シェルの順です。",
+        "2つ目の欄の `x` は、「パスワードは別のファイルにある」という印です。`/etc/passwd` は誰でも読めるので、大事なものは置けません。元の言葉に戻せない形に変えたパスワードが、管理者だけが読める `/etc/shadow` に入っています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ grep student /etc/passwd | tr ':' '\\n'\nstudent\nx\n1000\n1000\nStudent,,,\n/home/student\n/bin/bash\n$ cat /etc/shadow\ncat: /etc/shadow: Permission denied",
+          "lang": "shell",
+          "caption": "1行を、`:` の所で切って縦に並べた",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`web:x:1200:1300::/srv/web:/bin/bash` の UID は？",
+        "choices": null,
+        "answer": "1200",
+        "why": "3つ目の欄が UID、4つ目が GID です。",
+        "check": {
+          "kind": "out",
+          "setup": "groupadd -g 1300 w; useradd -u 1200 -g 1300 -d /srv/web -s /bin/bash web",
+          "run": "id -u web"
+        }
+      }
+    },
+    {
+      "heading": "グループに足す。`-a` を忘れない",
+      "paragraphs": [
+        "`aki` さんは営業の `sales` にいます。開発の `dev` にも入ってもらいましょう。`usermod -aG dev aki` と打つと、今のグループを残したまま `dev` が増えました。",
+        "`-a` は「足す」の意味です。付け忘れて `usermod -G dev aki` と打つと、「`dev` だけにする」になり、`sales` から外れてしまいます。相手が `sudo` を使う人なら、その権限まで失うことがあります。",
+        "足したグループは、次にログインしたときから効きます。すでに開いている端末では、変わらないままです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ id aki\nuid=1101(aki) gid=1101(aki) groups=1101(aki),1100(sales)\n$ sudo usermod -aG dev aki\n$ id aki\nuid=1101(aki) gid=1101(aki) groups=1101(aki),1100(sales),1200(dev)",
+          "lang": "shell",
+          "run": {
+            "setup": "groupadd -g 1100 sales; groupadd -g 1200 dev; useradd -m -s /bin/bash -G sales -u 1101 aki"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "追加のグループに `sales` だけを持つ `aki` に、`sudo usermod -G dev aki` と打った。`sales` には？",
+        "choices": [
+          "残っている",
+          "入っていない"
+        ],
+        "answer": "入っていない",
+        "why": "`-a` の無い `-G` は、追加のグループを、書いたものだけに置き換えます。",
+        "check": {
+          "kind": "choice",
+          "setup": "groupadd -g 1100 sales; groupadd -g 1200 dev; useradd -m -s /bin/bash -G sales -u 1101 aki",
+          "commands": [
+            "sudo usermod -aG dev aki",
+            "sudo usermod -G dev aki"
+          ],
+          "test": "id -nG aki | grep -qw dev && ! id -nG aki | grep -qw sales"
+        }
+      }
+    },
+    {
+      "heading": "全員に配るものは、ひな形に入れておく",
+      "paragraphs": [
+        "新しい人のホームには、初めから `.bashrc` などが入っています。これは `/etc/skel` というディレクトリの中身が、丸ごと写されたものです。skel は skeleton、「骨組み」の略です。",
+        "だから、全員に読んでほしい案内は、`/etc/skel` に1つ置けば済みます。ただし写すのは、ホームを作るその時だけです。前からいる人のところには、あとから置いても届きません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo \"Welcome\" | sudo tee /etc/skel/README\nWelcome\n$ sudo useradd -m -s /bin/bash jiro\n$ sudo ls -A /home/jiro\n.bash_logout  .bashrc  .profile  README",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/etc/skel/README` を置いたのは、`aki` さんの入り口を作った翌日。`aki` さんのホームに `README` は？",
+        "choices": [
+          "ある",
+          "ない"
+        ],
+        "answer": "ない",
+        "why": "写されるのは、ホームを作った時点の中身です。今いる人には、別に配ります。"
+      }
+    },
+    {
+      "heading": "去った人を片づけると、番号だけが残る",
+      "paragraphs": [
+        "`rio` さんが退職しました。`userdel -r` は、ユーザーの行と一緒に、ホームディレクトリも消します。`-r` を付けなければ、ホームは残ります。中の書類が要るかもしれないなら、先に写しを取っておきます。",
+        "ところが、ホームの外にあったファイルは消えません。持ち主の番号1101に合う名前がもう無いので、`ls -l` は番号のまま見せるしかなくなりました。これが、冒頭の「1101さん」の正体です。引き継ぐ人が決まったら、`chown` で持ち主を付け替えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo userdel -r rio 2> /dev/null\n$ ls -l /srv/share/plan.txt\n-rw-r--r-- 1 1101 1101 5 Jan 18 09:00 /srv/share/plan.txt\n$ sudo find /srv -nouser\n/srv/share/plan.txt",
+          "lang": "shell",
+          "caption": "`find -nouser` は、持ち主のいないファイルを探す",
+          "run": {
+            "setup": "useradd -m -u 1101 rio; mkdir /srv/share; echo plan > /srv/share/plan.txt; chown rio: /srv/share/plan.txt",
+            "ignore": [
+              "[A-Z][a-z]{2} +\\d+ +[\\d:]+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`userdel -r rio` のあと、`/srv/share` にあった `rio` さんのファイルは？",
+        "choices": [
+          "一緒に消える",
+          "残り、持ち主が番号で見える",
+          "残り、持ち主が `root` になる"
+        ],
+        "answer": "残り、持ち主が番号で見える",
+        "why": "`-r` が消すのは、ホームディレクトリとその人のメール置き場だけです。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "4つのファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1行の文字」は、正確には、`:` で区切った表の1行です。ユーザーとグループの情報は、次のファイルに分けて置かれています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ファイル",
+              "1行の中身"
+            ],
+            [
+              "`/etc/passwd`",
+              "名前:x:UID:GID:説明:ホーム:シェル"
+            ],
+            [
+              "`/etc/shadow`",
+              "名前:変換したパスワード:最後に変えた日:期限など"
+            ],
+            [
+              "`/etc/group`",
+              "グループ名:x:GID:追加で入っている人"
+            ],
+            [
+              "`/etc/gshadow`",
+              "グループのパスワードと管理者（ふだんは使わない）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`/etc/shadow` の2つ目の欄が `!` や `*` で始まっていれば、そのパスワードではログインできません。作ったばかりで、まだパスワードを決めていないユーザーがそうです。",
+        "これらのファイルは直接書き換えず、`useradd` や `usermod` を使います。1文字のまちがいで、誰もログインできなくなることがあるからです。",
+        "発展：`getent passwd student` と打つと、ファイルに加えて、会社の共通の名簿（LDAP など）につないでいるときは、そこからも探します。`getent group sales` のように、グループも引けます。"
+      ]
+    },
+    {
+      "heading": "番号の割り当て",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「番号が本当の身元」の UID は、正確には、役目ごとに範囲を分けて使われています。範囲は `/etc/login.defs` で決まっていて、次は Ubuntu と AlmaLinux の今の既定です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "UID",
+              "使い道"
+            ],
+            [
+              "0",
+              "`root`。名前ではなく、0であることが特別"
+            ],
+            [
+              "1〜999",
+              "サービスを動かすためのシステムのユーザー"
+            ],
+            [
+              "1000〜60000",
+              "人のためのユーザー"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "システムのユーザーは、`useradd -r` で作ります。シェルを `/usr/sbin/nologin` にしておくと、ログインしても、断りの文が出てすぐ終わります。",
+        "UID を自分で決めるなら `-u` を付けます。決めなければ、使われている人用の番号の次が割り当てられます。",
+        "取り違えやすい点：消した人の番号は、次に作る人に割り当てられることがあります。すると、残っていたファイルが、その新しい人の持ち物に見えてしまいます。片づけのときに `find -nouser` で探しておくのは、このためです。"
+      ]
+    },
+    {
+      "heading": "useradd と既定値",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `-m` と `-s` は、正確には、付けなかったときの動きがディストリビューションで違います。どちらでも同じ結果にしたいなら、いつも両方を書いておくのが確実です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "付けなかったとき",
+              "Ubuntu",
+              "AlmaLinux"
+            ],
+            [
+              "`-m`",
+              "ホームを作らない",
+              "ホームを作る"
+            ],
+            [
+              "`-s`",
+              "`/bin/sh`",
+              "`/bin/bash`"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "オプション",
+              "決めること"
+            ],
+            [
+              "`-m`",
+              "ホームを作る（`/etc/skel` を写す）"
+            ],
+            [
+              "`-s シェル`",
+              "ログインシェル"
+            ],
+            [
+              "`-c 説明`",
+              "名前や部署などのメモ"
+            ],
+            [
+              "`-g グループ`",
+              "プライマリグループ"
+            ],
+            [
+              "`-G a,b`",
+              "追加のグループ（空白を入れずに `,` で並べる）"
+            ],
+            [
+              "`-u 番号`",
+              "UID"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "既定値は `useradd -D` で見られます。元になるのは `/etc/default/useradd` と `/etc/login.defs` です。",
+        "Ubuntu には、質問に答えていくとホームもパスワードも用意してくれる `adduser` もあります。AlmaLinux の `adduser` は、`useradd` の別名にすぎません。"
+      ]
+    },
+    {
+      "heading": "usermod と passwd",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「足す」`usermod` は、正確には、今いるユーザーの `/etc/passwd` や `/etc/group` の内容を変えるコマンドです。`useradd` と同じ文字のオプションが、だいたい同じ意味で使えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つもの",
+              "変わること"
+            ],
+            [
+              "`usermod -aG dev aki`",
+              "追加のグループに `dev` を足す"
+            ],
+            [
+              "`usermod -g dev aki`",
+              "プライマリグループを `dev` に"
+            ],
+            [
+              "`usermod -s /bin/bash aki`",
+              "ログインシェル"
+            ],
+            [
+              "`usermod -l akiko aki`",
+              "名前を `aki` から `akiko` に"
+            ],
+            [
+              "`usermod -d /home/akiko -m aki`",
+              "ホームの場所を変え、中身も移す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`passwd` は、何も付けなければ自分のパスワードを変えます。まず今のパスワードを聞かれます。`sudo passwd aki` なら、今のものを知らなくても、`aki` のパスワードを決め直せます。",
+        "取り違えやすい点：`-l` で名前を変えても、ホームのディレクトリ名と、同じ名前のグループは変わりません。ホームは `-d` と `-m` で、グループは `groupmod` で別に変えます。"
+      ]
+    },
+    {
+      "heading": "2種類のグループ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「グループに足す」のグループには、正確には2種類あります。プライマリグループは1人に1つで、新しく作ったファイルのグループになります。それ以外は追加のグループで、いくつでも入れます。",
+        "`useradd` は、ふつうユーザーと同じ名前のグループを作り、それをプライマリにします。`/etc/group` の4つ目の欄に並ぶのは追加で入っている人だけなので、プライマリの人は載りません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つもの",
+              "働き"
+            ],
+            [
+              "`groupadd dev`",
+              "グループを作る（`-g` で GID を指定）"
+            ],
+            [
+              "`groupmod -n qa dev`",
+              "名前を `dev` から `qa` に変える"
+            ],
+            [
+              "`gpasswd -d aki dev`",
+              "`aki` を `dev` から外す"
+            ],
+            [
+              "`groupdel dev`",
+              "グループを消す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "誰かのプライマリグループになっているグループは、`groupdel` で消せません。先に、その人のプライマリグループを変えます。",
+        "今の端末で、すぐに追加のグループを使いたいときは `newgrp dev` と打ちます。そのグループをプライマリにした、新しいシェルが始まります。",
+        "`sudo` を使える人のグループは、Ubuntu では `sudo`、AlmaLinux では `wheel` です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "この行の人は、ログインできる？",
+      "prompt": "`getent passwd backup` と打ったら、下の1行が出た。どんなユーザーか、読み取りたい。",
+      "steps": [
+        "3つ目の欄の UID は34です。1000より小さいので、人ではなくシステムのユーザーです。",
+        "6つ目の欄から、ホームは `/var/backups` です。",
+        "最後の欄が `/usr/sbin/nologin` なので、ログインしようとしても、断られてすぐ終わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ getent passwd backup\nbackup:x:34:34:backup:/var/backups:/usr/sbin/nologin",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "UID が34のシステムのユーザーで、ホームは `/var/backups`。ログインして使うことはできない。"
+    },
+    {
+      "title": "うっかり外したグループを戻す",
+      "prompt": "`aki` は、追加のグループとして `sales` に入っていた。`dev` にも足すつもりで `sudo usermod -G dev aki` と打ってしまった。両方に入った状態にしたい。",
+      "steps": [
+        "`id -nG aki` で、今のグループを名前だけで確かめます。`sales` が消えています。",
+        "足りないのは `sales` です。今度は `-a` を付けて、`sudo usermod -aG sales aki` と打ちます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo usermod -G dev aki\n$ id -nG aki\naki dev\n$ sudo usermod -aG sales aki\n$ id -nG aki\naki sales dev",
+          "lang": "shell",
+          "run": {
+            "setup": "groupadd -g 1100 sales; groupadd -g 1200 dev; useradd -m -s /bin/bash -G sales -u 1101 aki"
+          }
+        }
+      ],
+      "answer": "`sudo usermod -aG sales aki`"
+    },
+    {
+      "title": "ユーザーは消して、ホームは残す",
+      "prompt": "`aki` が別の会社へ移った。ユーザーは消したいが、ホームの書類は、あとで引き継ぐ人が見るかもしれない。",
+      "steps": [
+        "`userdel` に `-r` を付けなければ、ホームは残ります。",
+        "残ったホームは、持ち主が番号になります。引き継ぐ人が決まったら、`chown -R` で付け替えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo userdel aki\n$ id aki\nid: ‘aki’: no such user\n$ stat -c '%u %n' /home/aki\n1101 /home/aki",
+          "lang": "shell",
+          "caption": "`%u` は持ち主の番号、`%n` は名前",
+          "run": {
+            "setup": "groupadd -g 1100 sales; groupadd -g 1200 dev; useradd -m -s /bin/bash -G sales -u 1101 aki"
+          }
+        }
+      ],
+      "answer": "`-r` を付けずに `sudo userdel aki` と打つ。`/home/aki` は、持ち主が1101のまま残る。"
+    }
+  ],
+  "summary": [
+    "人もファイルの持ち主も、本当は番号（UID）で見分けられている。名前や所属は `/etc/passwd`・`/etc/shadow`・`/etc/group` に1行ずつ書かれている。",
+    "作るのは `useradd -m -s /bin/bash 名前`、続けて `passwd 名前`。ホームには `/etc/skel` の中身が写される。",
+    "グループを足すのは `usermod -aG`。去る人は `userdel`（ホームごとなら `-r`）で消し、ホームの外に残ったファイルは `chown` で引き継ぐ。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

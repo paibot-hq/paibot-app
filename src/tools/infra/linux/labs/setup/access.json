@@ -1,0 +1,104 @@
+{
+  "demos": {
+    "first": {
+      "title": "はじめて server01 に入る",
+      "tasks": [
+        {
+          "ask": "`ssh server01` で入りましょう。指紋を聞かれたら `yes`、パスワードは `student` です。入ったら `hostname` と打ち、`exit` で戻ります。",
+          "hint": "パスワードは打っても画面に出ませんが、届いています。打ち終わったら Enter です。",
+          "answer": { "run": "ssh server01", "type": ["yes", "student", "hostname", "exit"] },
+          "check": { "state": "[ -s /home/student/.ssh/known_hosts ]" },
+          "done": "プロンプトが `student@server01` に変わりました。相手の指紋は、手元の `~/.ssh/known_hosts` に記録されています。"
+        },
+        {
+          "ask": "手元（pc01）に戻ってから、今度は入らずに、`server01` の `/etc/redhat-release` を `cat` した結果だけを取ってきましょう。",
+          "hint": "`ssh server01` の後ろに、向こうで動かしたいコマンドをそのまま続けます。",
+          "answer": { "run": "ssh server01 cat /etc/redhat-release", "type": ["student"] },
+          "check": { "ran": "^ssh\\s.*(server01|192\\.168\\.1\\.20)\\s.*redhat-release" },
+          "done": "指紋のことは、もう聞かれませんでした。コマンドが終わると、すぐ手元に戻ります。"
+        }
+      ],
+      "unreal": "server01 が要る"
+    },
+    "power": {
+      "title": "予約して、取り消して、再起動する",
+      "tasks": [
+        {
+          "ask": "この pc01 の電源を、今夜 `23:00` に切る予約をしましょう。",
+          "hint": "`sudo shutdown -h` のあとに時刻です。電源を切るのは、何も付けないときの動きでもあります。",
+          "answer": "sudo shutdown -h 23:00",
+          "check": { "state": "grep -q MODE=poweroff /run/systemd/shutdown/scheduled" },
+          "done": "返事に、予約の時刻と取り消し方が出ました。それまでは、ふつうに使えます。"
+        },
+        {
+          "ask": "やっぱりやめます。予約を取り消しましょう。",
+          "hint": "cancel の頭文字です。",
+          "answer": "sudo shutdown -c",
+          "check": { "state": "! [ -e /run/systemd/shutdown/scheduled ]" },
+          "done": "予約はなくなりました。本物では、取り消したという知らせが画面に出ることもあります。"
+        },
+        {
+          "ask": "いますぐ再起動してみましょう。練習用なので、安心してどうぞ。",
+          "hint": "`sudo reboot` でも、`sudo shutdown -r now` でもできます。",
+          "answer": "sudo reboot",
+          "check": { "state": "[ \"$(cut -d. -f1 /proc/uptime)\" -lt 1800 ]", "fails": true },
+          "done": "戻ってきました。`uptime` と打つと、起動してからの時間がほとんど0になっています。"
+        }
+      ],
+      "unreal": "コンテナは再起動すると消えてしまう"
+    }
+  },
+  "drill": {
+    "title": "遠くのサーバーの、夜の点検",
+    "intro": "手元は pc01、点検する相手は server01（192.168.1.20）です。利用者はどちらも `student`、パスワードも `student` です。前の担当者から、秘密鍵 `~/keys/office_key` を預かっています。",
+    "setup": {
+      "pc01": "mkdir -p /home/student/keys; cp /etc/ssh/ssh_host_ed25519_key /home/student/keys/office_key; chmod 700 /home/student/keys; chmod 600 /home/student/keys/office_key; chown -R student: /home/student/keys",
+      "server01": "mkdir -p /home/student/.ssh; ssh-keyscan -t ed25519 192.168.1.10 2>/dev/null | cut -d' ' -f2- > /home/student/.ssh/authorized_keys; chmod 700 /home/student/.ssh; chmod 600 /home/student/.ssh/authorized_keys; chown -R student: /home/student/.ssh; printf 'Port 22\\nPort 2222\\n' > /etc/ssh/sshd_config.d/10-lab.conf; firewall-cmd -q --add-port=2222/tcp > /dev/null; systemctl restart sshd"
+    },
+    "tasks": [
+      {
+        "ask": "server01 に `ssh` で入り、向こうのホームに `touch started` で空のファイルを作ってから、手元に戻ってください。",
+        "hint": "入ったあとに打つコマンドは、すべて向こうで動きます。戻るときは `exit` です。",
+        "answer": { "run": "ssh server01", "type": ["yes", "student", "touch started", "exit"] },
+        "check": { "state": "[ -e /home/student/started ]", "on": "server01" },
+        "done": "`started` は server01 のほうにできました。手元で `ls` しても見えません。"
+      },
+      {
+        "ask": "手元に戻っていることを確かめてから、預かった秘密鍵を使って、server01 の `hostname` を動かしてください。向こうのシェルには入らず、1行で済ませます。",
+        "hint": "秘密鍵のファイルを選ぶのは `-i` です。コマンドは相手の名前の後ろに書きます。",
+        "answer": "ssh -i ~/keys/office_key server01 hostname",
+        "check": { "ran": "^ssh\\s(?=.*-i\\s*\\S*office_key(\\s|$))(?=.*(server01|192\\.168\\.1\\.20))(?=.*hostname)" },
+        "done": "パスワードを聞かれませんでした。サーバーには、対になる公開鍵が登録されています。"
+      },
+      {
+        "ask": "server01 の `sshd` は、予備として2222番のポートでも待っています。同じ秘密鍵で2222番から入り、向こうのホームに `touch port2222` でファイルを作ってください。",
+        "hint": "ポートは `-p` です。入口が違うので、はじめの1回だけ、また指紋を聞かれます。`yes` と答えます。",
+        "answer": { "run": "ssh -p 2222 -i ~/keys/office_key server01 touch port2222", "type": ["yes"] },
+        "check": { "ran": "^ssh\\s.*(-p\\s*|[Pp]ort[= ])2222", "state": "[ -e /home/student/port2222 ]", "on": "server01", "fails": true },
+        "done": "入って打っても、後ろにコマンドを付けても、結果は同じです。"
+      },
+      {
+        "ask": "手元の pc01 は、今から15分後に再起動させます。予約してください。",
+        "hint": "`shutdown` に、再起動の `-r` と、今からの分数を付けます。管理者の権限が要ります。",
+        "answer": "sudo shutdown -r +15",
+        "check": { "state": "grep -q MODE=reboot /run/systemd/shutdown/scheduled" },
+        "done": "返事の時刻が、15分後になっているはずです。"
+      },
+      {
+        "ask": "まだ作業が残っていました。pc01 の再起動の予約を取り消してください。",
+        "hint": "`shutdown` のオプション1つで取り消せます。",
+        "answer": "sudo shutdown -c",
+        "check": { "state": "! [ -e /run/systemd/shutdown/scheduled ]" },
+        "done": "予約が消えました。"
+      },
+      {
+        "ask": "最後に、server01 のほうを、いますぐ再起動してください。電源を切ってしまうと、もう `ssh` では起こせません。",
+        "hint": "server01 に入って `sudo reboot` と打つか、手元から `ssh server01 sudo reboot` です。鍵でもパスワードでも構いません。",
+        "answer": "ssh -i ~/keys/office_key server01 sudo reboot",
+        "check": { "state": "[ \"$(cut -d. -f1 /proc/uptime)\" -lt 1800 ]", "on": "server01", "fails": true },
+        "done": "つながりは向こうから切られ、server01 は起動し直しました。少し待てば、また入れます。"
+      }
+    ],
+    "unreal": "server01 が要る"
+  }
+}

@@ -1,0 +1,1181 @@
+[
+ {
+  "name": "ls",
+  "setup": "",
+  "lines": [
+   "mkdir d; touch a \"b c\" \"it's\" x.sh y.tar.gz z.jpg; chmod +x x.sh; ln -s a l; ln -s nope o; mkdir -m 1777 st; mkdir -m 777 ow; mkdir -m 1755 sk; ln a hard; echo hi > f; mkdir -p r/s r/.h; echo 12345 > r/s/t",
+   "ls",
+   "ls -l",
+   "ls -F",
+   "ls -1",
+   "ls --color=never",
+   "ls | cat",
+   "ls -l --color=never d a",
+   "ls -d /dev/null /home",
+   "ls -m",
+   "ls --color=always -x | cat",
+   "ls -lah r",
+   "ls nofile a d",
+   "ls -a; ls -A; ls -r; ls -S; ls -lS",
+   "ls -d */; ls -l */; ls -1 -a r; ls -h -s; ls -s; ls -n",
+   "ls -ln f; ls -lg f; ls -lo f; ls -lG f; ls -Q; ls -v; ls -X; ls --sort=size; ls -B; ls --group-directories-first",
+   "ls -l /dev/null /dev/tty; ls *.txt; ls -l l1; ls --hide='*.sh'; ls -I 'a*'; ls -ls; ls -lhs; ls -p; ls --file-type; ls -lk f; ls -L; ls -b; ls -N; ls -w 20; ls ''; ls -- -x",
+   "ls -lR; ls -R r; ls -lR r | cat; ls r d; ls -ld .; ls -la r",
+   "ls -l l o; ls -F l; ls -lF; ls -L o; ls -lH l; ls -lL; ",
+   "ls -Y; ls --foo; ls -w x; ls --color=foo; ls --sort; ls --time-style=foo -l; ls --re; ls -w; ls --all=3; ls --block-size=q; ls --sort=foo; ls --time=foo",
+   "ls --time-style=+%% -l f; ls -l --block-size=M f; ls -l --block-size=1K f; ls -l --si f; ls -g f; ls -o f; ls -C -F | cat",
+   "mkdir n; chmod 000 n; ls n; ls -l n; ls -ld n; chmod 444 r; ls r; ls -l r; ls r | cat; chmod 111 r; ls r; ls r/s; ls -l r/s; chmod 755 r n; ls /root; ls -l /root; ls /root/x",
+   "touch 'a$b' '#h' 'h#' '~x' 'a\"b' \"a'b\\\"c\" 日本 ' s' 'e=f' '[x]' 'back\\slash' '{' '{}' 'a:b' 'a;b' '*' '-dash' $'a\\nb' $'t\\tb'",
+   "ls",
+   "ls -1",
+   "ls -l",
+   "ls --color=never",
+   "ls | cat",
+   "ls -Q",
+   "ls -m",
+   "rm -v ./*; ls"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": " a      d   hard    l   ow   sk   x.sh       z.jpg\n'b c'   f  \"it's\"   o   r    st   y.tar.gz\n",
+    "status": 0
+   },
+   {
+    "out": "total 24\n-rw-r--r-- 2 student student    0 DATE  a\n-rw-r--r-- 1 student student    0 DATE 'b c'\ndrwxr-xr-x 2 student student 4096 DATE  d\n-rw-r--r-- 1 student student    3 DATE  f\n-rw-r--r-- 2 student student    0 DATE  hard\n-rw-r--r-- 1 student student    0 DATE \"it's\"\nlrwxrwxrwx 1 student student    1 DATE  l -> a\nlrwxrwxrwx 1 student student    4 DATE  o -> nope\ndrwxrwxrwx 2 student student 4096 DATE  ow\ndrwxr-xr-x 4 student student 4096 DATE  r\ndrwxr-xr-t 2 student student 4096 DATE  sk\ndrwxrwxrwt 2 student student 4096 DATE  st\n-rwxr-xr-x 1 student student    0 DATE  x.sh\n-rw-r--r-- 1 student student    0 DATE  y.tar.gz\n-rw-r--r-- 1 student student    0 DATE  z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": " a      d/   hard    l@   ow/   sk/   x.sh*      z.jpg\n'b c'   f   \"it's\"   o@   r/    st/   y.tar.gz\n",
+    "status": 0
+   },
+   {
+    "out": "a\n'b c'\nd\nf\nhard\n\"it's\"\nl\no\now\nr\nsk\nst\nx.sh\ny.tar.gz\nz.jpg\n",
+    "status": 0
+   },
+   {
+    "out": " a      d   hard    l   ow   sk   x.sh\t     z.jpg\n'b c'   f  \"it's\"   o   r    st   y.tar.gz\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb c\nd\nf\nhard\nit's\nl\no\now\nr\nsk\nst\nx.sh\ny.tar.gz\nz.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 2 student student    0 DATE a\n\nd:\ntotal 0\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/null  /home\n",
+    "status": 0
+   },
+   {
+    "out": "a, 'b c', d, f, hard, \"it's\", l, o, ow, r, sk, st, x.sh, y.tar.gz, z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "a  b c  d  f  hard  it's  l  o  ow  r  sk  st  x.sh  y.tar.gz  z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "total 16K\ndrwxr-xr-x 4 student student 4.0K DATE .\ndrwxr-x--- 7 student student 4.0K DATE ..\ndrwxr-xr-x 2 student student 4.0K DATE .h\ndrwxr-xr-x 2 student student 4.0K DATE s\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access 'nofile': No such file or directory\na\n\nd:\n",
+    "status": 2
+   },
+   {
+    "out": " .              .bashrc                     a      f       l    r    x.sh\n ..             .profile                   'b c'   hard    o    sk   y.tar.gz\n .bash_logout   .sudo_as_admin_successful   d     \"it's\"   ow   st   z.jpg\n .bash_logout                a      hard    ow   x.sh\n .bashrc                    'b c'  \"it's\"   r    y.tar.gz\n .profile                    d      l       sk   z.jpg\n .sudo_as_admin_successful   f      o       st\n z.jpg      x.sh   sk   ow   l       hard   d      a\n y.tar.gz   st     r    o   \"it's\"   f     'b c'\n d    r    st   f   a      hard    x.sh       z.jpg\n ow   sk   o    l  'b c'  \"it's\"   y.tar.gz\ntotal 24\ndrwxr-xr-x 2 student student 4096 DATE  d\ndrwxrwxrwx 2 student student 4096 DATE  ow\ndrwxr-xr-x 4 student student 4096 DATE  r\ndrwxr-xr-t 2 student student 4096 DATE  sk\ndrwxrwxrwt 2 student student 4096 DATE  st\nlrwxrwxrwx 1 student student    4 DATE  o -> nope\n-rw-r--r-- 1 student student    3 DATE  f\nlrwxrwxrwx 1 student student    1 DATE  l -> a\n-rw-r--r-- 2 student student    0 DATE  a\n-rw-r--r-- 1 student student    0 DATE 'b c'\n-rw-r--r-- 2 student student    0 DATE  hard\n-rw-r--r-- 1 student student    0 DATE \"it's\"\n-rwxr-xr-x 1 student student    0 DATE  x.sh\n-rw-r--r-- 1 student student    0 DATE  y.tar.gz\n-rw-r--r-- 1 student student    0 DATE  z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "d/  ow/  r/  sk/  st/\nd/:\ntotal 0\n\now/:\ntotal 0\n\nr/:\ntotal 4\ndrwxr-xr-x 2 student student 4096 DATE s\n\nsk/:\ntotal 0\n\nst/:\ntotal 0\n.\n..\n.h\ns\ntotal 24K\n   0  a     4.0K  f         0  l   4.0K  r      0  x.sh\n   0 'b c'     0  hard      0  o   4.0K  sk     0  y.tar.gz\n4.0K  d        0 \"it's\"  4.0K  ow  4.0K  st     0  z.jpg\ntotal 24\n0  a     4  d  0  hard   0  l  4  ow  4  sk  0  x.sh      0  z.jpg\n0 'b c'  4  f  0 \"it's\"  0  o  4  r   4  st  0  y.tar.gz\ntotal 24\n-rw-r--r-- 2 1000 1000    0 DATE  a\n-rw-r--r-- 1 1000 1000    0 DATE 'b c'\ndrwxr-xr-x 2 1000 1000 4096 DATE  d\n-rw-r--r-- 1 1000 1000    3 DATE  f\n-rw-r--r-- 2 1000 1000    0 DATE  hard\n-rw-r--r-- 1 1000 1000    0 DATE \"it's\"\nlrwxrwxrwx 1 1000 1000    1 DATE  l -> a\nlrwxrwxrwx 1 1000 1000    4 DATE  o -> nope\ndrwxrwxrwx 2 1000 1000 4096 DATE  ow\ndrwxr-xr-x 4 1000 1000 4096 DATE  r\ndrwxr-xr-t 2 1000 1000 4096 DATE  sk\ndrwxrwxrwt 2 1000 1000 4096 DATE  st\n-rwxr-xr-x 1 1000 1000    0 DATE  x.sh\n-rw-r--r-- 1 1000 1000    0 DATE  y.tar.gz\n-rw-r--r-- 1 1000 1000    0 DATE  z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 1 1000 1000 3 DATE f\n-rw-r--r-- 1 student 3 DATE f\n-rw-r--r-- 1 student 3 DATE f\n-rw-r--r-- 1 student 3 DATE f\n\"a\"    \"d\"  \"hard\"  \"l\"  \"ow\"  \"sk\"  \"x.sh\"      \"z.jpg\"\n\"b c\"  \"f\"  \"it's\"  \"o\"  \"r\"   \"st\"  \"y.tar.gz\"\n a      d   hard    l   ow   sk   x.sh       z.jpg\n'b c'   f  \"it's\"   o   r    st   y.tar.gz\n a      d   hard    l   ow   sk   y.tar.gz   x.sh\n'b c'   f  \"it's\"   o   r    st   z.jpg\n d    r    st   f   a      hard    x.sh       z.jpg\n ow   sk   o    l  'b c'  \"it's\"   y.tar.gz\n a      d   hard    l   ow   sk   x.sh       z.jpg\n'b c'   f  \"it's\"   o   r    st   y.tar.gz\n d    r    st  'b c'   hard    l   x.sh       z.jpg\n ow   sk   a    f     \"it's\"   o   y.tar.gz\n",
+    "status": 0
+   },
+   {
+    "out": "crw-rw-rw- 1 root root 1, 3 DATE /dev/null\ncrw-rw-rw- 1 root tty  5, 0 DATE /dev/tty\nls: cannot access '*.txt': No such file or directory\nls: cannot access 'l1': No such file or directory\n a  'b c'   d   f   hard  \"it's\"   l   o   ow   r   sk   st   y.tar.gz   z.jpg\n'b c'   f     \"it's\"   o    r    st     y.tar.gz\n d      hard   l       ow   sk   x.sh   z.jpg\ntotal 24\n0 -rw-r--r-- 2 student student    0 DATE  a\n0 -rw-r--r-- 1 student student    0 DATE 'b c'\n4 drwxr-xr-x 2 student student 4096 DATE  d\n4 -rw-r--r-- 1 student student    3 DATE  f\n0 -rw-r--r-- 2 student student    0 DATE  hard\n0 -rw-r--r-- 1 student student    0 DATE \"it's\"\n0 lrwxrwxrwx 1 student student    1 DATE  l -> a\n0 lrwxrwxrwx 1 student student    4 DATE  o -> nope\n4 drwxrwxrwx 2 student student 4096 DATE  ow\n4 drwxr-xr-x 4 student student 4096 DATE  r\n4 drwxr-xr-t 2 student student 4096 DATE  sk\n4 drwxrwxrwt 2 student student 4096 DATE  st\n0 -rwxr-xr-x 1 student student    0 DATE  x.sh\n0 -rw-r--r-- 1 student student    0 DATE  y.tar.gz\n0 -rw-r--r-- 1 student student    0 DATE  z.jpg\ntotal 24K\n   0 -rw-r--r-- 2 student student    0 DATE  a\n   0 -rw-r--r-- 1 student student    0 DATE 'b c'\n4.0K drwxr-xr-x 2 student student 4.0K DATE  d\n4.0K -rw-r--r-- 1 student student    3 DATE  f\n   0 -rw-r--r-- 2 student student    0 DATE  hard\n   0 -rw-r--r-- 1 student student    0 DATE \"it's\"\n   0 lrwxrwxrwx 1 student student    1 DATE  l -> a\n   0 lrwxrwxrwx 1 student student    4 DATE  o -> nope\n4.0K drwxrwxrwx 2 student student 4.0K DATE  ow\n4.0K drwxr-xr-x 4 student student 4.0K DATE  r\n4.0K drwxr-xr-t 2 student student 4.0K DATE  sk\n4.0K drwxrwxrwt 2 student student 4.0K DATE  st\n   0 -rwxr-xr-x 1 student student    0 DATE  x.sh\n   0 -rw-r--r-- 1 student student    0 DATE  y.tar.gz\n   0 -rw-r--r-- 1 student student    0 DATE  z.jpg\n a      d/   hard    l   ow/   sk/   x.sh       z.jpg\n'b c'   f   \"it's\"   o   r/    st/   y.tar.gz\n a      d/   hard    l@   ow/   sk/   x.sh       z.jpg\n'b c'   f   \"it's\"   o@   r/    st/   y.tar.gz\n-rw-r--r-- 1 student student 3 DATE f\nls: cannot access 'o': No such file or directory\n a      d   hard    l   ow   sk   x.sh       z.jpg\n'b c'   f  \"it's\"   o   r    st   y.tar.gz\na  b\\ c  d  f  hard  it's  l  o  ow  r  sk  st  x.sh  y.tar.gz  z.jpg\na  b c  d  f  hard  it's  l  o  ow  r  sk  st  x.sh  y.tar.gz  z.jpg\n a       ow\n'b c'    r\n d       sk\n f       st\n hard    x.sh\n\"it's\"   y.tar.gz\n l       z.jpg\n o\nls: cannot access '': No such file or directory\nls: cannot access '-x': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": ".:\ntotal 24\n-rw-r--r-- 2 student student    0 DATE  a\n-rw-r--r-- 1 student student    0 DATE 'b c'\ndrwxr-xr-x 2 student student 4096 DATE  d\n-rw-r--r-- 1 student student    3 DATE  f\n-rw-r--r-- 2 student student    0 DATE  hard\n-rw-r--r-- 1 student student    0 DATE \"it's\"\nlrwxrwxrwx 1 student student    1 DATE  l -> a\nlrwxrwxrwx 1 student student    4 DATE  o -> nope\ndrwxrwxrwx 2 student student 4096 DATE  ow\ndrwxr-xr-x 4 student student 4096 DATE  r\ndrwxr-xr-t 2 student student 4096 DATE  sk\ndrwxrwxrwt 2 student student 4096 DATE  st\n-rwxr-xr-x 1 student student    0 DATE  x.sh\n-rw-r--r-- 1 student student    0 DATE  y.tar.gz\n-rw-r--r-- 1 student student    0 DATE  z.jpg\n\n./d:\ntotal 0\n\n./ow:\ntotal 0\n\n./r:\ntotal 4\ndrwxr-xr-x 2 student student 4096 DATE s\n\n./r/s:\ntotal 4\n-rw-r--r-- 1 student student 6 DATE t\n\n./sk:\ntotal 0\n\n./st:\ntotal 0\nr:\ns\n\nr/s:\nt\nr:\ntotal 4\ndrwxr-xr-x 2 student student 4096 DATE s\n\nr/s:\ntotal 4\n-rw-r--r-- 1 student student 6 DATE t\nd:\n\nr:\ns\ndrwxr-x--- 7 student student 4096 DATE .\ntotal 16\ndrwxr-xr-x 4 student student 4096 DATE .\ndrwxr-x--- 7 student student 4096 DATE ..\ndrwxr-xr-x 2 student student 4096 DATE .h\ndrwxr-xr-x 2 student student 4096 DATE s\n",
+    "status": 0
+   },
+   {
+    "out": "lrwxrwxrwx 1 student student 1 DATE l -> a\nlrwxrwxrwx 1 student student 4 DATE o -> nope\nl@\ntotal 24\n-rw-r--r-- 2 student student    0 DATE  a\n-rw-r--r-- 1 student student    0 DATE 'b c'\ndrwxr-xr-x 2 student student 4096 DATE  d/\n-rw-r--r-- 1 student student    3 DATE  f\n-rw-r--r-- 2 student student    0 DATE  hard\n-rw-r--r-- 1 student student    0 DATE \"it's\"\nlrwxrwxrwx 1 student student    1 DATE  l -> a\nlrwxrwxrwx 1 student student    4 DATE  o -> nope\ndrwxrwxrwx 2 student student 4096 DATE  ow/\ndrwxr-xr-x 4 student student 4096 DATE  r/\ndrwxr-xr-t 2 student student 4096 DATE  sk/\ndrwxrwxrwt 2 student student 4096 DATE  st/\n-rwxr-xr-x 1 student student    0 DATE  x.sh*\n-rw-r--r-- 1 student student    0 DATE  y.tar.gz\n-rw-r--r-- 1 student student    0 DATE  z.jpg\nls: cannot access 'o': No such file or directory\n-rw-r--r-- 2 student student 0 DATE l\nls: cannot access 'o': No such file or directory\ntotal 24\n-rw-r--r-- 2 student student    0 DATE  a\n-rw-r--r-- 1 student student    0 DATE 'b c'\ndrwxr-xr-x 2 student student 4096 DATE  d\n-rw-r--r-- 1 student student    3 DATE  f\n-rw-r--r-- 2 student student    0 DATE  hard\n-rw-r--r-- 1 student student    0 DATE \"it's\"\n-rw-r--r-- 2 student student    0 DATE  l\nl????????? ? ?       ?          ?            ?  o\ndrwxrwxrwx 2 student student 4096 DATE  ow\ndrwxr-xr-x 4 student student 4096 DATE  r\ndrwxr-xr-t 2 student student 4096 DATE  sk\ndrwxrwxrwt 2 student student 4096 DATE  st\n-rwxr-xr-x 1 student student    0 DATE  x.sh\n-rw-r--r-- 1 student student    0 DATE  y.tar.gz\n-rw-r--r-- 1 student student    0 DATE  z.jpg\n",
+    "status": 1
+   },
+   {
+    "out": "ls: invalid option -- 'Y'\nTry 'ls --help' for more information.\nls: unrecognized option '--foo'\nTry 'ls --help' for more information.\nls: invalid line width: ‘x’\nls: invalid argument ‘foo’ for ‘--color’\nValid arguments are:\n  - ‘always’, ‘yes’, ‘force’\n  - ‘never’, ‘no’, ‘none’\n  - ‘auto’, ‘tty’, ‘if-tty’\nTry 'ls --help' for more information.\nls: option '--sort' requires an argument\nTry 'ls --help' for more information.\nls: invalid argument ‘foo’ for ‘time style’\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\nls: option '--re' is ambiguous; possibilities: '--reverse' '--recursive'\nTry 'ls --help' for more information.\nls: option requires an argument -- 'w'\nTry 'ls --help' for more information.\nls: option '--all' doesn't allow an argument\nTry 'ls --help' for more information.\nls: invalid --block-size argument 'q'\nls: invalid argument ‘foo’ for ‘--sort’\nValid arguments are:\n  - ‘none’\n  - ‘time’\n  - ‘size’\n  - ‘extension’\n  - ‘version’\n  - ‘width’\nTry 'ls --help' for more information.\nls: invalid argument ‘foo’ for ‘--time’\nValid arguments are:\n  - ‘atime’, ‘access’, ‘use’\n  - ‘ctime’, ‘status’\n  - ‘mtime’, ‘modification’\n  - ‘birth’, ‘creation’\nTry 'ls --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 3 % f\n-rw-r--r-- 1 student student 1M DATE f\n-rw-r--r-- 1 student student 1 DATE f\n-rw-r--r-- 1 student student 3 DATE f\n-rw-r--r-- 1 student 3 DATE f\n-rw-r--r-- 1 student 3 DATE f\na  b c\td/  f  hard  it's  l@  o@  ow/\tr/  sk/  st/  x.sh*  y.tar.gz  z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot open directory 'n': Permission denied\nls: cannot open directory 'n': Permission denied\nd--------- 2 student student 4096 DATE n\nls: cannot access 'r/s': Permission denied\ns\nls: cannot access 'r/s': Permission denied\ntotal 0\nd????????? ? ? ? ?            ? s\ns\nls: cannot open directory 'r': Permission denied\nt\ntotal 4\n-rw-r--r-- 1 student student 6 DATE t\nls: cannot open directory '/root': Permission denied\nls: cannot open directory '/root': Permission denied\nls: cannot access '/root/x': Permission denied\n",
+    "status": 2
+   },
+   {
+    "out": "touch: invalid date format ‘ash’\n",
+    "status": 1
+   },
+   {
+    "out": " a      d   hard    l   o    r    st     y.tar.gz\n'b c'   f  \"it's\"   n   ow   sk   x.sh   z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "a\n'b c'\nd\nf\nhard\n\"it's\"\nl\nn\no\now\nr\nsk\nst\nx.sh\ny.tar.gz\nz.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "total 28\n-rw-r--r-- 2 student student    0 DATE  a\n-rw-r--r-- 1 student student    0 DATE 'b c'\ndrwxr-xr-x 2 student student 4096 DATE  d\n-rw-r--r-- 1 student student    3 DATE  f\n-rw-r--r-- 2 student student    0 DATE  hard\n-rw-r--r-- 1 student student    0 DATE \"it's\"\nlrwxrwxrwx 1 student student    1 DATE  l -> a\ndrwxr-xr-x 2 student student 4096 DATE  n\nlrwxrwxrwx 1 student student    4 DATE  o -> nope\ndrwxrwxrwx 2 student student 4096 DATE  ow\ndrwxr-xr-x 4 student student 4096 DATE  r\ndrwxr-xr-t 2 student student 4096 DATE  sk\ndrwxrwxrwt 2 student student 4096 DATE  st\n-rwxr-xr-x 1 student student    0 DATE  x.sh\n-rw-r--r-- 1 student student    0 DATE  y.tar.gz\n-rw-r--r-- 1 student student    0 DATE  z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": " a      d   hard    l   o    r\t  st\t y.tar.gz\n'b c'   f  \"it's\"   n   ow   sk   x.sh\t z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb c\nd\nf\nhard\nit's\nl\nn\no\now\nr\nsk\nst\nx.sh\ny.tar.gz\nz.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "\"a\"    \"d\"  \"hard\"  \"l\"  \"o\"   \"r\"   \"st\"    \"y.tar.gz\"\n\"b c\"  \"f\"  \"it's\"  \"n\"  \"ow\"  \"sk\"  \"x.sh\"  \"z.jpg\"\n",
+    "status": 0
+   },
+   {
+    "out": "a, 'b c', d, f, hard, \"it's\", l, n, o, ow, r, sk, st, x.sh, y.tar.gz, z.jpg\n",
+    "status": 0
+   },
+   {
+    "out": "removed './a'\nremoved './b c'\nrm: cannot remove './d': Is a directory\nremoved './f'\nremoved './hard'\nremoved \"./it's\"\nremoved './l'\nrm: cannot remove './n': Is a directory\nremoved './o'\nrm: cannot remove './ow': Is a directory\nrm: cannot remove './r': Is a directory\nrm: cannot remove './sk': Is a directory\nrm: cannot remove './st': Is a directory\nremoved './x.sh'\nremoved './y.tar.gz'\nremoved './z.jpg'\nd  n  ow  r  sk  st\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "stat",
+  "setup": "",
+  "lines": [
+   "echo hi > f; mkdir d; ln -s f l; ln -s nope o; touch e",
+   "stat f",
+   "stat d l",
+   "stat o; stat e; stat nope; stat; stat -L l; stat /dev/null",
+   "stat -c '%a %A %b %B %f %F %g %G %h %n %N %o %s %u %U %y' f d l e",
+   "stat -c '%a %n' f nope; stat --printf '%n\\n%s' f; echo; stat -c '%t %T' /dev/null; stat -c %U:%G /root/x /etc/passwd; stat -c '%-10n|%5s|%05s|%#a' f; stat --format=%F /etc /bin; stat -Q; stat -c; stat -c %y f; stat -c '%X %Y' f | tr -d '0-9'",
+   "touch -d '2026-03-04 05:06:07' f; stat -c '%X %Y %y' f; ls -l --time-style=full-iso f; ls -l f; ls -lu f"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?",
+   "Device: .*$",
+   "^(Access|Modify|Change| Birth): DATE$",
+   "Inode: \\d+ +",
+   "IO Block: \\d+ +"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "  File: f\n  Size: 3         \tBlocks: 8          IGNregular file\nIGN\nAccess: (0644/-rw-r--r--)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nIGN\nIGN\nIGN\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "  File: d\n  Size: 4096      \tBlocks: 8          IGNdirectory\nIGN\nAccess: (0755/drwxr-xr-x)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nIGN\nIGN\nIGN\nIGN\n  File: l -> f\n  Size: 1         \tBlocks: 0          IGNsymbolic link\nIGN\nAccess: (0777/lrwxrwxrwx)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nIGN\nIGN\nIGN\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "  File: o -> nope\n  Size: 4         \tBlocks: 0          IGNsymbolic link\nIGN\nAccess: (0777/lrwxrwxrwx)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nIGN\nIGN\nIGN\nIGN\n  File: e\n  Size: 0         \tBlocks: 0          IGNregular empty file\nIGN\nAccess: (0644/-rw-r--r--)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nIGN\nIGN\nIGN\nIGN\nstat: cannot statx 'nope': No such file or directory\nstat: missing operand\nTry 'stat --help' for more information.\n  File: l\n  Size: 3         \tBlocks: 8          IGNregular file\nIGN\nAccess: (0644/-rw-r--r--)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nIGN\nIGN\nIGN\nIGN\n  File: /dev/null\n  Size: 0         \tBlocks: 0          IGNcharacter special file\nIGN\nAccess: (0666/crw-rw-rw-)  Uid: (    0/    root)   Gid: (    0/    root)\nIGN\nIGN\nIGN\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "644 -rw-r--r-- 8 512 81a4 regular file 1000 student 1 f 'f' 4096 3 1000 student DATE\n755 drwxr-xr-x 8 512 41ed directory 1000 student 2 d 'd' 4096 4096 1000 student DATE\n777 lrwxrwxrwx 0 512 a1ff symbolic link 1000 student 1 l 'l' -> 'f' 4096 1 1000 student DATE\n644 -rw-r--r-- 0 512 81a4 regular empty file 1000 student 1 e 'e' 4096 0 1000 student DATE\n",
+    "status": 0
+   },
+   {
+    "out": "644 f\nstat: cannot statx 'nope': No such file or directory\nf\n3\n1 3\nstat: cannot statx '/root/x': Permission denied\nroot:root\nf         |    3|00003|0644\ndirectory\nsymbolic link\nstat: invalid option -- 'Q'\nTry 'stat --help' for more information.\nstat: option requires an argument -- 'c'\nTry 'stat --help' for more information.\nDATE\n\n",
+    "status": 0
+   },
+   {
+    "out": "1772568367 1772568367 DATE\n-rw-r--r-- 1 student student 3 DATE f\n-rw-r--r-- 1 student student 3 DATE f\n-rw-r--r-- 1 student student 3 DATE f\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "touch",
+  "setup": "",
+  "lines": [
+   "echo hi > f; mkdir d; ln -s f l; ln -s nope o",
+   "touch; touch nope/x; touch /etc/x; touch /etc/passwd; touch -t 99 f; touch -t 202601021530 f; ls -l --time-style=full-iso f; touch -t 202601021530.45 -c no; touch -d foo f; touch -d '2026-03-04 05:06:07' f; touch -a -d '2020-01-01' f; touch -r f g; stat -c '%X %Y %n' g f; touch -m f; touch d; touch ''",
+   "touch -d '2024-01-01 12:00' older; ls -l older; touch -t 2401011200 t1; touch -t 01011200.30 t2; touch -t 202413011200 t3; stat -c '%Y' t1; touch -c nofile; ls nofile; touch -r t1 t4; touch -am t4; touch --time=atime t4; touch --time=foo t4; touch -r nope t4; touch / ; touch -t; touch -x f; touch -- -f; touch .; touch d/; touch nn/; touch 'a b'; ls; touch o; ls -l o nope; touch -h l; touch a{1..3}.txt; ls a*"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "touch: missing file operand\nTry 'touch --help' for more information.\ntouch: cannot touch 'nope/x': No such file or directory\ntouch: cannot touch '/etc/x': Permission denied\ntouch: cannot touch '/etc/passwd': Permission denied\ntouch: invalid date format ‘99’\n-rw-r--r-- 1 student student 3 DATE f\ntouch: invalid date format ‘foo’\n1577804400 1772568367 g\n1577804400 1772568367 f\ntouch: cannot touch '': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 0 DATE older\ntouch: invalid date format ‘202413011200’\n1704078000\nls: cannot access 'nofile': No such file or directory\ntouch: invalid argument ‘foo’ for ‘--time’\nValid arguments are:\n  - ‘atime’, ‘access’, ‘use’\n  - ‘mtime’, ‘modify’\nTry 'touch --help' for more information.\ntouch: failed to get attributes of 'nope': No such file or directory\ntouch: setting times of '/': Permission denied\ntouch: option requires an argument -- 't'\nTry 'touch --help' for more information.\ntouch: invalid option -- 'x'\nTry 'touch --help' for more information.\ntouch: setting times of 'nn/': No such file or directory\n -f  'a b'   d   f   g   l   o   older   t1   t2   t4\n-rw-r--r-- 1 student student 0 DATE nope\nlrwxrwxrwx 1 student student 4 DATE o -> nope\n'a b'   a1.txt   a2.txt   a3.txt\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "mkdir",
+  "setup": "",
+  "lines": [
+   "echo hi > f; mkdir a",
+   "mkdir a; mkdir x/y; mkdir /x; mkdir; mkdir -v q; mkdir -pv q/r/s; mkdir -m 999 z; mkdir f/x; mkdir -p f; mkdir -p f/x; mkdir -p /x/y; mkdir -p a; mkdir -pv a/b",
+   "rmdir q; rmdir nope; rmdir f; rmdir -v q/r/s; rmdir -pv q/r; rmdir; rmdir /home; rmdir .; rmdir --ignore-fail-on-non-empty a",
+   "mkdir a.d/b.d; mkdir -m 700 m7; mkdir -m u=rwx,go= m8; mkdir -m 1777 m9; mkdir -m 2755 m10; ls -ld m7 m8 m9 m10; mkdir m7/a m7/a/b; mkdir -p -m 700 w/v; ls -ld w w/v; mkdir ''; mkdir /; mkdir -p /; mkdir w/; mkdir 'sp ace'; mkdir -v 'sp ace2' \"it's\"; mkdir {x,y,z}{1,2}; ls -d ??; rmdir x1 y1 nope z1; rmdir -v x2/; mkdir -p k/{a,b}/c; rmdir k/a k/b/c; rmdir k; (umask 077; mkdir um; touch um2; ls -ld um um2); mkdir -z; rmdir -z",
+   "mkdir -p p/q/r p/z; rmdir -p p/q/r; rmdir -pv p/z; mkdir p1 a p2; ls -d p*; mkdir -m; mkdir -m u+q x9"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "mkdir: cannot create directory ‘a’: File exists\nmkdir: cannot create directory ‘x/y’: No such file or directory\nmkdir: cannot create directory ‘/x’: Permission denied\nmkdir: missing operand\nTry 'mkdir --help' for more information.\nmkdir: created directory 'q'\nmkdir: created directory 'q/r'\nmkdir: created directory 'q/r/s'\nmkdir: invalid mode ‘999’\nmkdir: cannot create directory ‘f/x’: Not a directory\nmkdir: cannot create directory ‘f’: File exists\nmkdir: cannot create directory ‘f’: Not a directory\nmkdir: cannot create directory ‘/x’: Permission denied\nmkdir: created directory 'a/b'\n",
+    "status": 0
+   },
+   {
+    "out": "rmdir: failed to remove 'q': Directory not empty\nrmdir: failed to remove 'nope': No such file or directory\nrmdir: failed to remove 'f': Not a directory\nrmdir: removing directory, 'q/r/s'\nrmdir: removing directory, 'q/r'\nrmdir: removing directory, 'q'\nrmdir: missing operand\nTry 'rmdir --help' for more information.\nrmdir: failed to remove '/home': Permission denied\nrmdir: failed to remove '.': Invalid argument\n",
+    "status": 0
+   },
+   {
+    "out": "mkdir: cannot create directory ‘a.d/b.d’: No such file or directory\ndrwxr-sr-x 2 student student 4096 DATE m10\ndrwx------ 2 student student 4096 DATE m7\ndrwx------ 2 student student 4096 DATE m8\ndrwxrwxrwt 2 student student 4096 DATE m9\ndrwxr-xr-x 3 student student 4096 DATE w\ndrwx------ 2 student student 4096 DATE w/v\nmkdir: cannot create directory ‘’: No such file or directory\nmkdir: cannot create directory ‘/’: File exists\nmkdir: cannot create directory ‘w/’: File exists\nmkdir: created directory 'sp ace2'\nmkdir: created directory \"it's\"\nm7  m8  m9  x1  x2  y1  y2  z1  z2\nrmdir: failed to remove 'nope': No such file or directory\nrmdir: removing directory, 'x2/'\nrmdir: failed to remove 'k/a': Directory not empty\nrmdir: failed to remove 'k': Directory not empty\ndrwx------ 2 student student 4096 DATE um\n-rw------- 1 student student    0 DATE um2\nmkdir: invalid option -- 'z'\nTry 'mkdir --help' for more information.\nrmdir: invalid option -- 'z'\nTry 'rmdir --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "rmdir: failed to remove directory 'p': Directory not empty\nrmdir: removing directory, 'p/z'\nrmdir: removing directory, 'p'\nmkdir: cannot create directory ‘a’: File exists\np1  p2\nmkdir: option requires an argument -- 'm'\nTry 'mkdir --help' for more information.\nmkdir: invalid mode ‘u+q’\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "cp",
+  "setup": "",
+  "lines": [
+   "echo hi > f; echo yo > g; mkdir -p a/b/c; echo in > a/b/c/z; ln -s f l",
+   "cp; cp f; cp f nope/x; cp nope f; cp a b; cp f g nope; cp f g f; cp f f; cp f a/b/c/; cp a f; cp -r a f; cp f /etc/x; cp /root/x .; cp -v f h; cp f nope/; cp -z; cp --foo a b",
+   {
+    "run": "cp -rv a a2; ls -R a2; cp -r a a; cp -r a a/b; find a | sort; cp -i f g",
+    "type": [
+     "y"
+    ]
+   },
+   {
+    "run": "cp -i f g",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "cp -iv f g",
+    "type": [
+     "y"
+    ]
+   },
+   "echo y | cp -i f g; echo; echo n | cp -iv f g; echo $?",
+   "cp -n f g; echo $?; cp -vn f g; cp -u f g; mkdir t; echo zz > t/f; cp t t/f; cp -r t/f a; cp f t; cp t/f f g t/f; mkdir t/g; cp g t",
+   "cp -s h sy; ls -l sy; cp -l h hl; cp -T h a; cp -p h pp; cp h h/x; cp -r a/. c9; ls c9; cp . x; cp '' x; cp h ''; cp /dev/null dn; ls -l dn; cp l l2; cp -P l l3; cp -d l l4; cp -r l l5; cp -a l l6; ls -l l*; cp --parents a/b/c/z t; ls -R t; cp -t; cp -t nope h; cp -vt t h pp; cp -b h pp; ls pp*; cp -bv h pp",
+   "chmod 600 h; cp h h6; cp -p h h7; chmod 755 h; cp h h8; touch h9; cp h h9; ls -l h?; touch -d 2020-01-01 old; cp old new; cp -p old new2; cp -a old new3; ls -l new2 new3; cp -uv old h; cp -uv h old; chmod 444 h9; cp f h9; cp -f f h9; ls -l h9; chmod 000 h7; cp h7 h77; ls h77; ln -s nope dang; cp f dang; cp -a a acopy; ls acopy; cp f 'new name'; cp 'new name' \"it's\"; cp -v 'new name' \"it's\"",
+   "cp --backup=numbered f h; cp --backup=numbered f h; ls h.*; cp f f2 f3; cp a/* x; cp -v *.none x; cp -R a/b bb; ls bb; cp /etc/hostname .; ls -l hostname; mkdir dd; cp -v f g dd/; cp -v f dd/new; cp -rv dd /etc; cp -rv a dd/none/x"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "cp: missing file operand\nTry 'cp --help' for more information.\ncp: missing destination file operand after 'f'\nTry 'cp --help' for more information.\ncp: cannot create regular file 'nope/x': No such file or directory\ncp: cannot stat 'nope': No such file or directory\ncp: -r not specified; omitting directory 'a'\ncp: target 'nope': No such file or directory\ncp: target 'f': Not a directory\ncp: 'f' and 'f' are the same file\ncp: -r not specified; omitting directory 'a'\ncp: cannot overwrite non-directory 'f' with directory 'a'\ncp: cannot create regular file '/etc/x': Permission denied\ncp: cannot stat '/root/x': Permission denied\n'f' -> 'h'\ncp: cannot create regular file 'nope/': Not a directory\ncp: invalid option -- 'z'\nTry 'cp --help' for more information.\ncp: unrecognized option '--foo'\nTry 'cp --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "'a' -> 'a2'\n'a/b' -> 'a2/b'\n'a/b/c' -> 'a2/b/c'\n'a/b/c/z' -> 'a2/b/c/z'\n'a/b/c/f' -> 'a2/b/c/f'\na2:\nb\n\na2/b:\nc\n\na2/b/c:\nf  z\ncp: cannot copy a directory, 'a', into itself, 'a/a'\ncp: cannot copy a directory, 'a', into itself, 'a/b/a'\na\na/a\na/a/b\na/a/b/c\na/a/b/c/f\na/a/b/c/z\na/b\na/b/a\na/b/a/b\na/b/a/b/c\na/b/a/b/c/f\na/b/a/b/c/z\na/b/c\na/b/c/f\na/b/c/z\ncp: overwrite 'g'IGN",
+    "status": 0
+   },
+   {
+    "out": "cp: overwrite 'g'IGN",
+    "status": 1
+   },
+   {
+    "out": "cp: overwrite 'g'IGN'f' -> 'g'\n",
+    "status": 0
+   },
+   {
+    "out": "cp: overwrite 'g'IGNcp: overwrite 'g'IGN1\n",
+    "status": 0
+   },
+   {
+    "out": "cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead\n0\ncp: warning: behavior of -n is non-portable and may change in future; use --update=none instead\ncp: -r not specified; omitting directory 't'\ncp: target 't/f': Not a directory\ncp: cannot overwrite directory 't/g' with non-directory\n",
+    "status": 1
+   },
+   {
+    "out": "lrwxrwxrwx 1 student student 1 DATE sy -> h\ncp: cannot overwrite directory 'a' with non-directory\ncp: cannot stat 'h/x': Not a directory\na  b  f\ncp: -r not specified; omitting directory '.'\ncp: cannot stat '': No such file or directory\ncp: cannot create regular file '': No such file or directory\n-rw-r--r-- 1 student student 0 DATE dn\nlrwxrwxrwx 1 student student 1 DATE l -> f\n-rw-r--r-- 1 student student 3 DATE l2\nlrwxrwxrwx 1 student student 1 DATE l3 -> f\nlrwxrwxrwx 1 student student 1 DATE l4 -> f\nlrwxrwxrwx 1 student student 1 DATE l5 -> f\nlrwxrwxrwx 1 student student 1 DATE l6 -> f\nt:\na  f  g\n\nt/a:\nb\n\nt/a/b:\nc\n\nt/a/b/c:\nz\n\nt/g:\ncp: option requires an argument -- 't'\nTry 'cp --help' for more information.\ncp: target directory 'nope': No such file or directory\n'h' -> 't/h'\n'pp' -> 't/pp'\npp  pp~\n'h' -> 'pp' (backup: 'pp~')\n",
+    "status": 0
+   },
+   {
+    "out": "-rw------- 1 student student 3 DATE h6\n-rw------- 1 student student 3 DATE h7\n-rwxr-xr-x 1 student student 3 DATE h8\n-rw-r--r-- 1 student student 3 DATE h9\n-rwxr-xr-x 2 student student 3 DATE hl\n-rw-r--r-- 1 student student 0 DATE new2\n-rw-r--r-- 1 student student 0 DATE new3\n'h' -> 'old'\ncp: cannot create regular file 'h9': Permission denied\n-rw-r--r-- 1 student student 3 DATE h9\ncp: cannot open 'h7' for reading: Permission denied\nls: cannot access 'h77': No such file or directory\ncp: not writing through dangling symlink 'dang'\na  b  f\n'new name' -> \"it's\"\n",
+    "status": 0
+   },
+   {
+    "out": "h.~1~  h.~2~\ncp: target 'f3': No such file or directory\ncp: target 'x': No such file or directory\ncp: cannot stat '*.none': No such file or directory\na  c\n-rw-r--r-- 1 student student 5 DATE hostname\n'f' -> 'dd/f'\n'g' -> 'dd/g'\n'f' -> 'dd/new'\ncp: cannot create directory '/etc/dd': Permission denied\ncp: cannot create directory 'dd/none/x': No such file or directory\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "mv",
+  "setup": "",
+  "lines": [
+   "echo hi > f; echo yo > g; mkdir -p a/b/c",
+   "mv; mv f; mv f nope/x; mv nope f; mv a a/b; mv f g nope; mv f f; mv a f; mkdir d1 d1/f; mv f d1; mv -v g gg; mv gg /etc; mv /etc/hostname .; mv -v gg f d1; ls d1",
+   "echo 1 > m; echo 2 > n; chmod 444 n",
+   {
+    "run": "mv m n",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "mv -i m n",
+    "type": [
+     "y"
+    ]
+   },
+   "echo 1 > m; echo n | mv m n; ls m n; echo 1 > m; mv -n m n; mv -nv m n; ls m; mv -f m n; echo $?; mv -z; mv --foo",
+   {
+    "run": "mkdir -p x/a y/a/b; mv x/a y; mv f nope/; mv nope/ x; mv f/ x; mv -t y f; mv -T n y; mv a a; mv a/ y2; ls y2; mv y/a .; ls; mv -u n h; mv -b h h; touch h2; mv -bv h h2; ls; mv -v y2 'new dir'; mv -v h2 'new dir'/; mv -i h2 zz; mv *.none x; mv -v x/ x2/; mv new\\ dir/h2 .; echo a > e1; echo b > e2; mv -i e1 e2",
+    "type": [
+     "y"
+    ]
+   },
+   "mv -v e2 e1; mkdir T; mv -v e1 h2 T; mv T/* .; ls; mv -t nope h2; mv -v h2 .h2; ls -A"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "mv: missing file operand\nTry 'mv --help' for more information.\nmv: missing destination file operand after 'f'\nTry 'mv --help' for more information.\nmv: cannot move 'f' to 'nope/x': No such file or directory\nmv: cannot stat 'nope': No such file or directory\nmv: cannot move 'a' to a subdirectory of itself, 'a/b/a'\nmv: target 'nope': No such file or directory\nmv: 'f' and 'f' are the same file\nmv: cannot overwrite non-directory 'f' with directory 'a'\nmv: cannot overwrite directory 'd1/f' with non-directory\nrenamed 'g' -> 'gg'\nmv: cannot move 'gg' to '/etc/gg': Permission denied\nmv: cannot move '/etc/hostname' to './hostname': Permission denied\nrenamed 'gg' -> 'd1/gg'\nmv: cannot overwrite directory 'd1/f' with non-directory\nf  gg\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "mv: replace 'n', overriding mode 0444 (r--r--r--)IGN",
+    "status": 1
+   },
+   {
+    "out": "mv: replace 'n', overriding mode 0444 (r--r--r--)IGN",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access 'm': No such file or directory\nn\nmv: not replacing 'n'\nmv: not replacing 'n'\nm\n0\nmv: invalid option -- 'z'\nTry 'mv --help' for more information.\nmv: unrecognized option '--foo'\nTry 'mv --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "mv: cannot overwrite 'y/a': Directory not empty\nmv: cannot move 'f' to 'nope/': Not a directory\nmv: cannot stat 'nope/': No such file or directory\nmv: cannot stat 'f/': Not a directory\nmv: cannot overwrite directory 'y' with non-directory\nmv: cannot move 'a' to a subdirectory of itself, 'a/a'\nb\na  d1  n  x  y  y2\nmv: 'h' and 'h' are the same file\nrenamed 'h' -> 'h2' (backup: 'h2~')\na  d1  h2  h2~  x  y  y2\nrenamed 'y2' -> 'new dir'\nrenamed 'h2' -> 'new dir/h2'\nmv: cannot stat 'h2': No such file or directory\nmv: cannot stat '*.none': No such file or directory\nrenamed 'x/' -> 'x2/'\nmv: overwrite 'e2'IGN",
+    "status": 0
+   },
+   {
+    "out": "renamed 'e2' -> 'e1'\nrenamed 'e1' -> 'T/e1'\nrenamed 'h2' -> 'T/h2'\n T   a   d1   e1   h2   h2~  'new dir'   x2   y\nmv: target directory 'nope': No such file or directory\nrenamed 'h2' -> '.h2'\n .bash_logout   .h2        .sudo_as_admin_successful   a    e1   'new dir'   y\n .bashrc        .profile   T                           d1   h2~   x2\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "rm",
+  "setup": "",
+  "lines": [
+   "echo hi > f; mkdir -p a/b; echo > a/b/x; mkdir t; touch t/q",
+   "rm; rm nope; rm a; rm -r nope; rm -f nope; rm -f; rm -rv a; rm -r /; rm -rf /; rm -r .; rm -rf ..; rm -d t; rm -f /etc/hostname; rm -v f; rm -z; rm --nope",
+   "echo 1 > m; touch n; chmod 444 n; mkdir -p k/l; echo 1 > k/l/z",
+   {
+    "run": "rm n",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "rm -i m n",
+    "type": [
+     "y",
+     "n"
+    ]
+   },
+   {
+    "run": "rm -ri k",
+    "type": [
+     "y",
+     "y",
+     "y",
+     "y",
+     "y"
+    ]
+   },
+   {
+    "run": "rm -f n; touch m n; rm -I m n; mkdir k; rm -rI k",
+    "type": [
+     "y"
+    ]
+   },
+   "ls -l; touch n; echo y | rm n; touch n; echo n | rm -i n; ls n; mkdir -p r/s; touch r/s/t; ln -s nope o; ln -s r dl",
+   "chmod 555 r",
+   {
+    "run": "rm -r r",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "rm -r r",
+    "type": [
+     "y"
+    ]
+   },
+   "rm -rf r; rm -f r/s; chmod 755 r; mkdir -p r/s/t",
+   {
+    "run": "rm -ri r",
+    "type": [
+     "y",
+     "y",
+     "y",
+     "n",
+     "n"
+    ]
+   },
+   "rm -rv r; rm ''; rm -- -x; rm -x; rm ./-x; rm -rf ./; rm -r f/; mkdir q; rm q/; rm dl o; rm -d q; mkdir k y2; rm -dv k y2; mkdir 'sp ace'; rm -v 'sp ace'; rm -rfv 'sp ace'; rm -i nope; rm *.none; rm -f *.none; rm / ; rm -rf /etc/hostname; rm /tmp; rmdir /tmp",
+   {
+    "run": "mkdir -p s/t; cd s/t; rm -r ../t; pwd; cd; touch a1 a2 a3 a4; rm -I a*",
+    "type": [
+     "y"
+    ]
+   },
+   {
+    "run": "ls; touch a1 a2 a3 a4; rm -I a*",
+    "type": [
+     "n"
+    ]
+   },
+   {
+    "run": "rm -i a1",
+    "type": [
+     "yes"
+    ]
+   },
+   "rm -v a?; mkdir u; chmod 000 u",
+   "rm -r u",
+   "ls -d u; touch x{1..3}; rm -v x[12]; ls x*; rm -vf x3 nope; ls /etc/hostname"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "rm: missing operand\nTry 'rm --help' for more information.\nrm: cannot remove 'nope': No such file or directory\nrm: cannot remove 'a': Is a directory\nrm: cannot remove 'nope': No such file or directory\nremoved 'a/b/x'\nremoved directory 'a/b'\nremoved directory 'a'\nrm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe\nrm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe\nrm: refusing to remove '.' or '..' directory: skipping '.'\nrm: refusing to remove '.' or '..' directory: skipping '..'\nrm: cannot remove 't': Directory not empty\nrm: cannot remove '/etc/hostname': Permission denied\nremoved 'f'\nrm: invalid option -- 'z'\nTry 'rm --help' for more information.\nrm: unrecognized option '--nope'\nTry 'rm --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "rm: remove write-protected regular empty file 'n'IGN",
+    "status": 0
+   },
+   {
+    "out": "rm: remove regular file 'm'IGNrm: remove write-protected regular empty file 'n'IGN",
+    "status": 0
+   },
+   {
+    "out": "rm: descend into directory 'k'IGNrm: descend into directory 'k/l'IGNrm: remove regular file 'k/l/z'IGNrm: remove directory 'k/l'IGNrm: remove directory 'k'IGN",
+    "status": 0
+   },
+   {
+    "out": "rm: remove 1 argument recursivelyIGN",
+    "status": 0
+   },
+   {
+    "out": "total 4\ndrwxr-xr-x 2 student student 4096 DATE t\nrm: remove regular empty file 'n'IGNn\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "rm: descend into write-protected directory 'r'IGN",
+    "status": 0
+   },
+   {
+    "out": "rm: descend into write-protected directory 'r'IGNrm: cannot remove 'r/s': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "rm: cannot remove 'r/s': Permission denied\nrm: cannot remove 'r/s': Is a directory\n",
+    "status": 0
+   },
+   {
+    "out": "rm: descend into directory 'r'IGNrm: descend into directory 'r/s'IGNrm: remove directory 'r/s/t'IGNrm: remove directory 'r/s'IGNrm: remove directory 'r'IGN",
+    "status": 0
+   },
+   {
+    "out": "removed directory 'r/s'\nremoved directory 'r'\nrm: cannot remove '': No such file or directory\nrm: cannot remove '-x': No such file or directory\nrm: invalid option -- 'x'\nTry 'rm --help' for more information.\nrm: cannot remove './-x': No such file or directory\nrm: refusing to remove '.' or '..' directory: skipping './'\nrm: cannot remove 'f/': No such file or directory\nrm: cannot remove 'q/': Is a directory\nremoved directory 'k'\nremoved directory 'y2'\nrm: cannot remove 'sp ace': Is a directory\nremoved directory 'sp ace'\nrm: cannot remove 'nope': No such file or directory\nrm: cannot remove '*.none': No such file or directory\nrm: cannot remove '/': Is a directory\nrm: cannot remove '/etc/hostname': Permission denied\nrm: cannot remove '/tmp': Is a directory\nrmdir: failed to remove '/tmp': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "/home/student/s/t\nrm: remove 4 argumentsIGN",
+    "status": 0
+   },
+   {
+    "out": "n  s  t\nrm: remove 4 argumentsIGN",
+    "status": 0
+   },
+   {
+    "out": "rm: remove regular empty file 'a1'IGN",
+    "status": 0
+   },
+   {
+    "out": "removed 'a2'\nremoved 'a3'\nremoved 'a4'\n",
+    "status": 0
+   },
+   {
+    "out": "rm: cannot remove 'u': Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "u\nremoved 'x1'\nremoved 'x2'\nx3\nremoved 'x3'\n/etc/hostname\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "rm -i",
+  "setup": "",
+  "lines": [
+   "mkdir -p r/s/t w/s r2/e; touch r/s/f w/s/a; echo hi > r2/z; chmod 400 r2/z",
+   {
+    "run": "rm -ri r",
+    "type": [
+     "y",
+     "y",
+     "n",
+     "y"
+    ]
+   },
+   {
+    "run": "rm -rvi w",
+    "type": [
+     "y",
+     "y",
+     "y",
+     "y",
+     "y"
+    ]
+   },
+   "ls -R w r",
+   {
+    "run": "rm -r r2",
+    "type": [
+     "n"
+    ]
+   },
+   "ls -R r2; rm -rf r2 r w; ls"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "rm: descend into directory 'r'IGNrm: descend into directory 'r/s'IGNrm: remove directory 'r/s/t'IGNrm: remove regular empty file 'r/s/f'IGN",
+    "status": 0
+   },
+   {
+    "out": "rm: descend into directory 'w'IGNrm: descend into directory 'w/s'IGNrm: remove regular empty file 'w/s/a'IGNremoved 'w/s/a'\nrm: remove directory 'w/s'IGNremoved directory 'w/s'\nrm: remove directory 'w'IGNremoved directory 'w'\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access 'w': No such file or directory\nr:\ns\n\nr/s:\nt\n\nr/s/t:\n",
+    "status": 2
+   },
+   {
+    "out": "rm: remove write-protected regular file 'r2/z'IGNrm: cannot remove 'r2': Directory not empty\n",
+    "status": 1
+   },
+   {
+    "out": "r2:\nz\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "chmod",
+  "setup": "",
+  "lines": [
+   "echo hi > f; echo yo > g; mkdir d; touch d/h; ln -s nope o",
+   "chmod; chmod 644; chmod 999 f; chmod 888; chmod u+q f; chmod foo f; chmod 755 nope; chmod 600 /etc/passwd; chmod -v 600 f; chmod -v 600 f; chmod -v u+x,g=r,o-w f; chmod -c 644 f; chmod -c 644 f; chmod -Rv a+X d; chmod u+s,g+s f; ls -l f; chmod -v +t d",
+   "chmod u=rwx,go= f; chmod g=u f; chmod -v a=,u+rw f; chmod -w f; ls -l f; chmod +w f; chmod -x f; ls -l f; chmod 4755 f; ls -l f; chmod 0755 f; ls -l f; chmod 755 d; chmod 2755 d; chmod 755 d; ls -ld d; chmod 00755 d; ls -ld d; chmod +x; chmod -v 644 o; chmod --reference=f g; chmod 4644 f; chmod 1644 g; ls -l f g; chmod -R 700 nope; chmod u+x",
+   "umask 002; chmod -w g; ls -l g; chmod -rwx g; ls -l g; chmod +w g; ls -l g; umask 022; chmod 666 f; chmod -w f; ls -l f; chmod 666 f; chmod a-w,u+w f; ls -l f; chmod u=rwX,go=rX d; chmod -R u=rwX,go-w d; ls -lR d; chmod g+s d; chmod g-s d; ls -ld d; chmod u+t d; ls -ld d; chmod o+t d; ls -ld d; chmod 1777 d; ls -ld d; chmod -t d; chmod 07755 d; ls -ld d; chmod 00755 d",
+   "chmod 12345678 d; chmod '' d; chmod u d; chmod rwx d; chmod ug+rw,o=u f; ls -l f; chmod -v -R 755 d; chmod -c 700 d f; chmod -R; chmod 000 f; cat f; cp f zz; echo a >> f; chmod u+rw f; chmod -f 777 /etc/passwd; echo $?; chmod -v 600 /etc/passwd; chmod f 644; chmod 644 f nope g; echo $?; chmod --foo; chmod -Z 644 f; ln -s /etc/passwd pw; chmod 600 pw; chmod a=r g; chmod go-r,u+w g; ls -l g; chmod =rw g; ls -l g; chmod +X g; ls -l g; chmod o= g; ls -l g; chmod ug=rw,o=r g; stat -c %a g; chmod 0 g; ls -l g; chmod 7777 g; ls -l g; chmod u-s g; ls -l g; chmod 700 d; chmod -R o+r d; ls -ld d",
+   "umask; umask 027; touch n1; mkdir n2; ls -ld n1 n2; umask 0; touch n3; ls -l n3; umask 022"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "chmod: missing operand\nTry 'chmod --help' for more information.\nchmod: missing operand after ‘644’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘999’\nTry 'chmod --help' for more information.\nchmod: missing operand after ‘888’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘u+q’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘foo’\nTry 'chmod --help' for more information.\nchmod: cannot access 'nope': No such file or directory\nchmod: changing permissions of '/etc/passwd': Operation not permitted\nmode of 'f' changed from 0644 (rw-r--r--) to 0600 (rw-------)\nmode of 'f' retained as 0600 (rw-------)\nmode of 'f' changed from 0600 (rw-------) to 0740 (rwxr-----)\nmode of 'f' changed from 0740 (rwxr-----) to 0644 (rw-r--r--)\nmode of 'd' retained as 0755 (rwxr-xr-x)\nmode of 'd/h' retained as 0644 (rw-r--r--)\n-rwSr-Sr-- 1 student student 3 DATE f\nmode of 'd' changed from 0755 (rwxr-xr-x) to 1755 (rwxr-xr-t)\n",
+    "status": 0
+   },
+   {
+    "out": "mode of 'f' changed from 0770 (rwxrwx---) to 0600 (rw-------)\n-r-------- 1 student student 3 DATE f\n-rw------- 1 student student 3 DATE f\n-rwsr-xr-x 1 student student 3 DATE f\n-rwxr-xr-x 1 student student 3 DATE f\ndrwxr-sr-x 2 student student 4096 DATE d\ndrwxr-xr-x 2 student student 4096 DATE d\nchmod: missing operand after ‘+x’\nTry 'chmod --help' for more information.\nchmod: cannot operate on dangling symlink 'o'\n'o' could not be accessed\n-rwSr--r-- 1 student student 3 DATE f\n-rw-r--r-T 1 student student 3 DATE g\nchmod: cannot access 'nope': No such file or directory\nchmod: missing operand after ‘u+x’\nTry 'chmod --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "-r--r--r-T 1 student student 3 DATE g\n---------T 1 student student 3 DATE g\n--w--w---T 1 student student 3 DATE g\nchmod: f: new permissions are r--rw-rw-, not r--r--r--\n-r--rw-rw- 1 student student 3 DATE f\n-rw-r--r-- 1 student student 3 DATE f\nd:\ntotal 0\n-rw-r--r-- 1 student student 0 DATE h\ndrwxr-xr-x 2 student student 4096 DATE d\ndrwxr-xr-x 2 student student 4096 DATE d\ndrwxr-xr-t 2 student student 4096 DATE d\ndrwxrwxrwt 2 student student 4096 DATE d\ndrwsr-sr-t 2 student student 4096 DATE d\n",
+    "status": 0
+   },
+   {
+    "out": "chmod: invalid mode: ‘12345678’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘u’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘rwx’\nTry 'chmod --help' for more information.\n-rw-rw-rw- 1 student student 3 DATE f\nmode of 'd' retained as 0755 (rwxr-xr-x)\nmode of 'd/h' changed from 0644 (rw-r--r--) to 0755 (rwxr-xr-x)\nmode of 'd' changed from 0755 (rwxr-xr-x) to 0700 (rwx------)\nmode of 'f' changed from 0666 (rw-rw-rw-) to 0700 (rwx------)\nchmod: missing operand\nTry 'chmod --help' for more information.\ncat: f: Permission denied\ncp: cannot open 'f' for reading: Permission denied\nbash: f: Permission denied\n1\nchmod: changing permissions of '/etc/passwd': Operation not permitted\nfailed to change mode of '/etc/passwd' from 0644 (rw-r--r--) to 0600 (rw-------)\nchmod: invalid mode: ‘f’\nTry 'chmod --help' for more information.\nchmod: cannot access 'nope': No such file or directory\n1\nchmod: unrecognized option '--foo'\nTry 'chmod --help' for more information.\nchmod: invalid option -- 'Z'\nTry 'chmod --help' for more information.\nchmod: changing permissions of 'pw': Operation not permitted\n-rw------- 1 student student 3 DATE g\n-rw-r--r-- 1 student student 3 DATE g\n-rw-r--r-- 1 student student 3 DATE g\n-rw-r----- 1 student student 3 DATE g\n664\n---------- 1 student student 3 DATE g\n-rwsrwsrwt 1 student student 3 DATE g\n-rwxrwsrwt 1 student student 3 DATE g\ndrwx---r-- 2 student student 4096 DATE d\n",
+    "status": 0
+   },
+   {
+    "out": "0022\n-rw-r----- 1 student student    0 DATE n1\ndrwxr-x--- 2 student student 4096 DATE n2\n-rw-rw-rw- 1 student student 0 DATE n3\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "chown",
+  "setup": "",
+  "lines": [
+   "echo hi > f; mkdir d; touch d/h; ln -s f l",
+   "chown; chown root; chown root f; chown foo f; chown foo:bar f; chown root:foo f; chown :foo f; chown -v :adm f; chown -v :adm f; chown -v student f; chown -v student:student f; chown 1000:1000 f; chown student: f; chown -v :1000 f; chown nope; chown student nope; chgrp; chgrp foo f; chgrp adm; chgrp adm nope; chgrp root f; chgrp -v adm f; chgrp -v adm f; chgrp -cR users d f; chown root /etc/passwd; chown student.adm f; chown 5000 f; chown -R student:adm d; ls -lR d; chown -v root:root f; chgrp -v root f; chown -z a; chgrp --foo; chown -h student l; ls -l l; chown -R root d"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "chown: missing operand\nTry 'chown --help' for more information.\nchown: missing operand after ‘root’\nTry 'chown --help' for more information.\nchown: changing ownership of 'f': Operation not permitted\nchown: invalid user: ‘foo’\nchown: invalid user: ‘foo:bar’\nchown: invalid group: ‘root:foo’\nchown: invalid group: ‘:foo’\nchanged ownership of 'f' from student:student to :adm\nownership of 'f' retained as student:adm\nownership of 'f' retained as student\nchanged ownership of 'f' from student:adm to student:student\ngroup of 'f' retained as student\nchown: missing operand after ‘nope’\nTry 'chown --help' for more information.\nchown: cannot access 'nope': No such file or directory\nchgrp: missing operand\nTry 'chgrp --help' for more information.\nchgrp: invalid group: ‘foo’\nchgrp: missing operand after ‘adm’\nTry 'chgrp --help' for more information.\nchgrp: cannot access 'nope': No such file or directory\nchgrp: changing group of 'f': Operation not permitted\nchanged group of 'f' from student to adm\ngroup of 'f' retained as adm\nchanged group of 'd/h' from student to users\nchanged group of 'd' from student to users\nchanged group of 'f' from adm to users\nchown: changing ownership of '/etc/passwd': Operation not permitted\nchown: warning: '.' should be ':': ‘student.adm’\nchown: changing ownership of 'f': Operation not permitted\nd:\ntotal 0\n-rw-r--r-- 1 student adm 0 DATE h\nchown: changing ownership of 'f': Operation not permitted\nfailed to change ownership of 'f' from student:adm to root:root\nchgrp: changing group of 'f': Operation not permitted\nfailed to change group of 'f' from adm to root\nchown: invalid option -- 'z'\nTry 'chown --help' for more information.\nchgrp: unrecognized option '--foo'\nTry 'chgrp --help' for more information.\nlrwxrwxrwx 1 student student 1 DATE l -> f\nchown: changing ownership of 'd/h': Operation not permitted\nchown: changing ownership of 'd': Operation not permitted\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "chown as root",
+  "setup": "",
+  "lines": [
+   "cd /home/student; echo hi > f; mkdir d; touch d/h; ln -s f l; chown student:student f d d/h",
+   "chown -v root f; chown -v 5000:6000 f; ls -l f; ls -ln f; chown -hv student l; ls -l l; chown -Rv root:root d; chown -v student:adm f; chmod 4755 f; chown student f; ls -l f; chown -v : f; chown root: f; ls -l f; chown --from=student root f; chown -v --from=root student f; chown -v --reference=/etc/passwd f; chgrp -v adm f; chown -v student.adm f; chown student:adm nope f; echo $?; chown 1000 d; ls -ld d; chgrp -R student d; ls -l d; chown -c student: f"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "user": "root",
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "changed ownership of 'f' from student to root\nchanged ownership of 'f' from root:student to 5000:6000\n-rw-r--r-- 1 5000 6000 3 DATE f\n-rw-r--r-- 1 5000 6000 3 DATE f\nchanged ownership of 'l' from root to student\nlrwxrwxrwx 1 student root 1 DATE l -> f\nchanged ownership of 'd/h' from student:student to root:root\nchanged ownership of 'd' from student:student to root:root\nchanged ownership of 'f' from 5000:6000 to student:adm\n-rwxr-xr-x 1 student adm 3 DATE f\nownership of 'f' retained\n-rwxr-xr-x 1 root root 3 DATE f\nchanged ownership of 'f' from root to student\nchanged ownership of 'f' from student:root to root:root\nchanged group of 'f' from root to adm\nchown: warning: '.' should be ':': ‘student.adm’\nchanged ownership of 'f' from root:adm to student:adm\nchown: cannot access 'nope': No such file or directory\n1\ndrwxr-xr-x 2 student root 4096 DATE d\ntotal 0\n-rw-r--r-- 1 root student 0 DATE h\nchanged ownership of 'f' from student:adm to student:student\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ln",
+  "setup": "",
+  "lines": [
+   "echo hi > f; mkdir d; ln -s f l; ln -s nope o; ln -s d dl",
+   "ln; ln f; ln nope x; ln f l; ln -s f l; ln d dd; ln -sv f l2; ln -v f h; ln -sfv f l2; ln -s f d; ln -s f d; ln -sfn f dl; ls -l dl; ln -s d dl2; ln -s f dl2; ls d; ln -sfnv f dl2; ln -f f h; ln f f; ln -s; ln -s a b c; ln -s x; ln f h d; ln -s f g nope; ln f /etc/x; ln -s ../f d/zz; ln -sT f d; ln -sr f d/rr; ls -l d",
+   {
+    "run": "ln /etc/passwd pwh; touch o; ls -l o nope; rm nope; ln -sf f o; ln -sfT f d; ln -s ~/f abs; readlink abs; ln f f; ln -f f f; ln -s f f; mkdir dd; ln f h dd; ls dd; ln -v f dd/; ln -sr dd/h rel; readlink rel; ln -st dd ../abs; ln f nope/x; ln -s f nope/x; ln -s f /etc/q; ls -i f dd/f | awk '{print $1}' | uniq | wc -l; ls -l f; ln -z; ln --foo; ln -sb h abs; ls abs*; ln -i f abs",
+    "type": [
+     "n"
+    ]
+   },
+   "echo more >> h; cat f; rm f; cat h l; ls -l h l; ln -s loop loop; cat loop; ls -l loop; cd loop; ln -s /usr/share ushare; ls -ld ushare; cd ushare; pwd; pwd -P; cd ..; pwd"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ln: missing file operand\nTry 'ln --help' for more information.\nln: failed to create hard link './f': File exists\nln: failed to access 'nope': No such file or directory\nln: failed to create hard link 'l': File exists\nln: failed to create symbolic link 'l': File exists\nln: d: hard link not allowed for directory\n'l2' -> 'f'\n'h' => 'f'\n'l2' -> 'f'\nln: failed to create symbolic link 'd/f': File exists\nlrwxrwxrwx 1 student student 1 DATE dl -> f\nln: failed to create symbolic link 'dl2/f': File exists\nf\n'dl2' -> 'f'\nln: failed to create hard link 'f': File exists\nln: missing file operand\nTry 'ln --help' for more information.\nln: target 'c': No such file or directory\nln: failed to create hard link 'd/f': File exists\nln: target 'nope': No such file or directory\nln: failed to create hard link '/etc/x' => 'f': Permission denied\nln: failed to create symbolic link 'd': File exists\ntotal 4\nlrwxrwxrwx 1 student student 1 DATE f -> f\n-rw-r--r-- 3 student student 3 DATE h\nlrwxrwxrwx 1 student student 4 DATE rr -> ../f\nlrwxrwxrwx 1 student student 4 DATE zz -> ../f\n",
+    "status": 0
+   },
+   {
+    "out": "ln: failed to create hard link 'pwh' => '/etc/passwd': Operation not permitted\n-rw-r--r-- 1 student student 0 DATE nope\nlrwxrwxrwx 1 student student 4 DATE o -> nope\nln: d: cannot overwrite directory\n/home/student/f\nln: failed to create hard link 'f': File exists\nln: 'f' and 'f' are the same file\nln: failed to create symbolic link 'f': File exists\nf  h\nln: failed to create hard link 'dd/f': File exists\ndd/h\nln: failed to create hard link 'nope/x' => 'f': No such file or directory\nln: failed to create symbolic link 'nope/x': No such file or directory\nln: failed to create symbolic link '/etc/q': Permission denied\n1\n-rw-r--r-- 5 student student 3 DATE f\nln: invalid option -- 'z'\nTry 'ln --help' for more information.\nln: unrecognized option '--foo'\nTry 'ln --help' for more information.\nabs  abs~\nln: replace 'abs'IGN",
+    "status": 1
+   },
+   {
+    "out": "hi\nmore\nhi\nmore\ncat: l: No such file or directory\n-rw-r--r-- 4 student student 8 DATE h\nlrwxrwxrwx 1 student student 1 DATE l -> f\ncat: loop: Too many levels of symbolic links\nlrwxrwxrwx 1 student student 4 DATE loop -> loop\nbash: cd: loop: Too many levels of symbolic links\nlrwxrwxrwx 1 student student 10 DATE ushare -> /usr/share\n/home/student/ushare\n/usr/share\n/home/student\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "readlink",
+  "setup": "",
+  "lines": [
+   "echo hi > f; mkdir d; ln -s f l; ln -s nope o; ln -s loop loop; ln -s ../f d/up",
+   "readlink l; readlink f; readlink nope; readlink; readlink -f l; readlink -f nope; readlink -f nope/x; readlink -e nope; readlink -m a/b/c/../d; readlink f l; readlink -v f; readlink -n l; echo; realpath l; realpath nope; realpath nope/x; realpath; realpath -e nope; realpath -s l; realpath --relative-to=/etc f; realpath . /etc/../usr/bin; readlink -f loop; cat loop; realpath loop; realpath -m x/y/z; readlink -v nope; readlink -f d/up o /bin/ls; realpath d/up ''; readlink -f /etc/localtime; realpath --relative-to=d f; realpath --relative-base=/home/student f /etc; realpath -z l; echo; realpath -q nope/x; readlink -z l; echo",
+   "basename; basename /a/b.txt .txt; basename -s .txt a.txt b.txt; basename -a a/b c/d; basename a b c; basename /; basename a/b/; dirname; dirname /a/b c d/e; dirname /; dirname a//b/; basename .txt .txt; basename ''; dirname ''; dirname /a; dirname /a/; basename -z a; echo; basename -x; dirname -x; for p in /var/log/syslog /etc/ a; do echo \"$(dirname $p) $(basename $p)\"; done",
+   "mktemp | sed 's/\\..*//'; mktemp -d | sed 's/\\..*//'; mktemp foo.XXXX | cut -c 1-4; mktemp foo; mktemp foo.XX; mktemp nope/foo.XXXX; ls -l foo* | cut -c 1-20; mktemp -p . | cut -c 1-6; mktemp --suffix=.txt fooXXXX | sed 's/....\\.txt/N.txt/'; mktemp -t a.XXXXX | cut -c 1-7; mktemp -u | cut -c 1-9; mktemp a b; mktemp -d nope/x.XXXX; mktemp fXXXX.log | wc -c; mktemp -z; t=$(mktemp); ls -l $t | cut -c 1-28; rm $t; mktemp --suffix=x ab; mktemp -d dXXX | wc -c; mktemp --tmpdir=/var/tmp | cut -c 1-12"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "f\nreadlink: missing operand\nTry 'readlink --help' for more information.\n/home/student/f\n/home/student/nope\n/home/student/a/b/d\nf\nreadlink: f: Invalid argument\nf\n/home/student/f\n/home/student/nope\nrealpath: nope/x: No such file or directory\nrealpath: missing operand\nTry 'realpath --help' for more information.\nrealpath: nope: No such file or directory\n/home/student/l\n../home/student/f\n/home/student\n/usr/bin\ncat: loop: Too many levels of symbolic links\nrealpath: loop: Too many levels of symbolic links\n/home/student/x/y/z\nreadlink: nope: No such file or directory\n/home/student/f\n/home/student/nope\n/usr/bin/ls\n/home/student/f\nrealpath: '': No such file or directory\n/usr/share/zoneinfo/Asia/Tokyo\n../f\nf\n/etc\n/home/student/f\u0000\nf\u0000\n",
+    "status": 0
+   },
+   {
+    "out": "basename: missing operand\nTry 'basename --help' for more information.\nb\na\nb\nb\nd\nbasename: extra operand ‘c’\nTry 'basename --help' for more information.\n/\nb\ndirname: missing operand\nTry 'dirname --help' for more information.\n/a\n.\nd\n/\na\n.txt\n\n.\n/\n/\na\u0000\nbasename: invalid option -- 'x'\nTry 'basename --help' for more information.\ndirname: invalid option -- 'x'\nTry 'dirname --help' for more information.\n/var/log syslog\n/ etc\n. a\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/tmp\n/tmp/tmp\nfoo.\nmktemp: too few X's in template ‘foo’\nmktemp: too few X's in template ‘foo.XX’\nmktemp: failed to create file via template ‘nope/foo.XXXX’: No such file or directory\n-rw------- 1 student\n./tmp.\nfooN.txt\n/tmp/a.\n/tmp/tmp.\nmktemp: too many templates\nTry 'mktemp --help' for more information.\nmktemp: failed to create directory via template ‘nope/x.XXXX’: No such file or directory\n10\nmktemp: invalid option -- 'z'\nTry 'mktemp --help' for more information.\n-rw------- 1 student student\nmktemp: with --suffix, template ‘ab’ must end in X\n5\n/var/tmp/tmp\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "du",
+  "setup": "",
+  "lines": [
+   "mkdir -p a/b a/e .h; echo hi > a/f; seq 5000 > a/b/big; ln a/f a/hard; echo x > .h/x; ln -s nope a/o",
+   "du | sort -k 2; du a | sort -k 2; du -s a; du -h a | sort -k 2; du -ah a | sort -k 2; du -sh a .h; du -sh *; du -c a .h | sort -k 2; du -d 1 | sort -k 2; du --max-depth=0; du -d; du -d x; du nope; du -b a | sort -k 2; du --apparent-size -h a | sort -k 2; du -sm a; du -sk a; du a/f a/hard; du -Sh a | sort -k 2",
+   "du -sd 1 a; du -as a; du -hx a | sort -k 2; du --exclude=b a | sort -k 2; du -shc * | sort -h; du -z; du -0 a/f; echo; du -h /root; du -sh /root; du -t 10K a | sort -k 2; du -sBM a; du --si a | sort -k 2; du -l a | sort -k 2; du -sh a/*; du -sb a/f a/b/big; du a/b/big; du -h a/b/big; du -k a/b/big; du -ahd 1 a | sort -k 2; du -sBK a; du -B 1 a/f; du -sh a nope; echo $?; du a a; du -sh a/; du --foo; du -Bq a; du -sh /etc/passwd",
+   "seq 1 300000 > big; ls -l big; ls -lh big; du -h big; du -sh .; du -m big; ls -sh big; ls --si -l big; du -b big; du --si big"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "64\t.\n8\t./.h\n40\t./a\n28\t./a/b\n4\t./a/e\n40\ta\n28\ta/b\n4\ta/e\n40\ta\n40K\ta\n28K\ta/b\n4.0K\ta/e\n40K\ta\n28K\ta/b\n24K\ta/b/big\n4.0K\ta/e\n4.0K\ta/f\n0\ta/o\n40K\ta\n8.0K\t.h\n40K\ta\n8\t.h\n40\ta\n28\ta/b\n4\ta/e\n48\ttotal\n64\t.\n8\t./.h\n40\t./a\n64\t.\ndu: option requires an argument -- 'd'\nTry 'du --help' for more information.\ndu: invalid maximum depth ‘x’\nTry 'du --help' for more information.\ndu: cannot access 'nope': No such file or directory\n23900\ta\n23893\ta/b\n0\ta/e\n24K\ta\n24K\ta/b\n0\ta/e\n1\ta\n40\ta\n4\ta/f\n8.0K\ta\n28K\ta/b\n4.0K\ta/e\n",
+    "status": 0
+   },
+   {
+    "out": "du: warning: summarizing conflicts with --max-depth=1\nTry 'du --help' for more information.\ndu: cannot both summarize and show all entries\nTry 'du --help' for more information.\n40K\ta\n28K\ta/b\n4.0K\ta/e\n12\ta\n4\ta/e\n40K\ta\n40K\ttotal\ndu: invalid option -- 'z'\nTry 'du --help' for more information.\n4\ta/f\u0000\ndu: cannot read directory '/root': Permission denied\n4.0K\t/root\ndu: cannot read directory '/root': Permission denied\n4.0K\t/root\n40\ta\n28\ta/b\n1M\ta\n41k\ta\n29k\ta/b\n4.1k\ta/e\n44\ta\n28\ta/b\n4\ta/e\n28K\ta/b\n4.0K\ta/e\n4.0K\ta/f\n0\ta/o\n3\ta/f\n23893\ta/b/big\n24\ta/b/big\n24K\ta/b/big\n24\ta/b/big\n40K\ta\n28K\ta/b\n4.0K\ta/e\n4.0K\ta/f\n0\ta/o\n40K\ta\n4096\ta/f\n40K\ta\ndu: cannot access 'nope': No such file or directory\n1\n28\ta/b\n4\ta/e\n40\ta\n40K\ta/\ndu: unrecognized option '--foo'\nTry 'du --help' for more information.\ndu: invalid -B argument 'q'\n4.0K\t/etc/passwd\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 1988895 DATE big\n-rw-r--r-- 1 student student 1.9M DATE big\n1.9M\tbig\n2.0M\t.\n2\tbig\n1.9M big\n-rw-r--r-- 1 student student 2.0M DATE big\n1988895\tbig\n2.0M\tbig\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "file",
+  "setup": "",
+  "lines": [
+   "mkdir -p a/b; echo hi > a/f; ln -s f a/l; ln -s nope a/o; echo '#!/bin/sh' > a/x.sh; touch a/zero",
+   "file a a/f a/l a/o a/x.sh a/zero nope /dev/null; file; file -b a/f; file -i a a/f a/x.sh; file --mime-type a/f; file -L a/l; file /etc/passwd; printf 'a\\r\\nb\\r\\n' > crlf; printf abc > nonl; printf '日本語\\n' > ja; printf '{\"a\":1}\\n' > j.json; printf 'a,b\\n1,2\\n3,4\\n' > c.csv; printf '<html><body></body></html>\\n' > i.html; printf '#!/usr/bin/env python3\\nprint(1)\\n' > p.py; printf '#!/bin/bash\\n' > b.sh",
+   "printf 'import os\\ndef f():\\n  return 1\\n' > q.py; head -c 600 /dev/zero | tr '\\0' a > long; printf '<?xml version=\"1.0\"?>\\n<a/>\\n' > x.xml; printf '#include <stdio.h>\\nint main(){return 0;}\\n' > m.c; file crlf nonl ja j.json c.csv i.html p.py b.sh q.py long x.xml m.c",
+   "file -i crlf nonl ja j.json c.csv i.html p.py b.sh q.py x.xml m.c long; printf 'a\\n' | file -; mkdir -m 1777 st; file st; file /dev/tty; file -f /dev/null; file -k a/f; file -s a/f; file -N a a/f; file -F ' ->' a/f; file -Y a; file /etc/hostname /etc/group; file -bi a/f; printf 'a\\tb\\n' > tsv; file tsv; printf '\\x1b[31m\\n' > esc; file esc; echo a/f | file -f -; file -b --mime-encoding ja a/f; file a/*; file *.sh; printf 'line\\n\\n\\n' > bl; file bl; head -c 100 /dev/zero > z; file z; file -i z; mkdir 'my dir'; file 'my dir'; echo '#!/usr/bin/perl' > pl; echo '#!/bin/awk -f' > aw; echo '#!/usr/bin/foo' > fo; echo '#!/bin/dash' > da; file pl aw fo da; echo 'echo hi' > noshebang; file noshebang; printf 'name: x\\nvalue: 1\\n' > y.yml; file y.yml; printf 'a\\nb\\r\\n' > mix; file mix",
+   "file /bin/ls | sed 's/BuildID[^,]*,/ID,/'; cp /bin/ls su; chmod u+s su; file -b su | sed 's/BuildID[^,]*,/ID,/'; chmod g+s su; file -b su | cut -c 1-20; file -i /bin/ls; file /etc/shadow a/f | tail -1; file /root/x /root"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "a:         directory\na/f:       ASCII text\na/l:       symbolic link to f\na/o:       broken symbolic link to nope\na/x.sh:    POSIX shell script, ASCII text executable\na/zero:    empty\nnope:      cannot open `nope' (No such file or directory)\n/dev/null: character special (1/3)\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\nASCII text\na:      inode/directory; charset=binary\na/f:    text/plain; charset=us-ascii\na/x.sh: text/x-shellscript; charset=us-ascii\na/f: text/plain\na/l: ASCII text\n/etc/passwd: ASCII text\n",
+    "status": 0
+   },
+   {
+    "out": "crlf:   ASCII text, with CRLF line terminators\nnonl:   ASCII text, with no line terminators\nja:     Unicode text, UTF-8 text\nj.json: JSON text data\nc.csv:  CSV ASCII text\ni.html: HTML document, ASCII text\np.py:   Python script, ASCII text executable\nb.sh:   Bourne-Again shell script, ASCII text executable\nq.py:   Python script, ASCII text executable\nlong:   ASCII text, with very long lines (600), with no line terminators\nx.xml:  XML 1.0 document, ASCII text\nm.c:    C source, ASCII text\n",
+    "status": 0
+   },
+   {
+    "out": "crlf:   text/plain; charset=us-ascii\nnonl:   text/plain; charset=us-ascii\nja:     text/plain; charset=utf-8\nj.json: application/json; charset=us-ascii\nc.csv:  text/csv; charset=us-ascii\ni.html: text/html; charset=us-ascii\np.py:   text/x-script.python; charset=us-ascii\nb.sh:   text/x-shellscript; charset=us-ascii\nq.py:   text/x-script.python; charset=us-ascii\nx.xml:  text/xml; charset=us-ascii\nm.c:    text/x-c; charset=us-ascii\nlong:   text/plain; charset=us-ascii\n/dev/stdin: ASCII text\nst: sticky, directory\n/dev/tty: character special (5/0)\na/f: ASCII text\na/f: ASCII text\na: directory\na/f: ASCII text\na/f -> ASCII text\nfile: invalid option -- 'Y'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n/etc/hostname: ASCII text\n/etc/group:    ASCII text\ntext/plain; charset=us-ascii\ntsv: ASCII text\nesc: ASCII text, with escape sequences\na/f: ASCII text\nutf-8\nus-ascii\na/b:    directory\na/f:    ASCII text\na/l:    symbolic link to f\na/o:    broken symbolic link to nope\na/x.sh: POSIX shell script, ASCII text executable\na/zero: empty\nb.sh: Bourne-Again shell script, ASCII text executable\nbl: ASCII text\nz: data\nz: application/octet-stream; charset=binary\nmy dir: directory\npl: Perl script text executable\naw: awk script, ASCII text executable\nfo: a /usr/bin/foo script, ASCII text executable\nda: a /bin/dash script, ASCII text executable\nnoshebang: ASCII text\ny.yml: ASCII text\nmix: ASCII text, with CRLF, LF line terminators\n",
+    "status": 0
+   },
+   {
+    "out": "/bin/ls: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, ID, for GNU/Linux 3.2.0, stripped\nsetuid ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, ID, for GNU/Linux 3.2.0, stripped\nsetuid, setgid ELF 6\n/bin/ls: application/x-pie-executable; charset=binary\na/f:         ASCII text\n/root/x: cannot open `/root/x' (Permission denied)\n/root:   directory\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "tree",
+  "setup": "command -v tree >/dev/null || apt-get install -y tree >/dev/null 2>&1; ",
+  "lines": [
+   "mkdir -p a/b a/e .h; echo hi > a/f; seq 5000 > a/b/big; touch a/e/zero; ln -s f a/l; echo x > .h/x; ln a/f a/hard; echo sp > 'a/s p'; echo '#!/bin/sh' > a/x.sh; chmod +x a/x.sh; ln -s nope a/o; ln -s e a/dl; mkdir emp",
+   "tree; tree -L 1; tree -d; tree a/f; tree nope; echo $?; tree -f a; tree -p a; tree -s a; tree -h a; tree -pugs a; tree -D a; tree -F a; tree -I 'b|e' a",
+   "tree -P '*.sh' a; tree -i a; tree --noreport a/b; tree --dirsfirst a; tree a a/b; tree -L; tree -L 0; tree -z; tree -L 2 a; tree -r a; tree -Q a; tree emp; tree -L 1 nope a; tree -lL 2 a; tree --prune a; tree --charset=ascii a; tree --foo; tree -L x; tree a | cat; LANG=C tree a; tree a/; tree -L 1 -d; tree -if --noreport a; tree -a .h; tree --sort=size a; tree -ug a/b; tree --timefmt %% a/b -D; mkdir n; chmod 000 n; tree n; tree -o out a/b; cat out"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": ".\n├── a\n│   ├── b\n│   │   └── big\n│   ├── dl -> e\n│   ├── e\n│   │   └── zero\n│   ├── f\n│   ├── hard\n│   ├── l -> f\n│   ├── o -> nope\n│   ├── s p\n│   └── x.sh\n└── emp\n\n6 directories, 8 files\n.\n├── a\n└── emp\n\n3 directories, 0 files\n.\n├── a\n│   ├── b\n│   ├── dl -> e\n│   └── e\n└── emp\n\n6 directories\na/f  [error opening dir]\n\n0 directories, 1 file\nnope  [error opening dir]\n\n0 directories, 0 files\n2\na\n├── a/b\n│   └── a/b/big\n├── a/dl -> e\n├── a/e\n│   └── a/e/zero\n├── a/f\n├── a/hard\n├── a/l -> f\n├── a/o -> nope\n├── a/s p\n└── a/x.sh\n\n4 directories, 8 files\n[drwxr-xr-x]  a\n├── [drwxr-xr-x]  b\n│   └── [-rw-r--r--]  big\n├── [lrwxrwxrwx]  dl -> e\n├── [drwxr-xr-x]  e\n│   └── [-rw-r--r--]  zero\n├── [-rw-r--r--]  f\n├── [-rw-r--r--]  hard\n├── [lrwxrwxrwx]  l -> f\n├── [lrwxrwxrwx]  o -> nope\n├── [-rw-r--r--]  s p\n└── [-rwxr-xr-x]  x.sh\n\n4 directories, 8 files\n[       4096]  a\n├── [       4096]  b\n│   └── [      23893]  big\n├── [          1]  dl -> e\n├── [       4096]  e\n│   └── [          0]  zero\n├── [          3]  f\n├── [          3]  hard\n├── [          1]  l -> f\n├── [          4]  o -> nope\n├── [          3]  s p\n└── [         10]  x.sh\n\n4 directories, 8 files\n[4.0K]  a\n├── [4.0K]  b\n│   └── [ 23K]  big\n├── [   1]  dl -> e\n├── [4.0K]  e\n│   └── [   0]  zero\n├── [   3]  f\n├── [   3]  hard\n├── [   1]  l -> f\n├── [   4]  o -> nope\n├── [   3]  s p\n└── [  10]  x.sh\n\n4 directories, 8 files\n[drwxr-xr-x student  student         4096]  a\n├── [drwxr-xr-x student  student         4096]  b\n│   └── [-rw-r--r-- student  student        23893]  big\n├── [lrwxrwxrwx student  student            1]  dl -> e\n├── [drwxr-xr-x student  student         4096]  e\n│   └── [-rw-r--r-- student  student            0]  zero\n├── [-rw-r--r-- student  student            3]  f\n├── [-rw-r--r-- student  student            3]  hard\n├── [lrwxrwxrwx student  student            1]  l -> f\n├── [lrwxrwxrwx student  student            4]  o -> nope\n├── [-rw-r--r-- student  student            3]  s p\n└── [-rwxr-xr-x student  student           10]  x.sh\n\n4 directories, 8 files\n[DATE]  a\n├── [DATE]  b\n│   └── [DATE]  big\n├── [DATE]  dl -> e\n├── [DATE]  e\n│   └── [DATE]  zero\n├── [DATE]  f\n├── [DATE]  hard\n├── [DATE]  l -> f\n├── [DATE]  o -> nope\n├── [DATE]  s p\n└── [DATE]  x.sh\n\n4 directories, 8 files\na/\n├── b/\n│   └── big\n├── dl -> e/\n├── e/\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh*\n\n4 directories, 8 files\na\n├── dl -> e\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n2 directories, 6 files\n",
+    "status": 0
+   },
+   {
+    "out": "a\n├── b\n├── e\n└── x.sh\n\n3 directories, 1 file\na\nb\nbig\ndl -> e\ne\nzero\nf\nhard\nl -> f\no -> nope\ns p\nx.sh\n\n4 directories, 8 files\na/b\n└── big\na\n├── b\n│   └── big\n├── dl -> e\n├── e\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n4 directories, 8 files\na\n├── b\n│   └── big\n├── dl -> e\n├── e\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\na/b\n└── big\n\n5 directories, 9 files\ntree: Missing argument to -L option.\ntree: Invalid level, must be greater than 0.\ntree: Invalid argument -`z'.\nusage: tree [-acdfghilnpqrstuvxACDFJQNSUX] [-L level [-R]] [-H  baseHREF]\n\t[-T title] [-o filename] [-P pattern] [-I pattern] [--gitignore]\n\t[--gitfile[=]file] [--matchdirs] [--metafirst] [--ignore-case]\n\t[--nolinks] [--hintro[=]file] [--houtro[=]file] [--inodes] [--device]\n\t[--sort[=]<name>] [--dirsfirst] [--filesfirst] [--filelimit #] [--si]\n\t[--du] [--prune] [--charset[=]X] [--timefmt[=]format] [--fromfile]\n\t[--fromtabfile] [--fflinks] [--info] [--infofile[=]file] [--noreport]\n\t[--version] [--help] [--] [directory ...]\na\n├── b\n│   └── big\n├── dl -> e\n├── e\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n4 directories, 8 files\na\n├── x.sh\n├── s p\n├── o -> nope\n├── l -> f\n├── hard\n├── f\n├── e\n│   └── zero\n├── dl -> e\n└── b\n    └── big\n\n4 directories, 8 files\n\"a\"\n├── \"b\"\n│   └── \"big\"\n├── \"dl\" -> \"e\"\n├── \"e\"\n│   └── \"zero\"\n├── \"f\"\n├── \"hard\"\n├── \"l\" -> \"f\"\n├── \"o\" -> \"nope\"\n├── \"s p\"\n└── \"x.sh\"\n\n4 directories, 8 files\nemp\n\n0 directories, 0 files\nnope  [error opening dir]\na\n├── b\n├── dl -> e\n├── e\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n4 directories, 6 files\na\n├── b\n│   └── big\n├── dl -> e\n│   └── zero\n├── e\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n4 directories, 9 files\na\n├── b\n│   └── big\n├── e\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n3 directories, 8 files\na\n|-- b\n|   `-- big\n|-- dl -> e\n|-- e\n|   `-- zero\n|-- f\n|-- hard\n|-- l -> f\n|-- o -> nope\n|-- s p\n`-- x.sh\n\n4 directories, 8 files\ntree: Invalid argument `--foo'.\nusage: tree [-acdfghilnpqrstuvxACDFJQNSUX] [-L level [-R]] [-H  baseHREF]\n\t[-T title] [-o filename] [-P pattern] [-I pattern] [--gitignore]\n\t[--gitfile[=]file] [--matchdirs] [--metafirst] [--ignore-case]\n\t[--nolinks] [--hintro[=]file] [--houtro[=]file] [--inodes] [--device]\n\t[--sort[=]<name>] [--dirsfirst] [--filesfirst] [--filelimit #] [--si]\n\t[--du] [--prune] [--charset[=]X] [--timefmt[=]format] [--fromfile]\n\t[--fromtabfile] [--fflinks] [--info] [--infofile[=]file] [--noreport]\n\t[--version] [--help] [--] [directory ...]\ntree: Invalid level, must be greater than 0.\na\n├── b\n│   └── big\n├── dl -> e\n├── e\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n4 directories, 8 files\na\n|-- b\n|   `-- big\n|-- dl -> e\n|-- e\n|   `-- zero\n|-- f\n|-- hard\n|-- l -> f\n|-- o -> nope\n|-- s\\ p\n`-- x.sh\n\n4 directories, 8 files\na/\n├── b\n│   └── big\n├── dl -> e\n├── e\n│   └── zero\n├── f\n├── hard\n├── l -> f\n├── o -> nope\n├── s p\n└── x.sh\n\n4 directories, 8 files\n.\n├── a\n└── emp\n\n3 directories\na\na/b\na/b/big\na/dl -> e\na/e\na/e/zero\na/f\na/hard\na/l -> f\na/o -> nope\na/s p\na/x.sh\n.h\n└── x\n\n1 directory, 1 file\na\n├── b\n│   └── big\n├── e\n│   └── zero\n├── x.sh\n├── o -> nope\n├── f\n├── hard\n├── s p\n├── dl -> e\n└── l -> f\n\n4 directories, 8 files\n[student  student ]  a/b\n└── [student  student ]  big\n\n1 directory, 1 file\n[%]  a/b\n└── [%]  big\n\n1 directory, 1 file\nn  [error opening dir]\n\n0 directories, 1 file\na/b\n└── big\n\n1 directory, 1 file\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "find",
+  "setup": "",
+  "lines": [
+   "mkdir -p a/b a/e; echo hi > a/f.txt; seq 5000 > a/b/big.log; touch a/e/zero; ln -s f.txt a/l; echo '#!/bin/sh' > a/x.sh; chmod 755 a/x.sh; ln -s nope a/o; chmod 4755 a/b/big.log; touch a.txt b.txt; touch -d '10 days ago' a/f.txt",
+   "find | sort; find a | sort; find a -name '*.txt'; find a -iname '*.TXT'; find a -type d | sort; find a -type f | sort; find a -type l | sort; find a -size +10k; find a -size -1 | sort; find a -size 1 | sort; find a -size 0; find a -size 3c; find a -mtime +7; find a -mtime -7 -type f | sort; find a -mtime 10; find a -mmin -5 -type f| sort; find a -mmin +5; find a -newer a/f.txt | sort; find a -perm 755 | sort; find a -perm -4000; find a -perm /4000; find a -perm -u+x -type f | sort; find a -perm /111 -type f|sort; find a -user student | wc -l; find a -user root",
+   "find a -group student -type l | sort; find a -maxdepth 1 | sort; find a -mindepth 2 | sort; find a -empty | sort; find a -path '*/b/*'; find a -not -name '*.txt' -type f | sort; find a ! -type d | sort; find a -name '*.txt' -o -name '*.sh' | sort; find a \\( -name '*.txt' -o -name '*.sh' \\) -a -type f | sort; find a -type f -exec echo {} \\; | sort; find a/b -type f -exec echo x {} +; find a -name x.sh -exec ls -l {} \\;; find a -name f.txt -ls | cut -c 11-; find a -print0 -maxdepth 0 | tr '\\0' '\\n'; find a -name x.sh -print -o -name f.txt | sort",
+   "find -name *.txt; find nope; echo $?; find a -name; find a -foo; find a -type; find a -type x; find a -size x; find a -exec echo; find a -exec echo {}; find a -exec; find a/b -maxdepth 0 -exec nope {} \\; ; find a -user nobodyx; find a -group nogr; find a -perm x; find a -mtime x; find a \\( -name x; find a -name x \\); find a -maxdepth x; find a -name x -maxdepth 1; find a b -name x; find -name a.txt a; find a -maxdepth; find a -o; find a \\!; find a -newer nope; find a -name x -o ; find a -maxdepth -1; find a -and",
+   "find . -a; find . -o -name x; find . -name f \\) ; find . \\( \\) ; find -name f -name g extra; find a -type fd; find a -name x -type f -mindepth 1; find a -size 3q; find a -size +1M; find a -size -1M -type f; find a -size +1k -type f; find . -name a.txt -exec cat {} +; find a -perm -g=r,o=r -type f | sort; find -L a/l; find a/ -maxdepth 1 -name l; find ./a -name l; find a -name 'x*' -type d -o -name 'z*'; find a -inum x; find a -links +1 | sort; find a -perm 0644 | sort; find a -perm +111; find a -newermt foo",
+   "find /root; echo $?; find /etc -name shells 2>/dev/null; find a -name zero -delete -print; find a -name e -empty -delete; find a -type d -delete; find . -name '*.txt' -exec rm -v {} \\; | sort; touch q1",
+   {
+    "run": "find . -name q1 -ok rm {} \\;",
+    "type": [
+     "y"
+    ]
+   },
+   "find . -name q1; find a -type f -printf '%f %s %m %M %u %g %y %d %h %p %P %l %k %b\\n' | sort; find a -name x.sh -printf '%Tz %n\\n'; find a -samefile a/x.sh; find a -links 1 -type f| sort; find a -quit; echo q; find a -prune; echo p; find a -name b -prune -o -print | sort; find a -regex '.*\\.sh'; find a -regex '.*/[a-z]*\\.\\(sh\\|log\\)' |sort; find -L a -type f | sort; find a -xtype l | sort; find a -newermt '1 day ago' | sort; find a -executable -type f | sort; find a -uid 1000 -type l|sort; find a -inum 1; find a -nouser; find a -false; find a -true -name b; find a -type f,l | sort; find a -depth | tail -1",
+   "find a -name '*.sh' -exec false \\; -print; find a -name '*.sh' -exec sh -c 'echo $1' _ {} \\; ; find a -exec false {} +; echo $?; find a -type d -exec chmod 755 {} +; echo $?; find a -name x.sh -execdir pwd \\; ; find a -name x.sh -execdir echo {} \\; ; find a -name x.sh | xargs ls -l; mkdir n; chmod 000 n; find n; find . -type d -name 'b*' -exec cp -r {} b2 \\; ; ls b2; find a -type f -name '*.sh' -exec mv {} {}.bak \\; ; ls a; find a -regextype posix-extended -regex '.*(sh|bak)'; find a -type l -printf '%p -> %l\\n' | sort; find . -name '.*' -type f | sort | head -2; find a -name '[bx]*' | sort; find a -name '*.bak' -exec basename {} .bak \\; ; find a -type f | wc -l; find a -type f -print0 | xargs -0 wc -c | tail -1; find a -printf x; echo; find . -maxdepth 1 -mindepth 1 -type d | sort; find a -type f -exec grep -l sh {} \\;"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": ".\n./.bash_logout\n./.bashrc\n./.profile\n./.sudo_as_admin_successful\n./a\n./a.txt\n./a/b\n./a/b/big.log\n./a/e\n./a/e/zero\n./a/f.txt\n./a/l\n./a/o\n./a/x.sh\n./b.txt\na\na/b\na/b/big.log\na/e\na/e/zero\na/f.txt\na/l\na/o\na/x.sh\na/f.txt\na/f.txt\na\na/b\na/e\na/b/big.log\na/e/zero\na/f.txt\na/x.sh\na/l\na/o\na/b/big.log\na/e/zero\na/f.txt\na/l\na/o\na/x.sh\na/e/zero\na/f.txt\na/f.txt\na/b/big.log\na/e/zero\na/x.sh\na/f.txt\na/b/big.log\na/e/zero\na/x.sh\na/f.txt\na\na/b\na/b/big.log\na/e\na/e/zero\na/l\na/o\na/x.sh\na\na/b\na/e\na/x.sh\na/b/big.log\na/b/big.log\na/b/big.log\na/x.sh\na/b/big.log\na/x.sh\n9\n",
+    "status": 0
+   },
+   {
+    "out": "a/l\na/o\na\na/b\na/e\na/f.txt\na/l\na/o\na/x.sh\na/b/big.log\na/e/zero\na/e/zero\na/b/big.log\na/b/big.log\na/e/zero\na/x.sh\na/b/big.log\na/e/zero\na/f.txt\na/l\na/o\na/x.sh\na/f.txt\na/x.sh\na/f.txt\na/x.sh\na/b/big.log\na/e/zero\na/f.txt\na/x.sh\nx a/b/big.log\n-rwxr-xr-x 1 student student 10 DATE a/x.sh\n     4 -rw-r--r--   1 student  student         3 DATE a/f.txt\nfind: warning: you have specified the global option -maxdepth after the argument -print0, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\na\na/x.sh\n",
+    "status": 0
+   },
+   {
+    "out": "find: paths must precede expression: `b.txt'\nfind: possible unquoted pattern after predicate `-name'IGNfind: ‘nope’: No such file or directory\n1\nfind: missing argument to `-name'\nfind: unknown predicate `-foo'\nfind: missing argument to `-type'\nfind: Unknown argument to -type: x\nfind: invalid -size type `x'\nfind: missing argument to `-exec'\nfind: missing argument to `-exec'\nfind: missing argument to `-exec'\nfind: ‘nope’: No such file or directory\nfind: ‘nobodyx’ is not the name of a known user\nfind: ‘nogr’ is not the name of an existing group\nfind: invalid mode ‘x’\nfind: invalid argument `x' to `-mtime'\nfind: invalid expression; I was expecting to find a ')' somewhere but did not see one.\nfind: you have too many ')'\nfind: Expected a positive decimal integer argument to -maxdepth, but got ‘x’\nfind: warning: you have specified the global option -maxdepth after the argument -name, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: ‘b’: No such file or directory\nfind: paths must precede expression: `a'\nfind: possible unquoted pattern after predicate `-name'IGNfind: missing argument to `-maxdepth'\nfind: invalid expression; you have used a binary operator '-o' with nothing before it.\nfind: expected an expression after '!'\nfind: ‘nope’: No such file or directory\nfind: expected an expression after '-o'\nfind: Expected a positive decimal integer argument to -maxdepth, but got ‘-1’\nfind: invalid expression; you have used a binary operator '-and' with nothing before it.\n",
+    "status": 1
+   },
+   {
+    "out": "find: invalid expression; you have used a binary operator '-a' with nothing before it.\nfind: invalid expression; you have used a binary operator '-o' with nothing before it.\nfind: you have too many ')'\nfind: invalid expression; empty parentheses are not allowed.\nfind: paths must precede expression: `extra'\nfind: Must separate multiple arguments to -type using: ','\nfind: warning: you have specified the global option -mindepth after the argument -name, but global options are not positional, i.e., -mindepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: invalid -size type `q'\na/e/zero\na/b/big.log\na/b/big.log\na/e/zero\na/f.txt\na/x.sh\na/l\na/l\n./a/l\na/e/zero\nfind: invalid argument `x' to `-inum'\na\na/b\na/e\na/e/zero\na/f.txt\nfind: invalid mode ‘+111’\nfind: I cannot figure out how to interpret ‘foo’ as a date or time\n",
+    "status": 1
+   },
+   {
+    "out": "/root\nfind: ‘/root’: Permission denied\n1\n/etc/shells\na/e/zero\nfind: cannot delete ‘a/b’: Directory not empty\nfind: cannot delete ‘a’: Directory not empty\nremoved './a.txt'\nremoved './a/f.txt'\nremoved './b.txt'\n",
+    "status": 0
+   },
+   {
+    "out": "< rm ... ./q1 > IGN",
+    "status": 0
+   },
+   {
+    "out": "big.log 23893 4755 -rwsr-xr-x student student f 2 a/b a/b/big.log b/big.log  24 48\nx.sh 10 755 -rwxr-xr-x student student f 1 a a/x.sh x.sh  4 8\n+0900 1\na/x.sh\na/b/big.log\na/x.sh\nq\na\np\na\na/l\na/o\na/x.sh\na/x.sh\na/b/big.log\na/x.sh\na/b/big.log\na/x.sh\na/l\na/o\na\na/b\na/b/big.log\na/l\na/o\na/x.sh\na/b/big.log\na/x.sh\na/l\na/o\na/b\na/b/big.log\na/l\na/o\na/x.sh\na\n",
+    "status": 0
+   },
+   {
+    "out": "a/x.sh\n1\n0\n/home/student/a\n./x.sh\n-rwxr-xr-x 1 student student 10 DATE a/x.sh\nn\nfind: ‘n’: Permission denied\nfind: ‘./n’: Permission denied\nbig.log\nb  l  o  x.sh.bak\na/x.sh.bak\na/l -> f.txt\na/o -> nope\nfind: ‘./n’: Permission denied\n./.bash_logout\n./.bashrc\na/b\na/b/big.log\na/x.sh.bak\nx.sh\n2\n23903 total\nxxxxxx\n./a\n./b2\n./n\na/x.sh.bak\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "xargs",
+  "setup": "",
+  "lines": [
+   "printf '1\\n2 3\\n' > in; touch b.txt",
+   "echo a b c | xargs; echo a b c | xargs -n 1; echo a b c | xargs -n 2 echo x; xargs -I {} echo '<{}>' < in; printf 'a b\\0c\\0' | xargs -0 -n 1 echo; echo a b | xargs -t; echo a b | xargs -t -n 1 echo x; xargs < /dev/null; xargs -r echo q < /dev/null; echo q | xargs nope; echo $?; echo q | xargs false; echo $?; echo \"it's\" | xargs; echo '\"a b\" c' | xargs -n1; echo 'a\\ b c' | xargs -n1; printf '1\\n2\\n3\\n' | xargs -L 2 echo; echo a:b | xargs -d :; echo a | xargs -n; echo a | xargs -z; echo a | xargs -n 0; echo a | xargs -n x; echo a b | xargs -I X echo X-X; printf 'a\\nb\\n' | xargs -i echo '[{}]'",
+   {
+    "run": "ls | xargs -P 2 -n 1 echo | sort; echo a | xargs sh -c 'exit 3'; echo $?; echo a | xargs sh -c 'exit 255'; echo $?; echo a b c | xargs -n 1 -I {} echo {}; printf ' a  b \\n' | xargs -I {} echo '<{}>'; echo x | xargs -a nofile.txt; xargs -a in echo; seq 5 | xargs -n 2; echo x1 x2 | xargs touch; ls x*; ls x* | xargs rm -v; seq 3 | xargs -I% sh -c 'echo $((% * 2))'; echo 'a \"b' | xargs; xargs --foo; echo $'a\\n\\nb' | xargs -d '\\n' -n 1 echo; printf '%s\\n' 'my file' | xargs -I{} touch '{}'; ls; echo b.txt | xargs cat | wc -c; echo root | xargs -I {} grep '^{}:' /etc/passwd; echo a b | xargs -p -n 1 echo",
+    "type": [
+     "y",
+     "y"
+    ]
+   }
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "a b c\na\nb\nc\nx a b\nx c\n<1>\n<2 3>\na b\nc\necho a b\na b\necho x a\nx a\necho x b\nx b\n\nxargs: nope: No such file or directory\n127\n123\nxargs: unmatched single quote; by default quotes are special to xargs unless you use the -0 option\na b\nc\na b\nc\n1 2\n3\na b\n\nxargs: option requires an argument -- 'n'\nTry 'xargs --help' for more information.\nxargs: invalid option -- 'z'\nTry 'xargs --help' for more information.\nxargs: value 0 for -n option should be >= 1\nTry 'xargs --help' for more information.\nxargs: invalid number \"x\" for -n option\nTry 'xargs --help' for more information.\na b-a b\n[a]\n[b]\n",
+    "status": 0
+   },
+   {
+    "out": "b.txt\nin\n123\nxargs: sh: exited with status 255; aborting\n124\nxargs: warning: options --max-args and --replace/-I/-i are mutually exclusive, ignoring previous --max-args value\na b c\n<a  b >\nxargs: Cannot open input file ‘nofile.txt’: No such file or directory\n1 2 3\n1 2\n3 4\n5\nx1  x2\nremoved 'x1'\nremoved 'x2'\n2\n4\n6\nxargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option\na\nxargs: unrecognized option '--foo'\nTry 'xargs --help' for more information.\na\n\nb\n b.txt   in  'my file'\n0\nroot:x:0:0:root:/root:/bin/bash\necho aIGNa\necho bIGNb\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "which",
+  "setup": "",
+  "lines": [
+   "which ls; which nope; echo $?; which ls nope cat; echo $?; which; echo $?; which cd; which ll; which -z; which /bin/ls; which -a ls; mkdir bin; echo 'echo hi' > bin/hello; which ./bin/hello; chmod +x bin/hello; which ./bin/hello; PATH=$PATH:~/bin; which hello; hello; which echo; which --foo; which bin",
+   "whereis ls; whereis nope; whereis -b ls; whereis -m ls; whereis ls cat; whereis; whereis -z; whereis -s ls; whereis bash; whereis /usr/bin/ls"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "/usr/bin/ls\n1\n/usr/bin/ls\n/usr/bin/cat\n1\n1\nIllegal option -z\nUsage: /usr/bin/which [-as] args\n/bin/ls\n/usr/bin/ls\n/bin/ls\n./bin/hello\n/home/student/bin/hello\nhi\n/usr/bin/echo\nIllegal option --\nUsage: /usr/bin/which [-as] args\n",
+    "status": 1
+   },
+   {
+    "out": "ls: /usr/bin/ls /usr/share/man/man1/ls.1.gz\nnope:\nls: /usr/bin/ls\nls: /usr/share/man/man1/ls.1.gz\nls: /usr/bin/ls /usr/share/man/man1/ls.1.gz\ncat: /usr/bin/cat /usr/share/man/man1/cat.1.gz\nwhereis: not enough arguments\nTry 'whereis --help' for more information.\nwhereis: bad usage\nTry 'whereis --help' for more information.\nls:\nbash: /usr/bin/bash /usr/share/man/man1/bash.1.gz\nls: /usr/bin/ls /usr/share/man/man1/ls.1.gz\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "locate",
+  "setup": "",
+  "lines": [
+   "cd /home/student; updatedb; touch newfile; locate newfile; echo $?; updatedb; locate newfile; locate -i NEWFILE; locate '*newfile'; locate -b '\\newfile'; locate nosuch; echo $?; locate; locate -z; rm newfile; locate newfile; locate -e newfile; echo $?; touch /tmp/tnew; updatedb; locate tnew; updatedb -z; locate -c nosuchfile; mkdir -p a; touch a/x.sh a/xx.sh; updatedb; locate -r 'xx*\\.sh$'; locate --regex 'student/a/(x|xx)\\.sh$'; locate student/a/ xx; locate -n 1 student/a/; locate -l 1 student/a/x; locate -S; locate --foo; locate /etc/passwd | head -1; locate -c student/a/; chmod 777 /home/student/a; locate -b 'xx.*'"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "user": "root",
+  "real": [
+   {
+    "out": "1\n/home/student/newfile\n/home/student/newfile\n/home/student/newfile\n/home/student/newfile\n1\nplocate: no pattern to search for specified\nlocate: invalid option -- 'z'\n/home/student/newfile\n1\nupdatedb: invalid option -- 'z'\n0\n/etc/profile.d/01-locale-fix.sh\n/home/student/a/x.sh\n/home/student/a/xx.sh\n/home/student/a/x.sh\n/home/student/a/xx.sh\n/home/student/a/xx.sh\n/home/student/a/x.sh\n/home/student/a/x.sh\nlocate: invalid option -- 'S'\nlocate: unrecognized option '--foo'\n/etc/passwd\n2\n/home/student/a/xx.sh\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "locate2",
+  "setup": "",
+  "lines": [
+   "updatedb; echo $?; locate /etc/passwd | head -1; locate /root/.bashrc; echo $?; locate -c /root/.bashrc; ls /root 2>&1 | head -1"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "/var/lib/plocate/: Permission denied\n1\n/etc/passwd\n1\n0\nls: cannot open directory '/root': Permission denied\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "find -quit, xargs quotes",
+  "setup": "",
+  "lines": [
+   "mkdir a; touch a/x",
+   "find a -quit; echo q; find a -prune; echo p",
+   "find a -name x -quit; echo q; find a -print -quit",
+   "echo 'a\\ b c' | xargs -n1; echo '\"a b\" c' | xargs -n1; printf 'a\\\\ b c' | xargs -n1",
+   "echo 'a \"b' | xargs; echo $?; echo 'a b \"c' | xargs -n 1; printf 'a\\n\"b\\n' | xargs -n 1",
+   "printf 'a b\\0c\\0' | xargs -0 -n 1 echo; printf 'a b\\0c\\0' | od -c"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "q\na\np\n",
+    "status": 0
+   },
+   {
+    "out": "q\na\n",
+    "status": 0
+   },
+   {
+    "out": "a b\nc\na b\nc\na b\nc\n",
+    "status": 0
+   },
+   {
+    "out": "xargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option\na\n1\na\nxargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option\nb\nxargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option\na\n",
+    "status": 1
+   },
+   {
+    "out": "a b\nc\n0000000   a       b  \\0   c  \\0\n0000006\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "everyday work",
+  "setup": "command -v tree >/dev/null || apt-get install -y tree >/dev/null 2>&1; ",
+  "lines": [
+   "echo a > a; ln -s a l",
+   "cp -i a l",
+   "touch -t 202612011200 b; find . -name b -newermt '2026-11-30' ! -newermt '2026-12-02'; ls -lt a b; ls -ltr a b; touch -d '2026-12-01 13:00' c; ls -t a b c; ls -tr a b c; cp -p b d; stat -c %Y b d; du -a . | sort -k2 | tail -3; mv b \"b 2\"; ls; rm \"b 2\"; mkdir -p x/{1..3}/{a,b}; tree x; rm -r x/{1,2}; find x -type d | sort; echo $?; cp -r x z; diff -r x z; echo $?",
+   "mkdir -p project/{src,doc}; touch project/src/{main,util}.c project/doc/README; ls -R project; cp -r project backup; rm -r project/src; ls project backup; mv backup/src project/; tree project backup; rmdir project; rmdir backup/doc; rm -rf project backup; ls",
+   "cd /var; cd log; pwd; touch /etc/x; cd; ls -ld /etc/hostname; ls /nope /etc/passwd; ls /etc/passwd/x; cd nope; cat nope; ls -l nope; cp nope x; mv nope x; ln -s /nope/x broken; ls -l broken; cat broken; rm broken",
+   "echo 1 > file1; echo 2 > file2; echo 10 > file10; ls file*; ls -v file*; ls file?; ls file[12]; ls file{1,2,3}; rm file?; ls file*; cp file10 file11; cat file11; mv file10 file11 /tmp; ls /tmp/file*; rm /tmp/file1*; ls -1 /tmp | wc -l; ls /tmp/file*",
+   "mkdir perm; cd perm; echo '#!/bin/bash' > run.sh; echo 'echo ran' >> run.sh; ./run.sh; chmod +x run.sh; ./run.sh; ls -l run.sh; chmod 644 run.sh; ./run.sh; bash run.sh; chmod u=rwx,g=rx,o= run.sh; ls -l; stat -c '%a %A' run.sh; chmod -x run.sh; chmod a+r run.sh; stat -c %a run.sh; cd ..; chmod 600 perm; ls perm; cd perm; cat perm/run.sh; chmod 700 perm; cat perm/run.sh | wc -l",
+   "mkdir -m 1777 share; touch share/mine; ls -ld share; chmod g+s share; ls -ld share; mkdir share/sub; ls -ld share/sub; touch share/f; ls -l share; umask 077; touch secret; ls -l secret; mkdir priv; ls -ld priv; umask 022; umask -S; umask",
+   "ln a hard1; ln a hard2; ls -l a hard1; stat -c %h a; rm a; cat hard1; stat -c %h hard1; echo new > hard1; cat hard2; find . -samefile hard1 | sort; cp hard1 copy; echo zzz > copy; cat hard2; ln -s hard1 soft; readlink soft; echo via >> soft; cat hard1; rm hard1; cat soft; ls -l soft | cut -d' ' -f1; file soft; rm soft hard2",
+   "echo x > '-f'; ls; cat -- -f; cat ./-f; rm -- -f; echo x > 'a b'; rm a b; rm 'a b'; touch .hidden; ls; ls -A | grep hidden; ls .h*; rm .hidden; mkdir dir; mv .bash_logout dir; ls -A dir; mv dir/.bash_logout .; touch dir/{a,b}.txt; ls dir/*.txt; mv dir/*.txt .; ls; rmdir dir",
+   "seq 100 > p; ls -l p; cp /etc/passwd /etc/hostname .; ls -l hostname | cut -c1-25; cp -r /etc/skel sk; ls -A sk; rm -r sk; cp; cp a; mv; touch; mkdir; rm; rmdir; ln; chmod; chown; stat; readlink; basename; dirname; file 2>&1 | head -1; which; find /etc -maxdepth 1 -name 'passwd'; find . -type f -empty | sort | head -3; rm passwd",
+   "find . -name '*.txt' -exec mv {} /tmp \\; ; ls /tmp/*.txt; find /tmp -name '*.txt' -delete; ls /tmp/*.txt; find . -type f -name 'p*' | xargs ls -l; find . -type f -name 'p' -exec cp {} {}.bak \\; ; ls p*; find . -name '*.bak' -exec rm {} +; ls p*; find . -type f -name 'p' -printf '%s\\n'  | wc -l"
+  ],
+  "ignore": [
+   "(?<=['sy)]|> )\\?( |\\n|$)",
+   "\\?\\.\\.\\.( |\\n)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "cp: 'a' and 'l' are the same file\n",
+    "status": 1
+   },
+   {
+    "out": "./b\n-rw-r--r-- 1 student student 2 DATE a\n-rw-r--r-- 1 student student 0 DATE b\n-rw-r--r-- 1 student student 0 DATE b\n-rw-r--r-- 1 student student 2 DATE a\na  c  b\nb  c  a\n1796094000\n1796094000\n0\t./c\n0\t./d\n0\t./l\n a  'b 2'   c   d   l\nx\n├── 1\n│   ├── a\n│   └── b\n├── 2\n│   ├── a\n│   └── b\n└── 3\n    ├── a\n    └── b\n\n10 directories, 0 files\nx\nx/3\nx/3/a\nx/3/b\n0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "project:\ndoc  src\n\nproject/doc:\nREADME\n\nproject/src:\nmain.c  util.c\nbackup:\ndoc  src\n\nproject:\ndoc\nproject\n├── doc\n│   └── README\n└── src\n    ├── main.c\n    └── util.c\nbackup\n└── doc\n    └── README\n\n5 directories, 4 files\nrmdir: failed to remove 'project': Directory not empty\nrmdir: failed to remove 'backup/doc': Directory not empty\na  c  d  l  x  z\n",
+    "status": 0
+   },
+   {
+    "out": "/var/log\ntouch: cannot touch '/etc/x': Permission denied\n-rw-r--r-- 1 root root 5 DATE /etc/hostname\nls: cannot access '/nope': No such file or directory\n/etc/passwd\nls: cannot access '/etc/passwd/x': Not a directory\nbash: cd: nope: No such file or directory\ncat: nope: No such file or directory\nls: cannot access 'nope': No such file or directory\ncp: cannot stat 'nope': No such file or directory\nmv: cannot stat 'nope': No such file or directory\nlrwxrwxrwx 1 student student 7 DATE broken -> /nope/x\ncat: broken: No such file or directory\n",
+    "status": 0
+   },
+   {
+    "out": "file1  file10  file2\nfile1  file2  file10\nfile1  file2\nfile1  file2\nls: cannot access 'file3': No such file or directory\nfile1  file2\nfile10\n10\n/tmp/file10  /tmp/file11\n0\nls: cannot access '/tmp/file*': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "bash: ./run.sh: Permission denied\nran\n-rwxr-xr-x 1 student student 21 DATE run.sh\nbash: ./run.sh: Permission denied\nran\ntotal 4\n-rwxr-x--- 1 student student 21 DATE run.sh\n750 -rwxr-x---\n644\nls: cannot access 'perm/run.sh': Permission denied\nrun.sh\nbash: cd: perm: Permission denied\ncat: perm/run.sh: Permission denied\n2\n",
+    "status": 0
+   },
+   {
+    "out": "drwxrwxrwt 2 student student 4096 DATE share\ndrwxrwsrwt 2 student student 4096 DATE share\ndrwxr-sr-x 2 student student 4096 DATE share/sub\ntotal 4\n-rw-r--r-- 1 student student    0 DATE f\n-rw-r--r-- 1 student student    0 DATE mine\ndrwxr-sr-x 2 student student 4096 DATE sub\n-rw------- 1 student student 0 DATE secret\ndrwx------ 2 student student 4096 DATE priv\nu=rwx,g=rx,o=rx\n0022\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 3 student student 2 DATE a\n-rw-r--r-- 3 student student 2 DATE hard1\n3\na\n2\nnew\n./hard1\n./hard2\nnew\nhard1\nnew\nvia\ncat: soft: No such file or directory\nlrwxrwxrwx\nsoft: broken symbolic link to hard1\n",
+    "status": 0
+   },
+   {
+    "out": "-f  c  copy  d  l  perm  priv  secret  share  x  z\nx\nx\nrm: cannot remove 'a': No such file or directory\nrm: cannot remove 'b': No such file or directory\nc  copy  d  l  perm  priv  secret  share  x  z\n.hidden\n.hidden\n.bash_logout\ndir/a.txt  dir/b.txt\na.txt  b.txt  c  copy  d  dir  l  perm  priv  secret  share  x  z\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 292 DATE p\n-rw-r--r-- 1 student stud\n.bash_logout  .bashrc  .profile\ncp: missing file operand\nTry 'cp --help' for more information.\ncp: missing destination file operand after 'a'\nTry 'cp --help' for more information.\nmv: missing file operand\nTry 'mv --help' for more information.\ntouch: missing file operand\nTry 'touch --help' for more information.\nmkdir: missing operand\nTry 'mkdir --help' for more information.\nrm: missing operand\nTry 'rm --help' for more information.\nrmdir: missing operand\nTry 'rmdir --help' for more information.\nln: missing file operand\nTry 'ln --help' for more information.\nchmod: missing operand\nTry 'chmod --help' for more information.\nchown: missing operand\nTry 'chown --help' for more information.\nstat: missing operand\nTry 'stat --help' for more information.\nreadlink: missing operand\nTry 'readlink --help' for more information.\nbasename: missing operand\nTry 'basename --help' for more information.\ndirname: missing operand\nTry 'dirname --help' for more information.\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n/etc/passwd\n./.sudo_as_admin_successful\n./a.txt\n./b.txt\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp/a.txt  /tmp/b.txt\nls: cannot access '/tmp/*.txt': No such file or directory\n-rw-r--r-- 1 student student 292 DATE ./p\np  p.bak\n\nperm:\nrun.sh\n\npriv:\np\n\nperm:\nrun.sh\n\npriv:\n1\n",
+    "status": 0
+   }
+  ]
+ }
+]

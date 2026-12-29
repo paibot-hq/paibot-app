@@ -1,0 +1,573 @@
+{
+  "hook": {
+    "title": "「振込先が変わりました」のメール。書いたのは、本当に本人？",
+    "lead": [
+      "取引先の美咲さんから、振込先が変わったというメールが届きました。差出人の名前は合っています。でも、メールの差出人はだれにでも名乗れます。文面を見つめていても、本物かどうかは決まりません。",
+      "本人にしか作れない印が付いていて、こちらで検算できたらどうでしょう。逆に、請求書を本人にしか開けない形で送れたら。GnuPG（コマンドは `gpg`）は、この2つを自分のコンピューターだけでできる道具です。",
+      "配られているプログラムや、AIのモデルのファイルが途中ですり替えられていないかを確かめるときにも、同じやり方が使われています。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "まず、自分の鍵を1組つくる",
+      "paragraphs": [
+        "`gpg --quick-generate-key` に、名前とメールアドレスを付けて打ちます。秘密鍵を守る合い言葉を2回入れると、鍵の組ができました。人に渡す公開鍵と、手元だけに置く秘密鍵です。",
+        "出てきた長い英数字は、この鍵の指紋です。名前はだれでも好きに付けられますが、指紋は鍵の中身から計算されるので、別の鍵で同じものは作れません。鍵を見分けるときに頼るのは、名前ではなくこちらです。",
+        "`[SC]` は署名に使う鍵、`[E]` は暗号化（Encrypt）に使う鍵という印です。1人分の鍵の中に、役目の違う2つが入っています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ gpg --quick-generate-key \"Hanako <hanako@example.com>\"\n…\npublic and secret key created and signed.\n\npub   ed25519 2027-01-18 [SC] [expires: 2030-01-17]\n      A26E8A2715737BA15FC72223D7130F658E42BD9A\nuid                      Hanako <hanako@example.com>\nsub   cv25519 2027-01-18 [E]",
+          "lang": "shell",
+          "caption": "途中で合い言葉（パスフレーズ）を2回聞かれる",
+          "run": {
+            "type": [
+              [
+                "y",
+                "himitsu7<Enter>",
+                "himitsu7<Enter>"
+              ]
+            ],
+            "ignore": [
+              [
+                "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+                ""
+              ],
+              "\\b[0-9A-F]{16,40}\\b",
+              "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+              "Signature made .*",
+              "\\d{4}-\\d\\d-\\d\\d"
+            ],
+            "unreal": "合い言葉を入れる画面（pinentry）が、コンテナの中の試し打ちでは開けない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "知らない人が `Hanako <hanako@example.com>` という名前の鍵を作ることは？",
+        "choices": [
+          "だれにでもできる",
+          "本人のメールを受け取れる人だけができる",
+          "指紋が同じになるので、できない"
+        ],
+        "answer": "だれにでもできる",
+        "why": "`gpg` は、名前もメールアドレスも確かめません。だから、鍵を受け取ったら指紋を確かめる必要があります。"
+      }
+    },
+    {
+      "heading": "公開鍵は、ファイルにして渡す",
+      "paragraphs": [
+        "暗号化も署名も、相手の公開鍵を持っていないと始まりません。渡す人は `gpg --armor --export` で、公開鍵を文字だけのファイルに書き出します。`--armor` は、メールにも貼れる文字の形にするオプションです。",
+        "美咲さんの公開鍵が `misaki.asc` として届きました。`gpg --import` で、自分の鍵の束に入れます。これを鍵束（キーリング）と呼びます。",
+        "入れたら `gpg --fingerprint` で指紋を出し、電話など、鍵が届いたのとは別の道で本人と読み合わせます。メールで届いた鍵の指紋を同じメールで確かめても、メールごと偽物なら気づけません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ gpg --import misaki.asc\ngpg: key DA274CD9D29208E7: public key \"Misaki <misaki@example.com>\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\n$ gpg --fingerprint misaki@example.com\n…\n      1581 85F1 EFE4 7317 2B8E  646A DA27 4CD9 D292 08E7\nuid           [ unknown] Misaki <misaki@example.com>\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; su - student -c 'gpg -k' >/dev/null 2>&1",
+            "ignore": [
+              [
+                "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+                ""
+              ],
+              "\\b[0-9A-F]{16,40}\\b",
+              "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+              "Signature made .*",
+              "\\d{4}-\\d\\d-\\d\\d"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "美咲さんの公開鍵がメールで届いた。指紋を確かめる方法として、いちばん確かなのは？",
+        "choices": [
+          "知っている番号に電話して読み合わせる",
+          "同じメールに書いてある指紋とくらべる",
+          "鍵の名前とメールアドレスを見る"
+        ],
+        "answer": "知っている番号に電話して読み合わせる",
+        "why": "鍵が届いた道が偽物でも、別の道で確かめれば食い違いに気づけます。"
+      }
+    },
+    {
+      "heading": "相手の公開鍵で、閉じる",
+      "paragraphs": [
+        "見積書を美咲さんにだけ読めるように送りましょう。使うのは、送る相手である美咲さんの公開鍵です。`gpg -e -r misaki@example.com plan.txt` と打つと、`plan.txt.gpg` ができます。`-e` は暗号化（encrypt）、`-r` は受け取る人（recipient）です。",
+        "これを開けるのは、組になった秘密鍵を持つ美咲さんだけ。閉じた自分にも開けません。だれでも投げ込めて、持ち主だけが取り出せる郵便受けのようなものです。この端末で、開けられないところまで確かめてください。",
+        "美咲さんのほうは、`gpg -d plan.txt.gpg` で元に戻します。中身は画面に出るので、ファイルにしたいときは `-o plan.txt` を先に付けます。"
+      ],
+      "demo": {
+        "id": "security/gpg:seal",
+        "spec": "届いた公開鍵を取り込み、相手あてにファイルを暗号化し、自分では復号できないことを確かめる端末。"
+      },
+      "quick": {
+        "q": "美咲さんだけが読めるようにファイルを暗号化する。使う鍵は？",
+        "choices": [
+          "美咲さんの公開鍵",
+          "美咲さんの秘密鍵",
+          "自分の秘密鍵"
+        ],
+        "answer": "美咲さんの公開鍵",
+        "why": "相手の公開鍵で閉じたものは、相手の秘密鍵でしか開きません。美咲さんの秘密鍵は、そもそも受け取ってはいけないものです。"
+      }
+    },
+    {
+      "heading": "自分の秘密鍵で、署名する",
+      "paragraphs": [
+        "今度は逆に、「本人が書いた」ことを示します。美咲さんは、お知らせ `notice.txt` に自分の秘密鍵で署名し、署名のファイル `notice.txt.asc` を添えて送ってきました。受け取った側は、美咲さんの公開鍵で確かめます。",
+        "`gpg --verify` に、署名、もとのファイルの順で渡します。`Good signature` は、「この鍵の持ち主が署名し、そのあと1文字も変わっていない」という意味です。内容が1文字でも変わると `BAD signature` になります。この端末で、わざと書き換えて試してみましょう。"
+      ],
+      "demo": {
+        "id": "security/gpg:check",
+        "spec": "署名つきのお知らせを gpg --verify で確かめ、1行足すと BAD signature に変わるのを見る端末。"
+      },
+      "quick": {
+        "q": "署名は、書いた人の何で作り、読む人は何で確かめる？",
+        "choices": [
+          "書いた人の秘密鍵で作り、書いた人の公開鍵で確かめる",
+          "読む人の公開鍵で作り、読む人の秘密鍵で確かめる",
+          "書いた人の公開鍵で作り、書いた人の秘密鍵で確かめる"
+        ],
+        "answer": "書いた人の秘密鍵で作り、書いた人の公開鍵で確かめる",
+        "why": "本人しか持たない秘密鍵で作るから、本人の証明になります。確かめるほうは公開鍵なので、だれにでもできます。"
+      }
+    },
+    {
+      "heading": "`Good signature` のあとの警告を、読み飛ばさない",
+      "paragraphs": [
+        "確かめた結果には、続きがありました。「この鍵は、信用できる署名で証明されていません」という警告です。署名は計算が合っているけれど、この鍵が本当に美咲さんのものかは分からない、と言っています。",
+        "偽物の美咲さんが、偽の鍵を作って、偽のお知らせに署名しても、ここまでは同じ表示になります。分かれ目は、指紋を別の道で確かめたかどうかです。",
+        "確かめ終わったら、`gpg --sign-key misaki@example.com` で、相手の鍵に自分の署名を付けます。「この鍵は本人のものだと、自分が確かめた」という印です。次からは `[full]` と出て、警告は消えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ gpg --verify notice.txt.asc notice.txt\ngpg: Signature made Mon Jan 18 09:00:00 2027 JST\ngpg:                using EDDSA key 158185F1EFE473172B8E646ADA274CD9D29208E7\ngpg: Good signature from \"Misaki <misaki@example.com>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 1581 85F1 EFE4 7317 2B8E  646A DA27 4CD9 D292 08E7",
+          "lang": "shell",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf 'The bank account has not changed.\\n' > notice.txt; gpg --homedir /root/m --batch --quiet --armor --detach-sign -o notice.txt.asc notice.txt; chown student: notice.txt notice.txt.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg -k' >/dev/null 2>&1",
+            "ignore": [
+              [
+                "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+                ""
+              ],
+              "\\b[0-9A-F]{16,40}\\b",
+              "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+              "Signature made .*",
+              "\\d{4}-\\d\\d-\\d\\d"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Good signature` と、証明されていないという警告が一緒に出た。分かっていることは？",
+        "choices": [
+          "この鍵で署名され、内容は変わっていない",
+          "内容が途中で書き換えられている",
+          "この鍵は、まちがいなく本人のもの"
+        ],
+        "answer": "この鍵で署名され、内容は変わっていない",
+        "why": "書き換えがあれば `BAD signature` です。鍵が本人のものかどうかは、指紋を照合するまで分かりません。"
+      }
+    },
+    {
+      "heading": "鍵を持っていない相手には、合い言葉で",
+      "paragraphs": [
+        "相手が `gpg` の鍵を持っていないこともあります。自分用のバックアップを暗号化したいだけ、ということもあるでしょう。そんなときは `gpg -c backup.tar` です。合い言葉を決めて入れると、`backup.tar.gpg` ができます。",
+        "閉じるのも開けるのも、同じ合い言葉です。これを共通鍵暗号といいます。手軽な代わりに、合い言葉をどう伝えるかが問題になります。ファイルと同じメールに書いては、鍵をドアに貼っておくのと変わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ gpg -c backup.tar\n$ ls backup*\nbackup.tar  backup.tar.gpg",
+          "lang": "shell",
+          "caption": "合い言葉は、別に開く画面で2回入れる",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; su - student -c 'gpg -k' >/dev/null 2>&1; cd /home/student; printf 'data\\n' > backup.tar; chown student: backup.tar; ",
+            "type": [
+              [
+                "abcde12345<Enter>",
+                "abcde12345<Enter>"
+              ]
+            ],
+            "unreal": "合い言葉を入れる画面（pinentry）が、コンテナの中の試し打ちでは開けない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`gpg -c` で作ったファイルを開けられるのは？",
+        "choices": [
+          "合い言葉を知っている人",
+          "自分の公開鍵を持っている人",
+          "自分の秘密鍵を持っている人だけ"
+        ],
+        "answer": "合い言葉を知っている人",
+        "why": "`-c` は公開鍵も秘密鍵も使いません。合い言葉から作った1つの鍵で、閉じて開けます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "どの操作に、だれのどの鍵を使うか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「閉じる」と「署名する」は、正確には、公開鍵暗号の2つの使い方です。どちらも鍵は2つで1組ですが、使う人と順番が逆になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "操作",
+              "使う鍵",
+              "だれの"
+            ],
+            [
+              "暗号化 `-e`",
+              "公開鍵",
+              "受け取る人"
+            ],
+            [
+              "復号 `-d`",
+              "秘密鍵",
+              "受け取る人"
+            ],
+            [
+              "署名 `-s` `-b`",
+              "秘密鍵",
+              "書いた人"
+            ],
+            [
+              "検証 `--verify`",
+              "公開鍵",
+              "書いた人"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "覚え方は1つで足ります。秘密鍵を使うのは、いつも持ち主本人だけ。人に送るファイルを暗号化するとき、自分の秘密鍵は出番がありません。",
+        "取り違えやすい点：署名しただけのファイルは、だれでも中身を読めます。隠したいなら暗号化も要ります。両方なら `gpg -se -r 相手 ファイル` と、オプションを並べます。",
+        "発展：大きなファイルを公開鍵暗号だけで処理すると、とても遅くなります。そこで `gpg` は、使い捨ての共通鍵でファイルを暗号化し、その短い共通鍵だけを相手の公開鍵で暗号化して添えます。"
+      ]
+    },
+    {
+      "heading": "鍵の組と `~/.gnupg`",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「役目の違う2つが入っている」は、正確には、主鍵（pub）と副鍵（sub）という構成です。主鍵が署名と、ほかの鍵の証明（`[SC]`）を、副鍵が暗号化（`[E]`）を受け持ちます。指紋といえば、主鍵の指紋を指します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つもの",
+              "働き"
+            ],
+            [
+              "`gpg --full-generate-key`",
+              "種類、長さ、期限を選びながら作る"
+            ],
+            [
+              "`gpg --quick-generate-key 名前`",
+              "標準の種類で作る"
+            ],
+            [
+              "`gpg --list-keys`（`-k`）",
+              "公開鍵の一覧"
+            ],
+            [
+              "`gpg --list-secret-keys`（`-K`）",
+              "秘密鍵の一覧"
+            ],
+            [
+              "`gpg --delete-keys 名前`",
+              "公開鍵を鍵束から消す"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "`~/.gnupg` の中",
+              "役目"
+            ],
+            [
+              "`pubring.kbx`",
+              "集めた公開鍵"
+            ],
+            [
+              "`private-keys-v1.d`",
+              "自分の秘密鍵"
+            ],
+            [
+              "`trustdb.gpg`",
+              "どの鍵をどれだけ信用するか"
+            ],
+            [
+              "`openpgp-revocs.d`",
+              "失効証明書"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`~/.gnupg` の権限は 700 です。ほかの人も読める状態だと、`gpg` は警告を出します。秘密鍵に触れるのは `gpg-agent` という係のプロセスで、入力した合い言葉をしばらく（標準では、最後に使ってから10分、長くても2時間）覚えています。続けて使うときに毎回聞かれないのは、そのためです。すぐに忘れさせるなら `gpgconf --kill gpg-agent` と打ちます。",
+        "失効証明書は、秘密鍵を盗まれたり、合い言葉を忘れたりしたときに、「この鍵はもう使わないでください」と知らせるためのものです。鍵を作ると自動でできます。コンピューターが壊れても困らないように、別の場所にも控えておきます。"
+      ]
+    },
+    {
+      "heading": "公開鍵の受け渡しと、信用",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「渡して、指紋を照合して、印を付ける」は、正確には、公開鍵の交換と、その有効性の判断です。`gpg` は、自分が署名した鍵を有効とみなし、`gpg -k` の角かっこの中に表示します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ gpg --armor --export student@example.com | head -1\n-----BEGIN PGP PUBLIC KEY BLOCK-----",
+          "lang": "shell",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; su - student -c 'gpg -k' >/dev/null 2>&1"
+          }
+        },
+        {
+          "table": [
+            [
+              "表示",
+              "意味"
+            ],
+            [
+              "`[ultimate]`",
+              "自分の鍵"
+            ],
+            [
+              "`[  full  ]`",
+              "本人のものだと確かめてある"
+            ],
+            [
+              "`[ unknown]`",
+              "まだ判断できていない"
+            ],
+            [
+              "`[ expired]`",
+              "期限が切れている"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "まだ `[ unknown]` の鍵で暗号化しようとすると、`gpg` は「本人のものだという保証がないが、使うか」と聞いてきます。指紋を確かめていないなら、`y` と答える前に確かめます。取り込む前にファイルの中の指紋だけを見るには、`gpg --show-keys misaki.asc` が使えます。",
+        "取り違えやすい点：`--export` で出るのは公開鍵ですが、`--export-secret-keys` は秘密鍵を書き出します。使うのは、自分のバックアップや引っ越しのときだけです。先頭の行が `BEGIN PGP PRIVATE KEY BLOCK` のファイルは、だれにも送ってはいけません。"
+      ]
+    },
+    {
+      "heading": "暗号化と復号の書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `-e -r` は、正確には `--encrypt --recipient` の短い形です。`-r` は何度でも書けて、書いた全員がそれぞれの秘密鍵で開けます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "オプション",
+              "働き"
+            ],
+            [
+              "`-e` `-r 相手`",
+              "相手の公開鍵で暗号化する"
+            ],
+            [
+              "`-c`",
+              "合い言葉で暗号化する（共通鍵）"
+            ],
+            [
+              "`-d`",
+              "復号して、標準出力に出す"
+            ],
+            [
+              "`-a`（`--armor`）",
+              "文字だけの形にする（`.asc`）"
+            ],
+            [
+              "`-o ファイル`",
+              "出力先を決める"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "元のファイルは、暗号化しても消えずに残ります。渡した相手以外に見せたくないなら、手元に残った元のほうの扱いも決めておきます。",
+        "取り違えやすい点：`gpg -d f.gpg > f` と `gpg -o f -d f.gpg` は、どちらも中身を `f` に入れます。けれど、失敗したときに、`>` のほうは空の `f` を残します。シェルが先にファイルを作るからです。"
+      ]
+    },
+    {
+      "heading": "署名の3つの形と、検証",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「署名のファイルを添える」は、正確には分離署名（detached signature）といいます。もとのファイルを変えずに済むので、プログラムの配布でよく使われます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "できるもの",
+              "もとの内容"
+            ],
+            [
+              "`--detach-sign`（`-b`）",
+              "`f.sig`",
+              "入らない。別に渡す"
+            ],
+            [
+              "`--clearsign`",
+              "`f.asc`",
+              "読める文字のまま、中に入る"
+            ],
+            [
+              "`--sign`（`-s`）",
+              "`f.gpg`",
+              "圧縮されて、中に入る"
+            ]
+          ]
+        },
+        {
+          "code": "$ echo 'x' >> notice.txt\n$ gpg --verify notice.txt.asc notice.txt\ngpg: Signature made Mon Jan 18 09:00:00 2027 JST\ngpg:                using EDDSA key 158185F1EFE473172B8E646ADA274CD9D29208E7\ngpg: BAD signature from \"Misaki <misaki@example.com>\" [full]\n$ echo $?\n1",
+          "lang": "shell",
+          "caption": "1行足しただけで、検証に失敗する",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf 'The bank account has not changed.\\n' > notice.txt; gpg --homedir /root/m --batch --quiet --armor --detach-sign -o notice.txt.asc notice.txt; chown student: notice.txt notice.txt.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg --batch --yes --sign-key misaki@example.com' >/dev/null 2>&1; su - student -c 'gpg -k' >/dev/null 2>&1",
+            "ignore": [
+              [
+                "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+                ""
+              ],
+              "\\b[0-9A-F]{16,40}\\b",
+              "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+              "Signature made .*",
+              "\\d{4}-\\d\\d-\\d\\d"
+            ]
+          }
+        }
+      ],
+      "after": [
+        "`-b` に `-a` を足すと、分離署名も文字だけの `f.asc` になります。検証の結果は終了ステータスにも出るので（合えば 0）、スクリプトの中で `gpg --verify … && 次の作業` のように使えます。",
+        "署名した人の公開鍵を持っていないときは、`Can't check signature: No public key` と出ます。偽物だという意味ではなく、まだ確かめられていないという意味です。",
+        "取り違えやすい点：分離署名の検証では、署名のファイルを先、もとのファイルを後に書きます。"
+      ]
+    },
+    {
+      "heading": "公開鍵アルゴリズムの違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの一覧に出た `ed25519` と `cv25519` は、正確には公開鍵アルゴリズムと曲線の名前です。アルゴリズムには得意な役目があり、1つで両方できるものと、片方だけのものがあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前",
+              "できること",
+              "もとになる難しさ"
+            ],
+            [
+              "`rsa`",
+              "署名と暗号化",
+              "大きな数の素因数分解"
+            ],
+            [
+              "`ecdsa`",
+              "署名",
+              "楕円曲線の離散対数"
+            ],
+            [
+              "`ed25519`",
+              "署名",
+              "楕円曲線の離散対数"
+            ],
+            [
+              "`cv25519`",
+              "暗号化（鍵の受け渡し）",
+              "楕円曲線の離散対数"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`gpg` が今の標準で `ed25519` の主鍵と `cv25519` の副鍵を組にするのは、`ed25519` では暗号化ができないからです。`rsa` は 3072 ビットほどの長さが要りますが、楕円曲線のものは 256 ビット前後で同じくらいの強さになります。",
+        "取り違えやすい点：SSH の鍵と `gpg` の鍵は、同じ `ed25519` でもファイルの形式が別です。`id_ed25519.pub` を `gpg --import` しても取り込めません。",
+        "発展：Ubuntu の `apt` は、パッケージの一覧に付いた署名を、`/usr/share/keyrings` などに置いた配布元の公開鍵で確かめてから使います。`rpm` のパッケージにも、同じ形式の署名が付いています。ふだん意識しなくても、更新のたびに検証が動いています。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "自分も読めるように、2人あてに閉じる",
+      "prompt": "先週、美咲さんあてに暗号化した見積書を送った。元のファイルは消してしまい、送った内容を見返そうとしたら `No secret key` と出て開けない。今後、`plan2.txt` を送るときはどうする？",
+      "steps": [
+        "先週のファイルは、美咲さんの公開鍵だけで閉じたので、美咲さんの秘密鍵でしか開きません。送ってもらうしかありません。",
+        "`-r` は何度でも書けます。美咲さんと自分の2人を受け取り手にします。",
+        "できたファイルは1つです。2人それぞれの秘密鍵で開けます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ gpg -e -r misaki@example.com -r student@example.com plan2.txt\n$ gpg -d plan2.txt.gpg 2> /dev/null\nprice: 300",
+          "lang": "shell",
+          "caption": "だれあてかの知らせは標準エラー出力に出るので、ここでは省いた",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg --batch --yes --sign-key misaki@example.com' >/dev/null 2>&1; cd /home/student; printf 'price: 300\\n' > plan2.txt; chown student: plan2.txt; su - student -c 'gpg -k' >/dev/null 2>&1",
+            "ignore": [
+              [
+                "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+                ""
+              ],
+              "\\b[0-9A-F]{16,40}\\b",
+              "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+              "Signature made .*",
+              "\\d{4}-\\d\\d-\\d\\d"
+            ]
+          }
+        }
+      ],
+      "answer": "`gpg -e -r misaki@example.com -r student@example.com plan2.txt`"
+    },
+    {
+      "title": "ダウンロードしたファイルが、配った人の作ったものか確かめる",
+      "prompt": "`tool.sh`、チェックサムの一覧 `SHA256SUMS`、その署名 `SHA256SUMS.asc` を受け取った。配布した人の公開鍵は、指紋を確かめて取り込んである。`tool.sh` を信用してよいか。",
+      "steps": [
+        "署名が付いているのは、一覧の `SHA256SUMS` です。まず、これが本物かを `gpg --verify` で確かめます。",
+        "一覧が本物なら、そこに書かれたチェックサムを信用できます。`sha256sum -c` で `tool.sh` と照らし合わせます。",
+        "`&&` でつなげば、署名が合わないときは2つめに進みません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c SHA256SUMS\ngpg: Signature made Mon Jan 18 09:00:00 2027 JST\ngpg:                using EDDSA key 158185F1EFE473172B8E646ADA274CD9D29208E7\ngpg: Good signature from \"Misaki <misaki@example.com>\" [full]\ntool.sh: OK",
+          "lang": "shell",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf 'echo hello\\n' > tool.sh; chown student: tool.sh; sha256sum tool.sh > SHA256SUMS; gpg --homedir /root/m --batch --quiet --armor --detach-sign SHA256SUMS; chown student: SHA256SUMS*; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg --batch --yes --sign-key misaki@example.com' >/dev/null 2>&1; su - student -c 'gpg -k' >/dev/null 2>&1",
+            "ignore": [
+              [
+                "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+                ""
+              ],
+              "\\b[0-9A-F]{16,40}\\b",
+              "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+              "Signature made .*",
+              "\\d{4}-\\d\\d-\\d\\d"
+            ]
+          }
+        }
+      ],
+      "answer": "署名もチェックサムも合ったので、配った人が作ったままのファイルだと言える"
+    }
+  ],
+  "summary": [
+    "暗号化は受け取る人の公開鍵で `gpg -e -r 相手`、復号はその人の秘密鍵で `gpg -d`。",
+    "署名は書いた人の秘密鍵で作り、だれでも公開鍵を使って `gpg --verify` で確かめられる。1文字の変更でも `BAD signature` になる。",
+    "公開鍵は `--export` と `--import` で受け渡し、指紋を別の道で照合してから信用する。秘密鍵と失効証明書は `~/.gnupg` にある。"
+  ],
+  "reviewedAt": "2026-12-23"
+}

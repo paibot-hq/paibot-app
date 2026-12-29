@@ -1,0 +1,151 @@
+{
+  "demos": {
+    "zone": {
+      "title": "UTC のサーバーを日本時間に",
+      "setup": "timedatectl set-timezone UTC",
+      "tasks": [
+        {
+          "ask": "`timedatectl list-timezones` の一覧から、`Tokyo` を含む名前を探しましょう。",
+          "hint": "長い一覧なので、`| grep Tokyo` につなぎます。",
+          "answer": "timedatectl list-timezones | grep Tokyo",
+          "check": {
+            "out": true
+          },
+          "done": "設定に使う正式な名前は `Asia/Tokyo` です。大文字と小文字もこのとおりに書きます。"
+        },
+        {
+          "ask": "この端末のタイムゾーンを `Asia/Tokyo` にしましょう。変えたら `date` も打ってみてください。",
+          "hint": "`timedatectl set-timezone` のあとに名前を書きます。全体の設定なので `sudo` が要ります。",
+          "answer": "sudo timedatectl set-timezone Asia/Tokyo",
+          "check": {
+            "state": "readlink -f /etc/localtime | grep -q 'Asia/Tokyo$'"
+          },
+          "done": "9時間ぶん表示が変わりました。時計が進んだのではなく、見せ方が変わっただけです。"
+        },
+        {
+          "ask": "`ls -l /etc/localtime` で、設定の正体を見ましょう。",
+          "hint": "そのまま打ちます。",
+          "answer": "ls -l /etc/localtime",
+          "check": {
+            "ran": "/etc/localtime"
+          },
+          "done": "世界中のタイムゾーンのファイルが並ぶ場所の、`Asia/Tokyo` を指すリンクでした。"
+        }
+      ],
+      "ignore": [
+        "^\\S+ 1 root root \\d+ "
+      ]
+    },
+    "byhand": {
+      "title": "時計を手で狂わせてみる",
+      "clock": true,
+      "unreal": "時刻合わせのサーバーがある練習用のネットワークで試すため",
+      "tasks": [
+        {
+          "ask": "自動の時刻合わせを止めましょう。",
+          "hint": "`timedatectl set-ntp` に、「しない」という値を渡します。",
+          "answer": "sudo timedatectl set-ntp false",
+          "check": {
+            "state": "[ \"$(timedatectl show -p NTP --value)\" = no ]"
+          },
+          "done": "これで、手で変えた時刻がそのまま残ります。"
+        },
+        {
+          "ask": "時計を `2027-01-01 00:00` に合わせましょう。`date` で確かめてください。",
+          "hint": "`timedatectl set-time` に、日時を引用符で囲んで渡します。",
+          "answer": "sudo timedatectl set-time '2027-01-01 00:00'",
+          "check": {
+            "state": "[ \"$(date +%F)\" = 2027-01-01 ]"
+          },
+          "done": "元日に戻ってしまいました。このまま使うと、ログの順番も `cron` の仕事もめちゃくちゃです。"
+        },
+        {
+          "ask": "自動の時刻合わせを、もう一度動かしましょう。",
+          "hint": "さっきと逆の値を渡します。",
+          "answer": "sudo timedatectl set-ntp true",
+          "check": {
+            "state": "[ \"$(timedatectl show -p NTP --value)\" = yes ]"
+          },
+          "done": "1〜2秒待ってから `date` を打つと、正しい日付に戻っています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "時計の狂ったサーバーを直す",
+    "intro": "倉庫で眠っていたサーバー `server01`（AlmaLinux 9）を使うことになりました。時計が狂っていて、表示も日本時間ではありません。ログを残しはじめる前に直しておきます。",
+    "machine": "server01",
+    "clock": true,
+    "unreal": "時刻合わせのサーバーがある練習用のネットワークで試すため",
+    "setup": "timedatectl set-timezone UTC; sed -i '/^server/d; /^# 時刻をたずねる/d' /etc/chrony.conf; systemctl restart chronyd; sleep 5; date -s '25 minutes' > /dev/null; hwclock --systohc",
+    "tasks": [
+      {
+        "ask": "まず表示から直します。コンピューター全体のタイムゾーンを、日本時間にしてください。",
+        "hint": "名前は `Asia/Tokyo` です。`timedatectl` を管理者の権限で使います。",
+        "answer": "sudo timedatectl set-timezone Asia/Tokyo",
+        "check": {
+          "state": "readlink -f /etc/localtime | grep -q 'Asia/Tokyo$'",
+          "on": "server01"
+        },
+        "done": "表示は日本時間になりました。でも、時計そのものはまだ25分進んでいます。"
+      },
+      {
+        "ask": "`chronyd` が、今どのサーバーに時刻をたずねているかを表示してください。",
+        "hint": "`chronyc` に、相手の一覧を出す言葉を渡します。",
+        "answer": "chronyc sources",
+        "check": {
+          "ran": "^(sudo\\s+)?chronyc\\s+(.*\\s)?sou\\w*"
+        },
+        "done": "見出しだけで、相手が1つもありません。これでは時計が直らないわけです。"
+      },
+      {
+        "ask": "`/etc/chrony.conf` に、`ntp.example.lan` へたずねる `server` の行を足してください。始めに続けてたずねる印も付けます。書いたら `chronyd` を再起動してください。",
+        "hint": "足す行は `server ntp.example.lan iburst` です。`echo` と `sudo tee -a` で後ろに足せます。",
+        "answer": [
+          "echo 'server ntp.example.lan iburst' | sudo tee -a /etc/chrony.conf",
+          "sudo systemctl restart chronyd"
+        ],
+        "check": {
+          "state": "grep -Eq '^(server|pool)[[:space:]]+ntp.example.lan[[:space:]].*iburst' /etc/chrony.conf && chronyc -n sources | grep -q '^^\\*'",
+          "on": "server01"
+        },
+        "done": "相手が見つかりました。`chronyc sources` を打つと、`^*` の行が出ます。"
+      },
+      {
+        "ask": "数秒待ってから、時計がネットワークと合ったこと（`System clock synchronized: yes`）を確かめてください。",
+        "hint": "「時計を1分進める」を押してから、`timedatectl` をオプションなしで打ちます。",
+        "answer": [
+          "sleep 10",
+          "timedatectl"
+        ],
+        "check": {
+          "ran": "^(sudo\\s+)?timedatectl(\\s+status)?\\s*(\\||$)",
+          "state": "[ \"$(timedatectl show -p NTPSynchronized --value)\" = yes ]",
+          "on": "server01"
+        },
+        "done": "25分のずれが消えました。動き出してすぐだったので、`makestep` の決まりで一気に直っています。"
+      },
+      {
+        "ask": "まだ `RTC time` は25分ずれたままです。システムクロックの正しい時刻を、基板の時計に書き写してください。",
+        "hint": "`hwclock` に、システム（sys）からハードウェアクロック（hc）へ、という名前のオプションを付けます。逆向きに写してしまったら、先に `sudo chronyc makestep` で時計を直します。",
+        "answer": "sudo hwclock --systohc",
+        "check": {
+          "state": "d=$(( $(date -d \"$(hwclock | cut -c1-19)\" +%s) - $(date +%s) )); [ ${d#-} -lt 60 ] && [ \"$(timedatectl show -p NTPSynchronized --value)\" = yes ]",
+          "on": "server01"
+        },
+        "done": "次に電源を入れたとき、最初から正しい時刻で始まります。"
+      },
+      {
+        "ask": "最後に、コンピューターの設定は変えずに、ニューヨーク（`America/New_York`）の今の時刻を表示してください。",
+        "hint": "`TZ=名前` を `date` の前に置くと、そのコマンドだけに効きます。",
+        "answer": "TZ=America/New_York date",
+        "check": {
+          "ran": "America/New_York.*date|date.*America/New_York",
+          "state": "readlink -f /etc/localtime | grep -q 'Asia/Tokyo$'",
+          "on": "server01"
+        },
+        "done": "時刻の後ろの `EST` が、ニューヨークの冬の時刻の印です。もう一度ただの `date` を打てば、日本時間のままです。"
+      }
+    ]
+  }
+}

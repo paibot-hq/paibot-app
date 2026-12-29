@@ -1,0 +1,3170 @@
+[
+ {
+  "name": "ip: look",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "ip a",
+   "ip addr show enp0s3",
+   "ip addr show dev lo",
+   "ip link",
+   "ip -br a",
+   "ip -br link",
+   "ip r",
+   "ip route",
+   "ip route show default",
+   "ip route show dev enp0s3",
+   "ip route get 192.0.2.10",
+   "ip route get 192.168.1.20",
+   "ip route get 127.0.0.1",
+   "ip -4 a show enp0s3",
+   "hostname -I",
+   "ip rule",
+   "ip a show enp9",
+   "ip link show enp9",
+   "ip foo",
+   "ip a foo",
+   "ip",
+   "ip route get",
+   "ip addr add",
+   "ip addr add 10.0.0.1/24 dev enp0s3",
+   "ip addr del 192.168.1.10/24 dev enp0s3",
+   "ip link set enp0s3 down",
+   "ip route del default",
+   "ip route add 10.0.0.0/8 via 192.168.1.1",
+   "ip -s",
+   "ip -c a show lo",
+   "ip -o -4 a show lo",
+   "ip route list table local",
+   "ip -V",
+   "hostname"
+  ],
+  "ignore": [
+   "enp0s3(@if\\d+)?(?=:| +(UP|DOWN|UNKNOWN))( +(?=UP|DOWN))?",
+   "^\\d+: ",
+   "qdisc \\w+",
+   "brd ff:ff:ff:ff:ff:ff( link-netns \\w+)?$",
+   "valid_lft (\\d+|forever).*(\\n    inet6 .*\\n +valid_lft .*)*",
+   "qlen 1000( link-netns \\w+)?",
+   "(127\\.0\\.0\\.1/8|metric 100)( (::1/128|fe80::\\S+))?$"
+  ],
+  "real": [
+   {
+    "out": "IGNlo: <LOOPBACK,UP,LOWER_UP> mtu 65536 IGN state UNKNOWN group default IGN\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       IGN\nIGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n    inet 192.168.1.10/24 metric 100 brd 192.168.1.255 scope global dynamic enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n    inet 192.168.1.10/24 metric 100 brd 192.168.1.255 scope global dynamic enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "IGNlo: <LOOPBACK,UP,LOWER_UP> mtu 65536 IGN state UNKNOWN group default IGN\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "IGNlo: <LOOPBACK,UP,LOWER_UP> mtu 65536 IGN state UNKNOWN mode DEFAULT group default IGN\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\nIGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP mode DEFAULT group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "lo               UNKNOWN        IGN\nIGNUP             192.168.1.10/24 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>\nIGNUP             52:54:00:12:34:10 <BROADCAST,MULTICAST,UP,LOWER_UP>\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 IGN\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 IGN\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 IGN\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 IGN\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 proto dhcp src 192.168.1.10 IGN\n192.168.1.0/24 proto kernel scope link src 192.168.1.10 IGN\n192.168.1.1 proto dhcp scope link src 192.168.1.10 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "192.0.2.10 via 192.168.1.1 dev enp0s3 src 192.168.1.10 uid 1000\n    cache\n",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.20 dev enp0s3 src 192.168.1.10 uid 1000\n    cache\n",
+    "status": 0
+   },
+   {
+    "out": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1000\n    cache <local>\n",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    inet 192.168.1.10/24 metric 100 brd 192.168.1.255 scope global dynamic enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.10\n",
+    "status": 0
+   },
+   {
+    "out": "0:\tfrom all lookup local\n32766:\tfrom all lookup main\n32767:\tfrom all lookup default\n",
+    "status": 0
+   },
+   {
+    "out": "Device \"enp9\" does not exist.\n",
+    "status": 1
+   },
+   {
+    "out": "Device \"enp9\" does not exist.\n",
+    "status": 1
+   },
+   {
+    "out": "Object \"foo\" is unknown, try \"ip help\".\n",
+    "status": 1
+   },
+   {
+    "out": "Command \"foo\" is unknown, try \"ip address help\".\n",
+    "status": 255
+   },
+   {
+    "out": "Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }\n       ip [ -force ] -batch filename\nwhere  OBJECT := { address | addrlabel | amt | fou | help | ila | ioam | l2tp |\n                   link | macsec | maddress | monitor | mptcp | mroute | mrule |\n                   neighbor | neighbour | netconf | netns | nexthop | ntable |\n                   ntbl | route | rule | sr | tap | tcpmetrics |\n                   token | tunnel | tuntap | vrf | xfrm }\n       OPTIONS := { -V[ersion] | -s[tatistics] | -d[etails] | -r[esolve] |\n                    -h[uman-readable] | -iec | -j[son] | -p[retty] |\n                    -f[amily] { inet | inet6 | mpls | bridge | link } |\n                    -4 | -6 | -M | -B | -0 |\n                    -l[oops] { maximum-addr-flush-attempts } | -br[ief] |\n                    -o[neline] | -t[imestamp] | -ts[hort] | -b[atch] [filename] |\n                    -rc[vbuf] [size] | -n[etns] name | -N[umeric] | -a[ll] |\n                    -c[olor]}\n",
+    "status": 255
+   },
+   {
+    "out": "need at least a destination address\n",
+    "status": 1
+   },
+   {
+    "out": "Not enough information: \"dev\" argument is required.\n",
+    "status": 1
+   },
+   {
+    "out": "RTNETLINK answers: Operation not permitted\n",
+    "status": 2
+   },
+   {
+    "out": "RTNETLINK answers: Operation not permitted\n",
+    "status": 2
+   },
+   {
+    "out": "RTNETLINK answers: Operation not permitted\n",
+    "status": 2
+   },
+   {
+    "out": "RTNETLINK answers: Operation not permitted\n",
+    "status": 2
+   },
+   {
+    "out": "RTNETLINK answers: Operation not permitted\n",
+    "status": 2
+   },
+   {
+    "out": "Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }\n       ip [ -force ] -batch filename\nwhere  OBJECT := { address | addrlabel | amt | fou | help | ila | ioam | l2tp |\n                   link | macsec | maddress | monitor | mptcp | mroute | mrule |\n                   neighbor | neighbour | netconf | netns | nexthop | ntable |\n                   ntbl | route | rule | sr | tap | tcpmetrics |\n                   token | tunnel | tuntap | vrf | xfrm }\n       OPTIONS := { -V[ersion] | -s[tatistics] | -d[etails] | -r[esolve] |\n                    -h[uman-readable] | -iec | -j[son] | -p[retty] |\n                    -f[amily] { inet | inet6 | mpls | bridge | link } |\n                    -4 | -6 | -M | -B | -0 |\n                    -l[oops] { maximum-addr-flush-attempts } | -br[ief] |\n                    -o[neline] | -t[imestamp] | -ts[hort] | -b[atch] [filename] |\n                    -rc[vbuf] [size] | -n[etns] name | -N[umeric] | -a[ll] |\n                    -c[olor]}\n",
+    "status": 255
+   },
+   {
+    "out": "IGNlo: <LOOPBACK,UP,LOWER_UP> mtu 65536 IGN state UNKNOWN group default IGN\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "IGNlo    inet 127.0.0.1/8 scope host lo\\       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "local 127.0.0.0/8 dev lo proto kernel scope host src 127.0.0.1\nlocal 127.0.0.1 dev lo proto kernel scope host src 127.0.0.1\nbroadcast 127.255.255.255 dev lo proto kernel scope link src 127.0.0.1\nlocal 192.168.1.10 dev enp0s3 proto kernel scope host src 192.168.1.10\nbroadcast 192.168.1.255 dev enp0s3 proto kernel scope link src 192.168.1.10\n",
+    "status": 0
+   },
+   {
+    "out": "ip utility, iproute2-6.1.0, libbpf 1.3.0\n",
+    "status": 0
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ip: change",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "user": "root",
+  "lines": [
+   "ip addr add 10.0.0.1/24 dev enp0s3",
+   "ip a show dev enp0s3",
+   "ip r",
+   "ip addr add 10.0.0.1/24 dev enp0s3",
+   "ip addr add 10.0.0.300/24 dev enp0s3",
+   "ip addr add 10.0.0.1/24 dev eth0",
+   "ip addr del 10.0.0.1/24 dev enp0s3",
+   "ip addr del 10.0.0.1/24 dev enp0s3",
+   "ip addr add 192.168.1.77/24 dev enp0s3",
+   "ip a show dev enp0s3",
+   "ip addr del 192.168.1.77/24 dev enp0s3",
+   "ip route add 10.9.0.0/16 via 192.168.1.1",
+   "ip route add 10.9.0.0/16 via 192.168.1.1",
+   "ip r",
+   "ip route add 10.8.0.0/16 via 172.16.0.1",
+   "ip route add 10.8.1.5/16 via 192.168.1.1",
+   "ip route del 10.9.0.0/16",
+   "ip route del 10.9.0.0/16",
+   "ip route add 10.7.7.7 via 192.168.1.1",
+   "ip r",
+   "ip route del 10.7.7.7",
+   "ip route add 10.0.0.0/8",
+   "ip route add 10.0.0.0/8 dev enp0s3",
+   "ip r",
+   "ip route del 10.0.0.0/8",
+   "ip route replace default via 192.168.1.254",
+   "ip r",
+   "ip route del default",
+   "ip route del default",
+   "ip r",
+   "ping -c1 192.0.2.10",
+   "ip route get 192.0.2.10",
+   "ip route add default via 192.168.1.1",
+   "ip r",
+   "ip route add default via 192.168.1.1",
+   "ip link set enp0s3 mtu 1400",
+   "ip link show enp0s3",
+   "ip link set enp0s3 mtu 1500",
+   "ip link set enp0s3 foo",
+   "ip link set up",
+   "ip link set eth0 up",
+   "ip link del lo",
+   "ip link set lo down",
+   "ping -c1 127.0.0.1",
+   "ip link set lo up"
+  ],
+  "ignore": [
+   "enp0s3(@if\\d+)?(?=:| +(UP|DOWN|UNKNOWN))( +(?=UP|DOWN))?",
+   "^\\d+: ",
+   "qdisc \\w+",
+   "brd ff:ff:ff:ff:ff:ff( link-netns \\w+)?$",
+   "valid_lft (\\d+|forever).*(\\n    inet6 .*\\n +valid_lft .*)*",
+   "qlen 1000( link-netns \\w+)?"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n    inet 192.168.1.10/24 metric 100 brd 192.168.1.255 scope global dynamic enp0s3\n       IGN\n    inet 10.0.0.1/24 scope global enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n10.0.0.0/24 dev enp0s3 proto kernel scope link src 10.0.0.1\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "Error: ipv4: Address already assigned.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: any valid prefix is expected rather than \"10.0.0.300/24\".\n",
+    "status": 1
+   },
+   {
+    "out": "Cannot find device \"eth0\"\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Error: ipv4: Address not found.\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n    inet 192.168.1.10/24 metric 100 brd 192.168.1.255 scope global dynamic enp0s3\n       IGN\n    inet 192.168.1.77/24 scope global secondary enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "RTNETLINK answers: File exists\n",
+    "status": 2
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n10.9.0.0/16 via 192.168.1.1 dev enp0s3\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "Error: Nexthop has invalid gateway.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: Invalid prefix for given prefix length.\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "RTNETLINK answers: No such process\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n10.7.7.7 via 192.168.1.1 dev enp0s3\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "RTNETLINK answers: No such device\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n10.0.0.0/8 dev enp0s3 scope link\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.254 dev enp0s3\ndefault via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "ping: connect: Network is unreachable\n",
+    "status": 2
+   },
+   {
+    "out": "RTNETLINK answers: Network is unreachable\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "RTNETLINK answers: File exists\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 IGN state UP mode DEFAULT group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Error: either \"dev\" is duplicate, or \"foo\" is a garbage.\n",
+    "status": 255
+   },
+   {
+    "out": "Not enough information: \"dev\" argument is required.\n",
+    "status": 255
+   },
+   {
+    "out": "Cannot find device \"eth0\"\n",
+    "status": 1
+   },
+   {
+    "out": "RTNETLINK answers: Operation not supported\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms\n\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ip: up, down, flush",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "user": "root",
+  "lines": [
+   "ip link set enp0s3 down; sleep 1",
+   "ip a show enp0s3",
+   "ip r",
+   "ping -c1 192.168.1.1",
+   "ping -c1 www.example.com",
+   "curl www.example.com",
+   "host www.example.com",
+   "resolvectl | cat",
+   "networkctl | cat",
+   "ip link set enp0s3 up; sleep 3",
+   "ip a show enp0s3",
+   "ip r",
+   "ip addr flush dev enp0s3",
+   "ip a show enp0s3",
+   "ip r",
+   "netplan apply; sleep 2",
+   "ip r",
+   "ip link add br0 type bridge",
+   "ip link show br0",
+   "ip addr add 10.1.0.1/24 dev br0",
+   "ip link set br0 up",
+   "ip -br a show br0",
+   "ip link del br0",
+   "ip link show br0"
+  ],
+  "ignore": [
+   "enp0s3(@if\\d+)?(?=:| +(UP|DOWN|UNKNOWN))( +(?=UP|DOWN))?",
+   "^\\d+: ",
+   "qdisc \\w+",
+   "brd ff:ff:ff:ff:ff:ff( link-netns \\w+)?$",
+   "valid_lft (\\d+|forever).*(\\n    inet6 .*\\n +valid_lft .*)*",
+   "qlen 1000( link-netns \\w+)?",
+   "^Link \\d+",
+   "^ +\\d+ (lo|enp0s3)",
+   "state DOWN .*",
+   "br0.*(DOWN|UNKNOWN)",
+   "link/ether \\S+",
+   "00:00:00:00:00:00"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST> mtu 1500 IGN IGN\n    IGN IGN\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ping: connect: Network is unreachable\n",
+    "status": 2
+   },
+   {
+    "out": "ping: www.example.com: Temporary failure in name resolution\n",
+    "status": 2
+   },
+   {
+    "out": "curl: (6) Could not resolve host: www.example.com\n",
+    "status": 6
+   },
+   {
+    "out": "Host www.example.com not found: 2(SERVFAIL)\n",
+    "status": 1
+   },
+   {
+    "out": "Global\n         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\n  resolv.conf mode: stub\n\nIGN (enp0s3)\n    Current Scopes: none\n         Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\n",
+    "status": 0
+   },
+   {
+    "out": "IDX LINK   TYPE     OPERATIONAL SETUP\nIGN     loopback carrier     unmanaged\nIGN ether    off         configured\n\n2 links listed.\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    IGN IGN\n    inet 192.168.1.10/24 metric 100 brd 192.168.1.255 scope global dynamic enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    IGN IGN\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNbr0: <BROADCAST,MULTICAST> mtu 1500 IGN IGN\n    IGN IGN\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGN           10.1.0.1/24\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Device \"br0\" does not exist.\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "neighbours",
+  "setup": "[ -x /lab/reset.sh ] && { /lab/reset.sh; }; true",
+  "user": "root",
+  "lines": [
+   "ip neigh flush all; ip neigh",
+   "ping -c1 192.168.1.20 > /dev/null; ip neigh",
+   "ip n show dev enp0s3",
+   "ip neigh del 192.168.1.20 dev enp0s3",
+   "ip neigh del 192.168.1.20 dev enp0s3",
+   "ip neigh",
+   "ping -c1 -W4 192.168.1.99 > /dev/null; ip neigh",
+   "ip neigh add 192.168.1.98 lladdr 52:54:00:00:00:98 dev enp0s3",
+   "ip neigh show 192.168.1.98",
+   "ip neigh del 192.168.1.98 dev enp0s3"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.20 dev enp0s3 lladdr 52:54:00:12:34:20 REACHABLE\n",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.20 lladdr 52:54:00:12:34:20 REACHABLE\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "RTNETLINK answers: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.99 dev enp0s3 FAILED\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.98 dev enp0s3 lladdr 52:54:00:00:00:98 PERMANENT\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ping",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "ping -c 2 192.168.1.20",
+   "ping -c2 www.example.com",
+   "ping -c1 localhost",
+   "ping -c1 server01",
+   "ping -c1 nope.example.com",
+   "ping -c1 nope",
+   "ping -c1 -W1 192.168.1.99",
+   {
+    "run": "ping -c2 -i0.2 192.168.1.99"
+   },
+   "ping -c 0 localhost",
+   "ping -c x localhost",
+   "ping",
+   "ping -c 2 -q 192.168.1.1",
+   "ping -c1 -4 localhost",
+   "ping -c1 -s 1000 192.168.1.1",
+   "ping -c1 192.168.1.256",
+   "ping -z a",
+   "ping -c",
+   "ping -i 0.2 -c 3 server01.example.lan",
+   "ping -n -c1 www.example.com",
+   {
+    "run": "ping 192.168.1.1",
+    "type": [
+     "<C-c>"
+    ],
+    "delay": 2.6
+   },
+   "ping -w 2 -c 9 192.168.1.1 | tail -3",
+   "ping -c1 pc01"
+  ],
+  "ignore": [
+   "time=[\\d.]+ ms",
+   "time \\d+ms",
+   "= [\\d.]+/[\\d.]+/[\\d.]+/[\\d.]+ ms",
+   "^pipe \\d$",
+   "^(\\^C)?$"
+  ],
+  "real": [
+   {
+    "out": "PING 192.168.1.20 (192.168.1.20) 56(84) bytes of data.\n64 bytes from 192.168.1.20: icmp_seq=1 ttl=64 IGN\n64 bytes from 192.168.1.20: icmp_seq=2 ttl=64 IGN\nIGN\n--- 192.168.1.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING www.example.com (192.0.2.10) 56(84) bytes of data.\n64 bytes from www.example.com (192.0.2.10): icmp_seq=1 ttl=60 IGN\n64 bytes from www.example.com (192.0.2.10): icmp_seq=2 ttl=60 IGN\nIGN\n--- www.example.com ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING localhost (127.0.0.1) 56(84) bytes of data.\n64 bytes from localhost (127.0.0.1): icmp_seq=1 ttl=64 IGN\nIGN\n--- localhost ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING server01.example.lan (192.168.1.20) 56(84) bytes of data.\n64 bytes from server01.example.lan (192.168.1.20): icmp_seq=1 ttl=64 IGN\nIGN\n--- server01.example.lan ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "ping: nope.example.com: Name or service not known\nIGN",
+    "status": 2
+   },
+   {
+    "out": "ping: nope: Temporary failure in name resolution\nIGN",
+    "status": 2
+   },
+   {
+    "out": "PING 192.168.1.99 (192.168.1.99) 56(84) bytes of data.\nIGN\n--- 192.168.1.99 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, IGN\nIGN\nIGN",
+    "status": 1
+   },
+   {
+    "out": "PING 192.168.1.99 (192.168.1.99) 56(84) bytes of data.\nFrom 192.168.1.10 icmp_seq=1 Destination Host Unreachable\nFrom 192.168.1.10 icmp_seq=2 Destination Host Unreachable\nIGN\n--- 192.168.1.99 ping statistics ---\n2 packets transmitted, 0 received, +2 errors, 100% packet loss, IGN\nIGN\nIGN",
+    "status": 1
+   },
+   {
+    "out": "ping: invalid argument: '0': out of range: 1 <= value <= 9223372036854775807\nIGN",
+    "status": 1
+   },
+   {
+    "out": "ping: invalid argument: 'x'\nIGN",
+    "status": 1
+   },
+   {
+    "out": "ping: usage error: Destination address required\nIGN",
+    "status": 1
+   },
+   {
+    "out": "PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.\nIGN\n--- 192.168.1.1 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING localhost (127.0.0.1) 56(84) bytes of data.\n64 bytes from localhost (127.0.0.1): icmp_seq=1 ttl=64 IGN\nIGN\n--- localhost ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING 192.168.1.1 (192.168.1.1) 1000(1028) bytes of data.\n1008 bytes from 192.168.1.1: icmp_seq=1 ttl=64 IGN\nIGN\n--- 192.168.1.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "ping: 192.168.1.256: Name or service not known\nIGN",
+    "status": 2
+   },
+   {
+    "out": "ping: invalid option -- 'z'\nIGN\nUsage\n  ping [options] <destination>\nIGN\nOptions:\n  <destination>      DNS name or IP address\n  -a                 use audible ping\n  -A                 use adaptive ping\n  -B                 sticky source address\n  -c <count>         stop after <count> replies\n  -C                 call connect() syscall on socket creation\n  -D                 print timestamps\n  -d                 use SO_DEBUG socket option\n  -e <identifier>    define identifier for ping session, default is random for\n                     SOCK_RAW and kernel defined for SOCK_DGRAM\n                     Imply using SOCK_RAW (for IPv4 only for identifier 0)\n  -f                 flood ping\n  -h                 print help and exit\n  -H                 force reverse DNS name resolution (useful for numeric\n                     destinations or for -f), override -n\n  -I <interface>     either interface name or address\n  -i <interval>      seconds between sending each packet\n  -L                 suppress loopback of multicast packets\n  -l <preload>       send <preload> number of packages while waiting replies\n  -m <mark>          tag the packets going out\n  -M <pmtud opt>     define path MTU discovery, can be one of <do|dont|want|probe>\n  -n                 no reverse DNS name resolution, override -H\n  -O                 report outstanding replies\n  -p <pattern>       contents of padding byte\n  -q                 quiet output\n  -Q <tclass>        use quality of service <tclass> bits\n  -s <size>          use <size> as number of data bytes to be sent\n  -S <size>          use <size> as SO_SNDBUF socket option value\n  -t <ttl>           define time to live\n  -U                 print user-to-user latency\n  -v                 verbose output\n  -V                 print version and exit\n  -w <deadline>      reply wait <deadline> in seconds\n  -W <timeout>       time to wait for response\nIGN\nIPv4 options:\n  -4                 use IPv4\n  -b                 allow pinging broadcast\n  -R                 record route\n  -T <timestamp>     define timestamp, can be one of <tsonly|tsandaddr|tsprespec>\nIGN\nIPv6 options:\n  -6                 use IPv6\n  -F <flowlabel>     define flow label, default is random\n  -N <nodeinfo opt>  use IPv6 node info query, try <help> as argument\nIGN\nFor more details see ping(8).\nIGN",
+    "status": 2
+   },
+   {
+    "out": "ping: option requires an argument -- 'c'\nIGN\nUsage\n  ping [options] <destination>\nIGN\nOptions:\n  <destination>      DNS name or IP address\n  -a                 use audible ping\n  -A                 use adaptive ping\n  -B                 sticky source address\n  -c <count>         stop after <count> replies\n  -C                 call connect() syscall on socket creation\n  -D                 print timestamps\n  -d                 use SO_DEBUG socket option\n  -e <identifier>    define identifier for ping session, default is random for\n                     SOCK_RAW and kernel defined for SOCK_DGRAM\n                     Imply using SOCK_RAW (for IPv4 only for identifier 0)\n  -f                 flood ping\n  -h                 print help and exit\n  -H                 force reverse DNS name resolution (useful for numeric\n                     destinations or for -f), override -n\n  -I <interface>     either interface name or address\n  -i <interval>      seconds between sending each packet\n  -L                 suppress loopback of multicast packets\n  -l <preload>       send <preload> number of packages while waiting replies\n  -m <mark>          tag the packets going out\n  -M <pmtud opt>     define path MTU discovery, can be one of <do|dont|want|probe>\n  -n                 no reverse DNS name resolution, override -H\n  -O                 report outstanding replies\n  -p <pattern>       contents of padding byte\n  -q                 quiet output\n  -Q <tclass>        use quality of service <tclass> bits\n  -s <size>          use <size> as number of data bytes to be sent\n  -S <size>          use <size> as SO_SNDBUF socket option value\n  -t <ttl>           define time to live\n  -U                 print user-to-user latency\n  -v                 verbose output\n  -V                 print version and exit\n  -w <deadline>      reply wait <deadline> in seconds\n  -W <timeout>       time to wait for response\nIGN\nIPv4 options:\n  -4                 use IPv4\n  -b                 allow pinging broadcast\n  -R                 record route\n  -T <timestamp>     define timestamp, can be one of <tsonly|tsandaddr|tsprespec>\nIGN\nIPv6 options:\n  -6                 use IPv6\n  -F <flowlabel>     define flow label, default is random\n  -N <nodeinfo opt>  use IPv6 node info query, try <help> as argument\nIGN\nFor more details see ping(8).\nIGN",
+    "status": 2
+   },
+   {
+    "out": "PING server01.example.lan (192.168.1.20) 56(84) bytes of data.\n64 bytes from server01.example.lan (192.168.1.20): icmp_seq=1 ttl=64 IGN\n64 bytes from server01.example.lan (192.168.1.20): icmp_seq=2 ttl=64 IGN\n64 bytes from server01.example.lan (192.168.1.20): icmp_seq=3 ttl=64 IGN\nIGN\n--- server01.example.lan ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING www.example.com (192.0.2.10) 56(84) bytes of data.\n64 bytes from 192.0.2.10: icmp_seq=1 ttl=60 IGN\nIGN\n--- www.example.com ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.\n64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 IGN\n64 bytes from 192.168.1.1: icmp_seq=2 ttl=64 IGN\n64 bytes from 192.168.1.1: icmp_seq=3 ttl=64 IGN\nIGN\n--- 192.168.1.1 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "--- 192.168.1.1 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   },
+   {
+    "out": "PING pc01 (127.0.1.1) 56(84) bytes of data.\n64 bytes from pc01 (127.0.1.1): icmp_seq=1 ttl=64 IGN\nIGN\n--- pc01 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\nIGN",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "traceroute, tracepath",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "traceroute www.example.com",
+   "traceroute -n files.example.net",
+   "traceroute 192.168.1.20",
+   "traceroute nope.example.com",
+   "traceroute",
+   "tracepath www.example.com",
+   "tracepath -n 192.168.1.20",
+   "tracepath nope.example.com",
+   "tracepath",
+   "traceroute localhost",
+   "tracepath -b server01"
+  ],
+  "ignore": [
+   "[\\d.]+ ?ms",
+   "^(_gateway|router.example.lan)"
+  ],
+  "real": [
+   {
+    "out": "traceroute to www.example.com (192.0.2.10), 30 hops max, 60 byte packets\n 1  router.example.lan (192.168.1.1)  IGN  IGN  IGN\n 2  203.0.113.1 (203.0.113.1)  IGN  IGN  IGN\n 3  203.0.113.5 (203.0.113.5)  IGN  IGN  IGN\n 4  203.0.113.9 (203.0.113.9)  IGN  IGN  IGN\n 5  www.example.com (192.0.2.10)  IGN  IGN  IGN\n",
+    "status": 0
+   },
+   {
+    "out": "traceroute to files.example.net (198.51.100.7), 30 hops max, 60 byte packets\n 1  192.168.1.1  IGN  IGN  IGN\n 2  203.0.113.1  IGN  IGN  IGN\n 3  203.0.113.5  IGN  IGN  IGN\n 4  203.0.113.9  IGN  IGN  IGN\n 5  203.0.113.13  IGN  IGN  IGN\n 6  203.0.113.17  IGN  IGN  IGN\n 7  198.51.100.7  IGN  IGN  IGN\n",
+    "status": 0
+   },
+   {
+    "out": "traceroute to 192.168.1.20 (192.168.1.20), 30 hops max, 60 byte packets\n 1  server01.example.lan (192.168.1.20)  IGN !X  IGN !X  IGN !X\n",
+    "status": 0
+   },
+   {
+    "out": "nope.example.com: Name or service not known\nCannot handle \"host\" cmdline arg `nope.example.com' on position 1 (argc 1)\n",
+    "status": 2
+   },
+   {
+    "out": "Usage:\n  traceroute [ -46dFITnreAUDV ] [ -f first_ttl ] [ -g gate,... ] [ -i device ] [ -m max_ttl ] [ -N squeries ] [ -p port ] [ -t tos ] [ -l flow_label ] [ -w MAX,HERE,NEAR ] [ -q nqueries ] [ -s src_addr ] [ -z sendwait ] [ --fwmark=num ] host [ packetlen ]\nOptions:\n  -4                          Use IPv4\n  -6                          Use IPv6\n  -d  --debug                 Enable socket level debugging\n  -F  --dont-fragment         Do not fragment packets\n  -f first_ttl  --first=first_ttl\n                              Start from the first_ttl hop (instead from 1)\n  -g gate,...  --gateway=gate,...\n                              Route packets through the specified gateway\n                              (maximum 8 for IPv4 and 127 for IPv6)\n  -I  --icmp                  Use ICMP ECHO for tracerouting\n  -T  --tcp                   Use TCP SYN for tracerouting (default port is 80)\n  -i device  --interface=device\n                              Specify a network interface to operate with\n  -m max_ttl  --max-hops=max_ttl\n                              Set the max number of hops (max TTL to be\n                              reached). Default is 30\n  -N squeries  --sim-queries=squeries\n                              Set the number of probes to be tried\n                              simultaneously (default is 16)\n  -n                          Do not resolve IP addresses to their domain names\n  -p port  --port=port        Set the destination port to use. It is either\n                              initial udp port value for \"default\" method\n                              (incremented by each probe, default is 33434), or\n                              initial seq for \"icmp\" (incremented as well,\n                              default from 1), or some constant destination\n                              port for other methods (with default of 80 for\n                              \"tcp\", 53 for \"udp\", etc.)\n  -t tos  --tos=tos           Set the TOS (IPv4 type of service) or TC (IPv6\n                              traffic class) value for outgoing packets\n  -l flow_label  --flowlabel=flow_label\n                              Use specified flow_label for IPv6 packets\n  -w MAX,HERE,NEAR  --wait=MAX,HERE,NEAR\n                              Wait for a probe no more than HERE (default 3)\n                              times longer than a response from the same hop,\n                              or no more than NEAR (default 10) times than some\n                              next hop, or MAX (default 5.0) seconds (float\n                              point values allowed too)\n  -q nqueries  --queries=nqueries\n                              Set the number of probes per each hop. Default is\n                              3\n  -r                          Bypass the normal routing and send directly to a\n                              host on an attached network\n  -s src_addr  --source=src_addr\n                              Use source src_addr for outgoing packets\n  -z sendwait  --sendwait=sendwait\n                              Minimal time interval between probes (default 0).\n                              If the value is more than 10, then it specifies a\n                              number in milliseconds, else it is a number of\n                              seconds (float point values allowed too)\n  -e  --extensions            Show ICMP extensions (if present), including MPLS\n  -A  --as-path-lookups       Perform AS path lookups in routing registries and\n                              print results directly after the corresponding\n                              addresses\n  -M name  --module=name      Use specified module (either builtin or external)\n                              for traceroute operations. Most methods have\n                              their shortcuts (`-I' means `-M icmp' etc.)\n  -O OPTS,...  --options=OPTS,...\n                              Use module-specific option OPTS for the\n                              traceroute module. Several OPTS allowed,\n                              separated by comma. If OPTS is \"help\", print info\n                              about available options\n  --sport=num                 Use source port num for outgoing packets. Implies\n                              `-N 1'\n  --fwmark=num                Set firewall mark for outgoing packets\n  -U  --udp                   Use UDP to particular port for tracerouting\n                              (instead of increasing the port per each probe),\n                              default port is 53\n  -UL                         Use UDPLITE for tracerouting (default dest port\n                              is 53)\n  -D  --dccp                  Use DCCP Request for tracerouting (default port\n                              is 33434)\n  -P prot  --protocol=prot    Use raw packet of protocol prot for tracerouting\n  --mtu                       Discover MTU along the path being traced. Implies\n                              `-F -N 1'\n  --back                      Guess the number of hops in the backward path and\n                              print if it differs\n  -V  --version               Print version info and exit\n  --help                      Read this help and exit\n\nArguments:\n+     host          The host to traceroute to\n      packetlen     The full packet length (default is the length of an IP\n                    header plus 40). Can be ignored or increased to a minimal\n                    allowed value\n",
+    "status": 0
+   },
+   {
+    "out": " 1?: [LOCALHOST]                      pmtu 1500\n 1:  router.example.lan                                    IGN\n 1:  router.example.lan                                    IGN\n 2:  203.0.113.1                                           IGN\n 3:  203.0.113.5                                           IGN\n 4:  203.0.113.9                                           IGN\n 5:  www.example.com                                       IGN reached\n     Resume: pmtu 1500 hops 5 back 5\n",
+    "status": 0
+   },
+   {
+    "out": " 1?: [LOCALHOST]                      pmtu 1500\n 1:  192.168.1.20                                          IGN !H\n 1:  192.168.1.20                                          IGN !H\n     Resume: pmtu 1500\n",
+    "status": 0
+   },
+   {
+    "out": "tracepath: nope.example.com: Name or service not known\n",
+    "status": 1
+   },
+   {
+    "out": "\nUsage\n  tracepath [options] <destination>\n\nOptions:\n  -4             use IPv4\n  -6             use IPv6\n  -b             print both name and IP\n  -l <length>    use packet <length>\n  -m <hops>      use maximum <hops>\n  -n             no reverse DNS name resolution\n  -p <port>      use destination <port>\n  -V             print version and exit\n  <destination>  DNS name or IP address\n\nFor more details see tracepath(8).\n",
+    "status": 255
+   },
+   {
+    "out": "traceroute to localhost (127.0.0.1), 30 hops max, 60 byte packets\n 1  localhost (127.0.0.1)  IGN  IGN  IGN\n",
+    "status": 0
+   },
+   {
+    "out": " 1?: [LOCALHOST]                      pmtu 1500\n 1:  server01.example.lan (192.168.1.20)                   IGN !H\n 1:  server01.example.lan (192.168.1.20)                   IGN !H\n     Resume: pmtu 1500\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "dig",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "dig www.example.com",
+   "dig +short www.example.com",
+   "dig example.com MX",
+   "dig +short example.com MX",
+   "dig example.com NS",
+   "dig +short -t txt example.com",
+   "dig -x 192.168.1.20 +short",
+   "dig -x 192.0.2.10",
+   "dig nope.example.com",
+   "dig @192.168.1.1 www.example.com",
+   "dig @192.168.1.99 www.example.com +tries=1 +time=1",
+   "dig www.example.com AAAA",
+   "dig foo.test",
+   "dig @nope.example.com www.example.com",
+   "dig www.example.com +noall +answer",
+   "dig any example.com +noall +answer",
+   "dig SOA example.com +short",
+   "dig @192.168.1.20 www.example.com",
+   "dig +foo a.b",
+   "dig www.example.com +nocmd +nocomments +nostats",
+   "dig server01",
+   "dig localhost +short",
+   "dig nope",
+   "dig example.com A example.com MX +short",
+   "dig www.example.com +noall +answer +stats"
+  ],
+  "ignore": [
+   "id: \\d+",
+   "^;; (Query time|WHEN): .*",
+   "^;; MSG SIZE.*",
+   "\\t3[56]\\d\\d\\t",
+   "udp: \\d+"
+  ],
+  "real": [
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> www.example.com\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;www.example.com.\t\tIN\tA\n\n;; ANSWER SECTION:\nwww.example.com.IGNIN\tA\t192.0.2.10\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "192.0.2.10\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> example.com MX\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;example.com.\t\t\tIN\tMX\n\n;; ANSWER SECTION:\nexample.com.\tIGNIN\tMX\t10 mail.example.com.\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "10 mail.example.com.\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> example.com NS\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;example.com.\t\t\tIN\tNS\n\n;; ANSWER SECTION:\nexample.com.\tIGNIN\tNS\tns.example.com.\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "\"v=spf1 mx -all\"\n",
+    "status": 0
+   },
+   {
+    "out": "server01.example.lan.\nserver01.\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> -x 192.0.2.10\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;10.2.0.192.in-addr.arpa.\tIN\tPTR\n\n;; ANSWER SECTION:\n10.2.0.192.in-addr.arpa. 3600\tIN\tPTR\twww.example.com.\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> nope.example.com\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;nope.example.com.\t\tIN\tA\n\n;; AUTHORITY SECTION:\nexample.com.\tIGNIN\tSOA\tns.example.com. hostmaster.example.com. 2026120101 7200 3600 1209600 3600\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> @192.168.1.1 www.example.com\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;www.example.com.\t\tIN\tA\n\n;; ANSWER SECTION:\nwww.example.com.IGNIN\tA\t192.0.2.10\n\nIGN\n;; SERVER: 192.168.1.1#53(192.168.1.1) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": ";; communications error to 192.168.1.99#53: timed out\n\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> @192.168.1.99 www.example.com +tries=1 +time=1\n; (1 server found)\n;; global options: +cmd\n;; no servers could be reached\n",
+    "status": 9
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> www.example.com AAAA\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;www.example.com.\t\tIN\tAAAA\n\n;; AUTHORITY SECTION:\nexample.com.\tIGNIN\tSOA\tns.example.com. hostmaster.example.com. 2026120101 7200 3600 1209600 3600\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> foo.test\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;foo.test.\t\t\tIN\tA\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "dig: couldn't get address for 'nope.example.com': not found\n",
+    "status": 1
+   },
+   {
+    "out": "www.example.com.IGNIN\tA\t192.0.2.10\n",
+    "status": 0
+   },
+   {
+    "out": "example.com.\tIGNIN\tA\t192.0.2.10\nexample.com.\tIGNIN\tMX\t10 mail.example.com.\nexample.com.\tIGNIN\tNS\tns.example.com.\nexample.com.\tIGNIN\tTXT\t\"v=spf1 mx -all\"\n",
+    "status": 0
+   },
+   {
+    "out": "ns.example.com. hostmaster.example.com. 2026120101 7200 3600 1209600 3600\n",
+    "status": 0
+   },
+   {
+    "out": ";; communications error to 192.168.1.20#53: host unreachable\n;; communications error to 192.168.1.20#53: host unreachable\n;; communications error to 192.168.1.20#53: host unreachable\n\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> @192.168.1.20 www.example.com\n; (1 server found)\n;; global options: +cmd\n;; no servers could be reached\n",
+    "status": 9
+   },
+   {
+    "out": "Invalid option: +foo\nUsage:  dig [@global-server] [domain] [q-type] [q-class] {q-opt}\n            {global-d-opt} host [@local-server] {local-d-opt}\n            [ host [@local-server] {local-d-opt} [...]]\n\nUse \"dig -h\" (or \"dig -h | more\") for complete list of options\n",
+    "status": 1
+   },
+   {
+    "out": ";www.example.com.\t\tIN\tA\nwww.example.com.IGNIN\tA\t192.0.2.10\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> server01\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr aa rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;server01.\t\t\tIN\tA\n\n;; ANSWER SECTION:\nserver01.\t\t0\tIN\tCNAME\tserver01.example.lan.\nserver01.example.lan.\t0\tIN\tA\t192.168.1.20\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "127.0.0.1\n",
+    "status": 0
+   },
+   {
+    "out": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> nope\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, IGN\n;; flags: qr aa rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; IGN\n;; QUESTION SECTION:\n;nope.\t\t\t\tIN\tA\n\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   },
+   {
+    "out": "192.0.2.10\n10 mail.example.com.\n",
+    "status": 0
+   },
+   {
+    "out": "www.example.com.IGNIN\tA\t192.0.2.10\nIGN\n;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)\nIGN\nIGN\n\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "host, nslookup, resolvectl",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "host www.example.com",
+   "host example.com",
+   "host -t mx example.com",
+   "host -t ns example.com",
+   "host 192.0.2.10",
+   "host nope.example.com",
+   "host www.example.com 192.168.1.1",
+   "host 192.0.2.99",
+   "host -t txt www.example.com",
+   "host -t aaaa example.com",
+   "host",
+   "host -t foo a",
+   "host www.example.com 192.168.1.20",
+   "host -a example.com",
+   "host server01",
+   {
+    "run": "host localhost",
+    "skip": "比べたコンテナのカーネルに IPv6 がない（本物の Ubuntu は ::1 も答える）"
+   },
+   "nslookup www.example.com",
+   "nslookup nope.example.com",
+   "nslookup 192.0.2.10",
+   "nslookup www.example.com 192.168.1.1",
+   "nslookup server01",
+   "nslookup www.example.com 192.168.1.20",
+   "resolvectl | cat",
+   "resolvectl status enp0s3 | cat",
+   "resolvectl query www.example.com",
+   "resolvectl query nope.example.com",
+   "resolvectl query server01",
+   "resolvectl query localhost",
+   "resolvectl query nope",
+   "resolvectl query 192.0.2.10",
+   "resolvectl dns | cat",
+   "resolvectl query",
+   "cat /etc/resolv.conf",
+   "ls -l /etc/resolv.conf | sed 's/.* //'"
+  ],
+  "ignore": [
+   "id: \\d+",
+   "^;; (Query time|WHEN): .*",
+   "^;; MSG SIZE.*",
+   "\\t3[56]\\d\\d\\t",
+   "udp: \\d+",
+   "^Link \\d+",
+   "in [\\d.]+(ms|us)",
+   "from: (cache|network)",
+   "^Received \\d+",
+   "^Current DNS.*\\n",
+   "communications error to 192.168.1.20#53: (host unreachable|timed out|connection refused)"
+  ],
+  "real": [
+   {
+    "out": "www.example.com has address 192.0.2.10\n",
+    "status": 0
+   },
+   {
+    "out": "example.com has address 192.0.2.10\nexample.com mail is handled by 10 mail.example.com.\n",
+    "status": 0
+   },
+   {
+    "out": "example.com mail is handled by 10 mail.example.com.\n",
+    "status": 0
+   },
+   {
+    "out": "example.com name server ns.example.com.\n",
+    "status": 0
+   },
+   {
+    "out": "10.2.0.192.in-addr.arpa domain name pointer www.example.com.\n",
+    "status": 0
+   },
+   {
+    "out": "Host nope.example.com not found: 3(NXDOMAIN)\n",
+    "status": 1
+   },
+   {
+    "out": "Using domain server:\nName: 192.168.1.1\nAddress: 192.168.1.1#53\nAliases:\n\nwww.example.com has address 192.0.2.10\n",
+    "status": 0
+   },
+   {
+    "out": "Host 99.2.0.192.in-addr.arpa. not found: 3(NXDOMAIN)\n",
+    "status": 1
+   },
+   {
+    "out": "www.example.com has no TXT record\n",
+    "status": 0
+   },
+   {
+    "out": "example.com has no AAAA record\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: host [-aCdilrTvVw] [-c class] [-N ndots] [-t type] [-W time]\n            [-R number] [-m flag] [-p port] hostname [server]\n       -a is equivalent to -v -t ANY\n       -A is like -a but omits RRSIG, NSEC, NSEC3\n       -c specifies query class for non-IN data\n       -C compares SOA records on authoritative nameservers\n       -d is equivalent to -v\n       -l lists all hosts in a domain, using AXFR\n       -m set memory debugging flag (trace|record|usage)\n       -N changes the number of dots allowed before root lookup is done\n       -p specifies the port on the server to query\n       -r disables recursive processing\n       -R specifies number of retries for UDP packets\n       -s a SERVFAIL response should stop query\n       -t specifies the query type\n       -T enables TCP/IP mode\n       -U enables UDP mode\n       -v enables verbose output\n       -V print version number and exit\n       -w specifies to wait forever for a reply\n       -W specifies how long to wait for a reply\n       -4 use IPv4 query transport only\n       -6 use IPv6 query transport only\n",
+    "status": 1
+   },
+   {
+    "out": "host: invalid type: foo\n\n",
+    "status": 2
+   },
+   {
+    "out": ";; IGN\n;; IGN\n;; no servers could be reached\n",
+    "status": 1
+   },
+   {
+    "out": "Trying \"example.com\"\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, IGN\n;; flags: qr rd ra; QUERY: 1, ANSWER: 4, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;example.com.\t\t\tIN\tANY\n\n;; ANSWER SECTION:\nexample.com.\tIGNIN\tA\t192.0.2.10\nexample.com.\tIGNIN\tMX\t10 mail.example.com.\nexample.com.\tIGNIN\tNS\tns.example.com.\nexample.com.\tIGNIN\tTXT\t\"v=spf1 mx -all\"\n\nIGN bytes from 127.0.0.53#53 in 0 ms\n",
+    "status": 0
+   },
+   {
+    "out": "server01 is an alias for server01.example.lan.\nserver01.example.lan has address 192.168.1.20\n",
+    "status": 0
+   },
+   {
+    "out": "localhost has address 127.0.0.1\n",
+    "status": 0
+   },
+   {
+    "out": "Server:\t\t127.0.0.53\nAddress:\t127.0.0.53#53\n\nNon-authoritative answer:\nName:\twww.example.com\nAddress: 192.0.2.10\n\n",
+    "status": 0
+   },
+   {
+    "out": "Server:\t\t127.0.0.53\nAddress:\t127.0.0.53#53\n\n** server can't find nope.example.com: NXDOMAIN\n\n",
+    "status": 1
+   },
+   {
+    "out": "10.2.0.192.in-addr.arpa\tname = www.example.com.\n\nAuthoritative answers can be found from:\n\n",
+    "status": 0
+   },
+   {
+    "out": "Server:\t\t192.168.1.1\nAddress:\t192.168.1.1#53\n\nNon-authoritative answer:\nName:\twww.example.com\nAddress: 192.0.2.10\n\n",
+    "status": 0
+   },
+   {
+    "out": "Server:\t\t127.0.0.53\nAddress:\t127.0.0.53#53\n\nserver01\tcanonical name = server01.example.lan.\nName:\tserver01.example.lan\nAddress: 192.168.1.20\n\n",
+    "status": 0
+   },
+   {
+    "out": ";; IGN\n;; IGN\n;; IGN\n;; no servers could be reached\n\n",
+    "status": 1
+   },
+   {
+    "out": "Global\n         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\n  resolv.conf mode: stub\n\nIGN (enp0s3)\n    Current Scopes: DNS\n         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\nIGN       DNS Servers: 192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "IGN (enp0s3)\n    Current Scopes: DNS\n         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\nIGN       DNS Servers: 192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "www.example.com: 192.0.2.10                    -- link: enp0s3\n\n-- Information acquired via protocol DNS IGN.\n-- Data is authenticated: no; Data was acquired via local or encrypted transport: no\n-- Data IGN\n",
+    "status": 0
+   },
+   {
+    "out": "nope.example.com: Name 'nope.example.com' not found\n",
+    "status": 1
+   },
+   {
+    "out": "server01: 192.168.1.20\n          (server01.example.lan)\n\n-- Information acquired via protocol DNS IGN.\n-- Data is authenticated: yes; Data was acquired via local or encrypted transport: yes\n-- Data from: synthetic\n",
+    "status": 0
+   },
+   {
+    "out": "localhost: 127.0.0.1                           -- link: lo\n\n-- Information acquired via protocol DNS IGN.\n-- Data is authenticated: yes; Data was acquired via local or encrypted transport: yes\n-- Data from: synthetic\n",
+    "status": 0
+   },
+   {
+    "out": "nope: resolve call failed: No appropriate name servers or networks for name found\n",
+    "status": 1
+   },
+   {
+    "out": "192.0.2.10: www.example.com                    -- link: enp0s3\n\n-- Information acquired via protocol DNS IGN.\n-- Data is authenticated: no; Data was acquired via local or encrypted transport: no\n-- Data IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Global:\nIGN (enp0s3): 192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "Too few arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "# This is /run/systemd/resolve/stub-resolv.conf managed by man:systemd-resolved(8).\n# Do not edit.\n#\n# This file might be symlinked as /etc/resolv.conf. If you're looking at\n# /etc/resolv.conf and seeing this text, you have followed the symlink.\n#\n# This is a dynamic resolv.conf file for connecting local clients to the\n# internal DNS stub resolver of systemd-resolved. This file lists all\n# configured search domains.\n#\n# Run \"resolvectl status\" to see details about the uplink DNS servers\n# currently in use.\n#\n# Third party programs should typically not access this file directly, but only\n# through the symlink at /etc/resolv.conf. To manage man:resolv.conf(5) in a\n# different way, replace this symlink by a static file or a different symlink.\n#\n# See man:systemd-resolved.service(8) for details about the supported modes of\n# operation for /etc/resolv.conf.\n\nnameserver 127.0.0.53\noptions edns0 trust-ad\nsearch .\n",
+    "status": 0
+   },
+   {
+    "out": "../run/systemd/resolve/stub-resolv.conf\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "curl",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "curl www.example.com",
+   "curl http://www.example.com/nope",
+   "curl -I http://www.example.com",
+   "curl -i http://www.example.com/",
+   "curl -s -o /dev/null -w '%{http_code}\\n' www.example.com",
+   "curl -O http://files.example.net/hello.txt",
+   "cat hello.txt",
+   "curl -o h http://files.example.net/hello.txt; ls",
+   "curl -sO files.example.net/words.txt; wc words.txt",
+   "curl -v http://www.example.com/",
+   "curl http://files.example.net/mirror",
+   "curl -L http://files.example.net/mirror | head -3",
+   "curl -f http://www.example.com/nope",
+   "curl -s -f http://www.example.com/nope",
+   "curl -sS nope.example.com",
+   "curl nope.example.com",
+   "curl -s nope.example.com",
+   "curl http://192.168.1.20:81",
+   "curl http://192.168.1.20:9090",
+   "curl --connect-timeout 1 http://192.168.1.99",
+   "curl http://192.168.1.99",
+   "curl -m 1 http://www.example.com:81",
+   "curl",
+   "curl --foo",
+   "curl -O http://www.example.com",
+   "curl foo://a",
+   "curl -X POST -d 'a=1' http://www.example.com/",
+   "curl -H 'X-A: 1' -v www.example.com 2>&1 | grep '>'",
+   "curl -I https://www.example.com",
+   "curl localhost",
+   "curl http://localhost:8080",
+   {
+    "run": "curl -o /root/x www.example.com",
+    "skip": "本物は進み具合の行と警告が同じ行に重なって出る"
+   },
+   "curl -z",
+   "curl -o",
+   "curl -V | head -1",
+   "curl -v nope.example.com",
+   "curl -v localhost",
+   "curl -sIL files.example.net/mirror | cat",
+   "curl -s www.example.com files.example.net/hello.txt",
+   "curl -A x -e y -u a:b -v www.example.com 2>&1 | grep '>'",
+   "curl http://files.example.net/hello.txt | wc -l",
+   "curl -s files.example.net/SHA256SUMS > sums; sha256sum -c sums --ignore-missing",
+   "curl -s files.example.net/access.log | wc -l",
+   "curl -h"
+  ],
+  "ignore": [
+   "^< (Date|ETag|Last-Modified): .*",
+   "^(Date|ETag|Last-Modified): .*",
+   "(^\\n)*(^ *\\d+ +\\d+ .*--:--:--.*\\n+)*^ *\\d+ +\\d+ .*--:--:--.*$",
+   "after \\d+ (ms|milliseconds)",
+   "port \\d{5}",
+   "IPv6: .*"
+  ],
+  "real": [
+   {
+    "out": "<!DOCTYPE html>\n<html>\n<head><title>Example</title></head>\n<body><h1>Example</h1><p>練習用のページです。</p></body>\n</html>\n",
+    "status": 0
+   },
+   {
+    "out": "<html>\n<head><title>404 Not Found</title></head>\n<body>\n<center><h1>404 Not Found</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n",
+    "status": 0
+   },
+   {
+    "out": "HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nIGN\nContent-Type: text/html\nContent-Length: 134\nIGN\nConnection: keep-alive\nIGN\nAccept-Ranges: bytes\n\n",
+    "status": 0
+   },
+   {
+    "out": "HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nIGN\nContent-Type: text/html\nContent-Length: 134\nIGN\nConnection: keep-alive\nIGN\nAccept-Ranges: bytes\n\n<!DOCTYPE html>\n<html>\n<head><title>Example</title></head>\n<body><h1>Example</h1><p>練習用のページです。</p></body>\n</html>\n",
+    "status": 0
+   },
+   {
+    "out": "200\n",
+    "status": 0
+   },
+   {
+    "out": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\nIGN\n",
+    "status": 0
+   },
+   {
+    "out": "こんにちは。ダウンロードの練習用のファイルです。\nこのファイルが見えていれば、ダウンロードは成功です。\n",
+    "status": 0
+   },
+   {
+    "out": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\nIGN\nh  hello.txt\n",
+    "status": 0
+   },
+   {
+    "out": "15 15 94 words.txt\n",
+    "status": 0
+   },
+   {
+    "out": "* Host www.example.com:80 was resolved.\n* IGN\n* IPv4: 192.0.2.10\n*   Trying 192.0.2.10:80...\n* Connected to www.example.com (192.0.2.10) port 80\n> GET / HTTP/1.1\n> Host: www.example.com\n> User-Agent: curl/8.5.0\n> Accept: */*\n>\n< HTTP/1.1 200 OK\n< Server: nginx/1.24.0 (Ubuntu)\nIGN\n< Content-Type: text/html\n< Content-Length: 134\nIGN\n< Connection: keep-alive\nIGN\n< Accept-Ranges: bytes\n<\n<!DOCTYPE html>\n<html>\n<head><title>Example</title></head>\n<body><h1>Example</h1><p>練習用のページです。</p></body>\n</html>\n* Connection #0 to host www.example.com left intact\n",
+    "status": 0
+   },
+   {
+    "out": "<html>\n<head><title>301 Moved Permanently</title></head>\n<body>\n<center><h1>301 Moved Permanently</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n",
+    "status": 0
+   },
+   {
+    "out": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\nIGN\n<!DOCTYPE html>\n<html>\n<head><title>ミラー（写し）</title></head>\n",
+    "status": 0
+   },
+   {
+    "out": "curl: (22) The requested URL returned error: 404\n",
+    "status": 22
+   },
+   {
+    "out": "",
+    "status": 22
+   },
+   {
+    "out": "curl: (6) Could not resolve host: nope.example.com\n",
+    "status": 6
+   },
+   {
+    "out": "curl: (6) Could not resolve host: nope.example.com\n",
+    "status": 6
+   },
+   {
+    "out": "",
+    "status": 6
+   },
+   {
+    "out": "curl: (7) Failed to connect to 192.168.1.20 port 81 IGN: Couldn't connect to server\n",
+    "status": 7
+   },
+   {
+    "out": "curl: (7) Failed to connect to 192.168.1.20 port 9090 IGN: Couldn't connect to server\n",
+    "status": 7
+   },
+   {
+    "out": "curl: (28) Failed to connect to 192.168.1.99 port 80 IGN: Timeout was reached\n",
+    "status": 28
+   },
+   {
+    "out": "curl: (7) Failed to connect to 192.168.1.99 port 80 IGN: Couldn't connect to server\n",
+    "status": 7
+   },
+   {
+    "out": "curl: (28) Connection timed out IGN\n",
+    "status": 28
+   },
+   {
+    "out": "curl: try 'curl --help' or 'curl --manual' for more information\n",
+    "status": 2
+   },
+   {
+    "out": "curl: option --foo: is unknown\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+    "status": 2
+   },
+   {
+    "out": "curl: Remote file name has no length\ncurl: (23) Failed writing received data to disk/application\n",
+    "status": 23
+   },
+   {
+    "out": "curl: (1) Protocol \"foo\" not supported or disabled in libcurl\n",
+    "status": 1
+   },
+   {
+    "out": "<html>\n<head><title>405 Not Allowed</title></head>\n<body>\n<center><h1>405 Not Allowed</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n",
+    "status": 0
+   },
+   {
+    "out": "> GET / HTTP/1.1\n> Host: www.example.com\n> User-Agent: curl/8.5.0\n> Accept: */*\n> X-A: 1\n>\n<!DOCTYPE html>\n<html>\n<head><title>Example</title></head>\n<body><h1>Example</h1><p>練習用のページです。</p></body>\n</html>\n",
+    "status": 0
+   },
+   {
+    "out": "HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nIGN\nContent-Type: text/html\nContent-Length: 134\nIGN\nConnection: keep-alive\nIGN\nAccept-Ranges: bytes\n\n",
+    "status": 0
+   },
+   {
+    "out": "curl: (7) Failed to connect to localhost port 80 IGN: Couldn't connect to server\n",
+    "status": 7
+   },
+   {
+    "out": "curl: (7) Failed to connect to localhost port 8080 IGN: Couldn't connect to server\n",
+    "status": 7
+   },
+   {
+    "out": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\nIGN\ncurl: (23) Failure writing output to destination\n",
+    "status": 23
+   },
+   {
+    "out": "curl: option -z: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+    "status": 2
+   },
+   {
+    "out": "curl: option -o: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+    "status": 2
+   },
+   {
+    "out": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\n",
+    "status": 0
+   },
+   {
+    "out": "* Could not resolve host: nope.example.com\n* Closing connection\ncurl: (6) Could not resolve host: nope.example.com\n",
+    "status": 6
+   },
+   {
+    "out": "* Host localhost:80 was resolved.\n* IGN\n* IPv4: 127.0.0.1\n*   Trying 127.0.0.1:80...\n* connect to 127.0.0.1 port 80 from 127.0.0.1 IGN failed: Connection refused\n* Failed to connect to localhost port 80 IGN: Couldn't connect to server\n* Closing connection\ncurl: (7) Failed to connect to localhost port 80 IGN: Couldn't connect to server\n",
+    "status": 7
+   },
+   {
+    "out": "HTTP/1.1 301 Moved Permanently\nServer: nginx/1.24.0 (Ubuntu)\nIGN\nContent-Type: text/html\nContent-Length: 171\nConnection: keep-alive\nLocation: /mirror/\n\nHTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nIGN\nContent-Type: text/html\nContent-Length: 448\nIGN\nConnection: keep-alive\nIGN\nAccept-Ranges: bytes\n\n",
+    "status": 0
+   },
+   {
+    "out": "<!DOCTYPE html>\n<html>\n<head><title>Example</title></head>\n<body><h1>Example</h1><p>練習用のページです。</p></body>\n</html>\nこんにちは。ダウンロードの練習用のファイルです。\nこのファイルが見えていれば、ダウンロードは成功です。\n",
+    "status": 0
+   },
+   {
+    "out": "> GET / HTTP/1.1\n> Host: www.example.com\n> Authorization: Basic YTpi\n> User-Agent: x\n> Accept: */*\n> Referer: y\n>\n<!DOCTYPE html>\n<html>\n<head><title>Example</title></head>\n<body><h1>Example</h1><p>練習用のページです。</p></body>\n</html>\n",
+    "status": 0
+   },
+   {
+    "out": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\nIGN\n2\n",
+    "status": 0
+   },
+   {
+    "out": "hello.txt: OK\nwords.txt: OK\n",
+    "status": 0
+   },
+   {
+    "out": "60\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: curl [options...] <url>\n -d, --data <data>          HTTP POST data\n -f, --fail                 Fail fast with no output on HTTP errors\n -h, --help <category>      Get help for commands\n -i, --include              Include protocol response headers in the output\n -o, --output <file>        Write to file instead of stdout\n -O, --remote-name          Write output to a file named as the remote file\n -s, --silent               Silent mode\n -T, --upload-file <file>   Transfer local FILE to destination\n -u, --user <user:password> Server user and password\n -A, --user-agent <name>    Send User-Agent <name> to server\n -v, --verbose              Make the operation more talkative\n -V, --version              Show version number and quit\n\nThis is not the full help, this menu is stripped into categories.\nUse \"--help category\" to get an overview of all categories.\nFor all options use the manual or \"--help all\".\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "wget",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "wget http://files.example.net/hello.txt",
+   "wget http://files.example.net/hello.txt; ls",
+   "wget -q http://files.example.net/hello.txt -O x; cat x",
+   "wget -c http://files.example.net/hello.txt",
+   "curl -s files.example.net/access.log | head -c 1000 > access.log; wget -c http://files.example.net/access.log; wc access.log",
+   "wget http://www.example.com/nope",
+   "wget http://www.example.com",
+   "wget nope.example.com",
+   "wget http://192.168.1.20:81/",
+   "wget http://192.168.1.20:9090/",
+   "wget",
+   "wget --foo",
+   "wget -T 1 -t 1 http://www.example.com:81/",
+   "wget -S --spider http://www.example.com/",
+   "wget -P d http://files.example.net/words.txt; ls d",
+   "wget -nv http://files.example.net/sales.csv",
+   "wget https://www.example.com/",
+   "wget -q nope.example.com",
+   "wget -qO- files.example.net/hello.txt",
+   "wget http://files.example.net/mirror -O z",
+   "wget -O /root/x www.example.com",
+   "wget --version | head -1",
+   "wget localhost",
+   "wget -nc http://files.example.net/hello.txt",
+   "wget http://192.168.1.99/ -t 1",
+   "wget -q files.example.net/SHA256SUMS; sha256sum -c SHA256SUMS --ignore-missing"
+  ],
+  "ignore": [
+   "^IGN *$",
+   "--IGN--|--DATE--",
+   "\\([\\d.]+ .B/s\\)",
+   "(^\\n)*(^.*\\d+%\\[.*\\n)*^.*100%\\[.*$",
+   "^DATE",
+   "^< (Date|ETag|Last-Modified): .*",
+   "^(Date|ETag|Last-Modified): .*",
+   "(^\\n)*(^ *\\d+ +\\d+ .*--:--:--.*\\n+)*^ *\\d+ +\\d+ .*--:--:--.*$",
+   "after \\d+ (ms|milliseconds)",
+   "port \\d{5}",
+   "^  (Date|ETag|Last-Modified): .*"
+  ],
+  "real": [
+   {
+    "out": "IGN  http://files.example.net/hello.txt\nResolving files.example.net (files.example.net)... 198.51.100.7\nConnecting to files.example.net (files.example.net)|198.51.100.7|:80... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 152 [text/plain]\nSaving to: ‘hello.txt’\nIGN\n\nIGN IGN - ‘hello.txt’ saved [152/152]\n\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  http://files.example.net/hello.txt\nResolving files.example.net (files.example.net)... 198.51.100.7\nConnecting to files.example.net (files.example.net)|198.51.100.7|:80... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 152 [text/plain]\nSaving to: ‘hello.txt.1’\nIGN\n\nIGN IGN - ‘hello.txt.1’ saved [152/152]\n\nhello.txt  hello.txt.1\n",
+    "status": 0
+   },
+   {
+    "out": "こんにちは。ダウンロードの練習用のファイルです。\nこのファイルが見えていれば、ダウンロードは成功です。\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  http://files.example.net/hello.txt\nResolving files.example.net (files.example.net)... 198.51.100.7\nConnecting to files.example.net (files.example.net)|198.51.100.7|:80... connected.\nHTTP request sent, awaiting response... 416 Requested Range Not Satisfiable\n\n    The file is already fully retrieved; nothing to do.\n\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  http://files.example.net/access.log\nResolving files.example.net (files.example.net)... 198.51.100.7\nConnecting to files.example.net (files.example.net)|198.51.100.7|:80... connected.\nHTTP request sent, awaiting response... 206 Partial Content\nLength: 4658 (4.5K), 3658 (3.6K) remaining [application/octet-stream]\nSaving to: ‘access.log’\nIGN\n\nIGN IGN - ‘access.log’ saved [4658/4658]\n\n  60  600 4658 access.log\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  http://www.example.com/nope\nResolving www.example.com (www.example.com)... 192.0.2.10\nConnecting to www.example.com (www.example.com)|192.0.2.10|:80... connected.\nHTTP request sent, awaiting response... 404 Not Found\nIGN ERROR 404: Not Found.\n\n",
+    "status": 8
+   },
+   {
+    "out": "IGN  http://www.example.com/\nResolving www.example.com (www.example.com)... 192.0.2.10\nConnecting to www.example.com (www.example.com)|192.0.2.10|:80... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 134 [text/html]\nSaving to: ‘index.html’\nIGN\n\nIGN IGN - ‘index.html’ saved [134/134]\n\n",
+    "status": 0
+   },
+   {
+    "out": "Prepended http:// to 'nope.example.com'\nIGN  http://nope.example.com/\nResolving nope.example.com (nope.example.com)... failed: Name or service not known.\nwget: unable to resolve host address ‘nope.example.com’\n",
+    "status": 4
+   },
+   {
+    "out": "IGN  http://192.168.1.20:81/\nConnecting to 192.168.1.20:81... failed: No route to host.\n",
+    "status": 4
+   },
+   {
+    "out": "IGN  http://192.168.1.20:9090/\nConnecting to 192.168.1.20:9090... failed: Connection refused.\n",
+    "status": 4
+   },
+   {
+    "out": "wget: missing URL\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n",
+    "status": 1
+   },
+   {
+    "out": "wget: unrecognized option '--foo'\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n",
+    "status": 2
+   },
+   {
+    "out": "IGN  http://www.example.com:81/\nResolving www.example.com (www.example.com)... 192.0.2.10\nConnecting to www.example.com (www.example.com)|192.0.2.10|:81... failed: Connection timed out.\nGiving up.\n\n",
+    "status": 4
+   },
+   {
+    "out": "Spider mode enabled. Check if remote file exists.\nIGN  http://www.example.com/\nResolving www.example.com (www.example.com)... 192.0.2.10\nConnecting to www.example.com (www.example.com)|192.0.2.10|:80... connected.\nHTTP request sent, awaiting response...\n  HTTP/1.1 200 OK\n  Server: nginx/1.24.0 (Ubuntu)\nIGN\n  Content-Type: text/html\n  Content-Length: 134\nIGN\n  Connection: keep-alive\nIGN\n  Accept-Ranges: bytes\nLength: 134 [text/html]\nRemote file exists and could contain further links,\nbut recursion is disabled -- not retrieving.\n\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  http://files.example.net/words.txt\nResolving files.example.net (files.example.net)... 198.51.100.7\nConnecting to files.example.net (files.example.net)|198.51.100.7|:80... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 94 [text/plain]\nSaving to: ‘d/words.txt’\nIGN\n\nIGN IGN - ‘d/words.txt’ saved [94/94]\n\nwords.txt\n",
+    "status": 0
+   },
+   {
+    "out": "IGN URL:http://files.example.net/sales.csv [263/263] -> \"sales.csv\" [1]\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  https://www.example.com/\nResolving www.example.com (www.example.com)... 192.0.2.10\nConnecting to www.example.com (www.example.com)|192.0.2.10|:443... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 134 [text/html]\nSaving to: ‘index.html.1’\nIGN\n\nIGN IGN - ‘index.html.1’ saved [134/134]\n\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 4
+   },
+   {
+    "out": "こんにちは。ダウンロードの練習用のファイルです。\nこのファイルが見えていれば、ダウンロードは成功です。\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  http://files.example.net/mirror\nResolving files.example.net (files.example.net)... 198.51.100.7\nConnecting to files.example.net (files.example.net)|198.51.100.7|:80... connected.\nHTTP request sent, awaiting response... 301 Moved Permanently\nLocation: /mirror/ [following]\nIGN  http://files.example.net/mirror/\nReusing existing connection to files.example.net:80.\nHTTP request sent, awaiting response... 200 OK\nLength: 448 [text/html]\nSaving to: ‘z’\nIGN\n\nIGN IGN - ‘z’ saved [448/448]\n\n",
+    "status": 0
+   },
+   {
+    "out": "/root/x: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "GNU Wget 1.21.4 built on linux-gnu.\n",
+    "status": 0
+   },
+   {
+    "out": "Prepended http:// to 'localhost'\nIGN  http://localhost/\nResolving localhost (localhost)... 127.0.0.1\nConnecting to localhost (localhost)|127.0.0.1|:80... failed: Connection refused.\n",
+    "status": 4
+   },
+   {
+    "out": "File ‘hello.txt’ already there; not retrieving.\n\n",
+    "status": 0
+   },
+   {
+    "out": "IGN  http://192.168.1.99/\nConnecting to 192.168.1.99:80... failed: No route to host.\n",
+    "status": 4
+   },
+   {
+    "out": "access.log: OK\nhello.txt: OK\nsales.csv: OK\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "nc, ncat",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "nc -zv 192.168.1.20 22",
+   "nc -z -v 192.168.1.20 9090",
+   "nc -zv server01 21-23",
+   "nc -zv -w 1 www.example.com 81",
+   "nc -zv nope.example.com 80",
+   "nc -z www.example.com 80",
+   "nc",
+   "nc -zv 192.168.1.99 80",
+   "nc -zvn 192.168.1.20 22",
+   "nc -h",
+   "nc -l",
+   {
+    "run": "nc -l 80",
+    "skip": "比べたコンテナは一般ユーザーにも 1024 番より小さいポートを使わせる設定になっている"
+   },
+   "nc -zv localhost 80",
+   "nc 192.168.1.20 9090",
+   "ncat -zv www.example.com 80",
+   "ncat -zv 192.168.1.20 9090",
+   "ncat",
+   "ncat -zv nope.example.com 80",
+   "(nc -l 5000 > got & sleep 0.2; echo hello | nc -N localhost 5000; wait; cat got)",
+   "nc -lk 5001 > more &",
+   "sleep 0.2; echo a | nc -N localhost 5001; echo b | nc -N localhost 5001; sleep 0.2; cat more",
+   "nc -zv localhost 5001",
+   "nc -zv 192.168.1.10 5001",
+   {
+    "run": "nc -l 5001",
+    "skip": "本物（1.226）は SO_REUSEPORT で同じポートをもう一度開けてしまう"
+   },
+   "ss -tln 'sport = :5001' | cat",
+   "(nc -lv 5002 & sleep 0.2; echo q | nc -N 127.0.0.1 5002; wait)",
+   "printf 'GET / HTTP/1.0\\r\\n\\r\\n' | nc -N www.example.com 80 | head -1",
+   "nc -zv localhost ssh",
+   "nc -zv pc01 9999"
+  ],
+  "ignore": [
+   "in [\\d.]+ seconds",
+   "^Connection received on .*",
+   "(Temporary failure in name resolution|Name or service not known)"
+  ],
+  "real": [
+   {
+    "out": "Connection to 192.168.1.20 22 port [tcp/ssh] succeeded!\n",
+    "status": 0
+   },
+   {
+    "out": "nc: connect to 192.168.1.20 port 9090 (tcp) failed: Connection refused\n",
+    "status": 1
+   },
+   {
+    "out": "nc: connect to server01 (192.168.1.20) port 21 (tcp) failed: No route to host\nConnection to server01 (192.168.1.20) 22 port [tcp/ssh] succeeded!\nnc: connect to server01 (192.168.1.20) port 23 (tcp) failed: No route to host\n",
+    "status": 0
+   },
+   {
+    "out": "nc: connect to www.example.com (192.0.2.10) port 81 (tcp) timed out: Operation now in progress\n",
+    "status": 1
+   },
+   {
+    "out": "nc: getaddrinfo for host \"nope.example.com\" port 80: IGN\n",
+    "status": 1
+   },
+   {
+    "out": "Connection to www.example.com (192.0.2.10) 80 port [tcp/http] succeeded!\n",
+    "status": 0
+   },
+   {
+    "out": "usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n",
+    "status": 1
+   },
+   {
+    "out": "nc: connect to 192.168.1.99 port 80 (tcp) failed: No route to host\n",
+    "status": 1
+   },
+   {
+    "out": "Connection to 192.168.1.20 22 port [tcp/*] succeeded!\n",
+    "status": 0
+   },
+   {
+    "out": "OpenBSD netcat (Debian patchlevel 1.226-1ubuntu2)\nusage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n\tCommand Summary:\n\t\t-4\t\tUse IPv4\n\t\t-6\t\tUse IPv6\n\t\t-b\t\tAllow broadcast\n\t\t-C\t\tSend CRLF as line-ending\n\t\t-D\t\tEnable the debug socket option\n\t\t-d\t\tDetach from stdin\n\t\t-F\t\tPass socket fd\n\t\t-h\t\tThis help text\n\t\t-I length\tTCP receive buffer length\n\t\t-i interval\tDelay interval for lines sent, ports scanned\n\t\t-k\t\tKeep inbound sockets open for multiple connects\n\t\t-l\t\tListen mode, for inbound connects\n\t\t-M ttl\t\tOutgoing TTL / Hop Limit\n\t\t-m minttl\tMinimum incoming TTL / Hop Limit\n\t\t-N\t\tShutdown the network socket after EOF on stdin\n\t\t-n\t\tSuppress name/port resolutions\n\t\t-O length\tTCP send buffer length\n\t\t-P proxyuser\tUsername for proxy authentication\n\t\t-p port\t\tSpecify local port for remote connects\n\t\t-q secs\t\tquit after EOF on stdin and delay of secs\n\t\t-r\t\tRandomize remote ports\n\t\t-S\t\tEnable the TCP MD5 signature option\n\t\t-s sourceaddr\tLocal source address\n\t\t-T keyword\tTOS value\n\t\t-t\t\tAnswer TELNET negotiation\n\t\t-U\t\tUse UNIX domain socket\n\t\t-u\t\tUDP mode\n\t\t-V rtable\tSpecify alternate routing table\n\t\t-v\t\tVerbose\n\t\t-W recvlimit\tTerminate after receiving a number of packets\n\t\t-w timeout\tTimeout for connects and final net reads\n\t\t-X proto\tProxy protocol: \"4\", \"5\" (SOCKS) or \"connect\"\n\t\t-x addr[:port]\tSpecify proxy address and port\n\t\t-Z\t\tDCCP mode\n\t\t-z\t\tZero-I/O mode [used for scanning]\n\tPort numbers can be individual or ranges: lo-hi [inclusive]\n",
+    "status": 0
+   },
+   {
+    "out": "nc: missing port number\n",
+    "status": 1
+   },
+   {
+    "out": "\n!!timeout",
+    "status": 130
+   },
+   {
+    "out": "nc: connect to localhost (127.0.0.1) port 80 (tcp) failed: Connection refused\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "Ncat: Version 7.94SVN ( https://nmap.org/ncat )\nNcat: Connected to 192.0.2.10:80.\nNcat: 0 bytes sent, 0 bytes received IGN.\n",
+    "status": 0
+   },
+   {
+    "out": "Ncat: Version 7.94SVN ( https://nmap.org/ncat )\nNcat: Connection refused.\n",
+    "status": 1
+   },
+   {
+    "out": "Ncat: You must specify a host to connect to. QUITTING.\n",
+    "status": 2
+   },
+   {
+    "out": "Ncat: Version 7.94SVN ( https://nmap.org/ncat )\nNcat: Could not resolve hostname \"nope.example.com\": IGN. QUITTING.\n",
+    "status": 2
+   },
+   {
+    "out": "hello\n",
+    "status": 0
+   },
+   {
+    "out": "[1] PID\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "Connection to localhost (127.0.0.1) 5001 port [tcp/*] succeeded!\n",
+    "status": 0
+   },
+   {
+    "out": "Connection to 192.168.1.10 5001 port [tcp/*] succeeded!\n",
+    "status": 0
+   },
+   {
+    "out": "\n!!timeout",
+    "status": 130
+   },
+   {
+    "out": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      1            0.0.0.0:5001      0.0.0.0:*\n",
+    "status": 0
+   },
+   {
+    "out": "Listening on 0.0.0.0 5002\nIGN\nq\n",
+    "status": 0
+   },
+   {
+    "out": "HTTP/1.1 200 OK\n",
+    "status": 0
+   },
+   {
+    "out": "Connection to localhost (127.0.0.1) 22 port [tcp/ssh] succeeded!\n",
+    "status": 0
+   },
+   {
+    "out": "nc: connect to pc01 (127.0.1.1) port 9999 (tcp) failed: Connection refused\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "nmap",
+  "setup": "if [ -x /lab/reset.sh ]; then /lab/reset.sh; else apt-get update > /dev/null; apt-get install -y nmap > /dev/null 2>&1; fi",
+  "lines": [
+   "nmap localhost",
+   "nmap -p 22,80,443 localhost",
+   "nmap -p 1-100 localhost",
+   "nmap -sT localhost",
+   "nmap -sS localhost",
+   "nmap nope.example.com",
+   "nmap 192.168.1.99",
+   "nmap -Pn -p 80 192.168.1.99",
+   "nmap 192.168.1.20",
+   "nmap -p 22 192.168.1.20",
+   "nmap -sn 192.168.1.1",
+   "nmap -p 9999 localhost",
+   "nmap www.example.com -p 80,443,81",
+   "nmap -F localhost",
+   "nmap -Pn -p 22,80 192.168.1.20",
+   "nmap -p 22 localhost 127.0.0.1"
+  ],
+  "ignore": [
+   "at DATE.*",
+   "up( \\([\\d.]+s latency\\))?\\.",
+   "scanned in [\\d.]+ seconds",
+   "\\(\\d\\.\\d+s"
+  ],
+  "real": [
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\nNot shown: 999 closed tcp ports (conn-refused)\nPORT   STATE SERVICE\n22/tcp open  ssh\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\n\nPORT    STATE  SERVICE\n22/tcp  open   ssh\n80/tcp  closed http\n443/tcp closed https\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\nNot shown: 99 closed tcp ports (conn-refused)\nPORT   STATE SERVICE\n22/tcp open  ssh\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\nNot shown: 999 closed tcp ports (conn-refused)\nPORT   STATE SERVICE\n22/tcp open  ssh\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "You requested a scan type which requires root privileges.\nQUITTING!\n",
+    "status": 1
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nFailed to resolve \"nope.example.com\".\nWARNING: No targets were specified, so 0 hosts scanned.\nNmap done: 0 IP addresses (0 hosts up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNote: Host seems down. If it is really up, but blocking our ping probes, try -Pn\nNmap done: 1 IP address (0 hosts up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for 192.168.1.99\nHost is IGN\n\nPORT   STATE    SERVICE\n80/tcp filtered http\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNote: Host seems down. If it is really up, but blocking our ping probes, try -Pn\nNmap done: 1 IP address (0 hosts up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNote: Host seems down. If it is really up, but blocking our ping probes, try -Pn\nNmap done: 1 IP address (0 hosts up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for router.example.lan (192.168.1.1)\nHost is IGN\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\n\nPORT     STATE  SERVICE\n9999/tcp closed abyss\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for www.example.com (192.0.2.10)\nHost is IGN\n\nPORT    STATE    SERVICE\n80/tcp  open     http\n81/tcp  filtered hosts2-ns\n443/tcp open     https\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\nNot shown: 99 closed tcp ports (conn-refused)\nPORT   STATE SERVICE\n22/tcp open  ssh\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for server01.example.lan (192.168.1.20)\nHost is IGN\n\nPORT   STATE    SERVICE\n22/tcp open     ssh\n80/tcp filtered http\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\n\nPORT   STATE SERVICE\n22/tcp open  ssh\n\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\n\nPORT   STATE SERVICE\n22/tcp open  ssh\n\nNmap done: 2 IP addresses (2 hosts up) IGN\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "nmap as root",
+  "setup": "if [ -x /lab/reset.sh ]; then /lab/reset.sh; else apt-get update > /dev/null; apt-get install -y nmap > /dev/null 2>&1; fi",
+  "user": "root",
+  "lines": [
+   "nmap -p 22,80,9090 192.168.1.20",
+   "nmap -sn 192.168.1.20",
+   "nmap -p 22 localhost",
+   "nmap 192.168.1.20"
+  ],
+  "ignore": [
+   "at DATE.*",
+   "up( \\([\\d.]+s latency\\))?\\.",
+   "scanned in [\\d.]+ seconds",
+   "\\(\\d\\.\\d+s",
+   "^Not shown: .*"
+  ],
+  "real": [
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for server01.example.lan (192.168.1.20)\nHost is IGN\n\nPORT     STATE    SERVICE\n22/tcp   open     ssh\n80/tcp   filtered http\n9090/tcp closed   zeus-admin\nMAC Address: 52:54:00:12:34:20 (QEMU virtual NIC)\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for server01.example.lan (192.168.1.20)\nHost is IGN\nMAC Address: 52:54:00:12:34:20 (QEMU virtual NIC)\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for localhost (127.0.0.1)\nHost is IGN\n\nPORT   STATE SERVICE\n22/tcp open  ssh\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Starting Nmap 7.94SVN ( https://nmap.org ) IGN\nNmap scan report for server01.example.lan (192.168.1.20)\nHost is IGN\nIGN\nPORT     STATE  SERVICE\n22/tcp   open   ssh\n9090/tcp closed zeus-admin\nMAC Address: 52:54:00:12:34:20 (QEMU virtual NIC)\n\nNmap done: 1 IP address (1 host up) IGN\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ss",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "ss -tln | sort | grep -v ::",
+   "ss -uln | sort",
+   "ss -tl | sort | grep -v ::",
+   "ss -tn state established",
+   "ss -tln sport = :22 | grep -v ::",
+   "ss -tln 'sport = :80'",
+   "ss --foo",
+   "ifconfig",
+   "route -n",
+   "netstat -an",
+   "telnet localhost",
+   "arp",
+   "ss -tlnp | sort | grep -v ::"
+  ],
+  "ignore": [
+   "[ \\t]+",
+   "Process",
+   "IGN(4096|128)IGN"
+  ],
+  "real": [
+   {
+    "out": "LISTENIGN0IGN0.0.0.0:22IGN0.0.0.0:*\nLISTENIGN0IGN127.0.0.54:53IGN0.0.0.0:*\nLISTENIGN0IGN127.0.0.53%lo:53IGN0.0.0.0:*\nStateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGN\n",
+    "status": 0
+   },
+   {
+    "out": "StateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGN\nUNCONNIGN0IGN0IGN127.0.0.54:53IGN0.0.0.0:*\nUNCONNIGN0IGN0IGN127.0.0.53%lo:53IGN0.0.0.0:*\nUNCONNIGN0IGN0IGN192.168.1.10%enp0s3:68IGN0.0.0.0:*\n",
+    "status": 0
+   },
+   {
+    "out": "LISTENIGN0IGN0.0.0.0:sshIGN0.0.0.0:*\nLISTENIGN0IGN127.0.0.54:domainIGN0.0.0.0:*\nLISTENIGN0IGN127.0.0.53%lo:domainIGN0.0.0.0:*\nStateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGN\n",
+    "status": 0
+   },
+   {
+    "out": "Recv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGNIGN\n",
+    "status": 0
+   },
+   {
+    "out": "StateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGN\nLISTENIGN0IGN0.0.0.0:22IGN0.0.0.0:*\n",
+    "status": 0
+   },
+   {
+    "out": "StateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGNIGN\n",
+    "status": 0
+   },
+   {
+    "out": "ss:IGNunrecognizedIGNoptionIGN'--foo'\nUsage:IGNssIGN[IGNOPTIONSIGN]\nIGNssIGN[IGNOPTIONSIGN]IGN[IGNFILTERIGN]\nIGN-h,IGN--helpIGNthisIGNmessage\nIGN-V,IGN--versionIGNoutputIGNversionIGNinformation\nIGN-n,IGN--numericIGNdon'tIGNresolveIGNserviceIGNnames\nIGN-r,IGN--resolveIGNresolveIGNhostIGNnames\nIGN-a,IGN--allIGNdisplayIGNallIGNsockets\nIGN-l,IGN--listeningIGNdisplayIGNlisteningIGNsockets\nIGN-o,IGN--optionsIGNshowIGNtimerIGNinformation\nIGN-e,IGN--extendedIGNshowIGNdetailedIGNsocketIGNinformation\nIGN-m,IGN--memoryIGNshowIGNsocketIGNmemoryIGNusage\nIGN-p,IGN--processesIGNshowIGNprocessIGNusingIGNsocket\nIGN-T,IGN--threadsIGNshowIGNthreadIGNusingIGNsocket\nIGN-i,IGN--infoIGNshowIGNinternalIGNTCPIGNinformation\nIGN--tipcinfoIGNshowIGNinternalIGNtipcIGNsocketIGNinformation\nIGN-s,IGN--summaryIGNshowIGNsocketIGNusageIGNsummary\nIGN--tosIGNshowIGNtosIGNandIGNpriorityIGNinformation\nIGN--cgroupIGNshowIGNcgroupIGNinformation\nIGN-b,IGN--bpfIGNshowIGNbpfIGNfilterIGNsocketIGNinformation\nIGN-E,IGN--eventsIGNcontinuallyIGNdisplayIGNsocketsIGNasIGNtheyIGNareIGNdestroyed\nIGN-Z,IGN--contextIGNdisplayIGNtaskIGNSELinuxIGNsecurityIGNcontexts\nIGN-z,IGN--contextsIGNdisplayIGNtaskIGNandIGNsocketIGNSELinuxIGNsecurityIGNcontexts\nIGN-N,IGN--netIGNswitchIGNtoIGNtheIGNspecifiedIGNnetworkIGNnamespaceIGNname\n\nIGN-4,IGN--ipv4IGNdisplayIGNonlyIGNIPIGNversionIGN4IGNsockets\nIGN-6,IGN--ipv6IGNdisplayIGNonlyIGNIPIGNversionIGN6IGNsockets\nIGN-0,IGN--packetIGNdisplayIGNPACKETIGNsockets\nIGN-t,IGN--tcpIGNdisplayIGNonlyIGNTCPIGNsockets\nIGN-M,IGN--mptcpIGNdisplayIGNonlyIGNMPTCPIGNsockets\nIGN-S,IGN--sctpIGNdisplayIGNonlyIGNSCTPIGNsockets\nIGN-u,IGN--udpIGNdisplayIGNonlyIGNUDPIGNsockets\nIGN-d,IGN--dccpIGNdisplayIGNonlyIGNDCCPIGNsockets\nIGN-w,IGN--rawIGNdisplayIGNonlyIGNRAWIGNsockets\nIGN-x,IGN--unixIGNdisplayIGNonlyIGNUnixIGNdomainIGNsockets\nIGN--tipcIGNdisplayIGNonlyIGNTIPCIGNsockets\nIGN--vsockIGNdisplayIGNonlyIGNvsockIGNsockets\nIGN--xdpIGNdisplayIGNonlyIGNXDPIGNsockets\nIGN-f,IGN--family=FAMILYIGNdisplayIGNsocketsIGNofIGNtypeIGNFAMILY\nIGNFAMILYIGN:=IGN{inet|inet6|link|unix|netlink|vsock|tipc|xdp|help}\n\nIGN-K,IGN--killIGNforciblyIGNcloseIGNsockets,IGNdisplayIGNwhatIGNwasIGNclosed\nIGN-H,IGN--no-headerIGNSuppressIGNheaderIGNline\nIGN-O,IGN--onelineIGNsocket'sIGNdataIGNprintedIGNonIGNaIGNsingleIGNline\nIGN--inet-sockoptIGNshowIGNvariousIGNinetIGNsocketIGNoptions\n\nIGN-A,IGN--query=QUERY,IGN--socket=QUERY\nIGNQUERYIGN:=IGN{all|inet|tcp|mptcp|udp|raw|unix|unix_dgram|unix_stream|unix_seqpacket|packet|packet_raw|packet_dgram|netlink|dccp|sctp|vsock_stream|vsock_dgram|tipc|xdp}[,QUERY]\n\nIGN-D,IGN--diag=FILEIGNDumpIGNrawIGNinformationIGNaboutIGNTCPIGNsocketsIGNtoIGNFILE\nIGN-F,IGN--filter=FILEIGNreadIGNfilterIGNinformationIGNfromIGNFILE\nIGNFILTERIGN:=IGN[IGNstateIGNSTATE-FILTERIGN]IGN[IGNEXPRESSIONIGN]\nIGNSTATE-FILTERIGN:=IGN{all|connected|synchronized|bucket|big|TCP-STATES}\nIGNTCP-STATESIGN:=IGN{established|syn-sent|syn-recv|fin-wait-{1,2}|time-wait|closed|close-wait|last-ack|listening|closing}\nIGNconnectedIGN:=IGN{established|syn-sent|syn-recv|fin-wait-{1,2}|time-wait|close-wait|last-ack|closing}\nIGNsynchronizedIGN:=IGN{established|syn-recv|fin-wait-{1,2}|time-wait|close-wait|last-ack|closing}\nIGNbucketIGN:=IGN{syn-recv|time-wait}\nIGNbigIGN:=IGN{established|syn-sent|fin-wait-{1,2}|closed|close-wait|last-ack|listening|closing}\n",
+    "status": 255
+   },
+   {
+    "out": "bash:IGNifconfig:IGNcommandIGNnotIGNfound\n",
+    "status": 127
+   },
+   {
+    "out": "bash:IGNroute:IGNcommandIGNnotIGNfound\n",
+    "status": 127
+   },
+   {
+    "out": "bash:IGNnetstat:IGNcommandIGNnotIGNfound\n",
+    "status": 127
+   },
+   {
+    "out": "bash:IGNtelnet:IGNcommandIGNnotIGNfound\n",
+    "status": 127
+   },
+   {
+    "out": "bash:IGNarp:IGNcommandIGNnotIGNfound\n",
+    "status": 127
+   },
+   {
+    "out": "LISTENIGN0IGN0.0.0.0:22IGN0.0.0.0:*\nLISTENIGN0IGN127.0.0.54:53IGN0.0.0.0:*\nLISTENIGN0IGN127.0.0.53%lo:53IGN0.0.0.0:*\nStateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGN\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ss as root",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "user": "root",
+  "lines": [
+   "ss -tlnp | sort | grep -v ::",
+   "ss -ulnp | sort"
+  ],
+  "ignore": [
+   "[ \\t]+",
+   "Process",
+   "pid=\\d+,fd=\\d+\\)(,\\(\\\"systemd\\\",pid=1,fd=\\d+\\))?",
+   "IGN(4096|128)IGN"
+  ],
+  "real": [
+   {
+    "out": "LISTENIGN0IGN0.0.0.0:22IGN0.0.0.0:*IGNusers:((\"sshd\",IGN)\nLISTENIGN0IGN127.0.0.54:53IGN0.0.0.0:*IGNusers:((\"systemd-resolve\",IGN)\nLISTENIGN0IGN127.0.0.53%lo:53IGN0.0.0.0:*IGNusers:((\"systemd-resolve\",IGN)\nStateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGN\n",
+    "status": 0
+   },
+   {
+    "out": "StateIGNRecv-QIGNSend-QIGNLocalIGNAddress:PortIGNPeerIGNAddress:PortIGN\nUNCONNIGN0IGN0IGN127.0.0.54:53IGN0.0.0.0:*IGNusers:((\"systemd-resolve\",IGN)\nUNCONNIGN0IGN0IGN127.0.0.53%lo:53IGN0.0.0.0:*IGNusers:((\"systemd-resolve\",IGN)\nUNCONNIGN0IGN0IGN192.168.1.10%enp0s3:68IGN0.0.0.0:*IGNusers:((\"systemd-network\",IGN)\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "nmcli: look",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; if [ -x /lab/nm.sh ]; then /lab/nm.sh; else printf 'network:\\n  version: 2\\n  renderer: NetworkManager\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply; fi",
+  "lines": [
+   "nmcli d",
+   "nmcli device status",
+   "nmcli c | cat",
+   "nmcli connection show | cat",
+   "nmcli c show --active | cat",
+   "nmcli g",
+   "nmcli general status",
+   "nmcli -t -f NAME,DEVICE c",
+   "nmcli -t -f DEVICE,STATE d",
+   "nmcli -f NAME,TYPE c show | cat",
+   "nmcli -g IP4.ADDRESS d show enp0s3",
+   "nmcli -f IP4.DNS d show enp0s3 | cat",
+   "nmcli -f IP4 d show enp0s3 | cat",
+   "nmcli -f GENERAL.STATE,IP4.GATEWAY d show enp0s3 | cat",
+   "nmcli g hostname",
+   "nmcli n",
+   "nmcli n connectivity",
+   "nmcli radio",
+   "nmcli r wifi",
+   "nmcli d wifi list",
+   "nmcli d show enp9",
+   "nmcli c show foo",
+   "nmcli foo",
+   "nmcli d foo",
+   "nmcli c foo",
+   "nmcli c mod 'Wired connection 1' ipv4.dns 192.0.2.53",
+   "nmcli c add type ethernet con-name x ifname enp0s3",
+   "nmcli d disconnect enp0s3",
+   "nmcli c down 'Wired connection 1'",
+   "nmcli -t -f FOO d",
+   "nmcli --version",
+   "nmcli con help",
+   "nmcli -f ipv4.method,ipv4.addresses c show 'Wired connection 1' | cat",
+   "nmcli c show 'Wired connection 1' | grep ipv4",
+   "nmcli c show 'Wired connection 1' | grep -E '^(connection|GENERAL)' | grep -vE 'timestamp|PATH'"
+  ],
+  "ignore": [
+   "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+   "ActiveConnection/\\d+",
+   "Devices/\\d+"
+  ],
+  "real": [
+   {
+    "out": "DEVICE  TYPE      STATE                   CONNECTION\nenp0s3  ethernet  connected               Wired connection 1\nlo      loopback  connected (externally)  lo\n",
+    "status": 0
+   },
+   {
+    "out": "DEVICE  TYPE      STATE                   CONNECTION\nenp0s3  ethernet  connected               Wired connection 1\nlo      loopback  connected (externally)  lo\n",
+    "status": 0
+   },
+   {
+    "out": "NAME                UUID                                  TYPE      DEVICE\nWired connection 1  IGN  ethernet  enp0s3\nlo                  IGN  loopback  lo\n",
+    "status": 0
+   },
+   {
+    "out": "NAME                UUID                                  TYPE      DEVICE\nWired connection 1  IGN  ethernet  enp0s3\nlo                  IGN  loopback  lo\n",
+    "status": 0
+   },
+   {
+    "out": "NAME                UUID                                  TYPE      DEVICE\nWired connection 1  IGN  ethernet  enp0s3\nlo                  IGN  loopback  lo\n",
+    "status": 0
+   },
+   {
+    "out": "STATE      CONNECTIVITY  WIFI-HW  WIFI     WWAN-HW  WWAN\nconnected  full          missing  enabled  missing  enabled\n",
+    "status": 0
+   },
+   {
+    "out": "STATE      CONNECTIVITY  WIFI-HW  WIFI     WWAN-HW  WWAN\nconnected  full          missing  enabled  missing  enabled\n",
+    "status": 0
+   },
+   {
+    "out": "Wired connection 1:enp0s3\nlo:lo\n",
+    "status": 0
+   },
+   {
+    "out": "enp0s3:connected\nlo:connected (externally)\n",
+    "status": 0
+   },
+   {
+    "out": "NAME                TYPE\nWired connection 1  ethernet\nlo                  loopback\n",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.10/24\n",
+    "status": 0
+   },
+   {
+    "out": "IP4.DNS[1]:                             192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "IP4.ADDRESS[1]:                         192.168.1.10/24\nIP4.GATEWAY:                            192.168.1.1\nIP4.ROUTE[1]:                           dst = 192.168.1.0/24, nh = 0.0.0.0, mt = 100\nIP4.ROUTE[2]:                           dst = 0.0.0.0/0, nh = 192.168.1.1, mt = 100\nIP4.DNS[1]:                             192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "GENERAL.STATE:                          100 (connected)\nIP4.GATEWAY:                            192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   },
+   {
+    "out": "enabled\n",
+    "status": 0
+   },
+   {
+    "out": "full\n",
+    "status": 0
+   },
+   {
+    "out": "WIFI-HW  WIFI     WWAN-HW  WWAN\nmissing  enabled  missing  enabled\n",
+    "status": 0
+   },
+   {
+    "out": "enabled\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Error: Device 'enp9' not found.\n",
+    "status": 10
+   },
+   {
+    "out": "Error: foo - no such connection profile.\n",
+    "status": 10
+   },
+   {
+    "out": "Error: argument 'foo' not understood. Try passing --help instead.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: argument 'foo' not understood. Try passing --help instead.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: argument 'foo' not understood. Try passing --help instead.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: Failed to modify connection 'Wired connection 1': Insufficient privileges\n",
+    "status": 1
+   },
+   {
+    "out": "Error: Failed to add 'x' connection: Insufficient privileges\n",
+    "status": 4
+   },
+   {
+    "out": "Error: Device 'enp0s3' (/org/freedesktop/NetworkManager/IGN) disconnecting failed: org.freedesktop.NetworkManager.network-control request failed: not authorized\nError: not all devices disconnected.\n",
+    "status": 6
+   },
+   {
+    "out": "Connection 'Wired connection 1' deactivation failed: Not authorized to deactivate connections\n",
+    "status": 0
+   },
+   {
+    "out": "Error: 'device status': invalid field 'FOO'; allowed fields: DEVICE,TYPE,STATE,IP4-CONNECTIVITY,IP6-CONNECTIVITY,DBUS-PATH,CONNECTION,CON-UUID,CON-PATH\n",
+    "status": 2
+   },
+   {
+    "out": "nmcli tool, version 1.46.0\n",
+    "status": 0
+   },
+   {
+    "out": "Usage: nmcli connection { COMMAND | help }\n\nCOMMAND := { show | up | down | add | modify | clone | edit | delete | monitor | reload | load | import | export }\n\n  show [--active] [--order <order spec>]\n  show [--active] [id | uuid | path | apath] <ID> ...\n\n  up [[id | uuid | path] <ID>] [ifname <ifname>] [ap <BSSID>] [passwd-file <file with passwords>]\n\n  down [id | uuid | path | apath] <ID> ...\n\n  add COMMON_OPTIONS TYPE_SPECIFIC_OPTIONS SLAVE_OPTIONS IP_OPTIONS [-- ([+|-]<setting>.<property> <value>)+]\n\n  modify [--temporary] [id | uuid | path] <ID> ([+|-]<setting>.<property> <value>)+\n\n  clone [--temporary] [id | uuid | path ] <ID> <new name>\n\n  edit [id | uuid | path] <ID>\n  edit [type <new_con_type>] [con-name <new_con_name>]\n\n  delete [id | uuid | path] <ID>\n\n  monitor [id | uuid | path] <ID> ...\n\n  reload\n\n  load <filename> [ <filename>... ]\n\n  import [--temporary] type <type> file <file to import>\n\n  export [id | uuid | path] <ID> [<output file>]\n\n",
+    "status": 0
+   },
+   {
+    "out": "ipv4.method:                            auto\nipv4.addresses:                         --\n",
+    "status": 0
+   },
+   {
+    "out": "ipv4.method:                            auto\nipv4.dns:                               --\nipv4.dns-search:                        --\nipv4.dns-options:                       --\nipv4.dns-priority:                      0\nipv4.addresses:                         --\nipv4.gateway:                           --\nipv4.routes:                            --\nipv4.route-metric:                      -1\nipv4.route-table:                       0 (unspec)\nipv4.routing-rules:                     --\nipv4.replace-local-rule:                -1 (default)\nipv4.ignore-auto-routes:                no\nipv4.ignore-auto-dns:                   no\nipv4.dhcp-client-id:                    --\nipv4.dhcp-iaid:                         --\nipv4.dhcp-dscp:                         --\nipv4.dhcp-timeout:                      0 (default)\nipv4.dhcp-send-hostname:                yes\nipv4.dhcp-hostname:                     --\nipv4.dhcp-fqdn:                         --\nipv4.dhcp-hostname-flags:               0x0 (none)\nipv4.never-default:                     no\nipv4.may-fail:                          yes\nipv4.required-timeout:                  -1 (default)\nipv4.dad-timeout:                       -1 (default)\nipv4.dhcp-vendor-class-identifier:      --\nipv4.link-local:                        0 (default)\nipv4.dhcp-reject-servers:               --\nipv4.auto-route-ext-gw:                 -1 (default)\n",
+    "status": 0
+   },
+   {
+    "out": "connection.id:                          Wired connection 1\nconnection.uuid:                        IGN\nconnection.stable-id:                   --\nconnection.type:                        802-3-ethernet\nconnection.interface-name:              enp0s3\nconnection.autoconnect:                 yes\nconnection.autoconnect-priority:        -999\nconnection.autoconnect-retries:         -1 (default)\nconnection.multi-connect:               0 (default)\nconnection.auth-retries:                -1\nconnection.permissions:                 --\nconnection.zone:                        --\nconnection.controller:                  --\nconnection.master:                      --\nconnection.slave-type:                  --\nconnection.port-type:                   --\nconnection.autoconnect-slaves:          -1 (default)\nconnection.autoconnect-ports:           -1 (default)\nconnection.secondaries:                 --\nconnection.gateway-ping-timeout:        0\nconnection.metered:                     unknown\nconnection.lldp:                        default\nconnection.mdns:                        -1 (default)\nconnection.llmnr:                       -1 (default)\nconnection.dns-over-tls:                -1 (default)\nconnection.mptcp-flags:                 0x0 (default)\nconnection.wait-device-timeout:         -1\nconnection.wait-activation-delay:       -1\nGENERAL.NAME:                           Wired connection 1\nGENERAL.UUID:                           IGN\nGENERAL.DEVICES:                        enp0s3\nGENERAL.IP-IFACE:                       enp0s3\nGENERAL.STATE:                          activated\nGENERAL.DEFAULT:                        yes\nGENERAL.DEFAULT6:                       no\nGENERAL.SPEC-OBJECT:                    --\nGENERAL.VPN:                            no\nGENERAL.ZONE:                           --\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "nmcli: change",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; if [ -x /lab/nm.sh ]; then /lab/nm.sh; else printf 'network:\\n  version: 2\\n  renderer: NetworkManager\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply; fi",
+  "user": "root",
+  "lines": [
+   "nmcli c add type ethernet con-name static1 ifname enp0s3 ipv4.method manual ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns 192.168.1.1",
+   "nmcli c | cat",
+   "nmcli c up static1",
+   "nmcli c | cat",
+   "ip a show enp0s3",
+   "ip r",
+   "nmcli c mod static1 ipv4.addresses 192.168.1.51/24",
+   "ip -4 -br a",
+   "nmcli c up static1",
+   "ip -4 -br a",
+   "nmcli c mod static1 +ipv4.dns 192.0.2.53",
+   "nmcli -f ipv4.dns,ipv4.addresses c show static1 | cat",
+   "nmcli c mod static1 -ipv4.dns 192.0.2.53",
+   "nmcli -g ipv4.dns c show static1",
+   "nmcli c mod static1 ipv4.foo 1",
+   "nmcli c mod static1 ipv4.method foo",
+   "nmcli c mod static1 ipv4.addresses 300.1.1.1",
+   "nmcli c mod static1 ipv4.dns",
+   "nmcli c mod nope ipv4.method auto",
+   "nmcli c up nope",
+   "nmcli c down static1; sleep 1",
+   "nmcli c | cat",
+   "nmcli d | cat",
+   "ip r",
+   "nmcli c down static1",
+   "nmcli c delete static1",
+   "nmcli c delete static1",
+   "nmcli c up 'Wired connection 1'",
+   "nmcli d disconnect enp0s3; sleep 0.5",
+   "nmcli d | cat",
+   "ip r",
+   "nmcli d connect enp0s3",
+   "nmcli d reapply enp0s3",
+   "nmcli c reload",
+   "nmcli c mod",
+   "nmcli c add",
+   "nmcli c add type ethernet",
+   "nmcli -t -f NAME,DEVICE c",
+   "nmcli c delete ethernet",
+   "nmcli c add type wifi con-name w",
+   "nmcli c add type ethernet ifname enp0s3",
+   "nmcli c add type ethernet ifname enp0s3 con-name y ipv4.method manual",
+   "nmcli c add type foo ifname x",
+   "nmcli c delete ethernet-enp0s3",
+   "nmcli c mod 'Wired connection 1' ipv4.method manual",
+   "nmcli c mod 'Wired connection 1' ipv4.method manual ipv4.addresses 192.168.1.60/24 ipv4.gateway 192.168.1.1",
+   "ls /etc/netplan",
+   "cat /etc/netplan/90*",
+   "nmcli c up 'Wired connection 1'; ip r",
+   "nmcli c mod 'Wired connection 1' connection.id wired",
+   "nmcli c | cat",
+   "nmcli c mod wired connection.autoconnect no ipv4.route-metric 50",
+   "nmcli -g connection.autoconnect,ipv4.route-metric c show wired",
+   "nmcli c up wired; ip r",
+   "nmcli g hostname pc02",
+   "hostname; cat /etc/hostname",
+   "nmcli g hostname pc01",
+   "nmcli networking off; sleep 0.5",
+   "nmcli networking",
+   "nmcli networking on"
+  ],
+  "ignore": [
+   "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+   "ActiveConnection/\\d+",
+   "Devices/\\d+",
+   "^[\\s\\x1b\\[2K]*Device (?=.* success)",
+   "enp0s3(@if\\d+)?(?=:| +(UP|DOWN|UNKNOWN))( +(?=UP|DOWN))?",
+   "^\\d+: ",
+   "qdisc \\w+",
+   "brd ff:ff:ff:ff:ff:ff( link-netns \\w+)?$",
+   "valid_lft (\\d+|forever).*(\\n    inet6 .*\\n +valid_lft .*)*",
+   "qlen 1000( link-netns \\w+)?",
+   "\\x1b\\[2K",
+   "^connection.timestamp: .*\\n",
+   "passthrough:\\n( +connection.*\\n)*"
+  ],
+  "real": [
+   {
+    "out": "Connection 'static1' (IGN) successfully added.\n",
+    "status": 0
+   },
+   {
+    "out": "NAME                UUID                                  TYPE      DEVICE\nWired connection 1  IGN  ethernet  enp0s3\nlo                  IGN  loopback  lo\nstatic1             IGN  ethernet  --\n",
+    "status": 0
+   },
+   {
+    "out": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/IGN)\n",
+    "status": 0
+   },
+   {
+    "out": "NAME                UUID                                  TYPE      DEVICE\nstatic1             IGN  ethernet  enp0s3\nlo                  IGN  loopback  lo\nWired connection 1  IGN  ethernet  --\n",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n    inet 192.168.1.50/24 brd 192.168.1.255 scope global noprefixroute enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto static metric 100\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.50 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "lo               UNKNOWN        127.0.0.1/8\nIGNUP             192.168.1.50/24\n",
+    "status": 0
+   },
+   {
+    "out": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/IGN)\n",
+    "status": 0
+   },
+   {
+    "out": "lo               UNKNOWN        127.0.0.1/8\nIGNUP             192.168.1.51/24\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ipv4.dns:                               192.168.1.1,192.0.2.53\nipv4.addresses:                         192.168.1.51/24\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "Error: invalid property 'foo': 'foo' not among [method, dns, dns-search, dns-options, dns-priority, addresses, gateway, routes, route-metric, route-table, routing-rules, replace-local-rule, ignore-auto-routes, ignore-auto-dns, dhcp-client-id, dhcp-iaid, dhcp-dscp, dhcp-timeout, dhcp-send-hostname, dhcp-hostname, dhcp-fqdn, dhcp-hostname-flags, never-default, may-fail, required-timeout, dad-timeout, dhcp-vendor-class-identifier, link-local, dhcp-reject-servers, auto-route-ext-gw].\n",
+    "status": 2
+   },
+   {
+    "out": "Error: failed to modify ipv4.method: 'foo' not among [auto, link-local, manual, shared, disabled].\n",
+    "status": 2
+   },
+   {
+    "out": "Error: failed to modify ipv4.addresses: invalid IP address: Invalid IPv4 address '300.1.1.1'.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: value for 'ipv4.dns' is missing.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: unknown connection 'nope'.\n",
+    "status": 10
+   },
+   {
+    "out": "Error: unknown connection 'nope'.\n",
+    "status": 10
+   },
+   {
+    "out": "Connection 'static1' successfully deactivated (D-Bus active path: /org/freedesktop/NetworkManager/IGN)\n",
+    "status": 0
+   },
+   {
+    "out": "NAME                UUID                                  TYPE      DEVICE\nWired connection 1  IGN  ethernet  enp0s3\nlo                  IGN  loopback  lo\nstatic1             IGN  ethernet  --\n",
+    "status": 0
+   },
+   {
+    "out": "DEVICE  TYPE      STATE                   CONNECTION\nenp0s3  ethernet  connected               Wired connection 1\nlo      loopback  connected (externally)  lo\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "Error: 'static1' is not an active connection.\nError: no active connection provided.\n",
+    "status": 10
+   },
+   {
+    "out": "Connection 'static1' (IGN) successfully deleted.\n",
+    "status": 0
+   },
+   {
+    "out": "Error: unknown connection 'static1'.\nError: cannot delete unknown connection(s): 'static1'.\n",
+    "status": 10
+   },
+   {
+    "out": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/IGN)\n",
+    "status": 0
+   },
+   {
+    "out": "IGN'enp0s3' successfully disconnected.\n",
+    "status": 0
+   },
+   {
+    "out": "DEVICE  TYPE      STATE                   CONNECTION\nlo      loopback  connected (externally)  lo\nenp0s3  ethernet  disconnected            --\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGN'enp0s3' successfully activated with 'IGN'.\n",
+    "status": 0
+   },
+   {
+    "out": "Connection successfully reapplied to device 'enp0s3'.\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Error: No connection specified.\n",
+    "status": 2
+   },
+   {
+    "out": "Error: 'type' argument is required.\n",
+    "status": 2
+   },
+   {
+    "out": "Connection 'ethernet' (IGN) successfully added.\n",
+    "status": 0
+   },
+   {
+    "out": "Wired connection 1:enp0s3\nlo:lo\nethernet:\n",
+    "status": 0
+   },
+   {
+    "out": "Connection 'ethernet' (IGN) successfully deleted.\n",
+    "status": 0
+   },
+   {
+    "out": "Error: 'ssid' argument is required.\n",
+    "status": 2
+   },
+   {
+    "out": "Connection 'ethernet-enp0s3' (IGN) successfully added.\n",
+    "status": 0
+   },
+   {
+    "out": "Error: Failed to add 'y' connection: ipv4.method: method 'manual' requires at least an address or a route\n",
+    "status": 4
+   },
+   {
+    "out": "Error: bad connection type: 'foo' not among [6lowpan, 802-11-olpc-mesh (olpc-mesh), 802-11-wireless (wifi), 802-3-ethernet (ethernet), adsl, bluetooth, bond, bridge, cdma, dummy, generic, gsm, hsr, infiniband, ip-tunnel, loopback, macsec, macvlan, ovs-bridge, ovs-dpdk, ovs-interface, ovs-patch, ovs-port, pppoe, team, tun, veth, vlan, vpn, vrf, vxlan, wifi-p2p, wimax, wireguard, wpan, bond-slave, bridge-slave, team-slave]\n",
+    "status": 2
+   },
+   {
+    "out": "Connection 'ethernet-enp0s3' (IGN) successfully deleted.\n",
+    "status": 0
+   },
+   {
+    "out": "Error: Failed to modify connection 'Wired connection 1': ipv4.method: method 'manual' requires at least an address or a route\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml  90-NM-IGN.yaml\n",
+    "status": 0
+   },
+   {
+    "out": "network:\n  version: 2\n  ethernets:\n    NM-IGN:\n      renderer: NetworkManager\n      match:\n        name: \"enp0s3\"\n      addresses:\n      - \"192.168.1.60/24\"\n      dhcp6: true\n      wakeonlan: true\n      networkmanager:\n        uuid: \"IGN\"\n        name: \"Wired connection 1\"\n        IGN          ethernet._: \"\"\n          ipv4.address1: \"192.168.1.60/24,192.168.1.1\"\n          ipv4.method: \"manual\"\n          ipv6.addr-gen-mode: \"default\"\n          ipv6.ip6-privacy: \"-1\"\n          proxy._: \"\"\n",
+    "status": 0
+   },
+   {
+    "out": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/IGN)\ndefault via 192.168.1.1 dev enp0s3 proto static metric 100\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.60 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "NAME   UUID                                  TYPE      DEVICE\nwired  IGN  ethernet  enp0s3\nlo     IGN  loopback  lo\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "no\n50\n",
+    "status": 0
+   },
+   {
+    "out": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/IGN)\ndefault via 192.168.1.1 dev enp0s3 proto static metric 50\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.60 metric 50\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "pc02\npc02\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "disabled\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "netplan",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "user": "root",
+  "lines": [
+   "cat /etc/netplan/*.yaml",
+   "netplan get",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: false\n      addresses: [192.168.1.50/24]\n      routes:\n        - to: default\n          via: 192.168.1.1\n      nameservers:\n        addresses: [192.168.1.1, 192.0.2.53]\n        search: [example.lan]\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan generate",
+   "netplan get",
+   "netplan get ethernets.enp0s3.addresses",
+   "netplan get ethernets.enp0s3.dhcp4",
+   "netplan apply; sleep 2",
+   "ip a show enp0s3",
+   "ip r",
+   "resolvectl dns | cat",
+   "tail -3 /etc/resolv.conf",
+   {
+    "run": "netplan status | head -3",
+    "skip": "本物は途中で読むのをやめられると Python の長いエラーが出る"
+   },
+   {
+    "run": "ping -c1 pc01.example.lan | head -1",
+    "skip": "練習用では DNS の名前が今のアドレスについてくる"
+   },
+   "chmod 644 /etc/netplan/60-static.yaml; netplan generate",
+   "chmod 600 /etc/netplan/60-static.yaml",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      addresses: [192.168.1.50]\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n     dhcp4: true\n      addresses: [192.168.1.50/24]\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4 true\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      dchp4: true\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "netplan try",
+   "netplan generate",
+   "netplan get",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n      enp0s3:\n      dhcp4: true\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: maybe\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      addresses: 192.168.1.50/24\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      addresses: [192.168.1.300/24]\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n    dhcp4: true\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  renderer: foo\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4:true\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      addresses: [192.168.1.50/24\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nethernets:\n  enp0s3:\n    dhcp4: true\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: true\n   optional: true\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "cat > /etc/netplan/60-static.yaml <<'Y'\nnetwork:\n  version: 2\n  ethernets:\n    enp0s3:\n      addresses:\n      - 192.168.1.50/24\n      routes:\n      - to: default\n        via: 192.168.1.300\nY\nchmod 600 /etc/netplan/60-static.yaml",
+   "netplan apply",
+   "rm /etc/netplan/60*; netplan apply; sleep 2; ip r",
+   "netplan foo",
+   "netplan",
+   "netplan set ethernets.enp0s3.optional=true",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set ethernets.enp0s8.dhcp4=true",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set ethernets.enp0s3.addresses=[192.168.1.5/24]",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set ethernets.enp0s3.addresses=[192.168.1.6/24]",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set ethernets.enp0s3.addresses=null",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set ethernets.enp0s8=null",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set ethernets.enp0s3.dhcp4=null",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set renderer=NetworkManager",
+   "netplan set --origin-hint 50-cloud-init renderer=NetworkManager",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set --origin-hint 80-x ethernets.enp0s3.mtu=1400",
+   "ls /etc/netplan; cat /etc/netplan/*.yaml",
+   "netplan set ethernets.enp0s3.dhcp=1",
+   "netplan set ethernets.enp0s3.nameservers.addresses=[a]"
+  ],
+  "ignore": [
+   "enp0s3(@if\\d+)?(?=:| +(UP|DOWN|UNKNOWN))( +(?=UP|DOWN))?",
+   "^\\d+: ",
+   "qdisc \\w+",
+   "brd ff:ff:ff:ff:ff:ff( link-netns \\w+)?$",
+   "valid_lft (\\d+|forever).*(\\n    inet6 .*\\n +valid_lft .*)*",
+   "qlen 1000( link-netns \\w+)?",
+   "\\((generate|process):\\d+\\)",
+   "\\d\\d:\\d\\d:\\d\\d\\.\\d+",
+   "^Link \\d+"
+  ],
+  "real": [
+   {
+    "out": "network:\n  version: 2\n  ethernets:\n    IGN:\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "network:\n  version: 2\n  ethernets:\n    IGN:\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "network:\n  version: 2\n  ethernets:\n    IGN:\n      addresses:\n      - \"192.168.1.50/24\"\n      nameservers:\n        addresses:\n        - 192.168.1.1\n        - 192.0.2.53\n        search:\n        - example.lan\n      dhcp4: false\n      routes:\n      - to: \"default\"\n        via: \"192.168.1.1\"\n",
+    "status": 0
+   },
+   {
+    "out": "- \"192.168.1.50/24\"\n",
+    "status": 0
+   },
+   {
+    "out": "false\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n    inet 192.168.1.50/24 brd 192.168.1.255 scope global enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto static\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.50\n",
+    "status": 0
+   },
+   {
+    "out": "Global:\nIGN (enp0s3): 192.168.1.1 192.0.2.53\n",
+    "status": 0
+   },
+   {
+    "out": "nameserver 127.0.0.53\noptions edns0 trust-ad\nsearch example.lan\n",
+    "status": 0
+   },
+   {
+    "out": "     Online state: online\n    DNS Addresses: 127.0.0.53 (stub)\n       DNS Search: example.lan\n",
+    "status": 0
+   },
+   {
+    "out": "PING pc01.example.lan (192.168.1.10) 56(84) bytes of data.\n",
+    "status": 0
+   },
+   {
+    "out": "\n** IGN: WARNING **: IGN: Permissions for /etc/netplan/60-static.yaml are too open. Netplan configuration should NOT be accessible by others.\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:18: Error in network definition: address '192.168.1.50' is missing /prefixlength\n      addresses: [192.168.1.50]\n                 ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:6:16: Invalid YAML: inconsistent indentation:\n      addresses: [192.168.1.50/24]\n               ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:7: Error in network definition: expected mapping (check indentation)\n      dhcp4 true\n      ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:7: Error in network definition: unknown key 'dchp4'\n      dchp4: true\n      ^\n",
+    "status": 78
+   },
+   {
+    "out": "Error in network definition: unknown key 'dchp4'\n      dchp4: true\n      ^\n",
+    "status": 78
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:7: Error in network definition: unknown key 'dchp4'\n      dchp4: true\n      ^\n",
+    "status": 1
+   },
+   {
+    "out": "Command failed: /etc/netplan/60-static.yaml:5:7: Error in network definition: unknown key 'dchp4'\n      dchp4: true\n      ^\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:4:14: Error in network definition: expected mapping (check indentation)\n      IGN:\n             ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:14: Error in network definition: invalid boolean value 'maybe'\n      dhcp4: maybe\n             ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:18: Error in network definition: expected sequence\n      addresses: 192.168.1.50/24\n                 ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:18: Error in network definition: malformed address '192.168.1.300/24', must be X.X.X.X/NN or X:X:X:X:X:X:X:X/NN\n      addresses: [192.168.1.300/24]\n                 ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:4:12: Error in network definition: expected mapping (check indentation)\n    IGN:\n           ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:3:13: Error in network definition: unknown renderer 'foo'\n  renderer: foo\n            ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:5:7: Error in network definition: expected mapping (check indentation)\n      dhcp4:true\n      ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:6:1: Invalid YAML: did not find expected ',' or ']':\n\n\n^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:1:1: Error in network definition: unknown key 'ethernets'\nethernets:\n^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:6:4: Invalid YAML: inconsistent indentation:\n   optional: true\n   ^\n",
+    "status": 78
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "/etc/netplan/60-static.yaml:9:14: Error in network definition: invalid IP family '-1'\n        via: 192.168.1.300\n             ^\n",
+    "status": 78
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.10 metric 100\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10 metric 100\n192.168.1.1 dev enp0s3 proto dhcp scope link src 192.168.1.10 metric 100\n",
+    "status": 0
+   },
+   {
+    "out": "usage: /usr/sbin/netplan  [-h] [--debug]  ...\n/usr/sbin/netplan : error: argument : invalid choice: 'foo' (choose from 'help', 'apply', 'generate', 'get', 'info', 'ip', 'set', 'rebind', 'status', 'try')\n",
+    "status": 2
+   },
+   {
+    "out": "You need to specify a command\nusage: /usr/sbin/netplan  [-h] [--debug]  ...\n\nNetwork configuration in YAML\n\noptions:\n  -h, --help  show this help message and exit\n  --debug     Enable debug messages\n\nAvailable commands:\n\n    help      Show this help message\n    apply     Apply current netplan config to running system\n    generate  Generate backend specific configuration files from\n              /etc/netplan/*.yaml\n    get       Get a setting by specifying a nested key like\n              \"ethernets.eth0.addresses\", or \"all\"\n    info      Show available features\n    ip        Retrieve IP information from the system\n    set       Add new setting by specifying a dotted key=value pair like\n              ethernets.eth0.dhcp4=true\n    rebind    Rebind SR-IOV virtual functions of given physical functions to\n              their driver\n    status    Query networking state of the running system\n    try       Try to apply a new netplan config to running system, with\n              automatic rollback\n",
+    "status": 64
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      optional: true\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml  70-netplan-set.yaml\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      optional: true\n      dhcp4: true\nnetwork:\n  version: 2\n  ethernets:\n    enp0s8:\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml  70-netplan-set.yaml\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      optional: true\n      addresses:\n      - \"192.168.1.5/24\"\n      dhcp4: true\nnetwork:\n  version: 2\n  ethernets:\n    enp0s8:\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml  70-netplan-set.yaml\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      optional: true\n      addresses:\n      - \"192.168.1.5/24\"\n      - \"192.168.1.6/24\"\n      dhcp4: true\nnetwork:\n  version: 2\n  ethernets:\n    enp0s8:\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml  70-netplan-set.yaml\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      optional: true\n      dhcp4: true\nnetwork:\n  version: 2\n  ethernets:\n    enp0s8:\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      optional: true\n      dhcp4: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      optional: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml\nnetwork:\n  version: 2\n  renderer: NetworkManager\n  ethernets:\n    IGN:\n      optional: true\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "50-cloud-init.yaml  80-x.yaml\nnetwork:\n  version: 2\n  renderer: NetworkManager\n  ethernets:\n    IGN:\n      optional: true\nnetwork:\n  version: 2\n  ethernets:\n    IGN:\n      mtu: 1400\n",
+    "status": 0
+   },
+   {
+    "out": "Command failed: Error in network definition: unknown key 'dhcp'\n",
+    "status": 1
+   },
+   {
+    "out": "Command failed: Error in network definition: malformed address 'a', must be X.X.X.X or X:X:X:X:X:X:X:X\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "netplan as student",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "netplan get",
+   "netplan apply",
+   "netplan",
+   "cat /etc/netplan/50-cloud-init.yaml",
+   "sudo netplan get"
+  ],
+  "real": [
+   {
+    "out": "Command failed: Cannot open /etc/netplan/50-cloud-init.yaml: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "Cannot open /etc/netplan/50-cloud-init.yaml: Permission denied\n",
+    "status": 78
+   },
+   {
+    "out": "You need to specify a command\nusage: /usr/sbin/netplan  [-h] [--debug]  ...\n\nNetwork configuration in YAML\n\noptions:\n  -h, --help  show this help message and exit\n  --debug     Enable debug messages\n\nAvailable commands:\n\n    help      Show this help message\n    apply     Apply current netplan config to running system\n    generate  Generate backend specific configuration files from\n              /etc/netplan/*.yaml\n    get       Get a setting by specifying a nested key like\n              \"ethernets.eth0.addresses\", or \"all\"\n    info      Show available features\n    ip        Retrieve IP information from the system\n    set       Add new setting by specifying a dotted key=value pair like\n              ethernets.eth0.dhcp4=true\n    rebind    Rebind SR-IOV virtual functions of given physical functions to\n              their driver\n    status    Query networking state of the running system\n    try       Try to apply a new netplan config to running system, with\n              automatic rollback\n",
+    "status": 64
+   },
+   {
+    "out": "cat: /etc/netplan/50-cloud-init.yaml: Permission denied\n",
+    "status": 1
+   },
+   {
+    "out": "network:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: true\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ifup, ifdown",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; ip addr flush dev enp0s3; ip link set enp0s3 down; if [ -d /lab ]; then systemctl stop systemd-networkd.socket systemd-networkd; ip addr flush dev enp0s3; else rm /etc/netplan/*; netplan apply; ip addr flush dev enp0s3; fi; rm -f /run/network/ifstate*; echo lo=lo > /run/network/ifstate; echo lo > /run/network/ifstate.lo",
+  "user": "root",
+  "lines": [
+   "ifup eth9",
+   "ifdown enp0s3",
+   "ifup enp0s3",
+   "ifup lo",
+   "ifquery --list",
+   "printf 'auto lo\\niface lo inet loopback\\n\\nauto enp0s3\\niface enp0s3 inet static\\n    address 192.168.1.50/24\\n    gateway 192.168.1.1\\n' > /etc/network/interfaces",
+   "ifup enp0s3",
+   "ip a show enp0s3",
+   "ip r",
+   "ifup enp0s3",
+   "ifquery enp0s3 | head -2",
+   "ifquery --state",
+   "ifdown enp0s3",
+   "ip a show enp0s3",
+   "ifdown enp0s3",
+   "printf 'auto enp0s3\\niface enp0s3 inet static\\n    address 192.168.1.50\\n    netmask 255.255.255.0\\n' > /etc/network/interfaces",
+   "ifup -a",
+   "ip -4 -br a",
+   "ifdown enp0s3",
+   "printf 'auto enp0s3\\niface enp0s3 inet statik\\n' > /etc/network/interfaces",
+   "ifup enp0s3",
+   "printf 'auto enp0s3\\niface enp0s3 inet static\\n  gateway 192.168.1.1\\n' > /etc/network/interfaces",
+   "ifup enp0s3",
+   "printf 'auto enp0s3\\niface enp0s3\\n  gateway 192.168.1.1\\n' > /etc/network/interfaces",
+   "ifup enp0s3",
+   "printf 'auto enp0s3\\niface enp0s3 inet static\\n  address 192.168.1.50/24\\n foo\\n' > /etc/network/interfaces",
+   "ifup enp0s3",
+   "ifdown enp0s3",
+   "ifup",
+   "ifdown",
+   "printf 'auto enp0s3\\niface enp0s3 inet dhcp\\n' > /etc/network/interfaces",
+   "ifup enp0s3",
+   "ip r",
+   "ifdown enp0s3"
+  ],
+  "ignore": [
+   "enp0s3(@if\\d+)?(?=:| +(UP|DOWN|UNKNOWN))( +(?=UP|DOWN))?",
+   "^\\d+: ",
+   "qdisc \\w+",
+   "brd ff:ff:ff:ff:ff:ff( link-netns \\w+)?$",
+   "valid_lft (\\d+|forever).*(\\n    inet6 .*\\n +valid_lft .*)*",
+   "qlen 1000( link-netns \\w+)?",
+   "0x[0-9a-f]{8}",
+   "interval \\d+",
+   "in \\d+ seconds",
+   "state DOWN .*",
+   "^((Setting LLMNR|Created duid|xid: ).*\\n)*(DHCPDISCOVER|DHCPRELEASE|bound to) "
+  ],
+  "real": [
+   {
+    "out": "ifup: unknown interface eth9\n",
+    "status": 1
+   },
+   {
+    "out": "ifdown: unknown interface enp0s3\n",
+    "status": 1
+   },
+   {
+    "out": "ifup: unknown interface enp0s3\n",
+    "status": 1
+   },
+   {
+    "out": "ifup: interface lo already configured\n",
+    "status": 0
+   },
+   {
+    "out": "lo\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 IGN state UP group default IGN\n    link/ether 52:54:00:12:34:10 IGN\n    inet 192.168.1.50/24 brd 192.168.1.255 scope global enp0s3\n       IGN\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3 onlink\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.50\n",
+    "status": 0
+   },
+   {
+    "out": "ifup: interface enp0s3 already configured\n",
+    "status": 0
+   },
+   {
+    "out": "address: 192.168.1.50\ngateway: 192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "enp0s3=enp0s3\nlo=lo\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "IGNIGN: <BROADCAST,MULTICAST> mtu 1500 IGN IGN\n    link/ether 52:54:00:12:34:10 IGN\n",
+    "status": 0
+   },
+   {
+    "out": "ifdown: interface enp0s3 not configured\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "lo               UNKNOWN        127.0.0.1/8\nIGNUP             192.168.1.50/24\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ifup: /etc/network/interfaces:2: unknown or no method and no inherits keyword specified\nifup: couldn't read interfaces file \"/etc/network/interfaces\"\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ifup: missing required variable: address\nifup: missing required configuration variables for interface enp0s3/inet\nifup: failed to bring up enp0s3\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ifup: /etc/network/interfaces:2: unknown or no address type and no inherits keyword specified\nifup: couldn't read interfaces file \"/etc/network/interfaces\"\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "ifup: /etc/network/interfaces:4: option with empty value\nifup: couldn't read interfaces file \"/etc/network/interfaces\"\n",
+    "status": 1
+   },
+   {
+    "out": "ifdown: /etc/network/interfaces:4: option with empty value\nifdown: couldn't read interfaces file \"/etc/network/interfaces\"\n",
+    "status": 1
+   },
+   {
+    "out": "ifup: no interface(s) specified\nifup: Use --help for help\n",
+    "status": 1
+   },
+   {
+    "out": "ifdown: no interface(s) specified\nifdown: Use --help for help\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Internet Systems Consortium DHCP Client 4.4.3-P1\nCopyright 2004-2022 Internet Systems Consortium.\nAll rights reserved.\nFor info, please visit https://www.isc.org/software/dhcp/\n\nListening on LPF/enp0s3/52:54:00:12:34:10\nSending on   LPF/enp0s3/52:54:00:12:34:10\nSending on   Socket/fallback\nIGNon enp0s3 to 255.255.255.255 port 67 IGN (xid=IGN)\nDHCPOFFER of 192.168.1.10 from 192.168.1.1\nDHCPREQUEST for 192.168.1.10 on enp0s3 to 255.255.255.255 port 67 (xid=IGN)\nDHCPACK of 192.168.1.10 from 192.168.1.1 (xid=IGN)\nIGN192.168.1.10 -- renewal IGN.\n",
+    "status": 0
+   },
+   {
+    "out": "default via 192.168.1.1 dev enp0s3\n192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.10\n",
+    "status": 0
+   },
+   {
+    "out": "Killed old client process\nInternet Systems Consortium DHCP Client 4.4.3-P1\nCopyright 2004-2022 Internet Systems Consortium.\nAll rights reserved.\nFor info, please visit https://www.isc.org/software/dhcp/\n\nListening on LPF/enp0s3/52:54:00:12:34:10\nSending on   LPF/enp0s3/52:54:00:12:34:10\nSending on   Socket/fallback\nIGNof 192.168.1.10 on enp0s3 to 192.168.1.1 port 67 (xid=IGN)\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "hosts, resolv.conf",
+  "setup": "[ -x /lab/reset.sh ] && /lab/reset.sh; true",
+  "lines": [
+   "echo '192.0.2.10 web' | sudo tee -a /etc/hosts",
+   "ping -c1 web",
+   "curl -s web | head -1",
+   "dig +short web",
+   "echo '192.168.1.1 www.example.com' | sudo tee -a /etc/hosts > /dev/null",
+   "ping -c1 www.example.com",
+   "dig @192.168.1.1 +short www.example.com",
+   "sudo rm /etc/resolv.conf; echo 'nameserver 192.168.1.1' | sudo tee /etc/resolv.conf",
+   "ping -c1 files.example.net",
+   "ping -c1 nope",
+   "dig www.example.com | grep SERVER",
+   "echo 'nameserver 192.168.1.99' | sudo tee /etc/resolv.conf",
+   "ping -c1 files.example.net",
+   "dig +tries=1 +time=1 files.example.net",
+   "ping -c1 web"
+  ],
+  "ignore": [
+   "time=[\\d.]+ ms",
+   "time \\d+ms",
+   "= [\\d.]+/[\\d.]+/[\\d.]+/[\\d.]+ ms"
+  ],
+  "real": [
+   {
+    "out": "192.0.2.10 web\n",
+    "status": 0
+   },
+   {
+    "out": "PING web (192.0.2.10) 56(84) bytes of data.\n64 bytes from web (192.0.2.10): icmp_seq=1 ttl=60 IGN\n\n--- web ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\n",
+    "status": 0
+   },
+   {
+    "out": "<!DOCTYPE html>\n",
+    "status": 0
+   },
+   {
+    "out": "192.0.2.10\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "PING www.example.com (192.168.1.1) 56(84) bytes of data.\n64 bytes from www.example.com (192.168.1.1): icmp_seq=1 ttl=64 IGN\n\n--- www.example.com ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\n",
+    "status": 0
+   },
+   {
+    "out": "192.0.2.10\n",
+    "status": 0
+   },
+   {
+    "out": "nameserver 192.168.1.1\n",
+    "status": 0
+   },
+   {
+    "out": "PING files.example.net (198.51.100.7) 56(84) bytes of data.\n64 bytes from files.example.net (198.51.100.7): icmp_seq=1 ttl=58 IGN\n\n--- files.example.net ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\n",
+    "status": 0
+   },
+   {
+    "out": "ping: nope: Name or service not known\n",
+    "status": 2
+   },
+   {
+    "out": ";; SERVER: 192.168.1.1#53(192.168.1.1) (UDP)\n",
+    "status": 0
+   },
+   {
+    "out": "nameserver 192.168.1.99\n",
+    "status": 0
+   },
+   {
+    "out": "ping: files.example.net: Temporary failure in name resolution\n",
+    "status": 2
+   },
+   {
+    "out": ";; communications error to 192.168.1.99#53: timed out\n\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +tries=1 +time=1 files.example.net\n;; global options: +cmd\n;; no servers could be reached\n",
+    "status": 9
+   },
+   {
+    "out": "PING web (192.0.2.10) 56(84) bytes of data.\n64 bytes from web (192.0.2.10): icmp_seq=1 ttl=60 IGN\n\n--- web ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, IGN\nrtt min/avg/max/mdev IGN\n",
+    "status": 0
+   }
+  ]
+ }
+]

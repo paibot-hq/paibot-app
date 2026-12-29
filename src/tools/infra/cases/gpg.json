@@ -1,0 +1,546 @@
+[
+ {
+  "name": "first keys",
+  "lines": [
+   "gpg -k; stat -c '%a %n' .gnupg .gnupg/*; gpg -K",
+   "gpg --batch --passphrase '' --quick-gen-key 'Hanako <hanako@example.com>'",
+   "gpg -k; gpg -K; gpg --list-keys hanako; gpg --fingerprint hanako; gpg -k nobody; gpg --list-keys nobody hanako | wc -l",
+   "ls .gnupg .gnupg/openpgp-revocs.d | grep -v S.gpg; ls .gnupg/private-keys-v1.d | wc -l; stat -c %a .gnupg/private-keys-v1.d",
+   "gpg --list-sigs; gpg --check-sigs; gpg --version; gpg --list-secret-keys --keyid-format long; gpg --keyid-format LONG -k; gpg --keyid-format 0xlong -k hanako; gpg --export-ownertrust | tail -1",
+   "gpg --batch --passphrase '' --quick-gen-key 'Bo <bo@example.com>' rsa2048 default 1y; gpg --batch --passphrase '' --quick-gen-key 'Bo <bo@example.com>'; gpg --batch --passphrase '' --quick-gen-key bad rsa9 ; gpg --batch --passphrase '' --quick-gen-key onlyname default default never; gpg --quick-gen-key; gpg -k",
+   "gpg --foo; gpg -r; gpg -k -s; gpg --recv-keys 1234; gpg --keyserver keys.example.net --recv-keys 5562FD933653CC68; gpg --delete-key; gpg --delete-key nobody"
+  ],
+  "ignore": [
+   "[0-9A-F]{40}",
+   "(ID |key |sig[!3 ]*|/(0x)?|by key )[0-9A-F]{16}",
+   "([0-9A-F]{4} ){4}[0-9A-F]{4}  ([0-9A-F]{4} ){4}[0-9A-F]{4}",
+   "[0-9A-F]{16}:",
+   "\\([0-9A-F]{16}\\)",
+   "\\d{4}-\\d\\d-\\d\\d",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|\\w{3} .\\d \\d\\d:\\d\\d:\\d\\d) \\d{4}",
+   "(\\(y/N\\)|filename:|passphrase:|selection\\?|\\(0\\)|\\(3072\\)|Real name:|address:|Comment:|uit\\?|decision\\?|empty line:|gpg>)\\s*",
+   "^S\\.gpg.*\\n",
+   "^ \\w{3} .\\d \\d\\d:\\d\\d:\\d\\d \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "gpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\ngpg: /home/student/.gnupg/trustdb.gpg: trustdb created\n700 .gnupg\n600 .gnupg/pubring.kbx\n600 .gnupg/trustdb.gpg\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: directory '/home/student/.gnupg/openpgp-revocs.d' created\ngpg: revocation certificate stored as '/home/student/.gnupg/openpgp-revocs.d/IGN.rev'\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u\ngpg: next trustdb check due at IGN\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Hanako <hanako@example.com>\nsub   cv25519 IGN [E]\n\n/home/student/.gnupg/pubring.kbx\n--------------------------------\nsec   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Hanako <hanako@example.com>\nssb   cv25519 IGN [E]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Hanako <hanako@example.com>\nsub   cv25519 IGN [E]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Hanako <hanako@example.com>\nsub   cv25519 IGN [E]\n\ngpg: error reading key: No public key\n5\n",
+    "status": 0
+   },
+   {
+    "out": ".gnupg:\nopenpgp-revocs.d\nprivate-keys-v1.d\npubring.kbx\npubring.kbx~\ntrustdb.gpg\n\n.gnupg/openpgp-revocs.d:\nIGN.rev\n2\n700\n",
+    "status": 0
+   },
+   {
+    "out": "/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Hanako <hanako@example.com>\nIGN IGN  [self-signature]\nsub   cv25519 IGN [E]\nIGN IGN  [self-signature]\n\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Hanako <hanako@example.com>\nIGN IGN  [self-signature]\nsub   cv25519 IGN [E]\nIGN IGN  [self-signature]\n\ngpg: 2 good signatures\ngpg (GnuPG) 2.4.4\nlibgcrypt 1.10.3\nCopyright (C) 2024 g10 Code GmbH\nLicense GNU GPL-3.0-or-later <https://gnu.org/licenses/gpl.html>\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nHome: /home/student/.gnupg\nSupported algorithms:\nPubkey: RSA, ELG, DSA, ECDH, ECDSA, EDDSA\nCipher: IDEA, 3DES, CAST5, BLOWFISH, AES, AES192, AES256, TWOFISH,\n        CAMELLIA128, CAMELLIA192, CAMELLIA256\nHash: SHA1, RIPEMD160, SHA256, SHA384, SHA512, SHA224\nCompression: Uncompressed, ZIP, ZLIB, BZIP2\n/home/student/.gnupg/pubring.kbx\n--------------------------------\nsec   ed25519IGN IGN [SC] [expires: IGN]\n      IGN\nuid                 [ultimate] Hanako <hanako@example.com>\nssb   cv25519IGN IGN [E]\n\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519IGN IGN [SC] [expires: IGN]\n      IGN\nuid                 [ultimate] Hanako <hanako@example.com>\nsub   cv25519IGN IGN [E]\n\npub   ed25519IGN IGN [SC] [expires: IGN]\n      IGN\nuid                   [ultimate] Hanako <hanako@example.com>\nsub   cv25519IGN IGN [E]\n\nIGN:6:\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: revocation certificate stored as '/home/student/.gnupg/openpgp-revocs.d/IGN.rev'\ngpg: A key for \"Bo <bo@example.com>\" already exists\ngpg: Key generation failed: Invalid value\ngpg: revocation certificate stored as '/home/student/.gnupg/openpgp-revocs.d/IGN.rev'\nusage: gpg [options] --quick-generate-key USER-ID [ALGO [USAGE [EXPIRE]]]\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   3  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 3u\ngpg: next trustdb check due at IGN\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Hanako <hanako@example.com>\nsub   cv25519 IGN [E]\n\npub   rsa2048 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Bo <bo@example.com>\n\npub   ed25519 IGN [SC]\n      IGN\nuid           [ultimate] onlyname\nsub   cv25519 IGN [E]\n\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: invalid option \"--foo\"\ngpg: missing argument for option \"-r\"\ngpg: conflicting commands\ngpg: \"1234\" not a key ID: skipping\ngpg: keyserver receive failed: No keyserver available\ngpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\ngpg: Note: No key\ngpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\ngpg: key \"nobody\" not found: Not found\ngpg: nobody: delete key failed: Not found\n",
+    "status": 2
+   }
+  ]
+ },
+ {
+  "name": "encrypting",
+  "setup": "",
+  "lines": [
+   "gpg --batch --passphrase '' --quick-gen-key 'Hanako <hanako@example.com>' 2>/dev/null; echo hello > a.txt; gpg -e -r hanako a.txt; ls; gpg -d a.txt.gpg; gpg -d a.txt.gpg > b.txt; cat b.txt",
+   "gpg -e -r nobody a.txt; gpg -d a.txt; gpg -d nofile; gpg -e -r hanako nofile; gpg -ear hanako a.txt; head -1 a.txt.asc; tail -1 a.txt.asc; gpg -d a.txt.asc 2>/dev/null",
+   "gpg -o c.txt -d a.txt.asc; cat c.txt; echo hi | gpg -ear hanako | gpg -d; gpg --batch -e a.txt; gpg --batch -e -r hanako a.txt; echo $?; gpg --batch --yes -e -r hanako a.txt; echo $?",
+   {
+    "run": "gpg -e -r hanako a.txt",
+    "type": [
+     "y"
+    ]
+   },
+   {
+    "run": "gpg -e -r hanako a.txt",
+    "type": [
+     "n",
+     "other.gpg"
+    ],
+    "delay": 0.6
+   },
+   {
+    "run": "rm a.txt; gpg a.txt.gpg; cat a.txt; gpg a.txt.gpg",
+    "type": [
+     "y"
+    ],
+    "delay": 1.2
+   },
+   {
+    "run": "gpg -e a.txt",
+    "type": [
+     "foo",
+     "hanako",
+     "",
+     "y"
+    ],
+    "delay": 0.6
+   },
+   {
+    "run": "gpg --pinentry-mode loopback -c b.txt",
+    "type": [
+     "abc"
+    ],
+    "delay": 1.3
+   },
+   {
+    "run": "gpg --pinentry-mode loopback -d b.txt.gpg",
+    "type": [
+     "bad"
+    ],
+    "delay": 1.3
+   },
+   {
+    "run": "gpg --pinentry-mode loopback -d b.txt.gpg",
+    "type": [
+     "abc"
+    ],
+    "delay": 1.3
+   },
+   {
+    "run": "gpg --pinentry-mode loopback -o out.txt b.txt.gpg; cat out.txt",
+    "type": [
+     "abc"
+    ],
+    "delay": 1.3
+   },
+   "gpg --batch --yes --passphrase abc -ca b.txt; head -1 b.txt.asc; gpg --batch --passphrase bad -d b.txt.asc; gpg --batch --passphrase abc -d b.txt.asc; gpg --batch --passphrase abc -c nofile; gpg --batch --passphrase abc -c b.txt; echo $?",
+   "echo pw > pw; gpg --batch --passphrase-file pw -o e.gpg -c b.txt; gpg --batch --passphrase-file pw -d e.gpg; gpg --batch --passphrase-file nopw -d e.gpg"
+  ],
+  "ignore": [
+   "[0-9A-F]{40}",
+   "(ID |key |sig[!3 ]*|/(0x)?|by key )[0-9A-F]{16}",
+   "([0-9A-F]{4} ){4}[0-9A-F]{4}  ([0-9A-F]{4} ){4}[0-9A-F]{4}",
+   "[0-9A-F]{16}:",
+   "\\([0-9A-F]{16}\\)",
+   "\\d{4}-\\d\\d-\\d\\d",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|\\w{3} .\\d \\d\\d:\\d\\d:\\d\\d) \\d{4}",
+   "(\\(y/N\\)|filename:|passphrase:|selection\\?|\\(0\\)|\\(3072\\)|Real name:|address:|Comment:|uit\\?|decision\\?|empty line:|gpg>)\\s*",
+   "^S\\.gpg.*\\n",
+   "^ \\w{3} .\\d \\d\\d:\\d\\d:\\d\\d \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "gpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u\ngpg: next trustdb check due at IGN\na.txt  a.txt.gpg\ngpg: encrypted with cv25519 key, IGN, created IGN\n      \"Hanako <hanako@example.com>\"\nhello\ngpg: encrypted with cv25519 key, IGN, created IGN\n      \"Hanako <hanako@example.com>\"\nhello\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: nobody: skipped: No public key\ngpg: a.txt: encryption failed: No public key\ngpg: no valid OpenPGP data found.\ngpg: decrypt_message failed: Unknown system error\ngpg: can't open 'nofile': No such file or directory\ngpg: decrypt_message failed: No such file or directory\ngpg: can't open 'nofile': No such file or directory\ngpg: nofile: encryption failed: No such file or directory\n-----BEGIN PGP MESSAGE-----\n-----END PGP MESSAGE-----\nhello\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: encrypted with cv25519 key, IGN, created IGN\n      \"Hanako <hanako@example.com>\"\nhello\ngpg: encrypted with cv25519 key, IGN, created IGN\n      \"Hanako <hanako@example.com>\"\nhi\ngpg: no valid addressees\ngpg: a.txt: encryption failed: No user ID\ngpg: a.txt: encryption failed: File exists\n2\n0\n",
+    "status": 0
+   },
+   {
+    "out": "File 'a.txt.gpg' exists. Overwrite? IGN",
+    "status": 0
+   },
+   {
+    "out": "File 'a.txt.gpg' exists. Overwrite? IGNEnter new IGN",
+    "status": 0
+   },
+   {
+    "out": "gpg: WARNING: no command supplied.  Trying to guess what you mean ...\ngpg: encrypted with cv25519 key, IGN, created IGN\n      \"Hanako <hanako@example.com>\"\nhello\ngpg: WARNING: no command supplied.  Trying to guess what you mean ...\ngpg: encrypted with cv25519 key, IGN, created IGN\n      \"Hanako <hanako@example.com>\"\nFile 'a.txt' exists. Overwrite? IGN",
+    "status": 0
+   },
+   {
+    "out": "You did not specify a user ID. (you may use \"-r\")\n\nCurrent recipients:\n\nEnter the user ID.  End with an IGNNo such user ID.\n\nCurrent recipients:\n\nEnter the user ID.  End with an IGNCurrent recipients:\ncv25519IGN IGN \"Hanako <hanako@example.com>\"\n\nEnter the user ID.  End with an IGNFile 'a.txt.gpg' exists. Overwrite? IGN",
+    "status": 0
+   },
+   {
+    "out": "Enter IGN",
+    "status": 0
+   },
+   {
+    "out": "gpg: AES256.CFB encrypted data\nEnter IGNgpg: encrypted with 1 passphrase\ngpg: decryption failed: Bad session key\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: AES256.CFB encrypted data\nEnter IGNgpg: encrypted with 1 passphrase\nhello\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: WARNING: no command supplied.  Trying to guess what you mean ...\ngpg: AES256.CFB encrypted data\nEnter IGNgpg: encrypted with 1 passphrase\nhello\n",
+    "status": 0
+   },
+   {
+    "out": "-----BEGIN PGP MESSAGE-----\ngpg: AES256.CFB encrypted data\ngpg: encrypted with 1 passphrase\ngpg: decryption failed: Bad session key\ngpg: AES256.CFB encrypted data\ngpg: encrypted with 1 passphrase\nhello\ngpg: can't open 'nofile': No such file or directory\ngpg: symmetric encryption of 'nofile' failed: No such file or directory\ngpg: symmetric encryption of 'b.txt' failed: File exists\n2\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: AES256.CFB encrypted data\ngpg: encrypted with 1 passphrase\nhello\ngpg: can't open 'nopw': No such file or directory\n",
+    "status": 2
+   }
+  ]
+ },
+ {
+  "name": "signing",
+  "lines": [
+   "echo hello > a.txt; gpg -s a.txt; gpg --clearsign a.txt; gpg -b a.txt",
+   "gpg --batch --passphrase '' --quick-gen-key 'Hanako <hanako@example.com>' 2>/dev/null; gpg -k > /dev/null 2>&1; gpg -s a.txt; gpg --verify a.txt.gpg; gpg -d a.txt.gpg; gpg --clearsign a.txt; head -5 a.txt.asc",
+   "gpg --verify a.txt.asc; sed -i s/hello/hallo/ a.txt.asc; gpg --verify a.txt.asc; echo $?; gpg -d a.txt.asc",
+   "gpg -b a.txt; gpg --verify a.txt.sig a.txt; gpg --verify a.txt.sig; echo x >> a.txt; gpg --verify a.txt.sig a.txt; echo $?",
+   "gpg -ab -o a.sig a.txt; head -1 a.sig; gpg --verify a.sig a.txt; gpg --verify a.txt; gpg --verify nofile; gpg --verify a.sig nofile; mv a.sig z.sig; gpg --verify z.sig; gpg -b nofile; gpg -u nobody -b a.txt",
+   "gpg -se -r hanako -o se.gpg a.txt; gpg -d se.gpg; gpg --verify se.gpg; printf 'x  \\n- y\\n' > d; gpg --clearsign d; sed -n 1,6p d.asc; gpg --verify d.asc; gpg -d d.asc 2>/dev/null"
+  ],
+  "ignore": [
+   "[0-9A-F]{40}",
+   "(ID |key |sig[!3 ]*|/(0x)?|by key )[0-9A-F]{16}",
+   "([0-9A-F]{4} ){4}[0-9A-F]{4}  ([0-9A-F]{4} ){4}[0-9A-F]{4}",
+   "[0-9A-F]{16}:",
+   "\\([0-9A-F]{16}\\)",
+   "\\d{4}-\\d\\d-\\d\\d",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|\\w{3} .\\d \\d\\d:\\d\\d:\\d\\d) \\d{4}",
+   "(\\(y/N\\)|filename:|passphrase:|selection\\?|\\(0\\)|\\(3072\\)|Real name:|address:|Comment:|uit\\?|decision\\?|empty line:|gpg>)\\s*",
+   "^S\\.gpg.*\\n",
+   "^ \\w{3} .\\d \\d\\d:\\d\\d:\\d\\d \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "gpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\ngpg: no default secret key: No secret key\ngpg: signing failed: No secret key\ngpg: no default secret key: No secret key\ngpg: a.txt: clear-sign failed: No secret key\ngpg: no default secret key: No secret key\ngpg: signing failed: No secret key\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\nhello\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\n-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\nhello\n-----BEGIN PGP SIGNATURE-----\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\ngpg: WARNING: not a detached signature; file 'a.txt' was NOT verified!\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: BAD signature from \"Hanako <hanako@example.com>\" [ultimate]\n1\nhallo\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: BAD signature from \"Hanako <hanako@example.com>\" [ultimate]\n",
+    "status": 1
+   },
+   {
+    "out": "gpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\ngpg: assuming signed data in 'a.txt'\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: BAD signature from \"Hanako <hanako@example.com>\" [ultimate]\n1\n",
+    "status": 0
+   },
+   {
+    "out": "-----BEGIN PGP SIGNATURE-----\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\ngpg: no valid OpenPGP data found.\ngpg: the signature could not be verified.\nPlease remember that the signature file (.sig or .asc)\nshould be the first file given on the command line.\ngpg: can't open 'nofile': No such file or directory\ngpg: verify signatures failed: No such file or directory\ngpg: can't open signed data 'nofile'\ngpg: can't hash datafile: No such file or directory\ngpg: no signed data\ngpg: can't hash datafile: No data\ngpg: can't open 'nofile': No such file or directory\ngpg: signing failed: No such file or directory\ngpg: skipped \"nobody\": No secret key\ngpg: signing failed: No secret key\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: encrypted with cv25519 key, IGN, created IGN\n      \"Hanako <hanako@example.com>\"\nhello\nx\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\ngpg: verify signatures failed: Unexpected error\n-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\nx\n- - y\n-----BEGIN PGP SIGNATURE-----\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Hanako <hanako@example.com>\" [ultimate]\ngpg: WARNING: not a detached signature; file 'd' was NOT verified!\nx\n- y\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "other people's keys",
+  "setup": "cd /tmp; export GNUPGHOME=/tmp/g; mkdir -m 700 g; gpg -q --batch --passphrase '' --quick-gen-key 'Bob <bob@example.com>' 2>/dev/null; echo data > doc; gpg --export -a bob > bob.asc; gpg -q -b doc 2>/dev/null; gpg -q -b -a doc; gpg -q --clearsign -o doc.clear doc; gpg -q -e -r bob doc; chmod 644 doc* bob.asc; gpgconf --kill gpg-agent; rm -rf g",
+  "lines": [
+   "cp /tmp/doc* /tmp/bob.asc .; gpg --verify doc.sig doc; gpg --verify doc.asc; gpg -d doc.gpg; gpg --verify doc.clear",
+   "gpg --show-keys bob.asc; gpg bob.asc; gpg --import bob.asc; gpg --import bob.asc; gpg -k; gpg --import nofile; gpg --import doc",
+   "gpg --verify doc.sig doc; gpg --verify doc.clear; gpg -d doc.clear; gpg -d doc.gpg",
+   {
+    "run": "gpg -e -r bob doc",
+    "type": [
+     "n"
+    ],
+    "delay": 0.6
+   },
+   {
+    "run": "rm doc.gpg; gpg -e -r bob doc",
+    "type": [
+     "y"
+    ],
+    "delay": 0.6
+   },
+   "gpg --batch --yes -e -r bob doc; gpg --batch --yes --trust-model always -e -r bob doc; echo $?",
+   "gpg --sign-key bob; gpg -s doc; gpg --clearsign doc; gpg --sign-key nobody",
+   {
+    "run": "gpg --batch --passphrase '' --quick-gen-key 'Me <me@example.com>'; gpg --sign-key bob",
+    "type": [
+     "y"
+    ],
+    "delay": 0.8
+   },
+   "gpg --sign-key bob; gpg --verify doc.sig doc; gpg -k; gpg --list-sigs bob; gpg --batch --yes -e -r bob doc; echo $?",
+   {
+    "run": "gpg --edit-key bob",
+    "type": [
+     "trust",
+     "5",
+     "y",
+     "quit"
+    ],
+    "delay": 0.6
+   },
+   {
+    "run": "gpg --edit-key bob",
+    "type": [
+     "foo",
+     "list",
+     "trust",
+     "9",
+     "1",
+     "fpr",
+     "save"
+    ],
+    "delay": 0.6
+   },
+   "gpg -k; gpg --edit-key nobody",
+   {
+    "run": "gpg --delete-key bob",
+    "type": [
+     "y"
+    ],
+    "delay": 0.6
+   },
+   "gpg --delete-key me; gpg --batch --delete-key me; gpg -k; gpg --export -a nobody; gpg --export -a me > me.asc; head -1 me.asc; tail -1 me.asc",
+   "gpg --export-secret-keys -a me > sec.asc; head -1 sec.asc; mkdir -m 700 h2; gpg --homedir h2 --import sec.asc; gpg --homedir h2 -K; gpg --homedir h2 --import sec.asc; echo x | gpg -ear me > x.asc; GNUPGHOME=~/h2 gpg -d x.asc"
+  ],
+  "ignore": [
+   "[0-9A-F]{40}",
+   "(ID |key |sig[!3 ]*|/(0x)?|by key )[0-9A-F]{16}",
+   "([0-9A-F]{4} ){4}[0-9A-F]{4}  ([0-9A-F]{4} ){4}[0-9A-F]{4}",
+   "[0-9A-F]{16}:",
+   "\\([0-9A-F]{16}\\)",
+   "\\d{4}-\\d\\d-\\d\\d",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|\\w{3} .\\d \\d\\d:\\d\\d:\\d\\d) \\d{4}",
+   "(\\(y/N\\)|filename:|passphrase:|selection\\?|\\(0\\)|\\(3072\\)|Real name:|address:|Comment:|uit\\?|decision\\?|empty line:|gpg>)\\s*",
+   "^S\\.gpg.*\\n",
+   "^ \\w{3} .\\d \\d\\d:\\d\\d:\\d\\d \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "gpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Can't check signature: No public key\ngpg: assuming signed data in 'doc'\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Can't check signature: No public key\ngpg: encrypted with ECDH key, IGN\ngpg: public key decryption failed: No secret key\ngpg: decryption failed: No secret key\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Can't check signature: No public key\n",
+    "status": 2
+   },
+   {
+    "out": "pub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid                      Bob <bob@example.com>\nsub   cv25519 IGN [E]\n\ngpg: WARNING: no command supplied.  Trying to guess what you mean ...\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           Bob <bob@example.com>\nsub   cv25519 IGN [E]\ngpg: /home/student/.gnupg/trustdb.gpg: trustdb created\ngpg: IGN: public key \"Bob <bob@example.com>\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg: IGN: \"Bob <bob@example.com>\" not changed\ngpg: Total number processed: 1\ngpg:              unchanged: 1\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ unknown] Bob <bob@example.com>\nsub   cv25519 IGN [E]\n\ngpg: can't open 'nofile': No such file or directory\ngpg: Total number processed: 0\ngpg: no valid OpenPGP data found.\ngpg: Total number processed: 0\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Bob <bob@example.com>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: IGN\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Bob <bob@example.com>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: IGN\ndata\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Bob <bob@example.com>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: IGN\ngpg: encrypted with cv25519 key, IGN, created IGN\n      \"Bob <bob@example.com>\"\ngpg: public key decryption failed: No secret key\ngpg: decryption failed: No secret key\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: IGN There is no assurance this key belongs to the named user\n\nsub  cv25519IGN IGN Bob <bob@example.com>\n Primary key fingerprint: IGN\n      Subkey fingerprint: IGN\n\nIt is NOT certain that the key belongs to the person named\nin the user ID.  If you *really* know what you are doing,\nyou may answer the next question with yes.\n\nUse this key anyway? IGNgpg: doc: encryption failed: Unusable public key\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: IGN There is no assurance this key belongs to the named user\n\nsub  cv25519IGN IGN Bob <bob@example.com>\n Primary key fingerprint: IGN\n      Subkey fingerprint: IGN\n\nIt is NOT certain that the key belongs to the person named\nin the user ID.  If you *really* know what you are doing,\nyou may answer the next question with yes.\n\nUse this key anyway? IGN",
+    "status": 0
+   },
+   {
+    "out": "gpg: IGN There is no assurance this key belongs to the named user\ngpg: doc: encryption failed: Unusable public key\n0\n",
+    "status": 0
+   },
+   {
+    "out": "\npub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: unknown\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[ unknown] (1). Bob <bob@example.com>\n\ngpg: no default secret key: No secret key\n\nKey not changed so no update needed.\ngpg: no default secret key: No secret key\ngpg: signing failed: No secret key\ngpg: no default secret key: No secret key\ngpg: doc: clear-sign failed: No secret key\ngpg: key \"nobody\" not found: No public key\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: directory '/home/student/.gnupg/openpgp-revocs.d' created\ngpg: revocation certificate stored as '/home/student/.gnupg/openpgp-revocs.d/IGN.rev'\n\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u\ngpg: next trustdb check due at IGN\npub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: unknown\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[ unknown] (1). Bob <bob@example.com>\n\n\npub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: unknown\n Primary key fingerprint: IGN\n\n     Bob <bob@example.com>\n\nThis key is due to expire on IGN.\nAre you sure that you want to sign this key with your\nkey \"Me <me@example.com>\" IGN\n\nReally sign? IGN",
+    "status": 0
+   },
+   {
+    "out": "\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   1  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 1u\ngpg: depth: 1  valid:   1  signed:   0  trust: 1-, 0q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\npub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: full\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[  full  ] (1). Bob <bob@example.com>\n\n\"Bob <bob@example.com>\" was already signed IGN\nNothing to sign with IGN\n\nKey not changed so no update needed.\ngpg: Signature made IGN JST\ngpg:                using EDDSA key IGN\ngpg: Good signature from \"Bob <bob@example.com>\" [full]\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [  full  ] Bob <bob@example.com>\nsub   cv25519 IGN [E]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Me <me@example.com>\nsub   cv25519 IGN [E]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [  full  ] Bob <bob@example.com>\nIGN IGN  [self-signature]\nIGN IGN  Me <me@example.com>\nsub   cv25519 IGN [E]\nIGN IGN  [self-signature]\n\n0\n",
+    "status": 0
+   },
+   {
+    "out": "gpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\n\npub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: full\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[  full  ] (1). Bob <bob@example.com>\n\nIGNpub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: unknown       validity: full\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[  full  ] (1). Bob <bob@example.com>\n\nPlease decide how far you trust this user to correctly verify other users' keys\n(by looking at passports, checking fingerprints from different sources, etc.)\n\n  1 = I don't know or won't say\n  2 = I do NOT trust\n  3 = I trust marginally\n  4 = I trust fully\n  5 = I trust ultimately\n  m = back to the main menu\n\nYour IGNDo you really want to set this key to ultimate trust? IGNpub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: ultimate      validity: full\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[  full  ] (1). Bob <bob@example.com>\nPlease note that the shown key validity is not necessarily correct\nunless you restart the program.\n\nIGN",
+    "status": 0
+   },
+   {
+    "out": "gpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\n\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: next trustdb check due at IGN\npub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: ultimate      validity: ultimate\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[ultimate] (1). Bob <bob@example.com>\n\nIGNInvalid command  (try \"help\")\n\nIGNpub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: ultimate      validity: ultimate\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[ultimate] (1). Bob <bob@example.com>\n\nIGNpub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: ultimate      validity: ultimate\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[ultimate] (1). Bob <bob@example.com>\n\nPlease decide how far you trust this user to correctly verify other users' keys\n(by looking at passports, checking fingerprints from different sources, etc.)\n\n  1 = I don't know or won't say\n  2 = I do NOT trust\n  3 = I trust marginally\n  4 = I trust fully\n  5 = I trust ultimately\n  m = back to the main menu\n\nYour IGNYour IGNpub  ed25519IGN\n     created: IGN  expires: IGN  usage: SC\n     trust: undefined     validity: ultimate\nsub  cv25519IGN\n     created: IGN  expires: never       usage: E\n[ultimate] (1). Bob <bob@example.com>\nPlease note that the shown key validity is not necessarily correct\nunless you restart the program.\n\nIGNpub   ed25519IGN IGN Bob <bob@example.com>\n Primary key fingerprint: IGN\n\nIGNKey not changed so no update needed.\n",
+    "status": 0
+   },
+   {
+    "out": "gpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   1  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 1u\ngpg: depth: 1  valid:   1  signed:   0  trust: 0-, 1q, 0n, 0m, 0f, 0u\ngpg: next trustdb check due at IGN\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [  full  ] Bob <bob@example.com>\nsub   cv25519 IGN [E]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Me <me@example.com>\nsub   cv25519 IGN [E]\n\ngpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\ngpg: key \"nobody\" not found: No public key\n",
+    "status": 2
+   },
+   {
+    "out": "gpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\n\npub  ed25519IGN IGN Bob <bob@example.com>\n\nDelete this key from the keyring? IGN",
+    "status": 0
+   },
+   {
+    "out": "gpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\ngpg: there is a secret key for public key \"me\"!\ngpg: use option \"--delete-secret-keys\" to delete it first.\ngpg: there is a secret key for public key \"me\"!\ngpg: use option \"--delete-secret-keys\" to delete it first.\ngpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u\ngpg: next trustdb check due at IGN\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Me <me@example.com>\nsub   cv25519 IGN [E]\n\ngpg: WARNING: nothing exported\n-----BEGIN PGP PUBLIC KEY BLOCK-----\n-----END PGP PUBLIC KEY BLOCK-----\n",
+    "status": 0
+   },
+   {
+    "out": "-----BEGIN PGP PRIVATE KEY BLOCK-----\ngpg: keybox '/home/student/h2/pubring.kbx' created\ngpg: /home/student/h2/trustdb.gpg: trustdb created\ngpg: IGN: public key \"Me <me@example.com>\" imported\ngpg: IGN: secret key imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg:       secret keys read: 1\ngpg:   secret keys imported: 1\n/home/student/h2/pubring.kbx\n----------------------------\nsec   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ unknown] Me <me@example.com>\nssb   cv25519 IGN [E]\n\ngpg: IGN: \"Me <me@example.com>\" not changed\ngpg: IGN: secret key imported\ngpg: Total number processed: 1\ngpg:              unchanged: 1\ngpg:       secret keys read: 1\ngpg:  secret keys unchanged: 1\ngpg: encrypted with cv25519 key, IGN, created IGN\n      \"Me <me@example.com>\"\nx\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "questions for a new key",
+  "lines": [
+   {
+    "run": "gpg --pinentry-mode loopback --full-generate-key",
+    "type": [
+     "1",
+     "2048",
+     "0",
+     "y",
+     "Jiro Sato",
+     "jiro@example.com",
+     "memo",
+     "O",
+     "pw"
+    ],
+    "delay": 1.3
+   },
+   {
+    "run": "gpg --pinentry-mode loopback --gen-key",
+    "type": [
+     "Taro",
+     "t",
+     "taro@example.com",
+     "N",
+     "Taro Yamada",
+     "O",
+     "pw"
+    ],
+    "delay": 1.3
+   },
+   {
+    "run": "gpg --pinentry-mode loopback --full-generate-key",
+    "type": [
+     "",
+     "",
+     "1y",
+     "n",
+     "5x",
+     "2w",
+     "y",
+     "Al",
+     "al@example.com",
+     "",
+     "q"
+    ],
+    "delay": 1.3
+   },
+   "gpg -k; gpgconf --kill gpg-agent",
+   {
+    "run": "echo hi > a; gpg --pinentry-mode loopback -b a",
+    "type": [
+     "pw"
+    ],
+    "delay": 1.3
+   },
+   "gpg -u jiro -b -o b.sig a; gpg --verify b.sig a",
+   {
+    "run": "gpgconf --kill gpg-agent; gpg --pinentry-mode loopback -s a",
+    "type": [
+     "bad"
+    ],
+    "delay": 1.3
+   }
+  ],
+  "ignore": [
+   "[0-9A-F]{40}",
+   "(ID |key |sig[!3 ]*|/(0x)?|by key )[0-9A-F]{16}",
+   "([0-9A-F]{4} ){4}[0-9A-F]{4}  ([0-9A-F]{4} ){4}[0-9A-F]{4}",
+   "[0-9A-F]{16}:",
+   "\\([0-9A-F]{16}\\)",
+   "\\d{4}-\\d\\d-\\d\\d",
+   "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (DATE|\\w{3} .\\d \\d\\d:\\d\\d:\\d\\d) \\d{4}",
+   "(\\(y/N\\)|filename:|passphrase:|selection\\?|\\(0\\)|\\(3072\\)|Real name:|address:|Comment:|uit\\?|decision\\?|empty line:|gpg>)\\s*",
+   "^S\\.gpg.*\\n",
+   "^ \\w{3} .\\d \\d\\d:\\d\\d:\\d\\d \\d{4}"
+  ],
+  "real": [
+   {
+    "out": "gpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\ngpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\nPlease select what kind of key you want:\n   (1) RSA and RSA\n   (2) DSA and Elgamal\n   (3) DSA (sign only)\n   (4) RSA (sign only)\n   (9) ECC (sign and encrypt) *default*\n  (10) ECC (sign only)\n  (14) Existing key from card\nYour IGNRSA keys may be between 1024 and 4096 bits long.\nWhat keysize do you want? IGNRequested keysize is 2048 bits\nPlease specify how long the key should be valid.\n         0 = key does not expire\n      <n>  = key expires in n days\n      <n>w = key expires in n weeks\n      <n>m = key expires in n months\n      <n>y = key expires in n years\nKey is valid for? IGNKey does not expire at all\nIs this correct? IGNGnuPG needs to construct a user ID to identify your key.\n\nIGNEmail IGNIGNYou selected this USER-ID:\n    \"Jiro Sato (memo) <jiro@example.com>\"\n\nChange (N)ame, (C)omment, (E)mail or (O)kay/(Q)IGNWe need to generate a lot of random bytes. It is a good idea to perform\nsome other action (type on the keyboard, move the mouse, utilize the\ndisks) during the prime generation; this gives the random number\ngenerator a better chance to gain enough entropy.\nEnter IGNWe need to generate a lot of random bytes. It is a good idea to perform\nsome other action (type on the keyboard, move the mouse, utilize the\ndisks) during the prime generation; this gives the random number\ngenerator a better chance to gain enough entropy.\ngpg: /home/student/.gnupg/trustdb.gpg: trustdb created\ngpg: directory '/home/student/.gnupg/openpgp-revocs.d' created\ngpg: revocation certificate stored as '/home/student/.gnupg/openpgp-revocs.d/IGN.rev'\npublic and secret key created and signed.\n\npub   rsa2048 IGN [SC]\n      IGN\nuid                      Jiro Sato (memo) <jiro@example.com>\nsub   rsa2048 IGN [E]\n\n",
+    "status": 0
+   },
+   {
+    "out": "gpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nNote: Use \"gpg --full-generate-key\" for a full featured key generation dialog.\n\nGnuPG needs to construct a user ID to identify your key.\n\nIGNEmail IGNNot a valid email address\nEmail IGNYou selected this USER-ID:\n    \"Taro <taro@example.com>\"\n\nChange (N)ame, (E)mail, or (O)kay/(Q)IGNIGNYou selected this USER-ID:\n    \"Taro Yamada <taro@example.com>\"\n\nChange (N)ame, (E)mail, or (O)kay/(Q)IGNWe need to generate a lot of random bytes. It is a good idea to perform\nsome other action (type on the keyboard, move the mouse, utilize the\ndisks) during the prime generation; this gives the random number\ngenerator a better chance to gain enough entropy.\nEnter IGNWe need to generate a lot of random bytes. It is a good idea to perform\nsome other action (type on the keyboard, move the mouse, utilize the\ndisks) during the prime generation; this gives the random number\ngenerator a better chance to gain enough entropy.\ngpg: revocation certificate stored as '/home/student/.gnupg/openpgp-revocs.d/IGN.rev'\npublic and secret key created and signed.\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid                      Taro Yamada <taro@example.com>\nsub   cv25519 IGN [E] [expires: IGN]\n\n",
+    "status": 0
+   },
+   {
+    "out": "gpg (GnuPG) 2.4.4; Copyright (C) 2024 g10 Code GmbH\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nPlease select what kind of key you want:\n   (1) RSA and RSA\n   (2) DSA and Elgamal\n   (3) DSA (sign only)\n   (4) RSA (sign only)\n   (9) ECC (sign and encrypt) *default*\n  (10) ECC (sign only)\n  (14) Existing key from card\nYour IGNPlease select which elliptic curve you want:\n   (1) Curve 25519 *default*\n   (4) NIST P-384\n   (6) Brainpool P-256\nYour IGNPlease specify how long the key should be valid.\n         0 = key does not expire\n      <n>  = key expires in n days\n      <n>w = key expires in n weeks\n      <n>m = key expires in n months\n      <n>y = key expires in n years\nKey is valid for? IGNKey expires at IGN JST\nIs this correct? IGNKey is valid for? IGNinvalid value\nKey is valid for? IGNKey expires at IGN JST\nIs this correct? IGNGnuPG needs to construct a user ID to identify your key.\n\nIGNEmail IGNIGNYou selected this USER-ID:\n    \"Al <al@example.com>\"\n\nChange (N)ame, (C)omment, (E)mail or (O)kay/(Q)IGNgpg: Key generation canceled.\n",
+    "status": 2
+   },
+   {
+    "out": "gpg: checking the trustdb\ngpg: marginals needed: 3  completes needed: 1  trust model: pgp\ngpg: depth: 0  valid:   2  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 2u\ngpg: next trustdb check due at IGN\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   rsa2048 IGN [SC]\n      IGN\nuid           [ultimate] Jiro Sato (memo) <jiro@example.com>\nsub   rsa2048 IGN [E]\n\npub   ed25519 IGN [SC] [expires: IGN]\n      IGN\nuid           [ultimate] Taro Yamada <taro@example.com>\nsub   cv25519 IGN [E] [expires: IGN]\n\n",
+    "status": 0
+   },
+   {
+    "out": "Enter IGN",
+    "status": 0
+   },
+   {
+    "out": "gpg: Signature made IGN JST\ngpg:                using RSA key IGN\ngpg:                issuer \"jiro@example.com\"\ngpg: Good signature from \"Jiro Sato (memo) <jiro@example.com>\" [ultimate]\n",
+    "status": 0
+   },
+   {
+    "out": "Enter IGNgpg: signing failed: Bad passphrase\ngpg: signing failed: Bad passphrase\n",
+    "status": 2
+   }
+  ]
+ },
+ {
+  "name": "openssl",
+  "lines": [
+   "openssl version; echo -n abc > f; openssl dgst -sha256 f; openssl dgst f; openssl sha256 f; openssl dgst -md5 f; openssl dgst -sha256 nofile; openssl dgst -sha256 < f; echo -n abc | openssl dgst -sha256 -r; openssl dgst -sha1 f; openssl dgst -sha256 f f; openssl sha512 f; openssl md5 f; echo あいう > g; openssl dgst -sha256 g",
+   "openssl rand -base64 16 | wc -c; openssl rand -hex 8 | wc -c; openssl rand -base64 abc; openssl rand -base64 60 | wc; openssl rand -base64 0 | wc -c; openssl rand 5 | wc -c",
+   "openssl passwd -6 -salt abcdefgh pw; openssl passwd -6 pw | cut -c1-3; openssl passwd -1 -salt abcdefgh pw; echo pw | openssl passwd -6 -salt abc -stdin; openssl passwd -5 -salt abc pw",
+   {
+    "run": "openssl passwd -6",
+    "type": [
+     "pw",
+     "pw"
+    ],
+    "delay": 0.4
+   },
+   {
+    "run": "openssl passwd -6",
+    "type": [
+     "pw",
+     "qw"
+    ],
+    "delay": 0.4
+   },
+   "openssl foo; echo $?"
+  ],
+  "ignore": [
+   "^[0-9A-F]{16}:error",
+   "(?<=\\$[a-zA-Z0-9]{3}\\$)[./A-Za-z0-9]{43,}",
+   "(?<=\\$[a-zA-Z0-9]{8}\\$)[./A-Za-z0-9]{22,}",
+   "(?<=^\\$6\\$)[./A-Za-z0-9]{16}\\$[./A-Za-z0-9]{86}"
+  ],
+  "real": [
+   {
+    "out": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)\nSHA2-256(f)= ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nSHA256(f)= ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nSHA2-256(f)= ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nMD5(f)= 900150983cd24fb0d6963f7d28e17f72\nnofile: No such file or directory\nIGN:80000002:system library:file_ctrl:No such file or directory:../crypto/bio/bss_file.c:297:calling fopen(nofile, r)\nIGN:10080002:BIO routines:file_ctrl:system lib:../crypto/bio/bss_file.c:300:\nSHA2-256(stdin)= ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad *stdin\nSHA1(f)= a9993e364706816aba3e25717850c26c9cd0d89d\nSHA2-256(f)= ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nSHA2-256(f)= ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nSHA2-512(f)= ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f\nMD5(f)= 900150983cd24fb0d6963f7d28e17f72\nSHA2-256(g)= 128083c2f9c4f69d9fdd32616d67c580296ee5a5bd6e4ad8592911b2bf30358d\n",
+    "status": 0
+   },
+   {
+    "out": "25\n17\nrand: Can't parse \"abc\" as a number\nrand: Use -help for summary.\n      2       2      82\nrand: Use -help for summary.\n0\n5\n",
+    "status": 0
+   },
+   {
+    "out": "$6$abcdefgh$IGN\n$6$\n$1$abcdefgh$IGN\n$6$abc$IGN\n$5$abc$IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nVerifying - Password:\n$6$IGN\n",
+    "status": 0
+   },
+   {
+    "out": "Password:\nVerifying - Password:\nVerify failure\n",
+    "status": 1
+   },
+   {
+    "out": "Invalid command 'foo'; type \"help\" for a list.\n1\n",
+    "status": 0
+   }
+  ]
+ }
+]

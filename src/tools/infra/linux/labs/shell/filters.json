@@ -1,0 +1,131 @@
+{
+  "demos": {
+    "count": {
+      "title": "人気の品を数える",
+      "setup": "cd /home/student; printf \"%s\\n\" 2027-01-15,latte,2,900 2027-01-15,tea,1,400 2027-01-16,latte,1,450 2027-01-16,toast,3,1050 2027-01-17,tea,2,800 2027-01-17,latte,4,1800 > sales.csv; chown student: sales.csv",
+      "tasks": [
+        {
+          "ask": "まず `sort` を入れずに、`cut -d , -f 2 sales.csv | uniq -c` を実行してみましょう。",
+          "hint": "`cut` で品名の列を取り出し、`|` で `uniq -c` につなぎます。",
+          "answer": "cut -d , -f 2 sales.csv | uniq -c",
+          "check": {
+            "out": true
+          },
+          "done": "`latte` も `tea` も、あちこちに分かれました。隣としか比べていないからです。"
+        },
+        {
+          "ask": "間に `sort` をはさんで、品名ごとに1行にまとめましょう。",
+          "hint": "`cut …` と `uniq -c` の間に `| sort |` を入れます。`↑` で前の行を呼び出せます。",
+          "answer": "cut -d , -f 2 sales.csv | sort | uniq -c",
+          "check": {
+            "out": true
+          },
+          "done": "3つの品が1行ずつになりました。"
+        },
+        {
+          "ask": "最後に、回数の多い順に並べましょう。",
+          "hint": "後ろに `| sort -nr` を足します。",
+          "answer": "cut -d , -f 2 sales.csv | sort | uniq -c | sort -nr",
+          "check": {
+            "out": true
+          },
+          "done": "いちばん多く注文されたのは `latte` です。6万行あっても、打つ行は同じです。"
+        }
+      ]
+    },
+    "clean": {
+      "title": "注文メモをきれいにする",
+      "setup": "cd /home/student; printf '%s\\n' '--- memo ---' 'tea for table 1' 'tea and toast for table 2' > order.txt; chown student: order.txt",
+      "tasks": [
+        {
+          "ask": "`order.txt` の小文字を、全部大文字にして表示してみましょう。",
+          "hint": "`tr` はファイル名を取れません。`< order.txt` で渡します。",
+          "answer": "tr a-z A-Z < order.txt",
+          "check": {
+            "out": true
+          },
+          "done": "文字ごとの置き換えなので、言葉の切れ目に関係なく全部変わりました。"
+        },
+        {
+          "ask": "`tea` という言葉を `coffee` に置き換えて表示しましょう。",
+          "hint": "`sed` の `s/前/後/` を引用符で囲みます。",
+          "answer": "sed 's/tea/coffee/' order.txt",
+          "check": {
+            "out": true
+          },
+          "done": "長さの違う言葉にも置き換えられました。`order.txt` そのものは変わっていません。"
+        },
+        {
+          "ask": "1行目の飾りを取り除いて表示しましょう。",
+          "hint": "`sed` に、行番号と `d`（delete）を渡します。",
+          "answer": "sed 1d order.txt",
+          "check": {
+            "out": true
+          },
+          "done": "2行目からが出ました。`tail -n +2 order.txt` でも同じです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "図書室の貸出記録を集計する",
+    "intro": "ホームに、貸出の記録 `loans.csv` があります。1行目が見出しで、列は日付・本・借りた人・日数の順です。",
+    "setup": "cd /home/student; printf '%s\\n' date,book,member,days 2027-01-10,linux,abe,9 2027-01-10,cooking,mori,14 2027-01-11,linux,sato,21 2027-01-12,travel,abe,7 2027-01-13,linux,mori,3 2027-01-13,cooking,kato,10 2027-01-14,travel,sato,2 2027-01-15,linux,kato,5 2027-01-16,cooking,abe,8 > loans.csv\nprintf '%s\\n' 'Linnux study on Friday.' 'Bring a Linnux book, or borrow a Linnux book here.' > notice.txt\nchown student: loans.csv notice.txt",
+    "tasks": [
+      {
+        "ask": "`loans.csv` の先頭の2行だけを表示して、形を確かめてください。",
+        "hint": "先頭を見るコマンドに、`-n` で行数を伝えます。",
+        "answer": "head -n 2 loans.csv",
+        "check": {
+          "out": true
+        },
+        "done": "見出しと、最初の1件が見えました。区切りは `,` です。"
+      },
+      {
+        "ask": "見出しの行を除いた残りを、`body.csv` に保存してください。",
+        "hint": "「2行目から最後まで」は `tail -n +2` です。`sed` で1行目を消しても作れます。",
+        "answer": "tail -n +2 loans.csv > body.csv",
+        "check": {
+          "state": "cd /home/student; [ \"$(cat body.csv)\" = \"$(sed 1d loans.csv)\" ]"
+        },
+        "done": "9件の記録だけになりました。このあとは `body.csv` を使います。"
+      },
+      {
+        "ask": "本ごとの貸出の回数を多い順に並べ、`rank.txt` に保存してください。`uniq -c` の出力の形のままでかまいません。",
+        "hint": "2列目を `cut` で取り出し、並べる、数える、数の大きい順に並べる、の順につなぎます。",
+        "answer": "cut -d , -f 2 body.csv | sort | uniq -c | sort -nr > rank.txt",
+        "check": {
+          "state": "[ \"$(tr -s ' ' < /home/student/rank.txt | sed 's/^ //')\" = \"$(printf '4 linux\\n3 cooking\\n2 travel')\" ]"
+        },
+        "done": "1位は `linux` の4回でした。`cat rank.txt` で見られます。"
+      },
+      {
+        "ask": "`body.csv` に出てくる借りた人は、全部で何人ですか。同じ人は1人と数えて、数だけを表示してください。",
+        "hint": "3列目を取り出し、重なりを除いてから行数を数えます。",
+        "answer": "cut -d , -f 3 body.csv | sort -u | wc -l",
+        "check": {
+          "out": true
+        },
+        "done": "4人でした。`sort | uniq` とつないでも同じ数になります。"
+      },
+      {
+        "ask": "貸出の日数（4列目）がいちばん長い記録を、`body.csv` から1行だけ表示してください。",
+        "hint": "`sort` の区切りは `-t`、列は `-k` です。文字の順だと `9` が `21` より大きくなるので、数として比べます。",
+        "answer": "sort -t , -k 4,4nr body.csv | head -n 1",
+        "check": {
+          "out": true
+        },
+        "done": "21日の記録が出ました。`-n` を忘れると、9日の記録が選ばれてしまいます。"
+      },
+      {
+        "ask": "`notice.txt` には `Linnux` という打ち間違いが何か所もあります。全部 `Linux` に直した内容を、`fixed.txt` に保存してください。",
+        "hint": "1行に2回出てくる行があります。`s/前/後/` の最後に付ける文字を思い出しましょう。",
+        "answer": "sed 's/Linnux/Linux/g' notice.txt > fixed.txt",
+        "check": {
+          "state": "cd /home/student; [ \"$(cat fixed.txt)\" = \"$(printf 'Linux study on Friday.\\nBring a Linux book, or borrow a Linux book here.')\" ]"
+        },
+        "done": "`g` を付けたので、同じ行の2つ目も直りました。元の `notice.txt` は残っています。"
+      }
+    ]
+  }
+}

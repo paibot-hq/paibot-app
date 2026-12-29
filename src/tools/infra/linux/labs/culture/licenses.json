@@ -1,0 +1,39 @@
+{
+  "demos": {
+    "parts": {
+      "title": "部品のライセンスを調べる",
+      "intro": "メモのアプリ `memo-app` を引き継ぎました。Web サービスとして公開する前に、中の部品の約束を確かめます。",
+      "cwd": "/home/student/memo-app",
+      "setup": "mkdir -p /home/student/memo-app/parts; cd /home/student/memo-app; cat > LICENSE <<'EOF'\nMIT License\n\nCopyright (c) 2026 memo-app authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\nEOF\nprintf '# SPDX-License-Identifier: MIT\\nprint(\"color\")\\n' > parts/color.py\nprintf '# SPDX-License-Identifier: BSD-3-Clause\\nprint(\"date\")\\n' > parts/date.py\nprintf '# SPDX-License-Identifier: Apache-2.0\\nprint(\"mail\")\\n' > parts/mail.py\nprintf '# SPDX-License-Identifier: AGPL-3.0-or-later\\nprint(\"sync\")\\n' > parts/sync.py\nprintf '# SPDX-License-Identifier: MPL-2.0\\nprint(\"table\")\\n' > parts/table.py\nchown -R student: /home/student/memo-app",
+      "tasks": [
+        {
+          "ask": "`LICENSE` ファイルの最初の3行を表示して、アプリ本体のライセンスを確かめましょう。",
+          "hint": "先頭の行数を決めて表示するのは `head -n 3` です。",
+          "answer": "head -n 3 LICENSE",
+          "check": {
+            "ran": "^(head|cat|less|more|sed)\\b.*\\bLICENSE\\b"
+          },
+          "done": "本体は MIT でした。1行目に名前、3行目に著作権の表示があります。"
+        },
+        {
+          "ask": "`parts` の中のファイルから、`SPDX` を含む行を全部取り出しましょう。",
+          "hint": "`grep 探す言葉 parts/*` と書くと、`parts` の中の全部のファイルから探せます。",
+          "answer": "grep SPDX parts/*",
+          "check": {
+            "ran": "grep\\b.*\\bSPDX"
+          },
+          "done": "部品が5つ、ライセンスも5種類です。1つのアプリの中に、違う約束が同居しています。"
+        },
+        {
+          "ask": "ネットワークごしに使わせるだけでもソースの提供が関わる、AGPL の部品はどれでしょう。`AGPL` を含むファイルの名前だけを表示してください。",
+          "hint": "`grep` に `-l` も付けると、中身ではなくファイル名だけが出ます。",
+          "answer": "grep -l AGPL parts/*",
+          "check": {
+            "ran": "grep\\b(?=.*(\\s-[A-Za-z]*l|--files-with-matches)).*\\bAGPL"
+          },
+          "done": "`sync.py` でした。改造して Web サービスで使うなら、利用者がソースを手に入れられるようにします。"
+        }
+      ]
+    }
+  }
+}

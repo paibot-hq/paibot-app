@@ -1,0 +1,3588 @@
+[
+ {
+  "name": "history expansion",
+  "setup": "su student -c 'cd; touch abc xyz a1.txt'",
+  "lines": [
+   "echo [!a]*",
+   "echo [!a-b]?? x[!1]z",
+   "ls [!a]*",
+   "echo \"a!\"",
+   "echo \"#!/bin/bash\"",
+   "echo \"hi !\"",
+   "echo \"hi! there\"",
+   "echo \"x!=y\"",
+   "echo \"a\\!b\"",
+   "echo 'a!b' \"!echo\"",
+   "echo !",
+   "echo a!=b",
+   "echo \"[!b]*\"",
+   "[[ a != b ]] && echo ok",
+   "echo $!",
+   "echo ${!}",
+   "echo \"it's !nope\"",
+   "echo \"!\"",
+   "echo \"a!\" b",
+   "ls abc xyz",
+   "echo !*",
+   "ls abc xyz",
+   "echo !^",
+   "ls abc xyz",
+   "echo !:2",
+   "ls abc xyz",
+   "echo !!:s/abc/a1.txt/",
+   "echo !?xyz?",
+   "echo $(ls [!a]*)",
+   "echo \\!x",
+   "! true",
+   "echo \"`echo !zz`\"",
+   "echo x=!;echo b",
+   "echo a!zz",
+   "printf \"%s!\\n\" a",
+   "echo {!a}",
+   "echo hi # !foo",
+   "cat <<< '!a'",
+   "echo 'one\ntwo !nope'",
+   "echo \"one\ntwo\" '!nope'",
+   "sed -n '$!p' abc",
+   "false; ! echo hi",
+   "if [ ! -f nofile ]; then echo none; fi",
+   "[ ! -f nofile ] && echo \"none!\"",
+   "find . -name '*.txt' ! -name 'b*'",
+   "echo !e:0",
+   "^a1^abc^",
+   "^nope^x^",
+   "echo \"#!/bin/sh\" > s.sh; cat s.sh",
+   "echo '#!/bin/sh' > s.sh; cat s.sh",
+   "case abc in [!a]*) echo no;; *) echo yes;; esac",
+   "for f in [!x]*; do echo $f; done",
+   "x=foo; echo ${x/[!f]/_} ${x#[!a]}"
+  ],
+  "real": [
+   {
+    "out": "xyz\n",
+    "status": 0
+   },
+   {
+    "out": "xyz xyz\n",
+    "status": 0
+   },
+   {
+    "out": "xyz\n",
+    "status": 0
+   },
+   {
+    "out": "a!\n",
+    "status": 0
+   },
+   {
+    "out": "bash: !/bin/bash: event not found\n",
+    "status": 0
+   },
+   {
+    "out": "hi !\n",
+    "status": 0
+   },
+   {
+    "out": "hi! there\n",
+    "status": 0
+   },
+   {
+    "out": "x!=y\n",
+    "status": 0
+   },
+   {
+    "out": "a\\!b\n",
+    "status": 0
+   },
+   {
+    "out": "echo 'a!b' \"echo \"a\\!b\"\"\na!b echo a!b\n",
+    "status": 0
+   },
+   {
+    "out": "!\n",
+    "status": 0
+   },
+   {
+    "out": "a!=b\n",
+    "status": 0
+   },
+   {
+    "out": "[!b]*\n",
+    "status": 0
+   },
+   {
+    "out": "ok\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "out": "bash: !nope: event not found\n",
+    "status": 0
+   },
+   {
+    "out": "!\n",
+    "status": 0
+   },
+   {
+    "out": "a! b\n",
+    "status": 0
+   },
+   {
+    "out": "abc  xyz\n",
+    "status": 0
+   },
+   {
+    "out": "echo abc xyz\nabc xyz\n",
+    "status": 0
+   },
+   {
+    "out": "abc  xyz\n",
+    "status": 0
+   },
+   {
+    "out": "echo abc\nabc\n",
+    "status": 0
+   },
+   {
+    "out": "abc  xyz\n",
+    "status": 0
+   },
+   {
+    "out": "echo xyz\nxyz\n",
+    "status": 0
+   },
+   {
+    "out": "abc  xyz\n",
+    "status": 0
+   },
+   {
+    "out": "echo ls a1.txt xyz\nls a1.txt xyz\n",
+    "status": 0
+   },
+   {
+    "out": "echo echo ls a1.txt xyz\necho ls a1.txt xyz\n",
+    "status": 0
+   },
+   {
+    "out": "xyz\n",
+    "status": 0
+   },
+   {
+    "out": "!x\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "bash: !zz`: event not found\n",
+    "status": 1
+   },
+   {
+    "out": "bash: !: event not found\n",
+    "status": 1
+   },
+   {
+    "out": "bash: !zz: event not found\n",
+    "status": 1
+   },
+   {
+    "out": "bash: !\\n: event not found\n",
+    "status": 1
+   },
+   {
+    "out": "bash: !a}: event not found\n",
+    "status": 1
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "!a\n",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo !nope\n",
+    "status": 0
+   },
+   {
+    "out": "one\ntwo !nope\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "hi\n",
+    "status": 1
+   },
+   {
+    "out": "none\n",
+    "status": 0
+   },
+   {
+    "out": "none!\n",
+    "status": 0
+   },
+   {
+    "out": "./a1.txt\n",
+    "status": 0
+   },
+   {
+    "out": "echo echo\necho\n",
+    "status": 0
+   },
+   {
+    "out": "bash: :s^a1^abc^: substitution failed\n",
+    "status": 0
+   },
+   {
+    "out": "bash: :s^nope^x^: substitution failed\n",
+    "status": 0
+   },
+   {
+    "out": "bash: !/bin/sh: event not found\n",
+    "status": 0
+   },
+   {
+    "out": "#!/bin/sh\n",
+    "status": 0
+   },
+   {
+    "out": "yes\n",
+    "status": 0
+   },
+   {
+    "out": "a1.txt\nabc\ns.sh\n",
+    "status": 0
+   },
+   {
+    "out": "f_o oo\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "process substitution",
+  "lines": [
+   "printf \"b\\na\\n\" > a; printf \"a\\nc\\n\" > b",
+   "diff <(sort a) <(sort b)",
+   "cat <(echo a)",
+   "echo <(true)",
+   "echo x<(true)",
+   "echo \"<(true)\"",
+   "wc -l < <(cat a b)",
+   "while read x; do n=$((n+1)); last=$x; done < <(sort a); echo $n $last",
+   "join <(sort a) <(sort b)",
+   "cat <(echo a) <(echo b)",
+   "wc -l <(cat a)",
+   "grep a <(cat a b)",
+   "cat < (echo a)",
+   "cat <(echo $n; n=99); echo $n",
+   "source <(echo echo sourced)",
+   "bash <(echo 'echo script $1') arg",
+   "head -1 <(sort a) nofile",
+   "[ -f <(true) ] || echo nofile",
+   "[ -e <(true) ] && echo exists",
+   "[ -p <(true) ] && echo pipe",
+   "cat <(ls nofile)",
+   "diff <(sort a) a",
+   "paste <(cut -c1 a) <(cut -c1 b)",
+   "sort -m <(sort a) <(sort b)",
+   "cat <(echo a | tr a b) <(printf '%s\\n' \"x y\")",
+   "ls /dev/fd/63",
+   "diff -u <(echo a) <(echo a) && echo same",
+   "exit_test() { cat <(exit 3); echo $?; }; exit_test",
+   "cat <(echo a\n)"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "2c2\n< b\n---\n> c\n",
+    "status": 1
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "/dev/fd/63\n",
+    "status": 0
+   },
+   {
+    "out": "x/dev/fd/63\n",
+    "status": 0
+   },
+   {
+    "out": "<(true)\n",
+    "status": 0
+   },
+   {
+    "out": "4\n",
+    "status": 0
+   },
+   {
+    "out": "2 b\n",
+    "status": 0
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "2 /dev/fd/63\n",
+    "status": 0
+   },
+   {
+    "out": "a\na\n",
+    "status": 0
+   },
+   {
+    "out": "bash: syntax error near unexpected token `('\n",
+    "status": 2
+   },
+   {
+    "out": "2\n2\n",
+    "status": 0
+   },
+   {
+    "out": "sourced\n",
+    "status": 0
+   },
+   {
+    "out": "script arg\n",
+    "status": 0
+   },
+   {
+    "out": "==> /dev/fd/63 <==\na\nhead: cannot open 'nofile' for reading: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "nofile\n",
+    "status": 0
+   },
+   {
+    "out": "exists\n",
+    "status": 0
+   },
+   {
+    "out": "pipe\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access 'nofile': No such file or directory\n",
+    "status": 0
+   },
+   {
+    "out": "1d0\n< a\n2a2\n> a\n",
+    "status": 1
+   },
+   {
+    "out": "b\ta\na\tc\n",
+    "status": 0
+   },
+   {
+    "out": "a\na\nb\nc\n",
+    "status": 0
+   },
+   {
+    "out": "b\nx y\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access '/dev/fd/63': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "same\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "dash",
+  "lines": [
+   "[ -L /bin/sh ] && readlink /bin/sh",
+   "ls -l /usr/bin/sh | cut -c1-10",
+   "sh -c '[[ a = a ]] && echo ok'",
+   "sh -c 'echo {1..3}'",
+   "echo 'echo sourced' > x; sh -c 'source ./x'",
+   "sh -c '. ./x'",
+   "sh -c '. x'",
+   "sh -c 'a=(1 2); echo ${a[0]}'",
+   "sh -c 'function f { echo f; }; f'",
+   "sh -c 'function f() { echo f; }; f'",
+   "sh -c 'echo \"a\\nb\\tc\"'",
+   "sh -c 'echo -e \"a\\nb\"'",
+   "sh -c 'echo -n a; echo -ne b'",
+   "sh -c 'echo $0 $BASH_VERSION'",
+   "sh -c 'x=abc; echo ${x:1:2}'",
+   "sh -c 'x=abc; echo ${x/b/c}'",
+   "sh -c 'x=abc; echo ${x^^}'",
+   "sh -c 'x=abc; echo ${x#a} ${x%c} ${#x} ${y:-d}'",
+   "sh -c 'cat <<< hi'",
+   "sh -c 'cat <(echo a)'",
+   "sh -c 'echo $((1+2))'",
+   "sh -c 'echo $((2**3))'",
+   "sh -c '((1+2))'",
+   "sh -c 'i=0; i=$((i+1)); echo $i; echo $((i++))'",
+   "sh -c 'for ((i=0;i<3;i++)); do echo $i; done'",
+   "sh -c 'select x in a b; do echo $x; done'",
+   "sh -c 'echo $RANDOM end'",
+   "sh -c 'let x=1'",
+   "sh -c 'declare x=1'",
+   "sh -c 'f() { local x=1; echo $x; }; f'",
+   "sh -c '[ a == a ] && echo ok'",
+   "sh -c '[ a = a ] && echo ok'",
+   "sh -c 'test 1 -eq x'",
+   "sh -c '[ a'",
+   "sh -c '[ \"\" = a b ]'",
+   "sh -c 'echo $UID $HOSTNAME x'",
+   "sh -c 'pushd /tmp'",
+   "sh -c 'shopt'",
+   "sh -c 'type cd ls foo if'",
+   "sh -c 'command -v cd ls foo'",
+   "sh -c 'set -o pipefail; echo $?'",
+   "sh -c 'echo $\"hi\" '",
+   "sh -c 'if true; then'",
+   "sh -c 'if; then echo'",
+   "sh -c 'echo )'",
+   "sh -c 'nocmd'",
+   "sh -c './nofile'",
+   "sh -c '/etc'",
+   "sh -c 'read -p \"x: \" y < /dev/null; echo $?'",
+   "sh -c 'read -s y'",
+   "sh -c 'cd /nodir'",
+   "sh -c 'cat < nofile'",
+   "sh -c 'printf \"%s\\n\" a b'",
+   "sh -c 'exit abc'",
+   "sh -c 'shift 3'",
+   "sh -c 'x=1; readonly x; x=2; echo no'",
+   "sh -c 'echo ${x:?bad}; echo no'",
+   "sh -uc 'echo $x'",
+   "sh -c 'echo ~; echo \"a\\\\\\\\b\"; echo \"a\\cb\"; echo no'",
+   "sh -c 'x=5; y=x; echo $((x+1)) $((y+1))'",
+   "sh -c 'x=; echo $((x+1))'",
+   "sh -c 'echo $((x/0))'",
+   "sh -c 'a[0]=1; echo $?'",
+   "sh -c 'x+=1'",
+   "sh -c 'alias'",
+   "sh -c 'trap \"echo bye\" EXIT; exit 3'",
+   "sh -c 'echo $-'",
+   "sh -c 'history'",
+   "sh -c 'jobs; wait; echo ok'",
+   "sh -c 'export A=1 B; env | grep ^[AB]='",
+   "sh -c 'export A=1; export -p | grep A='",
+   "sh -c 'A=1; readonly A; readonly -p | tail -1'",
+   "sh -c 'umask; umask -S'",
+   "sh -c 'echo a\n)'",
+   "sh -c 'echo \"abc'",
+   "sh -c 'ls | '",
+   "sh -c 'while true; do echo a; break; done; done'",
+   "sh -c 'echo $(echo a'",
+   "sh -c \"echo 'a\"",
+   "sh -c 'case a in a) echo A;; esac; case b in [!a]) echo not a;; esac'",
+   "sh -c 'cat nofile > /nodir/x'",
+   "sh -c 'echo \"${1}\" $# \"$@\"' n a b",
+   "sh -c 'echo a | while read l; do echo \"[$l]\"; done'",
+   "sh -c 'cat << E\nhi $0\nE'",
+   "sh -c 'unset -v x; echo ${#}'",
+   "sh -c 'exec nofile'",
+   "sh -c 'eval \"echo a; (\"'",
+   "sh -c 'break; echo ok'",
+   "sh -c 'x=1 && echo ${x:+y} ${x-n} ${x%%1*}.'",
+   "sh -z",
+   "sh nofile.sh",
+   "sh /etc",
+   "echo 'echo hi; [[ a ]]' | sh",
+   "sh -x -c 'echo $(echo a); x=1; [ a = b ]'",
+   "dash -c '[[ a ]]'",
+   "/bin/sh -c '[[ a ]]'",
+   "sh -c 'echo $PPID' | grep -c .",
+   "bash -c 'echo a == b; [[ a == a ]] && echo {1..3}'",
+   "echo \"echo 'x\\ty'\" | sh",
+   "printf '%s\\n' 'x=1' 'if [[ $x == 1 ]]; then' '  echo one' 'fi' | sh"
+  ],
+  "real": [
+   {
+    "out": "dash\n",
+    "status": 0
+   },
+   {
+    "out": "lrwxrwxrwx\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: [[: not found\n",
+    "status": 127
+   },
+   {
+    "out": "{1..3}\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: source: not found\n",
+    "status": 127
+   },
+   {
+    "out": "sourced\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: .: x: not found\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"(\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"}\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"(\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "a\nb\tc\n",
+    "status": 0
+   },
+   {
+    "out": "-e a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "a-ne b\n",
+    "status": 0
+   },
+   {
+    "out": "sh\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: Bad substitution\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Bad substitution\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Bad substitution\n",
+    "status": 2
+   },
+   {
+    "out": "bc ab 3 d\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: Syntax error: redirection unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"(\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "3\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: arithmetic expression: expecting primary: \"2**3\"\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: 1+2: not found\n",
+    "status": 127
+   },
+   {
+    "out": "1\nsh: 1: arithmetic expression: expecting primary: \"i++\"\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: Bad for loop variable\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"do\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "end\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: let: not found\n",
+    "status": 127
+   },
+   {
+    "out": "sh: 1: declare: not found\n",
+    "status": 127
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: [: a: unexpected operator\n",
+    "status": 2
+   },
+   {
+    "out": "ok\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: test: Illegal number: x\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: [: missing ]\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: [: a: unexpected operator\n",
+    "status": 2
+   },
+   {
+    "out": "x\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: pushd: not found\n",
+    "status": 127
+   },
+   {
+    "out": "sh: 1: shopt: not found\n",
+    "status": 127
+   },
+   {
+    "out": "cd is a shell builtin\nls is /usr/bin/ls\nfoo: not found\nif is a shell keyword\n",
+    "status": 127
+   },
+   {
+    "out": "cd\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: set: Illegal option -o pipefail\n",
+    "status": 2
+   },
+   {
+    "out": "$hi\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: Syntax error: end of file unexpected (expecting \"fi\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \";\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \")\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: nocmd: not found\n",
+    "status": 127
+   },
+   {
+    "out": "sh: 1: ./nofile: not found\n",
+    "status": 127
+   },
+   {
+    "out": "sh: 1: /etc: Permission denied\n",
+    "status": 126
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: read: Illegal option -s\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: cd: can't cd to /nodir\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: cannot open nofile: No such file\n",
+    "status": 2
+   },
+   {
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: exit: Illegal number: abc\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: shift: can't shift that many\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: x: is read only\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: x: bad\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: x: parameter not set\n",
+    "status": 2
+   },
+   {
+    "out": "/home/student\na\\b\nano\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: Illegal number: x\n",
+    "status": 2
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: arithmetic expression: division by zero: \"x/0\"\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: a[0]=1: not found\n127\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: x+=1: not found\n",
+    "status": 127
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "bye\n",
+    "status": 3
+   },
+   {
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: history: not found\n",
+    "status": 127
+   },
+   {
+    "out": "ok\n",
+    "status": 0
+   },
+   {
+    "out": "A=1\n",
+    "status": 0
+   },
+   {
+    "out": "export A='1'\n",
+    "status": 0
+   },
+   {
+    "out": "readonly A='1'\n",
+    "status": 0
+   },
+   {
+    "out": "0022\nu=rwx,g=rx,o=rx\n",
+    "status": 0
+   },
+   {
+    "out": "a\nsh: 2: Syntax error: \")\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: Unterminated quoted string\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: end of file unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"done\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: end of file unexpected (expecting \")\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: Unterminated quoted string\n",
+    "status": 2
+   },
+   {
+    "out": "A\nnot a\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: cannot create /nodir/x: Directory nonexistent\n",
+    "status": 2
+   },
+   {
+    "out": "a 2 a b\n",
+    "status": 0
+   },
+   {
+    "out": "[a]\n",
+    "status": 0
+   },
+   {
+    "out": "hi sh\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: exec: nofile: not found\n",
+    "status": 127
+   },
+   {
+    "out": "sh: 1: eval: Syntax error: end of file unexpected (expecting \")\")\n",
+    "status": 2
+   },
+   {
+    "out": "ok\n",
+    "status": 0
+   },
+   {
+    "out": "y 1 .\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 0: Illegal option -z\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 0: cannot open nofile.sh: No such file\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "hi\nsh: 1: [[: not found\n",
+    "status": 127
+   },
+   {
+    "out": "+ echo a\n+ echo a\na\n+ x=1\n+ [ a = b ]\n",
+    "status": 1
+   },
+   {
+    "out": "dash: 1: [[: not found\n",
+    "status": 127
+   },
+   {
+    "out": "/bin/sh: 1: [[: not found\n",
+    "status": 127
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "a == b\n1 2 3\n",
+    "status": 0
+   },
+   {
+    "out": "x\ty\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 2: [[: not found\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "dash scripts",
+  "ignore": [
+   [
+    "name: *\\n",
+    "name: "
+   ]
+  ],
+  "lines": [
+   "printf '#!/bin/sh\\necho start\\nif [[ a = a ]]; then echo yes; fi\\n' > a.sh; chmod +x a.sh; ./a.sh; sh a.sh",
+   "printf '#!/bin/sh\\necho start\\na=(1 2)\\necho end\\n' > b.sh; chmod +x b.sh; ./b.sh; sh b.sh",
+   "printf '#!/bin/sh\\necho start\\nfunction f {\\n echo f\\n}\\nf\\n' > c.sh; chmod +x c.sh; ./c.sh",
+   "printf '#!/bin/sh\\necho start\\nif true; then\\necho a\\n' > d.sh; sh d.sh",
+   "printf '#!/bin/sh\\necho start\\nfor i in {1..3}; do echo $i; done\\nsource ./x\\necho end\\nnocmd\\n' > e.sh; sh e.sh",
+   "printf '#!/bin/sh\\necho $0 $1 $#\\n' > f.sh; chmod +x f.sh; ./f.sh a b",
+   "printf 'echo a\\nx=\"abc\\n' > g.sh; sh g.sh",
+   "printf 'for i in 1 2; do\\n echo $i\\ndone done\\n' > h.sh; sh h.sh",
+   "printf 'case a in\\n a) echo A;;\\n' > i.sh; sh i.sh",
+   "printf 'echo $(date\\n' > j.sh; sh j.sh",
+   "printf '[ a = a && echo b\\n' > k.sh; sh k.sh",
+   "printf 'set -e\\nfalse\\necho no\\n' > l.sh; sh l.sh",
+   "sh -n b.sh",
+   "bash b.sh",
+   "bash c.sh",
+   "printf '#!/bin/bash\\n[[ a ]] && echo {1..2}\\n' > m.sh; chmod +x m.sh; ./m.sh; sh m.sh",
+   "printf '#!/bin/sh\\nread -p \"name: \" n\\necho \"hi $n\"\\n' > n.sh; chmod +x n.sh",
+   {
+    "run": "./n.sh",
+    "type": [
+     "taro"
+    ]
+   },
+   "printf '#!/usr/bin/env sh\\necho {a,b}\\n' > o.sh; chmod +x o.sh; ./o.sh",
+   "printf 'echo {a,b}; [[ a ]] && echo y\\n' > p.sh; chmod +x p.sh; ./p.sh",
+   "printf '#!/bin/sh\\ni=1\\nwhile [ $i -le 3 ]; do\\n  echo $i\\n  i=$((i + 1))\\ndone\\n' > r.sh; sh r.sh",
+   "printf '#!/bin/sh\\ni=1\\nif [ $i == 1 ]; then echo one; else echo other; fi\\nif [ -z $q ]; then echo empty; fi\\nif [ $q = a ]; then echo a; fi\\n' > s.sh; sh s.sh"
+  ],
+  "real": [
+   {
+    "out": "start\n./a.sh: 3: [[: not found\nstart\na.sh: 3: [[: not found\n",
+    "status": 0
+   },
+   {
+    "out": "start\n./b.sh: 3: Syntax error: \"(\" unexpected\nstart\nb.sh: 3: Syntax error: \"(\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "start\n./c.sh: 3: function: not found\nf\n./c.sh: 5: Syntax error: \"}\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "start\nd.sh: 5: Syntax error: end of file unexpected (expecting \"fi\")\n",
+    "status": 2
+   },
+   {
+    "out": "start\n{1..3}\ne.sh: 4: source: not found\nend\ne.sh: 6: nocmd: not found\n",
+    "status": 127
+   },
+   {
+    "out": "./f.sh a 2\n",
+    "status": 0
+   },
+   {
+    "out": "a\ng.sh: 3: Syntax error: Unterminated quoted string\n",
+    "status": 2
+   },
+   {
+    "out": "h.sh: 3: Syntax error: \"done\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "i.sh: 3: Syntax error: end of file unexpected (expecting \")\")\n",
+    "status": 2
+   },
+   {
+    "out": "j.sh: 2: Syntax error: end of file unexpected (expecting \")\")\n",
+    "status": 2
+   },
+   {
+    "out": "k.sh: 1: [: missing ]\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "b.sh: 3: Syntax error: \"(\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "start\nend\n",
+    "status": 0
+   },
+   {
+    "out": "start\nf\n",
+    "status": 0
+   },
+   {
+    "out": "1 2\nm.sh: 2: [[: not found\n",
+    "status": 127
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "name: hi taro\n",
+    "status": 0
+   },
+   {
+    "out": "{a,b}\n",
+    "status": 0
+   },
+   {
+    "out": "a b\ny\n",
+    "status": 0
+   },
+   {
+    "out": "1\n2\n3\n",
+    "status": 0
+   },
+   {
+    "out": "s.sh: 3: [: 1: unexpected operator\nother\nempty\ns.sh: 5: [: =: unexpected operator\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "login shells",
+  "setup": "mkdir /home/student/bin; echo 'export EDITOR=vi' >> /home/student/.bashrc; echo 'export PROF=1' >> /home/student/.profile; chown -R student: /home/student",
+  "lines": [
+   "shopt login_shell",
+   "bash -lc 'alias; echo \"[$PS1]\"; echo $EDITOR'",
+   "bash -ic 'alias ll; echo $EDITOR; echo $-; shopt login_shell; echo $0; shopt expand_aliases; echo $PROF.'",
+   "bash -ic env | grep EDITOR",
+   "bash -c 'alias ll; echo $EDITOR; shopt expand_aliases'",
+   "bash -l <<< 'shopt login_shell; echo $0; echo $PROF; echo $-'",
+   "echo 'echo $EDITOR' | bash -l",
+   "bash -lic 'echo $PROF; echo $EDITOR; exit'",
+   "env -i bash -c 'echo hi'",
+   "env -i A=1 env",
+   "env -i ls -d /tmp",
+   "env -i PATH=/none bash -c 'echo hi'",
+   "env -i nocmd",
+   "env -i bash -lc 'echo $HOME'",
+   "bash -lc 'exit 3'",
+   "bash -ic 'exit 3'",
+   "bash -lc 'logout'",
+   "bash -c 'logout'",
+   "bash -ic 'll -d /tmp' | cut -c1-10",
+   "bash --login -c 'echo $PROF'",
+   "bash --noprofile -lc 'echo $PROF.'",
+   "bash --norc -ic 'alias; echo a'",
+   "bash -c 'shopt -s login_shell'",
+   "bash -lc 'echo $SHLVL'; bash -c 'echo $SHLVL'",
+   "bash -c 'echo $0 $1' n a",
+   "bash -c 'nocmd' n; bash -c 'nocmd'",
+   "printf 'echo $PROF $0 $1\\nshopt login_shell\\n' > s.sh; bash -l s.sh a",
+   "printf '#!/bin/bash -l\\necho $PROF $0 $1\\n' > t.sh; chmod +x t.sh; ./t.sh a",
+   "echo 'echo bye' >> .bash_logout; bash -lc 'echo x'; bash -lc 'exit'",
+   "su -c 'echo hi' nobody2",
+   "bash -ic 'false; echo !!; history' ",
+   "bash -i <<< 'echo $EDITOR' 2>/dev/null",
+   "BASH_ENV=e.sh; echo 'echo env read' > e.sh; export BASH_ENV; bash -c 'echo a'; bash s.sh; sh -c 'echo b'; unset BASH_ENV",
+   "sudo -i -u student bash -c 'shopt login_shell'"
+  ],
+  "real": [
+   {
+    "out": "login_shell    \toff\n",
+    "status": 1
+   },
+   {
+    "out": "[]\nvi\n",
+    "status": 0
+   },
+   {
+    "out": "alias ll='ls -alF'\nvi\nhimBHc\nlogin_shell    \toff\nbash\nexpand_aliases \ton\n.\n",
+    "status": 0
+   },
+   {
+    "out": "EDITOR=vi\n",
+    "status": 0
+   },
+   {
+    "out": "bash: line 1: alias: ll: not found\nvi\nexpand_aliases \toff\n",
+    "status": 1
+   },
+   {
+    "out": "login_shell    \ton\nbash\n1\nhBs\n",
+    "status": 0
+   },
+   {
+    "out": "vi\n",
+    "status": 0
+   },
+   {
+    "out": "1\nvi\nlogout\n",
+    "status": 0
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "A=1\n",
+    "status": 0
+   },
+   {
+    "out": "/tmp\n",
+    "status": 0
+   },
+   {
+    "out": "env: ‘bash’: No such file or directory\n",
+    "status": 127
+   },
+   {
+    "out": "env: ‘nocmd’: No such file or directory\n",
+    "status": 127
+   },
+   {
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 3
+   },
+   {
+    "out": "exit\n",
+    "status": 3
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "bash: line 1: logout: not login shell: use `exit'\n",
+    "status": 1
+   },
+   {
+    "out": "drwxrwxrwt\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": ".\n",
+    "status": 0
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "2\n2\n",
+    "status": 0
+   },
+   {
+    "out": "n a\n",
+    "status": 0
+   },
+   {
+    "out": "n: line 1: nocmd: command not found\nbash: line 1: nocmd: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "1 s.sh a\nlogin_shell    \ton\n",
+    "status": 0
+   },
+   {
+    "out": "1 ./t.sh a\n",
+    "status": 0
+   },
+   {
+    "out": "x\nbye\n",
+    "status": 0
+   },
+   {
+    "out": "su: user nobody2 does not exist or the user entry does not contain all the required fields\n",
+    "status": 1
+   },
+   {
+    "out": "!!\n",
+    "status": 0
+   },
+   {
+    "out": "vi\n",
+    "status": 0
+   },
+   {
+    "out": "env read\na\nenv read\ns.sh\nlogin_shell    \toff\nb\n",
+    "status": 0
+   },
+   {
+    "out": "login_shell    \toff\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "login shells as root",
+  "user": "root",
+  "setup": "echo 'export PROF=1' >> /home/student/.profile",
+  "lines": [
+   "su - student -c 'shopt login_shell; echo $0; echo $PROF'",
+   "su student -c 'shopt login_shell; echo $0; echo $PROF.'",
+   "su - student -c 'echo $PATH'"
+  ],
+  "real": [
+   {
+    "out": "login_shell    \ton\n-bash\n1\n",
+    "status": 0
+   },
+   {
+    "out": "login_shell    \toff\nbash\n.\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "nested",
+  "setup": "echo 'export PROF=1' >> /home/student/.profile; echo 'PS1=\"XX \"' >> /home/student/.bashrc;chown -R student: /home/student",
+  "ignore": [
+   [
+    "((?:#\\?|which\\?|番号:|^\\$|^>|^XX|^bash-5\\.2\\$)) *\\n",
+    "$1 "
+   ],
+   [
+    " +$",
+    ""
+   ],
+   [
+    "(\\S) {2,}(?=>|\\$)",
+    "$1 "
+   ]
+  ],
+  "lines": [
+   {
+    "run": "bash -l",
+    "type": [
+     "shopt login_shell",
+     "echo $0 $-",
+     "logout"
+    ]
+   },
+   {
+    "run": "bash -i",
+    "type": [
+     "shopt login_shell",
+     "echo $0 $PROF.",
+     "exit"
+    ]
+   },
+   {
+    "run": "bash --norc",
+    "type": [
+     "echo $0",
+     "exit"
+    ]
+   },
+   {
+    "run": "sh",
+    "type": [
+     "echo $0",
+     "exit 3"
+    ]
+   },
+   {
+    "run": "sh",
+    "type": [
+     "[[ a ]]",
+     ")",
+     "echo {1..2}",
+     "if true; then",
+     "echo a",
+     "fi",
+     "!!",
+     "echo \"a\\nb\"",
+     "nocmd",
+     "exit"
+    ]
+   },
+   {
+    "run": "bash --rcfile .profile",
+    "type": [
+     "echo $PROF",
+     "exit"
+    ]
+   }
+  ],
+  "real": [
+   {
+    "out": "XX login_shell    \ton\nXX bash himBHs\nXX",
+    "status": 0
+   },
+   {
+    "out": "XX login_shell    \toff\nXX bash .\nXX exit\n",
+    "status": 0
+   },
+   {
+    "out": "bash-5.2$ bash\nbash-5.2$ exit\n",
+    "status": 0
+   },
+   {
+    "out": "$ sh\n$",
+    "status": 3
+   },
+   {
+    "out": "$ sh: 1: [[: not found\n$ sh: 2: Syntax error: \")\" unexpected\n$ {1..2}\n$ > > a\n$ sh: 6: !!: not found\n$ a\nb\n$ sh: 8: nocmd: not found\n$",
+    "status": 127
+   },
+   {
+    "out": "XX 1\nXX exit\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "variables",
+  "lines": [
+   "echo $HISTFILE; echo $HISTSIZE $HISTFILESIZE $HISTCONTROL",
+   "export c",
+   "declare -p c",
+   "echo ${c-unset}",
+   "[ -v c ] || echo notset",
+   "export -p | grep \" c\"",
+   "env | grep ^c=",
+   "c=9; env | grep ^c=",
+   "declare d; declare -p d; echo ${d-unset}; d=3; declare -p d",
+   "declare -i n; n=2+3; echo $n; declare -p n",
+   "declare -r r; r=1",
+   "export -n c; declare -p c",
+   "export e=1 f; export | grep -E \" [ef]\\b\"",
+   "f1() { local v; echo ${v-unset}; }; f1",
+   "declare -a arr; declare -p arr; arr[2]=x; declare -p arr",
+   "declare -xi q=4; declare -p q",
+   "declare -f nofunc; echo $?",
+   "declare -p nope",
+   "declare -p x z",
+   "declare -x x; declare -p x; declare +x x; declare -p x",
+   "declare | grep ^x=",
+   "readonly rr; declare -p rr",
+   "export 1a",
+   "export g=1; bash -c 'echo $g; g=2; echo $g; env | grep ^g='",
+   "set -a; h=1; set +a; env | grep ^h=",
+   "unset e; env | grep ^e=",
+   "export e; e=2; bash -c 'echo $e'",
+   "export -f f1; bash -c f1",
+   "export | grep 'f1'",
+   "x=y; y=z; echo ${!x}"
+  ],
+  "real": [
+   {
+    "out": "/home/student/.bash_history\n1000 2000 ignoreboth\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "declare -x c\n",
+    "status": 0
+   },
+   {
+    "out": "unset\n",
+    "status": 0
+   },
+   {
+    "out": "notset\n",
+    "status": 0
+   },
+   {
+    "out": "declare -x c\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "c=9\n",
+    "status": 0
+   },
+   {
+    "out": "declare -- d\nunset\ndeclare -- d=\"3\"\n",
+    "status": 0
+   },
+   {
+    "out": "5\ndeclare -i n=\"5\"\n",
+    "status": 0
+   },
+   {
+    "out": "bash: r: readonly variable\n",
+    "status": 1
+   },
+   {
+    "out": "declare -- c=\"9\"\n",
+    "status": 0
+   },
+   {
+    "out": "declare -x e=\"1\"\ndeclare -x f\n",
+    "status": 0
+   },
+   {
+    "out": "unset\n",
+    "status": 0
+   },
+   {
+    "out": "declare -a arr\ndeclare -a arr=([2]=\"x\")\n",
+    "status": 0
+   },
+   {
+    "out": "declare -ix q=\"4\"\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "bash: declare: nope: not found\n",
+    "status": 1
+   },
+   {
+    "out": "bash: declare: x: not found\nbash: declare: z: not found\n",
+    "status": 1
+   },
+   {
+    "out": "declare -x x\ndeclare -- x\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "declare -r rr\n",
+    "status": 0
+   },
+   {
+    "out": "bash: export: `1a': not a valid identifier\n",
+    "status": 1
+   },
+   {
+    "out": "1\n2\ng=2\n",
+    "status": 0
+   },
+   {
+    "out": "h=1\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "2\n",
+    "status": 0
+   },
+   {
+    "out": "unset\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "z\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "umask",
+  "lines": [
+   "umask -p",
+   "umask -p -S",
+   "umask -S",
+   "umask -pS",
+   "umask -p 077; umask",
+   "umask 9",
+   "umask u=rwx,g=; umask -S",
+   "umask -z",
+   "umask xyz",
+   "umask u=rw,g=r,o=; umask",
+   "umask -S 022",
+   "umask 0027; umask",
+   "umask 1888",
+   "umask a-w; umask",
+   "umask +x; umask"
+  ],
+  "real": [
+   {
+    "out": "umask 0022\n",
+    "status": 0
+   },
+   {
+    "out": "umask -S u=rwx,g=rx,o=rx\n",
+    "status": 0
+   },
+   {
+    "out": "u=rwx,g=rx,o=rx\n",
+    "status": 0
+   },
+   {
+    "out": "umask -S u=rwx,g=rx,o=rx\n",
+    "status": 0
+   },
+   {
+    "out": "0077\n",
+    "status": 0
+   },
+   {
+    "out": "bash: umask: 9: octal number out of range\n",
+    "status": 1
+   },
+   {
+    "out": "u=rwx,g=,o=\n",
+    "status": 0
+   },
+   {
+    "out": "bash: umask: -z: invalid option\numask: usage: umask [-p] [-S] [mode]\n",
+    "status": 2
+   },
+   {
+    "out": "bash: umask: `x': invalid symbolic mode operator\n",
+    "status": 1
+   },
+   {
+    "out": "0137\n",
+    "status": 0
+   },
+   {
+    "out": "u=rwx,g=rx,o=rx\n",
+    "status": 0
+   },
+   {
+    "out": "0027\n",
+    "status": 0
+   },
+   {
+    "out": "bash: umask: 1888: octal number out of range\n",
+    "status": 1
+   },
+   {
+    "out": "0227\n",
+    "status": 0
+   },
+   {
+    "out": "0226\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "ulimit",
+  "lines": [
+   "ulimit -S -n 150; ulimit -n",
+   "ulimit -Sn 99999999",
+   "ulimit -n 200; ulimit -Hn; ulimit -Sn",
+   "ulimit -n 300",
+   "ulimit -Hn 150",
+   "ulimit -Hn 199",
+   "ulimit -n hard; ulimit -n",
+   "ulimit -n unlimited",
+   "ulimit -Hc; ulimit -Sc; ulimit -c unlimited; ulimit -c",
+   "ulimit -c 0; ulimit -c; ulimit -Hc",
+   "ulimit -c 1",
+   "ulimit -z",
+   "ulimit",
+   "ulimit -n abc",
+   "ulimit -Sn; bash -c 'ulimit -n 50; ulimit -n'; ulimit -n"
+  ],
+  "real": [
+   {
+    "out": "150\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ulimit: open files: cannot modify limit: Invalid argument\n",
+    "status": 1
+   },
+   {
+    "out": "200\n200\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ulimit: open files: cannot modify limit: Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "out": "bash: ulimit: open files: cannot modify limit: Invalid argument\n",
+    "status": 1
+   },
+   {
+    "out": "bash: ulimit: open files: cannot modify limit: Invalid argument\n",
+    "status": 1
+   },
+   {
+    "out": "200\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ulimit: open files: cannot modify limit: Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "out": "unlimited\n0\nunlimited\n",
+    "status": 0
+   },
+   {
+    "out": "0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ulimit: core file size: cannot modify limit: Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "out": "bash: ulimit: -z: invalid option\nulimit: usage: ulimit [-SHabcdefiklmnpqrstuvxPRT] [limit]\n",
+    "status": 2
+   },
+   {
+    "out": "unlimited\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ulimit: abc: invalid number\n",
+    "status": 1
+   },
+   {
+    "out": "200\n50\n200\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "hashed",
+  "setup": "mkdir /home/student/tools; printf '#!/bin/bash\necho hi\n' > /home/student/tools/hello; chmod +x /home/student/tools/hello; chown -R student: /home/student",
+  "lines": [
+   "PATH=$PATH:~/tools",
+   "type hello",
+   "hello",
+   "type hello",
+   "type ls; type -a ls; type -p hello; type -P hello; type -t hello",
+   "type date",
+   "hash -r; type hello; hash",
+   "hash hello; hash; type hello",
+   "hash nocmd; hash -t hello; hash -l",
+   "hash -d hello; hash",
+   "hash -d nocmd; hash -t nocmd",
+   "command -V hello; command -v hello",
+   "hello; hello; hash",
+   "mkdir other; mv tools/hello other; hello",
+   "which hello",
+   "PATH=$PATH:~/other; hello; type hello",
+   "ls > /dev/null; ls > /dev/null; type -a ls",
+   "type -a hello",
+   "hash -z",
+   "bash -c 'ls > /dev/null; hash; type ls'",
+   "hash cd"
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "hello is /home/student/tools/hello\n",
+    "status": 0
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "hello is hashed (/home/student/tools/hello)\n",
+    "status": 0
+   },
+   {
+    "out": "ls is aliased to `ls --color=auto'\nls is aliased to `ls --color=auto'\nls is /usr/bin/ls\nls is /bin/ls\n/home/student/tools/hello\n/home/student/tools/hello\nfile\n",
+    "status": 0
+   },
+   {
+    "out": "date is /usr/bin/date\n",
+    "status": 0
+   },
+   {
+    "out": "hello is /home/student/tools/hello\nhash: hash table empty\n",
+    "status": 0
+   },
+   {
+    "out": "hits\tcommand\n   0\t/home/student/tools/hello\nhello is hashed (/home/student/tools/hello)\n",
+    "status": 0
+   },
+   {
+    "out": "bash: hash: nocmd: not found\n/home/student/tools/hello\nbuiltin hash -p /home/student/tools/hello hello\n",
+    "status": 0
+   },
+   {
+    "out": "hash: hash table empty\n",
+    "status": 0
+   },
+   {
+    "out": "bash: hash: nocmd: not found\nbash: hash: nocmd: not found\n",
+    "status": 1
+   },
+   {
+    "out": "hello is /home/student/tools/hello\n/home/student/tools/hello\n",
+    "status": 0
+   },
+   {
+    "out": "hi\nhi\nhits\tcommand\n   2\t/home/student/tools/hello\n",
+    "status": 0
+   },
+   {
+    "out": "bash: /home/student/tools/hello: No such file or directory\n",
+    "status": 127
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "hi\nhello is hashed (/home/student/other/hello)\n",
+    "status": 0
+   },
+   {
+    "out": "ls is aliased to `ls --color=auto'\nls is /usr/bin/ls\nls is /bin/ls\n",
+    "status": 0
+   },
+   {
+    "out": "hello is /home/student/other/hello\n",
+    "status": 0
+   },
+   {
+    "out": "bash: hash: -z: invalid option\nhash: usage: hash [-lr] [-p pathname] [-dt] [name ...]\n",
+    "status": 2
+   },
+   {
+    "out": "hits\tcommand\n   1\t/usr/bin/ls\nls is hashed (/usr/bin/ls)\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "fc",
+  "lines": [
+   "echo one",
+   "echo two",
+   "ls nofile",
+   "fc -l",
+   "fc -l -2",
+   "fc -l 2 3",
+   "fc -ln -2",
+   "fc -lr -3",
+   "fc -l echo",
+   "fc -l ls echo",
+   "echo abc",
+   "fc -s abc=xyz",
+   "r=1; fc -s ec",
+   "fc -l 100",
+   "fc -l foo",
+   "fc -z",
+   "history 3",
+   "fc -s nosuch",
+   "history -d 1; history 2",
+   "history -z",
+   "history abc",
+   "history -c; history; echo a",
+   "fc -l",
+   "FCEDIT=cat fc",
+   "fc -e cat 2",
+   "fc -e - a=b",
+   "!nosuch",
+   "history 2",
+   " echo hidden",
+   "history 1",
+   "echo dup",
+   "echo dup",
+   "history 3",
+   "history | tail -1",
+   "history -w h.txt; tail -2 h.txt"
+  ],
+  "real": [
+   {
+    "out": "one\n",
+    "status": 0
+   },
+   {
+    "out": "two\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access 'nofile': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "out": "1\t echo one\n2\t echo two\n3\t ls nofile\n",
+    "status": 0
+   },
+   {
+    "out": "3\t ls nofile\n4\t fc -l\n",
+    "status": 0
+   },
+   {
+    "out": "2\t echo two\n3\t ls nofile\n",
+    "status": 0
+   },
+   {
+    "out": "\t fc -l -2\n\t fc -l 2 3\n",
+    "status": 0
+   },
+   {
+    "out": "7\t fc -ln -2\n6\t fc -l 2 3\n5\t fc -l -2\n",
+    "status": 0
+   },
+   {
+    "out": "2\t echo two\n3\t ls nofile\n4\t fc -l\n5\t fc -l -2\n6\t fc -l 2 3\n7\t fc -ln -2\n8\t fc -lr -3\n",
+    "status": 0
+   },
+   {
+    "out": "3\t ls nofile\n2\t echo two\n",
+    "status": 0
+   },
+   {
+    "out": "abc\n",
+    "status": 0
+   },
+   {
+    "out": "echo xyz\nxyz\n",
+    "status": 0
+   },
+   {
+    "out": "echo xyz\nxyz\n",
+    "status": 0
+   },
+   {
+    "out": "1\t echo one\n2\t echo two\n3\t ls nofile\n4\t fc -l\n5\t fc -l -2\n6\t fc -l 2 3\n7\t fc -ln -2\n8\t fc -lr -3\n9\t fc -l echo\n10\t fc -l ls echo\n11\t echo abc\n12\t echo xyz\n",
+    "status": 0
+   },
+   {
+    "out": "bash: fc: no command found\n",
+    "status": 1
+   },
+   {
+    "out": "bash: fc: -z: invalid option\nfc: usage: fc [-e ename] [-lnr] [first] [last] or fc -s [pat=rep] [command]\n",
+    "status": 2
+   },
+   {
+    "out": "   14  fc -l foo\n   15  fc -z\n   16  history 3\n",
+    "status": 0
+   },
+   {
+    "out": "bash: fc: no command found\n",
+    "status": 1
+   },
+   {
+    "out": "   16  fc -s nosuch\n   17  history -d 1; history 2\n",
+    "status": 0
+   },
+   {
+    "out": "bash: history: -z: invalid option\nhistory: usage: history [-c] [-d offset] [n] or history -anrw [filename] or history -ps arg [arg...]\n",
+    "status": 2
+   },
+   {
+    "out": "bash: history: abc: numeric argument required\n",
+    "status": 1
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "1\t fc -l\n",
+    "status": 0
+   },
+   {
+    "out": "fc -l\nfc -l\n1\t fc -l\n",
+    "status": 0
+   },
+   {
+    "out": "fc -l\nfc -l\n1\t fc -l\n",
+    "status": 0
+   },
+   {
+    "out": "fc -l\n1\t fc -l\n",
+    "status": 0
+   },
+   {
+    "out": "bash: !nosuch: event not found\n",
+    "status": 0
+   },
+   {
+    "out": "    1  fc -l\n    2  history 2\n",
+    "status": 0
+   },
+   {
+    "out": "hidden\n",
+    "status": 0
+   },
+   {
+    "out": "    3  history 1\n",
+    "status": 0
+   },
+   {
+    "out": "dup\n",
+    "status": 0
+   },
+   {
+    "out": "dup\n",
+    "status": 0
+   },
+   {
+    "out": "    3  history 1\n    4  echo dup\n    5  history 3\n",
+    "status": 0
+   },
+   {
+    "out": "    6  history | tail -1\n",
+    "status": 0
+   },
+   {
+    "out": "history | tail -1\nhistory -w h.txt; tail -2 h.txt\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "xtrace",
+  "lines": [
+   "bash -x -c 'x=$(date +%Y)' 2>&1 | head -1",
+   "bash -x -c 'echo $(echo $(echo a))'",
+   "printf '%s\\n' '#!/bin/bash' 'x=$(echo a)' 'for i in 1 2; do' '  echo $i' 'done' 'if [ $x = a ]; then echo yes; fi' 'f() { echo in; }' 'f' '[[ $x == a* ]] && echo m' '((y=1+2))' 'ls nofile 2>/dev/null' > a.sh; bash -x a.sh",
+   "printf '%s\\n' 'x=a' 'case $x in a) echo c;; esac' 'a=(1 \"b c\")' \"echo \\\"a b\\\" '' \\$((1+2)) 'it'\\\"'\\\"'s' 'a\\$b'\" 'X=1 true' 'y=3; while [ $y -gt 1 ]; do y=$((y-1)); done' 'for ((i=0;i<2;i++)); do :; done' 'export Q=1' 'l=\"a b\"' '(echo sub)' '{ echo grp; }' 'until true; do :; done' '! true' 'true && false || echo or' 'cat <<< hi' 'cat <<E' 'here' 'E' 'x+=b' 'z=' 'echo $z \"$z\"' > b.sh; bash -x b.sh",
+   "PS4='+ $LINENO: ' bash -x a.sh",
+   "PS4='+${LINENO}> ' bash -x a.sh 2>&1 | head -4",
+   "export PS4='+ line $LINENO: '; bash -x a.sh 2>&1 | head -5",
+   "PS4='+ ${BASH_SOURCE}:${LINENO}: ' bash -x a.sh 2>&1 | head -3",
+   "unset PS4; bash -x a.sh 2>&1 | head -2",
+   "set -x; echo a; x=$(echo b); set +x",
+   "PS4='> '; set -x; echo $(echo b); set +x",
+   "bash -xc 'x=a; [[ -n $x && ! -f q ]]; [[ $x =~ ^a ]]; [[ (a < b) || c == \"d e\" ]]; [ -f a.sh -a -n \"\" ]; declare v=1; let w=1+1; readonly u=1'",
+   "bash -xc 'if [ a = b ]; then :; elif test a; then echo b; else echo c; fi; select s in p q; do echo $s; break; done <<< 1'",
+   "bash -xc 'read a b <<< \"1 2\"; printf \"%s\\n\" $a; . ./nofile; eval echo hi; echo \"a\nb\"'",
+   "bash -xc 'a[1]=2; echo ${a[1]}; trap \"echo bye\" EXIT; exit 2'"
+  ],
+  "real": [
+   {
+    "out": "++ date +%Y\n",
+    "status": 0
+   },
+   {
+    "out": "+++ echo a\n++ echo a\n+ echo a\na\n",
+    "status": 0
+   },
+   {
+    "out": "++ echo a\n+ x=a\n+ for i in 1 2\n+ echo 1\n1\n+ for i in 1 2\n+ echo 2\n2\n+ '[' a = a ']'\n+ echo yes\nyes\n+ f\n+ echo in\nin\n+ [[ a == a* ]]\n+ echo m\nm\n+ (( y=1+2 ))\n+ ls nofile\n",
+    "status": 2
+   },
+   {
+    "out": "+ x=a\n+ case $x in\n+ echo c\nc\n+ a=(1 \"b c\")\n+ echo 'a b' '' 3 'it'\\''s' 'a$b'\na b  3 it's a$b\n+ X=1\n+ true\n+ y=3\n+ '[' 3 -gt 1 ']'\n+ y=2\n+ '[' 2 -gt 1 ']'\n+ y=1\n+ '[' 1 -gt 1 ']'\n+ (( i=0 ))\n+ (( i<2 ))\n+ :\n+ (( i++ ))\n+ (( i<2 ))\n+ :\n+ (( i++ ))\n+ (( i<2 ))\n+ export Q=1\n+ Q=1\n+ l='a b'\n+ echo sub\nsub\n+ echo grp\ngrp\n+ true\n+ true\n+ true\n+ false\n+ echo or\nor\n+ cat\nhi\n+ cat\nhere\n+ x+=b\n+ z=\n+ echo ''\n\n",
+    "status": 0
+   },
+   {
+    "out": "++ 2: echo a\n+ 2: x=a\n+ 3: for i in 1 2\n+ 4: echo 1\n1\n+ 3: for i in 1 2\n+ 4: echo 2\n2\n+ 6: '[' a = a ']'\n+ 6: echo yes\nyes\n+ 8: f\n+ 7: echo in\nin\n+ 9: [[ a == a* ]]\n+ 9: echo m\nm\n+ 10: (( y=1+2 ))\n+ 11: ls nofile\n",
+    "status": 2
+   },
+   {
+    "out": "++2> echo a\n+2> x=a\n+3> for i in 1 2\n+4> echo 1\n",
+    "status": 0
+   },
+   {
+    "out": "++ line 2: echo a\n+ line 2: x=a\n+ line 3: for i in 1 2\n+ line 4: echo 1\n1\n",
+    "status": 0
+   },
+   {
+    "out": "++ a.sh:2: echo a\n+ a.sh:2: x=a\n+ a.sh:3: for i in 1 2\n",
+    "status": 0
+   },
+   {
+    "out": "++ echo a\n+ x=a\n",
+    "status": 0
+   },
+   {
+    "out": "echo a\na\necho b\nx=b\nset +x\n",
+    "status": 0
+   },
+   {
+    "out": ">> echo b\n> echo b\nb\n> set +x\n",
+    "status": 0
+   },
+   {
+    "out": "+ x=a\n+ [[ -n a ]]\n+ [[ ! -f q ]]\n+ [[ a =~ ^a ]]\n+ [[ a < b ]]\n+ '[' -f a.sh -a -n '' ']'\n+ declare v=1\n+ let w=1+1\n+ readonly u=1\n+ u=1\n",
+    "status": 0
+   },
+   {
+    "out": "+ '[' a = b ']'\n+ test a\n+ echo b\nb\n+ select s in p q\n1) p\n2) q\n#? + echo p\np\n+ break\n",
+    "status": 0
+   },
+   {
+    "out": "+ read a b\n+ printf '%s\\n' 1\n1\n+ . ./nofile\nbash: line 1: ./nofile: No such file or directory\n+ eval echo hi\n++ echo hi\nhi\n+ echo 'a\nb'\na\nb\n",
+    "status": 0
+   },
+   {
+    "out": "+ a[1]=2\n+ echo 2\n2\n+ trap 'echo bye' EXIT\n+ exit 2\n+ echo bye\nbye\n",
+    "status": 2
+   }
+  ]
+ },
+ {
+  "name": "select",
+  "ignore": [
+   [
+    "((?:#\\?|which\\?|番号:|^\\$|^>|^XX|^bash-5\\.2\\$)) *\\n",
+    "$1 "
+   ],
+   [
+    " +$",
+    ""
+   ],
+   [
+    "(\\S) {2,}(?=>|\\$)",
+    "$1 "
+   ]
+  ],
+  "lines": [
+   {
+    "run": "select x in a b c; do echo \"got $x ($REPLY)\"; done",
+    "type": [
+     "1",
+     "9",
+     "",
+     "3",
+     "<C-d>"
+    ]
+   },
+   {
+    "run": "select x in a b; do echo $x; break; done",
+    "type": [
+     "2"
+    ]
+   },
+   {
+    "run": "PS3=\"which? \"; select f in one \"two words\" quit; do case $f in quit) break;; *) echo \"[$f]\";; esac; done",
+    "type": [
+     "2",
+     "3"
+    ]
+   },
+   {
+    "run": "select x in $(seq 1 25); do break; done",
+    "type": [
+     "1"
+    ]
+   },
+   "echo $x $REPLY",
+   {
+    "run": "set -- p q; select y; do echo $y; break; done",
+    "type": [
+     "1"
+    ]
+   },
+   "select z in; do echo; done",
+   {
+    "run": "select z in aaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb cccccccccccccccccccccc dddddddddddddddddd eeeeeeeeeeeee; do break; done",
+    "type": [
+     "1"
+    ]
+   },
+   {
+    "run": "select z in $(seq 1 100); do break; done",
+    "type": [
+     "5"
+    ]
+   },
+   "echo 2 | bash -c 'select x in a b; do echo $x; done; echo $?'",
+   "printf 'select x in a b; do\\n  echo $x\\n  break\\ndone < /dev/null\\necho st $?\\n' > s.sh; bash s.sh",
+   "printf 'PS3=\"番号: \"\\nselect x in 表示 終了; do\\n  case $x in\\n    表示) echo hi;;\\n    終了) break;;\\n    *) echo もう一度;;\\n  esac\\ndone\\n' > t.sh",
+   {
+    "run": "bash t.sh",
+    "type": [
+     "1",
+     "7",
+     "2"
+    ]
+   },
+   "type select",
+   "select 1x in a; do :; done",
+   {
+    "run": "select x in a b\ndo\necho $x\nbreak\ndone",
+    "type": [
+     "1"
+    ]
+   },
+   {
+    "run": "f() { select q in y n; do return 4; done; }; f",
+    "type": [
+     "1"
+    ]
+   }
+  ],
+  "real": [
+   {
+    "out": "1) a\n2) b\n3) c\n#? got a (1)\n#? got  (9)\n#? 1) a\n2) b\n3) c\n#? got c (3)\n#?",
+    "status": 1
+   },
+   {
+    "out": "1) a\n2) b\n#? b\n",
+    "status": 0
+   },
+   {
+    "out": "1) one\n2) two words\n3) quit\nwhich? [two words]\nwhich?",
+    "status": 0
+   },
+   {
+    "out": "1) 1\t 4) 4\t 7) 7\t10) 10\t13) 13\t16) 16\t19) 19\t22) 22\t25) 25\n2) 2\t 5) 5\t 8) 8\t11) 11\t14) 14\t17) 17\t20) 20\t23) 23\n3) 3\t 6) 6\t 9) 9\t12) 12\t15) 15\t18) 18\t21) 21\t24) 24\nwhich?",
+    "status": 0
+   },
+   {
+    "out": "1 1\n",
+    "status": 0
+   },
+   {
+    "out": "1) p\n2) q\nwhich? p\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "1) aaaaaaaaaaaaaaaaaaaaaaaaa\t\t4) dddddddddddddddddd\n2) bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\t5) eeeeeeeeeeeee\n3) cccccccccccccccccccccc\nwhich?",
+    "status": 0
+   },
+   {
+    "out": " 1) 1\t   14) 14    27) 27    40) 40\t 53) 53\t   66) 66    79) 79    92) 92\n 2) 2\t   15) 15    28) 28    41) 41\t 54) 54\t   67) 67    80) 80    93) 93\n 3) 3\t   16) 16    29) 29    42) 42\t 55) 55\t   68) 68    81) 81    94) 94\n 4) 4\t   17) 17    30) 30    43) 43\t 56) 56\t   69) 69    82) 82    95) 95\n 5) 5\t   18) 18    31) 31    44) 44\t 57) 57\t   70) 70    83) 83    96) 96\n 6) 6\t   19) 19    32) 32    45) 45\t 58) 58\t   71) 71    84) 84    97) 97\n 7) 7\t   20) 20    33) 33    46) 46\t 59) 59\t   72) 72    85) 85    98) 98\n 8) 8\t   21) 21    34) 34    47) 47\t 60) 60\t   73) 73    86) 86    99) 99\n 9) 9\t   22) 22    35) 35    48) 48\t 61) 61\t   74) 74    87) 87   100) 100\n10) 10\t   23) 23    36) 36    49) 49\t 62) 62\t   75) 75    88) 88\n11) 11\t   24) 24    37) 37    50) 50\t 63) 63\t   76) 76    89) 89\n12) 12\t   25) 25    38) 38    51) 51\t 64) 64\t   77) 77    90) 90\n13) 13\t   26) 26    39) 39    52) 52\t 65) 65\t   78) 78    91) 91\nwhich?",
+    "status": 0
+   },
+   {
+    "out": "1) a\n2) b\n#? b\n#? 1\n",
+    "status": 0
+   },
+   {
+    "out": "1) a\n2) b\n#? st 1\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "1) 表示\n2) 終了\n番号: hi\n番号: もう一度\n番号:",
+    "status": 0
+   },
+   {
+    "out": "select is a shell keyword\n",
+    "status": 0
+   },
+   {
+    "out": "bash: `1x': not a valid identifier\n",
+    "status": 1
+   },
+   {
+    "out": "1) a\n2) b\nwhich? a\n",
+    "status": 0
+   },
+   {
+    "out": "1) y\n2) n\nwhich?",
+    "status": 4
+   }
+  ]
+ },
+ {
+  "name": "unreadable and CRLF",
+  "lines": [
+   "printf 'echo hi\\n' > n.sh; chmod 111 n.sh; ./n.sh",
+   "bash n.sh; source ./n.sh; . n.sh; sh n.sh",
+   "sudo ./n.sh",
+   "printf '#!/bin/bash\\necho hi\\n' > m.sh; chmod 311 m.sh; ./m.sh",
+   "chmod 000 m.sh; ./m.sh",
+   "printf '#!/bin/bash\\r\\necho hi\\r\\n' > crlf.sh; chmod +x crlf.sh; ./crlf.sh",
+   "bash crlf.sh | cat -A",
+   "printf '#!/bin/bash\\r\\nif true; then\\r\\n  echo a\\r\\nfi\\r\\n' > cr2.sh; bash cr2.sh",
+   "printf '#!/usr/bin/env bash\\r\\necho hi\\r\\n' > cr3.sh; chmod +x cr3.sh; ./cr3.sh",
+   "PATH=$PATH:$HOME; crlf.sh",
+   "nohup ./crlf.sh; env ./crlf.sh; sh -c ./crlf.sh; sudo ./crlf.sh",
+   "printf '#!/no/such\\necho a\\n' > ns.sh; chmod +x ns.sh; ./ns.sh",
+   "printf '#!/bin/bash\\r\\nx=1\\r\\ncd /tmp\\r\\nls\\r\\nfor i in 1 2\\r\\ndo\\r\\necho $i\\r\\ndone\\r\\n' > cr5.sh; bash cr5.sh 2>&1 | cat -A",
+   "printf '#!/usr/bin/python9\\n' > py.sh; chmod +x py.sh; ./py.sh",
+   "printf '#!/usr/bin/env python9\\n' > py2.sh; chmod +x py2.sh; ./py2.sh",
+   "printf '\\xef\\xbb\\xbf#!/bin/bash\\necho bom\\n' > bom.sh; chmod +x bom.sh; ./bom.sh",
+   "printf '#! /bin/bash\\necho sp\\n' > sp.sh; chmod +x sp.sh; ./sp.sh",
+   "printf '\\n#!/bin/bash\\necho second\\n' > sec.sh; chmod +x sec.sh; ./sec.sh"
+  ],
+  "real": [
+   {
+    "out": "bash: ./n.sh: Permission denied\n",
+    "status": 126
+   },
+   {
+    "out": "bash: n.sh: Permission denied\nbash: ./n.sh: Permission denied\nbash: n.sh: Permission denied\nsh: 0: cannot open n.sh: Permission denied\n",
+    "status": 2
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "/bin/bash: ./m.sh: Permission denied\n",
+    "status": 126
+   },
+   {
+    "out": "bash: ./m.sh: Permission denied\n",
+    "status": 126
+   },
+   {
+    "out": "bash: ./crlf.sh: cannot execute: required file not found\n",
+    "status": 127
+   },
+   {
+    "out": "hi^M$\n",
+    "status": 0
+   },
+   {
+    "out": "cr2.sh: line 5: syntax error: unexpected end of file\n",
+    "status": 2
+   },
+   {
+    "out": "/usr/bin/env: ‘bash\\r’: No such file or directory\n/usr/bin/env: use -[v]S to pass options in shebang lines\n",
+    "status": 127
+   },
+   {
+    "out": "bash: /home/student/crlf.sh: cannot execute: required file not found\n",
+    "status": 127
+   },
+   {
+    "out": "nohup: ignoring input and appending output to 'nohup.out'\nnohup: failed to run command './crlf.sh': No such file or directory\nenv: ‘./crlf.sh’: No such file or directory\nsh: 1: ./crlf.sh: not found\nsudo: unable to execute ./crlf.sh: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "bash: ./ns.sh: cannot execute: required file not found\n",
+    "status": 127
+   },
+   {
+    "out": "cr5.sh: line 3: cd: $'/tmp\\r': No such file or directory$\ncr5.sh: line 4: $'ls\\r': command not found$\ncr5.sh: line 6: syntax error near unexpected token `$'do\\r''$\ncr5.sh: line 6: `do^M'$\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ./py.sh: cannot execute: required file not found\n",
+    "status": 127
+   },
+   {
+    "out": "/usr/bin/env: ‘python9’: No such file or directory\n",
+    "status": 127
+   },
+   {
+    "out": "./bom.sh: line 1: ﻿#!/bin/bash: No such file or directory\nbom\n",
+    "status": 0
+   },
+   {
+    "out": "sp\n",
+    "status": 0
+   },
+   {
+    "out": "second\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "syntax errors in scripts",
+  "lines": [
+   "printf 'echo a\\nx=\"abc\\necho b\\n' > g.sh; bash g.sh",
+   "printf 'echo a\\nif true; then\\necho b\\n' > h.sh; bash h.sh",
+   "printf 'echo a\\nfor i in 1 2; do\\necho b\\n}\\n' > i.sh; bash i.sh",
+   "printf 'echo $(date\\n' > j.sh; bash j.sh",
+   "printf 'case a in\\n a) echo A;;\\n' > k.sh; bash k.sh",
+   "bash -c 'if true; then'",
+   "bash -c 'echo )'",
+   "bash -c 'echo \"abc'",
+   "if true; then echo a; done",
+   "for i in 1 2; echo $i; done",
+   "echo hi >",
+   "echo a | | b",
+   "[[ a = ]]",
+   "f( { echo; }",
+   {
+    "run": "if [ a = a ]then echo; fi",
+    "type": [
+     "fi"
+    ]
+   }
+  ],
+  "real": [
+   {
+    "out": "a\ng.sh: line 2: unexpected EOF while looking for matching `\"'\n",
+    "status": 2
+   },
+   {
+    "out": "a\nh.sh: line 4: syntax error: unexpected end of file\n",
+    "status": 2
+   },
+   {
+    "out": "a\ni.sh: line 4: syntax error near unexpected token `}'\ni.sh: line 4: `}'\n",
+    "status": 2
+   },
+   {
+    "out": "j.sh: line 2: unexpected EOF while looking for matching `)'\n",
+    "status": 2
+   },
+   {
+    "out": "k.sh: line 3: syntax error: unexpected end of file\n",
+    "status": 2
+   },
+   {
+    "out": "bash: -c: line 2: syntax error: unexpected end of file\n",
+    "status": 2
+   },
+   {
+    "out": "bash: -c: line 1: syntax error near unexpected token `)'\nbash: -c: line 1: `echo )'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: -c: line 1: unexpected EOF while looking for matching `\"'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `done'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `echo'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `newline'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `|'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: unexpected argument `]]' to conditional binary operator\nbash: syntax error near `]]'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `{'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `fi'\n",
+    "status": 2
+   }
+  ]
+ },
+ {
+  "name": "more dash",
+  "ignore": [
+   [
+    "^((?:[$#>] )+)",
+    ""
+   ],
+   [
+    "^[$#>]\\n?",
+    ""
+   ]
+  ],
+  "lines": [
+   "sh -c \"echo \\$'a\\nb'\"",
+   "sh -c 'echo $\"hi\"'",
+   "sh -c 'echo \"\\033[1mx\\e[0m\\x41\\101\\0101\"'",
+   "sh -c 'my=\"a b\"; [ $my = x ]'",
+   "sh -c 'my=\"a b c d\"; [ $my = x ]'",
+   "sh -c '[ -v x ]'",
+   "sh -c '[ a \"<\" b ]'",
+   "sh -c '[ a \\< b ] && echo lt'",
+   "sh -c '[ 1 -gt ]'",
+   "sh -c '. ./no; echo no'",
+   "sh -c 'cd; pwd; cd /etc && pwd; cd - ; cd a b'",
+   "sh -c 'echo ${x'",
+   "sh -c 'echo `date'",
+   "sh -c 'if true; fi'",
+   "sh -c 'while true; done'",
+   "sh -c 'for x in a b; echo $x; done'",
+   "sh -c 'for i in 1 2 do echo $i; done'",
+   "sh -c 'if true; then echo a; fi foo'",
+   "sh -c 'echo a > '",
+   "sh -c 'echo a; ; echo b'",
+   "sh -c '&& echo a'",
+   "sh -c 'case a in a) echo x; esac'",
+   "sh -c '{ echo a; '",
+   "sh -c '( echo a '",
+   "sh -c 'f() echo a; f'",
+   "sh -c 'if [ a = a ] then echo a; fi'",
+   "sh -c 'echo $((1 +))'",
+   "sh -c 'echo $((1 2))'",
+   "sh -c 'x=08; echo $((x+1))'",
+   "sh -c 'unset x; set -u; echo a; echo $x; echo b'",
+   "sh -c 'set -e; false; echo no'",
+   "sh -c 'set -z'",
+   "sh -c 'export 1a=2'",
+   "sh -c 'unset 1a'",
+   "sh -c '1a=2'",
+   "sh -c 'type echo printf test [ source function [[ time let'",
+   "sh -c 'type nosuch'",
+   "sh -c 'command -v source; echo $?'",
+   "sh -c 'command -v if while echo'",
+   "sh -c 'read x y <<E\na b c\nE\necho \"$x|$y\"'",
+   "sh -c 'x=\"a   b\"; echo $x; for i in $x; do echo \"[$i]\"; done'",
+   "sh -c 'cat <<E'",
+   "bash -c 'cat <<E\nhi'",
+   "printf 'cat <<E\\nhi\\n' > hd.sh; bash hd.sh; sh hd.sh",
+   "sh -c 'echo hi | tr h H; echo $?; echo \"$@\" $#' sh 1 2",
+   "sh -c 'echo a; exit 3'",
+   "sh -c 'ls /nodir; echo $?'",
+   "sh -c 'x=$(false); echo $?; echo $(echo sub)'",
+   "sh -c 'printf \"%5d|%-5s|\\n\" 3 a; printf \"a\\tb\\n\"'",
+   "sh -c 'printf \"%q\\n\" \"a b\"'",
+   "sh -c 'printf \"%d\\n\" x'",
+   "sh -c 'echo -E a; echo -- a; echo'",
+   "sh -c 'exec echo hi'",
+   "sh -c 'trap - EXIT; test -f /etc/passwd && echo f; test'",
+   "sh -c 'x=1; { x=2; }; ( x=3 ); echo $x'",
+   "sh -c 'i=0; while [ $i -lt 3 ]; do i=$((i+1)); [ $i = 2 ] && continue; echo $i; done'",
+   "sh -c 'echo \"$0: $1\"' ./my.sh arg",
+   "sh -c 'nocmd' my.sh",
+   "sh -c ')' my.sh",
+   "sh -e -c 'false; echo no'",
+   "sh -c 'echo *.sh; echo [!h]*'",
+   "sh -c 'eval \")\"'",
+   "sh -c 'x=5; echo $x'\"'\"'a'\"'\"'\"b\"\\c'",
+   "sh -c 'ls | while read f; do echo \"$f\"; done'",
+   "sh -c 'local x=1'",
+   "sh -c 'return 3'",
+   "sh -c 'f() { return 3; }; f; echo $?'",
+   "sh -c 'alias ll=\"ls\"; ll'",
+   "sh -c 'cat nofile < alsono'",
+   "sh -c 'hash -z; echo $?'",
+   "sh -c 'umask -p; umask xyz'",
+   "sh -c 'echo ${#x} ${x:=5} $x ${x:+set}'",
+   "sh -c 'x=a.tar.gz; echo ${x%.*} ${x%%.*} ${x#*.} ${x##*.}'",
+   "sh -c 'shift; echo $1' a b c",
+   "sh -c 'cd /etc; echo $OLDPWD; echo $PWD'",
+   "sh -c 'set a b; echo $2; set -- ; echo $#'",
+   "sh -c 'IFS=:; x=a:b; for i in $x; do echo $i; done'",
+   "sh -c 'echo \"a!b\"'",
+   {
+    "run": "sh",
+    "type": [
+     "x=1",
+     "history",
+     "cd /nodir",
+     "echo $?",
+     "echo \"a",
+     "b\"",
+     "bash -c 'echo {1..2}'",
+     "exit"
+    ]
+   },
+   {
+    "run": "sudo sh",
+    "type": [
+     "whoami",
+     "exit"
+    ]
+   }
+  ],
+  "real": [
+   {
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "x\\x41AA\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: [: a: unexpected operator\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: [: a: unexpected operator\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: [: -v: unexpected operator\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "lt\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: [: -gt: argument expected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: .: cannot open ./no: No such file\n",
+    "status": 2
+   },
+   {
+    "out": "/home/student\n/etc\n/home/student\nsh: 1: cd: can't cd to a\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: Missing '}'\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: EOF in backquote substitution\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"fi\" unexpected (expecting \"then\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"done\" unexpected (expecting \"do\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: word unexpected (expecting \"do\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"done\" unexpected (expecting \"do\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: word unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: end of file unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \";\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"&&\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "x\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: Syntax error: end of file unexpected (expecting \"}\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: end of file unexpected (expecting \")\")\n",
+    "status": 2
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: Syntax error: \"fi\" unexpected (expecting \"then\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: arithmetic expression: expecting primary: \"1 +\"\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: arithmetic expression: expecting EOF: \"1 2\"\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Illegal number: 08\n",
+    "status": 2
+   },
+   {
+    "out": "a\nsh: 1: x: parameter not set\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "sh: 1: set: Illegal option -z\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: export: 1a: bad variable name\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: unset: 1a: bad variable name\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: 1a=2: not found\n",
+    "status": 127
+   },
+   {
+    "out": "echo is a shell builtin\nprintf is a shell builtin\ntest is a shell builtin\n[ is a shell builtin\nsource: not found\nfunction: not found\n[[: not found\ntime: not found\nlet: not found\n",
+    "status": 127
+   },
+   {
+    "out": "nosuch: not found\n",
+    "status": 127
+   },
+   {
+    "out": "127\n",
+    "status": 0
+   },
+   {
+    "out": "if\n",
+    "status": 0
+   },
+   {
+    "out": "a|b c\n",
+    "status": 0
+   },
+   {
+    "out": "a b\n[a]\n[b]\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "bash: line 2: warning: here-document at line 1 delimited by end-of-file (wanted `E')\nhi\n",
+    "status": 0
+   },
+   {
+    "out": "hd.sh: line 2: warning: here-document at line 1 delimited by end-of-file (wanted `E')\nhi\nhi\n",
+    "status": 0
+   },
+   {
+    "out": "Hi\n0\n1 2 2\n",
+    "status": 0
+   },
+   {
+    "out": "a\n",
+    "status": 3
+   },
+   {
+    "out": "ls: cannot access '/nodir': No such file or directory\n2\n",
+    "status": 0
+   },
+   {
+    "out": "1\nsub\n",
+    "status": 0
+   },
+   {
+    "out": "    3|a    |\na\tb\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: printf: %q: invalid directive\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: printf: x: expected numeric value\n0\n",
+    "status": 1
+   },
+   {
+    "out": "-E a\n-- a\n\n",
+    "status": 0
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "f\n",
+    "status": 1
+   },
+   {
+    "out": "2\n",
+    "status": 0
+   },
+   {
+    "out": "1\n3\n",
+    "status": 0
+   },
+   {
+    "out": "./my.sh: arg\n",
+    "status": 0
+   },
+   {
+    "out": "my.sh: 1: nocmd: not found\n",
+    "status": 127
+   },
+   {
+    "out": "my.sh: 1: Syntax error: \")\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 1
+   },
+   {
+    "out": "hd.sh\n[!h]*\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: eval: Syntax error: \")\" unexpected\n",
+    "status": 2
+   },
+   {
+    "out": "5abc\n",
+    "status": 0
+   },
+   {
+    "out": "hd.sh\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: local: not in a function\n",
+    "status": 2
+   },
+   {
+    "out": "",
+    "status": 3
+   },
+   {
+    "out": "3\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: ll: not found\n",
+    "status": 127
+   },
+   {
+    "out": "sh: 1: cannot open alsono: No such file\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: hash: Illegal option -z\n2\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 1: umask: Illegal option -p\nsh: 1: umask: Illegal mode: xyz\n",
+    "status": 2
+   },
+   {
+    "out": "0 5 5 set\n",
+    "status": 0
+   },
+   {
+    "out": "a.tar a tar.gz gz\n",
+    "status": 0
+   },
+   {
+    "out": "c\n",
+    "status": 0
+   },
+   {
+    "out": "/home/student\n/etc\n",
+    "status": 0
+   },
+   {
+    "out": "b\n0\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "a!b\n",
+    "status": 0
+   },
+   {
+    "out": "sh: 2: history: not found\nsh: 3: cd: can't cd to /nodir\n2\na\nb\n1 2\n",
+    "status": 0
+   },
+   {
+    "out": "root\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "more bash",
+  "lines": [
+   "echo $\"hi\"",
+   "x=(a b); x[3]=d; echo ${#x[@]} ${x[@]} ${x[3]} ${!x[@]}; unset x",
+   "x=5; ref=x; echo ${!ref}",
+   "eval \")\"",
+   "eval \"echo a; if\"",
+   "eval echo hi",
+   "for 1x in a; do echo; done",
+   "for x in 'a b' c; do echo \"$x\"; done",
+   "printf '%q\\n' \"a b\" 'it'\"'\"'s' '' plain '$x' 表示",
+   "bash -xc 'echo 表示 \"表 示\"'",
+   "bash -xc 'n=\"a b\"; for i in $n $(echo z); do :; done; case $n in x) ;; *) echo o;; esac; a=($n z); ((i<$#)); [[ $n ]]; [[ $n == \"a b\" ]]; [[ -z $n || $n != a* ]]'",
+   "bash -xc 'l=3; for ((i=l; i>1; i--)); do echo $i; done'",
+   "bash -xc 'cat <(echo a) > /dev/null' 2>&1 | sort",
+   "bash -c 'echo ${BASH_SOURCE}. ${FUNCNAME[0]}.; f() { echo ${FUNCNAME[0]}; }; f'",
+   "printf 'echo ${BASH_SOURCE[0]} $BASH_SOURCE $0\\nf() { echo $FUNCNAME $LINENO; }\\nf\\n' > src.sh; bash src.sh; . ./src.sh",
+   "f() { echo in; }; export -f f; bash -c f; unset -f f",
+   "bash -c 'if true; then\n'",
+   "bash -c $'echo a\\necho b )'",
+   "bash -c 'echo a\nif'",
+   "declare -p nope; declare -z",
+   "local x",
+   "unset -f nofunc; unset nosuch; echo $?",
+   "x=1; x+=2; echo $x; declare -i y=1; y+=2; echo $y",
+   "printf 'b\\na\\n' > a; cat a | tee >(sort > s.txt) > /dev/null; sleep 0.2; cat s.txt",
+   "type -a sh; ls -l $(which sh) | grep -o 'sh -> .*'; readlink -f /bin/sh; file /bin/sh",
+   "command -v bash sh dash",
+   "echo $BASH_VERSION; echo $0; echo ${0}",
+   "set -o | grep -E \"hist|emacs|monitor\"",
+   "set +H; echo \"a!b !x\"; set -H; echo \"a!b\"",
+   "set +o histexpand; echo !x; set -o histexpand",
+   "shopt -q login_shell; echo $?",
+   "shopt -s nosuch"
+  ],
+  "real": [
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "3 a b d d 0 1 3\n",
+    "status": 0
+   },
+   {
+    "out": "5\n",
+    "status": 0
+   },
+   {
+    "out": "bash: syntax error near unexpected token `)'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error: unexpected end of file\n",
+    "status": 2
+   },
+   {
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "out": "bash: `1x': not a valid identifier\n",
+    "status": 1
+   },
+   {
+    "out": "a b\nc\n",
+    "status": 0
+   },
+   {
+    "out": "a\\ b\nit\\'s\n''\nplain\n\\$x\n表示\n",
+    "status": 0
+   },
+   {
+    "out": "+ echo 表示 '表 示'\n表示 表 示\n",
+    "status": 0
+   },
+   {
+    "out": "+ n='a b'\n++ echo z\n+ for i in $n $(echo z)\n+ :\n+ for i in $n $(echo z)\n+ :\n+ for i in $n $(echo z)\n+ :\n+ case $n in\n+ echo o\no\n+ a=($n z)\n+ (( i<0 ))\n+ [[ -n a b ]]\n+ [[ a b == \\a\\ \\b ]]\n+ [[ -z a b ]]\n+ [[ a b != a* ]]\n",
+    "status": 1
+   },
+   {
+    "out": "+ l=3\n+ (( i=l ))\n+ (( i>1 ))\n+ echo 3\n3\n+ (( i-- ))\n+ (( i>1 ))\n+ echo 2\n2\n+ (( i-- ))\n+ (( i>1 ))\n",
+    "status": 0
+   },
+   {
+    "out": "+ cat /dev/fd/63\n++ echo a\n",
+    "status": 0
+   },
+   {
+    "out": ". .\nf\n",
+    "status": 0
+   },
+   {
+    "out": "src.sh src.sh src.sh\nf 2\n./src.sh ./src.sh bash\nf 2\n",
+    "status": 0
+   },
+   {
+    "out": "in\n",
+    "status": 0
+   },
+   {
+    "out": "bash: -c: line 2: syntax error: unexpected end of file\n",
+    "status": 2
+   },
+   {
+    "out": "a\nbash: -c: line 2: syntax error near unexpected token `)'\nbash: -c: line 2: `echo b )'\n",
+    "status": 2
+   },
+   {
+    "out": "a\nbash: -c: line 3: syntax error: unexpected end of file\n",
+    "status": 2
+   },
+   {
+    "out": "bash: declare: nope: not found\nbash: declare: -z: invalid option\ndeclare: usage: declare [-aAfFgiIlnrtux] [name[=value] ...] or declare -p [-aAfFilnrtux] [name ...]\n",
+    "status": 2
+   },
+   {
+    "out": "bash: local: can only be used in a function\n",
+    "status": 1
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "12\n3\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "sh is /usr/bin/sh\nsh is /bin/sh\nsh -> dash\n/usr/bin/dash\n/bin/sh: symbolic link to dash\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/bash\n/usr/bin/sh\n/usr/bin/dash\n",
+    "status": 0
+   },
+   {
+    "out": "5.2.21(1)-release\nbash\nbash\n",
+    "status": 0
+   },
+   {
+    "out": "emacs          \ton\nhistexpand     \ton\nhistory        \ton\nmonitor        \ton\n",
+    "status": 0
+   },
+   {
+    "out": "set +H; echo \"abash -c 'echo a\nif' x=1; x+=2; echo $x; declare -i y=1; y+=2; echo $y\"; set -H; echo \"abash -c 'echo a\nif'\"\nabash -c 'echo a\nif' x=1; x+=2; echo 12; declare -i y=1; y+=2; echo 3\nabash -c 'echo a\nif'\n",
+    "status": 0
+   },
+   {
+    "out": "set +o histexpand; echo x=1; x+=2; echo $x; declare -i y=1; y+=2; echo $y; set -o histexpand\nx=1\n122\n3\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "bash: shopt: nosuch: invalid shell option name\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "odds and ends",
+  "lines": [
+   "bash -xc \"echo $'a\\tb' $'a\\rb' $'a\\nb' $'\\e[1mx' $'a\\nb\\tc' x\\{y a,b\" 2>&1 | cat -A",
+   "alias a=$'b\\nc'; alias a; unalias a",
+   "printf '%q\\n' $'a\\nb' 'a,b' 'a=b' '{a}' '~x' 'x~'",
+   "a=(x y z); i=1; echo ${a[$i]} ${a[i+1]} ${a[-1]} ${a[${i}]} \"${a[@]:1}\" ${#a[1]}",
+   "a+=(w); a[1]=Y; echo ${a[*]}; unset 'a[0]'; echo ${a[@]} ${#a[@]} ${!a[@]}; for x in \"${a[@]}\"; do echo \"<$x>\"; done",
+   "for i in 1 2; do echo $i; break 5; done; echo z",
+   "break",
+   "bash -c \"break; echo a\"",
+   "bash -c 'for i in 1 2; do f() { break; }; f; echo $i; done'",
+   "bash -c 'exec nofile; echo no'",
+   "exec nofile",
+   "exec ./nofile",
+   "bash -ic nocmd",
+   "/bin/bash -c nocmd",
+   "echo nocmd | /bin/bash",
+   "echo 'echo $1 $-' | bash -s x y",
+   "bash -c \"cd nodir; echo \\$?\"",
+   "bash -c \"[[ a = ]]\"",
+   "env -u HOME bash -c 'echo $HOME.'",
+   "x=1 bash -c 'echo $x'; echo $x.",
+   "echo ${nosuch?}",
+   "echo ${nosuch:?message}; echo a",
+   "echo $((1/0))",
+   "set -u; echo $nosuch; set +u",
+   "bash -uc 'echo $nosuch; echo a'",
+   "bash -c 'source nofile; echo $?; . /etc'",
+   "bash -c 'exit abc; echo a'",
+   "bash -c 'shift 5; echo $?'",
+   "bash -c",
+   "sh -c",
+   "echo a | cat /dev/stdin",
+   "echo a > /dev/stdout | cat",
+   "bash <<< 'echo $0 $-; x=3; echo $x'",
+   "bash -c 'echo $SHLVL $0 $#' ; ( echo $SHLVL )",
+   "(exit 3); echo $?; (cd /tmp; pwd); pwd",
+   "(nocmd); echo $(nocmd2)",
+   "bash -c 'nocmd | cat; (nocmd2)'",
+   "f() { nocmd3; }; f",
+   "bash -c 'f() { nocmd3; }; f'",
+   "printf 'f() {\\n  nocmd\\n}\\nf\\necho $LINENO\\n' > ln.sh; bash ln.sh",
+   "printf 'nocmd\\n' > so.sh; . ./so.sh; source ./so.sh; bash -c '. ./so.sh'",
+   "echo a; echo b; history -a; tail -1 ~/.bash_history",
+   "unset HISTFILE; history -w hh; wc -l < hh",
+   "type cat; cat /dev/null; type cat",
+   "which nosuch; command -v nosuch; echo $?",
+   "rm(){ echo mine; }; rm; unset -f rm",
+   "printf '#!/bin/bash\\necho $0\\n' > ~/z1; chmod +x ~/z1; PATH=$PATH:~; z1; mv ~/z1 ~/z2; z1; z2",
+   "ls {a,b}{1,2}; echo {1..3} {a..c} {01..03} {1..10..3}",
+   "echo \"${a[@]/x/y}\"",
+   "let i=5; let i++; echo $i; ((i+=2)); echo $i; ((i>100)) || echo small",
+   "cat <(echo a) <(cat <(echo b))",
+   "while read -r l; do echo \"[$l]\"; done < <(printf 'x\\ny\\n')",
+   "f() { cat \"$1\"; }; f <(echo via)",
+   "diff <(ls /etc | head -3) <(ls /etc | head -4) > /dev/null; echo $?",
+   "bash -c 'diff <(echo a) <(echo b)'",
+   "printf '#!/bin/bash\\nexec > >(cat -n) 2>&1\\necho one\\necho two\\n' > ex.sh; bash ex.sh; sleep 0.2",
+   "x=1; x=2 eval 'echo $x'",
+   "echo 'a!b'; echo \"a\\!b\"; echo a\\!b",
+   "grep -v '^!' /etc/hostname",
+   "find /etc/hostname ! -name x",
+   "test ! -e nofile && echo ok",
+   "[ ! -e nofile ] && echo \"ok!\"",
+   "echo \"Hello, World!\"",
+   "echo \"Hello!!\"",
+   "echo '#!/bin/bash' > s1.sh; cat s1.sh",
+   "cat > s2.sh <<'E'\n#!/bin/bash\necho \"hi!\"\necho !!\nE",
+   "cat s2.sh",
+   "cat > s3.sh <<E\n#!/bin/bash\necho !nope\nE",
+   "cat s3.sh",
+   "sed -i 's/!!/x/' s2.sh; cat s2.sh",
+   "sed \"/^#/!d\" s2.sh",
+   "awk '!/#/' s2.sh",
+   "awk \"!/#/\" s2.sh",
+   "!!",
+   "!ls",
+   "!$",
+   "echo one two three",
+   "echo !!:1 !!:$",
+   "echo !!:p",
+   "!!",
+   "history 3",
+   "!-2"
+  ],
+  "real": [
+   {
+    "out": "+ echo 'a^Ib' $'a\\rb' 'a$\nb' '^[[1mx' 'a$\nb^Ic' 'x{y' a,b$\na^Ib a^Mb a$\nb ^[[1mx a$\nb^Ic x{y a,b$\n",
+    "status": 0
+   },
+   {
+    "out": "alias a='b\nc'\n",
+    "status": 0
+   },
+   {
+    "out": "$'a\\nb'\na\\,b\na=b\n\\{a\\}\n\\~x\nx~\n",
+    "status": 0
+   },
+   {
+    "out": "y z z y y z 1\n",
+    "status": 0
+   },
+   {
+    "out": "x Y z w\nY z w 3 1 2 3\n<Y>\n<z>\n<w>\n",
+    "status": 0
+   },
+   {
+    "out": "1\nz\n",
+    "status": 0
+   },
+   {
+    "out": "bash: break: only meaningful in a `for', `while', or `until' loop\n",
+    "status": 0
+   },
+   {
+    "out": "bash: line 1: break: only meaningful in a `for', `while', or `until' loop\na\n",
+    "status": 0
+   },
+   {
+    "out": "environment: line 1: break: only meaningful in a `for', `while', or `until' loop\n1\nenvironment: line 1: break: only meaningful in a `for', `while', or `until' loop\n2\n",
+    "status": 0
+   },
+   {
+    "out": "bash: line 1: exec: nofile: not found\n",
+    "status": 127
+   },
+   {
+    "out": "bash: exec: nofile: not found\n",
+    "status": 127
+   },
+   {
+    "out": "bash: /home/student/nofile: No such file or directory\n",
+    "status": 127
+   },
+   {
+    "out": "bash: nocmd: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "/bin/bash: line 1: nocmd: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "/bin/bash: line 1: nocmd: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "x hBs\n",
+    "status": 0
+   },
+   {
+    "out": "bash: line 1: cd: nodir: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "bash: -c: line 1: unexpected argument `]]' to conditional binary operator\nbash: -c: line 1: syntax error near `]]'\nbash: -c: line 1: `[[ a = ]]'\n",
+    "status": 2
+   },
+   {
+    "out": ".\n",
+    "status": 0
+   },
+   {
+    "out": "1\nw.\n",
+    "status": 0
+   },
+   {
+    "out": "bash: nosuch: parameter not set\n",
+    "status": 1
+   },
+   {
+    "out": "bash: nosuch: message\n",
+    "status": 1
+   },
+   {
+    "out": "bash: 1/0: division by 0 (error token is \"0\")\n",
+    "status": 1
+   },
+   {
+    "out": "bash: nosuch: unbound variable\n",
+    "status": 1
+   },
+   {
+    "out": "bash: line 1: nosuch: unbound variable\n",
+    "status": 127
+   },
+   {
+    "out": "bash: line 1: nofile: No such file or directory\n1\nbash: line 1: .: /etc: is a directory\n",
+    "status": 1
+   },
+   {
+    "out": "bash: line 1: exit: abc: numeric argument required\n",
+    "status": 2
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "bash: -c: option requires an argument\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 0: -c requires an argument\n",
+    "status": 2
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "bash hBs\n3\n",
+    "status": 0
+   },
+   {
+    "out": "2 bash 0\n1\n",
+    "status": 0
+   },
+   {
+    "out": "3\n/tmp\n/home/student\n",
+    "status": 0
+   },
+   {
+    "out": "bash: nocmd: command not found\nbash: nocmd2: command not found\n\n",
+    "status": 0
+   },
+   {
+    "out": "bash: line 1: nocmd: command not found\nbash: line 1: nocmd2: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "bash: nocmd3: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "environment: line 1: nocmd3: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "ln.sh: line 2: nocmd: command not found\n5\n",
+    "status": 0
+   },
+   {
+    "out": "bash: nocmd: command not found\nbash: nocmd: command not found\n./so.sh: line 1: nocmd: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "a\nb\necho a; echo b; history -a; tail -1 ~/.bash_history\n",
+    "status": 0
+   },
+   {
+    "out": "43\n",
+    "status": 0
+   },
+   {
+    "out": "cat is /usr/bin/cat\ncat is hashed (/usr/bin/cat)\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "mine\n",
+    "status": 0
+   },
+   {
+    "out": "/home/student/z1\nbash: /home/student/z1: No such file or directory\n/home/student/z2\n",
+    "status": 0
+   },
+   {
+    "out": "ls: cannot access 'a1': No such file or directory\nls: cannot access 'a2': No such file or directory\nls: cannot access 'b1': No such file or directory\nls: cannot access 'b2': No such file or directory\n1 2 3 a b c 01 02 03 1 4 7 10\n",
+    "status": 0
+   },
+   {
+    "out": "Y z w\n",
+    "status": 0
+   },
+   {
+    "out": "6\n8\nsmall\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "out": "[x]\n[y]\n",
+    "status": 0
+   },
+   {
+    "out": "via\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "1c1\n< a\n---\n> b\n",
+    "status": 1
+   },
+   {
+    "out": "     1\tone\n     2\ttwo\n",
+    "status": 0
+   },
+   {
+    "out": "2\n",
+    "status": 0
+   },
+   {
+    "out": "a!b\na\\!b\na!b\n",
+    "status": 0
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/hostname\n",
+    "status": 0
+   },
+   {
+    "out": "ok\n",
+    "status": 0
+   },
+   {
+    "out": "ok!\n",
+    "status": 0
+   },
+   {
+    "out": "Hello, World!\n",
+    "status": 0
+   },
+   {
+    "out": "echo \"Helloecho \"Hello, World!\"\"\nHelloecho Hello, World!\n",
+    "status": 0
+   },
+   {
+    "out": "#!/bin/bash\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "#!/bin/bash\necho \"hi!\"\necho !!\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "#!/bin/bash\necho !nope\n",
+    "status": 0
+   },
+   {
+    "out": "#!/bin/bash\necho \"hi!\"\necho x\n",
+    "status": 0
+   },
+   {
+    "out": "sed \"/^#/diff <(ls /etc | head -3) <(ls /etc | head -4) > /dev/null; echo $?\" s2.sh\nsed: -e expression #1, char 6: extra characters after command\n",
+    "status": 1
+   },
+   {
+    "out": "echo \"hi!\"\necho x\n",
+    "status": 0
+   },
+   {
+    "out": "bash: !/#/: event not found\n",
+    "status": 0
+   },
+   {
+    "out": "awk '!/#/' s2.sh\necho \"hi!\"\necho x\n",
+    "status": 0
+   },
+   {
+    "out": "ls {a,b}{1,2}; echo {1..3} {a..c} {01..03} {1..10..3}\nls: cannot access 'a1': No such file or directory\nls: cannot access 'a2': No such file or directory\nls: cannot access 'b1': No such file or directory\nls: cannot access 'b2': No such file or directory\n1 2 3 a b c 01 02 03 1 4 7 10\n",
+    "status": 0
+   },
+   {
+    "out": "{1..10..3}\nbash: 1: command not found\n",
+    "status": 127
+   },
+   {
+    "out": "one two three\n",
+    "status": 0
+   },
+   {
+    "out": "echo one three\none three\n",
+    "status": 0
+   },
+   {
+    "out": "echo echo one three\n",
+    "status": 0
+   },
+   {
+    "out": "echo echo one three\necho one three\n",
+    "status": 0
+   },
+   {
+    "out": "   76  echo one three\n   77  echo echo one three\n   78  history 3\n",
+    "status": 0
+   },
+   {
+    "out": "echo echo one three\necho one three\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "more syntax and names",
+  "lines": [
+   "sh -c 'if true; then echo a; )'",
+   "sh -c '{ echo a; )'",
+   "sh -c '{ echo a; fi'",
+   "sh -c '( echo a; fi )'",
+   "sh -c 'while true; do echo a; fi'",
+   "sh -c 'if true; then echo a; }'",
+   "sh -c 'if true; then echo a; ;; fi'",
+   "sh -c 'echo $(if true; )'",
+   "sh -c 'case a in a) echo a; fi'",
+   "printf 'if true; then\\n  echo a\\n)\\n' > a.sh; sh a.sh",
+   "printf 'if true; then\\n  echo a\\ndone\\n' > b.sh; sh b.sh",
+   "sh -c 'echo $LINENO'; printf 'echo $LINENO\\n\\necho $LINENO\\n' > l.sh; sh l.sh",
+   ". ./b.sh",
+   "bash -c '. ./b.sh'",
+   "eval 'echo a; done'",
+   "printf 'echo hi\\nfi\\n' > c.sh; source c.sh; . ./c.sh",
+   "bash --version | head -1; sh -c 'echo ${BASH_VERSION:-none}'",
+   "bash -n b.sh; echo $?; bash -n a.sh",
+   "echo $'\\u3042' \"$(printf '\\u3042')\"",
+   "bash -lc 'echo ${PATH%%:*}'",
+   "bash <<E\necho \"a\\$x\"\nE",
+   ". nofile; source ./nofile; echo $?",
+   "[[ -z \"\" && a != b ]] && echo ok; [[ abc =~ b(.) ]] && echo ${BASH_REMATCH[1]}",
+   "[[ 1 < 2 || $((i=5)) ]]; echo $i.",
+   "f() { local v=1; echo $v; v=2; }; f; echo $v.",
+   "export Z=1; Z=2 bash -c 'echo $Z'; echo $Z; env -u Z bash -c 'echo $Z.'",
+   "bash -c 'echo $0; echo ${10}; set -- a b; echo $@ $#; shift; echo $1'",
+   "trap 'echo bye' EXIT; trap; trap - EXIT",
+   "(trap 'echo sub' EXIT; echo in)",
+   "echo ${x:-$(echo d)} ${y:=e} $y; unset y",
+   "type -t if cd ls f nosuch; type -p ls cd; type -P cd"
+  ],
+  "real": [
+   {
+    "out": "sh: 1: Syntax error: \")\" unexpected (expecting \"fi\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \")\" unexpected (expecting \"}\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"fi\" unexpected (expecting \"}\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"fi\" unexpected (expecting \")\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"fi\" unexpected (expecting \"done\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"}\" unexpected (expecting \"fi\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \";;\" unexpected (expecting \"fi\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \")\" unexpected (expecting \"then\")\n",
+    "status": 2
+   },
+   {
+    "out": "sh: 1: Syntax error: \"fi\" unexpected (expecting \";;\")\n",
+    "status": 2
+   },
+   {
+    "out": "a.sh: 3: Syntax error: \")\" unexpected (expecting \"fi\")\n",
+    "status": 2
+   },
+   {
+    "out": "b.sh: 3: Syntax error: \"done\" unexpected (expecting \"fi\")\n",
+    "status": 2
+   },
+   {
+    "out": "\n\n\n",
+    "status": 0
+   },
+   {
+    "out": "bash: ./b.sh: line 3: syntax error near unexpected token `done'\nbash: ./b.sh: line 3: `done'\n",
+    "status": 2
+   },
+   {
+    "out": "./b.sh: line 3: syntax error near unexpected token `done'\n./b.sh: line 3: `done'\n",
+    "status": 2
+   },
+   {
+    "out": "bash: syntax error near unexpected token `done'\n",
+    "status": 2
+   },
+   {
+    "out": "hi\nbash: c.sh: line 2: syntax error near unexpected token `fi'\nbash: c.sh: line 2: `fi'\nhi\nbash: ./c.sh: line 2: syntax error near unexpected token `fi'\nbash: ./c.sh: line 2: `fi'\n",
+    "status": 2
+   },
+   {
+    "out": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)\nnone\n",
+    "status": 0
+   },
+   {
+    "out": "b.sh: line 3: syntax error near unexpected token `done'\nb.sh: line 3: `done'\n2\na.sh: line 3: syntax error near unexpected token `)'\na.sh: line 3: `)'\n",
+    "status": 2
+   },
+   {
+    "out": "あ あ\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/local/sbin\n",
+    "status": 0
+   },
+   {
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "out": "bash: nofile: No such file or directory\nbash: ./nofile: No such file or directory\n1\n",
+    "status": 0
+   },
+   {
+    "out": "ok\nc\n",
+    "status": 0
+   },
+   {
+    "out": ".\n",
+    "status": 0
+   },
+   {
+    "out": "1\n.\n",
+    "status": 0
+   },
+   {
+    "out": "2\n1\n.\n",
+    "status": 0
+   },
+   {
+    "out": "bash\n\na b 2\nb\n",
+    "status": 0
+   },
+   {
+    "out": "trap -- 'echo bye' EXIT\n",
+    "status": 0
+   },
+   {
+    "out": "in\nsub\n",
+    "status": 0
+   },
+   {
+    "out": "d e e\n",
+    "status": 0
+   },
+   {
+    "out": "keyword\nbuiltin\nalias\nfunction\n",
+    "status": 1
+   }
+  ]
+ }
+]

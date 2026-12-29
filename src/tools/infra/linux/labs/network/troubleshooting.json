@@ -1,0 +1,155 @@
+{
+  "demos": {
+    "walk": {
+      "title": "健康なときの姿を見る",
+      "unreal": "2台とルーターが要る",
+      "tasks": [
+        {
+          "ask": "まず `ip -br a` で、自分の口が起きていて、アドレスがあるかを見ましょう。",
+          "hint": "`enp0s3` の行が `UP` で、番号が付いていれば合格です。",
+          "answer": "ip -br a",
+          "check": {
+            "ran": "^ip\\s+(-\\S+\\s+)*a"
+          },
+          "done": "`UP` で `192.168.1.10/24` が付いています。1段目は合格です。"
+        },
+        {
+          "ask": "次はルーター `192.168.1.1` です。`ping` を1回送りましょう。",
+          "hint": "回数は `-c 1` で決めます。",
+          "answer": "ping -c 1 192.168.1.1",
+          "check": {
+            "ran": "^ping\\s+(.*\\s)?192\\.168\\.1\\.1(\\s|$)"
+          },
+          "done": "`0% packet loss` なら届いています。2段目も合格です。"
+        },
+        {
+          "ask": "外の `192.0.2.10` に、番号のまま `ping` を1回送りましょう。",
+          "hint": "宛先だけを変えます。",
+          "answer": "ping -c 1 192.0.2.10",
+          "check": {
+            "ran": "^ping\\s+(.*\\s)?192\\.0\\.2\\.10(\\s|$)"
+          },
+          "done": "外への道も生きています。"
+        },
+        {
+          "ask": "最後は名前です。`example.com` に `ping` を1回送りましょう。",
+          "hint": "同じ形で、番号の代わりに名前を書きます。",
+          "answer": "ping -c 1 example.com",
+          "check": {
+            "ran": "^ping\\s+(.*\\s)?example\\.com(\\s|$)"
+          },
+          "done": "名前が `192.0.2.10` に直され、返事も来ました。どこかで止まれば、そこが境目です。"
+        }
+      ]
+    },
+    "route": {
+      "title": "外への道を直す",
+      "unreal": "2台とルーターが要る",
+      "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.10/24\\n      routes:\\n        - to: default\\n          via: 192.168.1.1\\n      nameservers:\\n        addresses:\\n          - 192.168.1.1\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply; ip route del default",
+      "tasks": [
+        {
+          "ask": "`192.0.2.10` に `ping` を1回送って、どんな言葉が返るか見ましょう。",
+          "hint": "`-c 1` を付けます。失敗するのが正解です。",
+          "answer": "ping -c 1 192.0.2.10",
+          "check": {
+            "ran": "^ping\\s+(.*\\s)?192\\.0\\.2\\.10",
+            "fails": true
+          },
+          "done": "`Network is unreachable`。送る前に、自分のパソコンがあきらめています。"
+        },
+        {
+          "ask": "ルーターの `192.168.1.1` を通る、デフォルトルートを足しましょう。",
+          "hint": "`ip route` で `default` がないのを見てから、`sudo ip route add default via 番号` と打ちます。",
+          "answer": [
+            "ip route",
+            "sudo ip route add default via 192.168.1.1"
+          ],
+          "check": {
+            "state": "ip route show default | grep -q 'via 192.168.1.1 '"
+          },
+          "done": "経路の表に `default` の行が戻りました。"
+        },
+        {
+          "ask": "もう一度、`192.0.2.10` に `ping` を送りましょう。",
+          "hint": "`↑` で前の行を呼び出すと早いです。",
+          "answer": "ping -c 1 192.0.2.10",
+          "check": {
+            "ran": "^ping\\s+(.*\\s)?192\\.0\\.2\\.10"
+          },
+          "done": "届きました。足りなかったのは、外への道だけでした。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "つながらない朝",
+    "unreal": "2台とルーターが要る",
+    "intro": "「きのう設定を変えてから、`pc01` で `http://example.com` が開けません」。正しいルーターとDNSサーバーは、どちらも `192.168.1.1` です。壊れている場所は1つとは限りません。近い所から順に確かめてください。",
+    "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.10/24\\n      routes:\\n        - to: default\\n          via: 192.168.1.254\\n      nameservers:\\n        addresses:\\n          - 192.168.1.99\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply; nohup nc -lk 127.0.0.1 8080 > /dev/null 2>&1 &",
+    "tasks": [
+      {
+        "ask": "手元の線は生きていますか。ルーターの `192.168.1.1` に、`ping` を何回か送って確かめてください。",
+        "hint": "`-c` で回数を決めます。",
+        "answer": "ping -c 2 192.168.1.1",
+        "check": {
+          "ran": "^ping\\s+(.*\\s)?192\\.168\\.1\\.1(\\s|$)"
+        },
+        "done": "返事が来ました。口も線もルーターも無事です。境目は、この先にあります。"
+      },
+      {
+        "ask": "外の `192.0.2.10` には届きません。経路の表を見て間違いを見つけ、いまの状態だけを正しく直してください。設定ファイルは、まだ触りません。",
+        "hint": "`ip route` の `default` の行にある `via` を、正しいルーターの番号と比べます。間違った行がもうあるので、`add` は断られます。",
+        "answer": [
+          "ip route",
+          "sudo ip route replace default via 192.168.1.1"
+        ],
+        "check": {
+          "state": "ip route show default | grep -q 'via 192.168.1.1 ' && ! ip route show default | grep -q 192.168.1.254"
+        },
+        "done": "`192.168.1.254` という、いない相手に渡していました。これで番号なら外へ届きます。"
+      },
+      {
+        "ask": "それでも、名前では届きません。DNSサーバーの `192.168.1.1` に直接 `example.com` を聞き、返ってきたIPアドレスを `ip.txt` に書いてください。",
+        "hint": "`dig` に `@` で聞く相手を渡します。`+short` を付けて `>` で書き出せば一度に済みます。",
+        "answer": "dig +short @192.168.1.1 example.com > ip.txt",
+        "check": {
+          "state": "grep -q \"192[.]0[.]2[.]10\" /home/student/ip.txt"
+        },
+        "done": "`192.168.1.1` のDNSは元気でした。つまり、`pc01` が聞きにいく先のほうが間違っています。"
+      },
+      {
+        "ask": "設定ファイル `/etc/netplan/50-cloud-init.yaml` に残っている2つの間違い（ゲートウェイとDNSの参照先）を、どちらも `192.168.1.1` に直し、反映してください。",
+        "hint": "`sudo vi` で直すか、`sudo sed -i` で `192.168.1.254` と `192.168.1.99` を置き換えます。そのあと `sudo netplan apply` です。",
+        "answer": [
+          "sudo sed -i 's/192.168.1.254/192.168.1.1/; s/192.168.1.99/192.168.1.1/' /etc/netplan/50-cloud-init.yaml",
+          "sudo netplan apply"
+        ],
+        "check": {
+          "state": "! grep -qE '192[.]168[.]1[.](254|99)' /etc/netplan/50-cloud-init.yaml && ip route show default | grep -q 'via 192.168.1.1 ' && resolvectl dns enp0s3 | grep -q '192.168.1.1$' && getent hosts example.com > /dev/null"
+        },
+        "done": "その場の直しだけでは、再起動でまた壊れるところでした。設定も直ったので、もう安心です。"
+      },
+      {
+        "ask": "仕上げに、`example.com` という名前のまま、相手の `80` 番が応じることを確かめてください。",
+        "hint": "`nc -vz` でも、`curl` でもかまいません。",
+        "answer": "nc -vz example.com 80",
+        "check": {
+          "ran": "^((nc|ncat)\\s+.*example\\.com\\s+(80|http)\\s*$|(curl|wget)\\s+(?!.*(https:|example\\.com:)).*example\\.com)"
+        },
+        "done": "名前が引けて、道があり、窓口も開いています。全部の段が通りました。"
+      },
+      {
+        "ask": "帰りぎわに、もう1件。隣の席から「`pc01` の `8080` 番で動く開発中のサイトが見えない」と言われました。`8080` 番がどのIPアドレスで待ち受けているかを調べ、そのアドレスを `listen.txt` に書いてください。",
+        "hint": "`ss -tln` で `:8080` の行を探し、番号の前を見ます。",
+        "answer": [
+          "ss -tln",
+          "echo 127.0.0.1 > listen.txt"
+        ],
+        "check": {
+          "state": "grep -qF 127.0.0.1 /home/student/listen.txt && [ $(grep -oE \"([0-9]+[.]){3}[0-9]+\" /home/student/listen.txt | grep -vF 0.0.0.0 | sort -u | wc -l) = 1 ]"
+        },
+        "done": "`127.0.0.1` だったので、自分自身からしか使えません。ネットワークの故障ではなく、そのサイトの待ち受けの設定です。"
+      }
+    ]
+  }
+}

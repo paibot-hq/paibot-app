@@ -1,0 +1,143 @@
+{
+  "demos": {
+    "vanish": {
+      "title": "足した住所は残るか",
+      "unreal": "ネットワークの設定を変える",
+      "tasks": [
+        {
+          "ask": "`enp0s3` に、2つめのIPアドレス `192.168.1.50/24` を足しましょう。",
+          "hint": "`sudo ip addr add アドレス dev 口` の順に書きます。",
+          "answer": "sudo ip addr add 192.168.1.50/24 dev enp0s3",
+          "check": {
+            "state": "ip -4 addr show enp0s3 | grep -q \"inet 192.168.1.50/24\""
+          },
+          "done": "何も出なければ成功です。`ip -br -4 a` で、2つ並んでいるのが見えます。"
+        },
+        {
+          "ask": "再起動してから、`ip -br -4 a` でもう一度見てみましょう。",
+          "hint": "`sudo reboot` で再起動します。練習用なので、すぐに戻ってきます。",
+          "answer": [
+            "sudo reboot",
+            "ip -br -4 a"
+          ],
+          "check": {
+            "ran": "^ip\\s+.*\\ba",
+            "state": "! ip -4 addr show enp0s3 | grep -q 192.168.1.50"
+          },
+          "done": "`192.168.1.50` は消えました。どのファイルにも書いていなかったからです。"
+        }
+      ]
+    },
+    "netplan": {
+      "title": "YAMLを置いて効かせる",
+      "unreal": "ネットワークの設定を変える",
+      "intro": "ホームの `60-static.yaml` に、固定のIPアドレスの設定が書いてあります。",
+      "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.30/24\\n      routes:\\n        - to: default\\n          via: 192.168.1.1\\n      nameservers:\\n        addresses:\\n          - 192.168.1.1\\n' > /home/student/60-static.yaml; chown student: /home/student/60-static.yaml; chmod 600 /home/student/60-static.yaml",
+      "tasks": [
+        {
+          "ask": "`60-static.yaml` を、同じ名前のまま `/etc/netplan/` にコピーしましょう。",
+          "hint": "`/etc/netplan/` に書けるのは管理者だけなので、`sudo cp` を使います。",
+          "answer": "sudo cp 60-static.yaml /etc/netplan/",
+          "check": {
+            "state": "cmp -s /home/student/60-static.yaml /etc/netplan/60-static.yaml"
+          },
+          "done": "置いただけなので、いまの住所はまだ `192.168.1.10` のままです。"
+        },
+        {
+          "ask": "設定を反映しましょう。",
+          "hint": "`netplan` の後ろに、反映を表す言葉を続けます。管理者の権限が要ります。",
+          "answer": "sudo netplan apply",
+          "check": {
+            "state": "ip -4 addr show enp0s3 | grep -q \"inet 192.168.1.30/24\""
+          },
+          "done": "エラーが出なければ、YAMLは正しく読めています。"
+        },
+        {
+          "ask": "`ip -br -4 a` で、住所が変わったことを確かめましょう。",
+          "hint": "そのまま打ちます。",
+          "answer": "ip -br -4 a",
+          "check": {
+            "out": true
+          },
+          "done": "`192.168.1.30/24` になりました。ファイルに書いたので、再起動しても残ります。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "サーバーの住所を引っ越す",
+    "machine": "server01",
+    "unreal": "server01",
+    "setup": "touch /run/moving",
+    "intro": "ここはAlmaLinuxの `server01` です。住所の割り当てが変わり、`192.168.1.20` から `192.168.1.30` へ移すことになりました。口も接続の名前も `enp1s0` です。NetworkManagerの設定を直してください。",
+    "tasks": [
+      {
+        "ask": "まず試しに、`192.168.1.30/24` を、いまの住所に足す形で `enp1s0` に付けてください。再起動で消えてかまいません。",
+        "hint": "その場かぎりの変更なので `ip` を使います。",
+        "answer": "sudo ip addr add 192.168.1.30/24 dev enp1s0",
+        "check": {
+          "on": "server01",
+          "state": "ip -4 addr show enp1s0 | grep -q \"inet 192.168.1.30/24\" && ip -4 addr show enp1s0 | grep -q \"inet 192.168.1.20/24\""
+        },
+        "done": "2つの住所が同時に付きました。古い住所の利用者を切らずに、新しい住所を試せます。"
+      },
+      {
+        "ask": "試しは成功です。今度は、保存されている接続 `enp1s0` のIPアドレスを `192.168.1.30/24` に書き換えてください。",
+        "hint": "`nmcli con mod` で、`ipv4.addresses` を変えます。",
+        "answer": "sudo nmcli con mod enp1s0 ipv4.addresses 192.168.1.30/24",
+        "check": {
+          "on": "server01",
+          "state": "[ \"$(nmcli -g ipv4.addresses con show enp1s0)\" = 192.168.1.30/24 ]"
+        },
+        "done": "設定のほうは変わりました。いまの状態には、まだ古い住所が残っています。"
+      },
+      {
+        "ask": "書き換えた設定を、いまの状態に反映してください。",
+        "hint": "接続を上げ直します。",
+        "answer": "sudo nmcli con up enp1s0",
+        "check": {
+          "on": "server01",
+          "state": "ip -4 addr show enp1s0 | grep -q \"inet 192.168.1.30/24\" && ! ip -4 addr show enp1s0 | grep -q 192.168.1.20"
+        },
+        "done": "古い住所が外れ、`192.168.1.30` だけになりました。設定のとおりに作り直されたからです。"
+      },
+      {
+        "ask": "DNSの参照先に、いまの `192.168.1.1` を残したまま、2つめとして `192.0.2.53` を足し、`/etc/resolv.conf` に反映されるところまで進めてください。",
+        "hint": "項目の名前の前に `+` を付けると、後ろに足されます。そのあと、もう一度上げ直します。",
+        "answer": [
+          "sudo nmcli con mod enp1s0 +ipv4.dns 192.0.2.53",
+          "sudo nmcli con up enp1s0"
+        ],
+        "check": {
+          "on": "server01",
+          "state": "[ \"$(grep ^nameserver /etc/resolv.conf | awk '{print $2}' | xargs)\" = \"192.168.1.1 192.0.2.53\" ] && nmcli -g ipv4.dns con show enp1s0 | grep -q 192.0.2.53"
+        },
+        "done": "`/etc/resolv.conf` を直接さわらずに、中身が変わりました。このファイルを作っているのがNetworkManagerだからです。"
+      },
+      {
+        "ask": "このサーバーから `192.168.1.10` を、`desk` という短い名前でも呼べるようにしてください。DNSサーバーは使いません。",
+        "hint": "手元のメモ `/etc/hosts` に、番号、名前の順で足します。",
+        "answer": "echo '192.168.1.10 desk' | sudo tee -a /etc/hosts",
+        "check": {
+          "on": "server01",
+          "state": "getent hosts desk | grep -q \"^192.168.1.10 \" && getent hosts pc01 | grep -q \"^192.168.1.10 \""
+        },
+        "done": "これで `ping desk` と打てます。効くのは、この `server01` の中だけです。"
+      },
+      {
+        "ask": "最後に再起動して、`ip -br -4 a` で住所が残っていることを確かめてください。",
+        "hint": "`sudo reboot` のあと、もう一度見ます。",
+        "answer": [
+          "sudo reboot",
+          "ip -br -4 a"
+        ],
+        "check": {
+          "ran": "^(ip|nmcli|hostname)\\s",
+          "on": "server01",
+          "state": "[ ! -e /run/moving ] && ip -4 addr show enp1s0 | grep -q \"inet 192.168.1.30/24\""
+        },
+        "done": "`192.168.1.30/24` のままです。係の設定に書いたので、起きるたびにこの住所になります。"
+      }
+    ]
+  }
+}
