@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-28",
+ "asOf": "2026-12-31",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
   {
@@ -75,6 +75,58 @@
     {
      "name": "ScanNetSecurity(12月28日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/28/57180.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "nippon-kfc-analytics",
+   "date": "2026-12-23",
+   "name": "日本ケンタッキー・フライド・チキン(外部事業者のクラウド型データ分析サービス)",
+   "type": "leak",
+   "count": 17450000,
+   "countNote": "最大約1,745万人分(調査対象の会員データの規模で、確定した被害人数ではない)",
+   "data": "KFCアプリ会員の会員番号、氏名(カナ・一部漢字)、電話番号、生年月日、メールアドレス(一部)、KFCプリペイドカードの番号・PIN、外部サービスの連携情報(Ponta会員ID、V会員番号の一部)。従業員等の個人情報も漏えいの可能性があり調査中。クレジットカード番号(保有せず)とログインパスワードは含まれない",
+   "cause": "外部事業者が運営するクラウド型データ分析サービスへの第三者による不正アクセス(12月18日にアクセス、19日にデータの不正な持ち出しを把握)。手口の詳細は公表されていない",
+   "note": "第一報。日付は公式の発表日。プリペイドカードの不正利用のおそれがあるため一部機能を停止。個人情報保護委員会へ報告済み。",
+   "verification": "official",
+   "checkedAt": "2026-12-31",
+   "sources": [
+    {
+     "name": "日本KFC(お知らせ、12月23日)",
+     "url": "https://japan.kfc.co.jp/news_release/8208",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月29日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/29/57190.html",
+     "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "jfa-media-channel-server",
+   "date": "2026-12-23",
+   "name": "日本サッカー協会(JFAメディアチャンネル・登録指導者Eラーニング・審判指導教材サイトなど同一サーバーの複数サービス)",
+   "type": "leak",
+   "count": 4200,
+   "countNote": "確認済み:メディアチャンネル10名、指導者登録番号4件、審判登録番号193件、CMSツール3件。漏えいの可能性:メディアチャンネル本登録者約4,200名",
+   "data": "メールアドレスとハッシュ化されたパスワード(メディアチャンネル)、指導者・審判の登録番号、メールアドレス。クレジットカード情報は含まれない",
+   "cause": "12月9日、複数のサービスが動く同一サーバーへの、脆弱性を利用した第三者による不正アクセス。サーバーを停止して調査中",
+   "note": "2026年10月の「JFA Passport」(jfa-passport)とは別の件。件数の数字は項目ごとに異なるため、最大の約4,200名を count とした。",
+   "verification": "official",
+   "checkedAt": "2026-12-31",
+   "sources": [
+    {
+     "name": "日本サッカー協会(12月23日)",
+     "url": "https://www.jfa.jp/news/00037203/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月29日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/29/57191.html",
      "kind": "aggregator"
     }
    ],
@@ -901,6 +953,37 @@
      "name": "sbbit(12月12日)",
      "url": "https://www.sbbit.jp/article/cont1/189233",
      "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "ntt-west-certificate-service",
+   "date": "2026-12-11",
+   "name": "NTT西日本(大学向け「証明書発行サービス」)",
+   "type": "leak",
+   "count": 120000,
+   "countNote": "約12万人分(9大学。12月17日の第2報)",
+   "data": "発行済みの在学証明書・卒業証明書・成績証明書などのPDFの一部。証明書に記載があれば住所・電話番号・生年月日も含む",
+   "cause": "システムの脆弱性を突いた第三者による不正アクセス(12月10日に不審なアクセスログを発見しサービスを緊急停止)。他の大学も狙われていた可能性があるとしている",
+   "note": "日付は初報(12月11日)。ITmedia NEWSは12月11日に初報、17日に第2報、techno-edgeは17日に公表と報じており、公表日に差がある。12月23日の第3報で9大学名が出たとScanNetSecurityは伝えるが、NTT西日本の発表PDF(第1〜3報)は本文を読み取れなかったため、official にはしていない。再開時期は未定。",
+   "verification": "reported",
+   "checkedAt": "2026-12-31",
+   "sources": [
+    {
+     "name": "ITmedia NEWS(12月21日)",
+     "url": "https://www.itmedia.co.jp/news/article/2612/21/2000004247/",
+     "kind": "press"
+    },
+    {
+     "name": "techno-edge(12月18日)",
+     "url": "https://www.techno-edge.net/article/2026/12/18/6060.html",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(12月29日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/29/57189.html",
+     "kind": "aggregator"
     }
    ],
    "origin": "attack"
@@ -4036,27 +4119,6 @@
     {
      "name": "ソースネクスト(お詫びとお知らせ)",
      "url": "https://www.sourcenext.com/support/i/2026/1015_info/",
-     "kind": "official"
-    }
-   ],
-   "origin": "attack"
-  },
-  {
-   "id": "dir-naito",
-   "date": "2026-10-15",
-   "name": "大和総研(内藤証券のインターネット取引システム)",
-   "type": "leak",
-   "count": 631,
-   "countNote": "最大631名",
-   "data": "氏名、住所、電話番号、メールアドレス、証券口座番号、勤務先、出金先金融機関名・支店名・口座番号",
-   "cause": "第三者による不正アクセス(10月14日4時46分〜6時56分、Webサーバー。ログイン中の利用者の一時データベースにアクセス)",
-   "note": "業務用データベース(資産状況・取引内容)に不正アクセスの痕跡は確認されていない。この情報のみでは口座へのログインや取引はできないとしている。不正利用や不正出金は確認されていない。",
-   "verification": "official",
-   "checkedAt": "2026-10-16",
-   "sources": [
-    {
-     "name": "大和総研(公表文 PDF)",
-     "url": "https://www.dir.co.jp/release/2026101501.pdf",
      "kind": "official"
     }
    ],
