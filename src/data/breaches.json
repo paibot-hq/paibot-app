@@ -1,7 +1,38 @@
 {
- "asOf": "2026-12-31",
+ "asOf": "2027-01-01",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "aeon-retail-netsuper-dec",
+   "date": "2026-12-28",
+   "name": "イオンリテール(「おうちでイオン イオンネットスーパー」)",
+   "type": "other",
+   "count": null,
+   "countNote": "件数は未公表(影響範囲は調査中)",
+   "data": "影響を受けた情報は未公表。クレジットカード情報は保持しておらず対象外とされる",
+   "cause": "第三者による不正アクセス。12月26日に確認し、サイトを一時停止(12月27日に緊急メンテナンスと告知、28日に不正アクセスを公表)。再開時期は未定。停止前に確定した注文(予約含む)は予定どおり配達",
+   "note": "イオンリテールの発表PDF(aeonretail.jp/pdf/261228R_0.pdf)と告知ページ(shop.aeon.com/netsuper/)は本文を読み取れず(PDFは文字が埋め込み形式、告知ページはアクセス拒否)、ITmedia NEWSとTechno-Edgeの報道で確認した。公式が読めれば official に上げる。個人情報の漏えいの有無は未発表のため type は other。",
+   "verification": "reported",
+   "checkedAt": "2027-01-01",
+   "sources": [
+    {
+     "name": "ITmedia NEWS(12月28日)",
+     "url": "https://www.itmedia.co.jp/news/article/2612/28/2000004466/",
+     "kind": "press"
+    },
+    {
+     "name": "Techno-Edge(12月28日)",
+     "url": "https://www.techno-edge.net/article/2026/12/28/6190.html",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月28日)",
+     "url": "https://www.security-next.com/194806",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "zurich-life-mypage",
    "date": "2026-12-25",
@@ -756,6 +787,37 @@
      "name": "Security NEXT(12月16日)",
      "url": "https://www.security-next.com/194275",
      "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "mitsui-fudosan-realty-appraisal",
+   "date": "2026-12-14",
+   "name": "三井不動産リアルティ(「三井のリハウス」の不動産査定システム)",
+   "type": "leak",
+   "count": 733,
+   "countNote": "査定依頼者の情報733件(第2報の項目別: 周辺の取引事例389件、登記情報3,012件、他社の担当者等1,239件、従業員1,073件。延べ件数で合算しない)",
+   "data": "査定依頼者の氏名・住所・電話番号・メールアドレス、物件の所在地・マンション名・査定価格など。クレジットカード・銀行口座・運転免許証・マイナンバーは含まれないとされる",
+   "cause": "第三者による不正アクセス(12月8日に確認し、サーバーを停止)。侵入経路は未公表",
+   "note": "公表日は、一創のブログが会社の第1報を12月14日としており、NHKの記事は12月15日付。会社の発表PDF(mf-realty.jp/news/2026/re_pdf/20261214_01.pdf ほか)は文字が埋め込み形式で本文を読み取れず、件数の内訳(第2報、12月18日)は一創のブログとSecurity NEXTによる。公式が読めれば official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2027-01-01",
+   "sources": [
+    {
+     "name": "NHK(12月15日)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261215de91933",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月28日)",
+     "url": "https://www.security-next.com/194344",
+     "kind": "press"
+    },
+    {
+     "name": "一創(技術ブログ)",
+     "url": "https://www.issoh.co.jp/tech/details/21523/",
+     "kind": "aggregator"
     }
    ],
    "origin": "attack"
@@ -3451,14 +3513,19 @@
    "countNote": "総計 7,179,818名(うち口座情報を含む対象者は4,223名)。ノジマオンライン 7,162,082名、ほか5サイト(重複除く)17,736名(11月18日第2報)",
    "data": "氏名、生年月日、性別、郵便番号・住所、電話番号、ログインID、暗号化されたパスワード、メールアドレス。一部のサイトでは職業、口座情報、回線情報など。マイナンバー・クレジットカード情報は漏えいしていない",
    "cause": "第三者による不正アクセス。業務委託先が管理・運用する「スマホ買取サイト」と同一環境上の他4サイトでも漏えいした",
-   "note": "11月2日に初報(約700万件)、11月18日に第2報で件数を更新。ノジマオンラインは別環境で運営されており、現時点で両事案の関連は確認されていないとしている。表のサイト別人数は延べ人数で、総計の内訳とは一致しない。",
+   "note": "11月2日に初報(約700万件)、11月18日に第2報で件数を更新。ノジマオンラインは別環境で運営されており、現時点で両事案の関連は確認されていないとしている。表のサイト別人数は延べ人数で、総計の内訳とは一致しない。 公式の告知ページ(?p=746679)は実行環境から開けなくなったため、同じ第2報のPDFに差し替えた(PDFは本文を読み取れず、件数は以前に読んだ告知ページによる)。ScanNetSecurity(11月13日)は初報の約700万件を伝える。",
    "verification": "official",
-   "checkedAt": "2026-11-24",
+   "checkedAt": "2027-01-01",
    "sources": [
     {
-     "name": "ノジマ(お詫びとお知らせ・第2報、11月18日)",
-     "url": "https://www.nojima.co.jp/?p=746679",
+     "name": "ノジマ(第2報PDF、11月18日)",
+     "url": "https://www.nojima.co.jp/wp-content/uploads/2026/11/20261118-2_press_information-1.pdf",
      "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(11月13日、初報)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/11/13/56774.html",
+     "kind": "press"
     }
    ],
    "origin": "attack"
